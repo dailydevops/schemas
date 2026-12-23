@@ -92,6 +92,13 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
 
     public bool AllowsXsltInstructions { get; }
 
+    /// <summary>Tells whether a binding name selects the XSLT 3.0 instruction set and behavior.</summary>
+    /// <param name="name">The binding name, or <see langword="null"/>.</param>
+    /// <param name="ignoreCase"><see langword="true"/> for a name spelled by a schema, <see langword="false"/> for the canonical name of a registered binding.</param>
+    /// <returns><see langword="true"/> for <c>xslt3</c>.</returns>
+    internal static bool IsXslt3OrLater(string? name, bool ignoreCase = false) =>
+        string.Equals(name, "xslt3", ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
     /// <inheritdoc />
     public IQueryBinding WithFunctions(IReadOnlyList<XPathHostFunction> functions)
     {
@@ -398,10 +405,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         ArgumentNullException.ThrowIfNull(resources);
 
         // XSLT 3.0 starts an invoked template without the current group of its caller (section 14.2.1); XSLT 2.0 keeps it.
-        return new XPathQueryRun(resources, cancellationToken)
-        {
-            ClearsGroupInTemplates = string.Equals(Name, "xslt3", StringComparison.Ordinal),
-        };
+        return new XPathQueryRun(resources, cancellationToken) { ClearsGroupInTemplates = IsXslt3OrLater(Name) };
     }
 
     private static SchematronProblem StaticProblem(string source, QueryStaticScope scope, in XPathDiagnostic diagnostic)

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -96,7 +97,7 @@ internal static class XsltModes
         key = Default;
         constraint = null;
         reason = null;
-        var xslt3 = string.Equals(context.Binding?.Name, "xslt3", StringComparison.Ordinal);
+        var xslt3 = XPathQueryBinding.IsXslt3OrLater(context.Binding?.Name);
         if (token == Default)
         {
             // XSLT 3.0: #default is the default mode of the element, which is the unnamed mode unless default-mode says otherwise.
@@ -222,7 +223,7 @@ internal static class XsltModes
 
     // default-mode is an XSLT 3.0 attribute; the other bindings keep the unnamed mode.
     private static string DefaultFor(XsltCompileContext context) =>
-        string.Equals(context.Binding?.Name, "xslt3", StringComparison.Ordinal) ? DefaultOf(context.Element) : Default;
+        XPathQueryBinding.IsXslt3OrLater(context.Binding?.Name) ? DefaultOf(context.Element) : Default;
 
     private static bool Report(XsltCompileContext context, string message, string constraint)
     {

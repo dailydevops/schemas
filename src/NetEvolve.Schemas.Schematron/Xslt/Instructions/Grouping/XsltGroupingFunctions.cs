@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Grouping;
 
 using System;
+using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
 
@@ -16,8 +17,6 @@ using NetEvolve.Schemas.XPath.Api;
 /// </remarks>
 internal static class XsltGroupingFunctions
 {
-    private const string Xslt3 = "xslt3";
-
     /// <summary>Creates the functions of a binding.</summary>
     /// <param name="binding">The binding.</param>
     /// <returns><c>current-group</c> and <c>current-grouping-key</c>, or no function for a binding that does not allow XSLT instructions.</returns>
@@ -31,7 +30,7 @@ internal static class XsltGroupingFunctions
             return [];
         }
 
-        var raise = string.Equals(binding.Name, Xslt3, StringComparison.Ordinal);
+        var raise = XPathQueryBinding.IsXslt3OrLater(binding.Name);
         return [new CurrentGroupFunction(raise), new CurrentGroupingKeyFunction(raise)];
     }
 }
