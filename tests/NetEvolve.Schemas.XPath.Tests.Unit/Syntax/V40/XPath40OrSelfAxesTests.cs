@@ -130,7 +130,7 @@ public class XPath40OrSelfAxesTests
 
     private static XdmSequence Evaluate(string expression, string context)
     {
-        _ = XPathParser.TryParse(expression.AsSpan(), XPathVersion.V40, out var syntax, out var diagnostic);
+        _ = XPathParser.TryParse(expression.AsSpan(), XPathVersion.V40, out var syntax, out _);
         if (
             !ExpressionCompiler.TryCompile(
                 syntax!,
@@ -138,7 +138,7 @@ public class XPath40OrSelfAxesTests
                 PathFixture.Statics,
                 PathFixture.Registry(),
                 out var compiled,
-                out diagnostic
+                out var diagnostic
             )
         )
         {
