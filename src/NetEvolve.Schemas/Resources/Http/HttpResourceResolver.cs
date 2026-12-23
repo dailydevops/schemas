@@ -205,12 +205,13 @@ public sealed class HttpResourceResolver : IResourceResolver, IDisposable
                 }
 
                 var location = response.Headers.Location;
-                if (location is null)
+                // TryCreate: a reference such as "//[bad" parses as relative and then gives no URI against the base.
+                if (location is null || !Uri.TryCreate(current, location, out var next))
                 {
                     return Deny(kind, current.AbsoluteUri, baseUri, "a redirect has no valid Location");
                 }
 
-                current = Strip(location.IsAbsoluteUri ? location : new Uri(current, location));
+                current = Strip(next);
                 continue;
             }
 

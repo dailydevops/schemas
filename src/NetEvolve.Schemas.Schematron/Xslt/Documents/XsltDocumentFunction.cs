@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Documents;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -60,7 +61,7 @@ internal sealed class XsltDocumentFunction : XPathFunction
         if (hasBase)
         {
             _ = arguments[1][0].TryGetNode(out var baseNode);
-            explicitBase = SchemaBase.Text(baseNode.BaseUri());
+            explicitBase = UriReference.AbsoluteOrNull(baseNode.Node.BaseUriString);
         }
 
         var found = new List<XPathNode>(uris.Count);
@@ -71,7 +72,7 @@ internal sealed class XsltDocumentFunction : XPathFunction
             if (uris[i].TryGetNode(out var source))
             {
                 reference = source.StringValue();
-                baseUri = hasBase ? explicitBase : SchemaBase.Text(source.BaseUri());
+                baseUri = hasBase ? explicitBase : UriReference.AbsoluteOrNull(source.Node.BaseUriString);
             }
             else if (uris[i].TryGetString(out var text))
             {

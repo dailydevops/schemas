@@ -620,7 +620,7 @@ internal sealed partial class CoreParseRun
                     && string.Equals(_names.GetString(name.NamespaceUri), XmlNamespace, StringComparison.Ordinal)
                 )
                 {
-                    return element.BaseUri?.OriginalString;
+                    return element.BaseUriString;
                 }
             }
         }

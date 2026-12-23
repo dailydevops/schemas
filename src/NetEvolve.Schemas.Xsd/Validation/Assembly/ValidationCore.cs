@@ -285,7 +285,7 @@ internal sealed class ValidationCore : IValidationCore
         internal XmlDocumentTree PumpTree(XmlNode node, TreeIssueLog issues, TreeDefaults defaults)
         {
             var inner = CreateSink();
-            var builder = new XmlTreeBuilder(inner.Names, node.DocumentUri);
+            var builder = new XmlTreeBuilder(inner.Names, node.DocumentUriString);
             try
             {
                 var sink = new TreeRunSink(inner, builder, _collector, issues, defaults, node.Tree!);

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Pipeline;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Scopes;
@@ -1037,7 +1038,7 @@ internal sealed class XsltDeclarations
         }
 
         // The base of the element: an xml:base on it or an ancestor, composed over the document URI of its tree (#1499).
-        var baseUri = SchemaBase.Text(element.BaseUri()) ?? schema.Location.Source;
+        var baseUri = UriReference.AbsoluteOrNull(element.Node.BaseUriString) ?? schema.Location.Source;
         return new QueryStaticScope(namespaces, variableNames, baseUri, schema.Edition);
     }
 }

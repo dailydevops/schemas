@@ -87,13 +87,13 @@ internal sealed class SubordinateDocuments : ISubordinateDocuments
             );
         }
 
-        var baseUri = UriReference.BaseOf(loaded.SystemId);
+        var documentUri = UriReference.AbsoluteOrNull(loaded.SystemId);
         try
         {
-            var tree = XmlDocumentLoader.Load(
+            var tree = XmlDocumentLoader.LoadWithSystemId(
                 loaded.Content.Span,
-                XmlIssues.Options(_limits).WithNameTable(_names),
-                baseUri
+                XmlDocumentLoader.WithSystemId(XmlIssues.Options(_limits).WithNameTable(_names), documentUri),
+                documentUri
             );
             return new Entry((_filter is null ? tree : _filter(tree)).Document, default, true);
         }

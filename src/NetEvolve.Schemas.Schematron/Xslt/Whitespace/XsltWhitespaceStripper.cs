@@ -37,7 +37,7 @@ internal static class XsltWhitespaceStripper
             return tree;
         }
 
-        using var builder = new XmlTreeBuilder(tree.Names, tree.Document.DocumentUri);
+        using var builder = new XmlTreeBuilder(tree.Names, tree.Document.DocumentUriString);
         var sink = new StripSink(builder, table);
         XmlTreePump.Pump(tree.Document, sink);
         return builder.Complete();
