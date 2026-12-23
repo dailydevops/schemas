@@ -92,8 +92,31 @@ internal static class XsltKnownElements
         "with-param",
     };
 
+    // The element names that the pinned XSLT 4.0 draft adds (qt4cg/qtspecs, commit f0c99407a0db5b0f23fe892f2c6a66602aaece49); under
+    // xslt4 they are known, so an xsl:fallback child never replaces them (#2881).
+    private static readonly HashSet<string> Xslt40Names = new(StringComparer.Ordinal)
+    {
+        "array",
+        "array-member",
+        "field",
+        "item-type",
+        "note",
+        "package-location",
+        "record",
+        "record-type",
+        "select",
+        "switch",
+    };
+
     /// <summary>Tells whether XSLT 2.0 or 3.0 defines an element with the local name.</summary>
     /// <param name="local">The local name.</param>
     /// <returns><see langword="true"/> when the name is defined.</returns>
     internal static bool Contains(string local) => Names.Contains(local);
+
+    /// <summary>Tells whether a binding defines an element with the local name.</summary>
+    /// <param name="local">The local name.</param>
+    /// <param name="xslt4"><see langword="true"/> for the <c>xslt4</c> binding, which adds the XSLT 4.0 elements.</param>
+    /// <returns><see langword="true"/> when the name is defined.</returns>
+    internal static bool Contains(string local, bool xslt4) =>
+        Names.Contains(local) || (xslt4 && Xslt40Names.Contains(local));
 }

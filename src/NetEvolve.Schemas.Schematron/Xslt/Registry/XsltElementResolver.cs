@@ -27,6 +27,7 @@ internal static class XsltElementResolver
     /// <param name="moduleSystemId">The system identifier of the module that holds the element, or <see langword="null"/> for the document URI of the tree.</param>
     /// <param name="instruction">The entry when the result is <see langword="true"/>.</param>
     /// <param name="problem">The problem when the result is <see langword="false"/>.</param>
+    /// <param name="xslt4"><see langword="true"/> under the <c>xslt4</c> binding: the XSLT 4.0 elements are known, so they are never replaced by their fallback.</param>
     /// <returns><see langword="true"/> when an entry was found for the position.</returns>
     internal static bool TryResolve(
         IXsltInstructionRegistry registry,
@@ -34,7 +35,8 @@ internal static class XsltElementResolver
         XsltPosition where,
         string? moduleSystemId,
         out IXsltInstruction instruction,
-        out SchematronProblem problem
+        out SchematronProblem problem,
+        bool xslt4 = false
     )
     {
         ArgumentNullException.ThrowIfNull(registry);
@@ -108,7 +110,7 @@ internal static class XsltElementResolver
             default:
                 if (
                     (where & XsltPosition.Instruction) != XsltPosition.None
-                    && !XsltKnownElements.Contains(local)
+                    && !XsltKnownElements.Contains(local, xslt4)
                     && HasFallback(element)
                     && registry.TryGetSynthetic(XsltSyntheticElement.UnknownInstruction, out instruction)
                 )
