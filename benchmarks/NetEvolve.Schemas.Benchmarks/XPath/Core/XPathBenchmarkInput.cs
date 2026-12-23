@@ -21,6 +21,15 @@ internal static class XPathBenchmarkInput
         "/Invoice/TaxTotal/TaxSubtotal[Rate = 19]/TaxAmount",
     ];
 
+    /// <summary>Gets the XPath 1.0 compatible expressions whose predicate only tests whether a relative path has a node.</summary>
+    public static string[] ExistencePredicates { get; } =
+    [
+        "/Invoice/InvoiceLine/LineAmount[@currency]",
+        "/Invoice/InvoiceLine[Item]",
+        "/Invoice/InvoiceLine[Item/TaxCategory]",
+        "//InvoiceLine[Item/TaxCategory/Code]",
+    ];
+
     /// <summary>Gets the XPath 1.0 compatible expressions whose predicate selects a range of positions.</summary>
     public static string[] PositionalRanges { get; } =
     [
