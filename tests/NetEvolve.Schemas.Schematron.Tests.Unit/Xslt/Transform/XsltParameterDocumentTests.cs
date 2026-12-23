@@ -289,8 +289,10 @@ public class XsltParameterDocumentTests
     }
 
     [Test]
-    public async Task TryRead_WithoutALoader_ReportsSepm0017()
+    public async Task TryRead_WithoutALoader_ReportsSepm0017(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var problems = new List<SchematronProblem>();
         var sink = new Sink(problems);
         var declaration = new XsltModuleDeclaration(
@@ -301,7 +303,7 @@ public class XsltParameterDocumentTests
             1
         );
 
-        var ok = XsltOutputDefinitions.TryRead([declaration], sink, null, CancellationToken.None, out _);
+        var ok = XsltOutputDefinitions.TryRead([declaration], sink, null, cancellationToken, out _);
 
         await Assert.That(ok).IsFalse();
         await Assert.That(problems.Count).IsEqualTo(1);
