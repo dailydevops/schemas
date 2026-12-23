@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.QNames;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
@@ -49,6 +50,15 @@ internal sealed class SerializationParameters
 
     /// <summary>Gets the method that serializes the nodes of the json method.</summary>
     public SerializationMethod JsonNodeOutputMethod { get; private set; } = SerializationMethod.Xml;
+
+    /// <summary>Gets the name of the encoding as written in the XML declaration; <see langword="null"/> for the default <c>UTF-8</c>.</summary>
+    public string? EncodingName { get; private set; }
+
+    /// <summary>Gets the encoding that limits the characters of the result; <see langword="null"/> when it holds every character.</summary>
+    public Encoding? Encoding { get; private set; }
+
+    /// <summary>Gets the normalization form of the result; <see langword="null"/> for none.</summary>
+    public NormalizationForm? NormalizationForm { get; private set; }
 
     /// <summary>Gets the character map; <see langword="null"/> when none is given.</summary>
     public CharacterMap? CharacterMap { get; private set; }
@@ -161,6 +171,9 @@ internal sealed class SerializationParameters
                     or "standalone"
                     or "doctype-public"
                     or "doctype-system"
+                    or "encoding"
+                    or "normalization-form"
+                    or "byte-order-mark"
         )
         {
             return;
@@ -208,6 +221,16 @@ internal sealed class SerializationParameters
                 Standalone = ExactlyOne(in value).TryGetString(out var standalone)
                     ? ParseStandalone(standalone!)
                     : Boolean(in value);
+                break;
+            case "encoding":
+                SetEncoding(String(in value));
+                break;
+            case "normalization-form":
+                NormalizationForm = SerializationEncoding.ParseForm(String(in value));
+                break;
+            case "byte-order-mark":
+                // The result is a string, so the byte order mark has no effect; the value is still checked.
+                _ = Boolean(in value);
                 break;
             case "use-character-maps":
                 ReadCharacterMap(in value);
@@ -286,6 +309,13 @@ internal sealed class SerializationParameters
             ? result
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 
+    private void SetEncoding(string name)
+    {
+        SerializationEncoding.Resolve(name, out var encoding);
+        EncodingName = name.Trim();
+        Encoding = encoding;
+    }
+
     private void ReadCharacterMap(in XdmSequence value)
     {
         if (!XdmMap.TryRead(in value, out var map))
@@ -342,6 +372,9 @@ internal sealed class SerializationParameters
                     or "standalone"
                     or "doctype-public"
                     or "doctype-system"
+                    or "encoding"
+                    or "normalization-form"
+                    or "byte-order-mark"
             )
             {
                 throw SerializeErrors.InvalidParameter();
@@ -379,6 +412,15 @@ internal sealed class SerializationParameters
                 break;
             case "doctype-public":
                 DoctypePublic = raw;
+                break;
+            case "encoding":
+                SetEncoding(raw);
+                break;
+            case "normalization-form":
+                NormalizationForm = SerializationEncoding.ParseForm(raw);
+                break;
+            case "byte-order-mark":
+                _ = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
                 break;
             case "doctype-system":
                 DoctypeSystem = raw;
