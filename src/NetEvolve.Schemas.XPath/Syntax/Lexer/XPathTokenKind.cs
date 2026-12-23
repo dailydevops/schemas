@@ -73,6 +73,9 @@ internal enum XPathTokenKind
     /// <summary><c>@</c>.</summary>
     At,
 
+    /// <summary>The keyword <c>at</c> of a positional variable (XPath 4.0).</summary>
+    AtKeyword,
+
     /// <summary><c>|</c>.</summary>
     Pipe,
 

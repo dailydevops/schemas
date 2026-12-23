@@ -3,6 +3,9 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -17,6 +20,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// The focus is not changed.
 /// </para>
 /// <para>
+/// Under XPath 4.0 the variable can declare an item type, checked for each item before it is bound (XPTY0004), and a position variable that
+/// takes the one-based position of the item in the source.
+/// </para>
+/// <para>
 /// A source that is a <see cref="RangeNode"/> is counted through without building a sequence. Any other source is evaluated once per
 /// binding of the outer variables and read by index.
 /// </para>
@@ -25,6 +32,9 @@ internal abstract class BindingNode : ExecutableNode
 {
     private readonly XPathQName _name;
     private readonly ExecutableNode _source;
+    private readonly XPathQName? _position;
+    private readonly SequenceTypeMatcher? _itemType;
+    private readonly SourceSpan _location;
 
     /// <summary>Initializes a new instance of the <see cref="BindingNode"/> class.</summary>
     /// <param name="name">The expanded name of the range variable.</param>
@@ -33,6 +43,25 @@ internal abstract class BindingNode : ExecutableNode
     /// <exception cref="System.ArgumentNullException">An expression is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException">The local name of <paramref name="name"/> is empty.</exception>
     protected BindingNode(XPathQName name, ExecutableNode source, ExecutableNode body)
+        : this(name, source, body, null, null, default) { }
+
+    /// <summary>Initializes a new instance of the <see cref="BindingNode"/> class with the XPath 4.0 position variable and item type.</summary>
+    /// <param name="name">The expanded name of the range variable.</param>
+    /// <param name="source">The expression whose items the variable takes.</param>
+    /// <param name="body">The expression evaluated for each item.</param>
+    /// <param name="position">The expanded name of the position variable, or <see langword="null"/> when there is none.</param>
+    /// <param name="itemType">The type each item must match, or <see langword="null"/> when none is declared.</param>
+    /// <param name="location">The location reported with XPTY0004 when an item does not match.</param>
+    /// <exception cref="System.ArgumentNullException">An expression is <see langword="null"/>.</exception>
+    /// <exception cref="System.ArgumentException">The local name of <paramref name="name"/> is empty.</exception>
+    protected BindingNode(
+        XPathQName name,
+        ExecutableNode source,
+        ExecutableNode body,
+        XPathQName? position,
+        SequenceTypeMatcher? itemType,
+        SourceSpan location
+    )
     {
         ArgumentNullException.ThrowIfNullOrEmpty(name.LocalName, nameof(name));
         ArgumentNullException.ThrowIfNull(source);
@@ -41,6 +70,9 @@ internal abstract class BindingNode : ExecutableNode
         _name = name;
         _source = source;
         Body = body;
+        _position = position;
+        _itemType = itemType;
+        _location = location;
     }
 
     /// <summary>Gets the expression evaluated for each item.</summary>
@@ -60,6 +92,13 @@ internal abstract class BindingNode : ExecutableNode
     {
         var variables = context.Variables;
         var shadowed = variables.TryGet(_name, out var previous);
+        var positionShadowed = false;
+        var previousPosition = default(XdmSequence);
+        if (_position is { } positionName)
+        {
+            positionShadowed = variables.TryGet(positionName, out previousPosition);
+        }
+
         try
         {
             var items = default(XdmSequence);
@@ -70,7 +109,7 @@ internal abstract class BindingNode : ExecutableNode
                     for (var value = first; ; value++)
                     {
                         context.Charge(1);
-                        variables.Set(_name, XdmItem.FromInteger(value));
+                        Bind(context, XdmItem.FromInteger(value), value - first + 1);
                         if (!Visit(context, ref state))
                         {
                             return false;
@@ -93,7 +132,7 @@ internal abstract class BindingNode : ExecutableNode
             for (var i = 0; i < count; i++)
             {
                 context.Charge(1);
-                variables.Set(_name, items[i]);
+                Bind(context, items[i], i + 1);
                 if (!Visit(context, ref state))
                 {
                     return false;
@@ -112,6 +151,34 @@ internal abstract class BindingNode : ExecutableNode
             {
                 variables.Remove(_name);
             }
+
+            if (_position is { } positionName2)
+            {
+                if (positionShadowed)
+                {
+                    variables.Set(positionName2, previousPosition);
+                }
+                else
+                {
+                    variables.Remove(positionName2);
+                }
+            }
+        }
+    }
+
+    // Checks the item against the declared type, then binds the variable and the position variable.
+    private void Bind(XPathEvaluationContext context, in XdmItem item, long position)
+    {
+        if (_itemType is not null && !_itemType.Matches(XdmSequence.Create(item), context.Annotations))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+        }
+
+        var variables = context.Variables;
+        variables.Set(_name, item);
+        if (_position is { } positionName)
+        {
+            variables.Set(positionName, XdmItem.FromInteger(position));
         }
     }
 }

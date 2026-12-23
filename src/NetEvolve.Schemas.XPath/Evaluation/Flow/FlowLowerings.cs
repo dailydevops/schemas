@@ -7,9 +7,11 @@ using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 using NetEvolve.Schemas.Xml.Datatypes.Floating;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -152,19 +154,27 @@ internal static class FlowLowerings
     {
         var binding = node.Bindings[0];
         var source = context.Lower(binding.Source);
+        var itemType = LowerBindingType(binding, context);
         using var scope = context.DeclareVariable(binding.Name);
         var name = context.ResolveVariable(binding.Name);
+
+        // The position variable is declared after the range variable, so neither is visible in the source.
+        using var positionScope = binding.Position is null
+            ? null
+            : (IDisposable)context.DeclareVariable(binding.Position);
+        XPathQName? position = binding.Position is null ? null : context.ResolveVariable(binding.Position);
         var body =
             node.Bindings.Count == 1
                 ? context.Lower(node.Return)
                 : context.Lower(new ForExpression(node.Location, Tail(node.Bindings), node.Return));
-        return new ForNode(name, source, body, node.Location);
+        return new ForNode(name, source, body, node.Location, position, itemType, binding.Location);
     }
 
     private static QuantifiedNode LowerQuantified(QuantifiedExpression node, LoweringContext context)
     {
         var binding = node.Bindings[0];
         var source = context.Lower(binding.Source);
+        var itemType = LowerBindingType(binding, context);
         using var scope = context.DeclareVariable(binding.Name);
         var name = context.ResolveVariable(binding.Name);
         var body =
@@ -173,8 +183,12 @@ internal static class FlowLowerings
                 : context.Lower(
                     new QuantifiedExpression(node.Location, node.Quantifier, Tail(node.Bindings), node.Satisfies)
                 );
-        return new QuantifiedNode(node.Quantifier, name, source, body);
+        return new QuantifiedNode(node.Quantifier, name, source, body, itemType, binding.Location);
     }
+
+    // The declared type of a binding of XPath 4.0 (VarNameAndType), bound while lowering like the type of an instance of expression.
+    internal static SequenceTypeMatcher? LowerBindingType(VariableBinding binding, LoweringContext context) =>
+        binding.Type is null ? null : SequenceTypeMatcher.Create(binding.Type, context.StaticContext);
 
     // The bindings after the first one; the chain of nodes is built from them one level at a time.
     private static List<VariableBinding> Tail(IReadOnlyList<VariableBinding> bindings)

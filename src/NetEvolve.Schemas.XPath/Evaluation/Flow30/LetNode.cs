@@ -3,6 +3,9 @@
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -15,6 +18,8 @@ internal sealed class LetNode : ExecutableNode
     private readonly XPathQName _name;
     private readonly ExecutableNode _source;
     private readonly ExecutableNode _body;
+    private readonly SequenceTypeMatcher? _type;
+    private readonly SourceSpan _location;
 
     /// <summary>Initializes a new instance of the <see cref="LetNode"/> class.</summary>
     /// <param name="name">The expanded name of the variable.</param>
@@ -23,6 +28,23 @@ internal sealed class LetNode : ExecutableNode
     /// <exception cref="System.ArgumentNullException">An expression is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException">The local name of <paramref name="name"/> is empty.</exception>
     public LetNode(XPathQName name, ExecutableNode source, ExecutableNode body)
+        : this(name, source, body, null, default) { }
+
+    /// <summary>Initializes a new instance of the <see cref="LetNode"/> class with the XPath 4.0 declared type.</summary>
+    /// <param name="name">The expanded name of the variable.</param>
+    /// <param name="source">The expression whose value the variable takes.</param>
+    /// <param name="body">The return expression.</param>
+    /// <param name="type">The type the value must match, or <see langword="null"/> when none is declared.</param>
+    /// <param name="location">The location of the binding, reported with XPTY0004.</param>
+    /// <exception cref="System.ArgumentNullException">An expression is <see langword="null"/>.</exception>
+    /// <exception cref="System.ArgumentException">The local name of <paramref name="name"/> is empty.</exception>
+    public LetNode(
+        XPathQName name,
+        ExecutableNode source,
+        ExecutableNode body,
+        SequenceTypeMatcher? type,
+        SourceSpan location
+    )
     {
         ArgumentNullException.ThrowIfNullOrEmpty(name.LocalName, nameof(name));
         ArgumentNullException.ThrowIfNull(source);
@@ -31,6 +53,8 @@ internal sealed class LetNode : ExecutableNode
         _name = name;
         _source = source;
         _body = body;
+        _type = type;
+        _location = location;
     }
 
     /// <inheritdoc />
@@ -39,6 +63,11 @@ internal sealed class LetNode : ExecutableNode
         ArgumentNullException.ThrowIfNull(context);
 
         var value = _source.Evaluate(context);
+        if (_type is not null && !_type.Matches(value, context.Annotations))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+        }
+
         var variables = context.Variables;
         var shadowed = variables.TryGet(_name, out var previous);
         variables.Set(_name, value);
