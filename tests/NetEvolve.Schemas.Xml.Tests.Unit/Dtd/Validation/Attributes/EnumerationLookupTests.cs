@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Validation.Attributes;
 
-using System.Diagnostics;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Attributes;
@@ -13,23 +14,26 @@ public class EnumerationLookupTests
     [Test]
     public async Task Enumeration_WithManyTokens_ChecksEachAttributeWithoutAScan()
     {
-        var tokens = Enumerable.Range(1, 100_000).Select(i => "t" + i).ToArray();
-        var declarations = new AttributeStepModel().Element("r").Attlist("r", Enumeration("e", tokens)).Build();
+        var tokens = new CountingList([.. Enumerable.Range(1, 1_000).Select(i => "t" + i)]);
+        var definition = new DtdAttributeDefinition(
+            "e",
+            DtdAttributeType.Enumeration,
+            tokens,
+            DtdDefaultKind.Implied,
+            null
+        );
+        var declarations = new AttributeStepModel().Element("r").Attlist("r", definition).Build();
         var issues = new NetEvolve.Schemas.Formats.ValidationIssueCollector(NetEvolve.Schemas.ValidationLimits.Default);
         var step = new DtdAttributeStep();
         step.BeginDocument(Context(issues, declarations));
-        var element = Element("r", "e", "t100000", DtdAttributeType.Enumeration);
+        var element = Element("r", "e", "t1000", DtdAttributeType.Enumeration);
+        var readsAfterBegin = tokens.Reads;
 
-        var watch = Stopwatch.StartNew();
-        for (var i = 0; i < 20_000; i++)
-        {
-            step.StartElement(in element);
-        }
-
-        watch.Stop();
+        step.StartElement(in element);
 
         await Assert.That(issues.ToResult().Issues).IsEmpty();
-        await Assert.That(watch.Elapsed.TotalSeconds).IsLessThan(1.0);
+        await Assert.That(readsAfterBegin).IsGreaterThan(0);
+        await Assert.That(tokens.Reads).IsEqualTo(readsAfterBegin);
     }
 
     [Test]
@@ -41,5 +45,33 @@ public class EnumerationLookupTests
         var run = Run("<r e=\"t1000\"/><r e=\"t1\"/><r ~e=\"t1001\"/><r e=\"\"/>", declarations);
 
         await Assert.That(run.Issues.Count).IsEqualTo(2);
+    }
+
+    // Counts every token that is read. Deliberately no ICollection<string>, so no shortcut bypasses the count.
+    private sealed class CountingList(string[] items) : IReadOnlyList<string>
+    {
+        internal int Reads { get; private set; }
+
+        public int Count => items.Length;
+
+        public string this[int index]
+        {
+            get
+            {
+                Reads++;
+
+                return items[index];
+            }
+        }
+
+        public IEnumerator<string> GetEnumerator()
+        {
+            for (var i = 0; i < items.Length; i++)
+            {
+                yield return this[i];
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }
