@@ -33,6 +33,38 @@ public class StxQueryBindingTests
     }
 
     [Test]
+    public async Task TryCompile_AttributeWithADeclaredPrefix_Compiles(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var scope = new QueryStaticScope(
+            [new SchematronNamespace(new DocumentLocation("file:///schema.sch", 1, 1), "p", "urn:x")],
+            [],
+            "file:///schema.sch",
+            SchematronEdition.Iso2025
+        );
+
+        var ok = new StxQueryBinding().TryCompile("@p:a = '1'", QueryExpressionKind.Boolean, scope, out _, out _);
+
+        await Assert.That(ok).IsTrue();
+    }
+
+    [Test]
+    public async Task TryCompile_AttributeWithAnUndeclaredPrefix_IsABuildError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ok = new StxQueryBinding().TryCompile(
+            "@p:a = '1'",
+            QueryExpressionKind.Boolean,
+            Scope,
+            out _,
+            out var problem
+        );
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
+    }
+
+    [Test]
     public async Task TryCompile_UnsupportedTest_ReportsTheParserProblem(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

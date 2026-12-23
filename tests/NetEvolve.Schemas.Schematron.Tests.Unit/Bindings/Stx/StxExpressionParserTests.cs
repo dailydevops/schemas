@@ -16,14 +16,23 @@ public class StxExpressionParserTests
             new Dictionary<string, string>
             {
                 ["id"] = "7",
-                ["p:name"] = "ab",
+                ["{urn:p}name"] = "ab",
+                ["{urn:q}name"] = "cd",
                 ["flag"] = "",
             }
         );
 
+    private static readonly Dictionary<string, string> Namespaces = new() { ["p"] = "urn:p", ["q"] = "urn:q" };
+
     private static StxExpression Parse(string text)
     {
-        var parsed = StxExpressionParser.TryParse(text, new DocumentLocation(Source, 1, 1), out var expr, out var p);
+        var parsed = StxExpressionParser.TryParse(
+            text,
+            new DocumentLocation(Source, 1, 1),
+            Namespaces,
+            out var expr,
+            out var p
+        );
         return parsed ? expr : throw new System.InvalidOperationException(p.Message);
     }
 
@@ -58,6 +67,7 @@ public class StxExpressionParserTests
     [Arguments(".", " Hello  World ")]
     [Arguments("@id", "7")]
     [Arguments("@p:name", "ab")]
+    [Arguments("@q:name", "cd")]
     [Arguments("@id = 7", true)]
     [Arguments("@id = '7'", true)]
     [Arguments("@id > 5", true)]
@@ -261,7 +271,13 @@ public class StxExpressionParserTests
         int column
     )
     {
-        var parsed = StxExpressionParser.TryParse(text, new DocumentLocation(Source, 1, 1), out _, out var problem);
+        var parsed = StxExpressionParser.TryParse(
+            text,
+            new DocumentLocation(Source, 1, 1),
+            Namespaces,
+            out _,
+            out var problem
+        );
 
         await Assert.That(parsed).IsFalse();
         await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
@@ -280,16 +296,108 @@ public class StxExpressionParserTests
         await Assert.That(() => new StxEvaluationContext(1, "", null!)).Throws<System.ArgumentNullException>();
         await Assert.That(() => Parse("1").Evaluate(null!)).Throws<System.ArgumentNullException>();
         await Assert
-            .That(() => StxExpressionParser.TryParse(null!, new DocumentLocation(Source, 1, 1), out _, out _))
+            .That(() =>
+                StxExpressionParser.TryParse(null!, new DocumentLocation(Source, 1, 1), Namespaces, out _, out _)
+            )
             .Throws<System.ArgumentNullException>();
     }
 
     [Test]
     public async Task TryParse_OnALaterLine_OffsetsTheColumnOfTheFirstLineOnly()
     {
-        _ = StxExpressionParser.TryParse("1 2", new DocumentLocation(Source, 10, 20), out _, out var problem);
+        _ = StxExpressionParser.TryParse(
+            "1 2",
+            new DocumentLocation(Source, 10, 20),
+            Namespaces,
+            out _,
+            out var problem
+        );
 
         await Assert.That(problem.Location.Line).IsEqualTo(10);
         await Assert.That(problem.Location.Column).IsEqualTo(22);
+    }
+
+    [Test]
+    public async Task Attribute_PrefixIsResolvedThroughTheNamespaceDeclarations()
+    {
+        // The schema binds r to the namespace that the instance holds under p.
+        var parsed = StxExpressionParser.TryParse(
+            "@r:name",
+            new DocumentLocation(Source, 1, 1),
+            new Dictionary<string, string> { ["r"] = "urn:p" },
+            out var expr,
+            out _
+        );
+
+        await Assert.That(parsed).IsTrue();
+        await Assert.That(expr.Evaluate(Context())).IsEqualTo("ab");
+    }
+
+    [Test]
+    public async Task Attribute_SamePrefixBoundToAnotherNamespace_DoesNotMatch()
+    {
+        var parsed = StxExpressionParser.TryParse(
+            "@p:name",
+            new DocumentLocation(Source, 1, 1),
+            new Dictionary<string, string> { ["p"] = "urn:other" },
+            out var expr,
+            out _
+        );
+
+        await Assert.That(parsed).IsTrue();
+        await Assert.That(expr.Evaluate(Context())).IsNull();
+    }
+
+    [Test]
+    public async Task Attribute_UnprefixedName_HasNoNamespace()
+    {
+        var parsed = StxExpressionParser.TryParse(
+            "@name",
+            new DocumentLocation(Source, 1, 1),
+            Namespaces,
+            out var expr,
+            out _
+        );
+
+        await Assert.That(parsed).IsTrue();
+        await Assert.That(expr.Evaluate(Context())).IsNull();
+    }
+
+    [Test]
+    public async Task Attribute_UndeclaredPrefix_IsAPositionedBuildError()
+    {
+        var parsed = StxExpressionParser.TryParse(
+            "1 = 1 and @z:name",
+            new DocumentLocation(Source, 3, 5),
+            Namespaces,
+            out _,
+            out var problem
+        );
+
+        await Assert.That(parsed).IsFalse();
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
+        await Assert.That(problem.Message).Contains("'z'");
+        await Assert.That(problem.Location.Line).IsEqualTo(3);
+        await Assert.That(problem.Location.Column).IsEqualTo(5 + 11);
+    }
+
+    [Test]
+    public async Task Attribute_XmlPrefix_NeedsNoDeclaration()
+    {
+        var parsed = StxExpressionParser.TryParse(
+            "@xml:lang",
+            new DocumentLocation(Source, 1, 1),
+            new Dictionary<string, string>(),
+            out var expr,
+            out _
+        );
+        var context = new StxEvaluationContext(
+            1,
+            "",
+            new Dictionary<string, string> { ["{http://www.w3.org/XML/1998/namespace}lang"] = "de" }
+        );
+
+        await Assert.That(parsed).IsTrue();
+        await Assert.That(expr.Evaluate(context)).IsEqualTo("de");
     }
 }

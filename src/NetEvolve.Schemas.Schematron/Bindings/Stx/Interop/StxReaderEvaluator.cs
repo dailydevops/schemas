@@ -102,7 +102,7 @@ internal static class StxReaderEvaluator
                                 );
                             }
 
-                            attributes[reader.Name] = reader.Value;
+                            attributes[StxAttributeKey.Of(reader.NamespaceURI, reader.LocalName)] = reader.Value;
                             attributeNodes.Add(
                                 (
                                     new StxNodeEvent(

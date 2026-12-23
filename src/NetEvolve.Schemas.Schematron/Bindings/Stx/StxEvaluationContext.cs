@@ -21,6 +21,6 @@ internal sealed class StxEvaluationContext
     /// <summary>Gets the string value of the context item; the caller supplies what it has buffered.</summary>
     internal string Value { get; }
 
-    /// <summary>Gets the attributes of the context element by lexical name.</summary>
+    /// <summary>Gets the attributes of the context element by <see cref="StxAttributeKey"/>: the local name, qualified by the namespace name when there is one.</summary>
     internal IReadOnlyDictionary<string, string> Attributes { get; }
 }
