@@ -29,7 +29,12 @@ public class XmlWriterSinkTests
     private static string ThroughSink(string xml, XmlWriterSettings? settings = null)
     {
         var output = new StringWriter();
-        using (var writer = XmlWriter.Create(output, settings ?? new XmlWriterSettings { OmitXmlDeclaration = true }))
+        using (
+            var writer = XmlWriter.Create(
+                output,
+                settings ?? new XmlWriterSettings { OmitXmlDeclaration = true, NewLineChars = "\n" }
+            )
+        )
         {
             using var reader = XmlPipelineReader.Create(xml.AsSpan());
             var sink = new XmlWriterSink(writer, new SpanInterningNameTable(10_000));
