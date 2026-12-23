@@ -179,6 +179,10 @@ public class Xpath4StringFunctionTests
         "collation(map { 'numeric': true(), 'caseLevel': false() })",
         "http://www.w3.org/2013/collation/UCA?caseLevel=no;numeric=yes"
     )]
+    [Arguments(
+        "collation(map { 'reorder': 'a;b=\u00E9' })",
+        "http://www.w3.org/2013/collation/UCA?reorder=a%3Bb%3D%C3%A9"
+    )]
     [Arguments("collation(map { 'lang': () })", "http://www.w3.org/2013/collation/UCA")]
     [Arguments("collation(map { 'lang': '' })", "http://www.w3.org/2013/collation/UCA")]
     [Arguments(

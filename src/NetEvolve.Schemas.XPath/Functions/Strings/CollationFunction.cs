@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Strings;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
@@ -75,19 +76,20 @@ internal sealed class CollationFunction : Xpath4TextFunction
 
     private static void Escape(StringBuilder uri, string text)
     {
-        Span<byte> bytes = stackalloc byte[4];
-        foreach (var rune in text.EnumerateRunes())
+        var at = 0;
+        while (at < text.Length)
         {
-            if (rune.Value is > 0x20 and < 0x7F && ";=&#%".IndexOf((char)rune.Value, StringComparison.Ordinal) < 0)
+            var start = at;
+            var codePoint = CodePoints.Next(text.AsSpan(), ref at);
+            if (codePoint is > 0x20 and < 0x7F and not (';' or '=' or '&' or '#' or '%'))
             {
-                _ = uri.Append((char)rune.Value);
+                _ = uri.Append((char)codePoint);
                 continue;
             }
 
-            var written = rune.EncodeToUtf8(bytes);
-            for (var i = 0; i < written; i++)
+            foreach (var octet in Encoding.UTF8.GetBytes(text.Substring(start, at - start)))
             {
-                _ = uri.Append('%').Append(bytes[i].ToString("X2", System.Globalization.CultureInfo.InvariantCulture));
+                _ = uri.Append('%').Append(octet.ToString("X2", CultureInfo.InvariantCulture));
             }
         }
     }

@@ -23,8 +23,8 @@ internal abstract class SubstringLastFunction : Xpath4TextFunction, ICollationAw
         var collation = invocation.Collations.Resolve(invocation.Arguments, 2);
         var text = Text(invocation.Arguments[0]);
         var value = Text(invocation.Arguments[1]);
-        var found = value.Length == 0 ? (Index: text.Length, Length: 0) : Find(text, value, collation);
-        Return(ref invocation, Part(text, value.Length == 0, found.Index, found.Length));
+        var (index, length) = value.Length == 0 ? (text.Length, 0) : Find(text, value, collation);
+        Return(ref invocation, Part(text, value.Length == 0, index, length));
         return XPathEvaluationStatus.Ok;
     }
 
@@ -40,7 +40,7 @@ internal abstract class SubstringLastFunction : Xpath4TextFunction, ICollationAw
     {
         if (ReferenceEquals(collation, CodepointCollation.Instance))
         {
-            return (text.AsSpan().LastIndexOf(value.AsSpan(), StringComparison.Ordinal), value.Length);
+            return (text.LastIndexOf(value, StringComparison.Ordinal), value.Length);
         }
 
         // The collation reports the first match of the remaining text; the search goes on one code point behind the start of the last match.
