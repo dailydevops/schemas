@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Serialization;
 
 using System.Collections.Generic;
+using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
@@ -78,14 +79,19 @@ internal sealed class XsltOutputDefinitions
     /// <summary>Reads the output definitions; every static error is reported to <paramref name="problems"/>.</summary>
     /// <param name="declarations">The declarations of the stylesheet.</param>
     /// <param name="problems">The sink of the problems.</param>
+    /// <param name="loader">The loader of the documents that <c>parameter-document</c> names (#2768), or <see langword="null"/> for none.</param>
+    /// <param name="cancellationToken">The token of the run.</param>
     /// <param name="definitions">The definitions, or <see langword="null"/> after a problem.</param>
     /// <returns><see langword="true"/> when the declarations are valid.</returns>
     internal static bool TryRead(
         IReadOnlyList<XsltModuleDeclaration> declarations,
         IProblemSink problems,
+        IModuleLoader? loader,
+        CancellationToken cancellationToken,
         out XsltOutputDefinitions definitions
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(declarations);
         ArgumentNullException.ThrowIfNull(problems);
 
@@ -110,10 +116,10 @@ internal sealed class XsltOutputDefinitions
             }
         }
 
-        var ok = TryReadOwner(principal, problems, out var read);
+        var ok = TryReadOwner(principal, problems, loader, cancellationToken, out var read);
         foreach (var package in owned)
         {
-            ok &= TryReadOwner(package.Value, problems, out var packageRead);
+            ok &= TryReadOwner(package.Value, problems, loader, cancellationToken, out var packageRead);
             (read._packages ??= new Dictionary<string, XsltOutputDefinitions>(StringComparer.Ordinal))[package.Key] =
                 packageRead;
         }
@@ -151,9 +157,13 @@ internal sealed class XsltOutputDefinitions
     private static bool TryReadOwner(
         List<XsltModuleDeclaration> owned,
         IProblemSink problems,
+        IModuleLoader? loader,
+        CancellationToken cancellationToken,
         out XsltOutputDefinitions definitions
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         // Lowest precedence first; the order of the walk is kept within one precedence (a stable sort).
         var items = new List<XsltModuleDeclaration>();
         foreach (var declaration in owned)
@@ -205,7 +215,7 @@ internal sealed class XsltOutputDefinitions
         {
             var key = group.Key;
             var list = group.Value;
-            ok &= TryMerge(list, characterMaps, problems, out var map);
+            ok &= TryMerge(list, characterMaps, problems, loader, cancellationToken, out var map);
             if (key.Length == 0)
             {
                 unnamed = map;
@@ -443,11 +453,34 @@ internal sealed class XsltOutputDefinitions
         List<XsltModuleDeclaration> list,
         Dictionary<string, XPathNode> characterMaps,
         IProblemSink problems,
+        IModuleLoader? loader,
+        CancellationToken cancellationToken,
         out XdmMap map
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var ok = true;
-        map = Put(XdmMap.Empty, "omit-xml-declaration", XdmItem.FromBoolean(false));
+        // XSLT 3.0, 26.1: the parameters of a parameter-document are overridden by the attributes of the declarations.
+        var documents = Put(XdmMap.Empty, "omit-xml-declaration", XdmItem.FromBoolean(false));
+        foreach (var item in list)
+        {
+            if (!XsltElementReader.TryGetAttribute(item.Element, "parameter-document", out var href))
+            {
+                continue;
+            }
+
+            if (XsltParameterDocument.TryRead(item, href, loader, problems, cancellationToken, out var loaded))
+            {
+                documents = Overlay(documents, loaded);
+            }
+            else
+            {
+                ok = false;
+            }
+        }
+
+        map = XdmMap.Empty;
         foreach (var attribute in Single)
         {
             if (!TryResolveValue(list, attribute, problems, out var value, out var ownerOk))
@@ -538,7 +571,63 @@ internal sealed class XsltOutputDefinitions
             }
         }
 
+        map = Overlay(documents, map);
         return ok;
+    }
+
+    // The entries of the overlay replace those of the base; the lists of element names are the union and the character maps are merged,
+    // a character of the overlay winning (XSLT 3.0, 26.1 and F&O 3.1, 16.6).
+    private static XdmMap Overlay(XdmMap baseMap, XdmMap overlay)
+    {
+        var result = baseMap;
+        foreach (var entry in overlay.Entries())
+        {
+            var value = entry.Value;
+            if (
+                entry.Key.TryGetString(out var name)
+                && name is Cdata or Suppress or Maps
+                && result.TryGet(entry.Key, out var current)
+            )
+            {
+                value = name == Maps ? MergeCharacters(current, value) : Concatenate(current, value);
+            }
+
+            result = result.Put(entry.Key, value);
+        }
+
+        return result;
+    }
+
+    private static XdmSequence Concatenate(XdmSequence first, XdmSequence second)
+    {
+        var items = new List<XdmItem>();
+        for (var i = 0; i < first.Count; i++)
+        {
+            items.Add(first[i]);
+        }
+
+        for (var i = 0; i < second.Count; i++)
+        {
+            items.Add(second[i]);
+        }
+
+        return XdmSequence.Create(items.ToArray());
+    }
+
+    private static XdmSequence MergeCharacters(XdmSequence first, XdmSequence second)
+    {
+        if (!XdmMap.TryRead(in first, out var characters) || !XdmMap.TryRead(in second, out var more))
+        {
+            return second;
+        }
+
+        var merged = characters!;
+        foreach (var entry in more!.Entries())
+        {
+            merged = merged.Put(entry.Key, entry.Value);
+        }
+
+        return merged.ToSequence();
     }
 
     private static bool TryResolveValue(
@@ -598,7 +687,7 @@ internal sealed class XsltOutputDefinitions
     }
 
     // The xs:QName items of a whitespace-separated list of QNames on an xsl:output declaration; an unprefixed name is in no namespace.
-    private static void AddNames(List<XdmItem> names, XPathNode element, string list)
+    internal static void AddNames(List<XdmItem> names, XPathNode element, string list)
     {
         foreach (var token in list.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
         {
