@@ -423,4 +423,87 @@ public class WriterOutputPinTests
             await Assert.That(buffer.WrittenSpan.ToString()).IsEqualTo("<a><b");
         }
     }
+
+    [Test]
+    public async Task Events_OneLocalName_WithChangingPrefixesAndNamespaces_WritesEachName()
+    {
+        var output = Chars(
+            (w, _) =>
+            {
+                w.Start("r");
+                for (var i = 0; i < 2; i++)
+                {
+                    w.Start("n");
+                    w.End("n");
+                    w.Start("n", "p", "urn:p");
+                    w.Start("n", "", "urn:d");
+                    w.Start("n", "p", "urn:q");
+                    w.End("n", "p", "urn:q");
+                    w.End("n", "", "urn:d");
+                    w.End("n", "p", "urn:p");
+                }
+
+                w.End("r");
+                w.EndDocument();
+            }
+        );
+
+        const string Round = "<n/><p:n xmlns:p=\"urn:p\"><n xmlns=\"urn:d\"><ns1:n xmlns:ns1=\"urn:q\"/></n></p:n>";
+
+        await Assert.That(output).IsEqualTo("<r>" + Round + Round + "</r>");
+    }
+
+    [Test]
+    [Arguments("p", "", "XML3001")]
+    [Arguments("xmlns", "urn:p", "XML3002")]
+    [Arguments("1", "urn:p", "XML3004")]
+    [Arguments("q", "urn:\u0001", "XML0002")]
+    public async Task Events_InvalidName_AfterAValidOneOfTheSameLocalName_Throws(
+        string prefix,
+        string namespaceName,
+        string code
+    )
+    {
+        var table = NewTable();
+        var buffer = new ArrayBufferWriter<char>();
+        using var writer = new XmlWriter(buffer, table);
+        writer.Start("r");
+        writer.Start("n", "q", "urn:q");
+        writer.End("n", "q", "urn:q");
+
+        var error = Assert.Throws<XmlWriteException>(() =>
+            writer.StartElement(N(table, "n", prefix, namespaceName), default)
+        );
+
+        await Assert.That(error!.Code.ToString()).IsEqualTo(code);
+        await Assert.That(buffer.WrittenSpan.ToString()).IsEqualTo("<r><q:n xmlns:q=\"urn:q\"/>");
+    }
+
+    [Test]
+    public async Task Events_ManyDistinctNames_AreWrittenExactly()
+    {
+        var expected = new StringBuilder("<r>");
+        var output = Chars(
+            (w, names) =>
+            {
+                w.Start("r");
+                for (var i = 0; i < 5000; i++)
+                {
+                    var name = "n" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    for (var j = 0; j < 2; j++)
+                    {
+                        w.Start(name);
+                        w.Text("v", XmlTextKind.Text);
+                        w.End(name);
+                        _ = expected.Append('<').Append(name).Append(">v</").Append(name).Append('>');
+                    }
+                }
+
+                w.End("r");
+                w.EndDocument();
+            }
+        );
+
+        await Assert.That(output).IsEqualTo(expected.Append("</r>").ToString());
+    }
 }
