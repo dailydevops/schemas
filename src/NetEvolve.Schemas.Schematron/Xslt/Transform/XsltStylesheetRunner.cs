@@ -373,7 +373,15 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         // The initial mode defaults to the default mode of the principal module (XSLT 3.0, 6.6.1); every top-level element shares it.
         var defaultMode = principal.Count > 0 ? XsltModes.DefaultOf(principal[0]) : XsltModes.Default;
-        if (!XsltOutputDefinitions.TryRead(modules.Declarations, problems, out var definitions))
+        if (
+            !XsltOutputDefinitions.TryRead(
+                modules.Declarations,
+                problems,
+                loader,
+                cancellationToken,
+                out var definitions
+            )
+        )
         {
             return null;
         }
@@ -1270,7 +1278,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             var message = Describe(headline);
             foreach (var item in _items)
             {
-                if (item.ErrorNamespace is null && item.Constraint is "XTSE0165" or "XTDE0700")
+                if (item.ErrorNamespace is null && item.Constraint is "XTSE0165" or "XTDE0700" or "SEPM0017")
                 {
                     return TransformErrors.Failed(item.Constraint, message);
                 }
