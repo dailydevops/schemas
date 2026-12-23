@@ -350,8 +350,11 @@ internal sealed class XmlNamespaceScope
     {
         _recent ??= ArrayPool<NameCacheEntry>.Shared.Rent(RecentSize);
         return ref _recent[
-            (text.Length == 0 ? 0 : (text.Length * 5) + text[0] + (text[^1] * 3) + (text[text.Length >> 1] * 7))
-                & (RecentSize - 1)
+            (
+                text.Length == 0
+                    ? 0
+                    : (text.Length * 5) + text[0] + (text[text.Length - 1] * 3) + (text[text.Length >> 1] * 7)
+            ) & (RecentSize - 1)
         ];
     }
 
@@ -373,7 +376,12 @@ internal sealed class XmlNamespaceScope
         }
     }
 
-    private readonly record struct NameCacheEntry(string? Text, XmlSymbol Symbol);
+    private readonly struct NameCacheEntry(string? text, XmlSymbol symbol)
+    {
+        internal string? Text { get; } = text;
+
+        internal XmlSymbol Symbol { get; } = symbol;
+    }
 
     // NCName: a Name without a colon (Namespaces in XML 1.0, production 4).
     private bool IsNCName(ReadOnlySpan<char> text) =>
