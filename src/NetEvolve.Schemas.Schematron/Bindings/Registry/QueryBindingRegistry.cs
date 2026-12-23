@@ -76,6 +76,12 @@ internal sealed class QueryBindingRegistry
             ),
             new XPathQueryBinding("xslt2", allowsXsltInstructions: true, extension: extension),
             new XPathQueryBinding("xslt3", allowsXsltInstructions: true, extension: extension),
+            new XPathQueryBinding(
+                "xslt4",
+                allowsXsltInstructions: true,
+                extension: extension,
+                version: XPathVersion.V40
+            ),
         ]);
 
     /// <summary>Looks up a binding by its name, without regard to case.</summary>

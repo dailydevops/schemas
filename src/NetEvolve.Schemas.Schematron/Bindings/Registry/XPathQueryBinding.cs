@@ -92,12 +92,16 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
 
     public bool AllowsXsltInstructions { get; }
 
-    /// <summary>Tells whether a binding name selects the XSLT 3.0 instruction set and behavior.</summary>
+    /// <summary>Tells whether a binding name selects the XSLT 3.0 instruction set and behavior, which <c>xslt4</c> includes.</summary>
     /// <param name="name">The binding name, or <see langword="null"/>.</param>
     /// <param name="ignoreCase"><see langword="true"/> for a name spelled by a schema, <see langword="false"/> for the canonical name of a registered binding.</param>
-    /// <returns><see langword="true"/> for <c>xslt3</c>.</returns>
-    internal static bool IsXslt3OrLater(string? name, bool ignoreCase = false) =>
-        string.Equals(name, "xslt3", ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+    /// <returns><see langword="true"/> for <c>xslt3</c> and <c>xslt4</c>.</returns>
+    internal static bool IsXslt3OrLater(string? name, bool ignoreCase = false)
+    {
+        var comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+        return string.Equals(name, "xslt3", comparison) || string.Equals(name, "xslt4", comparison);
+    }
 
     /// <inheritdoc />
     public IQueryBinding WithFunctions(IReadOnlyList<XPathHostFunction> functions)
