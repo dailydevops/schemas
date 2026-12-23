@@ -23,6 +23,13 @@ internal abstract class MapFunction : XPathFunction
     protected MapFunction(string localName, params XPathParameterType[] parameters)
         : base(new XPathQName(MapNamespace, localName), parameters.Length, parameters.Length, parameters) { }
 
+    /// <summary>Initializes a new instance of the <see cref="MapFunction"/> class for a function with optional arguments.</summary>
+    /// <param name="localName">The local name.</param>
+    /// <param name="minArity">The minimum number of arguments.</param>
+    /// <param name="parameters">The declared parameter types; their number is the maximum number of arguments.</param>
+    protected MapFunction(string localName, int minArity, XPathParameterType[] parameters)
+        : base(new XPathQName(MapNamespace, localName), minArity, parameters.Length, parameters) { }
+
     /// <inheritdoc />
     public override XPathVersionMask Versions => XPathVersionMask.V31;
 

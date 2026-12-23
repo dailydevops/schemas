@@ -33,6 +33,13 @@ internal static class Registration
         builder.Add(new MapForEachFunction());
         builder.Add(new MapFindFunction());
 
+        // The functions that Functions and Operators 4.0 adds; each one is visible in XPath 4.0 only (#50, #2775).
+        builder.Add(new MapItemsFunction());
+        builder.Add(new MapEntriesFunction());
+        builder.Add(new MapEmptyFunction());
+        builder.Add(new MapFilterFunction());
+        builder.Add(new MapBuildFunction());
+
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("contains", "xs:boolean");
         builder.Declare("entry", "map(*)");
@@ -44,5 +51,10 @@ internal static class Registration
         builder.Declare("put", "map(*)");
         builder.Declare("remove", "map(*)");
         builder.Declare("size", "xs:integer");
+        builder.Declare("items", "item()*");
+        builder.Declare("entries", "map(*)*");
+        builder.Declare("empty", "xs:boolean");
+        builder.Declare("filter", "map(*)");
+        builder.Declare("build", "map(*)");
     }
 }

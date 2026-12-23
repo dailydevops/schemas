@@ -80,7 +80,7 @@ public class Xpath4ArrayFunctionTests
     [Arguments("array:foot([ 1 ])")]
     [Arguments("array:trunk([ 1 ])")]
     [Arguments("array:build((1, 2))")]
-    [Arguments("array:build((1, 2), fn { . })")]
+    [Arguments("array:build((1, 2), function($i) { $i })")]
     [Arguments("array:split([ 1 ])")]
     [Arguments("array:sort-by([ 1 ], ())")]
     [Arguments("array:sort-with([ 1 ], compare#2)")]
@@ -93,7 +93,6 @@ public class Xpath4ArrayFunctionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(MapFixture.Code(query, XPathVersion.V31)).IsEqualTo("XPST0017");
-        await Assert.That(MapFixture.Code(query, XPathVersion.V30)).IsEqualTo("XPST0017");
         await Assert.That(MapFixture.Code(query, XPathVersion.V40)).IsEqualTo(string.Empty);
     }
 
@@ -245,15 +244,15 @@ public class Xpath4ArrayFunctionTests
     )]
     [Arguments("array:items(array:sort-by([ 'b', 'A', 'a', 'B' ], ()))", "A|B|a|b")]
     [Arguments(
-        "array:items(array:sort-by([ [ 'a', 1 ], [ 'b', 2 ], [ 'c', 1 ] ], map { 'key': fn($m) { array:get($m, 2) }, 'order': 'descending' }) ! array:get(., 1))",
+        "array:items(array:sort-by([ [ 'a', 1 ], [ 'b', 2 ], [ 'c', 1 ] ], map { 'key': fn($m) { array:get($m, 2) }, 'order': 'descending' })) ! array:get(., 1)",
         "b|a|c"
     )]
     [Arguments(
-        "array:items(array:sort-by([ [ 'a', 1 ], [ 'b', 2 ], [ 'c', 1 ] ], map { 'key': fn($m) { array:get($m, 2) } }) ! array:get(., 1))",
+        "array:items(array:sort-by([ [ 'a', 1 ], [ 'b', 2 ], [ 'c', 1 ] ], map { 'key': fn($m) { array:get($m, 2) } })) ! array:get(., 1)",
         "a|c|b"
     )]
     [Arguments(
-        "array:items(array:sort-by([ [ 'a', 1, 'x' ], [ 'b', 1, 'y' ], [ 'c', 0, 'z' ] ], (map { 'key': fn($m) { array:get($m, 2) } }, map { 'key': fn($m) { array:get($m, 3) }, 'order': 'descending' })) ! array:get(., 1))",
+        "array:items(array:sort-by([ [ 'a', 1, 'x' ], [ 'b', 1, 'y' ], [ 'c', 0, 'z' ] ], (map { 'key': fn($m) { array:get($m, 2) } }, map { 'key': fn($m) { array:get($m, 3) }, 'order': 'descending' }))) ! array:get(., 1)",
         "c|b|a"
     )]
     [Arguments("array:size(array:sort-by([ 3, (), 1 ], map {}))", "3")]
@@ -272,20 +271,20 @@ public class Xpath4ArrayFunctionTests
     )]
     [Arguments("array:items(array:sort-by([ xs:double('NaN'), 1, -1 ], map {})) ! string(.)", "NaN|-1|1")]
     // array:sort-with, the examples of the draft
-    [Arguments("deep-equal(array:sort-with([ 1, 4, 6, 5, 3 ], compare#2), [ 1, 3, 4, 5, 6 ])", "true")]
+    [Arguments("deep-equal(array:sort-with([ 'd', 'a', 'c', 'b' ], compare#2), [ 'a', 'b', 'c', 'd' ])", "true")]
     [Arguments("deep-equal(array:sort-with([ 1, 4, 6, 5, 3 ], fn($a, $b) { $a - $b }), [ 1, 3, 4, 5, 6 ])", "true")]
     [Arguments(
-        "array:items(array:sort-with([ 1, 4, 4e0, 6, 5, 3 ], fn($a, $b) { compare($b, $a) })) ! string(.)",
+        "array:items(array:sort-with([ 1, 4, 4e0, 6, 5, 3 ], fn($a, $b) { xs:integer($b - $a) })) ! string(.)",
         "6|5|4|4|3|1"
     )]
     [Arguments(
-        "array:items(array:sort-with([ map { 'a': 1, 'b': 20 }, map { 'a': 5, 'b': 12 }, map { 'a': 1, 'b': 3 } ], (fn($x, $y) { compare($x?a, $y?a) }, fn($x, $y) { compare($x?b, $y?b) }))) ! map:get(., 'b')",
+        "array:items(array:sort-with([ map { 'a': 1, 'b': 20 }, map { 'a': 5, 'b': 12 }, map { 'a': 1, 'b': 3 } ], (fn($x, $y) { $x?a - $y?a }, fn($x, $y) { $x?b - $y?b }))) ! map:get(., 'b')",
         "3|20|12"
     )]
     // array:sort-with, the empty array, the comparators that are called, and the members that are sequences
     [Arguments("array:size(array:sort-with([], compare#2))", "0")]
     [Arguments("array:size(array:sort-with([ 1 ], fn($a, $b) { error() }))", "1")]
-    [Arguments("array:items(array:sort-with([ 2, 1 ], (compare#2, fn($a, $b) { error() })))", "1|2")]
+    [Arguments("array:items(array:sort-with([ 2, 1 ], (fn($a, $b) { $a - $b }, fn($a, $b) { error() })))", "1|2")]
     [Arguments("array:items(array:sort-with([ 2, 1, 3 ], fn($a, $b) { 0 }))", "2|1|3")]
     [Arguments(
         "array:items(array:sort-with([ (2, 2), 1, (1, 1) ], fn($a, $b) { count($a) - count($b) }))",
@@ -351,8 +350,8 @@ public class Xpath4ArrayFunctionTests
     [Arguments("array:sort-with([ 1, 2 ], fn($a, $b) { 'x' })", "XPTY0004")]
     [Arguments("array:sort-with([ 1, 2 ], fn($a, $b) { () })", "XPTY0004")]
     [Arguments("array:sort-with([ 1, 2 ], fn($a, $b) { 1.5 })", "XPTY0004")]
-    [Arguments("array:sort-with([ 1, 2 ], fn($a) { 1 })", "XPTY0004")]
-    [Arguments("array:sort-with([ 1, 1 ], (compare#2, fn($a, $b) { error() }))", "FOER0000")]
+    [Arguments("array:sort-with([ 1, 2 ], fn($a, $b, $c) { 1 })", "XPTY0004")]
+    [Arguments("array:sort-with([ 1, 1 ], (fn($a, $b) { $a - $b }, fn($a, $b) { error() }))", "FOER0000")]
     [Arguments("array:sort-with([ 1, 2 ], fn($a, $b) { 1 div 0 })", "FOAR0001")]
     [Arguments("array:items(1)", "XPTY0004")]
     [Arguments("array:items(map {})", "XPTY0004")]

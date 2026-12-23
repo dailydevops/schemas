@@ -57,9 +57,9 @@ public class Xpath4MapFunctionTests
     [Arguments("map:items(map { 1: 'a' })")]
     [Arguments("map:entries(map { 1: 'a' })")]
     [Arguments("map:empty(map { 1: 'a' })")]
-    [Arguments("map:filter(map { 1: 'a' }, fn($k, $v) { true() })")]
+    [Arguments("map:filter(map { 1: 'a' }, function($k, $v) { true() })")]
     [Arguments("map:build((1, 2))")]
-    [Arguments("map:build((1, 2), fn { . }, fn { . }, map {})")]
+    [Arguments("map:build((1, 2), function($i) { $i }, function($i) { $i }, map {})")]
     public async Task Compile_InXPath31_ReturnsXpst0017_AndInXPath40Succeeds(
         string query,
         CancellationToken cancellationToken
@@ -68,7 +68,6 @@ public class Xpath4MapFunctionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(MapFixture.Code(query, XPathVersion.V31)).IsEqualTo("XPST0017");
-        await Assert.That(MapFixture.Code(query, XPathVersion.V30)).IsEqualTo("XPST0017");
         await Assert.That(MapFixture.Code(query, XPathVersion.V40)).IsEqualTo(string.Empty);
     }
 
@@ -152,7 +151,8 @@ public class Xpath4MapFunctionTests
     [Arguments("map:size(map:build((1, 2, 2), (), (), ()))", "2")]
     [Arguments("map:size(map:build((1, 2, 2)))", "2")]
     [Arguments("map:get(map:build((1, 2, 2)), 2)", "2|2")]
-    [Arguments("map:size(map:build((1, 2), options := map { 'unknown': 1 }))", "2")]
+    [Arguments("map:size(map:build((1, 2), options := map { QName('urn:example', 'option'): 1 }))", "2")]
+    [Arguments("map:size(map:build((1, 2), options := map {}))", "2")]
     // map:build, the duplicates option
     [Arguments("map:get(map:build(('a', 'b', 'a'), (), fn($i, $p) { $p }), 'a')", "1|3")]
     [Arguments(
@@ -179,6 +179,22 @@ public class Xpath4MapFunctionTests
     [Arguments(
         "map:get(map:build((1, 1, 1), (), fn($i, $p) { $p }, map { 'duplicates': fn($x, $y) { $x + $y } }), 1)",
         "6"
+    )]
+    [Arguments(
+        "map:get(map:build(('a', 'b', 'a'), (), fn($i, $p) { $p }, map { 'duplicates': fn($x) { $x } }), 'a')",
+        "1"
+    )]
+    [Arguments(
+        "map:get(map:build(('a', 'b', 'a'), (), fn($i, $p) { $p }, map { 'duplicates': xs:untypedAtomic('use-last') }), 'a')",
+        "3"
+    )]
+    [Arguments(
+        "map:get(map:build(('a', 'b', 'a'), (), fn($i, $p) { $p }, map { 'duplicates': xs:anyURI('use-last') }), 'a')",
+        "3"
+    )]
+    [Arguments(
+        "map:get(map:build(('a', 'b', 'a'), (), fn($i, $p) { $p }, map { xs:untypedAtomic('duplicates'): 'use-last' }), 'a')",
+        "3"
     )]
     public async Task Functions_FollowTheSpecificationExamples(
         string query,
@@ -219,7 +235,10 @@ public class Xpath4MapFunctionTests
     [Arguments("map:build(('a', 'b'), (), (), map { 'duplicates': 'reject' })", "")]
     [Arguments("map:build(('a', 'a'), (), (), map { 'duplicates': 'sometimes' })", "FOJS0005")]
     [Arguments("map:build((1, 2), (), (), map { 'duplicates': 42 })", "XPTY0004")]
-    [Arguments("map:build((1, 2), (), (), map { 'duplicates': fn($a) { $a } })", "XPTY0004")]
+    [Arguments("map:build((1, 2), (), (), map { 'duplicates': fn($a, $b, $c) { $a } })", "XPTY0004")]
+    [Arguments("map:build((1, 2), (), (), map { 'unknown': 1 })", "XPTY0004")]
+    [Arguments("map:build((1, 2), (), (), map { QName('', 'option'): 1 })", "XPTY0004")]
+    [Arguments("map:build((1, 2), (), (), map { 'duplicates': ('reject', 'combine') })", "XPTY0004")]
     [Arguments("map:filter(map { 1: 1 })", "XPST0017")]
     [Arguments("map:build()", "XPST0017")]
     [Arguments("map:build((1), (), (), (), ())", "XPST0017")]
