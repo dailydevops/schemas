@@ -1,5 +1,6 @@
-namespace NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Core;
+﻿namespace NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Core;
 
+using NetEvolve.Schemas.XQuery.Construction.Core;
 using static ConstructionTestSupport;
 
 public class ErrorTests
@@ -189,10 +190,10 @@ public class ErrorTests
     [Test]
     public async Task WorkBudget_WhenExhausted_Raises()
     {
-        var budget = new NetEvolve.Schemas.XPath.Limits.XPathWorkBudget(2);
+        var budget = new NetEvolve.Schemas.XPath.Limits.XPathWorkBudget(3);
         using var sink = new XQueryConstructionSink(
-            new NetEvolve.Schemas.Xml.Text.NameTable.SpanInterningNameTable(),
-            default,
+            new NetEvolve.Schemas.Xml.Text.NameTable.SpanInterningNameTable(100_000),
+            XQueryConstructionOptions.Default,
             budget
         );
         sink.StartElement(sink.N("a"));

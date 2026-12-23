@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Core;
+﻿namespace NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Core;
 
 using System.Text;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -14,7 +14,7 @@ internal static class ConstructionTestSupport
         int maxNodeCount = int.MaxValue
     ) =>
         new(
-            new SpanInterningNameTable(),
+            new SpanInterningNameTable(100_000),
             new XQueryConstructionOptions(preserve, inherit),
             maxNodeCount: maxNodeCount
         );
@@ -25,7 +25,7 @@ internal static class ConstructionTestSupport
     // Builds <r xmlns:p="urn:p" xmlns:q="urn:q"><p:c p:a="1">t</p:c></r> as a stand-alone tree (the node to copy is p:c or r).
     internal static XmlNode SourceTree()
     {
-        var b = new XmlTreeBuilder(new SpanInterningNameTable());
+        using var b = new XmlTreeBuilder(new SpanInterningNameTable(100_000));
         var r = b.Names.Intern("", "r", "");
         var c = b.Names.Intern("p", "c", "urn:p");
         var a = b.Names.Intern("p", "a", "urn:p");
@@ -111,7 +111,11 @@ internal static class ConstructionTestSupport
                 sb.Append("<!--").Append(node.StringValue).Append("-->");
                 break;
             case XmlNodeKind.ProcessingInstruction:
-                sb.Append("<?").Append(names.GetString(node.Name.Local)).Append(' ').Append(node.StringValue).Append("?>");
+                sb.Append("<?")
+                    .Append(names.GetString(node.Name.Local))
+                    .Append(' ')
+                    .Append(node.StringValue)
+                    .Append("?>");
                 break;
         }
     }

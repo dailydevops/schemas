@@ -1,6 +1,7 @@
-namespace NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Core;
+﻿namespace NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Core;
 
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XQuery.Construction.Core;
 using static ConstructionTestSupport;
 
 public class IdentityAndOrderTests
