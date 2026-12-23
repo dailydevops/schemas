@@ -90,7 +90,7 @@ public class Xslt4BindingTests
     [Arguments("xpath4", false)]
     [Arguments("stx", false)]
     public async Task IsXslt3OrLater_TheXslt3InstructionSet_IsOnForXslt3AndXslt4(string name, bool expected) =>
-        await Assert.That(XPathQueryBinding.IsXslt3OrLater(name, ignoreCase: true)).IsEqualTo(expected);
+        await Assert.That(QueryBindingNames.IsXslt3OrLater(name, ignoreCase: true)).IsEqualTo(expected);
 
     [Test]
     [Arguments("xslt4", "map { 'a': 1 }?a = 1", true)]

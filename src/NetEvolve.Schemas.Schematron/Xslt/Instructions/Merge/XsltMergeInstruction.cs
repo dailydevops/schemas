@@ -2,7 +2,6 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Merge;
 
 using System;
 using System.Collections.Generic;
-using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
@@ -46,7 +45,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
             ?? throw new InvalidOperationException(
                 "The compiler of the context gave no query binding for an expression."
             );
-        if (!XPathQueryBinding.IsXslt3OrLater(binding.Name))
+        if (!QueryBindingNames.IsXslt3OrLater(binding.Name))
         {
             Report(
                 context,

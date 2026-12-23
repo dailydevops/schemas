@@ -708,7 +708,7 @@ internal sealed class XsltDeclarations
         }
     }
 
-    private static bool IsXslt3(IQueryBinding binding) => XPathQueryBinding.IsXslt3OrLater(binding.Name);
+    private static bool IsXslt3(IQueryBinding binding) => QueryBindingNames.IsXslt3OrLater(binding.Name);
 
     // The aliases are read before any body compiles, because a literal result element needs them; a declaration that does not read is
     // left out here and reported by its own compile.

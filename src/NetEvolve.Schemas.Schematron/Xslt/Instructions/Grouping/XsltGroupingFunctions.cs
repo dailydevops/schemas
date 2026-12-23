@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Grouping;
 
 using System;
-using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
 
@@ -30,7 +29,7 @@ internal static class XsltGroupingFunctions
             return [];
         }
 
-        var raise = XPathQueryBinding.IsXslt3OrLater(binding.Name);
+        var raise = QueryBindingNames.IsXslt3OrLater(binding.Name);
         return [new CurrentGroupFunction(raise), new CurrentGroupingKeyFunction(raise)];
     }
 }
