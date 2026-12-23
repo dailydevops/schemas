@@ -1,7 +1,8 @@
-namespace NetEvolve.Schemas.XPath.Syntax.Parser;
+﻿namespace NetEvolve.Schemas.XPath.Syntax.Parser;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
@@ -45,6 +46,11 @@ internal ref partial struct ExpressionParser
     private bool _hasPeeked;
     private int _lastEnd;
     private int _depth;
+    private int _destructurings;
+
+    // The temporary variable of a destructuring binding lives in a private namespace, so no query can name it.
+    private const string DestructuringNamespace = "urn:netevolve:schemas:xpath:destructuring";
+    private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
     private List<Expression>? _scratch;
     private readonly int _maxNestingDepth;
 
@@ -181,10 +187,108 @@ internal ref partial struct ExpressionParser
     private LetExpression ParseLet()
     {
         var start = Advance().Span.Offset;
-        var bindings = ParseBindings(XPathTokenKind.ColonEqual);
+        var bindings = ParseLetBindings();
         Expect(XPathTokenKind.Return);
         var result = ParseExprSingle();
         return new LetExpression(Span(start), bindings, result);
+    }
+
+    // XPath 3.0 LetValueBinding, and under XPath 4.0 also LetSequenceBinding "$(a, b)", LetArrayBinding "$[a, b]", and
+    // LetMapBinding "${a, b}". A destructuring binding is expanded as the specification describes: the whole value is bound to a
+    // temporary variable that no query can name, then each variable is bound from it in order, so a later variable of the same
+    // name hides an earlier one.
+    private List<VariableBinding> ParseLetBindings()
+    {
+        List<VariableBinding> bindings = [];
+        do
+        {
+            if (_v40 && _current.Kind == XPathTokenKind.Dollar && IsDestructuringOpener(PeekKind()))
+            {
+                ParseDestructuring(bindings);
+                continue;
+            }
+
+            bindings.AddRange(ParseBindings(XPathTokenKind.ColonEqual, false, single: true));
+        } while (Accept(XPathTokenKind.Comma));
+
+        return bindings;
+    }
+
+    private static bool IsDestructuringOpener(XPathTokenKind kind) =>
+        kind is XPathTokenKind.LeftParen or XPathTokenKind.LeftBracket or XPathTokenKind.LeftBrace;
+
+    private void ParseDestructuring(List<VariableBinding> bindings)
+    {
+        var start = _current.Span.Offset;
+        _ = Advance();
+        var opener = Advance().Kind;
+        var closer = opener switch
+        {
+            XPathTokenKind.LeftParen => XPathTokenKind.RightParen,
+            XPathTokenKind.LeftBracket => XPathTokenKind.RightBracket,
+            _ => XPathTokenKind.RightBrace,
+        };
+        List<(QualifiedName Name, SequenceType? Type, int Offset)> targets = [];
+        do
+        {
+            var targetStart = _current.Span.Offset;
+            Expect(XPathTokenKind.Dollar);
+            var name = ParseVariableName();
+            var type = Accept(XPathTokenKind.As) ? ParseSequenceType() : null;
+            targets.Add((name, type, targetStart));
+        } while (Accept(XPathTokenKind.Comma));
+
+        Expect(closer);
+        var declared = Accept(XPathTokenKind.As) ? ParseSequenceType() : null;
+        Expect(XPathTokenKind.ColonEqual);
+        var source = ParseExprSingle();
+
+        var span = Span(start);
+        var temporary = new QualifiedName(span, null, "destructuring-" + _destructurings++, DestructuringNamespace);
+        if (declared is null && opener != XPathTokenKind.LeftParen)
+        {
+            declared = new SequenceType(
+                span,
+                opener == XPathTokenKind.LeftBracket ? new AnyArrayTest(span) : new AnyMapTest(span),
+                Occurrence.ExactlyOne
+            );
+        }
+
+        bindings.Add(new VariableBinding(span, temporary, source, declared));
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var (name, type, offset) = targets[i];
+            var targetSpan = Span(offset);
+            var ordinal = (i + 1).ToString(CultureInfo.InvariantCulture);
+            var holder = new VariableReference(targetSpan, temporary);
+            Expression value;
+            if (opener == XPathTokenKind.LeftParen)
+            {
+                // The last variable takes the rest of the sequence, every other one the single item at its position.
+                var function = i == targets.Count - 1 ? "subsequence" : "items-at";
+                value = new FunctionCall(
+                    targetSpan,
+                    new QualifiedName(targetSpan, null, function, FunctionNamespace),
+                    [holder, new IntegerLiteral(targetSpan, ordinal)]
+                );
+            }
+            else if (opener == XPathTokenKind.LeftBracket)
+            {
+                value = new LookupExpression(
+                    targetSpan,
+                    holder,
+                    LookupKeyKind.Integer,
+                    null,
+                    new IntegerLiteral(targetSpan, ordinal)
+                );
+            }
+            else
+            {
+                value = new LookupExpression(targetSpan, holder, LookupKeyKind.Name, name.LocalName, null);
+            }
+
+            bindings.Add(new VariableBinding(targetSpan, name, value, type));
+        }
     }
 
     // [6] QuantifiedExpr
@@ -204,7 +308,11 @@ internal ref partial struct ExpressionParser
 
     // [5] SimpleForClause and the binding list of [6]. XPath 4.0 adds "as SequenceType" to every binding (VarNameAndType) and
     // "at $position" to the binding of a for expression (PositionalVar).
-    private List<VariableBinding> ParseBindings(XPathTokenKind separator, bool allowPosition = false)
+    private List<VariableBinding> ParseBindings(
+        XPathTokenKind separator,
+        bool allowPosition = false,
+        bool single = false
+    )
     {
         List<VariableBinding> bindings = [];
         do
@@ -223,7 +331,7 @@ internal ref partial struct ExpressionParser
             Expect(separator);
             var source = ParseExprSingle();
             bindings.Add(new VariableBinding(Span(start), name, source, type, position));
-        } while (Accept(XPathTokenKind.Comma));
+        } while (!single && Accept(XPathTokenKind.Comma));
 
         return bindings;
     }
