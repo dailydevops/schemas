@@ -53,6 +53,17 @@ internal static class Registration
         builder.Add(new TraceFunction());
         builder.Add(TraceFunction.CreateWithoutLabel());
 
+        // The functions that Functions and Operators 4.0 adds; each one is visible in XPath 4.0 only (#50, #2774).
+        builder.Add(new IdentityFunction());
+        builder.Add(new VoidFunction());
+        builder.Add(new InsertSeparatorFunction());
+        builder.Add(new SliceFunction());
+        builder.Add(new AtomicEqualFunction());
+        builder.Add(new DuplicateValuesFunction());
+        builder.Add(new SubsequenceMatchFunction(SubsequenceMatchFunction.Mode.Start));
+        builder.Add(new SubsequenceMatchFunction(SubsequenceMatchFunction.Mode.End));
+        builder.Add(new SubsequenceMatchFunction(SubsequenceMatchFunction.Mode.Contains));
+
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("empty", "xs:boolean");
         builder.Declare("exists", "xs:boolean");
@@ -74,6 +85,15 @@ internal static class Registration
         builder.Declare("reverse", "item()*");
         builder.Declare("unordered", "item()*");
         builder.Declare("trace", "item()*");
+        builder.Declare("identity", "item()*");
+        builder.Declare("void", "empty-sequence()");
+        builder.Declare("insert-separator", "item()*");
+        builder.Declare("slice", "item()*");
+        builder.Declare("atomic-equal", "xs:boolean");
+        builder.Declare("duplicate-values", "xs:anyAtomicType*");
+        builder.Declare("starts-with-subsequence", "xs:boolean");
+        builder.Declare("ends-with-subsequence", "xs:boolean");
+        builder.Declare("contains-subsequence", "xs:boolean");
 
         // fn:error returns none in the specification; the notation has no such type, so item()* is declared explicitly.
         builder.Declare("error", "item()*");

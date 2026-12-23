@@ -1,0 +1,120 @@
+namespace NetEvolve.Schemas.XPath.Functions.Sequences;
+
+using System;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
+using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+
+/// <summary>
+/// <c>fn:slice</c> (Functions and Operators 4.0, 2.1.12): the items of the input at the positions from <c>$start</c> to <c>$end</c>
+/// (inclusive) in steps of <c>$step</c>. A zero or empty argument takes its default, a negative position counts from the end, and the
+/// step is inferred from the order of the bounds when it is zero. A negative step reads the input in reverse.
+/// </summary>
+/// <remarks>
+/// Limitation: an <c>xs:integer</c> argument beyond 2<sup>62</sup> in magnitude is read as 2<sup>62</sup> with its sign, which selects the
+/// same items as the exact value because no input has that many items, except that the alignment of the positions of a step then follows
+/// the clamped start.
+/// </remarks>
+internal sealed class SliceFunction : Xpath4SequenceFunction
+{
+    private const long Limit = 1L << 62;
+
+    private static readonly XPathParameterType OptionalInteger = new(XPathItemType.Integer, Occurrence.ZeroOrOne);
+
+    /// <summary>Initializes a new instance of the <see cref="SliceFunction"/> class.</summary>
+    public SliceFunction()
+        : base("slice", 1, 4, [Items, OptionalInteger, OptionalInteger, OptionalInteger]) { }
+
+    /// <inheritdoc />
+    public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
+    {
+        var input = invocation.Arguments[0];
+        var count = input.Count;
+        if (count == 0)
+        {
+            return XPathEvaluationStatus.Ok;
+        }
+
+        var start = IntegerAt(invocation.Arguments, 1);
+        var end = IntegerAt(invocation.Arguments, 2);
+        var step = IntegerAt(invocation.Arguments, 3);
+
+        var first = ResolveStart(start, step, count);
+        var last = ResolveEnd(end, step, count);
+        var stride =
+            step != 0 ? step
+            : last >= first ? 1
+            : -1;
+
+        // A negative step is the slice of the reversed input with the negated bounds and step (a positive step), so the bounds are resolved again.
+        var reversed = stride < 0;
+        if (reversed)
+        {
+            first = ResolveStart(-first, 1, count);
+            last = ResolveEnd(-last, 1, count);
+            stride = -stride;
+        }
+
+        var result = default(XdmItemList);
+        try
+        {
+            // The first position at or after 1 whose distance from the first one is a multiple of the step; the wrap-around of the
+            // unchecked product is harmless, because the position itself lies between 1 and the step.
+            var position = first;
+            if (first < 1)
+            {
+                var distance = 1 - first;
+                var steps = (distance / stride) + (distance % stride == 0 ? 0 : 1);
+                position = unchecked(first + (steps * stride));
+            }
+
+            while (position <= last && position <= count)
+            {
+                invocation.Context.Charge(1);
+                result.Add(input[(int)(reversed ? count - position : position - 1)]);
+                if (position > count - stride)
+                {
+                    break;
+                }
+
+                position += stride;
+            }
+
+            invocation.Result = result.ToSequence();
+        }
+        finally
+        {
+            result.Dispose();
+        }
+
+        return XPathEvaluationStatus.Ok;
+    }
+
+    private static long ResolveStart(long start, long step, long count) =>
+        start == 0 ? (step < 0 ? count : 1)
+        : start < 0 ? count + start + 1
+        : start;
+
+    private static long ResolveEnd(long end, long step, long count) =>
+        end == 0 ? (step < 0 ? 1 : count)
+        : end < 0 ? count + end + 1
+        : end;
+
+    private static long IntegerAt(ReadOnlySpan<XdmSequence> arguments, int index)
+    {
+        if (
+            index >= arguments.Length
+            || arguments[index].IsEmpty
+            || !arguments[index][0].TryGetBigInteger(out var value)
+        )
+        {
+            return 0;
+        }
+
+        return value > Limit ? Limit
+            : value < -Limit ? -Limit
+            : (long)value;
+    }
+}
