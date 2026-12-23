@@ -89,6 +89,15 @@ public class PredicateCharacterizationTests
         await Assert.That(ApiFixture.Run(expression, Document)).IsEqualTo(expected);
 
     [Test]
+    [Arguments("/r/node()[. = 'c']", "c")]
+    [Arguments("/r/node()[. != 'c']", "x")]
+    [Arguments("/r/node()[. = 'x']", "x")]
+    public async Task Evaluate_ContextItemAgainstALiteral_DecidesCommentsAndElements(
+        string expression,
+        string expected
+    ) => await Assert.That(ApiFixture.Run(expression, "<r><!--c--><e>x</e></r>")).IsEqualTo(expected);
+
+    [Test]
     [Arguments("/r/m[@* = '9']", 2, "error:{urn:netevolve:schemas:xpath}XP0004")]
     [Arguments("/r/m[@* = '9']", 3, "")]
     [Arguments("/r/m[@* = '2']", 3, "z")]
