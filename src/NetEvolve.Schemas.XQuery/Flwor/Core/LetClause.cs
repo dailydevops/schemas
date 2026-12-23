@@ -2,7 +2,6 @@ namespace NetEvolve.Schemas.XQuery.Flwor.Core;
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
@@ -23,7 +22,19 @@ internal sealed class LetClause : FlworCoreClause
     public override int Rank => BindingRank;
 
     /// <inheritdoc />
-    public override IReadOnlyList<QualifiedName> BoundVariables => [.. Bindings.Select(static binding => binding.Name)];
+    public override IReadOnlyList<QualifiedName> BoundVariables
+    {
+        get
+        {
+            var names = new List<QualifiedName>(Bindings.Count);
+            foreach (var binding in Bindings)
+            {
+                names.Add(binding.Name);
+            }
+
+            return names;
+        }
+    }
 
     /// <inheritdoc />
     public override IReadOnlyList<SyntaxNode> Nodes => [.. Bindings];

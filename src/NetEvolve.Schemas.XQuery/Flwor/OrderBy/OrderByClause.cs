@@ -2,7 +2,6 @@ namespace NetEvolve.Schemas.XQuery.Flwor.OrderBy;
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Compilation;
@@ -37,7 +36,19 @@ internal sealed class OrderByClause : FlworCoreClause
     public override int Rank => OrderRank;
 
     /// <inheritdoc />
-    public override IReadOnlyList<SyntaxNode> Nodes => [.. Specs.Select(static spec => spec.Key)];
+    public override IReadOnlyList<SyntaxNode> Nodes
+    {
+        get
+        {
+            var keys = new List<SyntaxNode>(Specs.Count);
+            foreach (var spec in Specs)
+            {
+                keys.Add(spec.Key);
+            }
+
+            return keys;
+        }
+    }
 
     /// <inheritdoc />
     public override FlworStage Lower(LoweringContext context, Func<FlworStage> lowerRest) =>
@@ -56,12 +67,15 @@ internal sealed class OrderByClause : FlworCoreClause
 
         // The tuple is the variables of the clauses before this one; a name bound twice is one variable, the innermost.
         var variables = new List<XPathQName>();
-        foreach (var name in preceding.SelectMany(static clause => clause.BoundVariables))
+        foreach (var clause in preceding)
         {
-            var resolved = context.ResolveVariable(name);
-            if (!variables.Contains(resolved))
+            foreach (var name in clause.BoundVariables)
             {
-                variables.Add(resolved);
+                var resolved = context.ResolveVariable(name);
+                if (!variables.Contains(resolved))
+                {
+                    variables.Add(resolved);
+                }
             }
         }
 
