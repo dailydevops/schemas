@@ -163,6 +163,11 @@ internal ref partial struct ExpressionParser
             "preceding-sibling" => Axis.PrecedingSibling,
             "preceding" => Axis.Preceding,
             "ancestor-or-self" => Axis.AncestorOrSelf,
+            "following-or-self" when _v40 => Axis.FollowingOrSelf,
+            "following-sibling-or-self" when _v40 => Axis.FollowingSiblingOrSelf,
+            "preceding-or-self" when _v40 => Axis.PrecedingOrSelf,
+            "preceding-sibling-or-self" when _v40 => Axis.PrecedingSiblingOrSelf,
+            "item" when _v40 => Axis.Item,
             _ => throw Unexpected(),
         };
         _ = Advance();

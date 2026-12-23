@@ -2,7 +2,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Axes;
 
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
-/// <summary>Per-axis facts of the thirteen axes.</summary>
+/// <summary>Per-axis facts of the eighteen axes.</summary>
 /// <remarks>
 /// Limitation: the document model derives the namespace nodes of an element from its declarations, so the implicit
 /// <c>xml</c> namespace node is not delivered by the namespace axis (#54).
@@ -18,7 +18,12 @@ internal static class XPathAxes
     public static XPathAxisProperties GetProperties(Axis axis) =>
         axis switch
         {
-            Axis.Ancestor or Axis.AncestorOrSelf or Axis.Preceding or Axis.PrecedingSibling => Backward,
+            Axis.Ancestor
+            or Axis.AncestorOrSelf
+            or Axis.Preceding
+            or Axis.PrecedingSibling
+            or Axis.PrecedingOrSelf
+            or Axis.PrecedingSiblingOrSelf => Backward,
             _ => Forward,
         };
 }
