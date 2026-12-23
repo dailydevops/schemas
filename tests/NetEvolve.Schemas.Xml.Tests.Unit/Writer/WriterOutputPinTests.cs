@@ -357,4 +357,70 @@ public class WriterOutputPinTests
 
         await Assert.That(output).IsEqualTo(expected.Append("</r>").ToString());
     }
+
+    [Test]
+    [Arguments("", "")]
+    [Arguments("&", "&amp;")]
+    [Arguments("<", "&lt;")]
+    [Arguments(">", "&gt;")]
+    [Arguments("\r", "&#13;")]
+    [Arguments("\"", "&quot;")]
+    [Arguments("\t", "&#9;")]
+    [Arguments("\n", "&#10;")]
+    [Arguments("'", "'")]
+    [Arguments("\u007F\u0085\u2028", "\u007F\u0085\u2028")]
+    [Arguments("\uD7FF\uE000\uFFFD\U0001F600", "\uD7FF\uE000\uFFFD\U0001F600")]
+    public async Task Events_Values_AreEscapedAtEveryPosition(string special, string inAttribute)
+    {
+        // Text keeps quote, tab and line feed; attribute values write them as references.
+        var inText = special is "\"" or "\t" or "\n" ? special : inAttribute;
+
+        foreach (var before in new[] { 0, 1, 7, 8, 15, 16, 31, 33, 1100 })
+        {
+            var head = new string('x', before);
+            var value = head + special + "yz";
+            var output = Chars(
+                (w, _) =>
+                {
+                    w.Start("a", attrs: [new Att("k", value), new Att("m", head)]);
+                    w.Text(value.Length == 0 ? "t" : value, XmlTextKind.Text);
+                    w.End("a");
+                    w.EndDocument();
+                }
+            );
+
+            await Assert.That(output).IsEqualTo($"<a k=\"{head}{inAttribute}yz\" m=\"{head}\">{head}{inText}yz</a>");
+        }
+    }
+
+    [Test]
+    [Arguments("\u0000")]
+    [Arguments("\u0001")]
+    [Arguments("\u001F")]
+    [Arguments("\uD800")]
+    [Arguments("\uDC00")]
+    [Arguments("\uFFFE")]
+    [Arguments("\uFFFF")]
+    public async Task Events_InvalidCharacter_ThrowsAtEveryPosition_AndWritesNothing(string invalid)
+    {
+        foreach (var before in new[] { 0, 1, 8, 16, 33 })
+        {
+            var value = new string('x', before) + invalid + "&y";
+            var table = NewTable();
+            var buffer = new ArrayBufferWriter<char>();
+            using var writer = new XmlWriter(buffer, table);
+            writer.Start("a");
+            writer.StartElement(N(table, "b"), default);
+
+            var attribute = Assert.Throws<XmlWriteException>(() => writer.Attribute(N(table, "k"), value));
+            writer.EndAttributes();
+            var text = Assert.Throws<XmlWriteException>(() => writer.Text(value, XmlTextKind.Text));
+            var cdata = Assert.Throws<XmlWriteException>(() => writer.Text(value, XmlTextKind.CData));
+
+            await Assert.That(attribute.Code).IsEqualTo(XmlErrorCodes.XML0002);
+            await Assert.That(text.Code).IsEqualTo(XmlErrorCodes.XML0002);
+            await Assert.That(cdata.Code).IsEqualTo(XmlErrorCodes.XML0002);
+            await Assert.That(buffer.WrittenSpan.ToString()).IsEqualTo("<a><b");
+        }
+    }
 }
