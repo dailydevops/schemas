@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Paths;
 
+using System;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
@@ -24,10 +25,14 @@ internal sealed class CompiledAxisPathStep : AxisPathStep
     public override NodeTextPredicate? Compiled => _compiled;
 
     /// <inheritdoc />
-    public override bool Admits(XPathEvaluationContext context, in XPathNode candidate, in XPathNodeMatcher matcher)
+    public override bool Admits(
+        XPathEvaluationContext context,
+        in XPathNode candidate,
+        ReadOnlySpan<XPathNodeMatcher> matchers
+    )
     {
         context.Charge(1);
-        if (_compiled.TryAdmits(context, candidate, matcher, out var holds))
+        if (_compiled.TryAdmits(context, candidate, matchers, out var holds))
         {
             return holds;
         }

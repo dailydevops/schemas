@@ -355,21 +355,34 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
         // Axes stay inside one tree, so one binding per step serves every node of the walk.
         var names = start.Tree!.Names;
+        // The compiled predicates bind the node tests of their operands into one span; the starts are the offsets of each step in it.
+        var operandCount = 0;
+        for (var i = 0; i < steps.Length; i++)
+        {
+            operandCount += steps[i].Compiled?.OperandSteps ?? 0;
+        }
+
         Span<XPathNodeMatcher> matchers = stackalloc XPathNodeMatcher[steps.Length];
-        Span<XPathNodeMatcher> operands = stackalloc XPathNodeMatcher[steps.Length];
+        Span<XPathNodeMatcher> operands = stackalloc XPathNodeMatcher[operandCount];
         Span<int> counts = stackalloc int[steps.Length];
+        Span<int> starts = stackalloc int[steps.Length + 1];
+        var offset = 0;
         for (var i = 0; i < steps.Length; i++)
         {
             matchers[i] = steps[i].Test.Bind(names);
+            starts[i] = offset;
             if (steps[i].Compiled is { } compiled)
             {
-                operands[i] = compiled.Bind(names);
+                compiled.Bind(names, operands.Slice(offset, compiled.OperandSteps));
+                offset += compiled.OperandSteps;
             }
         }
 
+        starts[steps.Length] = offset;
         var state = new WalkState(
             matchers,
             operands,
+            starts,
             counts,
             chargeInputs,
             context.Limits.MaxSequenceSize,
@@ -399,7 +412,14 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         while (iterator.MoveNext())
         {
             context.Charge(1);
-            if (filtered && !step.Admits(context, iterator.Current, state.Operands[index]))
+            if (
+                filtered
+                && !step.Admits(
+                    context,
+                    iterator.Current,
+                    state.Operands.Slice(state.Starts[index], state.Starts[index + 1] - state.Starts[index])
+                )
+            )
             {
                 continue;
             }
@@ -433,6 +453,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     private readonly ref struct WalkState(
         Span<XPathNodeMatcher> matchers,
         Span<XPathNodeMatcher> operands,
+        Span<int> starts,
         Span<int> counts,
         bool chargeInputs,
         int sizeLimit,
@@ -441,8 +462,10 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     {
         public Span<XPathNodeMatcher> Matchers { get; } = matchers;
 
-        // The bound node tests of the compiled predicates, by step.
+        // The bound node tests of the operands of the compiled predicates, the ones of a step from its start to the start of the next.
         public Span<XPathNodeMatcher> Operands { get; } = operands;
+
+        public Span<int> Starts { get; } = starts;
 
         public bool ChargeInputs { get; } = chargeInputs;
 
