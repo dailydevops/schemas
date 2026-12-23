@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Testing.Complexity;
 using static Functions.Maps.MapFixture;
 
 /// <summary>The parameter list of an inline function is checked in linear time (#1860).</summary>
@@ -14,15 +15,15 @@ public class InlineFunctionParameterListTests
     public async Task ALongParameterList_CompilesInLinearTime(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var parameters = string.Join(",", Enumerable.Range(1, 40_000).Select(i => "$a" + i));
-        var expression = $"function-arity(function({parameters}){{ $a1 + $a40000 }})";
+        var parameters = string.Join(",", Enumerable.Range(1, 200_000).Select(i => "$a" + i));
+        var expression = $"function-arity(function({parameters}){{ $a1 + $a200000 }})";
 
         var watch = Stopwatch.StartNew();
         var result = Run(expression);
         watch.Stop();
 
-        await Assert.That(result).IsEqualTo("integer:40000");
-        await Assert.That(watch.Elapsed).IsLessThan(TimeSpan.FromSeconds(5));
+        await Assert.That(result).IsEqualTo("integer:200000");
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
     }
 
     [Test]

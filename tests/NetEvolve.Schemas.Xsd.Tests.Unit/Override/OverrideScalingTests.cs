@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Override;
 using System;
 using System.Diagnostics;
 using System.Linq;
+using NetEvolve.Schemas.Testing.Complexity;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Composition;
 using static NetEvolve.Schemas.Xsd.Tests.Unit.Composition.CompositionFixture;
 
@@ -16,7 +17,7 @@ public class OverrideScalingTests
 
         var types = string.Concat(
             Enumerable
-                .Range(0, 40_000)
+                .Range(0, 80_000)
                 .Select(i => $"<xs:simpleType name=\"t{i}\"><xs:restriction base=\"xs:string\"/></xs:simpleType>")
         );
 
@@ -29,6 +30,6 @@ public class OverrideScalingTests
 
         await Assert.That(issues.Count).IsEqualTo(0);
         await Assert.That(set.Units.Count).IsEqualTo(2);
-        await Assert.That(watch.Elapsed).IsLessThan(TimeSpan.FromSeconds(10));
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
     }
 }

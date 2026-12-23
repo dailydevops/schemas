@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Testing.Complexity;
 
 /// <summary>Unions whose members are shared are walked once per distinct type, not once per path (#1958).</summary>
 public sealed class SharedUnionMemberTests
@@ -58,6 +59,6 @@ public sealed class SharedUnionMemberTests
         watch.Stop();
 
         await Assert.That(result.IsValid).IsEqualTo(valid);
-        await Assert.That(watch.Elapsed).IsLessThan(TimeSpan.FromSeconds(10));
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
     }
 }

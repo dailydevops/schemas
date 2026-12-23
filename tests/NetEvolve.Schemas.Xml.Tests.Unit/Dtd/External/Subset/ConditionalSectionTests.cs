@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Subset;
 
 using System.Diagnostics;
+using NetEvolve.Schemas.Testing.Complexity;
 using NetEvolve.Schemas.Xml.Contracts;
 
 /// <summary>Section 3.4: INCLUDE and IGNORE sections in the external subset.</summary>
@@ -148,7 +149,7 @@ public class ConditionalSectionTests
     [Test]
     public async Task IgnoredSection_WithManyNestedOpeners_IsScannedInOnePass()
     {
-        const int openers = 100_000;
+        const int openers = 200_000;
         var subset =
             "<!ENTITY % p \"<![IGNORE["
             + string.Concat(Enumerable.Repeat("<![]x>", openers))
@@ -156,11 +157,11 @@ public class ConditionalSectionTests
             + "\">%p;<!ELEMENT a ANY>";
 
         var watch = Stopwatch.StartNew();
-        var (model, error) = SubsetHarness.ParseSubset(subset);
+        var (model, error) = SubsetHarness.ParseSubset(subset, XmlReaderLimits.Default.WithMaxDoctypeLength(4_000_000));
         watch.Stop();
 
         await Assert.That(error).IsNull();
         await Assert.That(model).StartsWith("E:a:ANY|PE:p=");
-        await Assert.That(watch.Elapsed).IsLessThan(TimeSpan.FromSeconds(5));
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
     }
 }

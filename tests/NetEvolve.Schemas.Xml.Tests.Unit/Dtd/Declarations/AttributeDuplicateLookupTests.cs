@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Declarations;
 
 using System.Diagnostics;
+using NetEvolve.Schemas.Testing.Complexity;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 
 /// <summary>#1884: the duplicate check of attribute definitions does not scan the list per definition.</summary>
@@ -12,7 +13,7 @@ public class AttributeDuplicateLookupTests
     [Test]
     public async Task AddAttribute_ManyDefinitions_RunsInLinearTime()
     {
-        const int count = 60_000;
+        const int count = 200_000;
         var builder = new DtdDeclarationBuilder("a", null, null);
         var watch = Stopwatch.StartNew();
 
@@ -24,7 +25,7 @@ public class AttributeDuplicateLookupTests
         watch.Stop();
 
         await Assert.That(builder.Build().AttributeLists["a"].Count).IsEqualTo(count);
-        await Assert.That(watch.Elapsed.TotalSeconds).IsLessThan(1.0);
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
     }
 
     [Test]
