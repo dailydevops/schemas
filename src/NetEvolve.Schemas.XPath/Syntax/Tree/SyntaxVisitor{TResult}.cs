@@ -349,6 +349,16 @@ internal abstract class SyntaxVisitor<TResult>
     /// <returns>The result.</returns>
     public virtual TResult? VisitRecordFieldDeclaration(RecordFieldDeclaration node) => default;
 
+    /// <summary>Visits a <see cref="ChoiceItemType"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitChoiceItemType(ChoiceItemType node) => default;
+
+    /// <summary>Visits a <see cref="EnumerationType"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitEnumerationType(EnumerationType node) => default;
+
     /// <summary>Visits a <see cref="AnyArrayTest"/>.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The result.</returns>

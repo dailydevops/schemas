@@ -78,6 +78,11 @@ internal ref partial struct ExpressionParser
                     return test;
                 }
 
+                if (_v40 && IsName(token, "enum"))
+                {
+                    return ParseEnumerationType();
+                }
+
                 if (IsKindTestName(token))
                 {
                     var test = ParseKindTest();
@@ -98,10 +103,23 @@ internal ref partial struct ExpressionParser
 
         if (_v30 && token.Kind == XPathTokenKind.LeftParen)
         {
-            // XPath 3.0 [ParenthesizedItemType]
+            // XPath 3.0 [ParenthesizedItemType]; XPath 4.0 [ChoiceItemType] lists two or more alternatives separated by "|".
             _ = Advance();
             Enter();
             var inner = ParseItemType();
+            if (_v40 && _current.Kind == XPathTokenKind.Pipe)
+            {
+                List<ItemType> alternatives = [inner];
+                while (Accept(XPathTokenKind.Pipe))
+                {
+                    alternatives.Add(ParseItemType());
+                }
+
+                _depth--;
+                Expect(XPathTokenKind.RightParen);
+                return new ChoiceItemType(Span(token.Span.Offset), alternatives);
+            }
+
             _depth--;
             Expect(XPathTokenKind.RightParen);
             return new ParenthesizedItemType(Span(token.Span.Offset), inner);
@@ -127,6 +145,27 @@ internal ref partial struct ExpressionParser
         var value = ParseSequenceType();
         Expect(XPathTokenKind.RightParen);
         return new TypedMapTest(Span(start), key, value);
+    }
+
+    // XPath 4.0 [EnumerationType]: enum("a", "b"), one or more string literals.
+    private EnumerationType ParseEnumerationType()
+    {
+        var start = Advance().Span.Offset;
+        Expect(XPathTokenKind.LeftParen);
+        List<string> values = [];
+        do
+        {
+            if (_current.Kind != XPathTokenKind.StringLiteral)
+            {
+                throw Unexpected();
+            }
+
+            values.Add(UnquoteString(_current));
+            _ = Advance();
+        } while (Accept(XPathTokenKind.Comma));
+
+        Expect(XPathTokenKind.RightParen);
+        return new EnumerationType(Span(start), values);
     }
 
     // XPath 4.0 [AnyRecordType] and [TypedRecordType]: record(*), or record(field, ...) with zero or more fields.

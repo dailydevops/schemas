@@ -211,6 +211,12 @@ internal sealed class TreeFactory
                 Var("x"),
                 SeqType(Make(p => new TypedArrayTest(p, SeqType(Item()))))
             )),
+            Make(s => new InstanceOfExpression(
+                s,
+                Var("x"),
+                SeqType(Make(p => new ChoiceItemType(p, [Item(), Make(a => new AtomicType(a, Q("string", "xs")))])))
+            )),
+            Make(s => new InstanceOfExpression(s, Var("x"), SeqType(Make(p => new EnumerationType(p, ["a", "b"]))))),
             Make(s => new InstanceOfExpression(s, Var("x"), SeqType(Make(p => new AnyRecordTest(p))))),
             Make(s => new InstanceOfExpression(
                 s,
