@@ -89,6 +89,7 @@ internal sealed class XsltOutputDefinitions
         out XsltOutputDefinitions definitions
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(declarations);
         ArgumentNullException.ThrowIfNull(problems);
 
@@ -392,6 +393,8 @@ internal sealed class XsltOutputDefinitions
         out XdmMap map
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var ok = true;
         // XSLT 3.0, 26.1: the parameters of a parameter-document are overridden by the attributes of the declarations.
         var documents = Put(XdmMap.Empty, "omit-xml-declaration", XdmItem.FromBoolean(false));

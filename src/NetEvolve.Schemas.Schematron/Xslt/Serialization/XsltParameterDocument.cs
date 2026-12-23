@@ -47,6 +47,8 @@ internal static class XsltParameterDocument
         out XdmMap parameters
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         parameters = XdmMap.Empty;
         if (loader is null)
         {
