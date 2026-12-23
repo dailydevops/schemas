@@ -511,7 +511,7 @@ internal sealed class StxExpressionParser
 
         var floor = Math.Floor(value);
         var rounded = value - floor >= 0.5 ? floor + 1 : floor;
-        return rounded == 0 && (value < 0 || double.IsNegative(value)) ? -0.0 : rounded;
+        return rounded == 0 && value < 0 ? -0.0 : rounded;
     }
 
     // fn:translate: the first occurrence of a character in the map string decides; a character without a
