@@ -45,6 +45,9 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     // Null when a step is of another kind.
     private readonly AxisPathStep[]? _existence;
 
+    // Whether the last step of the direct walk filters: the walk then enters focuses, and the evaluation restores the one it found.
+    private readonly bool _filtered;
+
     /// <summary>Initializes a new instance of the <see cref="PathNode"/> class.</summary>
     /// <param name="root">How the path starts; <see cref="PathRoot.RootDescendants"/> is handled by the lowering, which adds its step.</param>
     /// <param name="steps">The steps, at least one unless the path starts at the root.</param>
@@ -68,6 +71,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var last = steps.Length - 1;
         _stopsAtFirst = last >= 0 && steps[last].CanLimit && _requirements[last] == XPathOrderRequirement.None;
         _direct = CreateDirect(steps, _requirements);
+        _filtered = _direct is not null && _direct[_direct.Length - 1].Predicates.Count > 0;
 
         // Plain steps that need no ordering are filterable too, so one array serves both walks.
         _existence = _direct ?? CreateDirect(steps, null);
@@ -139,13 +143,19 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var current = new XdmItemList(limit, _location);
         if (_direct is not null)
         {
+            var outer = _filtered ? context.Focus : default;
             try
             {
-                Walk(context, ref current, _limit, _direct);
+                Walk(context, ref current, _limit, _direct, _filtered);
                 return current.ToSequence();
             }
             finally
             {
+                if (_filtered)
+                {
+                    context.RestoreFocus(outer);
+                }
+
                 current.Dispose();
             }
         }
@@ -182,7 +192,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
             var outer = context.Focus;
             try
             {
-                Walk(context, ref found, 1, _existence);
+                Walk(context, ref found, 1, _existence, false);
                 return found.Count > 0;
             }
             finally
@@ -219,7 +229,19 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
         if (_direct is not null)
         {
-            Walk(context, ref results, _limit, _direct);
+            var outer = _filtered ? context.Focus : default;
+            try
+            {
+                Walk(context, ref results, _limit, _direct, _filtered);
+            }
+            finally
+            {
+                if (_filtered)
+                {
+                    context.RestoreFocus(outer);
+                }
+            }
+
             return;
         }
 
@@ -276,7 +298,8 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
                 || (
                     requirements is null
                         ? !step.IsFilterable
-                        : !step.IsPlain || requirements[i] != XPathOrderRequirement.None
+                        : (!step.IsPlain && !IsFilteredLast(step, i, steps.Length))
+                            || requirements[i] != XPathOrderRequirement.None
                 )
             )
             {
@@ -299,10 +322,24 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         return direct;
     }
 
+    // The last step of a path may filter by one predicate that cannot select by position: the candidates of one input are tested in order, so
+    // the first error is the one the list pipeline raises. An earlier step with a predicate, or several predicates, keep the list pipeline,
+    // because the pipeline evaluates a predicate over all candidates before the next one starts.
+    private static bool IsFilteredLast(AxisPathStep step, int index, int length) =>
+        index == length - 1 && step.IsFilterable && step.Predicates.Count == 1;
+
     // Visits the nodes of the steps depth first and adds only those of the last step to the results. Every step keeps the order of its
     // axis and needs no sort or duplicate removal, so the nodes of step i + 1 for the nodes of step i, one after the other, are exactly
     // the nodes the list pipeline delivers. The limit counts the nodes this call adds.
-    private void Walk(XPathEvaluationContext context, ref XdmItemList results, int limit, AxisPathStep[]? plain)
+    // With chargeInputs, every step charges one unit for each input node, as the list pipeline does for the walk of the axis; a path that filters
+    // keeps the work it charged in the list pipeline, while a plain path keeps its lower charge.
+    private void Walk(
+        XPathEvaluationContext context,
+        ref XdmItemList results,
+        int limit,
+        AxisPathStep[]? plain,
+        bool chargeInputs
+    )
     {
         var steps = plain!;
         XPathNode start;
@@ -319,15 +356,22 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         // Axes stay inside one tree, so one binding per step serves every node of the walk.
         var names = start.Tree!.Names;
         Span<XPathNodeMatcher> matchers = stackalloc XPathNodeMatcher[steps.Length];
+        Span<XPathNodeMatcher> operands = stackalloc XPathNodeMatcher[steps.Length];
         Span<int> counts = stackalloc int[steps.Length];
         for (var i = 0; i < steps.Length; i++)
         {
             matchers[i] = steps[i].Test.Bind(names);
+            if (steps[i].Compiled is { } compiled)
+            {
+                operands[i] = compiled.Bind(names);
+            }
         }
 
         var state = new WalkState(
             matchers,
+            operands,
             counts,
+            chargeInputs,
             context.Limits.MaxSequenceSize,
             limit > 0 ? results.Count + limit : 0
         );
@@ -346,17 +390,18 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var last = index == steps.Length - 1;
         var step = steps[index];
         var filtered = step.Predicates.Count > 0;
+        if (state.ChargeInputs)
+        {
+            context.Charge(1);
+        }
+
         var iterator = new XPathAxisIterator(node, step.Axis, state.Matchers[index]);
         while (iterator.MoveNext())
         {
             context.Charge(1);
-            if (filtered)
+            if (filtered && !step.Admits(context, iterator.Current, state.Operands[index]))
             {
-                _ = context.EnterFocus(XdmItem.FromNode(iterator.Current), 1, 1);
-                if (!step.Admits(context))
-                {
-                    continue;
-                }
+                continue;
             }
 
             if (!last)
@@ -385,9 +430,21 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         return true;
     }
 
-    private readonly ref struct WalkState(Span<XPathNodeMatcher> matchers, Span<int> counts, int sizeLimit, int stop)
+    private readonly ref struct WalkState(
+        Span<XPathNodeMatcher> matchers,
+        Span<XPathNodeMatcher> operands,
+        Span<int> counts,
+        bool chargeInputs,
+        int sizeLimit,
+        int stop
+    )
     {
         public Span<XPathNodeMatcher> Matchers { get; } = matchers;
+
+        // The bound node tests of the compiled predicates, by step.
+        public Span<XPathNodeMatcher> Operands { get; } = operands;
+
+        public bool ChargeInputs { get; } = chargeInputs;
 
         public Span<int> Counts { get; } = counts;
 

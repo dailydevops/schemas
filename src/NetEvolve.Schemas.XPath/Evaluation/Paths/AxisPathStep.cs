@@ -54,6 +54,26 @@ internal class AxisPathStep : PathStep
         _predicates = predicates;
     }
 
+    /// <summary>Creates a step, the compiled kind when its only predicate has a shape that needs no focus and no sequences.</summary>
+    /// <param name="axis">The axis.</param>
+    /// <param name="test">The node test; <c>node()</c> when <paramref name="typed"/> does the matching.</param>
+    /// <param name="typed">The matcher of a kind test that carries a type name, <see langword="null"/> for none.</param>
+    /// <param name="predicates">The predicates.</param>
+    /// <returns>The step.</returns>
+    public static AxisPathStep Create(
+        Axis axis,
+        XPathNodeTest test,
+        ItemTypeMatcher? typed,
+        ExecutableNode[] predicates
+    ) =>
+        typed is null && predicates.Length == 1 && NodeTextPredicate.TryCreate(predicates[0]) is { } compiled
+            ? new CompiledAxisPathStep(axis, test, predicates, compiled)
+            : new AxisPathStep(axis, test, typed, predicates);
+
+    /// <summary>Gets the compiled form of the only predicate of the step, <see langword="null"/> for a step without one.</summary>
+    /// <remarks>Only <see cref="CompiledAxisPathStep"/> has one, so a step without it pays nothing.</remarks>
+    public virtual NodeTextPredicate? Compiled => null;
+
     /// <summary>Gets a value indicating whether no predicate can select by position, see <see cref="NonPositionalPredicates"/>; set by the lowering.</summary>
     /// <remarks>Such a predicate decides for each node alone, so a truth test may evaluate it node by node and stop at the first node that passes.</remarks>
     public bool NonPositional { get; set; }
@@ -78,6 +98,17 @@ internal class AxisPathStep : PathStep
         return true;
     }
 
+    /// <summary>Determines whether a candidate node passes every predicate of a filterable step, entering the focus only when a predicate needs it.</summary>
+    /// <param name="context">The evaluation context; the caller restores the focus it had before the first candidate.</param>
+    /// <param name="candidate">The candidate node.</param>
+    /// <param name="matcher">The node test of the compiled predicate, bound to the tree of the candidate; unused without a compiled predicate.</param>
+    /// <exception cref="XPathException">A predicate raises an error.</exception>
+    public virtual bool Admits(XPathEvaluationContext context, in XPathNode candidate, in XPathNodeMatcher matcher)
+    {
+        _ = context.EnterFocus(XdmItem.FromNode(candidate), 1, 1);
+        return Admits(context);
+    }
+
     /// <summary>Gets the predicates that are evaluated per item, after the cutoff.</summary>
     public IReadOnlyList<ExecutableNode> Predicates => _predicates;
 
@@ -92,7 +123,7 @@ internal class AxisPathStep : PathStep
     public AxisPathStep With(ExecutableNode[] predicates, PositionalCutoff? cutoff) =>
         cutoff is { } value
             ? new CutoffAxisPathStep(_axis, _test, _typed?.Value, predicates, value)
-            : new AxisPathStep(_axis, _test, _typed?.Value, predicates);
+            : Create(_axis, _test, _typed?.Value, predicates);
 
     /// <summary>Gets the axis.</summary>
     public Axis Axis => _axis;
