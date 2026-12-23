@@ -1,0 +1,233 @@
+namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
+
+using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner.Qt3Fixtures;
+
+/// <summary>The selection logic of the XQuery 1.0 runner, asserted on small catalog fixtures; no network.</summary>
+public class Qt3Xq10SelectionTests
+{
+    private static Qt3Xq10Selection Select(string setBody)
+    {
+        using var temp = new TempDirectory();
+        return Qt3Xq10Selector.Select(WriteSuite(temp, ("set", setBody)));
+    }
+
+    private static Qt3Xq10Selection SelectCase(string dependencies, string result = "<assert-true/>") =>
+        Select(TestCase("c1", dependencies, result));
+
+    [Test]
+    [Arguments("XQ10", true)]
+    [Arguments("XQ10+", true)]
+    [Arguments("XP20 XQ10", true)]
+    [Arguments("XQ10+ XP20+", true)]
+    [Arguments("XQ10 XQ30", true)]
+    [Arguments("XQ30+", false)]
+    [Arguments("XQ30", false)]
+    [Arguments("XQ31+", false)]
+    [Arguments("XP30+ XQ30+", false)]
+    [Arguments("XP20+", false)]
+    [Arguments("XP20", false)]
+    [Arguments("XT30+", false)]
+    public async Task Select_SpecToken_SelectsOnlyXQuery10(string spec, bool selected)
+    {
+        var selection = SelectCase(Dependency("spec", spec));
+
+        await Assert.That(selection.Cases.Selected.Count).IsEqualTo(selected ? 1 : 0);
+        await Assert.That(selection.NotApplicable).IsEqualTo(selected ? 0 : 1);
+        await Assert.That(selection.Cases.Excluded).IsEmpty();
+    }
+
+    [Test]
+    public async Task Select_CaseWithoutSpecDependency_IsNotApplicable()
+    {
+        var selection = Select(TestCase("c1"));
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.NotApplicable).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Select_SetAndCaseSpecDependencies_AreAnded()
+    {
+        var selection = Select(
+            Dependency("spec", "XQ10+")
+                + TestCase("ok", Dependency("spec", "XQ10+"))
+                + TestCase("inherits")
+                + TestCase("later", Dependency("spec", "XQ30+"))
+                + TestCase("xpath-only", Dependency("spec", "XP20+"))
+        );
+
+        await Assert.That(selection.Cases.Selected.Select(c => c.Id)).IsEquivalentTo(["set/ok", "set/inherits"]);
+        await Assert.That(selection.NotApplicable).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task Select_SpecDependencyNotSatisfied_Negates()
+    {
+        var selection = Select(
+            TestCase("absent", Dependency("spec", "XQ10", "false") + Dependency("spec", "XQ10+"))
+        );
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.NotApplicable).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("schemaImport", "schema-aware")]
+    [Arguments("schemaValidation", "schema-aware")]
+    [Arguments("staticTyping", "static typing")]
+    [Arguments("serialization", "serialization")]
+    [Arguments("XQUpdate", "Update")]
+    [Arguments("Scripting", "Scripting")]
+    [Arguments("FullText", "Full Text")]
+    public async Task Select_FeatureOfAnExcludedArea_IsExcludedWithReason(string feature, string area)
+    {
+        var selection = SelectCase(Dependency("spec", "XQ10+") + Dependency("feature", feature));
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].CaseId).IsEqualTo("set/c1");
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains($"feature {feature}");
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains(area);
+    }
+
+    [Test]
+    public async Task Select_FeatureDependencyNotSatisfied_StaysSelected()
+    {
+        var selection = SelectCase(Dependency("spec", "XQ10+") + Dependency("feature", "schemaImport", "false"));
+
+        await Assert.That(selection.Cases.Selected).HasSingleItem();
+    }
+
+    [Test]
+    public async Task Select_SetLevelFeature_ExcludesEveryCaseOfTheSet()
+    {
+        var selection = Select(
+            Dependency("spec", "XQ10+")
+                + Dependency("feature", "schemaImport")
+                + TestCase("a")
+                + TestCase("b")
+        );
+
+        await Assert.That(selection.Cases.Excluded.Select(e => e.CaseId)).IsEquivalentTo(["set/a", "set/b"]);
+    }
+
+    [Test]
+    [Arguments("<serialization-matches>x</serialization-matches>")]
+    [Arguments("<assert-serialization-error code=\"SENR0001\"/>")]
+    [Arguments("<any-of><assert-true/><serialization-matches>x</serialization-matches></any-of>")]
+    [Arguments("<all-of><assert-true/><any-of><assert-serialization-error code=\"SEPM0004\"/></any-of></all-of>")]
+    public async Task Select_SerializationAssertion_IsExcludedAlsoInsideACompoundAssertion(string result)
+    {
+        var selection = SelectCase(Dependency("spec", "XQ10+"), result);
+
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("serialization");
+    }
+
+    [Test]
+    [Arguments("collection('urn:c')")]
+    [Arguments("fn:collection()")]
+    [Arguments("count(fn:uri-collection('urn:c'))")]
+    public async Task Select_QueryThatUsesACollection_IsExcludedWithReason(string query)
+    {
+        var selection = Select(
+            Dependency("spec", "XQ10+")
+                + $"<test-case name=\"c1\"><test>{query}</test><result><assert-true/></result></test-case>"
+        );
+
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("fn:collection");
+    }
+
+    [Test]
+    public async Task Select_CaseWithModuleFiles_IsExcludedAsAFileSystemModuleCase()
+    {
+        var selection = Select(
+            Dependency("spec", "XQ10+")
+                + "<test-case name=\"m\"><module uri=\"urn:m\" file=\"m.xq\"/><test>1</test><result><assert-true/></result></test-case>"
+                + TestCase("plain")
+        );
+
+        await Assert.That(selection.Cases.Selected.Select(c => c.Id)).IsEquivalentTo(["set/plain"]);
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].CaseId).IsEqualTo("set/m");
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("module files");
+    }
+
+    [Test]
+    public async Task Select_CaseOfAnEnvironmentWithModuleFiles_IsExcluded()
+    {
+        var selection = Select(
+            Dependency("spec", "XQ10+")
+                + "<environment name=\"mods\"><module uri=\"urn:m\" file=\"m.xq\"/></environment>"
+                + "<test-case name=\"viaEnv\"><environment ref=\"mods\"/><test>1</test><result><assert-true/></result></test-case>"
+        );
+
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("module files");
+    }
+
+    [Test]
+    [Arguments("xml-version", "1.1", "XML 1.1")]
+    [Arguments("xsd-version", "1.1", "XSD 1.1")]
+    [Arguments("feature", "non_unicode_codepoint_collation", "collation")]
+    public async Task Select_HostLimitOfTheXPathRunner_IsExcludedWithTheSameReason(
+        string type,
+        string value,
+        string text
+    )
+    {
+        var selection = SelectCase(Dependency("spec", "XQ10+") + Dependency(type, value));
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains(text);
+    }
+
+    [Test]
+    public async Task Select_NotApplicableSpecWinsOverAnExcludedFeature()
+    {
+        var selection = SelectCase(Dependency("spec", "XQ30+") + Dependency("feature", "schemaImport"));
+
+        await Assert.That(selection.Cases.Excluded).IsEmpty();
+        await Assert.That(selection.NotApplicable).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Select_EveryExclusion_NamesItsReason()
+    {
+        var selection = Select(
+            Dependency("spec", "XQ10+")
+                + TestCase("a", Dependency("feature", "schemaImport"))
+                + TestCase("b", Dependency("feature", "staticTyping"))
+                + TestCase("c", result: "<serialization-matches>x</serialization-matches>")
+        );
+
+        await Assert.That(selection.Cases.Excluded).Count().IsEqualTo(3);
+        await Assert.That(selection.Cases.Excluded.All(e => e.Reason.Length > 0)).IsTrue();
+    }
+
+    [Test]
+    public async Task Exclusions_EveryEntry_NamesAReasonAndADecision()
+    {
+        var entries = Qt3Xq10Exclusions.Entries;
+
+        await Assert.That(entries).IsNotEmpty();
+        await Assert.That(entries.All(e => !string.IsNullOrWhiteSpace(e.Reason))).IsTrue();
+        await Assert.That(entries.All(e => !string.IsNullOrWhiteSpace(e.Decision))).IsTrue();
+        await Assert.That(entries.Select(e => $"{e.Kind} {e.Match}").Distinct().Count()).IsEqualTo(entries.Count);
+    }
+
+    [Test]
+    [Arguments("Update")]
+    [Arguments("Scripting")]
+    [Arguments("Full Text")]
+    [Arguments("schema-aware")]
+    [Arguments("static typing")]
+    [Arguments("serialization")]
+    [Arguments("fn:collection")]
+    [Arguments("module files")]
+    public async Task Exclusions_EveryAreaOfDecisionD5_HasAnEntry(string area) =>
+        await Assert.That(Qt3Xq10Exclusions.Entries.Any(e => e.Reason.Contains(area, StringComparison.Ordinal))).IsTrue();
+}

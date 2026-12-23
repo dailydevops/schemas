@@ -1,0 +1,75 @@
+namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Engine;
+
+using NetEvolve.Schemas.Conformance.Results;
+using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner.Qt3Fixtures;
+
+/// <summary>The XQuery engine behind the runner seam, on hand-written catalog fragments; no network.</summary>
+public class Qt3Xq10EngineTests
+{
+    private const string Environment =
+        "<environment name=\"e\"><namespace prefix=\"p\" uri=\"urn:p\"/><source role=\".\" file=\"doc.xml\"/></environment>";
+
+    private static CaseOutcome Run(string query, string assertion, string? document = null)
+    {
+        using var directory = new TempDirectory();
+        var body =
+            (document is null ? string.Empty : Environment)
+            + $"<test-case name=\"c1\">{(document is null ? string.Empty : "<environment ref=\"e\"/>")}<test><![CDATA[{query}]]></test><result>{assertion}</result></test-case>";
+        var root = WriteSuite(directory, ("set", body));
+        if (document is not null)
+        {
+            File.WriteAllText(Path.Combine(directory.Path, "doc.xml"), document);
+        }
+
+        var testCase = Qt3CatalogReader.Read(root)[0].Cases[0];
+        return Qt3Runner.Run(testCase, new Qt3Xq10Engine(root)).Outcome;
+    }
+
+    [Test]
+    public async Task Evaluate_BodyOnlyQuery_ReturnsTheValueOfTheXPathExpression() =>
+        await Assert.That(Run("1 + 1", "<assert-eq>2</assert-eq>")).IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_VersionDeclarationAndStringLiteralRules_AreThoseOfXQuery() =>
+        await Assert
+            .That(Run("xquery version \"1.0\"; \"a&amp;b\"", "<assert-string-value>a&amp;b</assert-string-value>"))
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_ContextItemOfTheEnvironment_IsBound() =>
+        await Assert
+            .That(Run("count(/doc/a)", "<assert-eq>2</assert-eq>", "<doc><a/><a/></doc>"))
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_NamespaceOfTheEnvironment_IsDeclared() =>
+        await Assert
+            .That(Run("count(/doc/p:a)", "<assert-eq>1</assert-eq>", "<doc xmlns:p=\"urn:p\"><p:a/></doc>"))
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_DynamicError_IsTheErrorCodeOfTheSpecification() =>
+        await Assert.That(Run("1 div 0", "<error code=\"FOAR0001\"/>")).IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_StaticError_IsTheErrorCodeOfTheSpecification() =>
+        await Assert
+            .That(Run("xquery version \"3.0\"; 1", "<error code=\"XQST0031\"/>"))
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_UnsupportedSyntax_IsNeverAWildcardErrorPass() =>
+        // The constructor syntax is not implemented yet: the parse error is XPST0003, a specific code, so error code="*" would pass,
+        // but an assertion of another value fails.
+        await Assert.That(Run("<a/>", "<assert-xml><![CDATA[<a/>]]></assert-xml>")).IsEqualTo(CaseOutcome.Fail);
+
+    [Test]
+    public async Task Evaluate_AssertionExpression_SeesTheResultVariable() =>
+        await Assert.That(Run("(1, 2, 3)", "<assert>count($result) = 3</assert>")).IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_PrefixesNoneDeclared_AreNotPredeclaredBeyondTheStaticContext() =>
+        // math is not predeclared in XQuery 1.0, so the use of an undeclared prefix is XPST0081.
+        await Assert.That(Run("math:pi() gt 3", "<error code=\"XPST0081\"/>")).IsEqualTo(CaseOutcome.Pass);
+}

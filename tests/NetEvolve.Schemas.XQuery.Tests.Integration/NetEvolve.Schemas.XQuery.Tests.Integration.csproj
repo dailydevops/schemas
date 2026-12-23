@@ -2,8 +2,50 @@
   <PropertyGroup>
     <!-- The net9.0 leg runs the netstandard2.0 build of the library; net10.0 and net11.0 resolve their builds on their own. -->
     <LibraryLegTargetFramework Condition="'$(TargetFramework)' == 'net9.0'">TargetFramework=netstandard2.0</LibraryLegTargetFramework>
+    <XPathQt3>../NetEvolve.Schemas.XPath.Tests.Integration/Qt3</XPathQt3>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../NetEvolve.Schemas.Conformance/NetEvolve.Schemas.Conformance.csproj" />
     <ProjectReference Include="../../src/NetEvolve.Schemas.XQuery/NetEvolve.Schemas.XQuery.csproj" SetTargetFramework="$(LibraryLegTargetFramework)" />
+    <ProjectReference Include="../../src/NetEvolve.Schemas.XPath/NetEvolve.Schemas.XPath.csproj" SetTargetFramework="$(LibraryLegTargetFramework)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The QT3 runner, the assertion checkers, and the environment reader of the XPath conformance work, linked by name (no test class) so that the XQuery runner shares them and nothing is run twice. -->
+    <Compile Include="$(XPathQt3)/Runner/Qt3Case.cs" Link="Qt3/Shared/Runner/Qt3Case.cs" />
+    <Compile Include="$(XPathQt3)/Runner/Qt3CatalogReader.cs" Link="Qt3/Shared/Runner/Qt3CatalogReader.cs" />
+    <Compile Include="$(XPathQt3)/Runner/Qt3Dependency.cs" Link="Qt3/Shared/Runner/Qt3Dependency.cs" />
+    <Compile Include="$(XPathQt3)/Runner/Qt3Exclusion.cs" Link="Qt3/Shared/Runner/Qt3Exclusion.cs" />
+    <Compile Include="$(XPathQt3)/Runner/Qt3Selection.cs" Link="Qt3/Shared/Runner/Qt3Selection.cs" />
+    <Compile Include="$(XPathQt3)/Runner/Qt3TestSet.cs" Link="Qt3/Shared/Runner/Qt3TestSet.cs" />
+    <Compile Include="$(XPathQt3)/Runner/Qt3Runner.cs" Link="Qt3/Shared/Runner/Qt3Runner.cs" />
+    <Compile Include="$(XPathQt3)/Runner/IQt3Engine.cs" Link="Qt3/Shared/Runner/IQt3Engine.cs" />
+    <Compile Include="$(XPathQt3)/Runner/Qt3FailureMessage.cs" Link="Qt3/Shared/Runner/Qt3FailureMessage.cs" />
+    <Compile Include="$(XPathQt3)/Runner/FakeEngine.cs" Link="Qt3/Shared/Runner/FakeEngine.cs" />
+    <Compile Include="$(XPathQt3)/Runner/Qt3Fixtures.cs" Link="Qt3/Shared/Runner/Qt3Fixtures.cs" />
+    <Compile Include="$(XPathQt3)/Runner/TempDirectory.cs" Link="Qt3/Shared/Runner/TempDirectory.cs" />
+    <Compile Include="$(XPathQt3)/Runner/UnboundEngine.cs" Link="Qt3/Shared/Runner/UnboundEngine.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Compound/CompoundAssertionChecker.cs" Link="Qt3/Shared/Assertions/Compound/CompoundAssertionChecker.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Evaluated/EvaluatedAssertionChecker.cs" Link="Qt3/Shared/Assertions/Evaluated/EvaluatedAssertionChecker.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Static/EngineResult.cs" Link="Qt3/Shared/Assertions/Static/EngineResult.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Static/StaticAssertionChecker.cs" Link="Qt3/Shared/Assertions/Static/StaticAssertionChecker.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Static/QName.cs" Link="Qt3/Shared/Assertions/Static/QName.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Static/AssertionVerdict.cs" Link="Qt3/Shared/Assertions/Static/AssertionVerdict.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Static/Qt3Assertion.cs" Link="Qt3/Shared/Assertions/Static/Qt3Assertion.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Static/EngineResultKind.cs" Link="Qt3/Shared/Assertions/Static/EngineResultKind.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Structural/AssertXmlChecker.cs" Link="Qt3/Shared/Assertions/Structural/AssertXmlChecker.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Structural/SetMovement.cs" Link="Qt3/Shared/Assertions/Structural/SetMovement.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Structural/StructuralMovement.cs" Link="Qt3/Shared/Assertions/Structural/StructuralMovement.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Structural/StructuralAssertionChecker.cs" Link="Qt3/Shared/Assertions/Structural/StructuralAssertionChecker.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Structural/PrefixlessSink.cs" Link="Qt3/Shared/Assertions/Structural/PrefixlessSink.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3Collection.cs" Link="Qt3/Shared/Engine/Qt3Collection.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3Resource.cs" Link="Qt3/Shared/Engine/Qt3Resource.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3Schema.cs" Link="Qt3/Shared/Engine/Qt3Schema.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3Namespace.cs" Link="Qt3/Shared/Engine/Qt3Namespace.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3Source.cs" Link="Qt3/Shared/Engine/Qt3Source.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3Param.cs" Link="Qt3/Shared/Engine/Qt3Param.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3Environment.cs" Link="Qt3/Shared/Engine/Qt3Environment.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3EnvironmentReader.cs" Link="Qt3/Shared/Engine/Qt3EnvironmentReader.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3EnvironmentCatalog.cs" Link="Qt3/Shared/Engine/Qt3EnvironmentCatalog.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3SourceResolver.cs" Link="Qt3/Shared/Engine/Qt3SourceResolver.cs" />
   </ItemGroup>
 </Project>
