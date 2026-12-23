@@ -63,6 +63,20 @@ internal sealed class DeepEqualFunction : SequenceFunction, ICollationAware
         return true;
     }
 
+    /// <summary>Determines whether two items are deep-equal, the comparison that <c>fn:starts-with-subsequence</c> and its companions use by default.</summary>
+    /// <param name="first">The first item.</param>
+    /// <param name="second">The second item.</param>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="collation">The collation that compares the strings.</param>
+    /// <returns><see langword="true"/> when the items are deep-equal.</returns>
+    /// <exception cref="XPathException">A function item is neither a map nor an array (FOTY0015).</exception>
+    internal static bool ItemsEqual(
+        in XdmItem first,
+        in XdmItem second,
+        XPathEvaluationContext context,
+        XPathCollation collation
+    ) => ItemsEqual(in first, in second, context, collation, 1);
+
     private static bool ItemsEqual(
         in XdmItem first,
         in XdmItem second,
