@@ -1,8 +1,11 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V40;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.FunctionItems;
 using static NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V30.XPath30Dump;
 
@@ -162,6 +165,22 @@ public class XPath40StringTemplateTests
     [Test]
     public async Task Evaluate_Template_FeedsAnOperator() =>
         await Assert.That(Run("`a{1}` || `{2}b`")).IsEqualTo("string:a12b");
+
+    [Test]
+    [Arguments("`a{1}b`")]
+    [Arguments("``")]
+    [Arguments("`{ `x` }`")]
+    public async Task Infer_Template_IsExactlyOneString(string text)
+    {
+        _ = XPathParser.TryParse(text, XPathVersion.V40, 100, out var syntax, out _);
+        var inferrer = new StaticTypeInferrer(StaticTypeEnvironment.Create(XPathStaticContext.Default));
+
+        await Assert.That(inferrer.Infer(syntax!).ToString()).IsEqualTo("xs:string");
+    }
+
+    [Test]
+    public async Task Evaluate_VariablePartWithAFunctionItem_FailsWithFOTY0013() =>
+        await Assert.That(FunctionItemFixture.Code("`a{ true#0 }`", version: XPathVersion.V40)).IsEqualTo("FOTY0013");
 
     private static string Run(string expression) => FunctionItemFixture.Run(expression, version: XPathVersion.V40);
 }
