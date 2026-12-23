@@ -9,8 +9,33 @@ using NetEvolve.Schemas.Schematron.Seams;
 public class StxPatternMatcherTests
 {
     // Chain notation, space separated, node last: "a p:b @c #text #cdata #comment ?target". Empty is the document node.
+    // An element token may carry attributes: "a{b=x,c=y}"; an attribute token its value: "@b=x".
     private static StxNodeEvent ToEvent(string token)
     {
+        var open = token.IndexOf('{', System.StringComparison.Ordinal);
+        if (open > 0)
+        {
+            var attributes = token[(open + 1)..^1]
+                .Split(',', System.StringSplitOptions.RemoveEmptyEntries)
+                .Select(a => a.Split('='))
+                .ToDictionary(a => a[0], a => a[1]);
+            var bare = ToEvent(token[..open]);
+            return new StxNodeEvent(bare.Kind, bare.Prefix, bare.LocalName, bare.NamespaceUri, attributes: attributes);
+        }
+
+        var equals = token.IndexOf('=', System.StringComparison.Ordinal);
+        if (equals > 0 && token[0] == '@')
+        {
+            var bare = ToEvent(token[..equals]);
+            return new StxNodeEvent(
+                bare.Kind,
+                bare.Prefix,
+                bare.LocalName,
+                bare.NamespaceUri,
+                value: token[(equals + 1)..]
+            );
+        }
+
         if (token == "#text")
         {
             return new StxNodeEvent(StxNodeKind.Text);
@@ -51,6 +76,49 @@ public class StxPatternMatcherTests
         }
         var events = chain.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).Select(ToEvent).ToList();
         return StxPatternMatcher.IsMatch(p, events);
+    }
+
+    [Test]
+    [Arguments("a[@b]", "a{b=x}", true)]
+    [Arguments("a[@b]", "a{c=x}", false)]
+    [Arguments("a[@b]", "a", false)]
+    [Arguments("a[@b='x']", "a{b=x}", true)]
+    [Arguments("a[@b='x']", "a{b=y}", false)]
+    [Arguments("a[@b='x' and @c='y']", "a{b=x,c=y}", true)]
+    [Arguments("a[@b='x' and @c='y']", "a{b=x,c=z}", false)]
+    [Arguments("a[@b='x' or @c='y']", "a{b=q,c=y}", true)]
+    [Arguments("a[not(@b)]", "a{c=x}", true)]
+    [Arguments("a[not(@b)]", "a{b=x}", false)]
+    [Arguments("a[starts-with(@b,'x')]", "a{b=xy}", true)]
+    [Arguments("a[@n > 3]", "a{n=10}", true)]
+    [Arguments("a[@n > 3]", "a{n=2}", false)]
+    [Arguments("b[@c]", "a{c=x} b", false)]
+    [Arguments("a[@c]/b", "a{c=x} b", true)]
+    [Arguments("a[@c]/b", "a{d=x} b", false)]
+    [Arguments("a[@c]//b", "a{c=x} m b", true)]
+    [Arguments("a[@c]//b", "a{d=x} m b", false)]
+    [Arguments("a[@c]//b[@d]", "a{c=x} m{z=1} b{d=1}", true)]
+    [Arguments("a[@c]//b[@d]", "a{c=x} m b", false)]
+    [Arguments("//a[@c]/b", "r a{c=x} b", true)]
+    [Arguments("a[@c] | b", "b", true)]
+    [Arguments("a[@c] | b", "a", false)]
+    [Arguments("a/@b[.='x']", "a @b=x", true)]
+    [Arguments("a/@b[.='x']", "a @b=y", false)]
+    [Arguments("@b[.='x']", "a{b=x} @b=x", true)]
+    [Arguments("node()[@b]", "#text", false)]
+    [Arguments("node()[@b]", "a{b=1}", true)]
+    public async Task IsMatch_WithAnAttributePredicate_TestsTheAttributesOfTheStepNode(
+        string pattern,
+        string chain,
+        bool expected
+    ) => await Assert.That(Match(pattern, chain)).IsEqualTo(expected);
+
+    [Test]
+    public async Task IsMatch_WithAPredicate_ChecksTheAttributesOfTheMatchedAncestor()
+    {
+        // The predicate of an ancestor step reads that ancestor's own attributes, not the node's.
+        await Assert.That(Match("a[@c]/b[@d]", "a{c=1} b{d=1}")).IsTrue();
+        await Assert.That(Match("a[@c]/b[@d]", "a{d=1} b{c=1}")).IsFalse();
     }
 
     [Test]

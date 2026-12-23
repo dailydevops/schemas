@@ -22,6 +22,7 @@ public class StxPatternParserTests
                         + s.Test.Kind
                         + (s.Test.Prefix is null ? "" : $"[{s.Test.Prefix}]")
                         + (s.Test.LocalName is null ? "" : $"[{s.Test.LocalName}]")
+                        + (s.Predicate is null ? "" : "[?]")
                     )
                 )
             )
@@ -53,6 +54,13 @@ public class StxPatternParserTests
     [Arguments("processing-instruction('t')", "/ProcessingInstruction[t]")]
     [Arguments("a/text()", "/Name[a] /Text")]
     [Arguments("a-b.c_d", "/Name[a-b.c_d]")]
+    [Arguments("a[@b]", "/Name[a][?]")]
+    [Arguments("a[@b='x']/c", "/Name[a][?] /Name[c]")]
+    [Arguments("a/c[ @b = 'x' and @d ]", "/Name[a] /Name[c][?]")]
+    [Arguments("@b[.='x']", "/@Name[b][?]")]
+    [Arguments("a[@b='x]']//c[@d]", "/Name[a][?] //Name[c][?]")]
+    [Arguments("a[@b] | c[not(@d)]", "/Name[a][?]|/Name[c][?]")]
+    [Arguments("/a[@b]/@c", "ABS /Name[a][?] /@Name[c]")]
     public async Task TryParse_OfAValidPattern_BuildsTheTree(string text, string expected)
     {
         var parsed = StxPatternParser.TryParse(text, new DocumentLocation(Source, 1, 1), out var pattern, out _);
@@ -62,10 +70,21 @@ public class StxPatternParserTests
     }
 
     [Test]
-    [Arguments("a[1]", "Predicates", 1, 2)]
-    [Arguments("a[b]/c", "Predicates", 1, 2)]
-    [Arguments("a[1][2]", "Predicates", 1, 2)]
-    [Arguments("a/@b[.='x']", "Predicates", 1, 5)]
+    [Arguments("a[1]", "positional", 1, 3)]
+    [Arguments("a[position()=1]", "position()", 1, 3)]
+    [Arguments("a[@b][@c]", "one predicate", 1, 6)]
+    [Arguments("a[@b] [@c]", "one predicate", 1, 7)]
+    [Arguments("a[b]/c", "not streamable", 1, 3)]
+    [Arguments("a[parent::b]", "not streamable", 1, 3)]
+    [Arguments("a[ancestor::b]", "not streamable", 1, 3)]
+    [Arguments("a[@b", "Unterminated predicate", 1, 3)]
+    [Arguments("a[@b='x]", "Unterminated predicate", 1, 3)]
+    [Arguments("a[]", "empty", 1, 3)]
+    [Arguments("a[ ]", "empty", 1, 3)]
+    [Arguments("a[.='x']", "context item", 1, 3)]
+    [Arguments("a[@b=]", "operand", 1, 6)]
+    [Arguments("a[@b]x", "Unexpected", 1, 6)]
+    [Arguments("\nb[@a=@]", "attribute step", 2, 7)]
     [Arguments("parent::a", "reverse axis", 1, 1)]
     [Arguments("a/ancestor::b", "reverse axis", 1, 3)]
     [Arguments("ancestor-or-self::a", "reverse axis", 1, 1)]
@@ -108,13 +127,12 @@ public class StxPatternParserTests
     }
 
     [Test]
-    public async Task TryParse_OfAPredicate_SaysItIsNotSupportedYet()
+    public async Task TryParse_OfAPredicateOnALaterLine_PositionsTheProblemInsideTheExpression()
     {
-        _ = StxPatternParser.TryParse("a[1]", new DocumentLocation(Source, 1, 1), out _, out var problem);
+        _ = StxPatternParser.TryParse("a/\n  b[@c=]", new DocumentLocation(Source, 5, 9), out _, out var problem);
 
-        await Assert
-            .That(problem.Message)
-            .IsEqualTo("Predicates in STX patterns are not supported yet; use a pattern without a predicate.");
+        await Assert.That(problem.Location.Line).IsEqualTo(6);
+        await Assert.That(problem.Location.Column).IsEqualTo(8);
     }
 
     [Test]

@@ -57,9 +57,16 @@ internal sealed class StxExpressionParser
     };
 
     private readonly string _text;
+    private readonly bool _positionFree;
+    private readonly bool _allowContextItem;
     private int _pos;
 
-    private StxExpressionParser(string text) => _text = text;
+    private StxExpressionParser(string text, bool positionFree, bool allowContextItem)
+    {
+        _text = text;
+        _positionFree = positionFree;
+        _allowContextItem = allowContextItem;
+    }
 
     /// <summary>Parses an expression.</summary>
     /// <param name="text">The expression text.</param>
@@ -72,11 +79,28 @@ internal sealed class StxExpressionParser
         DocumentLocation location,
         out StxExpression expression,
         out SchematronProblem problem
+    ) => TryParse(text, location, positionFree: false, allowContextItem: true, out expression, out problem);
+
+    /// <summary>Parses an expression, optionally restricted to what a pattern predicate may use.</summary>
+    /// <param name="text">The expression text.</param>
+    /// <param name="location">The location of the first character of <paramref name="text"/>.</param>
+    /// <param name="positionFree">Whether <c>position()</c> is rejected.</param>
+    /// <param name="allowContextItem">Whether <c>.</c> (and the functions defaulting to it) are allowed.</param>
+    /// <param name="expression">The expression, or an empty one on failure.</param>
+    /// <param name="problem">The first problem on failure.</param>
+    /// <returns><see langword="true"/> when the text is a supported expression.</returns>
+    internal static bool TryParse(
+        string text,
+        DocumentLocation location,
+        bool positionFree,
+        bool allowContextItem,
+        out StxExpression expression,
+        out SchematronProblem problem
     )
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        var parser = new StxExpressionParser(text);
+        var parser = new StxExpressionParser(text, positionFree, allowContextItem);
         try
         {
             var evaluate = parser.ParseOr();
@@ -246,6 +270,11 @@ internal sealed class StxExpressionParser
                     throw new SyntaxError(_pos, "The parent step '..' is not streamable.");
                 }
 
+                if (!_allowContextItem)
+                {
+                    throw ContextItemNotAllowed(_pos);
+                }
+
                 _pos++;
                 return c => c.Value;
             case '\'' or '"':
@@ -402,7 +431,7 @@ internal sealed class StxExpressionParser
         return BindFunction(name, start, [.. args]);
     }
 
-    private static Eval BindFunction(string name, int start, Eval[] a)
+    private Eval BindFunction(string name, int start, Eval[] a)
     {
         if (NotStreamable.Contains(name))
         {
@@ -427,6 +456,19 @@ internal sealed class StxExpressionParser
                 start,
                 $"The function {name}() does not take {a.Length} argument(s); expected {expected}."
             );
+        }
+
+        if (name == "position" && _positionFree)
+        {
+            throw new SyntaxError(
+                start,
+                "position() is not allowed in a pattern predicate; a predicate must be position-free."
+            );
+        }
+
+        if (!_allowContextItem && a.Length == 0 && name is "string" or "string-length" or "normalize-space" or "number")
+        {
+            throw ContextItemNotAllowed(start);
         }
 
         // The optional first argument defaults to the context item.
@@ -570,6 +612,12 @@ internal sealed class StxExpressionParser
     }
 
     private static bool IsNameStart(char c) => char.IsLetter(c) || c == '_';
+
+    private static SyntaxError ContextItemNotAllowed(int offset) =>
+        new(
+            offset,
+            "The context item is not available here; the value of an element is not known at its start tag. Use '@name' or test an attribute."
+        );
 
     private static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '-' or '.';
 
