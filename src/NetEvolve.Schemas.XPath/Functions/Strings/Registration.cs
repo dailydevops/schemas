@@ -48,6 +48,19 @@ internal static class Registration
         builder.Add(new CodepointsToStringFunction());
         builder.Add(new StringToCodepointsFunction());
 
+        // The functions that Functions and Operators 4.0 adds; each one is visible in XPath 4.0 only (#50, #2773).
+        builder.Add(new TrimSpaceFunction());
+        builder.Add(new IndexOfSubstringFunction());
+        builder.Add(new SubstringBeforeLastFunction());
+        builder.Add(new SubstringAfterLastFunction());
+        builder.Add(new CharFunction());
+        builder.Add(new CharactersFunction());
+        builder.Add(new GraphemesFunction());
+        builder.Add(new PadStringFunction());
+        builder.Add(new CollationFunction());
+        builder.Add(new CollationAvailableFunction());
+        builder.Add(new HashFunction());
+
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("concat", "xs:string");
         builder.Declare("string-join", "xs:string");
@@ -65,5 +78,16 @@ internal static class Registration
         builder.Declare("substring-after", "xs:string");
         builder.Declare("codepoints-to-string", "xs:string");
         builder.Declare("string-to-codepoints", "xs:integer*");
+        builder.Declare("trim-space", "xs:string");
+        builder.Declare("index-of-substring", "xs:integer*");
+        builder.Declare("substring-before-last", "xs:string");
+        builder.Declare("substring-after-last", "xs:string");
+        builder.Declare("char", "xs:string");
+        builder.Declare("characters", "xs:string*");
+        builder.Declare("graphemes", "xs:string*");
+        builder.Declare("pad-string", "xs:string");
+        builder.Declare("collation", "xs:string");
+        builder.Declare("collation-available", "xs:boolean");
+        builder.Declare("hash", "xs:hexBinary?");
     }
 }

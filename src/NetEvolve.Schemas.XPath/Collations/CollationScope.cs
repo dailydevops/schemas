@@ -37,6 +37,12 @@ internal sealed class CollationScope
     /// <summary>Gets the default collation: the one of a call without a collation argument, and the answer of <c>fn:default-collation</c>.</summary>
     public XPathCollation DefaultCollation => _default;
 
+    /// <summary>Asks whether a collation URI is recognized, the question that <c>fn:collation-available</c> answers.</summary>
+    /// <param name="uri">The collation URI, absolute or relative.</param>
+    /// <returns><see langword="true"/> when the same lookup that raises FOCH0002 finds a collation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
+    public bool IsAvailable(string uri) => _registry.TryResolve(uri, _staticBaseUri, out _);
+
     /// <summary>Resolves the collation argument of a call.</summary>
     /// <param name="arguments">The converted arguments of the call.</param>
     /// <param name="index">The position of the collation argument; a call with fewer arguments, or an empty argument, uses the default collation.</param>

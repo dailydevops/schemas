@@ -104,6 +104,7 @@ internal static class XPathErrorCodes
         "FOCH0004",
         "Collation does not support collation units."
     );
+    internal static readonly XPathErrorCode FOHA0001 = Define("FOHA0001", "Unsupported hash algorithm.");
     internal static readonly XPathErrorCode FODC0001 = Define("FODC0001", "No context document.");
     internal static readonly XPathErrorCode FODC0002 = Define("FODC0002", "Error retrieving resource.");
     internal static readonly XPathErrorCode FODC0003 = Define("FODC0003", "Function stability not defined.");

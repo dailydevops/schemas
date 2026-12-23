@@ -100,8 +100,11 @@ public class XPathErrorCodesTests
     // XML Path Language (XPath) 4.0 (editor's draft), appendix "Error Conditions": the conditions that record types add.
     private static readonly string[] XPath40Codes = ["XPST0021"];
 
+    // XPath and XQuery Functions and Operators 4.0 (editor's draft), error summary: the condition that fn:hash adds.
+    private static readonly string[] Functions40Codes = ["FOHA0001"];
+
     public static IEnumerable<string> AllCodes() =>
-        [.. XPath20Codes, .. FunctionsCodes, .. XPath30Codes, .. XPath31Codes, .. XPath40Codes];
+        [.. XPath20Codes, .. FunctionsCodes, .. XPath30Codes, .. XPath31Codes, .. XPath40Codes, .. Functions40Codes];
 
     private static HashSet<string> TableCodes(string prefix)
     {
@@ -143,8 +146,8 @@ public class XPathErrorCodesTests
             .. XPath30Codes.Concat(XPath31Codes).Where(static c => c.StartsWith("FO", StringComparison.Ordinal)),
         ];
 
-        await Assert.That(table.SetEquals([.. FunctionsCodes, .. foCodes])).IsTrue();
-        await Assert.That(table.Count).IsEqualTo(FunctionsCodes.Length + foCodes.Length);
+        await Assert.That(table.SetEquals([.. FunctionsCodes, .. foCodes, .. Functions40Codes])).IsTrue();
+        await Assert.That(table.Count).IsEqualTo(FunctionsCodes.Length + foCodes.Length + Functions40Codes.Length);
     }
 
     [Test]
@@ -157,6 +160,7 @@ public class XPathErrorCodesTests
                     + XPath30Codes.Length
                     + XPath31Codes.Length
                     + XPath40Codes.Length
+                    + Functions40Codes.Length
             );
 
     [Test]

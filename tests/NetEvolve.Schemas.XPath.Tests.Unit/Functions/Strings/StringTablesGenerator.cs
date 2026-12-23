@@ -25,6 +25,113 @@ internal static class StringTablesGenerator
 
     internal static string NormalizationPath() => Path.Combine(FolderPath(), "NormalizationTables.generated.cs");
 
+    internal static string GraphemeBreakPath() => Path.Combine(FolderPath(), "GraphemeBreakTables.generated.cs");
+
+    /// <summary>
+    /// Generates the grapheme cluster tables of Unicode Standard Annex 29: one run-length table over all code points whose value holds
+    /// the Grapheme_Cluster_Break class (bits 0 to 3), Extended_Pictographic (bit 4), and the Indic_Conjunct_Break class (bits 5 and 6).
+    /// </summary>
+    internal static string GenerateGraphemeBreak(
+        string version,
+        string[] graphemeBreakProperty,
+        string[] emojiData,
+        string[] derivedCoreProperties
+    )
+    {
+        string[] classes =
+        [
+            "Other",
+            "CR",
+            "LF",
+            "Control",
+            "Extend",
+            "ZWJ",
+            "Regional_Indicator",
+            "Prepend",
+            "SpacingMark",
+            "L",
+            "V",
+            "T",
+            "LV",
+            "LVT",
+        ];
+        string[] conjunct = ["None", "Linker", "Consonant", "Extend"];
+        var values = new byte[CodePointCount];
+        foreach (var (first, last, name) in ReadValues(graphemeBreakProperty, 1))
+        {
+            var index = Array.IndexOf(classes, name);
+            for (var cp = first; cp <= last; cp++)
+            {
+                values[cp] = (byte)index;
+            }
+        }
+
+        foreach (var (first, last, name) in ReadValues(emojiData, 1))
+        {
+            if (name != "Extended_Pictographic")
+            {
+                continue;
+            }
+
+            for (var cp = first; cp <= last; cp++)
+            {
+                values[cp] |= 0x10;
+            }
+        }
+
+        foreach (var (first, last, name) in ReadValues(derivedCoreProperties, 2, "InCB"))
+        {
+            var index = Array.IndexOf(conjunct, name);
+            for (var cp = first; cp <= last; cp++)
+            {
+                values[cp] |= (byte)(index << 5);
+            }
+        }
+
+        var starts = new List<int>();
+        var runs = new List<int>();
+        for (var cp = 0; cp < CodePointCount; cp++)
+        {
+            if (cp == 0 || values[cp] != values[cp - 1])
+            {
+                starts.Add(cp);
+                runs.Add(values[cp]);
+            }
+        }
+
+        var sb = Header(version);
+        _ = sb.Append("namespace NetEvolve.Schemas.XPath.Functions.Strings;\n\n")
+            .Append("internal static partial class GraphemeBreakTables\n{");
+        AppendInts("Starts", starts, sb);
+        AppendBytes("Values", runs, sb);
+        _ = sb.Append("}\n");
+        return sb.ToString();
+    }
+
+    // The (first, last, value) triples of a property file: the value is the field after the range, or the one after the property name.
+    private static List<(int First, int Last, string Value)> ReadValues(
+        string[] lines,
+        int valueField,
+        string? property = null
+    )
+    {
+        var result = new List<(int First, int Last, string Value)>();
+        foreach (var line in lines)
+        {
+            var fields = WithoutComment(line).Split(';');
+            if (fields.Length <= valueField || (property is not null && fields[1].Trim() != property))
+            {
+                continue;
+            }
+
+            var range = fields[0].Trim().Split("..", StringSplitOptions.None);
+            var first = Hex(range[0]);
+            result.Add((first, range.Length > 1 ? Hex(range[1]) : first, fields[valueField].Trim()));
+        }
+
+        return result;
+    }
+
     /// <summary>Generates the case mapping tables: the simple mappings of <c>UnicodeData.txt</c>, overridden by the unconditional entries of <c>SpecialCasing.txt</c>, and the Cased and Case_Ignorable ranges of <c>DerivedCoreProperties.txt</c> for the Final_Sigma rule.</summary>
     internal static string GenerateCaseMapping(
         string version,
