@@ -1,0 +1,124 @@
+namespace NetEvolve.Schemas.XQuery.Tests.Unit.Flow.Typeswitch;
+
+using NetEvolve.Schemas.XQuery.Tests.Unit.Compilation;
+using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
+
+public class TypeswitchTests
+{
+    [Test]
+    [Arguments("typeswitch (1) case xs:string return \"s\" case xs:integer return \"i\" default return \"d\"", "i")]
+    [Arguments(
+        "typeswitch (1) case xs:decimal return \"first\" case xs:integer return \"second\" default return \"d\"",
+        "first"
+    )]
+    [Arguments("typeswitch (\"a\") case xs:integer return 1 case xs:string return 2 default return 3", "2")]
+    [Arguments("typeswitch (1.5e0) case xs:integer return 1 case xs:string return 2 default return 3", "3")]
+    [Arguments("typeswitch (()) case xs:integer return 1 case empty-sequence() return 2 default return 3", "2")]
+    [Arguments("typeswitch ((1, 2)) case xs:integer return 1 case xs:integer+ return 2 default return 3", "2")]
+    [Arguments("typeswitch (1) default return \"only\"", "only")]
+    public async Task Typeswitch_FirstMatchingCaseWins_ElseDefault(string query, string expected) =>
+        await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("typeswitch (5) case $i as xs:integer return $i + 1 default return 0", "6")]
+    [Arguments(
+        "typeswitch (\"x\") case $i as xs:integer return $i case $s as xs:string return concat($s, \"y\") default return 0",
+        "xy"
+    )]
+    [Arguments("typeswitch ((1, 2)) case $s as xs:integer* return count($s) default return 0", "2")]
+    [Arguments("typeswitch (()) case $o as xs:integer? return count($o) default return 9", "0")]
+    [Arguments("typeswitch (true()) case xs:integer return 1 default $d return $d", "true")]
+    [Arguments("typeswitch (3) case xs:string return 1 default $d return $d * 2", "6")]
+    [Arguments("typeswitch (1) case $v as xs:integer return $v case $v as xs:string return $v default return 0", "1")]
+    [Arguments(
+        "typeswitch (\"a\") case $v as xs:integer return $v case $v as xs:string return concat($v, $v) default return 0",
+        "aa"
+    )]
+    public async Task Typeswitch_CaseAndDefaultVariables_AreBoundToTheOperand(string query, string expected) =>
+        await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("typeswitch (<a/>) case element() return \"e\" case text() return \"t\" default return \"d\"", "e")]
+    [Arguments(
+        "typeswitch (element a {}) case text() return \"t\" case element(a) return \"a\" default return \"d\"",
+        "a"
+    )]
+    [Arguments(
+        "typeswitch (element a {}) case element(b) return \"b\" case node() return \"n\" default return \"d\"",
+        "n"
+    )]
+    [Arguments(
+        "typeswitch (text {\"x\"}) case element() return \"e\" case text() return \"t\" default return \"d\"",
+        "t"
+    )]
+    [Arguments("typeswitch (attribute a {\"v\"}) case attribute(a) return \"at\" default return \"d\"", "at")]
+    [Arguments("typeswitch (comment {\"c\"}) case comment() return \"c\" default return \"d\"", "c")]
+    [Arguments("typeswitch (1) case node() return \"n\" case item() return \"i\" default return \"d\"", "i")]
+    public async Task Typeswitch_CaseOnANodeKindTest_MatchesTheNode(string query, string expected) =>
+        await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    public async Task Typeswitch_TheOperandIsEvaluatedOnce()
+    {
+        var before = TestOnlyExtensions.CountedEvaluations;
+
+        var result = Run(
+            "typeswitch (xqtest-counted()) case xs:integer return 1 case xs:decimal return 2 case xs:string return 3 default return 4"
+        );
+
+        await Assert.That(result).IsEqualTo(("3", string.Empty));
+        await Assert.That(TestOnlyExtensions.CountedEvaluations - before).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Typeswitch_TheOperandIsEvaluatedOnceWhenTheDefaultRuns()
+    {
+        var before = TestOnlyExtensions.CountedEvaluations;
+
+        var result = Run("typeswitch (xqtest-counted()) case xs:integer return 1 default $d return $d");
+
+        await Assert.That(result).IsEqualTo(("counted", string.Empty));
+        await Assert.That(TestOnlyExtensions.CountedEvaluations - before).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("typeswitch (1) case $v as xs:integer return 1 default return $v", "XPST0008")]
+    [Arguments("typeswitch (1) case $v as xs:string return 1 case xs:integer return $v default return 0", "XPST0008")]
+    [Arguments("typeswitch (1) case xs:integer return 1 default $d return 0 , $d", "XPST0008")]
+    [Arguments("typeswitch (1) case $v as xs:integer return 1 default return 0, $v", "XPST0008")]
+    [Arguments("typeswitch ($v) case $v as xs:integer return 1 default return 0", "XPST0008")]
+    [Arguments("typeswitch (1) case xs:integer return 1", "XPST0003")]
+    [Arguments("typeswitch (1) default return 1 case xs:integer return 2", "XPST0003")]
+    [Arguments("typeswitch (1) default return", "XPST0003")]
+    [Arguments("typeswitch () default return 1", "XPST0003")]
+    [Arguments("typeswitch (1) case xs:integer 1 default return 0", "XPST0003")]
+    [Arguments("typeswitch (1) case $v xs:integer return 1 default return 0", "XPST0003")]
+    [Arguments("typeswitch (1) case xs:integer return 1 default $ return 0", "XPST0003")]
+    public async Task Typeswitch_StaticErrors_UseTheSpecifiedCodes(string query, string code) =>
+        await Assert.That(Run(query).Code).IsEqualTo(code);
+
+    [Test]
+    public async Task Typeswitch_VariablesAreNotLeftBehindAndTheOuterBindingIsRestored()
+    {
+        await Assert
+            .That(Run("let $v := 7 return (typeswitch (1) case $v as xs:integer return $v + 1 default return 0, $v)"))
+            .IsEqualTo(("8 7", string.Empty));
+        await Assert
+            .That(Run("let $d := 7 return (typeswitch (\"a\") case xs:integer return 0 default $d return $d, $d)"))
+            .IsEqualTo(("a 7", string.Empty));
+    }
+
+    [Test]
+    [Arguments("typeswitch (1) case xs:integer return 1 default return 2", "1")]
+    [Arguments(
+        "for $i in (1, \"a\", 2.5) return typeswitch ($i) case xs:integer return \"i\" case xs:string return \"s\" default return \"o\"",
+        "i s o"
+    )]
+    [Arguments(
+        "typeswitch (typeswitch (1) case xs:integer return \"a\" default return \"b\") case xs:string return \"outer\" default return \"no\"",
+        "outer"
+    )]
+    [Arguments("(: c :) typeswitch (1) (: c :) case (: c :) xs:integer (: c :) return (: c :) 5 default return 6", "5")]
+    public async Task Typeswitch_ComposesWithOtherExpressions(string query, string expected) =>
+        await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
+}

@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Unit.Compilation;
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.XPath.Api;
@@ -22,6 +23,12 @@ internal static class TestOnlyExtensions
     private static int _primaryCalls;
     private static int _exprSingleCalls;
 
+    [ThreadStatic]
+    private static int s_countedEvaluations;
+
+    /// <summary>Gets the number of evaluations of <c>xqtest-counted()</c> on the current thread; an evaluation runs on the thread of the test.</summary>
+    public static int CountedEvaluations => s_countedEvaluations;
+
     public static int PrologCalls => Volatile.Read(ref _prologCalls);
 
     public static int PrimaryCalls => Volatile.Read(ref _primaryCalls);
@@ -38,7 +45,9 @@ internal static class TestOnlyExtensions
         XQueryExtensions.Lowerings.Stage(builder =>
             builder.Add(registry =>
             {
-                registry.Register<TestPrimaryExpression>(static (_, _) => new ConstantNode("from the test primary"));
+                registry.Register<TestPrimaryExpression>(
+                    static (node, _) => node.Counted ? new CountingNode() : new ConstantNode("from the test primary")
+                );
                 registry.Register<TestKeywordExpression>(static (node, context) => context.Lower(node.Operand));
             })
         );
@@ -49,8 +58,10 @@ internal static class TestOnlyExtensions
         public string Text { get; } = text;
     }
 
-    internal sealed class TestPrimaryExpression(SourceSpan location) : Expression(location)
+    internal sealed class TestPrimaryExpression(SourceSpan location, bool counted = false) : Expression(location)
     {
+        public bool Counted { get; } = counted;
+
         public override IReadOnlyList<SyntaxNode> Children => [];
 
         public override void Accept(SyntaxVisitor visitor) => visitor.VisitExtension(this);
@@ -75,6 +86,15 @@ internal static class TestOnlyExtensions
     {
         public override XdmSequence Evaluate(XPathEvaluationContext context) =>
             XdmSequence.Create(XdmItem.FromString(value));
+    }
+
+    private sealed class CountingNode : ExecutableNode
+    {
+        public override XdmSequence Evaluate(XPathEvaluationContext context)
+        {
+            s_countedEvaluations++;
+            return XdmSequence.Create(XdmItem.FromString("counted"));
+        }
     }
 
     private sealed class MarkerParser : IPrologDeclarationParser
@@ -103,7 +123,13 @@ internal static class TestOnlyExtensions
             _ = Interlocked.Increment(ref _primaryCalls);
             expression = null;
             var token = parser.Current;
-            if (token.Kind != XPathTokenKind.Name || !parser.TextOf(token).SequenceEqual("xqtest-primary"))
+            if (token.Kind != XPathTokenKind.Name)
+            {
+                return false;
+            }
+
+            var counted = parser.TextOf(token).SequenceEqual("xqtest-counted");
+            if (!counted && !parser.TextOf(token).SequenceEqual("xqtest-primary"))
             {
                 return false;
             }
@@ -111,7 +137,7 @@ internal static class TestOnlyExtensions
             _ = parser.Advance();
             parser.Expect(XPathTokenKind.LeftParen);
             parser.Expect(XPathTokenKind.RightParen);
-            expression = new TestPrimaryExpression(parser.SpanFrom(token.Span.Offset));
+            expression = new TestPrimaryExpression(parser.SpanFrom(token.Span.Offset), counted);
             return true;
         }
     }
