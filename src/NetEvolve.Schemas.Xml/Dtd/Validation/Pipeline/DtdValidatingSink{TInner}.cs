@@ -2,7 +2,6 @@ namespace NetEvolve.Schemas.Xml.Dtd.Validation.Pipeline;
 
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using NetEvolve.Schemas;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -62,8 +61,7 @@ internal sealed class DtdValidatingSink<TInner>
     private XmlPosition _elementPosition;
     private char[] _arena = new char[256];
     private int _arenaLength;
-    private Fact[] _facts = new Fact[8];
-    private int _factCount;
+    private int _infoCount;
     private ValidationAttributeInfo[] _infos = new ValidationAttributeInfo[8];
 
     /// <summary>Initializes a new instance of the <see cref="DtdValidatingSink{TInner}"/> class.</summary>
@@ -132,7 +130,7 @@ internal sealed class DtdValidatingSink<TInner>
         _elementName = NameOf(name);
         _elementPosition = position;
         _arenaLength = 0;
-        _factCount = 0;
+        _infoCount = 0;
     }
 
     /// <inheritdoc />
@@ -146,9 +144,9 @@ internal sealed class DtdValidatingSink<TInner>
     {
         _innerInfo?.AttributeInfo(in attribute);
 
-        if (_factCount == _facts.Length)
+        if (_infoCount == _infos.Length)
         {
-            Array.Resize(ref _facts, _factCount * 2);
+            Array.Resize(ref _infos, _infoCount * 2);
         }
 
         var name = attribute.Name.Span;
@@ -159,7 +157,16 @@ internal sealed class DtdValidatingSink<TInner>
         var valueStart = nameStart + name.Length;
         value.CopyTo(_arena.AsSpan(valueStart));
         _arenaLength = valueStart + value.Length;
-        _facts[_factCount++] = new Fact(nameStart, name.Length, valueStart, value.Length, in attribute);
+
+        // A later growth of the arena leaves this slice on the old array, whose content no one changes before the next tag.
+        _infos[_infoCount++] = new ValidationAttributeInfo(
+            _arena.AsMemory(nameStart, name.Length),
+            _arena.AsMemory(valueStart, value.Length),
+            attribute.DeclaredType,
+            attribute.IsSpecified,
+            attribute.Position,
+            attribute.IsChangedByNormalization
+        );
     }
 
     /// <inheritdoc />
@@ -190,18 +197,7 @@ internal sealed class DtdValidatingSink<TInner>
             return;
         }
 
-        if (_infos.Length < _factCount)
-        {
-            _infos = new ValidationAttributeInfo[Math.Max(_infos.Length * 2, _factCount)];
-        }
-
-        // The arena is final for this tag, so its slices stay valid while the steps run.
-        for (var i = 0; i < _factCount; i++)
-        {
-            _infos[i] = _facts[i].ToInfo(_arena);
-        }
-
-        var element = new ValidationElement(_elementName.AsMemory(), _elementPosition, _infos.AsMemory(0, _factCount));
+        var element = new ValidationElement(_elementName.AsMemory(), _elementPosition, _infos.AsMemory(0, _infoCount));
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].StartElement(in element);
@@ -305,16 +301,21 @@ internal sealed class DtdValidatingSink<TInner>
     }
 
     // The name as written, with the prefix; the steps compare it with the names of the declarations.
+    // An unprefixed name is the interned local name itself, so only a prefixed one needs the cache.
     private string NameOf(XmlName name)
     {
+        if (name.Prefix.IsEmpty)
+        {
+            return _box.Value.Names.GetString(name.Local);
+        }
+
         if (_names.TryGetValue(name, out var cached))
         {
             return cached;
         }
 
         var names = _box.Value.Names;
-        var local = names.GetString(name.Local);
-        var written = name.Prefix.IsEmpty ? local : $"{names.GetString(name.Prefix)}:{local}";
+        var written = $"{names.GetString(name.Prefix)}:{names.GetString(name.Local)}";
         _names.Add(name, written);
 
         return written;
@@ -332,41 +333,5 @@ internal sealed class DtdValidatingSink<TInner>
     private sealed class Box(TInner value)
     {
         internal TInner Value = value;
-    }
-
-    // The offsets of one attribute in the arena and its facts, until the tag is complete and the slices can be cut.
-    [StructLayout(LayoutKind.Auto)]
-    private readonly struct Fact
-    {
-        private readonly int _nameStart;
-        private readonly int _nameLength;
-        private readonly int _valueStart;
-        private readonly int _valueLength;
-        private readonly DtdAttributeType? _declaredType;
-        private readonly bool _isSpecified;
-        private readonly XmlPosition _position;
-        private readonly bool _isChanged;
-
-        internal Fact(int nameStart, int nameLength, int valueStart, int valueLength, in ValidationAttributeInfo source)
-        {
-            _nameStart = nameStart;
-            _nameLength = nameLength;
-            _valueStart = valueStart;
-            _valueLength = valueLength;
-            _declaredType = source.DeclaredType;
-            _isSpecified = source.IsSpecified;
-            _position = source.Position;
-            _isChanged = source.IsChangedByNormalization;
-        }
-
-        internal ValidationAttributeInfo ToInfo(char[] arena) =>
-            new(
-                arena.AsMemory(_nameStart, _nameLength),
-                arena.AsMemory(_valueStart, _valueLength),
-                _declaredType,
-                _isSpecified,
-                _position,
-                _isChanged
-            );
     }
 }
