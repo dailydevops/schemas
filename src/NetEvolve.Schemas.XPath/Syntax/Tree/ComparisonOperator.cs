@@ -47,4 +47,13 @@ internal enum ComparisonOperator
 
     /// <summary>&gt;&gt;</summary>
     NodeFollows = 14,
+
+    /// <summary>is-not (XPath 4.0)</summary>
+    NodeIsNot = 15,
+
+    /// <summary>precedes-or-is (XPath 4.0)</summary>
+    NodePrecedesOrIs = 16,
+
+    /// <summary>follows-or-is (XPath 4.0)</summary>
+    NodeFollowsOrIs = 17,
 }

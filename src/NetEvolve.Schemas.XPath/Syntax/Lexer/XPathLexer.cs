@@ -490,6 +490,10 @@ internal ref struct XPathLexer
             // XPath 4.0: synonyms of "<<" and ">>".
             "precedes" when _v40 => XPathTokenKind.Precedes,
             "follows" when _v40 => XPathTokenKind.Follows,
+            // XPath 4.0: the inclusive node comparisons.
+            "is-not" when _v40 => XPathTokenKind.IsNot,
+            "precedes-or-is" when _v40 => XPathTokenKind.PrecedesOrIs,
+            "follows-or-is" when _v40 => XPathTokenKind.FollowsOrIs,
             _ => XPathTokenKind.Name,
         };
 

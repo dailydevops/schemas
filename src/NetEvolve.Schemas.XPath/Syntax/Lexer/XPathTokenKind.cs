@@ -106,6 +106,15 @@ internal enum XPathTokenKind
     /// <summary><c>&gt;&gt;</c>.</summary>
     Follows,
 
+    /// <summary><c>is-not</c> (XPath 4.0).</summary>
+    IsNot,
+
+    /// <summary><c>precedes-or-is</c> (XPath 4.0).</summary>
+    PrecedesOrIs,
+
+    /// <summary><c>follows-or-is</c> (XPath 4.0).</summary>
+    FollowsOrIs,
+
     /// <summary><c>$</c>.</summary>
     Dollar,
 

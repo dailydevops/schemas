@@ -20,7 +20,7 @@ internal sealed class NodeComparisonNode : ExecutableNode
     private readonly ExecutableNode _right;
 
     /// <summary>Initializes a new instance of the <see cref="NodeComparisonNode"/> class.</summary>
-    /// <param name="operator">The operator, one of is, &lt;&lt;, and &gt;&gt;.</param>
+    /// <param name="operator">The operator, one of is, is-not, &lt;&lt;, precedes-or-is, &gt;&gt;, and follows-or-is.</param>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
@@ -30,7 +30,7 @@ internal sealed class NodeComparisonNode : ExecutableNode
         ArgumentOutOfRangeException.ThrowIfLessThan((int)@operator, (int)ComparisonOperator.NodeIs, nameof(@operator));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(
             (int)@operator,
-            (int)ComparisonOperator.NodeFollows,
+            (int)ComparisonOperator.NodeFollowsOrIs,
             nameof(@operator)
         );
         ArgumentNullException.ThrowIfNull(left);
@@ -59,7 +59,10 @@ internal sealed class NodeComparisonNode : ExecutableNode
         var result = _operator switch
         {
             ComparisonOperator.NodeIs => first.IsSameNode(second),
+            ComparisonOperator.NodeIsNot => !first.IsSameNode(second),
             ComparisonOperator.NodePrecedes => first.CompareDocumentOrder(second) < 0,
+            ComparisonOperator.NodePrecedesOrIs => first.CompareDocumentOrder(second) <= 0,
+            ComparisonOperator.NodeFollowsOrIs => first.CompareDocumentOrder(second) >= 0,
             _ => first.CompareDocumentOrder(second) > 0,
         };
         return XdmSequence.Create(XdmItem.FromBoolean(result));
