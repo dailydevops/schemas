@@ -120,7 +120,7 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
             return true;
         }
 
-        if (!string.Equals(binding.Name, "xslt3", StringComparison.Ordinal))
+        if (!QueryBindingNames.IsXslt3OrLater(binding.Name))
         {
             XsltProblems.Report(
                 context.Problems,

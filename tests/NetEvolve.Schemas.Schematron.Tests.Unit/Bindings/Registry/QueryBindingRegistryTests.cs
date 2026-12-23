@@ -39,6 +39,8 @@ public class QueryBindingRegistryTests
     [Arguments("xpath3")]
     [Arguments("xpath31")]
     [Arguments("xpath4")]
+    [Arguments("xslt3")]
+    [Arguments("xslt4")]
     public async Task Resolve_Xpath2AndXslt2_ReturnXPathBinding(string name)
     {
         var ok = QueryBindingRegistry.Default.TryResolve(Schema(name), out var binding, out _);
@@ -116,7 +118,7 @@ public class QueryBindingRegistryTests
     [Arguments("xquery3")]
     [Arguments("xquery31")]
     [Arguments("xquery4")]
-    [Arguments("xslt4")]
+    [Arguments("xslt5")]
     [Arguments("nope")]
     public async Task Resolve_UnsupportedName_RaisesBindingUnsupported(string name)
     {
@@ -135,7 +137,7 @@ public class QueryBindingRegistryTests
         await Assert
             .That(problem.Message)
             .IsEqualTo(
-                "The queryBinding 'nope' is not supported. Supported bindings: exslt, stx, xpath, xpath2, xpath3, xpath31, xpath4, xslt, xslt1, xslt1.1, xslt2, xslt3."
+                "The queryBinding 'nope' is not supported. Supported bindings: exslt, stx, xpath, xpath2, xpath3, xpath31, xpath4, xslt, xslt1, xslt1.1, xslt2, xslt3, xslt4."
             );
     }
 

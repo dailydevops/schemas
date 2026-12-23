@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Bindings.Registry;
+﻿namespace NetEvolve.Schemas.Schematron.Bindings.Registry;
 
 using System;
 using System.Collections.Generic;
@@ -400,7 +400,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         // XSLT 3.0 starts an invoked template without the current group of its caller (section 14.2.1); XSLT 2.0 keeps it.
         return new XPathQueryRun(resources, cancellationToken)
         {
-            ClearsGroupInTemplates = string.Equals(Name, "xslt3", StringComparison.Ordinal),
+            ClearsGroupInTemplates = QueryBindingNames.IsXslt3OrLater(Name),
         };
     }
 

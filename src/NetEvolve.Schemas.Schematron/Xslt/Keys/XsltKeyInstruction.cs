@@ -132,7 +132,7 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
             return true;
         }
 
-        if (!string.Equals(context.Binding?.Name, "xslt3", StringComparison.Ordinal))
+        if (!QueryBindingNames.IsXslt3OrLater(context.Binding?.Name))
         {
             XsltProblems.Report(
                 context.Problems,

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Parsing.Core;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Model;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 
 /// <summary>
@@ -76,7 +77,7 @@ internal sealed partial class CoreParseRun
         || string.Equals(queryBinding, "xslt1.1", StringComparison.OrdinalIgnoreCase)
         || string.Equals(queryBinding, "exslt", StringComparison.OrdinalIgnoreCase)
         || string.Equals(queryBinding, "xslt2", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(queryBinding, "xslt3", StringComparison.OrdinalIgnoreCase);
+        || QueryBindingNames.IsXslt3OrLater(queryBinding, ignoreCase: true);
 
     private bool Gate2025(XmlNode element, string name)
     {

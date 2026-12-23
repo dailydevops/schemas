@@ -71,7 +71,7 @@ internal sealed class XsltFunctionScope
             .. XsltMergeFunctions.Create(binding),
             new RegexGroupFunction(),
         ];
-        if (string.Equals(binding.Name, "xslt3", StringComparison.Ordinal))
+        if (QueryBindingNames.IsXslt3OrLater(binding.Name))
         {
             // The XSLT 3.0 host flag: format-number follows the 3.1 picture rules and reads the exponent separator of a decimal format.
             ActiveHost |= XPathHostRequirements.Xslt30Host;

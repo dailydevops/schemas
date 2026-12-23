@@ -18,7 +18,7 @@ internal static class XsltMergeFunctions
     {
         ArgumentNullException.ThrowIfNull(binding);
 
-        return string.Equals(binding.Name, "xslt3", StringComparison.Ordinal)
+        return QueryBindingNames.IsXslt3OrLater(binding.Name)
             ? [new CurrentMergeGroupFunction(), new CurrentMergeKeyFunction()]
             : [];
     }

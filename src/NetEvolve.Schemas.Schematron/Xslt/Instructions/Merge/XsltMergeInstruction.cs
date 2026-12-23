@@ -45,7 +45,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
             ?? throw new InvalidOperationException(
                 "The compiler of the context gave no query binding for an expression."
             );
-        if (!string.Equals(binding.Name, "xslt3", StringComparison.Ordinal))
+        if (!QueryBindingNames.IsXslt3OrLater(binding.Name))
         {
             Report(
                 context,

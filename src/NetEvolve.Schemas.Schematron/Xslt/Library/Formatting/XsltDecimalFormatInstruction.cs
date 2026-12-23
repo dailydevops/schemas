@@ -37,7 +37,7 @@ internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
         executable = null!;
         problem = default;
         var ok = TryReadName(context, out var name, out var written);
-        var xslt3 = string.Equals(context.Binding?.Name, "xslt3", StringComparison.Ordinal);
+        var xslt3 = QueryBindingNames.IsXslt3OrLater(context.Binding?.Name);
         ok &= xslt3 || TryRejectExponentSeparator(context);
         var values = new string?[XsltDecimalFormatDeclaration.Attributes.Count];
         for (var attribute = 0; attribute < values.Length; attribute++)
