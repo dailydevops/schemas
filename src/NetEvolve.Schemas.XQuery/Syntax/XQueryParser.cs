@@ -25,9 +25,15 @@ internal static class XQueryParser
     /// <param name="text">The query text.</param>
     /// <param name="module">The module when the query is valid, otherwise <see langword="null"/>.</param>
     /// <param name="diagnostic">The diagnostic when the query is not valid.</param>
+    /// <param name="maxNestingDepth">The deepest nesting of expressions accepted, as the static context configures it.</param>
     /// <returns><see langword="true"/> when the query is valid.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-    public static bool TryParse(string text, out XQueryMainModule? module, out XPathDiagnostic diagnostic)
+    public static bool TryParse(
+        string text,
+        out XQueryMainModule? module,
+        out XPathDiagnostic diagnostic,
+        int maxNestingDepth = XPathParser.MaxNestingDepth
+    )
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -43,7 +49,7 @@ internal static class XQueryParser
                     text.AsSpan(),
                     cursor.Position,
                     XPathVersion.V20,
-                    XPathParser.MaxNestingDepth,
+                    maxNestingDepth,
                     new XQueryParserExtension(),
                     out var body,
                     out var end,

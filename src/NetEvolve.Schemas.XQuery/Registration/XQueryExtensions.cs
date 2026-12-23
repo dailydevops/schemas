@@ -15,6 +15,9 @@ internal static class XQueryExtensions
     /// <summary>Gets the handlers of keyword-led <c>ExprSingle</c> constructs, such as FLWOR.</summary>
     public static StagedRegistry<IExprSingleHandler> ExprSingleHandlers { get; } = new();
 
+    /// <summary>Gets the parsers of the clauses of a FLWOR expression.</summary>
+    public static StagedRegistry<IFlworClauseParser> FlworClauseParsers { get; } = new();
+
     /// <summary>Gets the handlers of primary expressions, such as constructors and string literals.</summary>
     public static StagedRegistry<IPrimaryExpressionHandler> PrimaryExpressionHandlers { get; } = new();
 

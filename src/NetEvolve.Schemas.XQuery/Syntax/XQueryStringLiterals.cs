@@ -21,7 +21,7 @@ internal static class XQueryStringLiterals
     {
         var quote = literal[0];
         var content = literal.Slice(1, literal.Length - 2);
-        if (content.IndexOf('&') < 0 && content.IndexOf(quote) < 0)
+        if (content.IndexOf('&') < 0 && content.IndexOf(quote) < 0 && content.IndexOf('\r') < 0)
         {
             return content.ToString();
         }
@@ -35,6 +35,15 @@ internal static class XQueryStringLiterals
                 // The lexer only lets a doubled quote through, so the second one is skipped.
                 _ = builder.Append(quote);
                 i++;
+            }
+            else if (c == '\r')
+            {
+                // End-of-line handling (XQuery 1.0, A.2.3): a line break in the text is one #xA; a character reference to #xD below stays.
+                _ = builder.Append('\n');
+                if (i + 1 < content.Length && content[i + 1] == '\n')
+                {
+                    i++;
+                }
             }
             else if (c == '&')
             {

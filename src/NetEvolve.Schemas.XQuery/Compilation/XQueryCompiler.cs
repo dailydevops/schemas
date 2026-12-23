@@ -27,17 +27,13 @@ internal static class XQueryCompiler
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        if (!XQueryParser.TryParse(query, out var module, out var diagnostic))
+        context ??= XPathStaticContext.Default;
+        if (!XQueryParser.TryParse(query, out var module, out var diagnostic, context.MaxRecursionDepth))
         {
             return new XQueryCompileResult(null, diagnostic);
         }
 
-        var compiled = HostCompilation.TryCompile(
-            module!.Body,
-            query,
-            context ?? XPathStaticContext.Default,
-            Registry()
-        );
+        var compiled = HostCompilation.TryCompile(module!.Body, query, context, Registry());
         return compiled.Success
             ? new XQueryCompileResult(new XQueryProgram(module, query, compiled.Expression!), default)
             : new XQueryCompileResult(null, compiled.Diagnostic);
@@ -60,8 +56,9 @@ internal static class XQueryCompiler
     {
         lock (Gate)
         {
-            var items = XQueryExtensions.Lowerings.Items;
+            // The version first: a registration staged between the two reads then leaves a cache that the next compile rebuilds.
             var version = XQueryExtensions.Lowerings.Version;
+            var items = XQueryExtensions.Lowerings.Items;
             if (s_registry is null || s_registryVersion != version)
             {
                 var registry = XPathEngine.CreateRegistry(XPathEngine.AllSlots);
