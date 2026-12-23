@@ -3,6 +3,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="NetEvolve.Schemas.Schematron" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.Xsd" />
+    <InternalsVisibleTo Include="NetEvolve.Schemas.XQuery" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.XPath.Tests.Unit" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.Schematron.Tests.Unit" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.Benchmarks" />

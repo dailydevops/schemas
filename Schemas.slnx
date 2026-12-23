@@ -32,6 +32,7 @@
     <Project Path="src/NetEvolve.Schemas.Schematron/NetEvolve.Schemas.Schematron.csproj" />
     <Project Path="src/NetEvolve.Schemas.Xml/NetEvolve.Schemas.Xml.csproj" />
     <Project Path="src/NetEvolve.Schemas.XPath/NetEvolve.Schemas.XPath.csproj" />
+    <Project Path="src/NetEvolve.Schemas.XQuery/NetEvolve.Schemas.XQuery.csproj" />
     <Project Path="src/NetEvolve.Schemas.Xsd/NetEvolve.Schemas.Xsd.csproj" />
     <Project Path="src/NetEvolve.Schemas/NetEvolve.Schemas.csproj" />
   </Folder>
@@ -55,6 +56,8 @@
     <Project Path="tests/NetEvolve.Schemas.Xml.Tests.Unit/NetEvolve.Schemas.Xml.Tests.Unit.csproj" />
     <Project Path="tests/NetEvolve.Schemas.XPath.Tests.Integration/NetEvolve.Schemas.XPath.Tests.Integration.csproj" />
     <Project Path="tests/NetEvolve.Schemas.XPath.Tests.Unit/NetEvolve.Schemas.XPath.Tests.Unit.csproj" />
+    <Project Path="tests/NetEvolve.Schemas.XQuery.Tests.Integration/NetEvolve.Schemas.XQuery.Tests.Integration.csproj" />
+    <Project Path="tests/NetEvolve.Schemas.XQuery.Tests.Unit/NetEvolve.Schemas.XQuery.Tests.Unit.csproj" />
     <Project Path="tests/NetEvolve.Schemas.Xsd.Tests.Integration/NetEvolve.Schemas.Xsd.Tests.Integration.csproj" />
     <Project Path="tests/NetEvolve.Schemas.Xsd.Tests.Unit/NetEvolve.Schemas.Xsd.Tests.Unit.csproj" />
   </Folder>

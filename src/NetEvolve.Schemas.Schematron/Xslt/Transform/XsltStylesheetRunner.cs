@@ -141,13 +141,13 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                     XdmItem.FromString(request.BaseOutputUri ?? OutputKey),
                     Deliver(request, output, parameters, context)
                 );
-        foreach (var (href, document, serialization, format, characterMaps) in secondary.Items)
+        foreach (var (href, document, serialization, format, characterMaps, owner) in secondary.Items)
         {
             var documentParameters = parameters;
             if (request.Delivery == DeliveryFormat.Serialized)
             {
                 documentParameters = SerializationParameters.Read(
-                    DocumentParameters(compiled, request, serialization, format, characterMaps).ToSequence()
+                    DocumentParameters(compiled, request, serialization, format, characterMaps, owner).ToSequence()
                 );
             }
 
@@ -238,10 +238,13 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         Request request,
         XdmMap? serialization,
         string? format,
-        string[]? characterMaps
+        string[]? characterMaps,
+        string owner
     )
     {
-        if (!compiled.Definitions.TryGet(format, out var own))
+        // Inside a template of a used package the definitions of that package apply (XSLT 3.0, 3.5 and 26; #2767).
+        var definitions = compiled.Definitions.ForOwner(owner);
+        if (!definitions.TryGet(format, out var own))
         {
             throw TransformErrors.Failed(
                 "XTDE1460",
@@ -259,7 +262,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         if (characterMaps is { Length: > 0 })
         {
-            if (!compiled.Definitions.TryExpand(characterMaps, out var characters, out var missing))
+            if (!definitions.TryExpand(characterMaps, out var characters, out var missing))
             {
                 throw TransformErrors.Failed(
                     "XTSE1590",
@@ -1245,7 +1248,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             XdmItem Document,
             XdmMap? Serialization,
             string? Format,
-            string[]? CharacterMaps
+            string[]? CharacterMaps,
+            string Owner
         )> Items { get; } = [];
 
         public void Add(
@@ -1253,8 +1257,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             XdmItem document,
             XdmMap? serialization = null,
             string? format = null,
-            string[]? characterMaps = null
-        ) => Items.Add((href, document, serialization, format, characterMaps));
+            string[]? characterMaps = null,
+            string owner = ""
+        ) => Items.Add((href, document, serialization, format, characterMaps, owner));
     }
 
     private enum DeliveryFormat

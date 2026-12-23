@@ -907,7 +907,8 @@ internal sealed class XsltDeclarations
             _attributeSets,
             _aliases,
             _templates,
-            _statics
+            _statics,
+            _attributeSets?.Owner ?? XsltPackageViews.Principal
         );
         if (instruction.TryCompile(context, out var executable, out var problem))
         {

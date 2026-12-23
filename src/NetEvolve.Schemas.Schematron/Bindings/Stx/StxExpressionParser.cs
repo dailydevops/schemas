@@ -437,7 +437,7 @@ internal sealed class StxExpressionParser
         {
             "position" => c => (double)c.Position,
             "string" => c => Text0(c),
-            "string-length" => c => (double)Text0(c).Length,
+            "string-length" => c => (double)CodePointCount(Text0(c)),
             "normalize-space" => c =>
                 string.Join(" ", Text0(c).Split(WhiteChars, StringSplitOptions.RemoveEmptyEntries)),
             "number" => c => StxExpression.ToNumber(a.Length == 0 ? c.Value : a[0](c)),
@@ -489,18 +489,40 @@ internal sealed class StxExpressionParser
     private static int IndexOf(string text, string value) =>
         text.AsSpan().IndexOf(value.AsSpan(), StringComparison.Ordinal);
 
+    // A character is a code point: a valid surrogate pair counts once, an unpaired surrogate counts as one character.
+    private static int CodePointCount(string text)
+    {
+        var count = text.Length;
+        for (var i = 1; i < text.Length; i++)
+        {
+            if (char.IsHighSurrogate(text[i - 1]) && char.IsLowSurrogate(text[i]))
+            {
+                count--;
+                i++;
+            }
+        }
+
+        return count;
+    }
+
     // XPath rounding: positions from round(start) up to, excluding, round(start) + round(length); NaN selects nothing.
+    // Positions count code points, so a surrogate pair is never split.
     private static string Substring(string text, double start, double? length)
     {
         var first = Math.Floor(start + 0.5);
         var end = length is { } l ? first + Math.Floor(l + 0.5) : double.PositiveInfinity;
         var builder = new StringBuilder();
-        for (var i = 1; i <= text.Length; i++)
+        var position = 1;
+        for (var i = 0; i < text.Length; position++)
         {
-            if (i >= first && i < end)
+            var width =
+                char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]) ? 2 : 1;
+            if (position >= first && position < end)
             {
-                _ = builder.Append(text[i - 1]);
+                _ = builder.Append(text, i, width);
             }
+
+            i += width;
         }
 
         return builder.ToString();

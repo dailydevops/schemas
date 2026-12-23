@@ -105,6 +105,20 @@ internal readonly struct ItemTypeMatcher
                 return new(ItemTypeKind.Function, default, default, BindSignature(typed, context));
             case AnyMapTest:
                 return new(ItemTypeKind.Map, default, default);
+            case AnyRecordTest:
+                return new(ItemTypeKind.AnyRecord, default, default);
+            case TypedRecordTest record:
+                var fields = new RecordFieldMatcher[record.Fields.Count];
+                for (var i = 0; i < fields.Length; i++)
+                {
+                    var field = record.Fields[i];
+                    fields[i] = new(
+                        field.Name,
+                        field.Type is null ? null : SequenceTypeMatcher.Create(field.Type, context)
+                    );
+                }
+
+                return new(ItemTypeKind.Record, default, default, fields);
             case TypedMapTest map:
                 return new(
                     ItemTypeKind.Map,
@@ -163,6 +177,13 @@ internal readonly struct ItemTypeMatcher
                 return item.TryGetFunction(out var candidate)
                     && candidate is XdmMap map
                     && (_detail is not SequenceTypeMatcher value || map.AllMatch(_type, value, annotations));
+            case ItemTypeKind.Record:
+                return item.TryGetFunction(out var record)
+                    && record is XdmMap recordMap
+                    && recordMap.MatchesRecord((RecordFieldMatcher[])_detail!, annotations);
+            case ItemTypeKind.AnyRecord:
+                // record(*) matches the records, the maps that carry the label of a labeled record type; no labeled record type is declared in the static context of XPath, so no item is one.
+                return false;
             default:
                 break;
         }
@@ -578,5 +599,7 @@ internal readonly struct ItemTypeMatcher
         Numeric = 8,
         SchemaDeclaration = 9,
         AtomicSet = 10,
+        Record = 11,
+        AnyRecord = 12,
     }
 }

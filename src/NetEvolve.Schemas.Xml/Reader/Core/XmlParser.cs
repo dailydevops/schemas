@@ -337,6 +337,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
         _carry?.Dispose();
         _spare?.Dispose();
         _scratch?.Dispose();
+        _scope?.Release();
         DisposeTag();
     }
 
