@@ -5,10 +5,7 @@
     <InternalsVisibleTo Include="NetEvolve.Schemas.XQuery.Tests.Unit" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.XQuery.Tests.Integration" />
   </ItemGroup>
-  <!-- Feature groups register through a module initializer; netstandard has no ModuleInitializerAttribute, and only this project compiles the polyfill. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-    <Compile Include="../Shared/ModuleInitializer/ModuleInitializerAttribute.cs" Link="Polyfills/ModuleInitializerAttribute.cs" />
-  </ItemGroup>
+  <!-- Feature groups register through a module initializer; netstandard has no ModuleInitializerAttribute, and the XPath package (a friend assembly) already carries the polyfill, so this project does not compile its own copy. -->
   <ItemGroup>
     <ProjectReference Include="../NetEvolve.Schemas.XPath/NetEvolve.Schemas.XPath.csproj" />
   </ItemGroup>

@@ -55,6 +55,8 @@ public class XPathSeamTests
         SourceAssemblies.Xsd,
         // The XQuery package builds its front end on the internal syntax tree (design #2292).
         SourceAssemblies.XQuery,
+        // The XQuery unit tests derive test-only nodes from the syntax tree to prove the registration points (#2790).
+        $"{SourceAssemblies.XQuery}.Tests.Unit",
         $"{SourceAssemblies.XPath}.Tests.Architecture",
         $"{SourceAssemblies.XPath}.Tests.Unit",
         $"{SourceAssemblies.XPath}.Tests.Integration",
