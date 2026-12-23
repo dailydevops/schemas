@@ -1,10 +1,10 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Unit.Compilation;
 
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
-/// The test-only registrations of the three extension kinds, made the way a feature file does: a module initializer stages them. They
+/// The test-only registrations of the three extension kinds, staged the way a feature file does, through the registries. They
 /// react to names no other test uses: <c>declare xqtest-marker "text";</c>, <c>xqtest-primary()</c>, and <c>xqtest-keyword E</c>.
 /// </summary>
 internal static class TestOnlyExtensions
@@ -28,9 +28,9 @@ internal static class TestOnlyExtensions
 
     public static int ExprSingleCalls => Volatile.Read(ref _exprSingleCalls);
 
-#pragma warning disable CA2255
-    [ModuleInitializer]
-    internal static void Stage()
+    // An assembly hook stages them before the first test: the module initializer attribute of the test target frameworks is ambiguous with the polyfills of the friend assemblies.
+    [Before(HookType.Assembly)]
+    public static void Stage()
     {
         XQueryExtensions.PrologDeclarationParsers.Stage(builder => builder.Add(new MarkerParser()));
         XQueryExtensions.PrimaryExpressionHandlers.Stage(builder => builder.Add(new PrimaryHandler()));
@@ -43,7 +43,6 @@ internal static class TestOnlyExtensions
             })
         );
     }
-#pragma warning restore CA2255
 
     internal sealed class TestMarkerDeclaration(SourceSpan location, string text) : PrologDeclaration(location)
     {

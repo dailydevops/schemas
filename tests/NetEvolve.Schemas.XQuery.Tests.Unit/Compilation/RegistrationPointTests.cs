@@ -113,7 +113,7 @@ public class RegistrationPointTests
             builder.Add("a", -5);
         });
 
-        await Assert.That(registry.Items).IsEquivalentTo(["a", "b", "low"]).And.HasCount().EqualTo(3);
+        await Assert.That(registry.Items).IsEquivalentTo(["a", "b", "low"]);
         await Assert.That(registry.Items[0]).IsEqualTo("a");
         await Assert.That(registry.Items[2]).IsEqualTo("low");
     }
@@ -124,8 +124,8 @@ public class RegistrationPointTests
         var registry = new StagedRegistry<int>();
         registry.Stage(builder => builder.Add(1));
         var first = registry.Items.Count;
-        registry.Stage(builder => builder.Add(2));
         var version = registry.Version;
+        registry.Stage(builder => builder.Add(2));
 
         await Assert.That(first).IsEqualTo(1);
         await Assert.That(registry.Items.Count).IsEqualTo(2);

@@ -59,8 +59,8 @@ public class MainModuleEvaluationTests
     {
         var program = XQueryCompiler.Compile("for $x in (1, 2) return $x + 1");
 
-        using var first = new NetEvolve.Schemas.XPath.Api.XPathEvaluationContext();
-        using var second = new NetEvolve.Schemas.XPath.Api.XPathEvaluationContext();
+        using var first = new NetEvolve.Schemas.XPath.Context.XPathEvaluationContext();
+        using var second = new NetEvolve.Schemas.XPath.Context.XPathEvaluationContext();
 
         await Assert.That(Render(program.Evaluate(first))).IsEqualTo("2 3");
         await Assert.That(Render(program.Evaluate(second))).IsEqualTo("2 3");
@@ -71,7 +71,7 @@ public class MainModuleEvaluationTests
     {
         var program = XQueryCompiler.Compile("1 div 0");
 
-        using var context = new NetEvolve.Schemas.XPath.Api.XPathEvaluationContext();
+        using var context = new NetEvolve.Schemas.XPath.Context.XPathEvaluationContext();
         var result = program.TryEvaluate(context);
 
         await Assert.That(result.Status).IsEqualTo(NetEvolve.Schemas.XPath.Api.XPathEvaluationStatus.Error);

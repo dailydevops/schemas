@@ -97,7 +97,7 @@ public class VersionDeclarationTests
 
         var result = XQueryCompiler.TryCompile(query);
 
-        await Assert.That(result.Diagnostic.Offset).IsEqualTo(query.IndexOf('"'));
+        await Assert.That(result.Diagnostic.Offset).IsEqualTo(query.IndexOf('"', StringComparison.Ordinal));
         await Assert.That(result.Diagnostic.Length).IsEqualTo(5);
     }
 }

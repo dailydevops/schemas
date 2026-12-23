@@ -33,7 +33,9 @@ public class XQueryParserTests
         _ = XQueryParser.TryParse(text, out var module, out _);
 
         await Assert.That(module!.VersionDeclaration!.Location.Offset).IsEqualTo(0);
-        await Assert.That(module.VersionDeclaration.Location.End).IsEqualTo(text.IndexOf(';') + 1);
+        await Assert
+            .That(module.VersionDeclaration.Location.End)
+            .IsEqualTo(text.IndexOf(';', StringComparison.Ordinal) + 1);
         await Assert.That(module.Body.Location.Offset).IsEqualTo(text.Length - 1);
     }
 
@@ -76,7 +78,7 @@ public class XQueryParserTests
     [Test]
     public async Task TryParse_NullText_Throws()
     {
-        _ = Assert.Throws<ArgumentNullException>(() => XQueryParser.TryParse(null!, out _, out _));
+        _ = Assert.Throws<ArgumentNullException>(() => _ = XQueryParser.TryParse(null!, out _, out _));
         await Task.CompletedTask;
     }
 }
