@@ -72,7 +72,7 @@ internal sealed class XsltResultDocumentInstruction : IXsltInstruction
             template,
             body,
             serialization,
-            new XsltResultDocumentExecutable.Selection(element, format, formatTemplate, characterMaps),
+            new XsltResultDocumentExecutable.Selection(element, format, formatTemplate, characterMaps, context.Owner),
             XsltElementResolver.LocationOf(element, null),
             slotEnd
         );
