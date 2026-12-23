@@ -245,17 +245,16 @@ internal static class PathLowerings
             typed = ItemTypeMatcher.Bind(new KindItemType(location, (KindTest)nodeTest), context.StaticContext);
         }
 
-        return new AxisPathStep(axis, test, typed, LowerPredicates(predicates, context))
-        {
-            NonPositional =
-                predicates.Count > 0
-                && NonPositionalPredicates.All(
-                    predicates,
-                    context.StaticContext.DefaultFunctionNamespace,
-                    XPathStaticContext.Default.DefaultFunctionNamespace,
-                    context.MaxRecursionDepth
-                ),
-        };
+        var step = AxisPathStep.Create(axis, test, typed, LowerPredicates(predicates, context));
+        step.NonPositional =
+            predicates.Count > 0
+            && NonPositionalPredicates.All(
+                predicates,
+                context.StaticContext.DefaultFunctionNamespace,
+                XPathStaticContext.Default.DefaultFunctionNamespace,
+                context.MaxRecursionDepth
+            );
+        return step;
     }
 
     private static ExecutableNode[] LowerPredicates(IReadOnlyList<Expression> predicates, LoweringContext context)

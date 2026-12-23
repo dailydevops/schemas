@@ -29,6 +29,9 @@ internal readonly struct XPathNodeTest
         _requireDocumentElement = requireDocumentElement;
     }
 
+    /// <summary>Gets the kind of the test.</summary>
+    public XPathNodeTestKind Kind => _kind;
+
     /// <summary>Gets <c>node()</c>.</summary>
     public static XPathNodeTest AnyNode => new(XPathNodeTestKind.AnyNode, null, null, false);
 
