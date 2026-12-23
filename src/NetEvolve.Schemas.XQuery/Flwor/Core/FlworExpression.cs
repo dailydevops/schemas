@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XQuery.Flwor.Core;
 
 using System.Collections.Generic;
+using System.Linq;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>A FLWOR expression (XQuery 1.0, section 3.8): the clauses in source order and the return expression.</summary>
@@ -36,6 +37,9 @@ internal sealed class FlworExpression : Expression
 
     /// <summary>Gets the number of clauses.</summary>
     public int ClauseCount => _clauses.Count - _start;
+
+    /// <summary>Gets the clauses before the first one of this expression, in source order.</summary>
+    public IReadOnlyList<FlworCoreClause> Preceding => [.. _clauses.Take(_start)];
 
     /// <summary>Gets the first clause.</summary>
     public FlworCoreClause First => _clauses[_start];

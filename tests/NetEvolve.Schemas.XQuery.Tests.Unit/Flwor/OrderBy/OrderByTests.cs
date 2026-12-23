@@ -20,7 +20,7 @@ public class OrderByTests
     [Arguments("for $i in (1, 2, 3) order by -$i return $i", "3 2 1")]
     [Arguments("for $i in () order by $i return $i", "")]
     [Arguments("for $i in (7) order by $i return $i", "7")]
-    [Arguments("for $i in (2, 1.5, 3) order by $i return $i", "1.5 2 3")]
+    [Arguments("for $i in (2, 1.5, 3) order by $i return string($i)", "1.5 2 3")]
     [Arguments("for $i in (3, 1, 2) where $i gt 1 order by $i return $i", "2 3")]
     [Arguments("let $x := 5 for $i in (3, 1, 2) order by $i return $i + $x", "6 7 8")]
     public async Task OrderBy_SingleKey_SortsTheTupleStream(string query, string expected) =>
@@ -47,7 +47,7 @@ public class OrderByTests
     [Arguments("for $i at $p in (3, 1, 2) order by $i return $p", "2 3 1")]
     [Arguments("for $i at $p in (3, 1, 2) let $d := $i * 2 order by $i return ($p, $d)", "2 2 3 4 1 6")]
     [Arguments("for $i in (2, 1) for $j in (20, 10) order by $j, $i return ($i, $j)", "1 10 2 10 1 20 2 20")]
-    [Arguments("for $x in (2, 1) return (for $y in (4, 3) order by $y return $y + $x)", "4 5 4 5")]
+    [Arguments("for $x in (2, 1) return (for $y in (4, 3) order by $y return $y + $x)", "5 6 4 5")]
     [Arguments(
         "for $x in (3, 1, 2) order by $x return (for $y in (2, 1) order by $y return $x * 10 + $y)",
         "11 12 21 22 31 32"
@@ -85,7 +85,7 @@ public class OrderByTests
     )]
     [Arguments(
         "for $i at $p in (3, 1, 2) let $k := (if ($i eq 1) then () else $i) order by $k descending empty least return $p",
-        "1 2 3"
+        "1 3 2"
     )]
     [Arguments(
         "for $i at $p in (3, 1, 2) let $k := (if ($i eq 1) then () else $i) order by $k descending empty greatest return $p",

@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.XQuery.Flwor.Core;
 
+using System;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 
 /// <summary>
@@ -14,4 +16,10 @@ internal sealed class FlworRun
 
     /// <summary>The items collected so far.</summary>
     public XdmItemList Items;
+
+    /// <summary>The work that a stage defers to the end of the tuple stream (<c>order by</c> buffers the tuples and sorts them), or <see langword="null"/>; the first stage runs it once the stream has ended.</summary>
+    public Action<XPathEvaluationContext>? EndOfStream;
+
+    /// <summary>The state of the stage that defers work to the end of the stream.</summary>
+    public object? StageState;
 }

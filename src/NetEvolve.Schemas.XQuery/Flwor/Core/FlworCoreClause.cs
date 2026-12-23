@@ -36,6 +36,20 @@ internal abstract class FlworCoreClause : FlworClause
     /// <param name="into">The list.</param>
     public virtual void Flatten(List<FlworCoreClause> into) => into.Add(this);
 
+    /// <summary>Gets the names of the variables the clause binds, in source order; a clause that ends a tuple stream (<c>order by</c>) keeps the values of the variables of the clauses before it.</summary>
+    public virtual IReadOnlyList<QualifiedName> BoundVariables => [];
+
+    /// <summary>Lowers the clause with the clauses before it at hand; the default ignores them.</summary>
+    /// <param name="context">The lowering context.</param>
+    /// <param name="lowerRest">Lowers the clauses after this one and the return expression; call it while the variables of the clause are in scope.</param>
+    /// <param name="preceding">The clauses before this one in source order.</param>
+    /// <returns>The stage.</returns>
+    public virtual FlworStage Lower(
+        LoweringContext context,
+        Func<FlworStage> lowerRest,
+        IReadOnlyList<FlworCoreClause> preceding
+    ) => Lower(context, lowerRest);
+
     /// <summary>Lowers the clause: it lowers its own expressions, declares its variables for the lifetime of the lowering of the rest, and returns the stage that runs the clause and then the rest.</summary>
     /// <param name="context">The lowering context.</param>
     /// <param name="lowerRest">Lowers the clauses after this one and the return expression; call it while the variables of the clause are in scope.</param>
