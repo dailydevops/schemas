@@ -29,8 +29,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// (text, json, and adaptive) take effect; the character maps do not reach the markup of the xml, xhtml, and html methods.
 /// <c>suppress-indentation</c> takes effect wherever <c>indent</c> does, and <c>cdata-section-elements</c> in the xml method only; the
 /// <c>version</c> and <c>standalone</c> are written in the XML declaration (xml and xhtml), and <c>doctype-system</c> with <c>doctype-public</c> is written as a document type declaration when the xml method serializes one element (the public identifier alone is ignored); the
-/// <c>encoding</c>, the html and xhtml doctype parameters, and the other parameters are read and ignored. The html method is not
-/// indented, and the json and adaptive methods ignore the <c>encoding</c>, so a string is never escaped for a narrow encoding. The xhtml method writes the empty-element
+/// html and xhtml doctype parameters and the other parameters are read and ignored. The <c>encoding</c> is written in the XML declaration, and a character it cannot represent is written as a character
+/// reference in the text and the attribute values of the xml, xhtml, and html methods (in a CDATA section the section is closed around it); in a comment, a processing instruction, a name, or the text method it is an error (SERE0008), and an unknown encoding is SESU0007. The
+/// <c>normalization-form</c> (NFC, NFD, NFKC, NFKD, or none; any other form is SESU0011) is applied to the result of every method. The result is a string, so <c>byte-order-mark</c> is checked but has no observable effect. The html method is not
+/// indented, and the json and adaptive methods ignore the <c>encoding</c>, so a JSON string is never escaped for a narrow encoding. The xhtml method writes the empty-element
 /// forms of the XHTML namespace but adds no doctype and no content-type <c>meta</c> element; the html method follows HTML 5 (no XML declaration, void elements without end tag, raw <c>script</c> and <c>style</c> text, minimized boolean attributes) and likewise adds neither. The QT3 cases of
 /// fn-serialize stay excluded: they are written in XPath 3.1 syntax, which the QT3 runner does not compile.
 /// </remarks>
@@ -40,7 +42,6 @@ internal sealed class SerializeFunction : Delta3Function
 
     private const int MaxDistinctNames = 1_000_000;
     private const string Wrapper = "w";
-    private static readonly Func<string, string> Identity = static value => value;
 
     /// <summary>Initializes a new instance of the <see cref="SerializeFunction"/> class.</summary>
     /// <param name="withParameters"><see langword="true"/> for the two-argument form.</param>
@@ -72,9 +73,15 @@ internal sealed class SerializeFunction : Delta3Function
         switch (parameters.Method)
         {
             case SerializationMethod.Json:
-                return JsonSerialization.Serialize(in items, parameters, limits);
+                return SerializationEncoding.Normalize(
+                    JsonSerialization.Serialize(in items, parameters, limits),
+                    parameters.NormalizationForm
+                );
             case SerializationMethod.Adaptive:
-                return AdaptiveSerialization.Serialize(in items, parameters, limits);
+                return SerializationEncoding.Normalize(
+                    AdaptiveSerialization.Serialize(in items, parameters, limits),
+                    parameters.NormalizationForm
+                );
             case SerializationMethod.Xhtml:
             case SerializationMethod.Html:
                 return SerializeMarkup(in items, parameters, limits);
@@ -107,7 +114,7 @@ internal sealed class SerializeFunction : Delta3Function
         }
 
         indenting?.Flush();
-        var markup = sink.ToString()!;
+        var markup = SerializationEncoding.ApplyToMarkup(sink.ToString()!, parameters, null);
         return parameters.OmitDeclaration || html ? markup : Declaration(parameters) + markup;
     }
 
@@ -143,7 +150,12 @@ internal sealed class SerializeFunction : Delta3Function
         indenting?.Flush();
         writer.EndElement(wrapper);
         writer.EndDocument();
-        var written = output.ToString();
+        // The placeholders of the character map stand for replacement strings that are written as they are.
+        var written = SerializationEncoding.ApplyToMarkup(
+            output.ToString(),
+            parameters,
+            parameters.CharacterMap is null ? null : static c => c >= '\uE000' && c <= '\uF8FF'
+        );
         if (parameters.CharacterMap is { } restored)
         {
             written = restored.Restore(written);
@@ -161,7 +173,9 @@ internal sealed class SerializeFunction : Delta3Function
     private static string Declaration(SerializationParameters parameters) =>
         "<?xml version=\""
         + (parameters.Version ?? "1.0")
-        + "\" encoding=\"UTF-8\""
+        + "\" encoding=\""
+        + (parameters.EncodingName ?? "UTF-8")
+        + "\""
         + (
             parameters.Standalone is { } standalone
                 ? (standalone ? " standalone=\"yes\"" : " standalone=\"no\"")
@@ -299,13 +313,19 @@ internal sealed class SerializeFunction : Delta3Function
         previous = true;
         if (writer is null)
         {
-            _ = builder.Append(parameters.CharacterMap is { } map ? map.Apply(value, Identity) : value);
+            _ = builder.Append(TextOf(value, parameters));
         }
         else
         {
             writer.Text(value, XmlTextKind.Text);
         }
     }
+
+    // The text method: character map replacements are written as they are, the other text is normalized and checked.
+    private static string TextOf(string value, SerializationParameters parameters) =>
+        parameters.CharacterMap is { } map
+            ? map.Apply(value, part => SerializationEncoding.ApplyToText(part, parameters))
+            : SerializationEncoding.ApplyToText(value, parameters);
 
     private static void AppendRaw(string value, IXmlSink? writer, StringBuilder builder)
     {
@@ -333,8 +353,7 @@ internal sealed class SerializeFunction : Delta3Function
 
         if (writer is null)
         {
-            var value = node.StringValue;
-            _ = builder.Append(parameters.CharacterMap is { } map ? map.Apply(value, Identity) : value);
+            _ = builder.Append(TextOf(node.StringValue, parameters));
         }
         else if (node.Kind == XmlNodeKind.Document)
         {

@@ -427,7 +427,10 @@ internal ref partial struct ExpressionParser
             or XPathTokenKind.Ge
             or XPathTokenKind.Is
             or XPathTokenKind.Precedes
-            or XPathTokenKind.Follows => ComparisonLevel,
+            or XPathTokenKind.Follows
+            or XPathTokenKind.IsNot
+            or XPathTokenKind.PrecedesOrIs
+            or XPathTokenKind.FollowsOrIs => ComparisonLevel,
             XPathTokenKind.To => RangeLevel,
             XPathTokenKind.Plus or XPathTokenKind.Minus => AdditiveLevel,
             XPathTokenKind.Star or XPathTokenKind.Div or XPathTokenKind.IDiv or XPathTokenKind.Mod =>
@@ -474,6 +477,9 @@ internal ref partial struct ExpressionParser
             XPathTokenKind.Ge => ComparisonOperator.ValueGreaterThanOrEqual,
             XPathTokenKind.Is => ComparisonOperator.NodeIs,
             XPathTokenKind.Precedes => ComparisonOperator.NodePrecedes,
+            XPathTokenKind.IsNot => ComparisonOperator.NodeIsNot,
+            XPathTokenKind.PrecedesOrIs => ComparisonOperator.NodePrecedesOrIs,
+            XPathTokenKind.FollowsOrIs => ComparisonOperator.NodeFollowsOrIs,
             _ => ComparisonOperator.NodeFollows,
         };
 

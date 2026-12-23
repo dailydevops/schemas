@@ -9,6 +9,9 @@ using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.SuitePins;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Keys;
+using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 
@@ -43,6 +46,35 @@ public class Xslt3BindingPredicateTests
 
         await Assert.That(unnamed).IsFalse();
         await Assert.That(constraint).IsEqualTo("XTSE0020");
+    }
+
+    [Test]
+    public async Task ApplyMode_WithoutABinding_IsTheUnnamedModeDespiteDefaultMode()
+    {
+        var node = FunctionTree.Declaration(
+            FunctionTree.X("apply-templates", 10, FunctionTree.A("default-mode", "other"))
+        );
+        var scope = new QueryStaticScope([], [], null, SchematronEdition.Iso2016);
+        var context = new XsltCompileContext(node, scope, static _ => null, new FakeProblemSink());
+
+        var read = XsltModes.TryReadApplyMode(context, out var mode);
+
+        await Assert.That(read).IsTrue();
+        await Assert.That(mode).IsEqualTo(XsltModes.Default);
+    }
+
+    [Test]
+    public async Task CompositeKey_WithoutABinding_IsReportedBeforeTheMatchNeedsABinding()
+    {
+        var node = FunctionTree.Declaration(Kx.Key("k", "*", "'1'", 10, FunctionTree.A("composite", "yes")));
+        var scope = new QueryStaticScope([], [], null, SchematronEdition.Iso2016);
+        var problems = new FakeProblemSink();
+        var context = new XsltCompileContext(node, scope, static _ => null, problems);
+
+        await Assert
+            .That(() => new XsltKeyInstruction().TryCompile(context, out _, out _))
+            .Throws<InvalidOperationException>();
+        await Assert.That(problems.Problems[0].Message).Contains("composite");
     }
 
     [Test]

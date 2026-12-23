@@ -106,6 +106,15 @@ internal enum XPathTokenKind
     /// <summary><c>&gt;&gt;</c>.</summary>
     Follows,
 
+    /// <summary><c>is-not</c> (XPath 4.0).</summary>
+    IsNot,
+
+    /// <summary><c>precedes-or-is</c> (XPath 4.0).</summary>
+    PrecedesOrIs,
+
+    /// <summary><c>follows-or-is</c> (XPath 4.0).</summary>
+    FollowsOrIs,
+
     /// <summary><c>$</c>.</summary>
     Dollar,
 
@@ -237,6 +246,9 @@ internal enum XPathTokenKind
 
     /// <summary>An EQName in the form <c>Q{uri}local</c>; the token covers the whole name (XPath 3.0 and later).</summary>
     BracedName,
+
+    /// <summary>A wildcard in the form <c>Q{uri}*</c>; the token covers the braces and the star (XPath 3.0 and later).</summary>
+    BracedWildcard,
 
     /// <summary><c>=&gt;</c>, the arrow operator (XPath 3.1).</summary>
     Arrow,

@@ -11,6 +11,15 @@ internal static class SerializeErrors
     /// <summary>The method is not supported.</summary>
     internal static readonly XPathErrorCode SESU0013 = new("SESU0013");
 
+    /// <summary>The encoding is not supported.</summary>
+    internal static readonly XPathErrorCode SESU0007 = new("SESU0007");
+
+    /// <summary>The normalization form is not supported.</summary>
+    internal static readonly XPathErrorCode SESU0011 = new("SESU0011");
+
+    /// <summary>A character cannot be represented in the encoding and has no character reference at its place.</summary>
+    internal static readonly XPathErrorCode SERE0008 = new("SERE0008");
+
     /// <summary>A number cannot be written in the JSON grammar: NaN or an infinity.</summary>
     internal static readonly XPathErrorCode SERE0020 = new("SERE0020");
 
@@ -31,6 +40,21 @@ internal static class SerializeErrors
     /// <returns>The exception to throw.</returns>
     internal static XPathException UnsupportedMethod() =>
         Create(SESU0013, "Only the xml, text, xhtml, html, json, and adaptive serialization methods are supported.");
+
+    /// <summary>Builds the exception for <see cref="SESU0007"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException UnsupportedEncoding() =>
+        Create(SESU0007, "The serialization encoding is not supported.");
+
+    /// <summary>Builds the exception for <see cref="SESU0011"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException UnsupportedNormalization() =>
+        Create(SESU0011, "Only the normalization forms NFC, NFD, NFKC, NFKD, and none are supported.");
+
+    /// <summary>Builds the exception for <see cref="SERE0008"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException NotRepresentable() =>
+        Create(SERE0008, "A character cannot be represented in the serialization encoding.");
 
     /// <summary>Builds the exception for <see cref="SERE0020"/>.</summary>
     /// <returns>The exception to throw.</returns>

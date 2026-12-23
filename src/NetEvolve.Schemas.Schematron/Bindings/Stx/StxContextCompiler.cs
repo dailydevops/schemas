@@ -26,15 +26,16 @@ internal static class StxContextCompiler
         ArgumentNullException.ThrowIfNull(scope);
 
         compiled = null!;
-        if (!StxPatternParser.TryParse(pattern, new DocumentLocation(scope.BaseUri, 1, 1), out var parsed, out problem))
-        {
-            return false;
-        }
-
         var namespaces = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var ns in scope.Namespaces)
         {
             namespaces[ns.Prefix] = ns.NamespaceName;
+        }
+
+        var location = new DocumentLocation(scope.BaseUri, 1, 1);
+        if (!StxPatternParser.TryParse(pattern, location, namespaces, out var parsed, out problem))
+        {
+            return false;
         }
 
         compiled = new StxCompiledPattern(new StxPattern(parsed.Alternatives, namespaces));

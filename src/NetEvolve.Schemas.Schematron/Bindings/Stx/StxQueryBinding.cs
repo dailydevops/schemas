@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Bindings.Stx;
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 
@@ -44,7 +45,13 @@ internal sealed class StxQueryBinding : IQueryBinding
             return false;
         }
 
-        if (!StxExpressionParser.TryParse(text.ToString(), location, out var parsed, out problem))
+        var namespaces = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var ns in scope.Namespaces)
+        {
+            namespaces[ns.Prefix] = ns.NamespaceName;
+        }
+
+        if (!StxExpressionParser.TryParse(text.ToString(), location, namespaces, out var parsed, out problem))
         {
             return false;
         }

@@ -31,6 +31,7 @@ internal struct XPathAxisIterator
     private XPathNode _subtreeRoot;
     private bool _started;
     private bool _inSubtree;
+    private bool _afterSelf;
 
     // The tree and the rows of a walk over a document tree that reads the arrays of the tree instead of making a node per hop; null for
     // every other tree and axis.
@@ -51,6 +52,12 @@ internal struct XPathAxisIterator
     {
         ArgumentNullException.ThrowIfNull(context.Tree);
 
+        // The item axis is defined for JNodes only; every node of this model is an XNode (XPath 4.0, axes).
+        if (axis == Axis.Item)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
         _context = context;
         _axis = axis;
         _matcher = matcher;
@@ -59,6 +66,7 @@ internal struct XPathAxisIterator
         _subtreeRoot = default;
         _started = false;
         _inSubtree = false;
+        _afterSelf = false;
         _rows =
             axis is Axis.Child or Axis.Attribute or Axis.Descendant or Axis.DescendantOrSelf
             && context.Node.Tree is XmlDocumentTree tree
@@ -301,6 +309,26 @@ internal struct XPathAxisIterator
                         )
                         : PreviousSibling(_current)
                 );
+            case Axis.FollowingSiblingOrSelf:
+                return first
+                    ? Set(_context)
+                    : Set(
+                        _context.Kind is XdmNodeKind.Attribute or XdmNodeKind.Namespace
+                            ? default
+                            : _current.NextSibling()
+                    );
+            case Axis.PrecedingSiblingOrSelf:
+                return first
+                    ? Set(_context)
+                    : Set(
+                        _context.Kind is XdmNodeKind.Attribute or XdmNodeKind.Namespace
+                            ? default
+                            : PreviousSibling(_current)
+                    );
+            case Axis.FollowingOrSelf:
+                return first ? Set(_context) : AdvanceAfterSelf(following: true);
+            case Axis.PrecedingOrSelf:
+                return first ? Set(_context) : AdvanceAfterSelf(following: false);
             case Axis.Descendant:
             case Axis.DescendantOrSelf:
                 return AdvanceDescendant(first);
@@ -311,6 +339,14 @@ internal struct XPathAxisIterator
             default:
                 return false;
         }
+    }
+
+    // The or-self axes of XPath 4.0 deliver the context node and then the walk of the plain axis, which starts from the context node.
+    private bool AdvanceAfterSelf(bool following)
+    {
+        var begin = !_afterSelf;
+        _afterSelf = true;
+        return following ? AdvanceFollowing(begin) : AdvancePreceding(begin);
     }
 
     private bool Set(in XPathNode node)

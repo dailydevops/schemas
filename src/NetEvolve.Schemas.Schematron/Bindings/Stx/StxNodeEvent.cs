@@ -34,7 +34,7 @@ internal sealed class StxNodeEvent
     /// <summary>Gets the local name of an element or attribute, or the target of a processing instruction.</summary>
     internal string? LocalName { get; }
 
-    /// <summary>Gets the attributes of an element by lexical name, or <see langword="null"/> when none were captured. Only a predicate reads them.</summary>
+    /// <summary>Gets the attributes of an element by <see cref="StxAttributeKey"/>, or <see langword="null"/> when none were captured. Only a predicate reads them.</summary>
     internal IReadOnlyDictionary<string, string>? Attributes { get; }
 
     /// <summary>Gets the string value of an attribute node, or <see langword="null"/> when it is not known at the time of the event.</summary>

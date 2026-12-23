@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>The static context of an expression (XPath 2.0, 2.1.1): immutable and thread-safe.</summary>
 /// <remarks>
@@ -38,6 +39,8 @@ public sealed class XPathStaticContext
         BaseUri = builder.BaseUri;
         StaticBase = builder.StaticBase;
         DefaultElementNamespace = builder.DefaultElementNamespace;
+        DefaultFunctionNamespace = builder.DefaultFunctionNamespace;
+        FunctionResolver = builder.FunctionResolver;
         MaxRecursionDepth = builder.MaxRecursionDepth ?? DefaultMaxRecursionDepth;
         HasRecursionDepth = builder.MaxRecursionDepth is not null;
         _namespaces = new Dictionary<string, string>(builder.Namespaces, StringComparer.Ordinal);
@@ -97,8 +100,11 @@ public sealed class XPathStaticContext
 
     internal bool HasRecursionDepth { get; }
 
-    /// <summary>Gets the default function namespace.</summary>
-    public string DefaultFunctionNamespace { get; } = FunctionNamespace;
+    /// <summary>Gets the default function namespace: the function namespace unless <see cref="Builder.WithDefaultFunctionNamespace"/> set another one.</summary>
+    public string DefaultFunctionNamespace { get; }
+
+    /// <summary>Gets the resolver of the functions that are neither built in nor host functions; <see langword="null"/> for none.</summary>
+    internal IXPathFunctionResolver? FunctionResolver { get; }
 
     internal CollationRegistry Collations => _collations;
 
@@ -180,6 +186,21 @@ public sealed class XPathStaticContext
             }
         }
 
+        // A host language resolves its own functions last, and never one that the built-in catalog defines (XQuery 1.0, 2.2.3).
+        if (
+            FunctionResolver is { } resolver
+            && !FunctionCatalog.Default.Registry.IsDefinedByCatalog(Version, name, arity)
+            && resolver.TryResolve(name, arity, out var resolved)
+            && resolved is not null
+            && arity >= resolved.MinArity
+            && arity <= resolved.MaxArity
+            && (resolved.Versions & version) != XPathVersionMask.None
+        )
+        {
+            function = resolved;
+            return true;
+        }
+
         function = null;
         return false;
     }
@@ -202,6 +223,7 @@ public sealed class XPathStaticContext
             HostSlots = [];
             Layers = [];
             Collations = CollationRegistry.Default;
+            DefaultFunctionNamespace = FunctionNamespace;
         }
 
         internal Builder(XPathStaticContext source)
@@ -211,6 +233,8 @@ public sealed class XPathStaticContext
             BaseUri = source.BaseUri;
             StaticBase = source.StaticBase;
             DefaultElementNamespace = source.DefaultElementNamespace;
+            DefaultFunctionNamespace = source.DefaultFunctionNamespace;
+            FunctionResolver = source.FunctionResolver;
             MaxRecursionDepth = source.HasRecursionDepth ? source.MaxRecursionDepth : null;
             Namespaces = new Dictionary<string, string>(source._namespaces, StringComparer.Ordinal);
             Variables = new Dictionary<XPathQName, string?>(source._variables);
@@ -231,6 +255,10 @@ public sealed class XPathStaticContext
         internal StaticBase StaticBase { get; private set; }
 
         internal string? DefaultElementNamespace { get; private set; }
+
+        internal string DefaultFunctionNamespace { get; private set; }
+
+        internal IXPathFunctionResolver? FunctionResolver { get; private set; }
 
         internal int? MaxRecursionDepth { get; private set; }
 
@@ -327,6 +355,27 @@ public sealed class XPathStaticContext
             return this;
         }
 
+        /// <summary>Sets the default function namespace, the namespace of an unprefixed function name (XQuery 1.0, 4.12 and the prolog setter <c>declare default function namespace</c>).</summary>
+        /// <param name="namespaceName">The namespace name; the function namespace by default.</param>
+        /// <returns>This builder.</returns>
+        /// <exception cref="System.ArgumentNullException"><paramref name="namespaceName"/> is <see langword="null"/>.</exception>
+        internal Builder WithDefaultFunctionNamespace(string namespaceName)
+        {
+            ArgumentNullException.ThrowIfNull(namespaceName);
+
+            DefaultFunctionNamespace = namespaceName;
+            return this;
+        }
+
+        /// <summary>Sets the resolver of the functions that are neither built in nor host functions of this context; a host language resolves its user-defined functions here.</summary>
+        /// <param name="resolver">The resolver, <see langword="null"/> for none.</param>
+        /// <returns>This builder.</returns>
+        internal Builder WithFunctionResolver(IXPathFunctionResolver? resolver)
+        {
+            FunctionResolver = resolver;
+            return this;
+        }
+
         /// <summary>Declares a variable.</summary>
         /// <param name="name">The variable name.</param>
         /// <param name="declaredType">The declared sequence type, <see langword="null"/> for none.</param>
@@ -341,12 +390,13 @@ public sealed class XPathStaticContext
         /// <summary>Declares a variable whose value the host keeps in a slot of the evaluation context; a later declaration of the name wins.</summary>
         /// <param name="name">The variable name.</param>
         /// <param name="hostSlot">The index into the slot array attached with <see cref="XPathVariables.AttachSlots"/>.</param>
+        /// <param name="declaredType">The declared sequence type, <see langword="null"/> for none; a host language declares prolog and external variables with it.</param>
         /// <returns>This builder.</returns>
-        internal Builder WithVariable(XPathQName name, int hostSlot)
+        internal Builder WithVariable(XPathQName name, int hostSlot, string? declaredType = null)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(hostSlot);
 
-            Variables[name] = null;
+            Variables[name] = declaredType;
             HostSlots[name] = hostSlot;
             return this;
         }

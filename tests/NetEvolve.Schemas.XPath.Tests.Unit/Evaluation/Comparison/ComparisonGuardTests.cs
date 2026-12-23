@@ -56,7 +56,7 @@ public class ComparisonGuardTests
     [Arguments((int)ComparisonOperator.GeneralEqual)]
     [Arguments((int)ComparisonOperator.NodeIs)]
     [Arguments(-1)]
-    [Arguments(15)]
+    [Arguments(18)]
     public async Task ValueComparisonNode_RejectsAnOperatorOfAnotherKind(int op) =>
         await Assert
             .That(() => new ValueComparisonNode((ComparisonOperator)op, Operand, Operand, Table()))
@@ -66,7 +66,7 @@ public class ComparisonGuardTests
     [Arguments((int)ComparisonOperator.ValueEqual)]
     [Arguments((int)ComparisonOperator.NodeIs)]
     [Arguments(-1)]
-    [Arguments(15)]
+    [Arguments(18)]
     public async Task GeneralComparisonNode_RejectsAnOperatorOfAnotherKind(int op) =>
         await Assert
             .That(() => new GeneralComparisonNode((ComparisonOperator)op, Operand, Operand, Table()))
@@ -76,7 +76,7 @@ public class ComparisonGuardTests
     [Arguments((int)ComparisonOperator.GeneralEqual)]
     [Arguments((int)ComparisonOperator.ValueEqual)]
     [Arguments(-1)]
-    [Arguments(15)]
+    [Arguments(18)]
     public async Task NodeComparisonNode_RejectsAnOperatorOfAnotherKind(int op) =>
         await Assert
             .That(() => new NodeComparisonNode((ComparisonOperator)op, Operand, Operand))

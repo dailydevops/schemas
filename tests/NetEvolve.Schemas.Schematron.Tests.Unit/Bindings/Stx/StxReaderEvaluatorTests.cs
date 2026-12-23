@@ -13,9 +13,11 @@ public class StxReaderEvaluatorTests
 {
     private static readonly DocumentLocation Location = new("file:///schema.sch", 1, 1);
 
+    private static readonly Dictionary<string, string> Prefixes = new() { ["p"] = "urn:p", ["q"] = "urn:q" };
+
     private static StxRule Rule(string pattern, string? test = null)
     {
-        if (!StxPatternParser.TryParse(pattern, Location, out var p, out var problem))
+        if (!StxPatternParser.TryParse(pattern, Location, Prefixes, out var p, out var problem))
         {
             throw new System.InvalidOperationException(problem.Message);
         }
@@ -23,7 +25,7 @@ public class StxReaderEvaluatorTests
         StxExpression? expression = null;
         if (test is not null)
         {
-            if (!StxExpressionParser.TryParse(test, Location, out var e, out var problem2))
+            if (!StxExpressionParser.TryParse(test, Location, Prefixes, out var e, out var problem2))
             {
                 throw new System.InvalidOperationException(problem2.Message);
             }
@@ -62,6 +64,14 @@ public class StxReaderEvaluatorTests
         );
 
         await Assert.That(hits).IsEquivalentTo(["1:Element:b:-", "0:Element:a:-", "1:Element:b:-", "2:Element:b:-"]);
+    }
+
+    [Test]
+    public async Task Evaluate_WithAPrefixedAttributeInAPredicate_ComparesTheNamespaceName()
+    {
+        var hits = Run("<r><a xmlns:x='urn:p' x:k='1'/><a xmlns:p='urn:other' p:k='1'/></r>", Rule("a[@p:k='1']"));
+
+        await Assert.That(hits).IsEquivalentTo(["0:Element:a:-"]);
     }
 
     [Test]
@@ -226,6 +236,20 @@ public class StxReaderEvaluatorTests
         );
 
         await Assert.That(hits).IsEquivalentTo(["0:Element:r:True", "1:Attribute:id:True", "2:Attribute:p:n:True"]);
+    }
+
+    [Test]
+    public async Task Evaluate_AttributeTest_MatchesByNamespaceNotByInstancePrefix()
+    {
+        // The test names the namespace urn:p through the prefix p; the instance holds it under the prefix z.
+        var hits = Run(
+            "<r xmlns:z=\"urn:p\" xmlns:p=\"urn:q\"><a z:n=\"v\"/><b p:n=\"v\"/><c n=\"v\"/></r>",
+            Rule("a", "@p:n = 'v'"),
+            Rule("b", "@p:n = 'v'"),
+            Rule("c", "@p:n = 'v'")
+        );
+
+        await Assert.That(hits).IsEquivalentTo(["0:Element:a:True", "1:Element:b:False", "2:Element:c:False"]);
     }
 
     [Test]
