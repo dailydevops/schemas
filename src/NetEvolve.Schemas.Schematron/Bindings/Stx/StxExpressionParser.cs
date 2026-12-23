@@ -9,7 +9,7 @@ using Eval = System.Func<StxEvaluationContext, object?>;
 
 /// <summary>
 /// Parses the streamable subset of the STX expression language (an XPath 2.0 subset): literals, <c>.</c>, <c>@name</c>, the operators
-/// <c>or and = != &lt; &lt;= &gt; &gt;= + - * div idiv mod</c>, parentheses, and a fixed set of functions. Everything that needs the tree
+/// <c>or and = != &lt; &lt;= &gt; &gt;= + - * div idiv mod</c>, parentheses, and a fixed set of functions (including <c>translate</c>, <c>abs</c>, <c>ceiling</c>, <c>floor</c>, and <c>round</c>). Everything that needs the tree
 /// (child, descendant, and reverse steps, predicates inside an expression, <c>last()</c>, aggregates, variables) is a dedicated error.
 /// </summary>
 internal sealed class StxExpressionParser
@@ -48,6 +48,11 @@ internal sealed class StxExpressionParser
         ["substring-before"] = [2, 2],
         ["substring-after"] = [2, 2],
         ["substring"] = [2, 3],
+        ["translate"] = [3, 3],
+        ["abs"] = [1, 1],
+        ["ceiling"] = [1, 1],
+        ["floor"] = [1, 1],
+        ["round"] = [1, 1],
         ["upper-case"] = [1, 1],
         ["lower-case"] = [1, 1],
         ["not"] = [1, 1],
@@ -506,6 +511,11 @@ internal sealed class StxExpressionParser
                     StxExpression.ToNumber(a[1](c)),
                     a.Length > 2 ? StxExpression.ToNumber(a[2](c)) : null
                 ),
+            "translate" => c => Translate(Text(c, 0), Text(c, 1), Text(c, 2)),
+            "abs" => c => Numeric(a[0](c), Math.Abs),
+            "ceiling" => c => Numeric(a[0](c), Math.Ceiling),
+            "floor" => c => Numeric(a[0](c), Math.Floor),
+            "round" => c => Numeric(a[0](c), Round),
             "upper-case" => c => Text(c, 0).ToUpperInvariant(),
 #pragma warning disable CA1308 // fn:lower-case is a conversion for output, not a normalization for comparison.
             "lower-case" => c => Text(c, 0).ToLower(CultureInfo.InvariantCulture),
@@ -526,6 +536,65 @@ internal sealed class StxExpressionParser
         }
 
         return builder.ToString();
+    }
+
+    // The empty sequence stays empty; any other value is converted to a double first.
+    private static double? Numeric(object? value, Func<double, double> function) =>
+        value is null ? null : function(StxExpression.ToNumber(value));
+
+    // fn:round: halves round toward positive infinity; a negative value that rounds to zero keeps the sign.
+    // Not floor(x + 0.5), which is off by one for 0.49999999999999994 and for large odd integers.
+    private static double Round(double value)
+    {
+        if (double.IsNaN(value) || double.IsInfinity(value) || Math.Abs(value) >= 4503599627370496d)
+        {
+            return value;
+        }
+
+        var floor = Math.Floor(value);
+        var rounded = value - floor >= 0.5 ? floor + 1 : floor;
+        return rounded == 0 && value < 0 ? -0.0 : rounded;
+    }
+
+    // fn:translate: the first occurrence of a character in the map string decides; a character without a
+    // counterpart in the translate string is removed. Characters are code points, so a surrogate pair is one.
+    private static string Translate(string text, string map, string translation)
+    {
+        if (text.Length == 0 || map.Length == 0)
+        {
+            return text;
+        }
+
+        var from = CodePoints(map);
+        var to = CodePoints(translation);
+        var builder = new StringBuilder(text.Length);
+        foreach (var character in CodePoints(text))
+        {
+            var index = from.IndexOf(character);
+            if (index < 0)
+            {
+                _ = builder.Append(character);
+            }
+            else if (index < to.Count)
+            {
+                _ = builder.Append(to[index]);
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    // Splits a string into code points; an unpaired surrogate is a code point of its own.
+    private static List<string> CodePoints(string text)
+    {
+        var result = new List<string>(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            var pair = char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]);
+            result.Add(pair ? text.Substring(i++, 2) : text[i].ToString());
+        }
+
+        return result;
     }
 
     private static int IndexOf(string text, string value) =>
