@@ -28,7 +28,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// xhtml, and json), <c>item-separator</c>, <c>allow-duplicate-names</c>, <c>json-node-output-method</c>, and <c>use-character-maps</c>
 /// (text, json, and adaptive) take effect; the character maps do not reach the markup of the xml, xhtml, and html methods.
 /// <c>suppress-indentation</c> takes effect wherever <c>indent</c> does, and <c>cdata-section-elements</c> in the xml method only; the
-/// <c>encoding</c> and the doctype parameters are read and ignored. The html method is not
+/// <c>version</c> and <c>standalone</c> are written in the XML declaration (xml and xhtml), and <c>doctype-system</c> with <c>doctype-public</c> is written as a document type declaration when the xml method serializes one element (the public identifier alone is ignored); the
+/// <c>encoding</c>, the html and xhtml doctype parameters, and the other parameters are read and ignored. The html method is not
 /// indented, and the json and adaptive methods ignore the <c>encoding</c>, so a string is never escaped for a narrow encoding. The xhtml method writes the empty-element
 /// forms of the XHTML namespace but adds no doctype and no content-type <c>meta</c> element; the html method follows HTML 5 (no XML declaration, void elements without end tag, raw <c>script</c> and <c>style</c> text, minimized boolean attributes) and likewise adds neither. The QT3 cases of
 /// fn-serialize stay excluded: they are written in XPath 3.1 syntax, which the QT3 runner does not compile.
@@ -39,7 +40,6 @@ internal sealed class SerializeFunction : Delta3Function
 
     private const int MaxDistinctNames = 1_000_000;
     private const string Wrapper = "w";
-    private const string Declaration = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>";
     private static readonly Func<string, string> Identity = static value => value;
 
     /// <summary>Initializes a new instance of the <see cref="SerializeFunction"/> class.</summary>
@@ -108,7 +108,7 @@ internal sealed class SerializeFunction : Delta3Function
 
         indenting?.Flush();
         var markup = sink.ToString()!;
-        return parameters.OmitDeclaration || html ? markup : Declaration + markup;
+        return parameters.OmitDeclaration || html ? markup : Declaration(parameters) + markup;
     }
 
     private static string SerializeXml(in XdmSequence items, SerializationParameters parameters, XPathLimits limits)
@@ -153,7 +153,94 @@ internal sealed class SerializeFunction : Delta3Function
         var body = written.Equals("<w/>", StringComparison.Ordinal)
             ? string.Empty
             : written.Substring(3, written.Length - 7);
-        return parameters.OmitDeclaration ? body : Declaration + body;
+        var prolog = parameters.OmitDeclaration ? string.Empty : Declaration(parameters);
+        return prolog + Doctype(in items, parameters, body) + body;
+    }
+
+    // The XML declaration: the version (default 1.0), the encoding the result is delivered in, and the standalone pseudo-attribute.
+    private static string Declaration(SerializationParameters parameters) =>
+        "<?xml version=\""
+        + (parameters.Version ?? "1.0")
+        + "\" encoding=\"UTF-8\""
+        + (
+            parameters.Standalone is { } standalone
+                ? (standalone ? " standalone=\"yes\"" : " standalone=\"no\"")
+                : string.Empty
+        )
+        + "?>";
+
+    // The document type declaration (XSLT and XQuery Serialization 3.1, 6.1): written only when a system identifier is given and the result
+    // is one element, directly or as the only child of a document node; the public identifier alone is ignored.
+    private static string Doctype(in XdmSequence items, SerializationParameters parameters, string body)
+    {
+        if (parameters.DoctypeSystem is not { } system || !HasSingleElement(in items))
+        {
+            return string.Empty;
+        }
+
+        // The root element follows any comments and processing instructions of the document node.
+        var start = 0;
+        while (start < body.Length - 1 && !(body[start] == '<' && body[start + 1] is not ('!' or '?')))
+        {
+            while (start < body.Length && body[start] != '>')
+            {
+                start++;
+            }
+
+            start++;
+        }
+
+        start++;
+        var end = start;
+        while (end < body.Length && body[end] is not (' ' or '/' or '>' or '\t' or '\r' or '\n'))
+        {
+            end++;
+        }
+
+        var identifiers = parameters.DoctypePublic is { } publicId
+            ? " PUBLIC " + Quote(publicId) + " " + Quote(system)
+            : " SYSTEM " + Quote(system);
+        return new StringBuilder("<!DOCTYPE ")
+            .Append(body, start, end - start)
+            .Append(identifiers)
+            .Append('>')
+            .ToString();
+    }
+
+    private static string Quote(string value) =>
+        value.AsSpan().IndexOf('"') >= 0 ? "'" + value + "'" : "\"" + value + "\"";
+
+    private static bool HasSingleElement(in XdmSequence items)
+    {
+        if (items.Count != 1 || !items[0].TryGetNode(out var node))
+        {
+            return false;
+        }
+
+        if (node.Node.Kind == XmlNodeKind.Element)
+        {
+            return true;
+        }
+
+        if (node.Node.Kind != XmlNodeKind.Document)
+        {
+            return false;
+        }
+
+        var elements = 0;
+        for (var child = node.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Element)
+            {
+                elements++;
+            }
+            else if (child.Kind == XmlNodeKind.Text)
+            {
+                return false;
+            }
+        }
+
+        return elements == 1;
     }
 
     private static XPathParameterType[] Declared(bool withParameters) =>
