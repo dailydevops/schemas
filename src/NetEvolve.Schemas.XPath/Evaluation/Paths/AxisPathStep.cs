@@ -101,9 +101,13 @@ internal class AxisPathStep : PathStep
     /// <summary>Determines whether a candidate node passes every predicate of a filterable step, entering the focus only when a predicate needs it.</summary>
     /// <param name="context">The evaluation context; the caller restores the focus it had before the first candidate.</param>
     /// <param name="candidate">The candidate node.</param>
-    /// <param name="matcher">The node test of the compiled predicate, bound to the tree of the candidate; unused without a compiled predicate.</param>
+    /// <param name="matchers">The node tests of the operand of the compiled predicate, bound to the tree of the candidate; unused without a compiled predicate.</param>
     /// <exception cref="XPathException">A predicate raises an error.</exception>
-    public virtual bool Admits(XPathEvaluationContext context, in XPathNode candidate, in XPathNodeMatcher matcher)
+    public virtual bool Admits(
+        XPathEvaluationContext context,
+        in XPathNode candidate,
+        ReadOnlySpan<XPathNodeMatcher> matchers
+    )
     {
         _ = context.EnterFocus(XdmItem.FromNode(candidate), 1, 1);
         return Admits(context);

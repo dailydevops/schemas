@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
+using NetEvolve.Schemas.XPath.Evaluation.Ordering;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -17,9 +18,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// A compiled predicate of the form <c>operand op literal</c> or <c>literal op operand</c>, where the operand is the context item or a
-/// plain one-step path of the child, attribute, or self axis and the literal is a string or a number (#999). It decides for a candidate
-/// node without entering a focus, without a result sequence for the operand, and without atomizing: the string value of each operand node
-/// is compared as characters with a string literal, and cast to <c>xs:double</c> and compared with a numeric literal.
+/// plain relative path of the child, attribute, or self axis and the literal is a string or a number, or of the form <c>path</c>, which
+/// holds when the relative path has a node (#999). It decides for a candidate node without entering a focus, without a result sequence for
+/// the operand, and without atomizing: the string value of each operand node is compared as characters with a string literal, and cast to
+/// <c>xs:double</c> and compared with a numeric literal.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -28,8 +30,14 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// promoted to it, as the general comparison does; a value that is not a number is FORG0001 (FOCA0001 beyond the digit cap), raised for the
 /// first operand node that is tried, and only after the sequence size of the operand was checked, as the operand sequence is built first. It applies only while the annotation source of the evaluation is the untyped one and the
 /// comparison has no default collation; for every other evaluation <see cref="TryAdmits"/> declines and the caller evaluates the
-/// predicate node. The test of the operand step is limited to element, attribute, and text tests, so every operand node has a string value
-/// that is read from the tree. The object holds no evaluation state.
+/// predicate node. The test of the last operand step is limited to element, attribute, and text tests, so every operand node has a string
+/// value that is read from the tree. The object holds no evaluation state.
+/// </para>
+/// <para>
+/// A path of several steps is walked depth first, as the path node does for its sequence, and charges the same work: one unit for each
+/// node of each step. Every step before the last is bounded by the sequence size limit as the list of its nodes would be, the last step is
+/// checked while its nodes are counted, and the pairs are charged after the walk. An existence predicate stops at the first node of the last
+/// step, as the truth test of the path does, reads no value, and so does not depend on the annotation source or the collation.
 /// </para>
 /// </remarks>
 internal sealed class NodeTextPredicate
@@ -42,7 +50,12 @@ internal sealed class NodeTextPredicate
     private readonly Axis _axis;
     private readonly XPathNodeTest _test;
     private readonly bool _contextItem;
+    private readonly bool _existence;
+    private readonly AxisPathStep[]? _steps;
     private readonly SourceSpan _location;
+
+    // A path of more steps than this keeps the generic form; the walk keeps one bound node test and one counter for each step on the stack.
+    private const int MaxOperandSteps = 8;
 
     private NodeTextPredicate(
         ComparisonRelation relation,
@@ -53,9 +66,13 @@ internal sealed class NodeTextPredicate
         bool contextItem,
         Axis axis,
         XPathNodeTest test,
-        SourceSpan location
+        SourceSpan location,
+        bool existence = false,
+        AxisPathStep[]? steps = null
     )
     {
+        _existence = existence;
+        _steps = steps;
         _relation = relation;
         _literal = literal;
         _number = number;
@@ -70,11 +87,19 @@ internal sealed class NodeTextPredicate
     /// <summary>Gets a value indicating whether the operand is the candidate itself.</summary>
     public bool IsContextItem => _contextItem;
 
+    /// <summary>Gets the number of node tests of the operand, which <see cref="Bind"/> binds.</summary>
+    public int OperandSteps => _contextItem ? 0 : _steps?.Length ?? 1;
+
     /// <summary>Recognizes the shape.</summary>
     /// <param name="predicate">The lowered predicate.</param>
     /// <returns>The compiled predicate, <see langword="null"/> for any other predicate.</returns>
     public static NodeTextPredicate? TryCreate(ExecutableNode predicate)
     {
+        if (predicate is PathNode existence)
+        {
+            return TryCreateExistence(existence);
+        }
+
         if (predicate is not GeneralComparisonNode { Collation: null } comparison)
         {
             return null;
@@ -111,11 +136,12 @@ internal sealed class NodeTextPredicate
         }
 
         if (
-            operand is PathNode { Root: PathRoot.Relative, Limit: 0, Steps.Count: 1 } path
-            && path.Steps[0] is AxisPathStep step
-            && step.IsPlain
-            && step.Axis is Axis.Child or Axis.Attribute or Axis.Self
-            && step.Test.Kind is XPathNodeTestKind.Element or XPathNodeTestKind.Attribute or XPathNodeTestKind.Text
+            operand is PathNode { Root: PathRoot.Relative, Limit: 0 } path
+            && TryGetOperandSteps(path, out var steps)
+            && steps[steps.Length - 1].Test.Kind
+                is XPathNodeTestKind.Element
+                    or XPathNodeTestKind.Attribute
+                    or XPathNodeTestKind.Text
         )
         {
             return new NodeTextPredicate(
@@ -125,35 +151,151 @@ internal sealed class NodeTextPredicate
                 numeric,
                 literalIsLeft,
                 false,
-                step.Axis,
-                step.Test,
-                path.Location
+                steps[0].Axis,
+                steps[0].Test,
+                path.Location,
+                false,
+                steps.Length == 1 ? null : steps
             );
         }
 
         return null;
     }
 
-    /// <summary>Binds the node test of the operand to the name table of a tree.</summary>
+    // The path holds when it has a node: the truth test of a relative path of plain steps, which walks the steps depth first and stops at the
+    // first node of the last step, in any order and with any axis.
+    private static NodeTextPredicate? TryCreateExistence(PathNode path)
+    {
+        if (path.Root != PathRoot.Relative || path.Steps.Count is 0 or > MaxOperandSteps)
+        {
+            return null;
+        }
+
+        var steps = ToSteps(path);
+        if (steps is null)
+        {
+            return null;
+        }
+
+        return new NodeTextPredicate(
+            default,
+            null,
+            0,
+            false,
+            false,
+            false,
+            steps[0].Axis,
+            steps[0].Test,
+            path.Location,
+            true,
+            steps.Length == 1 ? null : steps
+        );
+    }
+
+    // The plain child, attribute, and self steps of an operand path whose nodes arrive in document order without a sort.
+    private static bool TryGetOperandSteps(PathNode path, out AxisPathStep[] steps)
+    {
+        steps = [];
+        if (path.Steps.Count is 0 or > MaxOperandSteps)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < path.Requirements.Count; i++)
+        {
+            if (path.Requirements[i] != XPathOrderRequirement.None)
+            {
+                return false;
+            }
+        }
+
+        var found = ToSteps(path);
+        if (found is null)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < found.Length; i++)
+        {
+            if (found[i].Axis is not (Axis.Child or Axis.Attribute or Axis.Self))
+            {
+                return false;
+            }
+        }
+
+        steps = found;
+        return true;
+    }
+
+    // The steps of the path when each is a plain axis step, as the array of the path itself when it has that type.
+    private static AxisPathStep[]? ToSteps(PathNode path)
+    {
+        var steps = path.Steps;
+        for (var i = 0; i < steps.Count; i++)
+        {
+            if (steps[i] is not AxisPathStep { IsPlain: true })
+            {
+                return null;
+            }
+        }
+
+        if (steps is AxisPathStep[] typed)
+        {
+            return typed;
+        }
+
+        var copy = new AxisPathStep[steps.Count];
+        for (var i = 0; i < copy.Length; i++)
+        {
+            copy[i] = (AxisPathStep)steps[i];
+        }
+
+        return copy;
+    }
+
+    /// <summary>Binds the node tests of the operand to the name table of a tree.</summary>
     /// <param name="names">The name table.</param>
-    /// <returns>The matcher.</returns>
-    public XPathNodeMatcher Bind(XmlNameTable names) => _test.Bind(names);
+    /// <param name="matchers">The matchers, one for each step of the operand, <see cref="OperandSteps"/> in all.</param>
+    public void Bind(XmlNameTable names, Span<XPathNodeMatcher> matchers)
+    {
+        if (_contextItem)
+        {
+            return;
+        }
+
+        if (_steps is null)
+        {
+            matchers[0] = _test.Bind(names);
+            return;
+        }
+
+        for (var i = 0; i < _steps.Length; i++)
+        {
+            matchers[i] = _steps[i].Test.Bind(names);
+        }
+    }
 
     /// <summary>Decides the predicate for a candidate node.</summary>
     /// <param name="context">The evaluation context; its focus is neither read nor changed.</param>
     /// <param name="candidate">The candidate node.</param>
-    /// <param name="matcher">The node test of the operand, bound to the tree of the candidate.</param>
+    /// <param name="matchers">The node tests of the operand, bound to the tree of the candidate by <see cref="Bind"/>.</param>
     /// <param name="holds">The truth of the predicate when the method returns <see langword="true"/>.</param>
     /// <returns><see langword="false"/> when the evaluation needs the predicate node, with nothing charged.</returns>
     /// <exception cref="XPathException">The operand has more nodes than the sequence size limit allows.</exception>
     public bool TryAdmits(
         XPathEvaluationContext context,
         in XPathNode candidate,
-        in XPathNodeMatcher matcher,
+        ReadOnlySpan<XPathNodeMatcher> matchers,
         out bool holds
     )
     {
         holds = false;
+        if (_existence)
+        {
+            holds = _steps is null ? ExistsOne(context, candidate, matchers[0]) : Exists(context, candidate, matchers);
+            return true;
+        }
+
         if (
             !ReferenceEquals(context.Annotations, UntypedAnnotationSource.Instance)
             || candidate.Node.Tree is not XmlDocumentTree tree
@@ -177,11 +319,17 @@ internal sealed class NodeTextPredicate
             return status == CastStatus.Ok ? true : throw XPathErrors.Exception(status.ToErrorCode());
         }
 
+        if (_steps is not null)
+        {
+            holds = Compare(context, tree, candidate, matchers);
+            return true;
+        }
+
         // The operand is walked completely before the pairs are tried, as the sequence of the path is built before the comparison.
         var count = 0;
         var found = false;
         var failure = CastStatus.Ok;
-        var iterator = new XPathAxisIterator(candidate, _axis, matcher);
+        var iterator = new XPathAxisIterator(candidate, _axis, matchers[0]);
         while (iterator.MoveNext())
         {
             context.Charge(1);
@@ -217,6 +365,139 @@ internal sealed class NodeTextPredicate
 
         holds = found;
         return true;
+    }
+
+    // Whether the one-step path has a node: the first node ends the walk, and every node visited is charged.
+    private bool ExistsOne(XPathEvaluationContext context, in XPathNode candidate, in XPathNodeMatcher matcher)
+    {
+        var iterator = new XPathAxisIterator(candidate, _axis, matcher);
+        if (!iterator.MoveNext())
+        {
+            return false;
+        }
+
+        context.Charge(1);
+        return true;
+    }
+
+    // Whether the path of several steps has a node, walked depth first as the truth test of the path does.
+    private bool Exists(XPathEvaluationContext context, in XPathNode candidate, ReadOnlySpan<XPathNodeMatcher> matchers)
+    {
+        Span<int> counts = stackalloc int[_steps!.Length];
+        return Exists(context, 0, candidate, matchers, counts, context.Limits.MaxSequenceSize);
+    }
+
+    private bool Exists(
+        XPathEvaluationContext context,
+        int index,
+        in XPathNode node,
+        ReadOnlySpan<XPathNodeMatcher> matchers,
+        Span<int> counts,
+        int sizeLimit
+    )
+    {
+        var steps = _steps!;
+        var last = index == steps.Length - 1;
+        var iterator = new XPathAxisIterator(node, steps[index].Axis, matchers[index]);
+        while (iterator.MoveNext())
+        {
+            context.Charge(1);
+            if (last)
+            {
+                return true;
+            }
+
+            // The list pipeline holds the nodes of a step in one list, which the sequence size limit bounds.
+            if (++counts[index] > sizeLimit)
+            {
+                throw XPathLimitErrors.SequenceSize(sizeLimit, _location);
+            }
+
+            if (Exists(context, index + 1, iterator.Current, matchers, counts, sizeLimit))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The comparison of an operand of several steps: the nodes of the last step in document order, each compared until one matches or is not a number.
+    private bool Compare(
+        XPathEvaluationContext context,
+        XmlDocumentTree tree,
+        in XPathNode candidate,
+        ReadOnlySpan<XPathNodeMatcher> matchers
+    )
+    {
+        Span<int> counts = stackalloc int[_steps!.Length];
+        var state = new CompareState(tree, context.Limits.MaxSequenceSize);
+        Visit(context, 0, candidate, matchers, counts, ref state);
+
+        // The pairs come after the walk, as the comparison runs after the path: the literal as the second operand charges each pair that was
+        // tried, as the first operand it charges the whole second operand once.
+        if (_literalIsLeft)
+        {
+            context.Charge(Math.Max(1, state.Count));
+        }
+        else if (state.Tried > 0)
+        {
+            context.Charge(state.Tried);
+        }
+
+        // A value that is not a number is raised after the charges, as the comparison runs after the path.
+        return state.Failure != CastStatus.Ok ? throw XPathErrors.Exception(state.Failure.ToErrorCode()) : state.Found;
+    }
+
+    private void Visit(
+        XPathEvaluationContext context,
+        int index,
+        in XPathNode node,
+        ReadOnlySpan<XPathNodeMatcher> matchers,
+        Span<int> counts,
+        ref CompareState state
+    )
+    {
+        var steps = _steps!;
+        var last = index == steps.Length - 1;
+        var iterator = new XPathAxisIterator(node, steps[index].Axis, matchers[index]);
+        while (iterator.MoveNext())
+        {
+            context.Charge(1);
+            if (!last)
+            {
+                // The list pipeline holds the nodes of a step in one list, which the sequence size limit bounds.
+                if (++counts[index] > state.SizeLimit)
+                {
+                    throw XPathLimitErrors.SequenceSize(state.SizeLimit, _location);
+                }
+
+                Visit(context, index + 1, iterator.Current, matchers, counts, ref state);
+                continue;
+            }
+
+            // The sequence of the path is bounded as its nodes are added.
+            if (++state.Count > state.SizeLimit)
+            {
+                throw XPathLimitErrors.SequenceSize(state.SizeLimit, _location);
+            }
+
+            if (!state.Found && state.Failure == CastStatus.Ok)
+            {
+                state.Tried++;
+                state.Found = Holds(state.Tree.GetStringValueSpan(iterator.Current.Node.Index), out state.Failure);
+            }
+        }
+    }
+
+    private struct CompareState(XmlDocumentTree tree, int sizeLimit)
+    {
+        public readonly XmlDocumentTree Tree = tree;
+        public readonly int SizeLimit = sizeLimit;
+        public int Count;
+        public int Tried;
+        public bool Found;
+        public CastStatus Failure;
     }
 
     // A string or a number: the literal of a comparison that the compiled form decides.
