@@ -10,12 +10,10 @@ public class StaticContextSeamTests
     private static readonly XPathQName Variable = new(string.Empty, "v");
 
     [Test]
-    public async Task DefaultFunctionNamespace_Default_IsTheFunctionNamespace()
-    {
+    public async Task DefaultFunctionNamespace_Default_IsTheFunctionNamespace() =>
         await Assert
             .That(XPathStaticContext.Default.DefaultFunctionNamespace)
             .IsEqualTo("http://www.w3.org/2005/xpath-functions");
-    }
 
     [Test]
     public async Task WithDefaultFunctionNamespace_SurvivesToBuilder()

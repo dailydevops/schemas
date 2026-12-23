@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Compilation.HostSeams;
 
 using System.Collections.Generic;
+using System.Globalization;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
@@ -62,8 +63,13 @@ internal static class HostSeamFixture
         var parts = new List<string>();
         for (var i = 0; i < value.Count; i++)
         {
-            _ = value[i].TryGetString(out var text);
-            parts.Add(text ?? value[i].ToString()!);
+            var item = value[i];
+            parts.Add(
+                item.TryGetString(out var text) ? text!
+                : item.TryGetInteger(out var integer) ? integer.ToString(CultureInfo.InvariantCulture)
+                : item.TryGetBoolean(out var boolean) ? (boolean ? "true" : "false")
+                : item.ToString()!
+            );
         }
 
         return string.Join(",", parts);

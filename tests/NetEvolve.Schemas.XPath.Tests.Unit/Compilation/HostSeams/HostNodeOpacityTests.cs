@@ -4,6 +4,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Tests.Unit.Syntax.Extension;
 using static NetEvolve.Schemas.XPath.Tests.Unit.Compilation.HostSeams.HostSeamFixture;
@@ -45,7 +46,7 @@ public class HostNodeOpacityTests
         var result = Compile(tree);
 
         var root = result.Expression!.Compiled.Root;
-        await Assert.That(root).IsNotTypeOf<NetEvolve.Schemas.XPath.Api.ConstantNode>();
+        await Assert.That(root).IsNotTypeOf<ConstantNode>();
         await Assert.That(root.GetType().Name).IsEqualTo("ArithmeticNode");
         await Assert.That(Run(result)).IsEqualTo("3");
     }
@@ -70,7 +71,7 @@ public class HostNodeOpacityTests
 
         var result = Compile(tree);
 
-        await Assert.That(result.Expression!.Compiled.Root).IsNotTypeOf<NetEvolve.Schemas.XPath.Api.ConstantNode>();
+        await Assert.That(result.Expression!.Compiled.Root).IsNotTypeOf<ConstantNode>();
         await Assert.That(Run(result)).IsEqualTo("yes");
     }
 }

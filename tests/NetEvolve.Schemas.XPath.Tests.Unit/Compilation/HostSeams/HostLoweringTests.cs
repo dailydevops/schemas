@@ -50,7 +50,7 @@ public class HostLoweringTests
         );
 
         await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Diagnostic.Code).IsEqualTo("XP0002");
+        await Assert.That(result.Diagnostic.QName.LocalName).IsEqualTo("XP0002");
     }
 
     [Test]
