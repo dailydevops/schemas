@@ -2,8 +2,6 @@ op-numeric-equal/K2-NumericEqual-1
 op-numeric-equal/K2-NumericEqual-2
 op-numeric-equal/K2-NumericEqual-3
 op-numeric-equal/K2-NumericEqual-4
-op-numeric-equal/K2-NumericEqual-5
-op-numeric-equal/K2-NumericEqual-6
 op-numeric-equal/cbcl-numeric-equal-001
 op-numeric-equal/cbcl-numeric-equal-002
 op-numeric-equal/cbcl-numeric-equal-003

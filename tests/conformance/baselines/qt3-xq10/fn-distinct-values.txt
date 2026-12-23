@@ -11,4 +11,3 @@ fn-distinct-values/cbcl-distinct-values-011
 fn-distinct-values/cbcl-distinct-values-012
 fn-distinct-values/cbcl-distinct-values-013
 fn-distinct-values/cbcl-distinct-values-014
-fn-distinct-values/fn-distinct-values-1

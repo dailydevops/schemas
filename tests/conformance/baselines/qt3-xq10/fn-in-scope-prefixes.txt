@@ -3,15 +3,9 @@ fn-in-scope-prefixes/K2-InScopePrefixesFunc-10
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-11
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-12
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-13
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-14
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-15
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-16
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-17
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-18
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-19
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-2
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-20
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-21
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-22
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-23
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-24
@@ -20,9 +14,7 @@ fn-in-scope-prefixes/K2-InScopePrefixesFunc-26
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-27
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-28
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-29
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-3
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-30
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-4
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-5
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-6
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-7
@@ -42,7 +34,6 @@ fn-in-scope-prefixes/fn-in-scope-prefixes-19
 fn-in-scope-prefixes/fn-in-scope-prefixes-20
 fn-in-scope-prefixes/fn-in-scope-prefixes-3
 fn-in-scope-prefixes/fn-in-scope-prefixes-4
-fn-in-scope-prefixes/fn-in-scope-prefixes-5
 fn-in-scope-prefixes/fn-in-scope-prefixes-6
 fn-in-scope-prefixes/fn-in-scope-prefixes-7
 fn-in-scope-prefixes/fn-in-scope-prefixes-8

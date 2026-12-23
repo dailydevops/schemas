@@ -1,5 +1,4 @@
 fn-count/cbcl-count-002
-fn-count/cbcl-count-003
 fn-count/cbcl-count-005
 fn-count/cbcl-count-006
 fn-count/cbcl-count-007

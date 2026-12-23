@@ -7,5 +7,3 @@ prod-IfExpr/CondExpr007
 prod-IfExpr/K2-CondExpr-1
 prod-IfExpr/K2-CondExpr-2
 prod-IfExpr/K2-CondExpr-3
-prod-IfExpr/cbcl-condexpr-001
-prod-IfExpr/cbcl-condexpr-002

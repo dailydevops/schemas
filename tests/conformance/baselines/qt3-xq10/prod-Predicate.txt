@@ -13,7 +13,6 @@ prod-Predicate/K2-Predicates-6
 prod-Predicate/K2-Predicates-7
 prod-Predicate/K2-Predicates-8
 prod-Predicate/K2-Predicates-9
-prod-Predicate/cbcl-filter-001
 prod-Predicate/cbcl-filterexpr-001
 prod-Predicate/cbcl-first-in-sequence-001
 prod-Predicate/cbcl-first-in-sequence-002

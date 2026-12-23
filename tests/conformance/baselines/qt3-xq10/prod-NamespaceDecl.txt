@@ -26,7 +26,6 @@ prod-NamespaceDecl/namespaceDecl-16
 prod-NamespaceDecl/namespaceDecl-17
 prod-NamespaceDecl/namespaceDecl-18
 prod-NamespaceDecl/namespaceDecl-19
-prod-NamespaceDecl/namespaceDecl-2
 prod-NamespaceDecl/namespaceDecl-20
 prod-NamespaceDecl/namespaceDecl-21
 prod-NamespaceDecl/namespaceDecl-22

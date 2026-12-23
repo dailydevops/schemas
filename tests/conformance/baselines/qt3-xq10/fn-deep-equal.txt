@@ -13,16 +13,7 @@ fn-deep-equal/K2-SeqDeepEqualFunc-20
 fn-deep-equal/K2-SeqDeepEqualFunc-21
 fn-deep-equal/K2-SeqDeepEqualFunc-22
 fn-deep-equal/K2-SeqDeepEqualFunc-23
-fn-deep-equal/K2-SeqDeepEqualFunc-24
-fn-deep-equal/K2-SeqDeepEqualFunc-25
-fn-deep-equal/K2-SeqDeepEqualFunc-26
-fn-deep-equal/K2-SeqDeepEqualFunc-27
-fn-deep-equal/K2-SeqDeepEqualFunc-28
-fn-deep-equal/K2-SeqDeepEqualFunc-29
 fn-deep-equal/K2-SeqDeepEqualFunc-3
-fn-deep-equal/K2-SeqDeepEqualFunc-30
-fn-deep-equal/K2-SeqDeepEqualFunc-31
-fn-deep-equal/K2-SeqDeepEqualFunc-32
 fn-deep-equal/K2-SeqDeepEqualFunc-33
 fn-deep-equal/K2-SeqDeepEqualFunc-34
 fn-deep-equal/K2-SeqDeepEqualFunc-5

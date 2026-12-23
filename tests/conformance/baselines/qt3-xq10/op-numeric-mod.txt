@@ -2,7 +2,6 @@ op-numeric-mod/K2-NumericMod-62
 op-numeric-mod/cbcl-numeric-mod-001
 op-numeric-mod/cbcl-numeric-mod-002
 op-numeric-mod/cbcl-numeric-mod-003
-op-numeric-mod/op-numeric-mod-1
 op-numeric-mod/op-numeric-modmix2args-4
 op-numeric-mod/op-numeric-modmix2args-5
 op-numeric-mod/op-numeric-modmix2args-6
