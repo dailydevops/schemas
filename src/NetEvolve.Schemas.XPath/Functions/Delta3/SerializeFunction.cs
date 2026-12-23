@@ -29,11 +29,11 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// (text, json, and adaptive) take effect; the character maps do not reach the markup of the xml, xhtml, and html methods.
 /// <c>suppress-indentation</c> takes effect wherever <c>indent</c> does, and <c>cdata-section-elements</c> in the xml method only; the
 /// <c>version</c> and <c>standalone</c> are written in the XML declaration (xml and xhtml), and <c>doctype-system</c> with <c>doctype-public</c> is written as a document type declaration when the xml method serializes one element (the public identifier alone is ignored); the
-/// html and xhtml doctype parameters and the other parameters are read and ignored. The <c>encoding</c> is written in the XML declaration, and a character it cannot represent is written as a character
+/// other parameters are read and ignored. The html and xhtml methods write the doctype parameters (<c>doctype-public</c>, <c>doctype-system</c>), <c>&lt;!DOCTYPE html&gt;</c> for an <c>html</c> root of HTML 5 (<c>html-version</c>), the content-type <c>meta</c> element (<c>include-content-type</c>, <c>media-type</c>), and the escaped URI attributes (<c>escape-uri-attributes</c>). The <c>encoding</c> is written in the XML declaration, and a character it cannot represent is written as a character
 /// reference in the text and the attribute values of the xml, xhtml, and html methods (in a CDATA section the section is closed around it); in a comment, a processing instruction, a name, or the text method it is an error (SERE0008), and an unknown encoding is SESU0007. The
 /// <c>normalization-form</c> (NFC, NFD, NFKC, NFKD, or none; any other form is SESU0011) is applied to the result of every method. The result is a string, so <c>byte-order-mark</c> is checked but has no observable effect. The html method is not
 /// indented, and the json and adaptive methods ignore the <c>encoding</c>, so a JSON string is never escaped for a narrow encoding. The xhtml method writes the empty-element
-/// forms of the XHTML namespace but adds no doctype and no content-type <c>meta</c> element; the html method follows HTML 5 (no XML declaration, void elements without end tag, raw <c>script</c> and <c>style</c> text, minimized boolean attributes) and likewise adds neither. The QT3 cases of
+/// forms of the XHTML namespace like the html method; the html method follows HTML 5 (no XML declaration, void elements without end tag, raw <c>script</c> and <c>style</c> text, minimized boolean attributes). The QT3 cases of
 /// fn-serialize stay excluded: they are written in XPath 3.1 syntax, which the QT3 runner does not compile.
 /// </remarks>
 internal sealed class SerializeFunction : Delta3Function
@@ -105,7 +105,7 @@ internal sealed class SerializeFunction : Delta3Function
         var names = new SpanInterningNameTable(MaxDistinctNames);
         IXmlSink sink = html ? new HtmlSerializationSink(names) : new XhtmlSerializationSink(names);
         var indenting = parameters.Indent && !html ? new IndentingXmlSink(sink, parameters.SuppressIndentation) : null;
-        var target = indenting is null ? sink : (IXmlSink)indenting;
+        var target = new HtmlMarkupSink(indenting is null ? sink : indenting, !html, parameters, limits);
         var previous = false;
         var none = new StringBuilder();
         for (var i = 0; i < items.Count; i++)
@@ -115,7 +115,8 @@ internal sealed class SerializeFunction : Delta3Function
 
         indenting?.Flush();
         var markup = SerializationEncoding.ApplyToMarkup(sink.ToString()!, parameters, null);
-        return parameters.OmitDeclaration || html ? markup : Declaration(parameters) + markup;
+        var prolog = parameters.OmitDeclaration || html ? string.Empty : Declaration(parameters);
+        return prolog + MarkupDoctype(in items, parameters, html, markup) + markup;
     }
 
     private static string SerializeXml(in XdmSequence items, SerializationParameters parameters, XPathLimits limits)
@@ -192,7 +193,56 @@ internal sealed class SerializeFunction : Delta3Function
             return string.Empty;
         }
 
-        // The root element follows any comments and processing instructions of the document node.
+        var name = RootName(body);
+
+        var identifiers = parameters.DoctypePublic is { } publicId
+            ? " PUBLIC " + Quote(publicId) + " " + Quote(system)
+            : " SYSTEM " + Quote(system);
+        return new StringBuilder("<!DOCTYPE ").Append(name).Append(identifiers).Append('>').ToString();
+    }
+
+    // The document type declaration of the html and xhtml methods (Serialization 3.1, 6.1 and 7.1), written when the result is one element:
+    // from the doctype parameters (the name is html for the html method, the root element otherwise; the xhtml method needs the
+    // system identifier, the html method takes a public identifier alone), else <!DOCTYPE html> for an html root element of HTML 5.
+    private static string MarkupDoctype(
+        in XdmSequence items,
+        SerializationParameters parameters,
+        bool html,
+        string body
+    )
+    {
+        if (!HasSingleElement(in items))
+        {
+            return string.Empty;
+        }
+
+        var root = RootName(body);
+        if (parameters.DoctypeSystem is null && parameters.DoctypePublic is null)
+        {
+            var local = root.Substring(root.AsSpan().LastIndexOf(':') + 1);
+            return parameters.Html5 && string.Equals(local, "html", StringComparison.OrdinalIgnoreCase)
+                ? "<!DOCTYPE html>"
+                : string.Empty;
+        }
+
+        if (parameters.DoctypeSystem is null && !html)
+        {
+            return string.Empty;
+        }
+
+        var identifiers = (parameters.DoctypePublic, parameters.DoctypeSystem) switch
+        {
+            ({ } publicId, { } system) => " PUBLIC " + Quote(publicId) + " " + Quote(system),
+            ({ } publicId, null) => " PUBLIC " + Quote(publicId),
+            (_, { } system) => " SYSTEM " + Quote(system),
+            _ => string.Empty,
+        };
+        return "<!DOCTYPE " + (html ? "html" : root) + identifiers + ">";
+    }
+
+    // The name of the root element in the serialized markup: the first start tag that follows any comments and processing instructions.
+    private static string RootName(string body)
+    {
         var start = 0;
         while (start < body.Length - 1 && !(body[start] == '<' && body[start + 1] is not ('!' or '?')))
         {
@@ -211,14 +261,7 @@ internal sealed class SerializeFunction : Delta3Function
             end++;
         }
 
-        var identifiers = parameters.DoctypePublic is { } publicId
-            ? " PUBLIC " + Quote(publicId) + " " + Quote(system)
-            : " SYSTEM " + Quote(system);
-        return new StringBuilder("<!DOCTYPE ")
-            .Append(body, start, end - start)
-            .Append(identifiers)
-            .Append('>')
-            .ToString();
+        return body.Substring(start, end - start);
     }
 
     private static string Quote(string value) =>

@@ -158,7 +158,7 @@ public class SerializeFunctionTests
         await Assert
             .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "xhtml")))))
             .IsEqualTo(
-                $"<html xmlns=\"{Xhtml}\"><br /><p></p><img src=\"a\" /><x:y xmlns:x=\"urn:u\"/><p>t</p></html>"
+                $"<!DOCTYPE html><html xmlns=\"{Xhtml}\"><br /><p></p><img src=\"a\" /><x:y xmlns:x=\"urn:u\"/><p>t</p></html>"
             );
     }
 
@@ -271,7 +271,7 @@ public class SerializeFunctionTests
 
         await Assert
             .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "html")))))
-            .IsEqualTo("<html><br><p></p></html>");
+            .IsEqualTo("<!DOCTYPE html><html><br><p></p></html>");
     }
 
     [Test]
@@ -285,7 +285,9 @@ public class SerializeFunctionTests
 
         await Assert
             .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "html")))))
-            .IsEqualTo("<html><script>if (a < b && c) {}</script><STYLE>a > b {}</STYLE><p>a &lt; &amp;</p></html>");
+            .IsEqualTo(
+                "<!DOCTYPE html><html><script>if (a < b && c) {}</script><STYLE>a > b {}</STYLE><p>a &lt; &amp;</p></html>"
+            );
     }
 
     [Test]

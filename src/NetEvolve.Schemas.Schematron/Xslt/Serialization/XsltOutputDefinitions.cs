@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
@@ -22,7 +23,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Static errors: XTSE1560 (two declarations of one definition and one precedence give different values), XTSE1580 (two character
 /// maps of one name and one precedence), XTSE1590 (a reference to an undeclared character map), XTSE1600 (a character map that
 /// references itself). Only the parameters <c>method</c>, <c>item-separator</c>, <c>indent</c>, <c>omit-xml-declaration</c>,
-/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>use-character-maps</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, <c>doctype-system</c>, <c>encoding</c>, <c>normalization-form</c>, and <c>byte-order-mark</c> reach the serializer.
+/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>use-character-maps</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, <c>doctype-system</c>, <c>encoding</c>, <c>normalization-form</c>, <c>byte-order-mark</c>, <c>html-version</c>, <c>include-content-type</c>, <c>media-type</c>, and <c>escape-uri-attributes</c> reach the serializer.
 /// </remarks>
 internal sealed class XsltOutputDefinitions
 {
@@ -30,7 +31,14 @@ internal sealed class XsltOutputDefinitions
     private const string Suppress = "suppress-indentation";
     private const string Maps = "use-character-maps";
 
-    private static readonly string[] Flags = ["indent", "omit-xml-declaration", "byte-order-mark"];
+    private static readonly string[] Flags =
+    [
+        "indent",
+        "omit-xml-declaration",
+        "byte-order-mark",
+        "include-content-type",
+        "escape-uri-attributes",
+    ];
 
     // The attributes whose values must not conflict (XTSE1560); the three list attributes are cumulative.
     private static readonly string[] Single =
@@ -505,9 +513,19 @@ internal sealed class XsltOutputDefinitions
                     or "standalone"
                     or "encoding"
                     or "normalization-form"
+                    or "media-type"
             )
             {
                 map = Put(map, attribute, XdmItem.FromString(value.Trim()));
+            }
+            else if (attribute == "html-version")
+            {
+                // An xs:decimal; a value that is not one is left out, so the default HTML 5 applies.
+                var version = XsdDecimal.Parse(value.AsSpan().Trim());
+                if (version.Success)
+                {
+                    map = Put(map, attribute, XdmItem.FromDecimal(version.Value));
+                }
             }
             else if (Array.IndexOf(Flags, attribute) >= 0)
             {
