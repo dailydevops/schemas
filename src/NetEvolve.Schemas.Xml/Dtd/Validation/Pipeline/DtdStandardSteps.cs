@@ -47,10 +47,26 @@ internal sealed class DtdStandardSteps : IDtdValidationStep
     }
 
     /// <inheritdoc />
-    public void StartElement(in ValidationElement element)
+    public void StartElement(in ValidationElement element) => StartElement(in element, Find(element.Name.Span));
+
+    /// <summary>Looks up an element type once for the steps that need it; valid after <see cref="BeginDocument"/> as long
+    /// as the run is not stopped.</summary>
+    /// <param name="name">The element name as written.</param>
+    /// <returns>The element type.</returns>
+    internal DtdElementType Find(ReadOnlySpan<char> name)
     {
-        _content.StartElement(in element);
-        _attributes.StartElement(in element);
+        var content = _content.Find(name, out var symbol);
+
+        return new DtdElementType(symbol, content, _attributes.Find(name));
+    }
+
+    /// <summary>The start tag of an element whose type <see cref="Find"/> looked up before.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="type">The type that <see cref="Find"/> returned for the name of the element.</param>
+    internal void StartElement(in ValidationElement element, in DtdElementType type)
+    {
+        _content.StartElement(in element, type.Symbol, type.Content);
+        _attributes.StartElement(in element, type.Rules);
         _identity.StartElement(in element);
         _notations.StartElement(in element);
         _document.StartElement(in element);
