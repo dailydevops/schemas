@@ -1,0 +1,14 @@
+op-duration-equal/cbcl-dayTimeDuration-equal-001
+op-duration-equal/cbcl-dayTimeDuration-equal-002
+op-duration-equal/cbcl-dayTimeDuration-equal-003
+op-duration-equal/cbcl-dayTimeDuration-equal-004
+op-duration-equal/cbcl-dayTimeDuration-equal-005
+op-duration-equal/cbcl-dayTimeDuration-equal-006
+op-duration-equal/cbcl-duration-equal-001
+op-duration-equal/cbcl-duration-equal-002
+op-duration-equal/cbcl-duration-equal-003
+op-duration-equal/cbcl-duration-equal-004
+op-duration-equal/cbcl-duration-equal-005
+op-duration-equal/cbcl-duration-equal-006
+op-duration-equal/cbcl-yearMonthDuration-equal-001
+op-duration-equal/cbcl-yearMonthDuration-equal-002

@@ -1,0 +1,14 @@
+op-multiply-dayTimeDuration/cbcl-multiply-dayTimeDuration-001
+op-multiply-dayTimeDuration/cbcl-multiply-dayTimeDuration-002
+op-multiply-dayTimeDuration/cbcl-multiply-dayTimeDuration-003
+op-multiply-dayTimeDuration/cbcl-multiply-dayTimeDuration-004
+op-multiply-dayTimeDuration/cbcl-multiply-dayTimeDuration-005
+op-multiply-dayTimeDuration/cbcl-multiply-dayTimeDuration-006
+op-multiply-dayTimeDuration/cbcl-times-001
+op-multiply-dayTimeDuration/cbcl-times-002
+op-multiply-dayTimeDuration/cbcl-times-003
+op-multiply-dayTimeDuration/cbcl-times-004
+op-multiply-dayTimeDuration/cbcl-times-005
+op-multiply-dayTimeDuration/cbcl-times-006
+op-multiply-dayTimeDuration/cbcl-times-007
+op-multiply-dayTimeDuration/cbcl-times-008

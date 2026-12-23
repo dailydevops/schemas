@@ -1,0 +1,3 @@
+misc-ErrorsAndOptimization/errors-and-optimization-3
+misc-ErrorsAndOptimization/errors-and-optimization-5
+misc-ErrorsAndOptimization/errors-and-optimization-7

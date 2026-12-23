@@ -1,0 +1,7 @@
+fn-ceiling/K-CeilingFunc-3-dyn
+fn-ceiling/fn-ceiling-double-8-dyn
+fn-ceiling/fn-ceiling-float-8-dyn
+fn-ceiling/fn-ceilingdbl1args-1-dyn
+fn-ceiling/fn-ceilingdec1args-1-dyn
+fn-ceiling/fn-ceilingflt1args-1-dyn
+fn-ceiling/fn-ceilingint1args-1-dyn

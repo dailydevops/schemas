@@ -1,0 +1,6 @@
+app-UseCaseTREE/tree-queries-results-q1
+app-UseCaseTREE/tree-queries-results-q2
+app-UseCaseTREE/tree-queries-results-q3
+app-UseCaseTREE/tree-queries-results-q4
+app-UseCaseTREE/tree-queries-results-q5
+app-UseCaseTREE/tree-queries-results-q6

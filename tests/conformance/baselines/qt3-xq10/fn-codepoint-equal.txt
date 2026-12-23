@@ -1,0 +1,6 @@
+fn-codepoint-equal/cbcl-codepoint-equal-001
+fn-codepoint-equal/cbcl-codepoint-equal-002
+fn-codepoint-equal/cbcl-codepoint-equal-003
+fn-codepoint-equal/cbcl-codepoint-equal-004
+fn-codepoint-equal/cbcl-codepoint-equal-005
+fn-codepoint-equal/cbcl-codepoint-equal-006

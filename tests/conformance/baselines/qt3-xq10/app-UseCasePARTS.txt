@@ -1,0 +1,1 @@
+app-UseCasePARTS/parts-queries-results-q1
