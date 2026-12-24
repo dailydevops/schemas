@@ -7,6 +7,7 @@ using System.Threading;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Entry;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Context;
@@ -131,9 +132,15 @@ internal sealed class DocumentPool
         }
 
         var loaded = Load(resolver, reference, baseUri, absolute, options, loadOptions);
-        if (loaded is not null && Filter is { } filter)
+        if (loaded is not null)
         {
-            loaded = filter(loaded);
+            // Conditional leaves the whitespace to the host; none keeps it; all strips it whatever the host says.
+            loaded = loadOptions.StripSpace switch
+            {
+                XPathSpaceStripping.All => DocumentWhitespace.StripAll(loaded),
+                XPathSpaceStripping.None => loaded,
+                _ => Filter is { } filter ? filter(loaded) : loaded,
+            };
         }
 
         _documents[key] = loaded;
@@ -233,15 +240,27 @@ internal sealed class DocumentPool
         var documentUri = UriReference.AbsoluteOrNull(result.SystemId ?? absolute);
         try
         {
-            return XmlDocumentLoader.LoadFromMemoryWithSystemId(
+            // A validating load reads the internal subset only: no external subset or entity is requested (trust-external is #2986 slice 4).
+            var readerOptions = loadOptions.DtdValidation
+                ? options.WithDtdProcessing(true).WithExternalAccess(null)
+                : options;
+            var tree = XmlDocumentLoader.LoadFromMemoryWithSystemId(
                 content,
-                XmlDocumentLoader.WithSystemId(options, documentUri),
+                XmlDocumentLoader.WithSystemId(readerOptions, documentUri),
                 documentUri
             );
+            return loadOptions.DtdValidation && !IsValid(content.Span, readerOptions, documentUri) ? null : tree;
         }
         catch (XmlParseException)
         {
             return null;
         }
     }
+
+    // fn:doc: a validating parse needs a DOCTYPE declaration, and the content has to be valid against it. The validator denies external
+    // access, so a document with an external subset is not valid here instead of being checked against a subset that was skipped.
+    private static bool IsValid(ReadOnlySpan<byte> content, XmlReaderOptions options, string? systemId) =>
+        DoctypeProbe.HasDoctype(content, options) && DtdValidatorInstance.Validate(content, systemId).IsValid;
+
+    private static readonly IDtdValidator DtdValidatorInstance = SchemaValidator.ForDtd().Build();
 }
