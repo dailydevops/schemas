@@ -11,6 +11,8 @@ internal static class Qt3Xq10Exclusions
     private const string XPathRunner = "rule of the XPath runner";
     private const string YearLimit = "decision of #889";
     private const string StringJoinArity = "decision of #2873";
+    private const string NameRules =
+        "the name rules of the engine, XML 1.0 fifth edition, as in the XPath package (#2799)";
 
     public static IReadOnlyList<Qt3Xq10Rule> Entries { get; } =
     [
@@ -65,7 +67,7 @@ internal static class Qt3Xq10Exclusions
             "xml-version",
             "1.0:4-",
             "an XML 1.0 fourth edition name rule; names follow the fifth edition, as in the XPath package",
-            XPathRunner
+            NameRules
         ),
         new("xsd-version", "1.1", "an XSD 1.1 case; the library targets XSD 1.0", XPathRunner),
         new(
