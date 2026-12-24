@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// A fake pattern matcher with scripted contexts. <c>/</c> is the document node, <c>*</c> any element, <c>name</c> an element,
@@ -145,5 +146,16 @@ internal sealed class ScriptedMatcher(List<string> log) : IPatternMatcher
         internal string Text { get; } = text;
 
         internal override ReadOnlySpan<int> ReferencedSlots => slots;
+    }
+
+    public QueryStatus Matches(CompiledPattern compiled, IQueryRun run, in XdmItem candidate, out bool matched)
+    {
+        if (candidate.TryGetNode(out var node))
+        {
+            return Matches(compiled, run, in node, out matched);
+        }
+
+        matched = false;
+        return QueryStatus.Ok;
     }
 }

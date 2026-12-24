@@ -6,6 +6,7 @@ using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 internal sealed class FakePatternMatcher : IPatternMatcher
 {
@@ -28,6 +29,17 @@ internal sealed class FakePatternMatcher : IPatternMatcher
     {
         MatchCalls++;
         matched = true;
+        return QueryStatus.Ok;
+    }
+
+    public QueryStatus Matches(CompiledPattern compiled, IQueryRun run, in XdmItem candidate, out bool matched)
+    {
+        if (candidate.TryGetNode(out var node))
+        {
+            return Matches(compiled, run, in node, out matched);
+        }
+
+        matched = false;
         return QueryStatus.Ok;
     }
 }

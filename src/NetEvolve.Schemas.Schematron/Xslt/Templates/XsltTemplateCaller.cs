@@ -324,9 +324,7 @@ internal sealed class XsltTemplateCaller
                 }
 
                 frame.Focus = QueryFocus.ForItem(in item, i + 1, -1, items);
-                var status = item.TryGetNode(out var node)
-                    ? TryApplyTo(frame, sink, in node, arguments, location)
-                    : TryApplyToAtomic(frame, sink, arguments, location);
+                var status = TryApplyTo(frame, sink, in item, arguments, location);
                 if (status == QueryStatus.Problem)
                 {
                     return QueryStatus.Problem;
@@ -342,20 +340,27 @@ internal sealed class XsltTemplateCaller
         }
     }
 
-    // An atomic item is matched by a rule with the pattern "." only; without one there is no built-in rule for it here (XTTE0520).
-    private QueryStatus TryApplyToAtomic(
+    // A node falls back to the built-in rule when no rule matches. Another item (an atomic value, a map, an array) has no built-in rule
+    // here (XTTE0520); a rule matches it by the pattern "." under every binding, and by an item pattern under xslt4.
+    private QueryStatus TryApplyTo(
         XsltFrame frame,
         ISequenceSink sink,
+        in XdmItem item,
         XsltTemplateArgument[] arguments,
         DocumentLocation location
     )
     {
-        var none = default(XPathNode);
-        if (Choose(frame, in none, int.MinValue, int.MaxValue, null, out var chosen) == QueryStatus.Problem)
+        if (Choose(frame, in item, int.MinValue, int.MaxValue, null, out var chosen) == QueryStatus.Problem)
         {
             return QueryStatus.Problem;
         }
 
+        if (item.TryGetNode(out var node))
+        {
+            return Run(frame, sink, in node, chosen, arguments, location);
+        }
+
+        var none = default(XPathNode);
         return chosen is null
             ? frame.Fail(
                 new SchematronProblem(
@@ -366,22 +371,6 @@ internal sealed class XsltTemplateCaller
                 )
             )
             : Run(frame, sink, in none, chosen, arguments, location);
-    }
-
-    private QueryStatus TryApplyTo(
-        XsltFrame frame,
-        ISequenceSink sink,
-        in XPathNode node,
-        XsltTemplateArgument[] arguments,
-        DocumentLocation location
-    )
-    {
-        if (Choose(frame, in node, int.MinValue, int.MaxValue, null, out var chosen) == QueryStatus.Problem)
-        {
-            return QueryStatus.Problem;
-        }
-
-        return Run(frame, sink, in node, chosen, arguments, location);
     }
 
     // Runs the chosen rule, or the built-in one, as the current template rule.
@@ -484,7 +473,11 @@ internal sealed class XsltTemplateCaller
             );
         }
 
-        if (!frame.Focus.Item.TryGetNode(out var node))
+        var item = frame.Focus.Item;
+        if (
+            !item.TryGetNode(out var node)
+            && !(item.Kind != XdmItemKind.None && PatternMatcher.HasItemForms(current.Template.Match!))
+        )
         {
             return frame.Fail(
                 new SchematronProblem(
@@ -497,11 +490,26 @@ internal sealed class XsltTemplateCaller
         }
 
         var status = nextMatch
-            ? Choose(frame, in node, int.MinValue, current.Precedence, current, out var chosen)
-            : Choose(frame, in node, current.FirstImported, current.Precedence - 1, null, out chosen);
-        return status == QueryStatus.Problem
-            ? status
-            : Run(frame, sink, in node, chosen, passOn ? PassOn(arguments) : arguments, location);
+            ? Choose(frame, in item, int.MinValue, current.Precedence, current, out var chosen)
+            : Choose(frame, in item, current.FirstImported, current.Precedence - 1, null, out chosen);
+        if (status == QueryStatus.Problem)
+        {
+            return status;
+        }
+
+        if (chosen is null && !item.IsNode)
+        {
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationFailed,
+                    $"No template rule follows for the item of {name}, which is not a node (XTTE0510).",
+                    location,
+                    "XTTE0510"
+                )
+            );
+        }
+
+        return Run(frame, sink, in node, chosen, passOn ? PassOn(arguments) : arguments, location);
     }
 
     // The non-tunnel arguments of the invocation of the current rule follow the explicit ones, which win (XSLT 4.0 draft, qtspecs issue 1861).
@@ -526,7 +534,7 @@ internal sealed class XsltTemplateCaller
     // With <paramref name="after"/>, only the rules that rank below it in the order of precedence, priority, and declaration take part.
     private QueryStatus Choose(
         XsltFrame frame,
-        in XPathNode node,
+        in XdmItem item,
         int lowest,
         int highest,
         XsltMatchRule? after,
@@ -535,7 +543,7 @@ internal sealed class XsltTemplateCaller
     {
         chosen = null;
         var afterPriority = 0m;
-        if (after is { } current && TryMatch(frame, in node, current, out _, out afterPriority) == QueryStatus.Problem)
+        if (after is { } current && TryMatch(frame, in item, current, out _, out afterPriority) == QueryStatus.Problem)
         {
             return QueryStatus.Problem;
         }
@@ -565,7 +573,7 @@ internal sealed class XsltTemplateCaller
                 continue;
             }
 
-            if (TryMatch(frame, in node, rule, out var matched, out var priority) == QueryStatus.Problem)
+            if (TryMatch(frame, in item, rule, out var matched, out var priority) == QueryStatus.Problem)
             {
                 return QueryStatus.Problem;
             }
@@ -603,7 +611,7 @@ internal sealed class XsltTemplateCaller
     // Matches the pattern of a rule against the node; the priority is the explicit one, else the default of the best matching alternative.
     private QueryStatus TryMatch(
         XsltFrame frame,
-        in XPathNode node,
+        in XdmItem item,
         XsltMatchRule rule,
         out bool matched,
         out decimal priority
@@ -617,13 +625,8 @@ internal sealed class XsltTemplateCaller
             return QueryStatus.Problem;
         }
 
-        decimal found;
-        if (node.Tree is null)
-        {
-            PatternMatcher.MatchesAtomic(pattern, out matched, out found);
-        }
-        else if (
-            PatternMatcher.MatchesWithPriority(pattern, frame.Run, in node, out matched, out found)
+        if (
+            PatternMatcher.MatchesItemWithPriority(pattern, frame.Run, in item, out matched, out var found)
             == QueryStatus.Problem
         )
         {

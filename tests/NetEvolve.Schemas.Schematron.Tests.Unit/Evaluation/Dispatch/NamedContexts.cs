@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// Gives the scripted contexts of a harness the name tests a real pattern matcher reports: <c>name</c> and <c>@name</c> list their
@@ -66,6 +67,9 @@ internal sealed class NamedContexts(ScriptedMatcher inner) : IPatternMatcher
     ) => inner.TryCompile(pattern, use, scope, out compiled, out problem);
 
     public QueryStatus Matches(CompiledPattern compiled, IQueryRun run, in XPathNode candidate, out bool matched) =>
+        inner.Matches(((NamedPattern)compiled).Inner, run, in candidate, out matched);
+
+    public QueryStatus Matches(CompiledPattern compiled, IQueryRun run, in XdmItem candidate, out bool matched) =>
         inner.Matches(((NamedPattern)compiled).Inner, run, in candidate, out matched);
 
     private static XPathQName[] NamesOf(string context)
