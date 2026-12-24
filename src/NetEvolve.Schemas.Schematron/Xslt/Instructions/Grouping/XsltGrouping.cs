@@ -41,6 +41,9 @@ internal abstract class XsltGrouping
     /// <summary>Gets the variable slots that the grouping reads.</summary>
     internal abstract ReadOnlySpan<int> ReferencedSlots { get; }
 
+    /// <summary>Gets the end of the variable slots that the grouping binds itself, or 0 when it binds none.</summary>
+    internal virtual int SlotEnd => 0;
+
     /// <summary>Appends the groups of the population in the order of first appearance.</summary>
     /// <param name="frame">The frame; it evaluates with its run and records the problem the grouping found.</param>
     /// <param name="items">The population; it answers <c>last()</c> for the key expressions.</param>

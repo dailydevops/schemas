@@ -39,6 +39,9 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
         "group-ending-with",
     ];
 
+    // The attributes that XSLT 4.0 adds to the four of XSLT 2.0; they are read under the xslt4 binding only.
+    private static readonly string[] Xslt4GroupingAttributes = [.. GroupingAttributes, "split-when", "merge-when"];
+
     /// <inheritdoc />
     public XPathQName Name { get; } = new(XsltInstructionRegistry.Namespace, "for-each-group");
 
@@ -164,13 +167,16 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
         grouping = null;
         compositeGrouping = null;
         var element = context.Element;
-        var texts = new string[GroupingAttributes.Length];
+        var names = string.Equals(binding.Name, "xslt4", StringComparison.Ordinal)
+            ? Xslt4GroupingAttributes
+            : GroupingAttributes;
+        var texts = new string[names.Length];
         var found = 0;
         var which = -1;
         var keyed = false;
         for (var i = 0; i < texts.Length; i++)
         {
-            if (XsltElementReader.TryGetAttribute(element, GroupingAttributes[i], out texts[i]))
+            if (XsltElementReader.TryGetAttribute(element, names[i], out texts[i]))
             {
                 found++;
                 which = i;
@@ -185,8 +191,8 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
                 context.Problems,
                 found == 0 ? SchematronDiagnosticCodes.AttributeMissing : SchematronDiagnosticCodes.AttributeInvalid,
                 found == 0
-                    ? "The xsl:for-each-group element has none of the attributes group-by, group-adjacent, group-starting-with, and group-ending-with."
-                    : "The xsl:for-each-group element has more than one of the attributes group-by, group-adjacent, group-starting-with, and group-ending-with.",
+                    ? $"The xsl:for-each-group element has none of the attributes {Listed(names)}."
+                    : $"The xsl:for-each-group element has more than one of the attributes {Listed(names)}.",
                 element,
                 AttributeConstraint
             );
@@ -216,6 +222,10 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
         return ok;
     }
 
+    // The names as the messages list them: "a, b, and c" for the four of XSLT 2.0, "a, b, c, and d" with a comma before the last.
+    private static string Listed(string[] names) =>
+        string.Join(", ", names, 0, names.Length - 1) + ", and " + names[names.Length - 1];
+
     // The key expression of group-by (0) and group-adjacent (1), or the pattern of group-starting-with (2) and group-ending-with (3).
     private static bool TryCompileChosen(
         XsltCompileContext context,
@@ -243,6 +253,11 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
             return true;
         }
 
+        if (which > 3)
+        {
+            return TryCompileCondition(context, which == 5, text, location, out grouping);
+        }
+
         var matcher = new PatternMatcher(binding);
         if (!matcher.TryCompile(text, PatternUse.RuleContext, context.Scope, out var pattern, out var patternProblem))
         {
@@ -251,6 +266,41 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
         }
 
         grouping = new XsltPatternGrouping(matcher, pattern, ending: which == 3, location);
+        return true;
+    }
+
+    // The condition of split-when (variables group and next) or merge-when (variables group-a and group-b): the variables are the
+    // two slots after the ones of the scope, and the grouping binds them for every evaluation.
+    private static bool TryCompileCondition(
+        XsltCompileContext context,
+        bool merge,
+        string text,
+        DocumentLocation location,
+        out XsltGrouping? grouping
+    )
+    {
+        grouping = null;
+        var outer = context.Scope;
+        var names = new List<string>(outer.VariableNames);
+        var firstSlot = names.Count;
+        names.Add(VariableKey.Of(string.Empty, merge ? "group-a" : "group"));
+        names.Add(VariableKey.Of(string.Empty, merge ? "group-b" : "next"));
+        var scope = new QueryStaticScope(
+            outer.Namespaces,
+            names.ToArray(),
+            outer.BaseUri,
+            outer.Edition,
+            defaultElementNamespace: outer.DefaultElementNamespace,
+            defaultCollation: outer.DefaultCollation
+        );
+        if (!FlowCompile.TryCompileExpression(context, text, QueryExpressionKind.Boolean, out var condition, scope))
+        {
+            return false;
+        }
+
+        grouping = merge
+            ? new XsltMergeWhenGrouping(condition, firstSlot, location)
+            : new XsltSplitWhenGrouping(condition, firstSlot, location);
         return true;
     }
 
