@@ -265,6 +265,9 @@ internal enum XPathTokenKind
     /// <summary><c>=!&gt;</c>, the mapping arrow operator (XPath 4.0).</summary>
     MappingArrow,
 
+    /// <summary><c>=?&gt;</c>, the method call operator (XPath 4.0).</summary>
+    MethodArrow,
+
     /// <summary><c>-&gt;</c>, the pipeline operator (XPath 4.0).</summary>
     Pipeline,
 

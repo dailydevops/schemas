@@ -423,6 +423,11 @@ internal ref struct XPathLexer
                     return Emit(XPathTokenKind.MappingArrow, start, 3, false);
                 }
 
+                if (_v40 && Peek(start + 1) == '?' && Peek(start + 2) == '>')
+                {
+                    return Emit(XPathTokenKind.MethodArrow, start, 3, false);
+                }
+
                 return _v31 && Peek(start + 1) == '>'
                     ? Emit(XPathTokenKind.Arrow, start, 2, false)
                     : Emit(XPathTokenKind.Equal, start, 1, false);
