@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>What a registration file receives: it adds the functions of its group, and nothing else.</summary>
 internal sealed class FunctionCatalogBuilder
@@ -63,8 +64,14 @@ internal sealed class FunctionCatalogBuilder
     /// <param name="type">The parameter type in the notation of the Functions and Operators, for example <c>function(*)</c>.</param>
     /// <exception cref="System.ArgumentException"><paramref name="localName"/> or <paramref name="type"/> is <see langword="null"/> or empty.</exception>
     /// <exception cref="System.InvalidOperationException"><paramref name="type"/> is not a sequence type, or no function of the group has this name.</exception>
+    /// <param name="versions">The language versions of the functions that the declaration covers; a function whose version mask shares no bit with it keeps its own declaration. This keeps the declaration of an XPath 3.1 signature off its XPath 4.0 overload (#2776).</param>
     /// <remarks>The conversion at run time keeps the declared parameter type; the declaration only narrows what the typing pass expects.</remarks>
-    public void DeclareParameter(string localName, int index, string type)
+    public void DeclareParameter(
+        string localName,
+        int index,
+        string type,
+        XPathVersionMask versions = XPathVersionMask.All
+    )
     {
         ArgumentException.ThrowIfNullOrEmpty(localName);
 
@@ -72,7 +79,10 @@ internal sealed class FunctionCatalogBuilder
         var matched = false;
         for (var i = _groupStart; i < _functions.Count; i++)
         {
-            if (string.Equals(_functions[i].Name.LocalName, localName, StringComparison.Ordinal))
+            if (
+                string.Equals(_functions[i].Name.LocalName, localName, StringComparison.Ordinal)
+                && (_functions[i].Versions & versions) != XPathVersionMask.None
+            )
             {
                 _functions[i].DeclareParameter(index, bound);
                 matched = true;
