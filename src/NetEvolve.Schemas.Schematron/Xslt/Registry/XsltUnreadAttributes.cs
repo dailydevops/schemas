@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Diagnostics;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -27,7 +28,26 @@ internal static class XsltUnreadAttributes
         ["matching-substring"] = ["select"],
         ["non-matching-substring"] = ["select"],
         ["sequence"] = ["as"],
+        // The serialization parameters of XSLT 4.0 (#2906); the shared serializer does not know them yet.
+        ["output"] =
+        [
+            "canonical",
+            "escape-solidus",
+            "json-lines",
+            "indent-unit",
+            "indent-attributes",
+            "line-ending",
+            "csv-header",
+            "csv-quote-character",
+            "csv-separator",
+        ],
     };
+
+    // The values of an attribute that XSLT 4.0 adds and that no instruction supports yet: element, attribute, value.
+    private static readonly (string Element, string Attribute, string Value)[] UnreadValues =
+    [
+        ("output", "method", "csv"),
+    ];
 
     // The elements that the compiler of their parent reads without passing them through the registry.
     private static readonly Dictionary<string, string[]> ChildrenOf = new(StringComparer.Ordinal)
@@ -123,12 +143,35 @@ internal static class XsltUnreadAttributes
 
     private static bool CheckOne(XPathNode element, string local, string? systemId, IProblemSink problems)
     {
+        var names = element.Tree!.Names;
+        foreach (var (valueElement, attribute, value) in UnreadValues)
+        {
+            if (!string.Equals(valueElement, local, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (
+                XsltElementReader.TryGetAttribute(element, attribute, out var text)
+                && string.Equals(text.Trim(), value, StringComparison.Ordinal)
+            )
+            {
+                problems.Add(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.XsltUnsupported,
+                        $"The XSLT 4.0 {attribute} '{value}' of 'xsl:{local}' is not supported.",
+                        XsltElementResolver.LocationOf(element, systemId)
+                    )
+                );
+                return false;
+            }
+        }
+
         if (!ByElement.TryGetValue(local, out var attributes))
         {
             return true;
         }
 
-        var names = element.Tree!.Names;
         foreach (var attribute in attributes)
         {
             for (var found = element.Node.FirstAttribute; !found.IsEmpty; found = found.NextAttribute)
