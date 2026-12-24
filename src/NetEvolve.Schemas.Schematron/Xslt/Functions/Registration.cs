@@ -6,7 +6,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 /// <summary>
 /// The registration file of the function instructions: its module initializer stages <see cref="Register"/> into the shared catalog
 /// (design #150 EP-10, option A), so no shared list names the folder. The folder registers <c>xsl:function</c> (a declaration),
-/// <c>xsl:sequence</c> (an instruction), <c>xsl:variable</c> (an instruction and, as the global variable of SCH-66, a declaration),
+/// <c>xsl:sequence</c>, <c>xsl:select</c> (XSLT 4.0, registered for every binding, usable under <c>xslt4</c> only), <c>xsl:variable</c> (an instruction and, as the global variable of SCH-66, a declaration),
 /// and <c>xsl:param</c> (a structural child of a function and, as the global parameter of SCH-66, a declaration).
 /// </summary>
 /// <remarks>
@@ -33,6 +33,7 @@ internal static class Registration
 
         builder.Add(new XsltFunctionInstruction());
         builder.Add(new XsltSequenceInstruction());
+        builder.Add(new XsltSelectInstruction());
         builder.Add(new XsltVariableInstruction());
         builder.Add(new XsltParamInstruction());
     }

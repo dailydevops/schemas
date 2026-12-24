@@ -31,7 +31,6 @@ public class UnknownElementFallbackTests
 
     [Test]
     [Arguments("switch")]
-    [Arguments("select")]
     [Arguments("array")]
     [Arguments("array-member")]
     [Arguments("record")]
