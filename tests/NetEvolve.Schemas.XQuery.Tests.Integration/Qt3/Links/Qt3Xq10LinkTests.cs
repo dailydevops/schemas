@@ -64,13 +64,26 @@ public class Qt3Xq10LinkTests
     [Arguments("prod-VarDecl", 2801)]
     [Arguments("prod-FunctionDecl", 2802)]
     [Arguments("prod-ModuleImport", 2803)]
-    [Arguments("prod-NamespaceDecl", 2792)]
     public async Task IssueFor_TestSetOfASlice_IsTheIssueOfThatSlice(string testSet, int issue) =>
         await Assert.That(Qt3Xq10Links.IssueFor($"{testSet}/case-1", "")).IsEqualTo(issue);
 
     [Test]
     public async Task IssueFor_QueryWithAConstructor_IsTheIssueOfTheConstructorSliceWhateverTheSet() =>
         await Assert.That(Qt3Xq10Links.IssueFor("fn-id/id-1", "<a>{1}</a>")).IsEqualTo(2799);
+
+    [Test]
+    public async Task IssueFor_PrologSetterQuery_IsOwnedByNoSliceBecauseTheSetterSliceIsDone() =>
+        await Assert
+            .That(Qt3Xq10Links.IssueFor("prod-NamespaceDecl/case-1", "declare namespace p = \"urn:p\"; 1"))
+            .IsNull();
+
+    [Test]
+    [Arguments("prod-BaseURIDecl/base-uri-26", 2931)]
+    [Arguments("app-CatalogCheck/Catalog001", 2934)]
+    public async Task IssueFor_CaseWithABugIssueOfItsOwn_IsThatIssueWhateverItsQueryUses(string caseId, int issue) =>
+        await Assert
+            .That(Qt3Xq10Links.IssueFor(caseId, "for $x in (1, 2) return declare namespace a = \"b\"; $x"))
+            .IsEqualTo(issue);
 
     [Test]
     public async Task IssueFor_CaseNoSliceOwns_IsNull() =>

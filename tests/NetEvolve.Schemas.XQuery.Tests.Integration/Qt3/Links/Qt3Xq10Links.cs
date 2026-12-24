@@ -24,10 +24,6 @@ internal static class Qt3Xq10Links
 
     private static readonly (string Pattern, int Issue)[] SetRules =
     [
-        (
-            @"^prod-(NamespaceDecl|DefaultNamespaceDecl|BoundarySpaceDecl|BaseURIDecl|ConstructionDecl|CopyNamespacesDecl|DefaultCollationDecl|EmptyOrderDecl|OrderingModeDecl|OptionDecl|Setter|Prolog)",
-            2792
-        ),
         (@"^prod-(ForClause|LetClause|WhereClause|FLWORExpr|PositionalVar)", 2793),
         (@"^prod-TypeswitchExpr", 2795),
         (@"^prod-(OrderedExpr|UnorderedExpr|Pragma|ExtensionExpr|ValidateExpr|SchemaImport)", 2796),
@@ -59,13 +55,6 @@ internal static class Qt3Xq10Links
         (new Regex(@"\bdeclare\s+function\b", RegexOptions.CultureInvariant), 2802),
         (new Regex(@"\bdeclare\s+variable\b", RegexOptions.CultureInvariant), 2801),
         (new Regex(@"\bimport\s+module\b|\bmodule\s+namespace\b", RegexOptions.CultureInvariant), 2803),
-        (
-            new Regex(
-                @"\bdeclare\s+(namespace|default|boundary-space|base-uri|construction|copy-namespaces|ordering|option)\b",
-                RegexOptions.CultureInvariant
-            ),
-            2792
-        ),
         (new Regex(@"\btypeswitch\s*\(", RegexOptions.CultureInvariant), 2795),
         (
             new Regex(
@@ -87,8 +76,9 @@ internal static class Qt3Xq10Links
     private static readonly Dictionary<int, string> Reasons = new()
     {
         [2872] = "The namespace axis is accepted where XPST0003 is expected.",
+        [2931] = "The case needs a static base URI that the runner does not pass for a case without one.",
+        [2934] = "The catalog check returns items where it expects none; the cause is not known yet.",
         [2790] = "The main module body, the version declaration, or a string literal is not handled yet.",
-        [2792] = "The prolog setters and the namespace declarations are not implemented yet.",
         [2793] = "The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.",
         [2794] = "The FLWOR order by clause is not implemented yet.",
         [2795] = "The typeswitch expression is not implemented yet.",
@@ -117,6 +107,18 @@ internal static class Qt3Xq10Links
     /// <returns>The issue number, <see langword="null"/> when no slice owns the case.</returns>
     public static int? IssueFor(string caseId, string query)
     {
+        // Cases with a bug issue of their own: their text matches a rule of a slice, but the slice is not what makes them fail.
+        var byCase = caseId switch
+        {
+            "prod-BaseURIDecl/base-uri-26" or "prod-BaseURIDecl/K2-BaseURIProlog-5" => 2931,
+            "app-CatalogCheck/Catalog001" or "app-CatalogCheck/Catalog003" or "app-CatalogCheck/Catalog013" => 2934,
+            _ => 0,
+        };
+        if (byCase != 0)
+        {
+            return byCase;
+        }
+
         var testSet = Qt3Xq10Run.TestSetOf(caseId);
         foreach (var (pattern, issue) in SetRules)
         {
