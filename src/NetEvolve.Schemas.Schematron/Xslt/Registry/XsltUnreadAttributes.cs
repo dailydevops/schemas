@@ -64,7 +64,7 @@ internal static class XsltUnreadAttributes
         }
 
         var local = names.GetString(element.Node.Name.Local);
-        if (!CheckOne(element, local, systemId, problems))
+        if (!CheckAnyNamespace(element, local, systemId, problems) || !CheckOne(element, local, systemId, problems))
         {
             return false;
         }
@@ -87,6 +87,35 @@ internal static class XsltUnreadAttributes
                 && !CheckOne(new XPathNode(child), childLocal, systemId, problems)
             )
             {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // The value ##any of xpath-default-namespace (XSLT 4.0, 5.2.1) needs a wildcard default element namespace that the XPath engine lacks (#2908).
+    private static bool CheckAnyNamespace(XPathNode element, string local, string? systemId, IProblemSink problems)
+    {
+        for (var found = element.Node.FirstAttribute; !found.IsEmpty; found = found.NextAttribute)
+        {
+            if (
+                found.Name.NamespaceUri.IsEmpty
+                && string.Equals(
+                    element.Tree!.Names.GetString(found.Name.Local),
+                    "xpath-default-namespace",
+                    StringComparison.Ordinal
+                )
+                && string.Equals(found.StringValue.Trim(), "##any", StringComparison.Ordinal)
+            )
+            {
+                problems.Add(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.XsltUnsupported,
+                        $"The value '##any' of the XSLT 4.0 attribute 'xpath-default-namespace' of 'xsl:{local}' is not supported.",
+                        XsltElementResolver.LocationOf(element, systemId)
+                    )
+                );
                 return false;
             }
         }
