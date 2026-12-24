@@ -578,7 +578,7 @@ internal ref struct XPathLexer
     private readonly bool FollowsBindingKeyword(int start)
     {
         var end = start;
-        while (end < _text.Length && char.IsAsciiLetter(_text[end]))
+        while (end < _text.Length && (uint)((_text[end] | 0x20) - 'a') <= 'z' - 'a')
         {
             end++;
         }
