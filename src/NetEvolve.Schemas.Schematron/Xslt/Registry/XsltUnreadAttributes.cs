@@ -18,6 +18,17 @@ internal static class XsltUnreadAttributes
 {
     private static readonly Dictionary<string, string[]> ByElement = new(StringComparer.Ordinal)
     {
+        // The document load options (#2903); the loader behind document() takes no options. Full support follows the design of #2986.
+        ["source-document"] =
+        [
+            "dtd-validation",
+            "retain-location",
+            "strip-space",
+            "trust-external",
+            "use-xsi-schema-location",
+            "xinclude",
+        ],
+        ["merge-source"] = ["dtd-validation", "retain-location", "strip-space", "trust-external"],
         ["when"] = ["select"],
         ["otherwise"] = ["select"],
         ["text"] = ["select", "cdata"],
@@ -34,6 +45,7 @@ internal static class XsltUnreadAttributes
     {
         ["choose"] = ["when", "otherwise"],
         ["analyze-string"] = ["matching-substring", "non-matching-substring"],
+        ["merge"] = ["merge-source"],
     };
 
     /// <summary>Checks an element and the children that its compiler reads on its own.</summary>
