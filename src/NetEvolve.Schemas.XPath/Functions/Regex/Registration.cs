@@ -37,9 +37,13 @@ internal static class Registration
         builder.Add(new ReplaceFunction(cache, XPathVersionMask.V30 | XPathVersionMask.V31));
         builder.Add(new TokenizeFunction(cache, XPathVersionMask.V30 | XPathVersionMask.V31));
 
+        // fn:regex returns the fn:compiled-regex-record map of Functions and Operators 4.0.
+        builder.Add(new RegexRecordFunction(cache));
+
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("matches", "xs:boolean");
         builder.Declare("replace", "xs:string");
         builder.Declare("tokenize", "xs:string*");
+        builder.Declare("regex", "map(xs:string, item())");
     }
 }
