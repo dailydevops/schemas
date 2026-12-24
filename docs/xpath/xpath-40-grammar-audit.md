@@ -172,7 +172,7 @@ The ternary `C ?? T !! E` is parsed under `V40` but is not a production of the p
 | `JNodeType` | gap | `1 instance of jnode()` | failing test described in #2834 |
 | `JRootSelector` | gap | `1 instance of jnode(())` | failing test described in #2834 |
 | `XNodeType` | supported | `$d instance of element(a)` | `Types/SequenceTypeMatcherTests.cs` |
-| `AnyXNodeType` | gap | `1 instance of xnode()` | failing test described in #2834 |
+| `AnyXNodeType` | supported | `$x instance of xnode()` | `Syntax/V40/XPath40XNodeTests.cs` |
 | `DocumentNodeType` | supported | `1 instance of document-node(element(a))` | `Types/SequenceTypeMatcherTests.cs` |
 | `TextNodeType` | supported | `1 instance of text()` | `Types/SequenceTypeMatcherTests.cs` |
 | `CommentNodeType` | supported | `1 instance of comment()` | `Types/SequenceTypeMatcherTests.cs` |
