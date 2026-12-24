@@ -424,7 +424,7 @@ public static class ConformanceFigures
     {
         var counts = results.Get("NetEvolve.Schemas.XPath XPath 4.0 QT4 selection");
         var files = Directory.GetFiles(Path.Combine(root, "tests", "conformance", "baselines", "qt4"), "*.txt");
-        var entries = files.Sum(f => File.ReadLines(f).Count(l => l.Trim().Length > 0 && !l.StartsWith('#')));
+        var entries = files.Sum(f => File.ReadLines(f).Count(l => l.Trim().Length > 0));
         return $"**{Number(counts.Passed)} of {Number(counts.Applicable)} decided cases pass, a rate of {Rate(counts.Passed, counts.Applicable)}** "
             + $"on `{results.TargetFramework}`. The other {Number(counts.Failed)} are known failures, "
             + $"and {Number(counts.Skipped)} skipped cases do not count. The {Number(entries)} baseline entries are the files of "
