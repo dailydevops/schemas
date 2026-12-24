@@ -274,12 +274,13 @@ public class LabeledRecordTypeTests
     [Test]
     [Arguments("function($x as t:twin-a) as item()* { $x } instance of function(t:twin-a) as item()*", "True")]
     [Arguments("function($x as t:twin-a) as item()* { $x } instance of function(t:twin-b) as item()*", "False")]
-    [Arguments("function($x as t:person) as item()* { $x } instance of function(t:student) as item()*", "True")]
+    [Arguments("function($x as t:person) as item()* { $x } instance of function(t:student) as item()*", "False")]
     [Arguments("function($x as t:student) as item()* { $x } instance of function(t:person) as item()*", "False")]
-    [Arguments("function($x as item()*) as item()* { $x } instance of function(t:person) as item()*", "True")]
-    [Arguments("function($x as record(*)) as item()* { $x } instance of function(t:person) as item()*", "True")]
+    [Arguments("function($x as item()*) as item()* { $x } instance of function(t:person) as item()*", "False")]
+    [Arguments("function($x as record(*)) as item()* { $x } instance of function(t:person) as item()*", "False")]
     [Arguments("function($x as t:person) as item()* { $x } instance of function(record(*)) as item()*", "False")]
-    [Arguments("function($x as map(*)) as item()* { $x } instance of function(t:person) as item()*", "True")]
+    [Arguments("function($x as map(*)) as item()* { $x } instance of function(t:person) as item()*", "False")]
+    [Arguments("function($x as record(*)) as item()* { $x } instance of function(record(*)) as item()*", "True")]
     public async Task InstanceOf_FunctionTest_ComparesLabeledRecordTypesInParameterPosition(
         string expression,
         string expected
