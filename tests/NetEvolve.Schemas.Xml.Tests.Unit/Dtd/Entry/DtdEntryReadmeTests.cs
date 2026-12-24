@@ -92,7 +92,10 @@ public class DtdEntryReadmeTests
         await Assert.That(readme).Contains("MaxExternalResources");
         await Assert.That(readme).Contains("MaxResourceSize");
         await Assert.That(readme).DoesNotContain("issues/926");
-        await Assert.That(readme).Contains("[#698](https://github.com/dailydevops/schemas/issues/698)");
+        await Assert.That(readme).DoesNotContain("issues/698");
+        await Assert.That(readme).DoesNotContain("have no resolver and no switch for external access");
+        await Assert.That(readme).Contains("`XmlReaderOptions.WithExternalAccess`");
+        await Assert.That(readme).Contains("`XmlReaderOptions.WithBaseUri`");
     }
 
     [Test]

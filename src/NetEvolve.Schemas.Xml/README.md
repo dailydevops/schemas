@@ -270,7 +270,7 @@ Here `text` is `Ada`.
 
 #### No external access
 
-The public options of the reader, `XmlReaderOptions`, have no resolver and no switch for external access. (The DTD validator has both; see [DTD validation](#dtd-validation).) The external subset, the external parameter entities, and the external general entities are never read, and nothing is fetched or opened, whatever the document says. With `DtdProcessing` on:
+By default the reader opens nothing external: the external subset, the external parameter entities, and the external general entities are never read, and nothing is fetched or opened, whatever the document says. `DtdProcessing` does not change this. With `DtdProcessing` on and without `ExternalAccess`:
 
 - A reference to an external parsed entity in content throws `XmlParseException` with the code `XML2002`.
 - A reference to an external entity in an attribute value always throws, with the code `XML0022`.
@@ -292,7 +292,9 @@ catch (XmlParseException exception)
 }
 ```
 
-Here `code` is `XML2002`. A public way to allow external access is tracked in [#698](https://github.com/dailydevops/schemas/issues/698).
+Here `code` is `XML2002`.
+
+External access is opt-in. `XmlReaderOptions.WithExternalAccess` takes the `DtdValidationOptions` of the DTD validator (see [DTD validation](#dtd-validation)); `XmlReaderOptions.ExternalAccess` is `null` by default. It takes effect only with `DtdProcessing`. With options, even `DtdValidationOptions.Default`, a document type declaration with a system identifier requests the external subset through the resolver. The same rule as in the validator applies: a kind of resource is read only when the caller sets a resolver and the flag of that kind, and every other request is refused with `XML2002` without a resolver call. `XmlReaderOptions.WithBaseUri` sets the absolute base URI against which a relative system identifier resolves. The default of `DtdProcessing` is unchanged.
 
 #### Limits
 
@@ -416,7 +418,7 @@ The cases that fail are all invalid documents for which the run reports no valid
 ## Limitations
 
 - **XML 1.1 needs an option.** By default a document that declares another version than 1.0 is rejected with `XML0010`, including versions such as 1.7 that the Fifth Edition of XML 1.0 allows. `XmlReaderOptions.WithXml11Processing(true)` accepts `version="1.1"` (reported as `XmlTree.Version` and `XmlPullReader.Version`) and makes U+0085 and U+2028 in the XML declaration an `XML0002` error; in such a document NEL and LINE SEPARATOR are line ends (reported as LF, white space inside markup, a space in attribute values; character references stay characters), a restricted character (`#x1`-`#x8`, `#xB`-`#xC`, `#xE`-`#x1F`, `#x7F`-`#x84`, `#x86`-`#x9F`) written literally is an `XML0002` error, while a character reference to it (content, attribute values, entity values) is legal and denotes it, `#x0` stays an `XML0009` error, the other content rules are those of XML 1.0. External entities and the DTD follow the version of their entity: an entity without a text declaration is 1.0, an entity of version 1.1 in a 1.0 document is `XML0010`, and the internal subset, an external subset (the version of the document), and an external entity apply the 1.1 line ends, restricted characters, and character references of their own version. In such a document `xmlns:p=""` undeclares the prefix (in a version 1.0 document it stays `XML3005`); IRI namespace names of Namespaces in XML 1.1 are accepted (namespace names are not checked as URI references). `XmlWriter` writes `version="1.1"` documents (a prefix that is undeclared in scope is declared again when a name needs it): it escapes restricted characters, U+0085, U+2028, and carriage return in text and attribute values as character references, fails with `XML0002` for such characters (and U+0000) where no reference is possible (comment, processing instruction, CDATA section for restricted characters, document type declaration, namespace URI), and does not infer 1.1 from content.
-- **DTD processing is off by default.** A document type declaration is rejected with `XML2001` unless `WithDtdProcessing(true)` is set. Even then the reader reads only the internal subset, and it never opens an external resource (see [No external access](#no-external-access)).
+- **DTD processing is off by default.** A document type declaration is rejected with `XML2001` unless `WithDtdProcessing(true)` is set. Even then the reader reads only the internal subset and opens no external resource, unless the caller sets `XmlReaderOptions.WithExternalAccess` (see [No external access](#no-external-access)).
 - **The reader does not validate.** `XmlDocumentLoader` and the readers check well-formedness only. The validator of `SchemaValidator.ForDtd()` checks validity (see [DTD validation](#dtd-validation)).
 - **External access is off by default.** A validating processor should read the external subset and the external entities (XML 1.0, section 5.1). The DTD validator does so only when the caller sets a resolver and the flag of the kind of resource. A document that depends on an external subset ends with `XML2002` until access is enabled.
 - **A synchronous stream is buffered.** `ValidateAsync` reads a `Stream` in chunks and stops at the first fatal error, and a sequence of several segments is read in chunks without being copied into one buffer; every input kind gives the same issues. The synchronous `Validate(Stream)` reads the stream to its end into a pooled buffer first. All of them are bounded by `MaxInputSize`. `ValidateAsync(Stream)` observes the cancellation token between reads; the other inputs observe it only before the run starts.
