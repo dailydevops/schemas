@@ -1,0 +1,14 @@
+<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl" xmlns:f="urn:synthetic:f">
+  <svrl:ns-prefix-in-attribute-values prefix="f" uri="urn:synthetic:f" />
+  <svrl:active-pattern id="subset" documents="{dir}/xslt3-subset-invalid.xml" />
+  <svrl:fired-rule id="catalog" context="catalog" document="{dir}/xslt3-subset-invalid.xml" />
+  <svrl:failed-assert id="unique-ids" location="/*[local-name()='catalog' and namespace-uri()=''][1]" test="count(distinct-values(entry/@id)) = count(entry)">
+    <svrl:text>Every id must be unique.</svrl:text>
+  </svrl:failed-assert>
+  <svrl:failed-assert id="group-size" location="/*[local-name()='catalog' and namespace-uri()=''][1]" test="max(f:group-sizes(entry)) le 2">
+    <svrl:text>A group holds at most two entries.</svrl:text>
+  </svrl:failed-assert>
+  <svrl:successful-report id="piped-count" location="/*[local-name()='catalog' and namespace-uri()=''][1]" test="(entry -&gt; count(.)) gt 3">
+    <svrl:text>The catalog holds more than three entries.</svrl:text>
+  </svrl:successful-report>
+</svrl:schematron-output>
