@@ -155,7 +155,8 @@ internal static class XsltTemplateNames
                         XsltSequenceConstructor.VariableKeyOf(param, namespaces),
                         XsltElementReader.NameOrEmpty(param),
                         required,
-                        tunnel
+                        tunnel,
+                        ValueKindOf(param)
                     )
                 );
             }
@@ -169,5 +170,31 @@ internal static class XsltTemplateNames
         }
 
         return parameters;
+    }
+
+    // The type text decides how an extension instruction reads the attribute (XSLT 4.0, "Invoking Named Templates using Extension
+    // Instructions"): an atomic type is a lexical QName without an occurrence indicator. Limitation: a union type written in
+    // parentheses is read as an expression.
+    private static XsltParameterValueKind ValueKindOf(XPathNode param)
+    {
+        if (!XsltElementReader.TryGetAttribute(param, "as", out var text))
+        {
+            return XsltParameterValueKind.Expression;
+        }
+
+        text = text.Trim();
+        if (
+            text.Length == 0
+            || !XsltElementReader.TryParseQName(text, out var prefix, out var local)
+            || !XsltElementReader.TryResolvePrefix(param, prefix ?? string.Empty, out var uri)
+            || !string.Equals(uri, "http://www.w3.org/2001/XMLSchema", StringComparison.Ordinal)
+        )
+        {
+            return XsltParameterValueKind.Expression;
+        }
+
+        return string.Equals(local, "boolean", StringComparison.Ordinal)
+            ? XsltParameterValueKind.Boolean
+            : XsltParameterValueKind.Atomic;
     }
 }

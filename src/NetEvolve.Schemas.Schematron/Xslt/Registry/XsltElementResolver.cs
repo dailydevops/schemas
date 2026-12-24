@@ -76,6 +76,13 @@ internal static class XsltElementResolver
                         return true;
                     }
 
+                    // XSLT 4.0 (#2910): an element named like a named template invokes it; the instruction itself checks that the template exists.
+                    if (xslt4 && registry.TryGetSynthetic(XsltSyntheticElement.NamedTemplateCall, out instruction))
+                    {
+                        problem = default;
+                        return true;
+                    }
+
                     if (
                         HasFallback(element)
                         && registry.TryGetSynthetic(XsltSyntheticElement.UnknownInstruction, out instruction)
