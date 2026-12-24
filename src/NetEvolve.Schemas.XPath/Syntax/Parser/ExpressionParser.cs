@@ -114,8 +114,24 @@ internal ref partial struct ExpressionParser
         var scratch = _scratch = ParserScratch.Rent();
         try
         {
+            var start = _current.Span.Offset;
+            string? defaultElementNamespace = null;
+            List<NamespaceDeclaration>? declarations = null;
+            var hasDeclarations = _v40 && TryParseNamespaceDeclarations(out defaultElementNamespace, out declarations);
             var expression = ParseExpr();
-            return _current.Kind == XPathTokenKind.EndOfInput ? expression : throw Unexpected();
+            if (_current.Kind != XPathTokenKind.EndOfInput)
+            {
+                throw Unexpected();
+            }
+
+            return hasDeclarations
+                ? new NamespaceDeclarationsExpression(
+                    Span(start),
+                    defaultElementNamespace,
+                    declarations ?? (IReadOnlyList<NamespaceDeclaration>)[],
+                    expression
+                )
+                : expression;
         }
         finally
         {

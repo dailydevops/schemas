@@ -495,6 +495,8 @@ internal ref struct XPathLexer
                 return Emit(XPathTokenKind.Bang, start, 1, false);
             case '#' when _v30:
                 return Emit(XPathTokenKind.Hash, start, 1, false);
+            case ';' when _v40:
+                return Emit(XPathTokenKind.Semicolon, start, 1, false);
             case '`' when _v40:
                 // The parser reads the template: its fixed parts are not tokens of the expression language.
                 return Emit(XPathTokenKind.Backtick, start, 1, false);

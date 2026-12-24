@@ -203,6 +203,10 @@ internal abstract class SyntaxVisitor
     /// <param name="node">The node.</param>
     public virtual void VisitStringConcatExpression(StringConcatExpression node) { }
 
+    /// <summary>Visits a <see cref="NamespaceDeclarationsExpression"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitNamespaceDeclarationsExpression(NamespaceDeclarationsExpression node) { }
+
     /// <summary>Visits a <see cref="ButWithExpression"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitButWithExpression(ButWithExpression node) { }

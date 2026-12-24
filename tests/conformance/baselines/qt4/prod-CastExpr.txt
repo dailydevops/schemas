@@ -1,4 +1,3 @@
-prod-CastExpr/CastAs695
 prod-CastExpr/K-SeqExprCast-1001a
 prod-CastExpr/K-SeqExprCast-1053a
 prod-CastExpr/K-SeqExprCast-1105a
