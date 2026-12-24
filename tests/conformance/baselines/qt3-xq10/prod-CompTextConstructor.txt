@@ -1,5 +1,4 @@
 prod-CompTextConstructor/Constr-text-adjtext-1
-prod-CompTextConstructor/Constr-text-count-1
 prod-CompTextConstructor/Constr-text-count-5
 prod-CompTextConstructor/Constr-text-count-6
 prod-CompTextConstructor/Constr-text-enclexpr-2

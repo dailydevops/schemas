@@ -115,8 +115,8 @@ internal sealed class ComputedConstructorNode : ExecutableNode
         return sink.Complete();
     }
 
-    // A text constructor with no content yields the empty sequence. Limitation: XQuery 1.0 (3.7.3.4) yields a zero-length text node for content
-    // that atomizes to the empty string, but the tree of the Xml package holds no empty text node, so this case yields the empty sequence too.
+    // A text constructor yields no node only when the content is the empty sequence; content that atomizes to the empty string yields a
+    // zero-length text node (XQuery 1.0, 3.7.3.4).
     private XmlNode? BuildText(XmlNameTable names, XdmSequence content, XPathEvaluationContext context)
     {
         if (content.IsEmpty)
@@ -125,14 +125,17 @@ internal sealed class ComputedConstructorNode : ExecutableNode
         }
 
         var text = Join(content, context);
-        if (text.Length == 0)
-        {
-            return null;
-        }
-
         _ = context.WorkBudget?.Charge(1);
         using var builder = new XmlTreeBuilder(names, null, false);
-        builder.Text(text.AsSpan(), XmlTextKind.Text);
+        if (text.Length == 0)
+        {
+            builder.EmptyText();
+        }
+        else
+        {
+            builder.Text(text.AsSpan(), XmlTextKind.Text);
+        }
+
         return new XmlNode(builder.Complete(), 0);
     }
 

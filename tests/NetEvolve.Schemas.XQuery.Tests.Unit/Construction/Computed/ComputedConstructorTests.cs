@@ -70,6 +70,12 @@ public class ComputedConstructorTests
     [Arguments("text {(1, 2, 3)}", "[1 2 3]")]
     [Arguments("text { element a {\"x\"}, element b {\"y\"} }", "[x y]")]
     [Arguments("count(text {()})", "0")]
+    [Arguments("count(text {\"\"})", "1")]
+    [Arguments("string-length(text {\"\"})", "0")]
+    [Arguments("text {\"\"} instance of text()", "true")]
+    [Arguments("count(text {(\"\", \"\")})", "1")]
+    [Arguments("string-length(text {(\"\", \"\")})", "1")]
+    [Arguments("count(element a { text {\"\"} }/text())", "0")]
     [Arguments("text {\"a\"} instance of text()", "true")]
     [Arguments("count(element a {\"t\"}/text())", "1")]
     public async Task Text_Constructor_BuildsTheTextNode(string query, string expected) =>
@@ -254,6 +260,24 @@ public class ComputedConstructorTests
         var compiled = NetEvolve.Schemas.XQuery.Compilation.XQueryCompiler.TryCompile(
             "for $i in 1 to 100 return element a { 1, 2, 3 }"
         );
+        await Assert.That(compiled.Success).IsTrue();
+
+        using var context = new NetEvolve.Schemas.XPath.Context.XPathEvaluationContext
+        {
+            WorkBudget = new NetEvolve.Schemas.XPath.Limits.XPathWorkBudget(20),
+        };
+        var failure = Assert.Throws<NetEvolve.Schemas.XPath.Errors.XPathException>(() =>
+            compiled.Program!.Evaluate(context)
+        );
+        await Assert.That(failure.Diagnostic.Code).IsEqualTo("{urn:netevolve:schemas:xpath}XP0010");
+    }
+
+    [Test]
+    [Arguments("for $i in 1 to 100 return text { \"\" }")]
+    [Arguments("for $i in 1 to 100 return text { \"a\" }")]
+    public async Task TextConstructor_ExceedingTheWorkBudget_StopsTheEvaluation(string query)
+    {
+        var compiled = NetEvolve.Schemas.XQuery.Compilation.XQueryCompiler.TryCompile(query);
         await Assert.That(compiled.Success).IsTrue();
 
         using var context = new NetEvolve.Schemas.XPath.Context.XPathEvaluationContext
