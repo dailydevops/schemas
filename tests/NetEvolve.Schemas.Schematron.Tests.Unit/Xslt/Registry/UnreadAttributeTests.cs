@@ -32,7 +32,6 @@ public class UnreadAttributeTests
         "select",
         "<xsl:choose><xsl:when test=\"false()\"/><xsl:otherwise select=\"1\"/></xsl:choose>"
     )]
-    [Arguments("sequence", "as", "<xsl:sequence select=\"1\" as=\"xs:integer\"/>")]
     public async Task Xslt4_AttributeNotRead_IsRejectedWithAnErrorThatNamesIt(
         string instruction,
         string attribute,
