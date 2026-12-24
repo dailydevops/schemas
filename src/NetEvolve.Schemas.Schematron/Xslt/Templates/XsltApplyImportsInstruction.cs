@@ -77,8 +77,51 @@ internal sealed class XsltApplyImportsInstruction : IXsltInstruction
             arguments.ToArray(),
             names.Count,
             _nextMatch,
-            XsltElementResolver.LocationOf(context.Element, null)
+            XsltElementResolver.LocationOf(context.Element, null),
+            PassesParametersOn(context)
         );
+        return true;
+    }
+
+    // XSLT 4.0 draft, "Overriding Template Rules" (qtspecs issue 1861): the invocation parameters are passed on only under xslt4, and only
+    // when the effective version of the instruction is 4.0 or greater; version="3.0" on the instruction or an ancestor restores 3.0.
+    private static bool PassesParametersOn(XsltCompileContext context)
+    {
+        if (!QueryBindingNames.IsXslt4(context.Binding?.Name) || context.Element.Tree is not { } tree)
+        {
+            return false;
+        }
+
+        for (
+            var current = context.Element.Node;
+            !current.IsEmpty && current.Kind == XmlNodeKind.Element;
+            current = current.Parent
+        )
+        {
+            var value = XsltStandardScope.Read(current, tree.Names, "version");
+            if (value is not null)
+            {
+                // The major version: the leading digits of the value.
+                var major = 0;
+                var digits = 0;
+                foreach (var c in value.AsSpan().Trim())
+                {
+                    if (c is < '0' or > '9' || major > 1000)
+                    {
+                        break;
+                    }
+
+                    major = (major * 10) + (c - '0');
+                    digits++;
+                }
+
+                if (digits > 0)
+                {
+                    return major >= 4;
+                }
+            }
+        }
+
         return true;
     }
 }
