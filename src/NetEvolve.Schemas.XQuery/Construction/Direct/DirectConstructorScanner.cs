@@ -422,7 +422,7 @@ internal static class DirectConstructorScanner
                 break;
             }
 
-            if (!(char.IsAsciiLetterOrDigit(c) || c == '#'))
+            if (!((c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9') || c == '#'))
             {
                 break;
             }
