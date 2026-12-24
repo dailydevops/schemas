@@ -87,6 +87,23 @@ public class SetterDeclarationTests
     }
 
     [Test]
+    [Arguments("/b", "http://example.com/b")]
+    [Arguments("//other.example/x", "http://other.example/x")]
+    [Arguments("../c", "http://example.com/c")]
+    [Arguments("", "http://example.com/a/")]
+    [Arguments("file:///tmp/x", "file:///tmp/x")]
+    public async Task BaseUri_RelativeReference_IsResolvedLikeAUriReference(string declared, string expected)
+    {
+        var caller = XPathStaticContext.Default.ToBuilder().WithBaseUri(new Uri("http://example.com/a/")).Build();
+
+        var result = XQueryCompiler.TryCompile($"declare base-uri \"{declared}\"; string(static-base-uri())", caller);
+
+        await Assert.That(result.Success).IsTrue();
+        using var context = new XPathEvaluationContext();
+        await Assert.That(Render(result.Program!.Evaluate(context))).IsEqualTo(expected);
+    }
+
+    [Test]
     public async Task BaseUri_Absolute_ReplacesTheBaseUriOfTheCallersContext()
     {
         var caller = XPathStaticContext.Default.ToBuilder().WithBaseUri(new Uri("http://example.com/a/")).Build();
@@ -99,6 +116,13 @@ public class SetterDeclarationTests
         await Assert.That(result.Success).IsTrue();
         using var context = new XPathEvaluationContext();
         await Assert.That(Render(result.Program!.Evaluate(context))).IsEqualTo("http://other.example/");
+    }
+
+    [Test]
+    public async Task DefaultFunctionNamespace_Empty_MeansNoNamespaceForUnprefixedFunctions()
+    {
+        await Assert.That(Run("declare default function namespace \"\"; count(1)").Code).IsEqualTo("XPST0017");
+        await Assert.That(Run("declare default function namespace \"\"; fn:count(1)")).IsEqualTo(("1", string.Empty));
     }
 
     [Test]

@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.XQuery.Syntax;
 
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Prolog.Setters;
 
 /// <summary>A main module (XQuery 1.0, section 4.2): an optional version declaration, the prolog, and the query body.</summary>
 internal sealed class XQueryMainModule
@@ -10,15 +12,21 @@ internal sealed class XQueryMainModule
     /// <param name="versionDeclaration">The version declaration, <see langword="null"/> when the query has none.</param>
     /// <param name="prolog">The prolog declarations in source order.</param>
     /// <param name="body">The query body.</param>
+    /// <param name="staticContext">The static context of the body: the context of the caller with the prolog applied.</param>
+    /// <param name="settings">The static context components of the prolog that the engine keeps itself.</param>
     public XQueryMainModule(
         VersionDeclaration? versionDeclaration,
         IReadOnlyList<PrologDeclaration> prolog,
-        Expression body
+        Expression body,
+        XPathStaticContext staticContext,
+        PrologSettings settings
     )
     {
         VersionDeclaration = versionDeclaration;
         Prolog = prolog;
         Body = body;
+        StaticContext = staticContext;
+        Settings = settings;
     }
 
     /// <summary>Gets the version declaration, <see langword="null"/> when the query has none.</summary>
@@ -29,4 +37,10 @@ internal sealed class XQueryMainModule
 
     /// <summary>Gets the query body, an XPath 2.0 expression that may hold nodes of registered features.</summary>
     public Expression Body { get; }
+
+    /// <summary>Gets the static context of the body: the context of the caller with the namespace declarations, the base URI, and the default collation of the prolog applied.</summary>
+    public XPathStaticContext StaticContext { get; }
+
+    /// <summary>Gets the components of the static context that the XPath context has no place for: boundary-space, construction, ordering mode, empty order, copy-namespaces, and the options.</summary>
+    public PrologSettings Settings { get; }
 }

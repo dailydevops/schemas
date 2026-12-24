@@ -28,12 +28,12 @@ internal static class XQueryCompiler
         ArgumentNullException.ThrowIfNull(query);
 
         context ??= XPathStaticContext.Default;
-        if (!XQueryParser.TryParse(query, out var module, out var diagnostic, context.MaxRecursionDepth))
+        if (!XQueryParser.TryParse(query, out var module, out var diagnostic, context.MaxRecursionDepth, context))
         {
             return new XQueryCompileResult(null, diagnostic);
         }
 
-        var compiled = HostCompilation.TryCompile(module!.Body, query, context, Registry());
+        var compiled = HostCompilation.TryCompile(module!.Body, query, module.StaticContext, Registry());
         return compiled.Success
             ? new XQueryCompileResult(new XQueryProgram(module, query, compiled.Expression!), default)
             : new XQueryCompileResult(null, compiled.Diagnostic);

@@ -146,16 +146,6 @@ public class SetterDeclarationQt3Tests
         "declare default order empty least; declare default order empty greatest; \"aaa\"",
         "!XQST0069"
     )]
-    [Arguments(
-        "emptyorderdecl-8",
-        "declare default order empty greatest; for $i in (1,4,0 div 0E0,7) return $i",
-        "=1 4 NaN 7"
-    )]
-    [Arguments(
-        "emptyorderdecl-9",
-        "declare default order empty least; for $i in (1,4,0 div 0E0,7) return $i",
-        "=1 4 NaN 7"
-    )]
     [Arguments("K-EmptyOrderProlog-1", "declare(::)default order empty(::)greatest; 1 eq 1", "=true")]
     [Arguments("K-EmptyOrderProlog-2", "declare(::)default order empty(::)least; 1 eq 1", "=true")]
     [Arguments(

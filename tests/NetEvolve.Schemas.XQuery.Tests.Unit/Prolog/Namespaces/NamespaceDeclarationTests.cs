@@ -16,9 +16,13 @@ public class NamespaceDeclarationTests
 
     [Test]
     [Arguments("declare namespace p = \"http://www.w3.org/2001/XMLSchema\"; p:integer(\"12\") + 1", "13")]
-    [Arguments("declare namespace p = \"urn:a\"; namespace-uri-from-QName(xs:QName(\"p:x\"))", "urn:a")]
-    [Arguments("declare namespace p = \"  urn:a  \"; namespace-uri-from-QName(xs:QName(\"p:x\"))", "urn:a")]
+    [Arguments("declare namespace p = \"urn:a\"; string(namespace-uri-from-QName(xs:QName(\"p:x\")))", "urn:a")]
+    [Arguments("declare namespace p = \"  urn:a  \"; string(namespace-uri-from-QName(xs:QName(\"p:x\")))", "urn:a")]
     [Arguments("declare namespace p = \"urn:a\"; declare namespace q = \"urn:a\"; 1", "1")]
+    [Arguments(
+        "declare namespace pr\u00e9 = \"urn:a\"; string(namespace-uri-from-QName(xs:QName(\"pr\u00e9:x\")))",
+        "urn:a"
+    )]
     public async Task DeclareNamespace_BindsThePrefixInTheBody(string query, string expected) =>
         await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
 
@@ -34,7 +38,7 @@ public class NamespaceDeclarationTests
             )
             .IsEqualTo(("1", string.Empty));
         await Assert
-            .That(Run("declare namespace local = \"urn:4\"; namespace-uri-from-QName(xs:QName(\"local:f\"))"))
+            .That(Run("declare namespace local = \"urn:4\"; string(namespace-uri-from-QName(xs:QName(\"local:f\")))"))
             .IsEqualTo(("urn:4", string.Empty));
     }
 
@@ -94,12 +98,14 @@ public class NamespaceDeclarationTests
         await Assert
             .That(
                 Run(
-                    "declare default element namespace \"http://example.com/\"; namespace-uri-from-QName(xs:QName(\"localName\"))"
+                    "declare default element namespace \"http://example.com/\"; string(namespace-uri-from-QName(xs:QName(\"localName\")))"
                 )
             )
             .IsEqualTo(("http://example.com/", string.Empty));
         await Assert
-            .That(Run("declare default element namespace \"\"; namespace-uri-from-QName(xs:QName(\"localName\"))"))
+            .That(
+                Run("declare default element namespace \"\"; string(namespace-uri-from-QName(xs:QName(\"localName\")))")
+            )
             .IsEqualTo((string.Empty, string.Empty));
     }
 
@@ -138,7 +144,7 @@ public class NamespaceDeclarationTests
         await Assert
             .That(
                 Run(
-                    "declare default function namespace \"http://www.w3.org/2001/XMLSchema\"; declare default element namespace \"urn:e\"; declare namespace p = \"urn:p\"; integer(\"1\") + 1, namespace-uri-from-QName(xs:QName(\"p:x\")), namespace-uri-from-QName(xs:QName(\"x\"))"
+                    "declare default function namespace \"http://www.w3.org/2001/XMLSchema\"; declare default element namespace \"urn:e\"; declare namespace p = \"urn:p\"; integer(\"1\") + 1, fn:string(fn:namespace-uri-from-QName(xs:QName(\"p:x\"))), fn:string(fn:namespace-uri-from-QName(xs:QName(\"x\")))"
                 )
             )
             .IsEqualTo(("2 urn:p urn:e", string.Empty));
@@ -168,7 +174,7 @@ public class NamespaceDeclarationTests
             .Build();
 
         var result = XQueryCompiler.TryCompile(
-            "declare namespace shared = \"urn:from-query\"; namespace-uri-from-QName(xs:QName(\"host:a\")), namespace-uri-from-QName(xs:QName(\"shared:a\"))",
+            "declare namespace shared = \"urn:from-query\"; string(namespace-uri-from-QName(xs:QName(\"host:a\"))), string(namespace-uri-from-QName(xs:QName(\"shared:a\")))",
             caller
         );
 
