@@ -559,7 +559,7 @@ internal ref struct XPathLexer
         return word switch
         {
             "if" when following == '(' => XPathTokenKind.If,
-            "for" when following == '$' => XPathTokenKind.For,
+            "for" when following == '$' || (_v40 && FollowsBindingKeyword(next)) => XPathTokenKind.For,
             "some" when following == '$' => XPathTokenKind.Some,
             "every" when following == '$' => XPathTokenKind.Every,
             "let" when _v30 && following == '$' => XPathTokenKind.Let,
@@ -572,6 +572,25 @@ internal ref struct XPathLexer
             "array" when _v31 && following == '{' => XPathTokenKind.Array,
             _ => XPathTokenKind.Name,
         };
+    }
+
+    // XPath 4.0: "for member $m", "for key $k", and "for value $v" put a keyword between "for" and the variable.
+    private readonly bool FollowsBindingKeyword(int start)
+    {
+        var end = start;
+        while (end < _text.Length && char.IsAsciiLetter(_text[end]))
+        {
+            end++;
+        }
+
+        var word = _text.Slice(start, end - start);
+        if (!word.SequenceEqual("member") && !word.SequenceEqual("key") && !word.SequenceEqual("value"))
+        {
+            return false;
+        }
+
+        var after = SkipTrivia(end, out var unterminated);
+        return !unterminated && Peek(after) == '$';
     }
 
     private readonly char Peek(int index) => (uint)index < (uint)_text.Length ? _text[index] : '\0';

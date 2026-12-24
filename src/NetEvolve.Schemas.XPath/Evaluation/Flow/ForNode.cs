@@ -40,6 +40,7 @@ internal sealed class ForNode : BindingNode
     /// <param name="position">The expanded name of the position variable, or <see langword="null"/>.</param>
     /// <param name="itemType">The type each item must match, or <see langword="null"/>.</param>
     /// <param name="bindingLocation">The location of the binding, reported with XPTY0004.</param>
+    /// <param name="structured">The XPath 4.0 member or entry binding, or <see langword="null"/>.</param>
     public ForNode(
         XPathQName name,
         ExecutableNode source,
@@ -47,9 +48,10 @@ internal sealed class ForNode : BindingNode
         SourceSpan location,
         XPathQName? position,
         SequenceTypeMatcher? itemType,
-        SourceSpan bindingLocation
+        SourceSpan bindingLocation,
+        StructuredBinding? structured = null
     )
-        : base(name, source, body, position, itemType, bindingLocation) => _location = location;
+        : base(name, source, body, position, itemType, bindingLocation, structured) => _location = location;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The result has more items than the sequence size limit, or an expression raises an error.</exception>

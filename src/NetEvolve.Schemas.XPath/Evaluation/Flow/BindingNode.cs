@@ -6,6 +6,8 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XPath.Xdm.Arrays;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -35,6 +37,7 @@ internal abstract class BindingNode : ExecutableNode
     private readonly XPathQName? _position;
     private readonly SequenceTypeMatcher? _itemType;
     private readonly SourceSpan _location;
+    private readonly StructuredBinding? _structured;
 
     /// <summary>Initializes a new instance of the <see cref="BindingNode"/> class.</summary>
     /// <param name="name">The expanded name of the range variable.</param>
@@ -52,6 +55,7 @@ internal abstract class BindingNode : ExecutableNode
     /// <param name="position">The expanded name of the position variable, or <see langword="null"/> when there is none.</param>
     /// <param name="itemType">The type each item must match, or <see langword="null"/> when none is declared.</param>
     /// <param name="location">The location reported with XPTY0004 when an item does not match.</param>
+    /// <param name="structured">The XPath 4.0 member or entry binding, or <see langword="null"/> for the items of the source.</param>
     /// <exception cref="System.ArgumentNullException">An expression is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException">The local name of <paramref name="name"/> is empty.</exception>
     protected BindingNode(
@@ -60,7 +64,8 @@ internal abstract class BindingNode : ExecutableNode
         ExecutableNode body,
         XPathQName? position,
         SequenceTypeMatcher? itemType,
-        SourceSpan location
+        SourceSpan location,
+        StructuredBinding? structured = null
     )
     {
         ArgumentNullException.ThrowIfNullOrEmpty(name.LocalName, nameof(name));
@@ -73,6 +78,7 @@ internal abstract class BindingNode : ExecutableNode
         _position = position;
         _itemType = itemType;
         _location = location;
+        _structured = structured;
     }
 
     /// <summary>Gets the expression evaluated for each item.</summary>
@@ -90,6 +96,11 @@ internal abstract class BindingNode : ExecutableNode
     /// <returns><see langword="false"/> when a visit stopped the loop.</returns>
     protected bool Iterate(XPathEvaluationContext context, ref BindingState state)
     {
+        if (_structured is not null)
+        {
+            return IterateStructured(context, ref state, _structured);
+        }
+
         var variables = context.Variables;
         var shadowed = variables.TryGet(_name, out var previous);
         var positionShadowed = false;
@@ -163,6 +174,133 @@ internal abstract class BindingNode : ExecutableNode
                     variables.Remove(positionName2);
                 }
             }
+        }
+    }
+
+    // XPath 4.0: the members of an array, or the keys and values of the entries of a map.
+    private bool IterateStructured(XPathEvaluationContext context, ref BindingState state, StructuredBinding structured)
+    {
+        var source = _source.Evaluate(context);
+        if (source.Count != 1)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+        }
+
+        var item = source[0];
+        var variables = context.Variables;
+        var names = new[] { _name, _position, structured.ValueName, structured.ValuePosition };
+        var shadowed = new bool[names.Length];
+        var previous = new XdmSequence[names.Length];
+        for (var i = 0; i < names.Length; i++)
+        {
+            if (names[i] is { } declared)
+            {
+                shadowed[i] = variables.TryGet(declared, out previous[i]);
+            }
+        }
+
+        try
+        {
+            if (structured.Kind == ForBindingKind.Member)
+            {
+                if (!XdmArray.TryGet(item, out var array) || array is null)
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+                }
+
+                for (var i = 0; i < array.Size; i++)
+                {
+                    context.Charge(1);
+                    BindStructured(context, _name, _itemType, array[i], i + 1, _position);
+                    if (!Visit(context, ref state))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            if (!item.TryGetFunction(out var function) || function is not XdmMap map)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+            }
+
+            var entries = map.Entries();
+            for (var i = 0; i < entries.Length; i++)
+            {
+                context.Charge(1);
+                var entry = entries[i];
+                switch (structured.Kind)
+                {
+                    case ForBindingKind.Key:
+                        BindStructured(context, _name, _itemType, XdmSequence.Create(entry.Key), i + 1, _position);
+                        break;
+                    case ForBindingKind.Value:
+                        BindStructured(context, _name, _itemType, entry.Value, i + 1, _position);
+                        break;
+                    default:
+                        BindStructured(context, _name, _itemType, XdmSequence.Create(entry.Key), i + 1, _position);
+                        BindStructured(
+                            context,
+                            structured.ValueName!.Value,
+                            structured.ValueType,
+                            entry.Value,
+                            i + 1,
+                            structured.ValuePosition
+                        );
+                        break;
+                }
+
+                if (!Visit(context, ref state))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        finally
+        {
+            for (var i = 0; i < names.Length; i++)
+            {
+                if (names[i] is not { } declared)
+                {
+                    continue;
+                }
+
+                if (shadowed[i])
+                {
+                    variables.Set(declared, previous[i]);
+                }
+                else
+                {
+                    variables.Remove(declared);
+                }
+            }
+        }
+    }
+
+    // Checks the value against the declared type, then binds the variable and its position variable.
+    private void BindStructured(
+        XPathEvaluationContext context,
+        XPathQName name,
+        SequenceTypeMatcher? type,
+        XdmSequence value,
+        long position,
+        XPathQName? positionName
+    )
+    {
+        if (type is not null && !type.Matches(value, context.Annotations))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+        }
+
+        var variables = context.Variables;
+        variables.Set(name, value);
+        if (positionName is { } declared)
+        {
+            variables.Set(declared, XdmItem.FromInteger(position));
         }
     }
 

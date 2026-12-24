@@ -50,7 +50,7 @@ internal static class XPath30Dump
             if (
                 property.Name is nameof(SyntaxNode.Location) or nameof(SyntaxNode.Children)
                 || typeof(SyntaxNode).IsAssignableFrom(property.PropertyType)
-                || property.PropertyType.IsGenericType
+                || (property.PropertyType.IsGenericType && Nullable.GetUnderlyingType(property.PropertyType) is null)
             )
             {
                 continue;
