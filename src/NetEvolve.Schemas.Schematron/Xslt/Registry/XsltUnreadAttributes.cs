@@ -18,7 +18,6 @@ internal static class XsltUnreadAttributes
 {
     private static readonly Dictionary<string, string[]> ByElement = new(StringComparer.Ordinal)
     {
-        ["if"] = ["then", "else"],
         ["when"] = ["select"],
         ["otherwise"] = ["select"],
         ["for-each"] = ["separator"],
