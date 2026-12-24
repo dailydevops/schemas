@@ -41,6 +41,3 @@ op-except/K2-SeqExcept-9
 op-except/combiningnodeseqexcepthc1
 op-except/combiningnodeseqexcepthc2
 op-except/combiningnodeseqexcepthc3
-op-except/combiningnodeseqexcepthc4
-op-except/combiningnodeseqexcepthc5
-op-except/combiningnodeseqexcepthc6

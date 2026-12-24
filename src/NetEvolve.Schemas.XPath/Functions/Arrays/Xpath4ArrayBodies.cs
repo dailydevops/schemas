@@ -31,6 +31,137 @@ internal static class Xpath4ArrayBodies
     private static readonly XdmItem CollationField = XdmItem.FromString("collation");
     private static readonly XdmItem OrderField = XdmItem.FromString("order");
 
+    // The changed signatures of the existing array functions: the callback may declare fewer parameters than the draft passes, and
+    // array:for-each, array:filter, and array:for-each-pair pass the position as an extra argument. The XPath 3.1 bodies stay in ArrayBodies.
+
+    /// <summary><c>array:get</c> with a default: the member at a position, or the default when the position is outside the array.</summary>
+    public static XPathEvaluationStatus GetOrDefault(ref XPathFunctionCall invocation)
+    {
+        var array = ArrayAt(invocation.Arguments, 0);
+        var position = invocation.Arguments[1][0].GetSaturatedInteger();
+        return Return(
+            ref invocation,
+            position >= 1 && position <= array.Size ? array[(int)position - 1] : invocation.Arguments[2]
+        );
+    }
+
+    /// <summary><c>array:for-each</c>: the array of the results of <c>$action($member, $pos)</c>.</summary>
+    /// <exception cref="XPathException">The action is no function item of arity two or lower (XPTY0004).</exception>
+    public static XPathEvaluationStatus ForEach(ref XPathFunctionCall invocation)
+    {
+        var array = ArrayAt(invocation.Arguments, 0);
+        var action = Callbacks.Require(invocation.Arguments[1], 2);
+        var call = new XdmSequence[2];
+        var members = new XdmSequence[array.Size];
+        for (var i = 0; i < members.Length; i++)
+        {
+            call[0] = array[i];
+            call[1] = XdmSequence.Create(XdmItem.FromInteger(i + 1));
+            members[i] = Callbacks.Call(action, invocation.Context, call).Materialize();
+        }
+
+        return ReturnArray(ref invocation, XdmArray.Create(members));
+    }
+
+    /// <summary><c>array:filter</c>: the members for which <c>$predicate($member, $pos)</c> is true; the empty sequence counts as false.</summary>
+    /// <exception cref="XPathException">The predicate is no function item of arity two or lower, or it gives a value that is neither one <c>xs:boolean</c> nor empty (XPTY0004).</exception>
+    public static XPathEvaluationStatus Filter(ref XPathFunctionCall invocation)
+    {
+        var array = ArrayAt(invocation.Arguments, 0);
+        var test = Callbacks.Require(invocation.Arguments[1], 2);
+        var call = new XdmSequence[2];
+        var kept = new List<XdmSequence>();
+        for (var i = 0; i < array.Size; i++)
+        {
+            call[0] = array[i];
+            call[1] = XdmSequence.Create(XdmItem.FromInteger(i + 1));
+            if (Callbacks.Truth(Callbacks.Call(test, invocation.Context, call)))
+            {
+                kept.Add(array[i]);
+            }
+        }
+
+        return ReturnArray(ref invocation, XdmArray.Create(kept.ToArray()));
+    }
+
+    /// <summary><c>array:fold-left</c>: the members folded from the first to the last; the action may declare fewer than two parameters.</summary>
+    public static XPathEvaluationStatus FoldLeft(ref XPathFunctionCall invocation)
+    {
+        var array = ArrayAt(invocation.Arguments, 0);
+        var accumulator = invocation.Arguments[1];
+        var function = Callbacks.Require(invocation.Arguments[2], 2);
+        var call = new XdmSequence[2];
+        for (var i = 0; i < array.Size; i++)
+        {
+            call[0] = accumulator;
+            call[1] = array[i];
+            accumulator = Callbacks.Call(function, invocation.Context, call);
+        }
+
+        return Return(ref invocation, accumulator);
+    }
+
+    /// <summary><c>array:fold-right</c>: the members folded from the last to the first; the action may declare fewer than two parameters.</summary>
+    public static XPathEvaluationStatus FoldRight(ref XPathFunctionCall invocation)
+    {
+        var array = ArrayAt(invocation.Arguments, 0);
+        var accumulator = invocation.Arguments[1];
+        var function = Callbacks.Require(invocation.Arguments[2], 2);
+        var call = new XdmSequence[2];
+        for (var i = array.Size - 1; i >= 0; i--)
+        {
+            call[0] = array[i];
+            call[1] = accumulator;
+            accumulator = Callbacks.Call(function, invocation.Context, call);
+        }
+
+        return Return(ref invocation, accumulator);
+    }
+
+    /// <summary><c>array:for-each-pair</c>: the array of the results of <c>$action($member1, $member2, $pos)</c>, as far as the shorter array goes.</summary>
+    public static XPathEvaluationStatus ForEachPair(ref XPathFunctionCall invocation)
+    {
+        var first = ArrayAt(invocation.Arguments, 0);
+        var second = ArrayAt(invocation.Arguments, 1);
+        var action = Callbacks.Require(invocation.Arguments[2], 3);
+        var call = new XdmSequence[3];
+        var members = new XdmSequence[Math.Min(first.Size, second.Size)];
+        for (var i = 0; i < members.Length; i++)
+        {
+            call[0] = first[i];
+            call[1] = second[i];
+            call[2] = XdmSequence.Create(XdmItem.FromInteger(i + 1));
+            members[i] = Callbacks.Call(action, invocation.Context, call).Materialize();
+        }
+
+        return ReturnArray(ref invocation, XdmArray.Create(members));
+    }
+
+    /// <summary><c>array:sort</c>: as in XPath 3.1, but the key function is optional (the empty sequence is <c>fn:data#1</c>) and may declare no parameter.</summary>
+    /// <exception cref="XPathException">The collation is not registered (FOCH0002), the key is no function item of arity one or lower, or two keys cannot be compared (XPTY0004).</exception>
+    public static XPathEvaluationStatus Sort(ref XPathFunctionCall invocation)
+    {
+        var arguments = invocation.Arguments;
+        var array = ArrayAt(arguments, 0);
+        var collation = invocation.Collations.Resolve(arguments, 1);
+        var key = arguments.Length > 2 && !arguments[2].IsEmpty ? Callbacks.Require(arguments[2], 1) : null;
+        var call = new XdmSequence[1];
+        var keys = new XdmSequence[array.Size];
+        for (var i = 0; i < keys.Length; i++)
+        {
+            call[0] = array[i];
+            keys[i] = XPathAtomization.Atomize(
+                key is null ? array[i] : Callbacks.Call(key, invocation.Context, call),
+                invocation.Context.Annotations
+            );
+        }
+
+        return ReturnArray(
+            ref invocation,
+            Reordered(array, new ArrayBodies.KeyComparer(keys, invocation.Context, collation))
+        );
+    }
+
     /// <summary><c>array:empty</c>: whether the array has no members.</summary>
     public static XPathEvaluationStatus Empty(ref XPathFunctionCall invocation) =>
         Return(ref invocation, XdmSequence.Create(XdmItem.FromBoolean(ArrayAt(invocation.Arguments, 0).Size == 0)));
@@ -182,33 +313,14 @@ internal static class Xpath4ArrayBodies
     public static XPathEvaluationStatus SortBy(ref XPathFunctionCall invocation)
     {
         var array = ArrayAt(invocation.Arguments, 0);
-        var definitions = invocation.Arguments[1];
-        var count = Math.Max(definitions.Count, 1);
-        var comparers = new IComparer<int>[count];
-        var call = new XdmSequence[1];
-        invocation.Context.Charge(array.Size);
-        for (var d = 0; d < count; d++)
-        {
-            var definition = definitions.IsEmpty ? XdmMap.Empty : MapOf(definitions[d]);
-            var key = FieldFunction(definition);
-            var collation = invocation.Collations.Resolve([CollationOf(definition)], 0);
-            var descending = IsDescending(definition);
-
-            var keys = new XdmSequence[array.Size];
-            for (var i = 0; i < keys.Length; i++)
-            {
-                call[0] = array[i];
-                keys[i] = XPathAtomization.Atomize(
-                    key is null ? array[i] : Callbacks.Call(key, invocation.Context, call),
-                    invocation.Context.Annotations
-                );
-            }
-
-            var comparer = new ArrayBodies.KeyComparer(keys, invocation.Context, collation);
-            comparers[d] = descending ? new ReversedComparer(comparer) : comparer;
-        }
-
-        return ReturnArray(ref invocation, Reordered(array, new ChainedComparer(comparers)));
+        var comparer = SortByComparer(
+            invocation.Arguments[1],
+            array.Size,
+            i => array[i],
+            invocation.Context,
+            invocation.Collations
+        );
+        return ReturnArray(ref invocation, Reordered(array, comparer));
     }
 
     /// <summary>
@@ -219,7 +331,71 @@ internal static class Xpath4ArrayBodies
     public static XPathEvaluationStatus SortWith(ref XPathFunctionCall invocation)
     {
         var array = ArrayAt(invocation.Arguments, 0);
-        var supplied = invocation.Arguments[1];
+        var comparer = SortWithComparer(invocation.Arguments[1], array.Size, i => array[i], invocation.Context);
+        return ReturnArray(ref invocation, Reordered(array, comparer));
+    }
+
+    /// <summary>
+    /// Builds the comparer of <c>array:sort-by</c> and <c>fn:sort-by</c> over the elements <c>0</c> to <c>size - 1</c>: one key per element and
+    /// definition, computed once. No definition is one definition with the defaults.
+    /// </summary>
+    /// <param name="definitions">The sort key definitions: maps with the optional entries <c>key</c>, <c>collation</c>, and <c>order</c>.</param>
+    /// <param name="size">The number of elements.</param>
+    /// <param name="element">The element at an index, the argument of the key function.</param>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="collations">The collations of the call.</param>
+    /// <returns>The comparer of element indexes.</returns>
+    /// <exception cref="XPathException">A definition is no map or has a field of the wrong type or value (XPTY0004), the collation is not registered (FOCH0002), a key function item has no typed value (FOTY0013), or two keys cannot be compared (XPTY0004).</exception>
+    internal static IComparer<int> SortByComparer(
+        in XdmSequence definitions,
+        int size,
+        Func<int, XdmSequence> element,
+        XPathEvaluationContext context,
+        CollationScope collations
+    )
+    {
+        var count = Math.Max(definitions.Count, 1);
+        var comparers = new IComparer<int>[count];
+        var call = new XdmSequence[1];
+        context.Charge(size);
+        for (var d = 0; d < count; d++)
+        {
+            var definition = definitions.IsEmpty ? XdmMap.Empty : MapOf(definitions[d]);
+            var key = FieldFunction(definition);
+            var collation = collations.Resolve([CollationOf(definition)], 0);
+            var descending = IsDescending(definition);
+
+            var keys = new XdmSequence[size];
+            for (var i = 0; i < keys.Length; i++)
+            {
+                call[0] = element(i);
+                keys[i] = XPathAtomization.Atomize(
+                    key is null ? call[0] : Callbacks.Call(key, context, call),
+                    context.Annotations
+                );
+            }
+
+            var comparer = new ArrayBodies.KeyComparer(keys, context, collation);
+            comparers[d] = descending ? new ReversedComparer(comparer) : comparer;
+        }
+
+        return new ChainedComparer(comparers);
+    }
+
+    /// <summary>Builds the comparer of <c>array:sort-with</c> and <c>fn:sort-with</c> over the elements <c>0</c> to <c>size - 1</c>.</summary>
+    /// <param name="supplied">The comparators; at least one.</param>
+    /// <param name="size">The number of elements.</param>
+    /// <param name="element">The element at an index, the argument of a comparator.</param>
+    /// <param name="context">The evaluation context.</param>
+    /// <returns>The comparer of element indexes.</returns>
+    /// <exception cref="XPathException">There is no comparator, or a comparator is no function item of arity two or lower (XPTY0004).</exception>
+    internal static IComparer<int> SortWithComparer(
+        in XdmSequence supplied,
+        int size,
+        Func<int, XdmSequence> element,
+        XPathEvaluationContext context
+    )
+    {
         if (supplied.IsEmpty)
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -231,22 +407,29 @@ internal static class Xpath4ArrayBodies
             comparators[i] = Callbacks.Require(XdmSequence.Create(supplied[i]), 2);
         }
 
-        invocation.Context.Charge(array.Size);
-        return ReturnArray(
-            ref invocation,
-            Reordered(array, new CallbackComparer(array, comparators, invocation.Context))
-        );
+        context.Charge(size);
+        return new CallbackComparer(element, comparators, context);
     }
 
-    private static XdmArray Reordered(XdmArray array, IComparer<int> comparer)
+    /// <summary>Sorts the indexes <c>0</c> to <c>count - 1</c> with a stable merge sort.</summary>
+    /// <param name="count">The number of elements.</param>
+    /// <param name="comparer">The comparer.</param>
+    /// <returns>The indexes in sorted order.</returns>
+    internal static int[] SortedOrder(int count, IComparer<int> comparer)
     {
-        var order = new int[array.Size];
+        var order = new int[count];
         for (var i = 0; i < order.Length; i++)
         {
             order[i] = i;
         }
 
         ArrayBodies.MergeSort(order, new int[order.Length], 0, order.Length, comparer);
+        return order;
+    }
+
+    private static XdmArray Reordered(XdmArray array, IComparer<int> comparer)
+    {
+        var order = SortedOrder(array.Size, comparer);
         var members = new XdmSequence[order.Length];
         for (var i = 0; i < members.Length; i++)
         {
@@ -361,8 +544,11 @@ internal static class Xpath4ArrayBodies
         }
     }
 
-    private sealed class CallbackComparer(XdmArray array, XdmFunction[] comparators, XPathEvaluationContext context)
-        : IComparer<int>
+    private sealed class CallbackComparer(
+        Func<int, XdmSequence> element,
+        XdmFunction[] comparators,
+        XPathEvaluationContext context
+    ) : IComparer<int>
     {
         private readonly XdmSequence[] _call = new XdmSequence[2];
 
@@ -370,8 +556,8 @@ internal static class Xpath4ArrayBodies
         {
             foreach (var comparator in comparators)
             {
-                _call[0] = array[x];
-                _call[1] = array[y];
+                _call[0] = element(x);
+                _call[1] = element(y);
                 var result = Callbacks.Call(comparator, context, _call);
                 if (result.Count != 1 || !result[0].TryGetBigInteger(out var order))
                 {

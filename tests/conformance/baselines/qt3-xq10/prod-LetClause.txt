@@ -19,7 +19,6 @@ prod-LetClause/LetExpr009
 prod-LetClause/LetExpr016
 prod-LetClause/LetExpr017
 prod-LetClause/LetExpr019
-prod-LetClause/letexprwith-24
 prod-LetClause/xquery10keywords3
 prod-LetClause/xquery30keywords3
 prod-LetClause/xquery30keywords4

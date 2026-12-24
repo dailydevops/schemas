@@ -16,4 +16,3 @@ fn-min/cbcl-min-015
 fn-min/cbcl-min-016
 fn-min/cbcl-min-017
 fn-min/cbcl-min-018
-fn-min/fn-min-10

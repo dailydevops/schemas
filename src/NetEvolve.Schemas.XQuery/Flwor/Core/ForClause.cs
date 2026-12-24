@@ -28,6 +28,25 @@ internal sealed class ForClause : FlworCoreClause
     public override int Rank => BindingRank;
 
     /// <inheritdoc />
+    public override IReadOnlyList<QualifiedName> BoundVariables
+    {
+        get
+        {
+            var names = new List<QualifiedName>(Bindings.Count * 2);
+            foreach (var binding in Bindings)
+            {
+                names.Add(binding.Name);
+                if (binding.Position is { } position)
+                {
+                    names.Add(position);
+                }
+            }
+
+            return names;
+        }
+    }
+
+    /// <inheritdoc />
     public override IReadOnlyList<SyntaxNode> Nodes => [.. Bindings];
 
     /// <inheritdoc />

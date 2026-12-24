@@ -43,12 +43,6 @@ op-union/K2-SeqUnion-9
 op-union/cbcl-fn-union-001
 op-union/cbcl-fn-union-002
 op-union/combiningnodeseqhc1
-op-union/combiningnodeseqhc10
 op-union/combiningnodeseqhc2
 op-union/combiningnodeseqhc3
 op-union/combiningnodeseqhc4
-op-union/combiningnodeseqhc5
-op-union/combiningnodeseqhc6
-op-union/combiningnodeseqhc7
-op-union/combiningnodeseqhc8
-op-union/combiningnodeseqhc9

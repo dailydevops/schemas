@@ -16,4 +16,3 @@ fn-max/cbcl-max-015
 fn-max/cbcl-max-016
 fn-max/cbcl-max-017
 fn-max/cbcl-max-018
-fn-max/fn-max-10
