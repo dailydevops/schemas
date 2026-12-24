@@ -2,7 +2,6 @@ namespace NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Schematron.Loading;
 using NetEvolve.Schemas.Schematron.Seams;
@@ -149,12 +148,17 @@ internal static class XsltSchemaImports
 
         if (providers.Count > 0 || byRole.Count > 0)
         {
-            imported = new Imported(
-                Combine(providers),
-                roles
-                    ? byRole.ToDictionary(pair => pair.Key, pair => Combine(pair.Value)!, StringComparer.Ordinal)
-                    : null
-            );
+            Dictionary<string, IXPathSchemaProvider>? combined = null;
+            if (roles)
+            {
+                combined = new Dictionary<string, IXPathSchemaProvider>(byRole.Count, StringComparer.Ordinal);
+                foreach (var pair in byRole)
+                {
+                    combined.Add(pair.Key, Combine(pair.Value)!);
+                }
+            }
+
+            imported = new Imported(Combine(providers), combined);
             foreach (var declaration in modules.Declarations)
             {
                 if (declaration.Element.Tree is { } tree)
