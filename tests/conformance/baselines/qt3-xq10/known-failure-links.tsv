@@ -2314,7 +2314,6 @@ prod-AxisStep.abbr/abbreviatedSyntax-26	#2799	The direct element and attribute c
 prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-1	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-6	#2798	The computed constructors are not implemented yet.
 prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-7	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-8	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-9	#2799	The direct element and attribute constructors are not implemented yet.
@@ -2680,7 +2679,6 @@ prod-CompPIConstructor/Constr-comppi-enclexpr-4	#2798	The computed constructors 
 prod-CompPIConstructor/cbcl-constr-comppi-001	#2798	The computed constructors are not implemented yet.
 prod-CompPIConstructor/cbcl-constr-comppi-002	#2798	The computed constructors are not implemented yet.
 prod-CompTextConstructor/Constr-text-adjtext-1	#2798	The computed constructors are not implemented yet.
-prod-CompTextConstructor/Constr-text-count-1	#2798	The computed constructors are not implemented yet.
 prod-CompTextConstructor/Constr-text-count-5	#2798	The computed constructors are not implemented yet.
 prod-CompTextConstructor/Constr-text-count-6	#2798	The computed constructors are not implemented yet.
 prod-CompTextConstructor/Constr-text-enclexpr-2	#2798	The computed constructors are not implemented yet.

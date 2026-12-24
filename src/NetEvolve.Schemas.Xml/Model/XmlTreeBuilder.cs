@@ -331,6 +331,15 @@ public sealed class XmlTreeBuilder
         _text.Append(text);
     }
 
+    /// <summary>Adds a zero-length text node, which <see cref="Text"/> never creates; it stays a node of its own.</summary>
+    internal void EmptyText()
+    {
+        FlushTag();
+        _openText = XmlTree.NoNode;
+        _ = AddRow(XmlNodeKind.Text, Parent(), default, default);
+        _openText = XmlTree.NoNode;
+    }
+
     /// <inheritdoc />
     public void Comment(ReadOnlySpan<char> text)
     {

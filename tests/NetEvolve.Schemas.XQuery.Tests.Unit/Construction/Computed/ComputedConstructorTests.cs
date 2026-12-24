@@ -70,6 +70,12 @@ public class ComputedConstructorTests
     [Arguments("text {(1, 2, 3)}", "[1 2 3]")]
     [Arguments("text { element a {\"x\"}, element b {\"y\"} }", "[x y]")]
     [Arguments("count(text {()})", "0")]
+    [Arguments("count(text {\"\"})", "1")]
+    [Arguments("string-length(text {\"\"})", "0")]
+    [Arguments("text {\"\"} instance of text()", "true")]
+    [Arguments("count(text {(\"\", \"\")})", "1")]
+    [Arguments("string-length(text {(\"\", \"\")})", "1")]
+    [Arguments("count(element a { text {\"\"} }/text())", "0")]
     [Arguments("text {\"a\"} instance of text()", "true")]
     [Arguments("count(element a {\"t\"}/text())", "1")]
     public async Task Text_Constructor_BuildsTheTextNode(string query, string expected) =>
