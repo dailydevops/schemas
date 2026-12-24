@@ -1,4 +1,3 @@
-prod-ParenthesizedExpr/Parenexpr-11
 prod-ParenthesizedExpr/Parenexpr-15
 prod-ParenthesizedExpr/Parenexpr-16
 prod-ParenthesizedExpr/Parenexpr-17

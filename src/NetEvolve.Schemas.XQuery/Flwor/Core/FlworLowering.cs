@@ -15,9 +15,12 @@ internal static class FlworLowering
         registry.Register<FlworExpression>(static (node, context) => Lower(node, context));
 
     private static FlworStage Lower(FlworExpression node, LoweringContext context) =>
-        node.First.Lower(context, () =>
-            node.Rest() is { } rest
-                ? (FlworStage)context.Lower(rest)
-                : new ReturnStage(context.Lower(node.Return), node.Location)
+        node.First.Lower(
+            context,
+            () =>
+                node.Rest() is { } rest
+                    ? (FlworStage)context.Lower(rest)
+                    : new ReturnStage(context.Lower(node.Return), node.Location),
+            node.Preceding
         );
 }

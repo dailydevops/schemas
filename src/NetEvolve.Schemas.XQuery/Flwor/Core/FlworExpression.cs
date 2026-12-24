@@ -37,6 +37,21 @@ internal sealed class FlworExpression : Expression
     /// <summary>Gets the number of clauses.</summary>
     public int ClauseCount => _clauses.Count - _start;
 
+    /// <summary>Gets the clauses before the first one of this expression, in source order.</summary>
+    public IReadOnlyList<FlworCoreClause> Preceding
+    {
+        get
+        {
+            var preceding = new List<FlworCoreClause>(_start);
+            for (var i = 0; i < _start; i++)
+            {
+                preceding.Add(_clauses[i]);
+            }
+
+            return preceding;
+        }
+    }
+
     /// <summary>Gets the first clause.</summary>
     public FlworCoreClause First => _clauses[_start];
 

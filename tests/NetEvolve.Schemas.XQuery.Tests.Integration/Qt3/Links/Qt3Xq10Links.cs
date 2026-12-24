@@ -29,7 +29,6 @@ internal static class Qt3Xq10Links
             2792
         ),
         (@"^prod-(ForClause|LetClause|WhereClause|FLWORExpr|PositionalVar)", 2793),
-        (@"^prod-OrderByClause", 2794),
         (@"^prod-TypeswitchExpr", 2795),
         (@"^prod-(OrderedExpr|UnorderedExpr|Pragma|ExtensionExpr|ValidateExpr|SchemaImport)", 2796),
         (@"^prod-Comp\w*Constructor", 2798),
@@ -67,7 +66,6 @@ internal static class Qt3Xq10Links
             ),
             2792
         ),
-        (new Regex(@"\border\s+by\b|\bstable\s+order\b", RegexOptions.CultureInvariant), 2794),
         (new Regex(@"\btypeswitch\s*\(", RegexOptions.CultureInvariant), 2795),
         (
             new Regex(

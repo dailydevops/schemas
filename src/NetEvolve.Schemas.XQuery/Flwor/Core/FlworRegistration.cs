@@ -39,12 +39,12 @@ internal static class FlworRegistration
 #pragma warning restore CA2255
 
     // Whether the current token is the given word; a keyword is a word, so a literal, a name with a prefix, or a variable never matches.
-    private static bool IsWord(ref ExpressionParser parser, string word) =>
+    internal static bool IsWord(ref ExpressionParser parser, string word) =>
         parser.Current.Kind is XPathTokenKind.Name or XPathTokenKind.For or XPathTokenKind.Return or XPathTokenKind.In
         && parser.TextOf(parser.Current).SequenceEqual(word.AsSpan());
 
     // Consumes the word and restarts the lexer behind it in the state of the start of an operand, which is what follows a keyword.
-    private static bool TakeWord(ref ExpressionParser parser, string word)
+    internal static bool TakeWord(ref ExpressionParser parser, string word)
     {
         if (!IsWord(ref parser, word))
         {
@@ -56,7 +56,7 @@ internal static class FlworRegistration
     }
 
     // Whether the keyword at the current token is followed by `$`; the lookahead runs on a copy, so comments are skipped as the lexer does.
-    private static bool FollowedByDollar(ref ExpressionParser parser)
+    internal static bool FollowedByDollar(ref ExpressionParser parser)
     {
         var probe = parser;
         _ = probe.Advance();
@@ -243,7 +243,7 @@ internal static class FlworRegistration
     }
 
     // After a binding: a comma continues the clause, and a `$` must follow it.
-    private static bool TakeComma(ref ExpressionParser parser)
+    internal static bool TakeComma(ref ExpressionParser parser)
     {
         if (parser.Current.Kind != XPathTokenKind.Comma)
         {

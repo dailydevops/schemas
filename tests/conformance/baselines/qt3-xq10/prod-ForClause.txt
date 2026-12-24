@@ -35,9 +35,6 @@ prod-ForClause/ForExprType073
 prod-ForClause/K-ForExprWithout-52
 prod-ForClause/K-ForExprWithout-53
 prod-ForClause/K-ForExprWithout-54
-prod-ForClause/K2-ForExprWithout-10
-prod-ForClause/K2-ForExprWithout-11
-prod-ForClause/K2-ForExprWithout-12
 prod-ForClause/K2-ForExprWithout-13
 prod-ForClause/K2-ForExprWithout-14
 prod-ForClause/K2-ForExprWithout-15

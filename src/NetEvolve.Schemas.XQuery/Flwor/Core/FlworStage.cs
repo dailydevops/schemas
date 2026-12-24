@@ -37,6 +37,7 @@ internal abstract class FlworStage : ExecutableNode
         try
         {
             Run(context, run);
+            run.EndOfStream?.Invoke(context);
             return run.Items.ToSequence();
         }
         finally
