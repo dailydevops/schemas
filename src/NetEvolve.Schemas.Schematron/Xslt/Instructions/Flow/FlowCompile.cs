@@ -172,7 +172,10 @@ internal static class FlowCompile
         return ok;
     }
 
-    private static bool HasContent(XPathNode element)
+    /// <summary>Tells whether an element has an element child or a text child that is not white space.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns><see langword="true"/> when it has content.</returns>
+    internal static bool HasContent(XPathNode element)
     {
         for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {

@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Regex;
 
+using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
@@ -36,18 +37,49 @@ internal sealed class XsltSubstringInstruction : IXsltInstruction
     /// <summary>Reads the body of one of the two elements.</summary>
     /// <param name="context">The compile context; its scope is the scope the element sits in.</param>
     /// <param name="element">The element.</param>
-    /// <param name="body">The compiled body when the result is <see langword="true"/>.</param>
+    /// <param name="body">The compiled body, or under <c>xslt4</c> the <see langword="select"/> expression, when the result is <see langword="true"/>.</param>
     /// <param name="slotEnd">The first slot above every slot of the body.</param>
     /// <returns><see langword="true"/> when the body compiled.</returns>
     internal static bool TryRead(
         XsltCompileContext context,
         XPathNode element,
-        out XsltBodyExecutable body,
+        out XsltExecutable body,
         out int slotEnd
     )
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return FlowCompile.TryCompileBody(context, element.Node.FirstChild, out body, out slotEnd);
+        body = null!;
+        slotEnd = context.Scope.VariableNames.Count;
+        if (
+            string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal)
+            && XsltElementReader.TryGetAttribute(element, "select", out var text)
+        )
+        {
+            // XSLT 4.0: select replaces the sequence constructor.
+            if (FlowCompile.HasContent(element))
+            {
+                FlowCompile.Report(
+                    context,
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    $"The xsl:{(XsltElementReader.IsXslt(element.Node, "matching-substring") ? "matching-substring" : "non-matching-substring")} element has either a select attribute or content, not both.",
+                    element,
+                    FlowCompile.MisplacedConstraint
+                );
+                return false;
+            }
+
+            if (!FlowCompile.TryCompileExpression(context, text, QueryExpressionKind.Value, out var select))
+            {
+                return false;
+            }
+
+            body = new XsltSequenceExecutable(select);
+            return true;
+        }
+
+        var compiled = FlowCompile.TryCompileBody(context, element.Node.FirstChild, out var sequence, out slotEnd);
+        body = sequence;
+        return compiled;
     }
 }
