@@ -93,8 +93,8 @@ internal static class XsltUnreadAttributes
 
     private static bool CheckChildren(XPathNode element, string local, string? systemId, IProblemSink problems)
     {
-        ChildrenOf.TryGetValue(local, out var read);
-        RoleChildrenOf.TryGetValue(local, out var roleOnly);
+        _ = ChildrenOf.TryGetValue(local, out var read);
+        _ = RoleChildrenOf.TryGetValue(local, out var roleOnly);
         if (read is null && roleOnly is null)
         {
             return true;
