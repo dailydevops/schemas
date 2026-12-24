@@ -19,11 +19,15 @@ internal static class XsltStandardScope
     /// <summary>The name of the attribute that gives the list of default collation URIs (XSLT 2.0 section 3.6.1).</summary>
     internal const string DefaultCollation = "default-collation";
 
+    /// <summary>The name of the attribute that selects the schema role of an element and its descendants (XSLT 4.0 section 3.12.1).</summary>
+    internal const string SchemaRole = "schema-role";
+
     /// <summary>Gets the scope of the expressions of an element: <paramref name="scope"/> with the in-scope default element namespace and default collation.</summary>
     /// <param name="element">The element.</param>
     /// <param name="scope">The scope of the element before its standard attributes.</param>
+    /// <param name="binding">The binding of the schema; only <c>xslt4</c> reads the <c>schema-role</c>.</param>
     /// <returns>The scope.</returns>
-    internal static QueryStaticScope Apply(XPathNode element, QueryStaticScope scope)
+    internal static QueryStaticScope Apply(XPathNode element, QueryStaticScope scope, IQueryBinding? binding = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
 
@@ -35,9 +39,12 @@ internal static class XsltStandardScope
         var names = element.Tree.Names;
         var namespaceFound = false;
         var collationFound = false;
+
+        // The role is a standard attribute of XSLT 4.0 only; under the older bindings it stays without effect.
+        var roleFound = !string.Equals(binding?.Name, "xslt4", StringComparison.Ordinal);
         for (
             var current = element.Node;
-            !current.IsEmpty && current.Kind == XmlNodeKind.Element && !(namespaceFound && collationFound);
+            !current.IsEmpty && current.Kind == XmlNodeKind.Element && !(namespaceFound && collationFound && roleFound);
             current = current.Parent
         )
         {
@@ -55,9 +62,42 @@ internal static class XsltStandardScope
                 scope = scope.WithDefaultCollation(value);
                 collationFound = true;
             }
+
+            value = roleFound ? null : Read(current, names, SchemaRole);
+            if (value is not null)
+            {
+                scope = scope.WithSchemaRole(value.Trim());
+                roleFound = true;
+            }
         }
 
         return scope;
+    }
+
+    /// <summary>Gets the effective schema role of an element: the <c>[xsl:]schema-role</c> of its innermost ancestor-or-self that has one.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The role, or <see langword="null"/> for the unnamed role.</returns>
+    internal static string? SchemaRoleOf(XPathNode element)
+    {
+        if (element.Tree is null)
+        {
+            return null;
+        }
+
+        var names = element.Tree.Names;
+        for (
+            var current = element.Node;
+            !current.IsEmpty && current.Kind == XmlNodeKind.Element;
+            current = current.Parent
+        )
+        {
+            if (Read(current, names, SchemaRole) is { } value)
+            {
+                return value.Trim();
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

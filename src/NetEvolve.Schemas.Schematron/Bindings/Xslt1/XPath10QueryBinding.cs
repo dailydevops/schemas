@@ -56,6 +56,10 @@ internal sealed class XPath10QueryBinding : IFunctionHostBinding
         new XPath10QueryBinding((XPathQueryBinding)_inner.WithSchemaProvider(provider));
 
     /// <inheritdoc />
+    public IQueryBinding WithSchemaRoles(IReadOnlyDictionary<string, IXPathSchemaProvider> providers) =>
+        new XPath10QueryBinding((XPathQueryBinding)_inner.WithSchemaRoles(providers));
+
+    /// <inheritdoc />
     public IQueryBinding WithNamedItemTypes(IXPathNamedItemTypes types) =>
         new XPath10QueryBinding((XPathQueryBinding)_inner.WithNamedItemTypes(types));
 

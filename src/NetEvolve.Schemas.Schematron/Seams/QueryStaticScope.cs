@@ -18,7 +18,8 @@ internal sealed class QueryStaticScope
         SchematronEdition edition,
         string? declaredType = null,
         string? defaultElementNamespace = null,
-        string? defaultCollation = null
+        string? defaultCollation = null,
+        string? schemaRole = null
     )
     {
         Namespaces = namespaces;
@@ -28,6 +29,7 @@ internal sealed class QueryStaticScope
         DeclaredType = declaredType;
         DefaultElementNamespace = defaultElementNamespace;
         DefaultCollation = defaultCollation;
+        SchemaRole = schemaRole;
     }
 
     internal IReadOnlyList<SchematronNamespace> Namespaces { get; }
@@ -44,7 +46,16 @@ internal sealed class QueryStaticScope
     internal QueryStaticScope WithBase(string? baseUri) =>
         baseUri is null
             ? this
-            : new(Namespaces, VariableNames, baseUri, Edition, DeclaredType, DefaultElementNamespace, DefaultCollation);
+            : new(
+                Namespaces,
+                VariableNames,
+                baseUri,
+                Edition,
+                DeclaredType,
+                DefaultElementNamespace,
+                DefaultCollation,
+                SchemaRole
+            );
 
     /// <summary>Gets this scope with the namespace declarations of an included fragment, or this scope when there are none.</summary>
     /// <param name="namespaces">The declarations, <see langword="null"/> to keep the current ones.</param>
@@ -52,7 +63,16 @@ internal sealed class QueryStaticScope
     internal QueryStaticScope WithNamespaces(IReadOnlyList<SchematronNamespace>? namespaces) =>
         namespaces is null || ReferenceEquals(namespaces, Namespaces)
             ? this
-            : new(namespaces, VariableNames, BaseUri, Edition, DeclaredType, DefaultElementNamespace, DefaultCollation);
+            : new(
+                namespaces,
+                VariableNames,
+                BaseUri,
+                Edition,
+                DeclaredType,
+                DefaultElementNamespace,
+                DefaultCollation,
+                SchemaRole
+            );
 
     /// <summary>
     /// Gets the namespace of an unprefixed element name or type name in an expression (the in-scope <c>xpath-default-namespace</c>,
@@ -68,7 +88,7 @@ internal sealed class QueryStaticScope
         var value = string.IsNullOrEmpty(namespaceName) ? null : namespaceName;
         return string.Equals(value, DefaultElementNamespace, StringComparison.Ordinal)
             ? this
-            : new(Namespaces, VariableNames, BaseUri, Edition, DeclaredType, value, DefaultCollation);
+            : new(Namespaces, VariableNames, BaseUri, Edition, DeclaredType, value, DefaultCollation, SchemaRole);
     }
 
     /// <summary>
@@ -85,7 +105,16 @@ internal sealed class QueryStaticScope
         var value = string.IsNullOrWhiteSpace(list) ? null : list!.Trim();
         return string.Equals(value, DefaultCollation, StringComparison.Ordinal)
             ? this
-            : new(Namespaces, VariableNames, BaseUri, Edition, DeclaredType, DefaultElementNamespace, value);
+            : new(
+                Namespaces,
+                VariableNames,
+                BaseUri,
+                Edition,
+                DeclaredType,
+                DefaultElementNamespace,
+                value,
+                SchemaRole
+            );
     }
 
     /// <summary>
@@ -93,4 +122,27 @@ internal sealed class QueryStaticScope
     /// value against it. The name is canonical: <c>xs:</c> plus the local name, whatever prefix the schema used.
     /// </summary>
     internal string? DeclaredType { get; }
+
+    /// <summary>
+    /// Gets the effective schema role of the expressions (the <c>[xsl:]schema-role</c> of the innermost ancestor-or-self, XSLT 4.0 section
+    /// 3.12.1), or <see langword="null"/> for the unnamed role; only <c>xslt4</c> sets it.
+    /// </summary>
+    internal string? SchemaRole { get; }
+
+    /// <summary>Gets this scope with another schema role.</summary>
+    /// <param name="role">The role, <see langword="null"/> for the unnamed role.</param>
+    /// <returns>The scope.</returns>
+    internal QueryStaticScope WithSchemaRole(string? role) =>
+        string.Equals(role, SchemaRole, StringComparison.Ordinal)
+            ? this
+            : new(
+                Namespaces,
+                VariableNames,
+                BaseUri,
+                Edition,
+                DeclaredType,
+                DefaultElementNamespace,
+                DefaultCollation,
+                role
+            );
 }

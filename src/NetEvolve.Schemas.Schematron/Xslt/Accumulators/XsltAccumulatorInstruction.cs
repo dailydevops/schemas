@@ -161,7 +161,8 @@ internal sealed class XsltAccumulatorInstruction : IXsltInstruction
             names,
             outer.BaseUri,
             outer.Edition,
-            defaultCollation: outer.DefaultCollation
+            defaultCollation: outer.DefaultCollation,
+            schemaRole: outer.SchemaRole
         );
         if (binding.TryCompile(text, QueryExpressionKind.Value, scope, out expression, out var found))
         {

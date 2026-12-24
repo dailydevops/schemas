@@ -16,16 +16,24 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// Limitation: grouping keys are compared as <c>xsl:key</c> values are (<see cref="XsltKeyValue"/>): the codepoint collation for strings,
 /// the value of <c>eq</c> for numbers, booleans, dates and times, durations, and QNames with NaN equal to itself, and a string never
-/// equals a number. A key of another type (NOTATION, binary, function item) is reported as not supported. Only the codepoint collation is available (DEF-43, #55).
+/// equals a number. Under the <c>xslt4</c> binding keys compare as <c>fn:atomic-equal</c> does (XSLT 4.0 draft): numbers by their exact
+/// value, NaN equal to itself, and a date or time value with a time zone never equal to one without. A key of another type (NOTATION, binary, function item) is reported as not supported. Only the codepoint collation is available (DEF-43, #55).
 /// </remarks>
 internal abstract class XsltGrouping
 {
     // The key text of NaN, which grouping treats as equal to itself; the texts of XsltKeyValue start with S, N, B, T, D, or Q.
     private const string NaNKey = "X";
 
+    private readonly bool _atomicEqual;
+
     /// <summary>Initializes a new instance of the <see cref="XsltGrouping"/> class.</summary>
     /// <param name="location">The location of the instruction, for a problem.</param>
-    protected XsltGrouping(DocumentLocation location) => Location = location;
+    /// <param name="atomicEqual"><see langword="true"/> under the <c>xslt4</c> binding: keys compare as <c>fn:atomic-equal</c> does.</param>
+    protected XsltGrouping(DocumentLocation location, bool atomicEqual = false)
+    {
+        Location = location;
+        _atomicEqual = atomicEqual;
+    }
 
     /// <summary>Gets the location of the instruction, for a problem.</summary>
     protected DocumentLocation Location { get; }
@@ -67,7 +75,7 @@ internal abstract class XsltGrouping
             atom = XdmItem.FromString(untyped!);
         }
 
-        var status = XsltKeyValue.TryGetKey(in atom, out text);
+        var status = XsltKeyValue.TryGetKey(in atom, false, out text, _atomicEqual);
         if (status == XsltKeyValueStatus.Unsupported)
         {
             return Fail(

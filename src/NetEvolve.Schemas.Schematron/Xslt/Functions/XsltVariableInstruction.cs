@@ -72,7 +72,8 @@ internal sealed class XsltVariableInstruction : IXsltInstruction
             scope.Edition,
             declared,
             scope.DefaultElementNamespace,
-            scope.DefaultCollation
+            scope.DefaultCollation,
+            scope.SchemaRole
         );
         var text = hasSelect ? select : "''";
         if (!binding.TryCompile(text, QueryExpressionKind.Value, valueScope, out var value, out var found))
@@ -170,7 +171,8 @@ internal sealed class XsltVariableInstruction : IXsltInstruction
                 scope.Edition,
                 ConstantValue.IsAtomicType(written) ? written + " " : written,
                 scope.DefaultElementNamespace,
-                scope.DefaultCollation
+                scope.DefaultCollation,
+                scope.SchemaRole
             );
             if (binding.TryCompile("()", QueryExpressionKind.Value, probe, out _, out _))
             {

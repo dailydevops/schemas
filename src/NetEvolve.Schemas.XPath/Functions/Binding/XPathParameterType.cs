@@ -93,7 +93,14 @@ internal readonly struct XPathParameterType
         }
 
         // A named item type is its definition; the original syntax still binds through the matcher, which expands the name itself.
+        var original = context;
         var expanded = Types.NamedItemTypes.Expand(item, context, out var declared);
+        if (Types.LabeledRecordTypes.TryResolve(expanded, declared, out _))
+        {
+            // The nominal match decides; the conversion rules of a labeled record type are those of the coercion plan.
+            return new(XPathItemType.Other, occurrence, default, SequenceTypeMatcher.Create(syntax, original));
+        }
+
         if (!ReferenceEquals(expanded, item) && expanded is not AtomicType)
         {
             var named = SequenceTypeMatcher.Create(syntax, context);

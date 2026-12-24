@@ -17,12 +17,14 @@ internal sealed class XsltApplyImportsExecutable : XsltExecutable, IXsltSlotRead
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
     private readonly bool _nextMatch;
+    private readonly bool _passOn;
 
     internal XsltApplyImportsExecutable(
         XsltCallArgument[] arguments,
         int slotEnd,
         bool nextMatch,
-        DocumentLocation location
+        DocumentLocation location,
+        bool passOn = false
     )
     {
         ArgumentNullException.ThrowIfNull(arguments);
@@ -31,6 +33,7 @@ internal sealed class XsltApplyImportsExecutable : XsltExecutable, IXsltSlotRead
         SlotEnd = slotEnd;
         _nextMatch = nextMatch;
         _location = location;
+        _passOn = passOn;
         var set = new SlotSet();
         foreach (var argument in arguments)
         {
@@ -78,7 +81,7 @@ internal sealed class XsltApplyImportsExecutable : XsltExecutable, IXsltSlotRead
         }
 
         return _nextMatch
-            ? caller.TryNextMatch(frame, sink, values, _location)
-            : caller.TryApplyImports(frame, sink, values, _location);
+            ? caller.TryNextMatch(frame, sink, values, _location, _passOn)
+            : caller.TryApplyImports(frame, sink, values, _location, _passOn);
     }
 }

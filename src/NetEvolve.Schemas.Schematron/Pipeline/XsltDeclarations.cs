@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.Documents;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
+using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -626,6 +627,15 @@ internal sealed class XsltDeclarations
             return false;
         }
 
+        // The content of a property is not part of a module, so the roles that it names are checked here (XTSE4045, #2907).
+        if (
+            string.Equals(binding.Name, "xslt4", StringComparison.Ordinal)
+            && !XsltSchemaRoles.CheckContent(element, modules, problems)
+        )
+        {
+            return false;
+        }
+
         // The namespaces declared on the element join those of the schema; the variables and the base URI are those of the rule.
         var own = step.Scope(element);
         var inner = new QueryStaticScope(
@@ -633,7 +643,8 @@ internal sealed class XsltDeclarations
             scope.VariableNames,
             scope.BaseUri,
             scope.Edition,
-            defaultCollation: scope.DefaultCollation
+            defaultCollation: scope.DefaultCollation,
+            schemaRole: scope.SchemaRole
         );
         var compiled = step.Compile(element, instruction, inner, null, problems);
         if (compiled is null)
@@ -882,7 +893,7 @@ internal sealed class XsltDeclarations
         IProblemSink problems
     )
     {
-        scope = XsltStandardScope.Apply(element, scope);
+        scope = XsltStandardScope.Apply(element, scope, _binding);
         if (!XsltStandardScope.CheckDefaultCollation(element, scope, _binding, problems))
         {
             return null;
@@ -993,7 +1004,8 @@ internal sealed class XsltDeclarations
             outer.BaseUri,
             outer.Edition,
             defaultElementNamespace: outer.DefaultElementNamespace,
-            defaultCollation: outer.DefaultCollation
+            defaultCollation: outer.DefaultCollation,
+            schemaRole: outer.SchemaRole
         );
         if (!XsltUseWhen.TryIsExcluded(attribute, _binding, scope, sink, out var excluded, _statics))
         {

@@ -32,9 +32,6 @@ public class UnreadAttributeTests
         "select",
         "<xsl:choose><xsl:when test=\"false()\"/><xsl:otherwise select=\"1\"/></xsl:choose>"
     )]
-    [Arguments("text", "select", "<xsl:text select=\"'a'\"/>")]
-    [Arguments("text", "cdata", "<xsl:text cdata=\"yes\">a</xsl:text>")]
-    [Arguments("value-of", "cdata", "<xsl:value-of select=\"'a'\" cdata=\"yes\"/>")]
     [Arguments(
         "for-each-group",
         "split-when",

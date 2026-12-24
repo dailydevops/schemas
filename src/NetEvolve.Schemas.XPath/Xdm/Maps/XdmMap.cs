@@ -27,11 +27,22 @@ internal sealed class XdmMap : XdmFunction
 
     private readonly HamtMap _entries;
 
-    private XdmMap(HamtMap entries)
-        : base(null, MapSignature) => _entries = entries;
+    private XdmMap(HamtMap entries, LabeledRecordType? label = null)
+        : base(null, MapSignature)
+    {
+        _entries = entries;
+        Label = label;
+    }
 
     /// <summary>Gets the map without entries.</summary>
     public static XdmMap Empty { get; } = new(HamtMap.Empty);
+
+    /// <summary>
+    /// Gets the label of the map: the labeled record type that it is an instance of (XPath 4.0, Record Types), <see langword="null"/> for a map that is no record.
+    /// Only the coercion and cast rules of a labeled record type set it; every operation that derives another map delivers a map without a label, because
+    /// the result need not satisfy the type any more.
+    /// </summary>
+    public LabeledRecordType? Label { get; }
 
     /// <summary>Gets the number of entries.</summary>
     public int Count => _entries.Count;
@@ -67,6 +78,16 @@ internal sealed class XdmMap : XdmFunction
     /// <returns><see langword="true"/> when the map has an entry with the same key.</returns>
     public bool TryGet(in XdmItem key, out XdmSequence value) => _entries.TryGet(in key, out value);
 
+    /// <summary>Returns the same entries as a record of a labeled record type.</summary>
+    /// <param name="label">The type.</param>
+    /// <returns>The new map; this map is unchanged.</returns>
+    public XdmMap WithLabel(LabeledRecordType label)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+
+        return new(_entries, label);
+    }
+
     /// <summary>Returns the map with an entry; an entry with the same key is replaced.</summary>
     /// <param name="key">The key.</param>
     /// <param name="value">The value.</param>
@@ -79,7 +100,7 @@ internal sealed class XdmMap : XdmFunction
     public XdmMap Remove(in XdmItem key)
     {
         var reduced = _entries.Remove(in key);
-        return ReferenceEquals(reduced, _entries) ? this : new(reduced);
+        return ReferenceEquals(reduced, _entries) ? (Label is null ? this : new(reduced)) : new(reduced);
     }
 
     /// <summary>Gets the entries.</summary>

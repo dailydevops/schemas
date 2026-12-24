@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Bindings.Registry;
+namespace NetEvolve.Schemas.Schematron.Bindings.Registry;
 
 using System;
 using System.Collections.Generic;
@@ -41,6 +41,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
     private readonly bool _xpath10Compatibility;
     private readonly XPathVersion? _version;
     private readonly IXPathSchemaProvider? _schemaProvider;
+    private readonly IReadOnlyDictionary<string, IXPathSchemaProvider>? _schemaRoles;
     private readonly IXPathNamedItemTypes? _namedItemTypes;
     private readonly StaticContextExtension? _extension;
     private readonly IReadOnlyList<XPathHostFunction>? _functions;
@@ -56,6 +57,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
     /// <param name="version">The language version of every expression, or <see langword="null"/> for the XPath 2.0 contract.</param>
     /// <param name="schemaProvider">The simple types that <c>xsl:import-schema</c> imported, or <see langword="null"/> for the built-in types only.</param>
     /// <param name="namedItemTypes">The named item types that <c>xsl:item-type</c> declared, or <see langword="null"/> for none.</param>
+    /// <param name="schemaRoles">The simple types of the schemas that <c>xsl:import-schema</c> imported for a schema role, or <see langword="null"/> for none.</param>
     internal XPathQueryBinding(
         string name,
         bool allowsXsltInstructions,
@@ -64,7 +66,8 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         IReadOnlyList<XPathHostFunction>? functions = null,
         XPathVersion? version = null,
         IXPathSchemaProvider? schemaProvider = null,
-        IXPathNamedItemTypes? namedItemTypes = null
+        IXPathNamedItemTypes? namedItemTypes = null,
+        IReadOnlyDictionary<string, IXPathSchemaProvider>? schemaRoles = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -77,6 +80,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         _version = version;
         _schemaProvider = schemaProvider;
         _namedItemTypes = namedItemTypes;
+        _schemaRoles = schemaRoles;
     }
 
     /// <summary>
@@ -113,7 +117,8 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             all,
             _version,
             _schemaProvider,
-            _namedItemTypes
+            _namedItemTypes,
+            _schemaRoles
         );
     }
 
@@ -130,7 +135,26 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             _functions,
             _version,
             provider,
-            _namedItemTypes
+            _namedItemTypes,
+            _schemaRoles
+        );
+    }
+
+    /// <inheritdoc />
+    public IQueryBinding WithSchemaRoles(IReadOnlyDictionary<string, IXPathSchemaProvider> providers)
+    {
+        ArgumentNullException.ThrowIfNull(providers);
+
+        return new XPathQueryBinding(
+            Name,
+            AllowsXsltInstructions,
+            _xpath10Compatibility,
+            _extension,
+            _functions,
+            _version,
+            _schemaProvider,
+            _namedItemTypes,
+            providers
         );
     }
 
@@ -147,7 +171,8 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             _functions,
             _version,
             _schemaProvider,
-            types
+            types,
+            _schemaRoles
         );
     }
 
@@ -282,9 +307,13 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             statics = _extension(this, statics, out activeHost);
         }
 
-        if (_schemaProvider is not null)
+        // The unnamed role sees the default imports only, a named role sees the imports of that role only (XSLT 4.0 section 3.12.1).
+        var schemaProvider = scope.SchemaRole is { } role
+            ? (_schemaRoles is not null && _schemaRoles.TryGetValue(role, out var ofRole) ? ofRole : null)
+            : _schemaProvider;
+        if (schemaProvider is not null)
         {
-            statics = statics.ToBuilder().WithSchemaProvider(_schemaProvider).Build();
+            statics = statics.ToBuilder().WithSchemaProvider(schemaProvider).Build();
         }
 
         if (_namedItemTypes is not null)
@@ -303,6 +332,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             scope.BaseUri,
             scope.DefaultElementNamespace,
             scope.DefaultCollation,
+            scope.SchemaRole,
             statics,
             activeHost
         );
@@ -328,6 +358,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
                             StringComparison.Ordinal
                         )
                         && string.Equals(entry.DefaultCollation, scope.DefaultCollation, StringComparison.Ordinal)
+                        && string.Equals(entry.SchemaRole, scope.SchemaRole, StringComparison.Ordinal)
                     )
                     {
                         return entry;
@@ -346,6 +377,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         string? baseUri,
         string? defaultElementNamespace,
         string? defaultCollation,
+        string? schemaRole,
         XPathStaticContext context,
         XPathHostRequirements activeHost
     )
@@ -357,6 +389,8 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         internal string? DefaultElementNamespace { get; } = defaultElementNamespace;
 
         internal string? DefaultCollation { get; } = defaultCollation;
+
+        internal string? SchemaRole { get; } = schemaRole;
 
         internal XPathStaticContext Context { get; } = context;
 

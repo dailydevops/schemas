@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Types;
@@ -41,13 +42,23 @@ internal sealed class NamedFunction : XdmFunction
         ArgumentNullException.ThrowIfNull(function);
 
         var parameters = new SequenceTypeInfo[arity];
+        List<int>? approximate = null;
         for (var i = 0; i < parameters.Length; i++)
         {
-            parameters[i] = function.DeclaredParameter(i)
-                ?? SequenceTypeInfo.FromParameter(function.ParameterTypeAt(i));
+            var declared = function.DeclaredParameter(i);
+            if (declared is null)
+            {
+                (approximate ??= []).Add(i);
+            }
+
+            parameters[i] = declared ?? SequenceTypeInfo.FromParameter(function.ParameterTypeAt(i));
         }
 
-        return new FunctionSignature(parameters, function.DeclaredResult(arity) ?? BuiltInResultTypes.Of(function));
+        return new FunctionSignature(
+            parameters,
+            function.DeclaredResult(arity) ?? BuiltInResultTypes.Of(function),
+            approximateParameters: approximate
+        );
     }
 
     /// <summary>Gets the conversion that a direct call applies to an argument.</summary>

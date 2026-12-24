@@ -2360,7 +2360,6 @@ prod-AxisStep/K2-Axes-48	#2800	The direct comment, processing instruction, and C
 prod-AxisStep/K2-Axes-49	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep/K2-Axes-51	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/K2-Axes-52	#2799	The direct element and attribute constructors are not implemented yet.
-prod-AxisStep/K2-Axes-54	#2872	The namespace axis is accepted where XPST0003 is expected.
 prod-AxisStep/K2-Axes-57	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/K2-Axes-58	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/K2-Axes-59	#2799	The direct element and attribute constructors are not implemented yet.

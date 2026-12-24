@@ -42,7 +42,7 @@ internal static class NamedItemTypes
         return item;
     }
 
-    private static bool TryExpandName(QualifiedName name, XPathStaticContext context, out XPathQName expanded)
+    internal static bool TryExpandName(QualifiedName name, XPathStaticContext context, out XPathQName expanded)
     {
         expanded = default;
         if (name.NamespaceUri is { } uri)

@@ -198,6 +198,9 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             case ExtensionElementPrefixes: // its namespaces join the excluded ones, see TryCollectExcluded
             case XsltStandardScope.XPathDefaultNamespace: // applied to the scope of the element, see XsltStandardScope
                 return true;
+            case XsltStandardScope.SchemaRole
+                when string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal):
+                return true; // applied to the scope of the element, see XsltStandardScope
             case "default-collation":
                 if (QueryCollations.DefaultOf(context.Binding, context.Scope.WithDefaultCollation(value)) is not null)
                 {

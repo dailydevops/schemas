@@ -15,6 +15,7 @@ internal sealed class XsltValueOfExecutable : XsltExecutable, IXsltSlotReader, I
     private readonly XsltBodyExecutable? _body;
     private readonly string _separator;
     private readonly AttributeValueTemplate? _separatorTemplate;
+    private readonly AttributeValueTemplate? _cdataTemplate;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
 
@@ -25,13 +26,15 @@ internal sealed class XsltValueOfExecutable : XsltExecutable, IXsltSlotReader, I
     /// <param name="separatorTemplate">The separator as a template with an expression, or <see langword="null"/> when <paramref name="separator"/> is the value.</param>
     /// <param name="location">The location of the element, for a problem.</param>
     /// <param name="slotEnd">The first slot above every slot of the content.</param>
+    /// <param name="cdataTemplate">The <see langword="cdata"/> attribute as a template with an expression, or <see langword="null"/>; it has no effect but its value is checked (XSLT 4.0).</param>
     internal XsltValueOfExecutable(
         QueryExpression? select,
         XsltBodyExecutable? body,
         string separator,
         AttributeValueTemplate? separatorTemplate,
         DocumentLocation location,
-        int slotEnd
+        int slotEnd,
+        AttributeValueTemplate? cdataTemplate = null
     )
     {
         ArgumentNullException.ThrowIfNull(separator);
@@ -40,12 +43,14 @@ internal sealed class XsltValueOfExecutable : XsltExecutable, IXsltSlotReader, I
         _body = body;
         _separator = separator;
         _separatorTemplate = separatorTemplate;
+        _cdataTemplate = cdataTemplate;
         _location = location;
         SlotEnd = slotEnd;
         _slots = new SlotSet()
             .Add(select)
             .Add(body)
             .Add(separatorTemplate is null ? default : separatorTemplate.ReferencedSlots)
+            .Add(cdataTemplate is null ? default : cdataTemplate.ReferencedSlots)
             .ToArray();
     }
 
@@ -60,6 +65,15 @@ internal sealed class XsltValueOfExecutable : XsltExecutable, IXsltSlotReader, I
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
+
+        if (
+            _cdataTemplate is not null
+            && FlowTemplate.TryResolve(frame, in _location, "cdata", null, _cdataTemplate, FlowCompile.Booleans, out _)
+                == QueryStatus.Problem
+        )
+        {
+            return QueryStatus.Problem;
+        }
 
         var separator = _separator;
         if (

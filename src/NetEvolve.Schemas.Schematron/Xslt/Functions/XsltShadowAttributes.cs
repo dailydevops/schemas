@@ -242,7 +242,8 @@ internal static class XsltShadowAttributes
             scope.BaseUri,
             scope.Edition,
             defaultElementNamespace: scope.DefaultElementNamespace,
-            defaultCollation: scope.DefaultCollation
+            defaultCollation: scope.DefaultCollation,
+            schemaRole: scope.SchemaRole
         );
         var builder = new StringBuilder();
         IQueryRun? run = null;

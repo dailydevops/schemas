@@ -97,13 +97,25 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             conditions = XsltDeclarations.TryFilter(effective, modules, resolved, settings, problems, out modules);
         }
 
+        // Every schema-role must name the role of an xsl:import-schema of its package (XTSE4045, #2907).
+        if (linked && conditions && string.Equals(resolved.Name, "xslt4", StringComparison.Ordinal))
+        {
+            conditions = XsltSchemaRoles.Check(modules, problems);
+        }
+
         // The schemas of xsl:import-schema (#23) are imported before any expression compiles, so their types are in every static context.
         if (linked && conditions && settings.SchemaImporter is not null)
         {
-            conditions = XsltSchemaImports.TryImport(modules, settings, problems, out var imported);
-            if (imported is not null && resolved is IFunctionHostBinding schemaBinding)
+            var roles = string.Equals(resolved.Name, "xslt4", StringComparison.Ordinal);
+            conditions = XsltSchemaImports.TryImport(modules, settings, problems, roles, out var imported);
+            if (imported?.Default is { } unnamed && resolved is IFunctionHostBinding schemaBinding)
             {
-                resolved = schemaBinding.WithSchemaProvider(imported);
+                resolved = schemaBinding.WithSchemaProvider(unnamed);
+            }
+
+            if (imported?.Roles is { Count: > 0 } named && resolved is IFunctionHostBinding roleBinding)
+            {
+                resolved = roleBinding.WithSchemaRoles(named);
             }
         }
 

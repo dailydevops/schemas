@@ -204,6 +204,7 @@ internal sealed class TreeFactory
             Step(Axis.Child, Make(s => new DynamicNodeTest(s, Str()))),
             Make(s => new InstanceOfExpression(s, Var("x"), SeqType(KindItem(AnyKind())))),
             Make(s => new MapConstructor(s, [Make(e => new MapEntry(e, Str(), Int()))])),
+            Make(s => new ComputedNodeConstructor(s, ComputedNodeKind.Element, Q("a"), null, Int())),
             Make(s => new SquareArrayConstructor(s, [Int(), Int("2")])),
             Make(s => new CurlyArrayConstructor(s, Int())),
             Make(s => new LookupExpression(s, Var("m"), LookupKeyKind.Name, "a", null)),

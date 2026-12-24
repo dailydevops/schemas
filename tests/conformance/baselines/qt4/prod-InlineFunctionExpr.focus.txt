@@ -1,5 +1,4 @@
 prod-InlineFunctionExpr.focus/focus-function-029
-prod-InlineFunctionExpr.focus/focus-function-032
 prod-InlineFunctionExpr.focus/focus-function-046
 prod-InlineFunctionExpr.focus/focus-function-048
 prod-InlineFunctionExpr.focus/focus-function-049

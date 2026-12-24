@@ -40,7 +40,16 @@ internal static class XsltKeyValue
     /// </param>
     /// <param name="key">The key text when the result is <see cref="XsltKeyValueStatus.Ok"/>.</param>
     /// <returns>The status.</returns>
-    internal static XsltKeyValueStatus TryGetKey(in XdmItem item, bool stringKeys, out string key)
+    /// <param name="atomicEqual">
+    /// <see langword="true"/> under the <c>xslt4</c> binding: values are keyed as <c>fn:atomic-equal</c> compares them (XSLT 4.0 draft).
+    /// Numbers are keyed by their exact value, NaN equals NaN, and a date or time value with a time zone never equals one without.
+    /// </param>
+    internal static XsltKeyValueStatus TryGetKey(
+        in XdmItem item,
+        bool stringKeys,
+        out string key,
+        bool atomicEqual = false
+    )
     {
         key = string.Empty;
         if (stringKeys)
@@ -50,12 +59,17 @@ internal static class XsltKeyValue
 
         if (item.TryGetNode(out var node))
         {
-            return TryGetKey(node.TypedValue(), out key);
+            return TryGetKey(node.TypedValue(), false, out key, atomicEqual);
         }
 
         if (item.TryGetString(out var text) || item.TryGetUntypedAtomic(out text) || item.TryGetAnyUri(out text))
         {
             key = $"S{text}";
+            return XsltKeyValueStatus.Ok;
+        }
+
+        if (atomicEqual && TryGetExactNumber(in item, out key))
+        {
             return XsltKeyValueStatus.Ok;
         }
 
@@ -74,7 +88,9 @@ internal static class XsltKeyValue
         if (item.TryGetTemporal(out var moment))
         {
             // The kind is part of the key because a date never equals a dateTime; the instant is the one that eq compares.
-            key = $"T{(int)item.Kind}:{TemporalValues.Instant(in moment, 0).ToString()}";
+            // Under atomic-equal the implicit timezone is not used, so a value with a timezone and one without never share a key.
+            var zone = atomicEqual ? (moment.TimezoneOffsetMinutes.HasValue ? "Z" : "L") : string.Empty;
+            key = $"T{(int)item.Kind}{zone}:{TemporalValues.Instant(in moment, 0).ToString()}";
             return XsltKeyValueStatus.Ok;
         }
 
@@ -102,6 +118,54 @@ internal static class XsltKeyValue
             XdmItemKind.XsFloat when item.TryGetFloat(out var number) => Number(number, out key),
             _ => XsltKeyValueStatus.Unsupported,
         };
+    }
+
+    // The exact value of a number as its canonical decimal text, so that no two different values share a key; the infinities and NaN
+    // are keys of their own, and NaN equals NaN (fn:atomic-equal).
+    private static bool TryGetExactNumber(in XdmItem item, out string key)
+    {
+        key = string.Empty;
+        switch (item.Kind)
+        {
+            case XdmItemKind.XsInteger:
+            case XdmItemKind.XsDecimal:
+                if (item.TryGetBigInteger(out var integer))
+                {
+                    key = "N" + integer.ToString(CultureInfo.InvariantCulture);
+                    return true;
+                }
+
+                if (item.TryGetDecimal(out var number))
+                {
+                    key = "N" + number.ToString();
+                    return true;
+                }
+
+                return false;
+            case XdmItemKind.XsDouble when item.TryGetDouble(out var wide):
+                key = ExactDouble(wide);
+                return true;
+            case XdmItemKind.XsFloat when item.TryGetFloat(out var narrow):
+                key = ExactDouble(narrow);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private static string ExactDouble(double value)
+    {
+        if (double.IsNaN(value))
+        {
+            return "NNaN";
+        }
+
+        if (double.IsInfinity(value))
+        {
+            return value > 0 ? "NINF" : "N-INF";
+        }
+
+        return "N" + DecimalArithmetic.FromDouble(value).Value.ToString();
     }
 
     // The string value of a node, and the canonical string of an atomic value through the casting table.

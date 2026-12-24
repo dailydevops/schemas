@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// item type is converted by the function conversion rules (<see cref="FunctionConversion"/>).
 /// </summary>
 /// <remarks>
-/// Limitations: a labeled record type and a choice item type are not part of the syntax this package binds yet, so the rules for them
+/// Limitations: a labeled record type coerces a map only, and a choice item type is not part of the syntax this package binds yet, so the rules for it
 /// are absent; the conversion of an atomic item is the one of <see cref="FunctionConversion"/>.
 /// </remarks>
 internal sealed class CoercionPlan
@@ -28,6 +28,7 @@ internal sealed class CoercionPlan
         Array,
         Map,
         Record,
+        Labeled,
     }
 
     private readonly Shape _shape;
@@ -37,6 +38,7 @@ internal sealed class CoercionPlan
     private readonly CoercionPlan? _member;
     private readonly XPathParameterType _key;
     private readonly RecordField[]? _fields;
+    private readonly LabeledRecordType? _labeled;
 
     private CoercionPlan(
         Shape shape,
@@ -45,7 +47,8 @@ internal sealed class CoercionPlan
         Occurrence occurrence,
         CoercionPlan? member = null,
         XPathParameterType key = default,
-        RecordField[]? fields = null
+        RecordField[]? fields = null,
+        LabeledRecordType? labeled = null
     )
     {
         _shape = shape;
@@ -55,6 +58,7 @@ internal sealed class CoercionPlan
         _member = member;
         _key = key;
         _fields = fields;
+        _labeled = labeled;
     }
 
     /// <summary>Binds a sequence type.</summary>
@@ -73,6 +77,18 @@ internal sealed class CoercionPlan
         while (item is ParenthesizedItemType parenthesized)
         {
             item = parenthesized.Inner;
+        }
+
+        // The plan of a labeled record type holds the type and nothing of its fields, which bind on the first conversion: a type that refers to itself terminates here.
+        if (
+            LabeledRecordTypes.TryResolve(
+                NamedItemTypes.Expand(item, context, out var declared),
+                declared,
+                out var labeled
+            )
+        )
+        {
+            return new(Shape.Labeled, matcher, conversion, syntax.Occurrence, labeled: labeled);
         }
 
         switch (item)
@@ -110,6 +126,13 @@ internal sealed class CoercionPlan
                 return new(Shape.Plain, matcher, conversion, syntax.Occurrence);
         }
     }
+
+    /// <summary>Determines whether a value is an instance of the required type.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
+    /// <returns><see langword="true"/> when the value matches, so that coercion returns it unchanged.</returns>
+    public bool Matches(in XdmSequence value, IXdmTypeAnnotationSource annotations) =>
+        _matcher.Matches(value, annotations);
 
     /// <summary>Converts a value to the required type.</summary>
     /// <param name="value">The supplied value.</param>
@@ -171,6 +194,11 @@ internal sealed class CoercionPlan
             if (_shape == Shape.Map)
             {
                 return CoerceMap(map, annotations, limits).ToSequence()[0];
+            }
+
+            if (_shape == Shape.Labeled)
+            {
+                return _labeled!.Coerce(map, annotations, limits).ToSequence()[0];
             }
 
             if (_shape == Shape.Record)

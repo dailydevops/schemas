@@ -197,6 +197,12 @@ internal sealed class StaticTypeEnvironment
     {
         ArgumentNullException.ThrowIfNull(name);
 
+        // The target of a cast to a labeled record type is a map, which the dynamic cast checks.
+        if (LabeledRecordTypes.TryResolve(name, Context, out _))
+        {
+            return StaticItemType.Item;
+        }
+
         try
         {
             return ResolveAtomic(name);
@@ -268,6 +274,9 @@ internal sealed class StaticTypeEnvironment
                 return ConvertItem(parenthesized.Inner);
             case Syntax.Tree.AtomicType atomic when NamedItemTypes.Expand(atomic, Context, out _) != atomic:
                 // A named item type is checked by the dynamic match; its definition resolves its names in the context of its declaration.
+                return StaticItemType.Item;
+            case Syntax.Tree.AtomicType atomic when LabeledRecordTypes.TryResolve(atomic.Name, Context, out _):
+                // A labeled record type is checked by the dynamic match, as a named item type is.
                 return StaticItemType.Item;
             case Syntax.Tree.AtomicType atomic:
                 return ResolveAtomic(atomic.Name);

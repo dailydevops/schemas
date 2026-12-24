@@ -18,8 +18,13 @@ internal sealed class XsltGroupByGrouping : XsltGrouping
     private readonly QueryExpression _key;
     private readonly bool _composite;
 
-    internal XsltGroupByGrouping(QueryExpression key, DocumentLocation location, bool composite = false)
-        : base(location)
+    internal XsltGroupByGrouping(
+        QueryExpression key,
+        DocumentLocation location,
+        bool composite = false,
+        bool atomicEqual = false
+    )
+        : base(location, atomicEqual)
     {
         ArgumentNullException.ThrowIfNull(key);
 

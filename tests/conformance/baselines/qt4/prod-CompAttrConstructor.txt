@@ -1,12 +1,2 @@
-prod-CompAttrConstructor/K2-ComputeConAttr-38
-prod-CompAttrConstructor/K2-ComputeConAttr-40
-prod-CompAttrConstructor/K2-ComputeConAttr-41
-prod-CompAttrConstructor/K2-ComputeConAttr-44
 prod-CompAttrConstructor/K2-ComputeConAttr-54
 prod-CompAttrConstructor/K2-ComputeConAttr-55
-prod-CompAttrConstructor/K2-ComputeConAttr-70
-prod-CompAttrConstructor/cbcl-constr-compattr-001
-prod-CompAttrConstructor/cbcl-constr-compattr-002
-prod-CompAttrConstructor/cbcl-constr-compattr-003
-prod-CompAttrConstructor/cbcl-constr-compattr-005
-prod-CompAttrConstructor/cbcl-constr-compattr-006

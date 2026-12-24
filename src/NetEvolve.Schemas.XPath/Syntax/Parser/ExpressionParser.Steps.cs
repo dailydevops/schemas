@@ -101,6 +101,11 @@ internal ref partial struct ExpressionParser
             return ParseFilter(start, hosted!);
         }
 
+        if (_v40 && _current.Kind == XPathTokenKind.Name && TryParseComputedConstructor(out var computed))
+        {
+            return ParseFilter(start, computed!);
+        }
+
         switch (_current.Kind)
         {
             case XPathTokenKind.DotDot:
@@ -162,7 +167,7 @@ internal ref partial struct ExpressionParser
             "descendant-or-self" => Axis.DescendantOrSelf,
             "following-sibling" => Axis.FollowingSibling,
             "following" => Axis.Following,
-            "namespace" => Axis.Namespace,
+            "namespace" when _extension is not IRejectsNamespaceAxis => Axis.Namespace,
             "parent" => Axis.Parent,
             "ancestor" => Axis.Ancestor,
             "preceding-sibling" => Axis.PrecedingSibling,
@@ -684,6 +689,118 @@ internal ref partial struct ExpressionParser
                 throw Unexpected();
         }
     }
+
+    // XPath 4.0 [ComputedConstructor]: "document", "element", "attribute", "namespace", "text", "comment", and
+    // "processing-instruction" are names everywhere else, so the keyword starts a constructor only when a brace, or a name and a brace,
+    // follows it; no other XPath expression has that shape. The name after the keyword is read with the lexer restarted behind the keyword, so
+    // that a name such as "div" or "return" is a name and not an operator. The decision is taken on a copy of the parser.
+    private bool TryParseComputedConstructor(out Expression? constructor)
+    {
+        constructor = null;
+        if (!TryComputedKind(TextOf(_current), out var kind))
+        {
+            return false;
+        }
+
+        var named =
+            kind
+            is ComputedNodeKind.Element
+                or ComputedNodeKind.Attribute
+                or ComputedNodeKind.Namespace
+                or ComputedNodeKind.ProcessingInstruction;
+        var start = _current.Span.Offset;
+        var keywordEnd = _current.Span.End;
+        var probe = this;
+        probe.ResumeAt(keywordEnd);
+        if (named && probe._current.Kind != XPathTokenKind.LeftBrace)
+        {
+            if (probe._current.Kind == XPathTokenKind.Hash && probe.IsMarkedNameStart())
+            {
+                _ = probe.Advance();
+            }
+
+            if (!probe.IsConstructorName(kind))
+            {
+                return false;
+            }
+
+            _ = probe.Advance();
+        }
+
+        if (probe._current.Kind != XPathTokenKind.LeftBrace)
+        {
+            return false;
+        }
+
+        ResumeAt(keywordEnd);
+        QualifiedName? literal = null;
+        Expression? nameExpression = null;
+        if (named)
+        {
+            if (_current.Kind == XPathTokenKind.LeftBrace)
+            {
+                _ = Advance();
+                nameExpression = ParseExpr();
+                Expect(XPathTokenKind.RightBrace);
+            }
+            else if (_current.Kind == XPathTokenKind.Hash)
+            {
+                nameExpression = ParseQNameLiteral();
+            }
+            else
+            {
+                literal = CreateName(_current);
+                _ = Advance();
+            }
+        }
+
+        Expect(XPathTokenKind.LeftBrace);
+        var content = _current.Kind == XPathTokenKind.RightBrace ? null : ParseExpr();
+        Expect(XPathTokenKind.RightBrace);
+        constructor = new ComputedNodeConstructor(Span(start), kind, literal, nameExpression, content);
+        return true;
+    }
+
+    private static bool TryComputedKind(ReadOnlySpan<char> text, out ComputedNodeKind kind)
+    {
+        switch (text)
+        {
+            case "document":
+                kind = ComputedNodeKind.Document;
+                return true;
+            case "element":
+                kind = ComputedNodeKind.Element;
+                return true;
+            case "attribute":
+                kind = ComputedNodeKind.Attribute;
+                return true;
+            case "namespace":
+                kind = ComputedNodeKind.Namespace;
+                return true;
+            case "text":
+                kind = ComputedNodeKind.Text;
+                return true;
+            case "comment":
+                kind = ComputedNodeKind.Comment;
+                return true;
+            case "processing-instruction":
+                kind = ComputedNodeKind.ProcessingInstruction;
+                return true;
+            default:
+                kind = default;
+                return false;
+        }
+    }
+
+    // A marked name has no white space between the "#" and the name.
+    private readonly bool IsMarkedNameStart() =>
+        _text.Length > _current.Span.End && !char.IsWhiteSpace(_text[_current.Span.End]);
+
+    // The name of a constructor: an EQName for an element or an attribute, an NCName for a namespace or a processing instruction.
+    private readonly bool IsConstructorName(ComputedNodeKind kind) =>
+        kind is ComputedNodeKind.Namespace or ComputedNodeKind.ProcessingInstruction
+            ? _current.Kind == XPathTokenKind.Name
+            : _current.Kind is XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName;
 
     // StringTemplate (XPath 4.0): fixed parts and "{ Expr? }" variable parts between back-ticks. The parser reads the fixed
     // parts itself, because their characters are not tokens of the expression language; a variable part restarts the lexer
