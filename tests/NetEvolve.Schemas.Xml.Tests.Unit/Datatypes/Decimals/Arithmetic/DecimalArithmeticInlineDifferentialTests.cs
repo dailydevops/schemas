@@ -93,9 +93,8 @@ public class DecimalArithmeticInlineDifferentialTests
         await Assert.That(MeasureToDoubleAllocation(value)).IsEqualTo(0L);
     }
 
-    private static long MeasureToDoubleAllocation(XsdDecimal value)
-    {
-        return AllocationAssert.Measure(
+    private static long MeasureToDoubleAllocation(XsdDecimal value) =>
+        AllocationAssert.Measure(
             () =>
             {
                 for (var i = 0; i < 100; i++)
@@ -105,7 +104,6 @@ public class DecimalArithmeticInlineDifferentialTests
             },
             warmups: 20
         );
-    }
 
     private static string? FirstMismatch(
         params Func<XsdDecimal, int, (XsdDecimal Actual, XsdDecimal Expected)>[] checks
