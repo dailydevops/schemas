@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Flow;
 
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Diagnostics;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
@@ -105,6 +106,112 @@ public class ArrayTests
             "<xsl:array><xsl:array-member select=\"[1, 2]\"/><xsl:sequence select=\"[3]\"/></xsl:array>",
             "array:size($a) = 2 and array:size(array:get($a, 1)) = 2 and array:size(array:get($a, 2)) = 1"
         );
+
+    [Test]
+    public async Task Array_ForEachMemberMixingAMemberInstructionWithItems_IsXtte4060()
+    {
+        var validator = Build(
+            Schema(
+                "xslt4",
+                Variable(
+                    "<xsl:array for-each=\"1 to 2\"><xsl:array-member select=\"1\"/><xsl:sequence select=\"2\"/></xsl:array>"
+                ),
+                "exists($a)"
+            )
+        );
+
+        var result = Validate(validator, "<doc/>");
+
+        await Assert
+            .That(result.Issues.Any(issue => issue.Constraint == "XTTE4060"))
+            .IsTrue()
+            .Because(Describe(result));
+    }
+
+    [Test]
+    public async Task Array_ForEachMemberOfSeveralMemberInstructions_IsXtte4060()
+    {
+        var validator = Build(
+            Schema(
+                "xslt4",
+                Variable(
+                    "<xsl:array for-each=\"1 to 2\"><xsl:array-member select=\"1\"/><xsl:array-member select=\"2\"/></xsl:array>"
+                ),
+                "exists($a)"
+            )
+        );
+
+        var result = Validate(validator, "<doc/>");
+
+        await Assert
+            .That(result.Issues.Any(issue => issue.Constraint == "XTTE4060"))
+            .IsTrue()
+            .Because(Describe(result));
+    }
+
+    [Test]
+    public async Task Array_ContentThatBuildsNodes_HasTheNodesAsMembers() =>
+        await AssertHolds(
+            "<xsl:array><xsl:element name=\"e\"/><xsl:array-member><xsl:element name=\"f\"/></xsl:array-member></xsl:array>",
+            "array:size($a) = 2 and array:get($a, 2) instance of element()"
+        );
+
+    [Test]
+    public async Task Array_NestedInAnArray_IsOneMember() =>
+        await AssertHolds(
+            "<xsl:array><xsl:array select=\"1, 2\"/><xsl:array-member><xsl:array select=\"3\"/></xsl:array-member></xsl:array>",
+            "array:size($a) = 2 and array:size(array:get($a, 1)) = 2 and array:size(array:get($a, 2)) = 1"
+        );
+
+    [Test]
+    public async Task ArrayMember_BelowTryAndChoose_IsAMemberOfTheArray() =>
+        await AssertHolds(
+            "<xsl:array><xsl:try><xsl:choose><xsl:when test=\"true()\"><xsl:array-member select=\"1, 2\"/></xsl:when>"
+                + "<xsl:otherwise><xsl:array-member select=\"0\"/></xsl:otherwise></xsl:choose><xsl:catch><xsl:array-member select=\"9\"/></xsl:catch></xsl:try></xsl:array>",
+            "array:size($a) = 1 and count(array:get($a, 1)) = 2"
+        );
+
+    [Test]
+    [Arguments("<xsl:array select=\"1 +\"/>")]
+    [Arguments("<xsl:array for-each=\"1 +\"/>")]
+    [Arguments("<xsl:array for-each=\"1\" select=\"1 +\"/>")]
+    [Arguments("<xsl:array><xsl:array-member select=\"1 +\"/></xsl:array>")]
+    [Arguments("<xsl:array><xsl:array-member><xsl:sequence select=\"1 +\"/></xsl:array-member></xsl:array>")]
+    public async Task Array_InvalidExpression_FailsTheBuild(string content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        var failure = Capture(() => _ = Build(Schema("xslt4", Variable(content), "true()")));
+
+        await Assert.That(failure.Issues).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task Array_EvaluationError_IsReportedAtRun()
+    {
+        var validator = Build(Schema("xslt4", Variable("<xsl:array select=\"error()\"/>"), "exists($a)"));
+
+        var result = Validate(validator, "<doc/>");
+
+        await Assert.That(result.IsValid).IsFalse();
+    }
+
+    [Test]
+    [Arguments("<xsl:array for-each=\"error()\"/>")]
+    [Arguments("<xsl:array for-each=\"1\" select=\"error()\"/>")]
+    [Arguments("<xsl:array><xsl:array-member select=\"error()\"/></xsl:array>")]
+    [Arguments("<xsl:array><xsl:array-member><xsl:sequence select=\"error()\"/></xsl:array-member></xsl:array>")]
+    [Arguments("<xsl:array for-each=\"1\"><xsl:sequence select=\"error()\"/></xsl:array>")]
+    public async Task Array_ErrorInAnExpression_IsReportedAtRun(string content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        var validator = Build(Schema("xslt4", Variable(content), "exists($a)"));
+
+        var result = Validate(validator, "<doc/>");
+
+        await Assert.That(result.IsValid).IsFalse().Because(content);
+    }
 
     [Test]
     public async Task Array_SelectAndContent_IsRejectedWithXtse3185()
