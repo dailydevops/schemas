@@ -18,6 +18,48 @@ internal ref partial struct ExpressionParser
         return new SingleType(Span(start), name, allowsEmpty);
     }
 
+    // XPath 4.0 [CastTarget]: a choice item type, an enumeration type, or a record, map, or array type, besides a type name.
+    private bool IsStructuredCastTarget() =>
+        _current.Kind == XPathTokenKind.LeftParen
+        || (
+            _current.Kind is XPathTokenKind.Name or XPathTokenKind.QName
+            && PeekKind() == XPathTokenKind.LeftParen
+            && (
+                IsName(_current, "enum")
+                || IsName(_current, "record")
+                || IsName(_current, "map")
+                || IsName(_current, "array")
+            )
+        );
+
+    private Expression ParseTypedCast(int start, Expression operand, bool castable)
+    {
+        var target = ParseItemType();
+
+        // A parenthesized single type is not a choice, and no other item type is a cast target.
+        if (
+            target
+            is not (
+                ChoiceItemType
+                or EnumerationType
+                or AnyMapTest
+                or TypedMapTest
+                or AnyArrayTest
+                or TypedArrayTest
+                or AnyRecordTest
+                or TypedRecordTest
+            )
+        )
+        {
+            throw Unexpected();
+        }
+
+        var allowsEmpty = Accept(XPathTokenKind.Question);
+        return castable
+            ? new TypedCastableExpression(Span(start), operand, target, allowsEmpty)
+            : new TypedCastExpression(Span(start), operand, target, allowsEmpty);
+    }
+
     // [50] SequenceType and [51] OccurrenceIndicator
     private SequenceType ParseSequenceType()
     {

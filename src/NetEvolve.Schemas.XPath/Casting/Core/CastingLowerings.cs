@@ -36,6 +36,7 @@ internal static class CastingLowerings
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(table);
 
+        RegisterTyped(registry, table);
         registry.Register<CastExpression>(
             (node, context) =>
             {
@@ -87,6 +88,31 @@ internal static class CastingLowerings
                     user
                 );
             }
+        );
+    }
+
+    // XPath 4.0: a choice, enumeration, record, map, or array type as the target.
+    private static void RegisterTyped(LoweringRegistry registry, CastingTable table)
+    {
+        registry.Register<TypedCastExpression>(
+            (node, context) =>
+                new TypedCastNode(
+                    context.Lower(node.Operand),
+                    TypedCastPlan.Create(node.Target, node.Operand, context.StaticContext, table),
+                    node.AllowsEmpty,
+                    castable: false,
+                    node.Location
+                )
+        );
+        registry.Register<TypedCastableExpression>(
+            (node, context) =>
+                new TypedCastNode(
+                    context.Lower(node.Operand),
+                    TypedCastPlan.Create(node.Target, node.Operand, context.StaticContext, table),
+                    node.AllowsEmpty,
+                    castable: true,
+                    node.Location
+                )
         );
     }
 

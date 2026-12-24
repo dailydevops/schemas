@@ -167,6 +167,26 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     }
 
     /// <inheritdoc />
+    public override StaticType? VisitTypedCastableExpression(TypedCastableExpression node)
+    {
+        _ = Infer(node.Operand);
+        return Boolean;
+    }
+
+    /// <inheritdoc />
+    public override StaticType? VisitTypedCastExpression(TypedCastExpression node)
+    {
+        _ = Infer(node.Operand);
+        return _environment.Convert(
+            new SequenceType(
+                node.Target.Location,
+                node.Target,
+                node.AllowsEmpty ? Occurrence.ZeroOrOne : Occurrence.ExactlyOne
+            )
+        );
+    }
+
+    /// <inheritdoc />
     public override StaticType? VisitRangeExpression(RangeExpression node)
     {
         var from = Atomize(Infer(node.From));
