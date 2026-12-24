@@ -27,11 +27,6 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
         DocumentLocation location
     )
     {
-        if (body is null && select is null)
-        {
-            throw new ArgumentException("An xsl:map has a body or a select expression.", nameof(body));
-        }
-
         _body = body;
         _select = select;
         _onDuplicates = onDuplicates;
