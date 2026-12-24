@@ -68,6 +68,7 @@ internal static class Registration
         builder.Declare("empty", "xs:boolean");
         builder.Declare("exists", "xs:boolean");
         builder.Declare("count", "xs:integer");
+        builder.DeclareParameter("count", 0, "item()*");
         builder.Declare("zero-or-one", "item()?");
         builder.Declare("one-or-more", "item()+");
         builder.Declare("exactly-one", "item()");

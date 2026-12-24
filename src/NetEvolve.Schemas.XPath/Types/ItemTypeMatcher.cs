@@ -317,7 +317,8 @@ internal readonly struct ItemTypeMatcher
         return new FunctionSignature(
             parameters,
             SequenceTypeInfo.Bind(test.ReturnType, context),
-            SequenceTypeMatcher.Create(test.ReturnType, context)
+            SequenceTypeMatcher.Create(test.ReturnType, context),
+            context.Version >= XPathVersion.V40
         );
     }
 

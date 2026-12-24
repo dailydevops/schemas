@@ -1,3 +1,2 @@
-misc-HigherOrderFunctions/function-item-14a
 misc-HigherOrderFunctions/xqhof11a
 misc-HigherOrderFunctions/xqhof12a
