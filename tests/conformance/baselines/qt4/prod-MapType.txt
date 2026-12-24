@@ -18,12 +18,6 @@ prod-MapType/MapType-083
 prod-MapType/MapType-086
 prod-MapType/MapType-088
 prod-MapType/MapType-090
-prod-MapType/MapType-093
 prod-MapType/MapType-094
 prod-MapType/MapType-095
-prod-MapType/MapType-096
-prod-MapType/MapType-097
-prod-MapType/MapType-098
-prod-MapType/MapType-099
-prod-MapType/MapType-100
 prod-MapType/MapType-101

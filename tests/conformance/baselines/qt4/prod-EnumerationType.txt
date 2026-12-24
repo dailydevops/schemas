@@ -1,4 +1,2 @@
-prod-EnumerationType/enum-023
-prod-EnumerationType/enum-024
 prod-EnumerationType/enum-027
 prod-EnumerationType/enum-028

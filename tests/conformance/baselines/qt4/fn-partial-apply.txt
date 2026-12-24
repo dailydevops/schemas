@@ -1,2 +1,1 @@
-fn-partial-apply/fn-partial-apply-08
 fn-partial-apply/fn-partial-apply-13
