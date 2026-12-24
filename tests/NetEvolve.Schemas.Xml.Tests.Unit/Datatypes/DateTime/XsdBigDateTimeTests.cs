@@ -4,6 +4,7 @@ using System;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
@@ -269,18 +270,19 @@ public class XsdBigDateTimeTests
     {
         ArgumentNullException.ThrowIfNull(lexical);
         var checksum = 0;
-        for (var i = 0; i < 200; i++)
-        {
-            checksum += XsdDateTime.Parse(lexical.AsSpan(), kind, XsdVersion.V11).Value.Month;
-        }
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 1000; i++)
-        {
-            checksum += XsdDateTime.Parse(lexical.AsSpan(), kind, XsdVersion.V11).Value.Month;
-        }
-
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        // The smallest of several measured runs counts, so a one-time cost (tier-up, lazy initialization) cannot fail
+        // the test, while an allocation made on every parse shows in every run.
+        var allocated = AllocationAssert.Measure(
+            () =>
+            {
+                for (var i = 0; i < 1000; i++)
+                {
+                    checksum += XsdDateTime.Parse(lexical.AsSpan(), kind, XsdVersion.V11).Value.Month;
+                }
+            },
+            warmups: 20
+        );
 
         await Assert.That(allocated).IsEqualTo(0L);
         await Assert.That(checksum).IsGreaterThanOrEqualTo(0);

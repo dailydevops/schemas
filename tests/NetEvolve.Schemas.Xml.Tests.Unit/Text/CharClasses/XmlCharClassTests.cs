@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Text.CharClasses;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 public class XmlCharClassTests
@@ -257,17 +258,19 @@ public class XmlCharClassTests
     {
         var buffer = new char[2048];
         buffer.AsSpan().Fill('x');
-        var span = (ReadOnlySpan<char>)buffer;
-        _ = XmlCharClass.IndexOfNonChar(span);
-        _ = XmlCharClass.NameLength(span);
-
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        var index = XmlCharClass.IndexOfNonChar(span);
-        var length = XmlCharClass.NameLength(span);
-        var after = GC.GetAllocatedBytesForCurrentThread();
+        var index = 0;
+        var length = 0;
+        var allocated = AllocationAssert.Measure(
+            () =>
+            {
+                index = XmlCharClass.IndexOfNonChar(buffer);
+                length = XmlCharClass.NameLength(buffer);
+            },
+            warmups: 20
+        );
 
         await Assert.That(index).IsEqualTo(-1);
         await Assert.That(length).IsEqualTo(2048);
-        await Assert.That(after - before).IsEqualTo(0L);
+        await Assert.That(allocated).IsEqualTo(0L);
     }
 }

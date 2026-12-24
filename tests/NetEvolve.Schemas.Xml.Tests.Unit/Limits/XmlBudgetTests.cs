@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Limits;
 
 using System;
+using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Limits;
 
@@ -73,22 +74,19 @@ public class XmlBudgetTests
     public async Task Charge_AllocatesNothing()
     {
         var budget = new XmlBudget(long.MaxValue, XmlErrorCodes.XML1101);
-        for (var i = 0; i < 100; i++)
-        {
-            _ = budget.TryCharge(1);
-            budget.Release(1);
-        }
+        var allocated = AllocationAssert.Measure(
+            () =>
+            {
+                for (var i = 0; i < 1000; i++)
+                {
+                    _ = budget.TryCharge(1);
+                    budget.Release(1);
+                }
+            },
+            warmups: 20
+        );
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 1000; i++)
-        {
-            _ = budget.TryCharge(1);
-            budget.Release(1);
-        }
-
-        var after = GC.GetAllocatedBytesForCurrentThread();
-
-        await Assert.That(after - before).IsEqualTo(0L);
+        await Assert.That(allocated).IsEqualTo(0L);
     }
 
     private static async Task AssertBudget(

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
+using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 
@@ -92,17 +93,17 @@ public class DecimalArithmeticInlineDifferentialTests
         await Assert.That(MeasureToDoubleAllocation(value)).IsEqualTo(0L);
     }
 
-    private static long MeasureToDoubleAllocation(XsdDecimal value)
-    {
-        _ = DecimalArithmetic.ToDouble(value);
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 100; i++)
-        {
-            _ = DecimalArithmetic.ToDouble(value);
-        }
-
-        return GC.GetAllocatedBytesForCurrentThread() - before;
-    }
+    private static long MeasureToDoubleAllocation(XsdDecimal value) =>
+        AllocationAssert.Measure(
+            () =>
+            {
+                for (var i = 0; i < 100; i++)
+                {
+                    _ = DecimalArithmetic.ToDouble(value);
+                }
+            },
+            warmups: 20
+        );
 
     private static string? FirstMismatch(
         params Func<XsdDecimal, int, (XsdDecimal Actual, XsdDecimal Expected)>[] checks

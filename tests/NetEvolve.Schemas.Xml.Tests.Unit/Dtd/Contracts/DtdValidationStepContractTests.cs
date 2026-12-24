@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Contracts;
 
 using System;
 using NetEvolve.Schemas.Formats;
+using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
@@ -449,14 +450,16 @@ public class DtdValidationStepContractTests
         var context = DtdContractFixture.Context(issues);
         var location = context.Locate(Position);
         context.Report(DtdValidityCodes.XML5004, IssueSeverity.Error, location, "kept");
-        context.Report(DtdValidityCodes.XML5004, IssueSeverity.Error, location, "dropped"); // warm up
-
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 1_000; i++)
-        {
-            context.Report(DtdValidityCodes.XML5004, IssueSeverity.Error, location, "dropped");
-        }
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        var allocated = AllocationAssert.Measure(
+            () =>
+            {
+                for (var i = 0; i < 1_000; i++)
+                {
+                    context.Report(DtdValidityCodes.XML5004, IssueSeverity.Error, location, "dropped");
+                }
+            },
+            warmups: 20
+        );
 
         var result = issues.ToResult();
         await Assert.That(allocated).IsLessThan(1_000L);

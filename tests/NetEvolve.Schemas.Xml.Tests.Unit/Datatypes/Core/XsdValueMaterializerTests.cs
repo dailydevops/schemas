@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Core;
 
 using System;
 using System.Numerics;
+using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Strings;
@@ -222,21 +223,19 @@ public class XsdValueMaterializerTests
         var str = Registry.Get("string");
         var flag = Registry.Get("boolean");
         var number = Registry.Get("double");
-        _ = XsdValueMaterializer.Materialize(integer, "1");
-        _ = XsdValueMaterializer.Materialize(str, "a");
-        _ = XsdValueMaterializer.Materialize(flag, "true");
-        _ = XsdValueMaterializer.Materialize(number, "1.5");
-
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 100; i++)
-        {
-            _ = XsdValueMaterializer.Materialize(integer, "12345");
-            _ = XsdValueMaterializer.Materialize(str, "abc");
-            _ = XsdValueMaterializer.Materialize(flag, "true");
-            _ = XsdValueMaterializer.Materialize(number, "1.5");
-        }
-
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        var allocated = AllocationAssert.Measure(
+            () =>
+            {
+                for (var i = 0; i < 100; i++)
+                {
+                    _ = XsdValueMaterializer.Materialize(integer, "12345");
+                    _ = XsdValueMaterializer.Materialize(str, "abc");
+                    _ = XsdValueMaterializer.Materialize(flag, "true");
+                    _ = XsdValueMaterializer.Materialize(number, "1.5");
+                }
+            },
+            warmups: 20
+        );
 
         await Assert.That(allocated).IsEqualTo(0L);
     }
