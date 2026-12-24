@@ -4,9 +4,6 @@ prod-DynamicFunctionCall/DynamicFunctionCall-016
 prod-DynamicFunctionCall/DynamicFunctionCall-080
 prod-DynamicFunctionCall/DynamicFunctionCall-082
 prod-DynamicFunctionCall/DynamicFunctionCall-083
-prod-DynamicFunctionCall/DynamicFunctionCall-084
-prod-DynamicFunctionCall/DynamicFunctionCall-085
-prod-DynamicFunctionCall/DynamicFunctionCall-086
 prod-DynamicFunctionCall/DynamicFunctionCall-087
 prod-DynamicFunctionCall/DynamicFunctionCall-126
 prod-DynamicFunctionCall/DynamicFunctionCall-127
@@ -41,9 +38,6 @@ prod-DynamicFunctionCall/DynamicFunctionCall-R-022
 prod-DynamicFunctionCall/DynamicFunctionCall-R-080
 prod-DynamicFunctionCall/DynamicFunctionCall-R-082
 prod-DynamicFunctionCall/DynamicFunctionCall-R-083
-prod-DynamicFunctionCall/DynamicFunctionCall-R-084
-prod-DynamicFunctionCall/DynamicFunctionCall-R-085
-prod-DynamicFunctionCall/DynamicFunctionCall-R-086
 prod-DynamicFunctionCall/DynamicFunctionCall-R-087
 prod-DynamicFunctionCall/DynamicFunctionCall-R-125
 prod-DynamicFunctionCall/DynamicFunctionCall-R-126
