@@ -72,14 +72,12 @@ public class LabeledRecordTypeTests
             )
             .IsEqualTo("boolean:True, boolean:True, integer:3");
 
+    // The nested value is coerced as well: it has an entry that names no field, so the whole coercion fails.
     [Test]
-    public async Task Coerce_RecursiveRecord_WithASurplusEntryInANestedField_Fails()
-    {
-        // The nested value is coerced as well: it has an entry that names no field, so the whole coercion fails.
+    public async Task Coerce_RecursiveRecord_WithASurplusEntryInANestedField_Fails() =>
         await Assert
             .That(LabeledRecordFixture.Code("map{'value': 1, 'next': map{'value': 2, 'bogus': 3}} coerce as t:list"))
             .IsEqualTo("XPTY0004");
-    }
 
     [Test]
     public async Task Coerce_MutuallyRecursiveRecords_LabelsEveryLevel() =>
