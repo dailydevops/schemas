@@ -112,6 +112,59 @@ public class SerializationProfileTests
     }
 
     [Test]
+    [Arguments("\t\t", "\t\t")]
+    [Arguments("\\t\\t", "\t\t")]
+    [Arguments("\t\\t", "\t\t")]
+    [Arguments("  ", "  ")]
+    public async Task V40_IndentUnit_AcceptsSpacesOrTabsInEitherSpelling(
+        string raw,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = SerializationParameters.Read(Map(("indent-unit", Str(raw))), SerializationProfile.V40);
+
+        await Assert.That(parameters.IndentUnit).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("\\")]
+    [Arguments("\t\\")]
+    [Arguments("\\x")]
+    public async Task V40_IndentUnit_WithABrokenEscape_IsSepm0016(string raw, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var error = Capture(() =>
+            SerializationParameters.Read(Map(("indent-unit", Str(raw))), SerializationProfile.V40)
+        );
+
+        await Assert.That(error).IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    [Arguments("\n", "\n")]
+    [Arguments("\\n", "\n")]
+    [Arguments("\r", "\r")]
+    [Arguments("\\r", "\r")]
+    [Arguments("\r\n", "\r\n")]
+    [Arguments("\\r\\n", "\r\n")]
+    public async Task V40_LineEnding_AcceptsEverySpelling(
+        string raw,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = SerializationParameters.Read(Map(("line-ending", Str(raw))), SerializationProfile.V40);
+
+        await Assert.That(parameters.LineEnding).IsEqualTo(expected);
+    }
+
+    [Test]
     public async Task V40_EmptySequence_StandsForTheDefault(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
