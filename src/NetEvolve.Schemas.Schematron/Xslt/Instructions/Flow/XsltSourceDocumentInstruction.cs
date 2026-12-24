@@ -91,6 +91,8 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
             [],
             body,
             slotEnd,
+            null,
+            null,
             XsltElementResolver.LocationOf(element, null)
         );
         return true;

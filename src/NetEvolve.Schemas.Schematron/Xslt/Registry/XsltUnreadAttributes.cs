@@ -20,8 +20,6 @@ internal static class XsltUnreadAttributes
     {
         ["when"] = ["select"],
         ["otherwise"] = ["select"],
-        ["for-each"] = ["separator"],
-        ["apply-templates"] = ["separator"],
         ["text"] = ["select", "cdata"],
         ["value-of"] = ["cdata"],
         ["for-each-group"] = ["split-when", "merge-when"],

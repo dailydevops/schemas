@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 
 /// <summary>
 /// <c>xsl:for-each</c>: evaluates <see langword="select"/> with the focus of the frame into a bounded buffer, sorts it when sort keys
@@ -15,6 +16,8 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
     private readonly QueryExpression _select;
     private readonly XsltSortKey[] _keys;
     private readonly XsltBodyExecutable _body;
+    private readonly string? _separator;
+    private readonly AttributeValueTemplate? _separatorTemplate;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
 
@@ -23,6 +26,8 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
         XsltSortKey[] keys,
         XsltBodyExecutable body,
         int slotEnd,
+        string? separator,
+        AttributeValueTemplate? separatorTemplate,
         DocumentLocation location
     )
     {
@@ -33,9 +38,14 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
         _select = select;
         _keys = keys;
         _body = body;
+        _separator = separator;
+        _separatorTemplate = separatorTemplate;
         _location = location;
         SlotEnd = XsltSortKey.MaxSlotEnd(keys, slotEnd);
-        var slots = new SlotSet().Add(select).Add(body);
+        var slots = new SlotSet()
+            .Add(select)
+            .Add(body)
+            .Add(separatorTemplate is null ? default : separatorTemplate.ReferencedSlots);
         foreach (var key in keys)
         {
             _ = slots.Add(key);
@@ -79,6 +89,16 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
             return QueryStatus.Problem;
         }
 
+        // The separator is an attribute value template of the focus of the instruction, evaluated once (XSLT 4.0 for-each-separator).
+        var separator = _separator;
+        if (
+            _separatorTemplate is not null
+            && _separatorTemplate.TryEvaluate(frame, in _location, out separator) == QueryStatus.Problem
+        )
+        {
+            return QueryStatus.Problem;
+        }
+
         var outer = frame.Focus;
         try
         {
@@ -86,6 +106,11 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
             {
                 frame.CancellationToken.ThrowIfCancellationRequested();
                 var item = items.Get(_keys.Length == 0 ? i : order[i]);
+                if (i > 0 && separator is not null)
+                {
+                    sink.Text(separator.AsSpan());
+                }
+
                 frame.Focus = QueryFocus.ForItem(in item, i + 1, -1, items);
                 if (_body.TryExecute(frame, sink) == QueryStatus.Problem)
                 {
