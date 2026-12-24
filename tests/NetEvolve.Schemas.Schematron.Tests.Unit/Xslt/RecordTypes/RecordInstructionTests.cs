@@ -138,6 +138,39 @@ public class RecordInstructionTests
     }
 
     [Test]
+    public async Task Xslt4_NameThatIsNotAnEqName_IsAStaticError()
+    {
+        var message = Messages(
+            Complex + "<xsl:function name=\"f:make\" as=\"item()*\"><xsl:record name=\"Q{urn:f\"/></xsl:function>"
+        );
+
+        await Assert.That(message).Contains("EQName");
+    }
+
+    [Test]
+    public async Task Xslt4_NameOfAnItemType_IsNotARecordType()
+    {
+        var message = Messages(
+            "<xsl:item-type name=\"f:num\" as=\"xs:integer\"/>"
+                + "<xsl:function name=\"f:make\" as=\"item()*\"><xsl:record name=\"f:num\"/></xsl:function>"
+        );
+
+        await Assert.That(message).Contains("labeled record type");
+    }
+
+    [Test]
+    public async Task Xslt4_OnDuplicatesWithDuplicates_IsRejectedByTheNameOfTheInstruction()
+    {
+        var message = Messages(
+            Function(
+                "<xsl:record name=\"f:complex\" duplicates=\"'use-last'\" on-duplicates=\"'x'\" select=\"map{'r': 1e0}\"/>"
+            )
+        );
+
+        await Assert.That(message).Contains("xsl:record");
+    }
+
+    [Test]
     public async Task Xslt3_Record_IsRejectedWithAnErrorThatNamesIt()
     {
         var message = Messages(

@@ -15,7 +15,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// the map leaves out, and checks the integrity constraint.
 /// </summary>
 /// <remarks>
-/// Under any binding other than <c>xslt4</c> the element stays unsupported. Limitation: only labeled record types that a stylesheet declares
+/// Under any binding other than <c>xslt4</c> the element stays unsupported: the registry resolves it as unregistered there
+/// (<see cref="IXsltXslt4Instruction"/>). Limitation: only labeled record types that a stylesheet declares
 /// with <c>xsl:record-type</c> are found; the built-in named record types of the function library are not.
 /// </remarks>
 internal sealed class XsltRecordInstruction : IXsltXslt4Instruction
@@ -34,16 +35,6 @@ internal sealed class XsltRecordInstruction : IXsltXslt4Instruction
         executable = null!;
         problem = default;
         var element = context.Element;
-        if (!string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal))
-        {
-            problem = new SchematronProblem(
-                SchematronDiagnosticCodes.XsltUnsupported,
-                "The XSLT element 'xsl:record' is not supported.",
-                XsltElementResolver.LocationOf(element, null)
-            );
-            return false;
-        }
-
         if (!XsltElementReader.TryGetAttribute(element, "name", out var nameText))
         {
             XsltProblems.Report(
