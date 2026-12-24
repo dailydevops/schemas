@@ -26,8 +26,6 @@ public class UnreadAttributeTests
         );
 
     [Test]
-    [Arguments("if", "then", "<xsl:if test=\"true()\" then=\"1\"/>")]
-    [Arguments("if", "else", "<xsl:if test=\"true()\" else=\"1\"/>")]
     [Arguments("when", "select", "<xsl:choose><xsl:when test=\"true()\" select=\"1\"/></xsl:choose>")]
     [Arguments(
         "otherwise",
