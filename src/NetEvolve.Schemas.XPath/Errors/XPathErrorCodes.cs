@@ -68,6 +68,10 @@ internal static class XPathErrorCodes
         "XPDY0050",
         "The operand of treat does not match the required sequence type."
     );
+    internal static readonly XPathErrorCode XPDY0157 = Define(
+        "XPDY0157",
+        "The integrity constraint of a labeled record type is not satisfied."
+    );
     internal static readonly XPathErrorCode XPST0021 = Define(
         "XPST0021",
         "Two fields of a record type have the same name."

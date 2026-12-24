@@ -48,7 +48,11 @@ internal sealed class MapMergeFunction : XPathFunction
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
             }
 
-            merged = i == 0 ? map : Merge(merged, map, duplicates);
+            // The merge of one record is a plain map with the same entries: the label does not survive.
+            merged =
+                i == 0
+                    ? (map.Label is null ? map : Merge(XdmMap.Empty, map, duplicates))
+                    : Merge(merged, map, duplicates);
         }
 
         invocation.Result = merged.ToSequence();

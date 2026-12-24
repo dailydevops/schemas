@@ -65,6 +65,9 @@ internal readonly struct ItemTypeMatcher
     /// <summary>Gets the signature of a typed function test; <see langword="null"/> for <c>function(*)</c> and for every other matcher.</summary>
     public FunctionSignature? FunctionSignature => _detail as FunctionSignature;
 
+    /// <summary>Gets the labeled record type of a labeled record test; <see langword="null"/> for every other matcher.</summary>
+    public LabeledRecordType? LabeledRecord => _kind == ItemTypeKind.LabeledRecord ? (LabeledRecordType)_detail! : null;
+
     /// <summary>Binds an item type.</summary>
     /// <param name="itemType">The syntax of the item type.</param>
     /// <param name="context">The static context that resolves prefixes and the default namespace.</param>
@@ -77,6 +80,11 @@ internal readonly struct ItemTypeMatcher
 
         // A named item type is its definition, bound against the context of its declaration.
         itemType = NamedItemTypes.Expand(itemType, context, out context)!;
+        if (LabeledRecordTypes.TryResolve(itemType, context, out var labeled))
+        {
+            return new(ItemTypeKind.LabeledRecord, default, default, labeled);
+        }
+
         switch (itemType)
         {
             case AnyItemType:
@@ -198,6 +206,11 @@ internal readonly struct ItemTypeMatcher
                 return item.TryGetFunction(out var record)
                     && record is XdmMap recordMap
                     && recordMap.MatchesRecord((RecordFieldMatcher[])_detail!, annotations);
+            case ItemTypeKind.LabeledRecord:
+                // Nominal: only the label counts, a map with the same entries is no instance (XPath 4.0, Matching labeled record types).
+                return item.TryGetFunction(out var labeledItem)
+                    && labeledItem is XdmMap { Label: { } label }
+                    && label.IsSubtypeOf((LabeledRecordType)_detail!);
             case ItemTypeKind.Choice:
                 // Each alternative caches its own name test, so the cache of this matcher is not shared with them.
                 foreach (var alternative in (ItemTypeMatcher[])_detail!)
@@ -217,8 +230,8 @@ internal readonly struct ItemTypeMatcher
                     && XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsString)
                     && ((HashSet<string>)_detail!).Contains(text!);
             case ItemTypeKind.AnyRecord:
-                // record(*) matches the records, the maps that carry the label of a labeled record type; no labeled record type is declared in the static context of XPath, so no item is one.
-                return false;
+                // record(*) matches the records, the maps that carry the label of a labeled record type.
+                return item.TryGetFunction(out var anyRecord) && anyRecord is XdmMap { Label: not null };
             default:
                 break;
         }
@@ -692,6 +705,7 @@ internal readonly struct ItemTypeMatcher
         AtomicSet = 10,
         Record = 11,
         AnyRecord = 12,
+        LabeledRecord = 15,
         Choice = 13,
         Enumeration = 14,
     }

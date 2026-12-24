@@ -11,8 +11,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// right map replace those with the same key.
 /// </summary>
 /// <remarks>
-/// Limitation: XPath declares no labeled record types, so the left operand is a plain map and no field is <c>%fixed</c>; the
-/// result is not coerced to a record type. An operand that is not exactly one map is XPTY0004.
+/// A left operand that is a record of a labeled record type gives a record of the same type: its fixed fields are left out, the
+/// entries of the right map replace the others, and the result is coerced to the type, which checks the entries, supplies the fixed fields,
+/// and checks the integrity constraint. A plain map is not coerced to any type. An operand that is not exactly one map is XPTY0004.
 /// </remarks>
 internal sealed class ButWithNode : ExecutableNode
 {
@@ -40,12 +41,26 @@ internal sealed class ButWithNode : ExecutableNode
 
         var target = ReadMap(_left.Evaluate(context));
         var source = ReadMap(_right.Evaluate(context));
+        var label = target.Label;
+
+        // The fixed fields of a record are not carried over: the coercion to its label supplies them again.
+        if (label is not null)
+        {
+            foreach (var field in label.Fields)
+            {
+                if (field.IsFixed)
+                {
+                    target = target.Remove(XdmItem.FromString(field.Name));
+                }
+            }
+        }
+
         foreach (var entry in source.Entries())
         {
             target = target.Put(entry.Key, entry.Value);
         }
 
-        return target.ToSequence();
+        return (label is null ? target : label.Coerce(target, context.Annotations, context.Limits)).ToSequence();
     }
 
     private static XdmMap ReadMap(in XdmSequence value) =>

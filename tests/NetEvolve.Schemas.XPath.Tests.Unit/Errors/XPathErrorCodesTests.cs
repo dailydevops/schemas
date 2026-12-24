@@ -98,7 +98,7 @@ public class XPathErrorCodesTests
     ];
 
     // XML Path Language (XPath) 4.0 (editor's draft), appendix "Error Conditions": the conditions that record types add.
-    private static readonly string[] XPath40Codes = ["XPST0021", "XQST0033"];
+    private static readonly string[] XPath40Codes = ["XPST0021", "XQST0033", "XPDY0157"];
 
     // XPath and XQuery Functions and Operators 4.0 (editor's draft), error summary: the condition that fn:hash adds.
     private static readonly string[] Functions40Codes = ["FOHA0001"];
