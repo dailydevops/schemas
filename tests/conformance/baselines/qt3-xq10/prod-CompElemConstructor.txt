@@ -1,5 +1,4 @@
 prod-CompElemConstructor/Constr-compelem-adjtext-3
-prod-CompElemConstructor/Constr-compelem-attr-4
 prod-CompElemConstructor/Constr-compelem-baseuri-2
 prod-CompElemConstructor/Constr-compelem-baseuri-3
 prod-CompElemConstructor/Constr-compelem-compname-13

@@ -153,7 +153,7 @@ internal sealed class XQueryConstructionSink : IDisposable
         ArgumentNullException.ThrowIfNull(value);
 
         CheckName(name, "XQDY0044");
-        AddAttribute(name, value.AsSpan(), true);
+        AddAttribute(name, value.AsSpan());
     }
 
     /// <summary>Adds text; an empty text adds nothing but ends the adjacency of atomic values.</summary>
@@ -276,7 +276,7 @@ internal sealed class XQueryConstructionSink : IDisposable
 
     /// <summary>Copies a node with a new identity: an element with its attributes and descendants, a document by its children.</summary>
     /// <param name="node">The node to copy.</param>
-    /// <exception cref="XQueryConstructionException"><c>XQTY0024</c> or <c>XPTY0004</c> for an attribute that is not allowed here.</exception>
+    /// <exception cref="XQueryConstructionException"><c>XQTY0024</c>, <c>XQDY0025</c>, or <c>XPTY0004</c> for an attribute that is not allowed here.</exception>
     internal void CopyNode(XmlNode node)
     {
         _lastAtomic = false;
@@ -293,7 +293,7 @@ internal sealed class XQueryConstructionSink : IDisposable
                 CopySubtree(node);
                 break;
             case XmlNodeKind.Attribute:
-                AddAttribute(MapName(node), ValueOf(node), false);
+                AddAttribute(MapName(node), ValueOf(node));
                 break;
             case XmlNodeKind.Namespace:
                 AddNamespaceNode(node);
@@ -394,7 +394,7 @@ internal sealed class XQueryConstructionSink : IDisposable
         }
     }
 
-    private void AddAttribute(XmlName name, ReadOnlySpan<char> value, bool checkDuplicates)
+    private void AddAttribute(XmlName name, ReadOnlySpan<char> value)
     {
         if (_frames.Count == 0)
         {
@@ -426,18 +426,15 @@ internal sealed class XQueryConstructionSink : IDisposable
             );
         }
 
-        if (checkDuplicates)
+        for (var i = 0; i < _attributes.Count; i++)
         {
-            for (var i = 0; i < _attributes.Count; i++)
+            var other = _attributes[i].Name;
+            if (other.Local == name.Local && other.NamespaceUri == name.NamespaceUri)
             {
-                var other = _attributes[i].Name;
-                if (other.Local == name.Local && other.NamespaceUri == name.NamespaceUri)
-                {
-                    throw new XQueryConstructionException(
-                        "XQDY0025",
-                        "An element cannot have two attributes with the same expanded name."
-                    );
-                }
+                throw new XQueryConstructionException(
+                    "XQDY0025",
+                    "An element cannot have two attributes with the same expanded name."
+                );
             }
         }
 

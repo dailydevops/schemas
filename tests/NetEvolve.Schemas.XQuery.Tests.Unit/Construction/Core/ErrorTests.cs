@@ -43,6 +43,32 @@ public class ErrorTests
     }
 
     [Test]
+    public async Task CopyNode_OfTwoAttributesWithTheSameExpandedName_RaisesXqdy0025()
+    {
+        var attribute = SourceTree().Child(0).Child(0).FirstAttribute;
+        using var sink = NewSink();
+        sink.StartElement(sink.N("a"));
+        sink.CopyNode(attribute);
+
+        var ex = Assert.Throws<XQueryConstructionException>(() => sink.CopyNode(attribute));
+
+        await Assert.That(ex.Code).IsEqualTo("XQDY0025");
+    }
+
+    [Test]
+    public async Task Attribute_FollowedByACopyOfTheSameExpandedName_RaisesXqdy0025()
+    {
+        var attribute = SourceTree().Child(0).Child(0).FirstAttribute;
+        using var sink = NewSink();
+        sink.StartElement(sink.N("a"));
+        sink.Attribute(sink.N("a", "z", "urn:p"), "0");
+
+        var ex = Assert.Throws<XQueryConstructionException>(() => sink.CopyNode(attribute));
+
+        await Assert.That(ex.Code).IsEqualTo("XQDY0025");
+    }
+
+    [Test]
     public async Task Attribute_WithTheSameLocalNameInDifferentNamespaces_IsAccepted()
     {
         using var sink = NewSink();
