@@ -22,6 +22,7 @@ public static class ConformanceFigures
     [
         new("src/NetEvolve.Schemas.XPath/README.md", "xpath20", XPath20),
         new("src/NetEvolve.Schemas.XPath/README.md", "xpath3-tiers", XPath3Tiers),
+        new("src/NetEvolve.Schemas.XPath/README.md", "xpath40-qt4", XPath40Qt4),
         new("src/NetEvolve.Schemas.Xsd/README.md", "xsd10", (results, _) => XsdTable(results, "1.0")),
         new("src/NetEvolve.Schemas.Xsd/README.md", "xsd11", (results, _) => XsdTable(results, "1.1")),
         new("src/NetEvolve.Schemas.Xml/README.md", "xml-suite", (results, _) => XmlSuiteText(results)),
@@ -417,6 +418,18 @@ public static class ConformanceFigures
         }
 
         return builder.ToString();
+    }
+
+    private static string XPath40Qt4(FigureResults results, string root)
+    {
+        var counts = results.Get("NetEvolve.Schemas.XPath XPath 4.0 QT4 selection");
+        var files = Directory.GetFiles(Path.Combine(root, "tests", "conformance", "baselines", "qt4"), "*.txt");
+        var entries = files.Sum(f => File.ReadLines(f).Count(l => l.Trim().Length > 0 && !l.StartsWith('#')));
+        return $"**{Number(counts.Passed)} of {Number(counts.Applicable)} decided cases pass, a rate of {Rate(counts.Passed, counts.Applicable)}** "
+            + $"on `{results.TargetFramework}`. The other {Number(counts.Failed)} are known failures, "
+            + $"and {Number(counts.Skipped)} skipped cases do not count. The {Number(entries)} baseline entries are the files of "
+            + $"`tests/conformance/baselines/qt4`, one file per test set that has a known failure ({Number(files.Length)} of the selected test sets), "
+            + "and the run fails on a regression and on a listed case that passes.";
     }
 
     private static string XsdTable(FigureResults results, string version)

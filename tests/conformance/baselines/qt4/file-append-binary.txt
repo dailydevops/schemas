@@ -1,0 +1,4 @@
+file-append-binary/EXPath-file-appendBinary2-001
+file-append-binary/EXPath-file-appendBinary2-002
+file-append-binary/EXPath-file-appendBinary2-003
+file-append-binary/EXPath-file-appendBinary2-004

@@ -1,0 +1,3 @@
+fn-xsd-validator/xsd-validator-010
+fn-xsd-validator/xsd-validator-011
+fn-xsd-validator/xsd-validator-095

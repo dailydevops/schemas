@@ -1,0 +1,6 @@
+file-is-file/EXPath-file-isFile-001
+file-is-file/EXPath-file-isFile-002
+file-is-file/EXPath-file-isFile-003
+file-is-file/EXPath-file-isFile-004
+file-is-file/EXPath-file-isFile-005
+file-is-file/EXPath-file-isFile-006

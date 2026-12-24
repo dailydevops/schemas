@@ -1,0 +1,68 @@
+﻿namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt4;
+
+using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+
+/// <summary>
+/// Selects the cases of the pinned QT4 suite that apply to an XPath 4.0 processor: the whole suite, filtered by the declared
+/// <c>spec</c> dependencies only. A case that applies to XQuery or XSLT only, or to a different XPath version, is excluded with its
+/// reason. Every other dependency is left to the engine: a case that needs a feature the engine lacks is a known failure in the
+/// baseline, never a silent exclusion. Set-level and case-level dependencies are combined with AND; <c>satisfied="false"</c> negates.
+/// </summary>
+internal static class Qt4Selector
+{
+    private static readonly char[] Separators = [' ', '\t', '\r', '\n'];
+
+    // Open ended tokens that include 4.0, and the exact token of 4.0.
+    private static readonly string[] Accepted = ["XP10+", "XP20+", "XP30+", "XP31+", "XP40", "XP40+"];
+
+    public static Qt3Selection Select(IReadOnlyList<Qt3TestSet> testSets)
+    {
+        ArgumentNullException.ThrowIfNull(testSets);
+        var selected = new List<Qt3Case>();
+        var excluded = new List<Qt3Exclusion>();
+        foreach (var set in testSets)
+        {
+            var setReasons = new List<string>();
+            CollectUnmet(set.Dependencies, setReasons);
+            foreach (var testCase in set.Cases)
+            {
+                var reasons = new List<string>(setReasons);
+                CollectUnmet(testCase.Dependencies, reasons);
+                if (reasons.Count == 0)
+                {
+                    selected.Add(testCase);
+                }
+                else
+                {
+                    excluded.Add(new Qt3Exclusion(testCase.Id, string.Join("; ", reasons)));
+                }
+            }
+        }
+        return new Qt3Selection(selected, excluded);
+    }
+
+    private static void CollectUnmet(IReadOnlyList<Qt3Dependency> dependencies, List<string> reasons)
+    {
+        foreach (var dependency in dependencies)
+        {
+            if (!string.Equals(dependency.Type, "spec", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var tokens = dependency.Value.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
+            if (Array.Exists(tokens, static t => Array.IndexOf(Accepted, t) >= 0) != dependency.Satisfied)
+            {
+                reasons.Add(
+                    "spec "
+                        + dependency.Value
+                        + (
+                            Array.Exists(tokens, static t => t.StartsWith("XP", StringComparison.Ordinal))
+                                ? ": applies to another XPath version"
+                                : ": applies to XQuery or XSLT only"
+                        )
+                );
+            }
+        }
+    }
+}

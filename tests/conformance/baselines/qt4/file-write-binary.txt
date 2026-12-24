@@ -1,0 +1,12 @@
+file-write-binary/EXPath-file-writeBinary2-001
+file-write-binary/EXPath-file-writeBinary2-002
+file-write-binary/EXPath-file-writeBinary2-003
+file-write-binary/EXPath-file-writeBinary2-004
+file-write-binary/EXPath-file-writeBinary3-001
+file-write-binary/EXPath-file-writeBinary3-002
+file-write-binary/EXPath-file-writeBinary3-003
+file-write-binary/EXPath-file-writeBinary3-004
+file-write-binary/EXPath-file-writeBinary3-005
+file-write-binary/EXPath-file-writeBinary3-006
+file-write-binary/EXPath-file-writeBinary3-010
+file-write-binary/EXPath-file-writeBinary3-011

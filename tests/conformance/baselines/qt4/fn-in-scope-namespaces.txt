@@ -1,0 +1,10 @@
+fn-in-scope-namespaces/in-scope-namespaces-02
+fn-in-scope-namespaces/in-scope-namespaces-10
+fn-in-scope-namespaces/in-scope-namespaces-11
+fn-in-scope-namespaces/in-scope-namespaces-12
+fn-in-scope-namespaces/in-scope-namespaces-13
+fn-in-scope-namespaces/in-scope-namespaces-14
+fn-in-scope-namespaces/in-scope-namespaces-27
+fn-in-scope-namespaces/in-scope-namespaces-28
+fn-in-scope-namespaces/in-scope-namespaces-30
+fn-in-scope-namespaces/in-scope-namespaces-31

@@ -1,0 +1,119 @@
+﻿namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt4;
+
+using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner.Qt3Fixtures;
+
+public class Qt4SelectionTests
+{
+    private const string PinnedCommit = "722ef04708942469ad7c2891bc6101e7ee457a39";
+    private const string PinnedChecksum = "0c62a1eeb303d3b170ff2219da5bb7a08942e58fbc8c3b3fcb695a656bd17aa2";
+
+    private static Qt3Selection Select(string setDependencies, string caseDependencies)
+    {
+        using var temp = new TempDirectory();
+        var root = WriteSuite(temp, ("set", setDependencies + TestCase("c1", caseDependencies)));
+        return Qt4Selector.Select(Qt3CatalogReader.Read(root));
+    }
+
+    [Test]
+    [Arguments("XP40", true)]
+    [Arguments("XP40+", true)]
+    [Arguments("XP10+", true)]
+    [Arguments("XP20+", true)]
+    [Arguments("XP30+", true)]
+    [Arguments("XP31+", true)]
+    [Arguments("XP40+ XQ40+", true)]
+    [Arguments("XQ40+ XP40+", true)]
+    [Arguments("XP20", false)]
+    [Arguments("XP30", false)]
+    [Arguments("XP31", false)]
+    [Arguments("XQ10+", false)]
+    [Arguments("XQ40+", false)]
+    [Arguments("XT30+", false)]
+    public async Task Select_SpecDependency_FollowsTheTokensThatIncludeXPath40(string value, bool selected)
+    {
+        var selection = Select(string.Empty, Dependency("spec", value));
+
+        await Assert.That(selection.Selected.Count).IsEqualTo(selected ? 1 : 0);
+        await Assert.That(selection.Excluded.Count).IsEqualTo(selected ? 0 : 1);
+    }
+
+    [Test]
+    public async Task Select_UnsatisfiedSpecDependency_NegatesTheToken()
+    {
+        var negated = Select(string.Empty, Dependency("spec", "XP40+", "false"));
+        var other = Select(string.Empty, Dependency("spec", "XP31", "false"));
+
+        await Assert.That(negated.Selected.Count).IsEqualTo(0);
+        await Assert.That(other.Selected.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Select_SetLevelSpecDependency_AppliesToEveryCase()
+    {
+        var selection = Select(Dependency("spec", "XQ40+"), Dependency("spec", "XP40+"));
+
+        await Assert.That(selection.Selected.Count).IsEqualTo(0);
+        await Assert.That(selection.Excluded[0].Reason).Contains("XQuery or XSLT only");
+    }
+
+    [Test]
+    [Arguments("feature", "higherOrderFunctions")]
+    [Arguments("feature", "schemaImport")]
+    [Arguments("xml-version", "1.1")]
+    [Arguments("collation", "http://example.invalid/collation")]
+    public async Task Select_OtherDependencyTypes_NeverExclude(string type, string value)
+    {
+        var selection = Select(string.Empty, Dependency(type, value));
+
+        await Assert.That(selection.Selected.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Manifest_IsPinnedToOneCommitAndItsChecksum()
+    {
+        await Assert.That(Qt4Suite.Manifest.Key).IsEqualTo("qt4");
+        await Assert.That(Qt4Suite.Manifest.SourceUrl.AbsoluteUri).Contains(PinnedCommit);
+        await Assert.That(Qt4Suite.Manifest.Sha256).IsEqualTo(PinnedChecksum);
+        await Assert.That(Qt4Suite.Manifest.SubPath).IsEqualTo($"qt4tests-{PinnedCommit}");
+    }
+
+    [Test]
+    public async Task Counts_EqualTheSelectionOfThePinnedSuite(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var selection = await Qt4Suite.GetSelectionAsync(cancellationToken);
+
+        await Assert
+            .That(await File.ReadAllTextAsync(Qt4Suite.CountsFile, cancellationToken))
+            .IsEqualTo(Qt4Suite.FormatCounts(selection));
+        await Assert.That(selection.Selected.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task Baseline_ListsOnlySelectedCases_EachOnceInItsOwnFile(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var selection = await Qt4Suite.GetSelectionAsync(cancellationToken);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var testCase in selection.Selected)
+        {
+            _ = ids.Add(testCase.Id);
+        }
+
+        var stray = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (testSet, baseline) in Qt4Suite.LoadBaselines())
+        {
+            foreach (var id in baseline.Ids)
+            {
+                if (!ids.Contains(id) || !id.StartsWith($"{testSet}/", StringComparison.Ordinal) || !seen.Add(id))
+                {
+                    stray.Add($"{testSet}.txt: {id}");
+                }
+            }
+        }
+
+        await Assert.That(stray).IsEmpty();
+    }
+}

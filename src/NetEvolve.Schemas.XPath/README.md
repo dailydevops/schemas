@@ -313,6 +313,18 @@ Every 3.0 and 3.1 function of Functions and Operators that the engine does not p
 
 Collation-dependent behavior of other functions is covered by DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)), and schema-aware processing by [#52](https://github.com/dailydevops/schemas/issues/52), static typing by [#53](https://github.com/dailydevops/schemas/issues/53), see [Exclusions](#exclusions).
 
+### XPath 4.0
+
+The whole pinned QT4 suite runs against the `xpath4` binding (`XPathVersion.V40`), as the QT3 suite does for the earlier levels. The suite is the `master` branch of [qt4cg/qt4tests](https://github.com/qt4cg/qt4tests), pinned by commit `722ef04708942469ad7c2891bc6101e7ee457a39` (2026-12-23) and by checksum in `tests/conformance/suites/qt4.json`; it is fetched on first use and never committed.
+
+**Selection.** Every test set of the catalog is read. A case is selected when its `spec` dependencies include `XP40`, `XP40+`, or an earlier open-ended `XP` token (`XP10+` to `XP31+`); a case that applies to XQuery or XSLT only, or to one other XPath version, is excluded with that reason. No other dependency excludes a case: a case that needs a feature the engine lacks is a known failure, so the figures cannot hide a gap. The rules are in [`Qt4Selector.cs`](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt4/Qt4Selector.cs); `selected.txt` records the number of selected cases per test set.
+
+**Baseline policy.** A case that does not pass is listed in `tests/conformance/baselines/qt4/<test-set>.txt` as `<test-set>/<case-name>`, one file per test set. `Qt4ConformanceTests` runs one test per test set and fails on a regression (a failing case outside the file) and on a listed case that passes, so a case cannot leave or enter the baseline without a change to the file. A fix removes its cases from the files in the same change. Regenerate the files and the counts with the explicit test `Qt4ConformanceTests.Baseline_Regenerate`, also after a re-pin of the suite. The `Conformance` workflow runs the selection.
+
+<!-- conformance:xpath40-qt4:begin -->
+**25,420 of 33,814 decided cases pass, a rate of 75.1%** on `net10.0`. The other 8,394 are known failures, and 0 skipped cases do not count. The 8,394 baseline entries are the files of `tests/conformance/baselines/qt4`, one file per test set that has a known failure (372 of the selected test sets), and the run fails on a regression and on a listed case that passes.
+<!-- conformance:xpath40-qt4:end -->
+
 ## Limitations
 
 - **XPath 3.0 and 3.1 are not enabled.** `XPathStaticContext.WithVersion` accepts `V30` and `V31`, but `Compile` and `TryCompile` reject them with the engine error `XP0001`; only XPath 2.0 compiles. The syntax of 3.0 ([#328](https://github.com/dailydevops/schemas/issues/328)), `let`, the simple map operator, and string concatenation ([#355](https://github.com/dailydevops/schemas/issues/355)), and the syntax of 3.1 for maps, arrays, lookup, and arrow ([#356](https://github.com/dailydevops/schemas/issues/356)) are implemented behind the same gate. The math functions ([#329](https://github.com/dailydevops/schemas/issues/329)), `fn:analyze-string` ([#332](https://github.com/dailydevops/schemas/issues/332)), and `fn:format-integer` ([#330](https://github.com/dailydevops/schemas/issues/330)) exist in the function library and are gated to the later versions, so they are not callable through the public entry yet. Function items, inline functions, dynamic calls, and partial application ([#353](https://github.com/dailydevops/schemas/issues/353)) are implemented behind the same gate.

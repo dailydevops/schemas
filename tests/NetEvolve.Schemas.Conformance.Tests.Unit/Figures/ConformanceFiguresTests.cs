@@ -109,6 +109,7 @@ public class ConformanceFiguresTests
             ["NetEvolve.Schemas.XPath"] = new(10, 2, 3),
             ["NetEvolve.Schemas.XPath XPath 3.0 tier"] = new(1, 2, 1),
             ["NetEvolve.Schemas.XPath XPath 3.1 tier"] = new(3, 1, 0),
+            ["NetEvolve.Schemas.XPath XPath 4.0 QT4 selection"] = new(5, 2, 0),
         };
         foreach (var version in new[] { "1.0", "1.1" })
         {
@@ -186,6 +187,7 @@ public class ConformanceFiguresTests
             ["NetEvolve.Schemas.XPath"] = new(10, 2, 3),
             ["NetEvolve.Schemas.XPath XPath 3.0 tier"] = new(1, 2, 1),
             ["NetEvolve.Schemas.XPath XPath 3.1 tier"] = new(3, 1, 0),
+            ["NetEvolve.Schemas.XPath XPath 4.0 QT4 selection"] = new(5, 2, 0),
             ["NetEvolve.Schemas.Xml"] = new(9, 1, 5),
             ["NetEvolve.Schemas.Xml (editions one to four)"] = new(4, 0, 0),
             ["NetEvolve.Schemas.Xml (DTD validation)"] = new(7, 1, 2),

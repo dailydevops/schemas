@@ -1,0 +1,6 @@
+bin-to-octets/EXPath-binary-to-octets-001
+bin-to-octets/EXPath-binary-to-octets-002
+bin-to-octets/bin-to-octets1
+bin-to-octets/bin-to-octets2
+bin-to-octets/bin-to-octets3
+bin-to-octets/bin-to-octets4

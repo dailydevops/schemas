@@ -1,0 +1,5 @@
+bin-not/EXPath-binary-bitwise-not-001
+bin-not/EXPath-binary-bitwise-not-002
+bin-not/bin-not1
+bin-not/bin-not2
+bin-not/bin-not3

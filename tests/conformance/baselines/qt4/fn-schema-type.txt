@@ -1,0 +1,9 @@
+fn-schema-type/schema-type-001
+fn-schema-type/schema-type-002
+fn-schema-type/schema-type-003
+fn-schema-type/schema-type-004
+fn-schema-type/schema-type-005
+fn-schema-type/schema-type-006
+fn-schema-type/schema-type-007
+fn-schema-type/schema-type-008
+fn-schema-type/schema-type-009
