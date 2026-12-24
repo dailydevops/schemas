@@ -28,7 +28,10 @@ internal static class DurationDatatypes
     private static AtomicDescriptor<XsdDuration> Derive(DatatypeRegistry registry, string name, DurationKind kind) =>
         new(name, (AtomicDescriptor<XsdDuration>)registry.Get("duration"), null, [new DurationShapeFacet(kind)]);
 
-    private sealed class DurationMapping : ILexicalMapping<XsdDuration>, IFusedLexicalMapping<XsdDuration>
+    private sealed class DurationMapping
+        : ILexicalMapping<XsdDuration>,
+            IFusedLexicalMapping<XsdDuration>,
+            IWhitespaceFreeMapping
     {
         public WhitespaceMode Whitespace => WhitespaceMode.Collapse;
 

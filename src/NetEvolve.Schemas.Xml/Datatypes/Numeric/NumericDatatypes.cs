@@ -61,7 +61,10 @@ internal static class NumericDatatypes
             return new AtomicDescriptor<XsdInteger>(name, (AtomicDescriptor<XsdInteger>)r.Get(baseName), null, facets);
         });
 
-    private sealed class DecimalMapping : ILexicalMapping<XsdDecimal>, IFusedLexicalMapping<XsdDecimal>
+    private sealed class DecimalMapping
+        : ILexicalMapping<XsdDecimal>,
+            IFusedLexicalMapping<XsdDecimal>,
+            IWhitespaceFreeMapping
     {
         public WhitespaceMode Whitespace => WhitespaceMode.Collapse;
 

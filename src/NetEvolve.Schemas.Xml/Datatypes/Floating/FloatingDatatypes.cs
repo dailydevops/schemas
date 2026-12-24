@@ -38,7 +38,7 @@ internal static class FloatingDatatypes
     private static bool Same(double a, double b) =>
         double.IsNaN(a) ? double.IsNaN(b) : BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b);
 
-    private sealed class DoubleMapping : ILexicalMapping<double>, IFusedLexicalMapping<double>
+    private sealed class DoubleMapping : ILexicalMapping<double>, IFusedLexicalMapping<double>, IWhitespaceFreeMapping
     {
         public WhitespaceMode Whitespace => WhitespaceMode.Collapse;
 
@@ -66,7 +66,7 @@ internal static class FloatingDatatypes
         public bool IsIdentical(in double a, in double b, XsdVersion version) => Same(a, b);
     }
 
-    private sealed class SingleMapping : ILexicalMapping<float>, IFusedLexicalMapping<float>
+    private sealed class SingleMapping : ILexicalMapping<float>, IFusedLexicalMapping<float>, IWhitespaceFreeMapping
     {
         public WhitespaceMode Whitespace => WhitespaceMode.Collapse;
 

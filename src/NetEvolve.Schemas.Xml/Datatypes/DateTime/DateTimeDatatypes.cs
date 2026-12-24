@@ -20,7 +20,10 @@ internal static class DateTimeDatatypes
     private static DatatypeRegistration Register(string name, XsdDateTimeKind kind) =>
         new(name, XsdVersion.V10, r => new AtomicDescriptor<XsdDateTime>(name, r.Version, new Mapping(kind)));
 
-    internal sealed class Mapping : ILexicalMapping<XsdDateTime>, IFusedLexicalMapping<XsdDateTime>
+    internal sealed class Mapping
+        : ILexicalMapping<XsdDateTime>,
+            IFusedLexicalMapping<XsdDateTime>,
+            IWhitespaceFreeMapping
     {
         private readonly XsdDateTimeKind _kind;
 
