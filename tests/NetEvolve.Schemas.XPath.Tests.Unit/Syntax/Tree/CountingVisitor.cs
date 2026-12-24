@@ -153,6 +153,8 @@ internal sealed class CountingVisitor : SyntaxVisitor
 
     public override void VisitMapConstructor(MapConstructor node) => Count(node);
 
+    public override void VisitComputedNodeConstructor(ComputedNodeConstructor node) => Count(node);
+
     public override void VisitSquareArrayConstructor(SquareArrayConstructor node) => Count(node);
 
     public override void VisitCurlyArrayConstructor(CurlyArrayConstructor node) => Count(node);

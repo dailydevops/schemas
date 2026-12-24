@@ -13,6 +13,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Arrays;
 using NetEvolve.Schemas.XPath.Evaluation.Arrow;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
+using NetEvolve.Schemas.XPath.Evaluation.Construction;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Evaluation.Flow30;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
@@ -168,6 +169,7 @@ internal static class XPathEngine
         FunctionItemLowerings.Register(registry, activeHost);
         ArrayLowerings.Register(registry);
         LookupLowerings.Register(registry);
+        ComputedNodeConstructorLowering.Register(registry);
         registry.Register<MapConstructor>(
             static (node, context) => Functions.Maps.MapConstructorNode.Lower(node, context)
         );

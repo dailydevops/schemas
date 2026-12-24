@@ -339,6 +339,11 @@ internal abstract class SyntaxVisitor<TResult>
     /// <returns>The result.</returns>
     public virtual TResult? VisitMapConstructor(MapConstructor node) => default;
 
+    /// <summary>Visits a <see cref="ComputedNodeConstructor"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitComputedNodeConstructor(ComputedNodeConstructor node) => default;
+
     /// <summary>Visits a <see cref="SquareArrayConstructor"/>.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The result.</returns>
