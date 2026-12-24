@@ -7,6 +7,7 @@ using NetEvolve.Arguments;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Library.Core;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
@@ -315,6 +316,12 @@ internal sealed class XsltAccumulatorProvider
         var sink = _spare ?? new ItemSequenceSink(_names);
         _spare = null;
         var focus = new QueryFocus(node, 1, 1);
+        if (rule.Capture && node.Kind == XdmNodeKind.Element)
+        {
+            // XSLT 4.0, capturing accumulators: the rule sees a snapshot copy of the element; the pattern matched the original.
+            focus = new QueryFocus(new XPathNode(SnapshotFunction.Copy(node.Node, true)), 1, 1);
+        }
+
         QueryStatus status;
         if (rule.Use is not null)
         {

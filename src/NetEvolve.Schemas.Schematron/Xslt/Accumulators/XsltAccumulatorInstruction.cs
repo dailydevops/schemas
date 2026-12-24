@@ -234,6 +234,7 @@ internal sealed class XsltAccumulatorInstruction : IXsltInstruction
     {
         var ok = TryCompileMatch(context, element, out var match);
         ok &= TryReadPhase(context, element, out var atEnd);
+        ok &= TryReadCapture(context, element, atEnd, out var capture);
         QueryExpression? use = null;
         XsltBodyExecutable? body = null;
         var hasSelect = XsltElementReader.TryGetAttribute(element, "select", out var text);
@@ -258,7 +259,53 @@ internal sealed class XsltAccumulatorInstruction : IXsltInstruction
             ok &= XsltSequenceConstructor.TryCompile(context, element.Node.FirstChild, names, out body);
         }
 
-        return ok ? new XsltAccumulatorRule(match!, atEnd, use, body) : null;
+        return ok ? new XsltAccumulatorRule(match!, atEnd, use, body, capture) : null;
+    }
+
+    // The capture attribute exists under xslt4 only (XSLT 4.0, capturing accumulators); under xslt3 it is ignored.
+    private static bool TryReadCapture(XsltCompileContext context, XPathNode element, bool atEnd, out bool capture)
+    {
+        capture = false;
+        if (
+            !string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal)
+            || !XsltElementReader.TryGetAttribute(element, "capture", out var text)
+        )
+        {
+            return true;
+        }
+
+        switch (text.Trim())
+        {
+            case "yes" or "true" or "1":
+                capture = true;
+                break;
+            case "no" or "false" or "0":
+                break;
+            default:
+                XsltProblems.Report(
+                    context.Problems,
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The value '{text}' of the capture attribute of xsl:accumulator-rule is not a boolean.",
+                    element,
+                    AttributeConstraint
+                );
+                return false;
+        }
+
+        if (capture && !atEnd)
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "The xsl:accumulator-rule element specifies capture=\"yes\" without phase=\"end\".",
+                element,
+                "XTSE3355"
+            );
+            capture = false;
+            return false;
+        }
+
+        return true;
     }
 
     private static bool TryReadPhase(XsltCompileContext context, XPathNode element, out bool atEnd)
