@@ -65,25 +65,16 @@ internal sealed class XsltRecordInstruction : IXsltXslt4Instruction
             return false;
         }
 
-        if (
-            !XsltSequenceType.TryParse(
-                nameText.Trim(),
-                XsltRecordExpression.StaticsOf(element),
-                out var type,
-                out var diagnostic
-            )
+        // The name is in the table of the declared record types, so it is a valid sequence type; the parse cannot fail.
+        return !XsltSequenceType.TryParse(
+            nameText.Trim(),
+            XsltRecordExpression.StaticsOf(element),
+            out var type,
+            out var diagnostic
         )
-        {
-            XsltProblems.Report(
-                context.Problems,
-                SchematronDiagnosticCodes.ExpressionInvalid,
-                $"The record type '{nameText}' of xsl:record is not valid: {diagnostic.Message}",
-                element,
-                diagnostic.Code
-            );
-            return false;
-        }
-
-        return XsltMapInstruction.TryCompileMap(context, true, "xsl:record", type, out executable);
+            ? throw new InvalidOperationException(
+                $"The declared record type '{nameText}' is not a sequence type: {diagnostic.Message}"
+            )
+            : XsltMapInstruction.TryCompileMap(context, true, "xsl:record", type, out executable);
     }
 }
