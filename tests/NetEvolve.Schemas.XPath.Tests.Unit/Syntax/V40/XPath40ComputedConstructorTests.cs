@@ -163,6 +163,46 @@ public class XPath40ComputedConstructorTests
         await Assert.That(Run(expression)).IsEqualTo(expected);
 
     [Test]
+    [Arguments("count(document { document { element a { }, element b { } } }/*)", "integer:2")]
+    [Arguments("count(document { document { 'x', 'y' } }/text())", "integer:1")]
+    [Arguments(
+        "string(document { element a { comment { 'c' }, processing-instruction p { 'd' } } }/a/comment())",
+        "string:c"
+    )]
+    [Arguments("name(element a { processing-instruction p { 'd' } }/processing-instruction())", "string:p")]
+    [Arguments("string(element a { element b { attribute k { 'v' }, 't' } }/b/@k)", "string:v")]
+    [Arguments("string(element a { element b { attribute k { 'v' }, 't' } }/b)", "string:t")]
+    [Arguments("string(element a { attribute k { 'v' }, attribute j { 'w' } }/@j)", "string:w")]
+    [Arguments("name(element a { attribute p:k { 'v' } }/@*)", "string:p:k")]
+    [Arguments("namespace-uri(element a { attribute p:k { 'v' } }/@*) = 'urn:p'", "boolean:True")]
+    [Arguments("count(element p:a { element p:b { }, element p:c { } }/p:b)", "integer:1")]
+    [Arguments("count(element p:a { element p:b { }, element p:c { } }/*)", "integer:2")]
+    [Arguments("string(namespace-uri(element p:a { element p:b { } }/*))", "string:urn:p")]
+    [Arguments("count(element a { namespace n { 'urn:n' } }/namespace::n)", "integer:1")]
+    [Arguments("string(element a { namespace n { 'urn:n' } }/namespace::n)", "string:urn:n")]
+    [Arguments("count(element a { namespace n { 'urn:n' }, element b { } }/b/namespace::n)", "integer:1")]
+    [Arguments("string(namespace-uri(element { QName('urn:q', 'q:e') } { }))", "string:urn:q")]
+    [Arguments("string(namespace-uri(element Q{urn:u}e { }))", "string:urn:u")]
+    [Arguments("local-name(element { xs:QName('p:z') } { })", "string:z")]
+    [Arguments("string(element a { 1, 'b', text { 'c' }, 2, 3 })", "string:1 bc2 3")]
+    [Arguments("string(element a { text { '' }, 'x' })", "string:x")]
+    [Arguments("count(element a { text { '' } }/node())", "integer:0")]
+    [Arguments("count(element a { (), () }/node())", "integer:0")]
+    [Arguments("string(element a { xs:untypedAtomic('u'), true() })", "string:u true")]
+    [Arguments("string(comment { 1, 2 })", "string:1 2")]
+    [Arguments("string(processing-instruction p { 1, 2 })", "string:1 2")]
+    [Arguments("string(element a { element b { 'x' }, element c { 'y' } })", "string:xy")]
+    [Arguments("count(element a { 1 to 5 }/text())", "integer:1")]
+    [Arguments("element a { element b { } } is element a { element b { } }", "boolean:False")]
+    [Arguments("let $e := element a { } return $e is $e", "boolean:True")]
+    [Arguments("count(element Q{urn:u}a { element { QName('', 'b') } { } }/*)", "integer:1")]
+    [Arguments("namespace-uri(element Q{urn:u}a { element { QName('', 'b') } { } }/*) = ''", "boolean:True")]
+    [Arguments("count(for $i in 1 to 3 return element a { $i })", "integer:3")]
+    [Arguments("string-join(for $i in 1 to 3 return string(element a { $i }), ',')", "string:1,2,3")]
+    public async Task Evaluate_ContentAndNamespaces_InVersion40(string expression, string expected) =>
+        await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
     [Arguments("element { 1 } { }", "XPTY0004")]
     [Arguments("element { ('a', 'b') } { }", "XPTY0004")]
     [Arguments("element { () } { }", "XPTY0004")]
@@ -192,6 +232,7 @@ public class XPath40ComputedConstructorTests
         .Default.ToBuilder()
         .WithVersion(XPathVersion.V40)
         .WithNamespace("p", "urn:p")
+        .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
         .Build();
 
     private static string Run(string expression)
