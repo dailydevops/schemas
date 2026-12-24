@@ -1,12 +1,5 @@
-fn-function-annotations/fn-function-annotations-005
-fn-function-annotations/fn-function-annotations-006
 fn-function-annotations/fn-function-annotations-007
 fn-function-annotations/fn-function-annotations-008
-fn-function-annotations/fn-function-annotations-009
 fn-function-annotations/fn-function-annotations-010
 fn-function-annotations/fn-function-annotations-011
 fn-function-annotations/fn-function-annotations-012
-fn-function-annotations/fn-function-annotations-013
-fn-function-annotations/fn-function-annotations-014
-fn-function-annotations/fn-function-annotations-015
-fn-function-annotations/fn-function-annotations-016

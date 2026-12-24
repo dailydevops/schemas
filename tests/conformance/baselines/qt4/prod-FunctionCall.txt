@@ -1,6 +1,4 @@
 prod-FunctionCall/FunctionCall-438
-prod-FunctionCall/FunctionCall-442
-prod-FunctionCall/FunctionCall-444
 prod-FunctionCall/FunctionCall-445
 prod-FunctionCall/FunctionCall-464
 prod-FunctionCall/FunctionCall-465

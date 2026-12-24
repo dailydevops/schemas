@@ -4,6 +4,8 @@ prod-InstanceofExpr/instanceof124a
 prod-InstanceofExpr/instanceof125a
 prod-InstanceofExpr/instanceof126a
 prod-InstanceofExpr/instanceof127a
+prod-InstanceofExpr/instanceof132a
+prod-InstanceofExpr/instanceof133a
 prod-InstanceofExpr/instanceof402
 prod-InstanceofExpr/instanceof403
 prod-InstanceofExpr/instanceof404
