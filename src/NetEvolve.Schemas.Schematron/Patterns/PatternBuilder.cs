@@ -654,7 +654,7 @@ internal sealed class PatternBuilder(
             CommentTest => QueryNodeKinds.Comment,
             ProcessingInstructionTest => QueryNodeKinds.ProcessingInstruction,
             DocumentTest => QueryNodeKinds.Document,
-            AnyKindTest => QueryNodeKinds.Element
+            AnyKindTest or AnyXNodeTest => QueryNodeKinds.Element
                 | QueryNodeKinds.Text
                 | QueryNodeKinds.Comment
                 | QueryNodeKinds.ProcessingInstruction,

@@ -147,6 +147,14 @@ internal abstract class SyntaxVisitor
     /// <param name="node">The node.</param>
     public virtual void VisitAnyKindTest(AnyKindTest node) { }
 
+    /// <summary>Visits a <see cref="AnyXNodeTest"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitAnyXNodeTest(AnyXNodeTest node) { }
+
+    /// <summary>Visits a <see cref="JNodeType"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitJNodeType(JNodeType node) { }
+
     /// <summary>Visits a <see cref="DocumentTest"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitDocumentTest(DocumentTest node) { }

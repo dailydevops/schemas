@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -40,6 +41,9 @@ internal sealed partial class SequenceTypeInfo
     // The labeled record type of a labeled record test; null for every other type.
     private readonly LabeledRecordType? _labeled;
 
+    // The key constraint of a JNode test: null for every other type, and for jnode() and jnode(*) (any key, or none).
+    private readonly JNodeKey? _jnodeKey;
+
     private SequenceTypeInfo(
         ItemKind kind,
         XdmTypeId atomic,
@@ -49,9 +53,11 @@ internal sealed partial class SequenceTypeInfo
         bool emptySequence,
         XPathParameterType conversion,
         SequenceTypeInfo? memberType = null,
-        LabeledRecordType? labeled = null
+        LabeledRecordType? labeled = null,
+        JNodeKey? jnodeKey = null
     )
     {
+        _jnodeKey = jnodeKey;
         _memberType = memberType;
         _labeled = labeled;
         _kind = kind;
@@ -124,6 +130,19 @@ internal sealed partial class SequenceTypeInfo
                     : new(ItemKind.Atomic, bound.Type, null, null, syntax.Occurrence, false, conversion);
             case KindItemType kind:
                 return new(ItemKind.Node, default, NodeKey(kind.Test), null, syntax.Occurrence, false, conversion);
+            case JNodeType jnode:
+                return new(
+                    ItemKind.JNode,
+                    default,
+                    null,
+                    null,
+                    syntax.Occurrence,
+                    false,
+                    conversion,
+                    jnode.ValueType is null ? null : Bind(jnode.ValueType, context),
+                    null,
+                    JNodeKey.Create(jnode, context)
+                );
             case AnyFunctionTest:
                 return new(ItemKind.Function, default, null, null, syntax.Occurrence, false, conversion);
             case TypedFunctionTest typed:
@@ -246,6 +265,15 @@ internal sealed partial class SequenceTypeInfo
                     || (other._kind == ItemKind.Atomic && other._atomic == AnyAtomic);
             case ItemKind.Node:
                 return other._kind == ItemKind.Node && NodeIsSubtype(_node, other._node);
+            case ItemKind.JNode:
+                // jnode(C, T) <= jnode(*, T) <= jnode(), jnode(()) <= jnode(*), and every JNode is a node() (XPath 4.0, Subtyping JNodes).
+                return other._kind switch
+                {
+                    ItemKind.Node => other._node is null,
+                    ItemKind.JNode => JNodeKey.IsSubtype(_jnodeKey, other._jnodeKey)
+                        && (other._memberType is null || (_memberType ?? AnyItems).IsSubtypeOf(other._memberType)),
+                    _ => false,
+                };
             case ItemKind.Function:
                 return other._kind == ItemKind.Function
                     && (other.Function is null || (Function is not null && Function.IsSubtypeOf(other.Function)));
@@ -317,7 +345,7 @@ internal sealed partial class SequenceTypeInfo
     }
 
     private SequenceTypeInfo WithOccurrence(Occurrence occurrence) =>
-        new(_kind, _atomic, _node, Function, occurrence, _emptySequence, Conversion, _memberType, _labeled);
+        new(_kind, _atomic, _node, Function, occurrence, _emptySequence, Conversion, _memberType, _labeled, _jnodeKey);
 
     private static bool IsNumeric(XdmTypeId type) =>
         XdmTypes.IsDerivedFrom(type, XdmTypeId.XsDecimal)
@@ -337,6 +365,12 @@ internal sealed partial class SequenceTypeInfo
             return false;
         }
 
+        // Every kind test other than node() describes XNodes, and so does xnode() (XPath 4.0, JNode Types).
+        if (string.Equals(super, XNodeKey, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
         if (string.Equals(sub, super, StringComparison.Ordinal))
         {
             return true;
@@ -351,6 +385,7 @@ internal sealed partial class SequenceTypeInfo
         test switch
         {
             AnyKindTest => null,
+            AnyXNodeTest => XNodeKey,
             ElementTest element => $"element({Name(element)},{Name(element.TypeName)})",
             AttributeTest attribute => $"attribute({Name(attribute)},{Name(attribute.TypeName)})",
             DocumentTest { Element: { } element } => $"document-node({NodeKey(element)})",
@@ -390,5 +425,45 @@ internal sealed partial class SequenceTypeInfo
         Array = 6,
         Labeled = 7,
         AnyRecord = 8,
+        JNode = 9,
+    }
+
+    private const string XNodeKey = "xnode()";
+
+    // The key constraint of a JNode test.
+    private sealed class JNodeKey
+    {
+        private readonly JNodeKeySelector _selector;
+        private readonly XdmItem _key;
+
+        private JNodeKey(JNodeKeySelector selector, XdmItem key)
+        {
+            _selector = selector;
+            _key = key;
+        }
+
+        // jnode() and jnode(*) do not constrain the key, so they have no constraint at all.
+        public static JNodeKey? Create(JNodeType syntax, XPathStaticContext context)
+        {
+            var matcher = JNodeTypeMatcher.Create(syntax, context);
+            return matcher.Selector is JNodeKeySelector.Root or JNodeKeySelector.Constant
+                ? new JNodeKey(matcher.Selector, matcher.Key)
+                : null;
+        }
+
+        public static bool IsSubtype(JNodeKey? sub, JNodeKey? super)
+        {
+            if (super is null)
+            {
+                return true;
+            }
+
+            if (sub is null || sub._selector != super._selector)
+            {
+                return false;
+            }
+
+            return sub._selector == JNodeKeySelector.Root || MapKeys.SameKey(in sub._key, in super._key);
+        }
     }
 }
