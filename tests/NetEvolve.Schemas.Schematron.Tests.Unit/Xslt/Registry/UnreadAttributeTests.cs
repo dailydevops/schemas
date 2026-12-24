@@ -66,12 +66,6 @@ public class UnreadAttributeTests
         "select",
         "<xsl:analyze-string select=\"'a'\" regex=\"a\"><xsl:non-matching-substring select=\"1\"/></xsl:analyze-string>"
     )]
-    [Arguments("map", "select", "<xsl:map select=\"map {}\"/>")]
-    [Arguments(
-        "map",
-        "duplicates",
-        "<xsl:map duplicates=\"use-last\"><xsl:map-entry key=\"1\" select=\"1\"/></xsl:map>"
-    )]
     [Arguments("sequence", "as", "<xsl:sequence select=\"1\" as=\"xs:integer\"/>")]
     [Arguments("evaluate", "trusted", "<xsl:evaluate xpath=\"'1'\" trusted=\"yes\"/>")]
     public async Task Xslt4_AttributeNotRead_IsRejectedWithAnErrorThatNamesIt(

@@ -28,7 +28,6 @@ internal static class XsltUnreadAttributes
         ["analyze-string"] = ["compiled-regex"],
         ["matching-substring"] = ["select"],
         ["non-matching-substring"] = ["select"],
-        ["map"] = ["select", "duplicates"],
         ["sequence"] = ["as"],
         ["evaluate"] = ["trusted"],
     };
