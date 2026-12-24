@@ -1,5 +1,4 @@
 prod-ExtensionExpr/K-ExtensionExpression-3
-prod-ExtensionExpr/K-ExtensionExpression-4
 prod-ExtensionExpr/K-ExtensionExpression-5
 prod-ExtensionExpr/K-ExtensionExpression-6
 prod-ExtensionExpr/K-ExtensionExpression-7
@@ -7,7 +6,6 @@ prod-ExtensionExpr/K-ExtensionExpression-8
 prod-ExtensionExpr/K2-ExtensionExpression-1
 prod-ExtensionExpr/K2-ExtensionExpression-11
 prod-ExtensionExpr/K2-ExtensionExpression-12
-prod-ExtensionExpr/K2-ExtensionExpression-17
 prod-ExtensionExpr/K2-ExtensionExpression-2
 prod-ExtensionExpr/K2-ExtensionExpression-3
 prod-ExtensionExpr/K2-ExtensionExpression-4
