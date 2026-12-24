@@ -19,6 +19,8 @@ internal sealed class XsltApplyTemplatesExecutable : XsltExecutable, IXsltSlotRe
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
     private readonly string _mode;
+    private readonly string? _separator;
+    private readonly AttributeValueTemplate? _separatorTemplate;
 
     internal XsltApplyTemplatesExecutable(
         QueryExpression select,
@@ -26,7 +28,9 @@ internal sealed class XsltApplyTemplatesExecutable : XsltExecutable, IXsltSlotRe
         XsltCallArgument[] arguments,
         int slotEnd,
         DocumentLocation location,
-        string mode = XsltModes.Default
+        string mode = XsltModes.Default,
+        string? separator = null,
+        AttributeValueTemplate? separatorTemplate = null
     )
     {
         ArgumentNullException.ThrowIfNull(select);
@@ -39,7 +43,11 @@ internal sealed class XsltApplyTemplatesExecutable : XsltExecutable, IXsltSlotRe
         SlotEnd = slotEnd;
         _location = location;
         _mode = mode;
-        var slots = new SlotSet().Add(select);
+        _separator = separator;
+        _separatorTemplate = separatorTemplate;
+        var slots = new SlotSet()
+            .Add(select)
+            .Add(separatorTemplate is null ? default : separatorTemplate.ReferencedSlots);
         foreach (var key in keys)
         {
             _ = slots.Add(key);
@@ -109,6 +117,25 @@ internal sealed class XsltApplyTemplatesExecutable : XsltExecutable, IXsltSlotRe
             values[i] = new XsltTemplateArgument(argument.Key, argument.Tunnel, value);
         }
 
-        return caller.TryApply(frame, sink, items, _keys.Length == 0 ? null : order, values, _location, _mode);
+        // The separator is an attribute value template of the focus of the instruction, evaluated once (XSLT 4.0 apply-templates-separator).
+        var separator = _separator;
+        if (
+            _separatorTemplate is not null
+            && _separatorTemplate.TryEvaluate(frame, in _location, out separator) == QueryStatus.Problem
+        )
+        {
+            return QueryStatus.Problem;
+        }
+
+        return caller.TryApply(
+            frame,
+            sink,
+            items,
+            _keys.Length == 0 ? null : order,
+            values,
+            _location,
+            _mode,
+            separator
+        );
     }
 }

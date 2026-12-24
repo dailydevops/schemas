@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -42,6 +43,13 @@ internal sealed class XsltApplyTemplatesInstruction : IXsltInstruction
 
         var text = XsltElementReader.TryGetAttribute(element, "select", out var written) ? written : DefaultSelect;
         ok &= FlowCompile.TryCompileExpression(context, text, QueryExpressionKind.Value, out var select);
+        string? separator = null;
+        AttributeValueTemplate? separatorTemplate = null;
+        if (string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal))
+        {
+            ok &= FlowCompile.TryReadTemplate(context, element, "separator", out separator, out separatorTemplate);
+        }
+
         var keys = new List<XsltSortKey>();
         ok &= XsltSortInstruction.TryReadKeys(context, keys, out var first);
         var names = new List<string>(context.Scope.VariableNames);
@@ -59,7 +67,9 @@ internal sealed class XsltApplyTemplatesInstruction : IXsltInstruction
             arguments.ToArray(),
             XsltSortKey.MaxSlotEnd(sorts, names.Count),
             XsltElementResolver.LocationOf(element, null),
-            mode
+            mode,
+            separator,
+            separatorTemplate
         );
         return true;
     }

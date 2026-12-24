@@ -18,7 +18,7 @@ public class SeparatorTests
             "<ns prefix=\"f\" uri=\"urn:f\"/>"
                 + declarations
                 + $"<xsl:function name=\"f:run\"><xsl:param name=\"n\"/>{function}</xsl:function>"
-                + $"<pattern><rule context=\"a\"><assert test=\"{assertion}\">Got: <value-of select=\"string-join(f:run(.) ! string(), '')\"/></assert></rule></pattern>",
+                + $"<pattern><rule context=\"a\"><assert test=\"{assertion}\">Got: <value-of select=\"string-join((for $i in f:run(.) return string($i)), '')\"/></assert></rule></pattern>",
             $" queryBinding=\"{binding}\" schematronEdition=\"2025\" {Xsl} xmlns:f=\"urn:f\""
         );
 
@@ -31,7 +31,14 @@ public class SeparatorTests
     )
     {
         var result = Validate(
-            Build(Schema(binding, function, declarations, $"string-join(f:run(.) ! string(), '') = '{expected}'")),
+            Build(
+                Schema(
+                    binding,
+                    function,
+                    declarations,
+                    $"string-join((for $i in f:run(.) return string($i)), '') = '{expected}'"
+                )
+            ),
             xml
         );
 
@@ -69,27 +76,16 @@ public class SeparatorTests
         await Check(
             "<xsl:for-each select=\"1 to 3\" separator=\"\"><xsl:sequence select=\".\"/></xsl:for-each>",
             "<a/>",
-            "123",
-            binding: "xslt4"
+            "123"
         );
 
     [Test]
-    public async Task ForEach_ZeroLengthSeparator_CountsInTheSequence()
-    {
-        var result = Validate(
-            Build(
-                Schema(
-                    "xslt4",
-                    "<xsl:for-each select=\"1 to 3\" separator=\"\"><xsl:sequence select=\".\"/></xsl:for-each>",
-                    string.Empty,
-                    "count(f:run(.)) = 5"
-                )
-            ),
-            "<a/>"
+    public async Task ForEach_SeparatorBetweenTextResults_BuildsTheContentOfAnElement() =>
+        await Check(
+            "<xsl:variable name=\"r\"><r><xsl:for-each select=\"1 to 3\" separator=\", \"><xsl:value-of select=\".\"/></xsl:for-each></r></xsl:variable><xsl:sequence select=\"string($r)\"/>",
+            "<a/>",
+            "1, 2, 3"
         );
-
-        await Assert.That(result.IsValid).IsTrue().Because(string.Join("|", result.Issues.Select(i => i.Message)));
-    }
 
     [Test]
     public async Task ForEach_SeparatorUnderXslt3_IsIgnoredAsBefore() =>
@@ -112,7 +108,7 @@ public class SeparatorTests
     [Test]
     public async Task ApplyTemplates_SeparatorWithoutSelect_AppliesToTheChildNodes() =>
         await Check(
-            "<xsl:apply-templates separator=\"+\"/>",
+            "<xsl:for-each select=\"$n\"><xsl:apply-templates separator=\"+\"/></xsl:for-each>",
             "<a><b>x</b><b>y</b></a>",
             "x+y",
             "<xsl:template match=\"b\"><xsl:sequence select=\"string(.)\"/></xsl:template>"

@@ -1,8 +1,10 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 
+using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
 
@@ -43,6 +45,13 @@ internal sealed class XsltForEachInstruction : IXsltInstruction
             ok = false;
         }
 
+        string? separator = null;
+        AttributeValueTemplate? separatorTemplate = null;
+        if (string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal))
+        {
+            ok &= FlowCompile.TryReadTemplate(context, element, "separator", out separator, out separatorTemplate);
+        }
+
         var keys = new List<XsltSortKey>();
         ok &= XsltSortInstruction.TryReadKeys(context, keys, out var first);
         ok &= FlowCompile.TryCompileBody(context, first, out var body, out var slotEnd);
@@ -56,6 +65,8 @@ internal sealed class XsltForEachInstruction : IXsltInstruction
             keys.ToArray(),
             body,
             slotEnd,
+            separator,
+            separatorTemplate,
             XsltElementResolver.LocationOf(element, null)
         );
         return true;

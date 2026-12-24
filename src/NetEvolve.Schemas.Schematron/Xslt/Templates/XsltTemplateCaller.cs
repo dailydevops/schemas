@@ -268,6 +268,7 @@ internal sealed class XsltTemplateCaller
     /// <param name="arguments">The evaluated <c>xsl:with-param</c> values; the built-in rule passes them on to the children.</param>
     /// <param name="location">The location of the <c>xsl:apply-templates</c> element.</param>
     /// <param name="mode">The key of the mode, or <see cref="XsltModes.Current"/> for the mode of the running rule.</param>
+    /// <param name="separator">The text node that follows the result of every item but the last, or <see langword="null"/> for none.</param>
     /// <returns><see cref="QueryStatus.Problem"/> when an item is no node, or a match or a body failed.</returns>
     /// <exception cref="OperationCanceledException">The token of the frame is canceled.</exception>
     internal QueryStatus TryApply(
@@ -277,7 +278,8 @@ internal sealed class XsltTemplateCaller
         int[]? order,
         XsltTemplateArgument[] arguments,
         DocumentLocation location,
-        string mode = XsltModes.Default
+        string mode = XsltModes.Default,
+        string? separator = null
     )
     {
         ArgumentNullException.ThrowIfNull(frame);
@@ -298,6 +300,11 @@ internal sealed class XsltTemplateCaller
             {
                 frame.CancellationToken.ThrowIfCancellationRequested();
                 var item = items.Get(order is null ? i : order[i]);
+                if (i > 0 && separator is not null)
+                {
+                    sink.Text(separator.AsSpan());
+                }
+
                 frame.Focus = QueryFocus.ForItem(in item, i + 1, -1, items);
                 var status = item.TryGetNode(out var node)
                     ? TryApplyTo(frame, sink, in node, arguments, location)
