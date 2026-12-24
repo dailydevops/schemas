@@ -275,6 +275,26 @@ public class DirectConstructorTests
     public async Task BoundaryWhitespace_Preserved_SurvivesDerivedNamespaceScopes(string query, string expected) =>
         await Assert.That(Eval(query, Preserving()).Value).IsEqualTo(expected);
 
+    // The prefix xml may be bound to its own namespace (3.7.1.2); the declaration adds nothing to the element. xml:id is normalized like an ID.
+    [Test]
+    [Arguments("<e xmlns:xml=\"http://www.w3.org/XML/1998/namespace\"/>", "<e></e>")]
+    [Arguments("<e xml:id=\" ab  c\td \"/>", "<e xml:id=\"ab c d\"></e>")]
+    [Arguments("<elem xml:id=\" a{'b c d',' '}\"/>", "<elem xml:id=\"ab c d\"></elem>")]
+    [Arguments("string(exactly-one(<e xml:id=\" ab c d \"/>/@*))", "ab c d")]
+    [Arguments("<e other=\" ab  c \"/>", "<e other=\" ab  c \"></e>")]
+    public async Task XmlNamespaceAndXmlId_FollowTheRulesOfTheSpecification(string query, string expected) =>
+        await Assert.That(Eval(query, WithPrefixes()).Value).IsEqualTo(expected);
+
+    [Test]
+    [Arguments(
+        "<e xmlns:xml=\"http://www.w3.org/XML/1998/namespace\" xmlns:xml=\"http://www.w3.org/XML/1998/namespace\"/>",
+        "XQST0071"
+    )]
+    [Arguments("<e xmlns:p=\"http://www.w3.org/2000/xmlns/\"/>", "XQST0070")]
+    [Arguments("<e xmlns=\"http://www.w3.org/XML/1998/namespace\"/>", "XQST0070")]
+    public async Task ReservedNamespaceDeclarations_RaiseTheCode(string query, string code) =>
+        await Assert.That(Eval(query, WithPrefixes()).Code).IsEqualTo(code);
+
     [Test]
     public async Task BoundarySpace_DefaultsToStrip() =>
         await Assert
