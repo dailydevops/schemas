@@ -102,7 +102,7 @@ internal static class KeywordCalls
             "()" => new ParenthesizedExpression(node.Location, null),
             "{}" => new MapConstructor(node.Location, []),
             "." => new ContextItemExpression(node.Location),
-            _ when text[0] is '"' or '\'' => new StringLiteral(node.Location, text[1..^1]),
+            _ when text[0] is '"' or '\'' => new StringLiteral(node.Location, text.Substring(1, text.Length - 2)),
             _ => new IntegerLiteral(node.Location, text),
         };
     }
