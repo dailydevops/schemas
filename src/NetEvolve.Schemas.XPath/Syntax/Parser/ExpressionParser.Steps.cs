@@ -109,7 +109,7 @@ internal ref partial struct ExpressionParser
                 return new AxisStep(Span(start), Axis.Parent, new AnyKindTest(dots.Span), dotPredicates);
             case XPathTokenKind.At:
                 _ = Advance();
-                return CreateAxisStep(start, Axis.Attribute, ParseNodeTest());
+                return CreateAxisStep(start, Axis.Attribute, ParseAxisNodeTest());
             case XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName:
                 var next = PeekKind();
                 if (next == XPathTokenKind.Hash)
@@ -120,7 +120,7 @@ internal ref partial struct ExpressionParser
                 if (_current.Kind == XPathTokenKind.Name && next == XPathTokenKind.ColonColon)
                 {
                     var axis = ParseAxisName();
-                    return CreateAxisStep(start, axis, ParseNodeTest());
+                    return CreateAxisStep(start, axis, ParseAxisNodeTest());
                 }
 
                 if (next == XPathTokenKind.LeftParen && !IsKindTestName(_current))
@@ -178,6 +178,38 @@ internal ref partial struct ExpressionParser
         _ = Advance();
         Expect(XPathTokenKind.ColonColon);
         return axis;
+    }
+
+    // XPath 4.0 [NodeTest] after an explicit axis or "@": a UnionNodeTest "(" SimpleNodeTest ("|" SimpleNodeTest)* ")", a
+    // DynamicNodeTest (an enclosed expression), or a SimpleNodeTest. Without an axis only a SimpleNodeTest can start a step.
+    private NodeTest ParseAxisNodeTest()
+    {
+        if (!_v40)
+        {
+            return ParseNodeTest();
+        }
+
+        var start = _current.Span.Offset;
+        if (Accept(XPathTokenKind.LeftParen))
+        {
+            List<NodeTest> alternatives = [ParseNodeTest()];
+            while (Accept(XPathTokenKind.Pipe))
+            {
+                alternatives.Add(ParseNodeTest());
+            }
+
+            Expect(XPathTokenKind.RightParen);
+            return new UnionNodeTest(Span(start), alternatives);
+        }
+
+        if (Accept(XPathTokenKind.LeftBrace))
+        {
+            var content = _current.Kind == XPathTokenKind.RightBrace ? null : ParseExpr();
+            Expect(XPathTokenKind.RightBrace);
+            return new DynamicNodeTest(Span(start), content);
+        }
+
+        return ParseNodeTest();
     }
 
     // [31] NodeTest, [32] NameTest, [33] WildcardNode

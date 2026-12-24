@@ -120,6 +120,10 @@ internal sealed class CountingVisitor : SyntaxVisitor
 
     public override void VisitNamespaceNodeTest(NamespaceNodeTest node) => Count(node);
 
+    public override void VisitUnionNodeTest(UnionNodeTest node) => Count(node);
+
+    public override void VisitDynamicNodeTest(DynamicNodeTest node) => Count(node);
+
     public override void VisitAnyFunctionTest(AnyFunctionTest node) => Count(node);
 
     public override void VisitNamedFunctionReference(NamedFunctionReference node) => Count(node);

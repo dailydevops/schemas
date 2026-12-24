@@ -110,6 +110,10 @@ internal sealed class KindNameVisitor : SyntaxVisitor<string>
 
     public override string? VisitNamespaceNodeTest(NamespaceNodeTest node) => nameof(NamespaceNodeTest);
 
+    public override string? VisitUnionNodeTest(UnionNodeTest node) => nameof(UnionNodeTest);
+
+    public override string? VisitDynamicNodeTest(DynamicNodeTest node) => nameof(DynamicNodeTest);
+
     public override string? VisitAnyFunctionTest(AnyFunctionTest node) => nameof(AnyFunctionTest);
 
     public override string? VisitNamedFunctionReference(NamedFunctionReference node) => nameof(NamedFunctionReference);

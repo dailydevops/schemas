@@ -20,7 +20,7 @@ This page audits the grammar of the `V40` language version of `NetEvolve.Schemas
 3. The evidence column names the TUnit test class that proves the construct on `main`; paths are relative to `tests/NetEvolve.Schemas.XPath.Tests.Unit/`. For productions of XPath 2.0 to 3.1, the class is the parser test of that version. A gap has no test yet; its issue describes the failing test (test first).
 4. Probes use the variables `$d` (a document node), `$f` (an inline function), `$m` (a map with a function), and `$x`, which a wrapper `let` binds.
 
-Totals: **117** supported, **57** gap (each with an issue), **2** out of scope with a reason. XQuery-only productions are listed separately below.
+Totals: **119** supported, **55** gap (each with an issue), **2** out of scope with a reason. XQuery-only productions are listed separately below.
 
 ## Project extension
 
@@ -105,9 +105,9 @@ The ternary `C ?? T !! E` is parsed under `V40` but is not a production of the p
 | `Axis` | gap | `$d/following-or-self::node()` | failing test described in #2831 |
 | `AbbreviatedStep` | supported | `$d/@*` | `Syntax/Parser/XPathParserTests.cs` |
 | `NodeTest` | supported | `$d/a` | `Syntax/Parser/XPathParserTests.cs` |
-| `UnionNodeTest` | gap | `$d/child::(a\|b)` | failing test described in #2832 |
+| `UnionNodeTest` | supported | `$d/child::(a\|b)` | `Syntax/V40/XPath40UnionAndDynamicNodeTestTests.cs` |
 | `SimpleNodeTest` | supported | `$d/a` | `Syntax/Parser/XPathParserTests.cs` |
-| `DynamicNodeTest` | gap | `$d/child::{'a'}` | failing test described in #2832 |
+| `DynamicNodeTest` | supported | `$d/child::{'a'}` | `Syntax/V40/XPath40UnionAndDynamicNodeTestTests.cs` |
 | `TypeTest` | supported | `$d/node()` | `Syntax/Parser/XPathParserTests.cs` |
 | `Selector` | supported | `$d/a` | `Syntax/Parser/XPathParserTests.cs` |
 | `NameTest` | supported | `$d/a` | `Syntax/Parser/XPathParserTests.cs` |

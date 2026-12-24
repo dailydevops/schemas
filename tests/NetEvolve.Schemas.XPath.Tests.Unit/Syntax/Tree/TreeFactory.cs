@@ -190,6 +190,8 @@ internal sealed class TreeFactory
             )),
             Make(s => new InstanceOfExpression(s, Var("x"), SeqType(Make(p => new ParenthesizedItemType(p, Item()))))),
             Make(s => new InstanceOfExpression(s, Var("x"), SeqType(KindItem(Make(p => new NamespaceNodeTest(p)))))),
+            Step(Axis.Child, Make(s => new UnionNodeTest(s, [Name(), Text()]))),
+            Step(Axis.Child, Make(s => new DynamicNodeTest(s, Str()))),
             Make(s => new InstanceOfExpression(s, Var("x"), SeqType(KindItem(AnyKind())))),
             Make(s => new MapConstructor(s, [Make(e => new MapEntry(e, Str(), Int()))])),
             Make(s => new SquareArrayConstructor(s, [Int(), Int("2")])),
