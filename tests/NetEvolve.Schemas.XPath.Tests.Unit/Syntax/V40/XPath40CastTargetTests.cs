@@ -138,5 +138,27 @@ public class XPath40CastTargetTests
     public async Task Evaluate_CastThatFails_RaisesTheErrorOfTheCast(string expression, string code) =>
         await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo(code);
 
+    [Test]
+    [Arguments("xs:QName('a') cast as (xs:QName | xs:string)", "kind:QName")]
+    [Arguments("1 cast as (xs:date | (xs:string | xs:integer))", "integer:1")]
+    [Arguments("1 cast as (xs:date | enum('1'))", "string:1")]
+    [Arguments("'z' cast as (enum('a') | enum('z'))", "string:z")]
+    [Arguments("(map{'a': 'x'} cast as (record(a as xs:integer) | map(*)))?a", "string:x")]
+    public async Task Evaluate_Cast_ThroughNestedAndMixedAlternatives_TakesTheFirstThatSucceeds(
+        string expression,
+        string expected
+    ) => await Assert.That(Run(expression)).StartsWith(expected);
+
+    [Test]
+    [Arguments("(1, 2) castable as (xs:integer | xs:string)", "boolean:False")]
+    [Arguments("[1, 2] castable as (xs:integer | xs:string)", "boolean:False")]
+    [Arguments("map{} castable as enum('a')", "boolean:False")]
+    [Arguments("xs:QName('a') castable as enum('a')", "boolean:True")]
+    [Arguments("() castable as (xs:integer | xs:string)?", "boolean:True")]
+    public async Task Evaluate_Castable_ForAtomizingAlternatives_ReportsTheOutcome(
+        string expression,
+        string expected
+    ) => await Assert.That(Run(expression)).IsEqualTo(expected);
+
     private static string Run(string expression) => FunctionItemFixture.Run(expression, version: XPathVersion.V40);
 }

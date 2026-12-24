@@ -143,11 +143,19 @@ internal sealed class TypedCastPlan
         // The atomized operand when it is a single value; a casting arm takes nothing else.
         protected static bool TryAtomize(in XdmSequence operand, XPathEvaluationContext context, out XdmItem value)
         {
-            var atomized = XPathAtomization.Atomize(operand, context.Annotations);
-            if (atomized.Count == 1)
+            // An item without a typed value (a map, a function) leaves this alternative; another one may take the item.
+            try
             {
-                value = atomized[0];
-                return true;
+                var atomized = XPathAtomization.Atomize(operand, context.Annotations);
+                if (atomized.Count == 1)
+                {
+                    value = atomized[0];
+                    return true;
+                }
+            }
+            catch (XPathException exception) when (exception.Diagnostic.QName.LocalName == "FOTY0013")
+            {
+                // Falls through to the failure below.
             }
 
             value = default;
