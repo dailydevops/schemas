@@ -76,7 +76,10 @@ internal sealed class PatternBuilder(
                 lowest = Math.Min(lowest, priorities[i]);
             }
 
-            Array.Fill(priorities, lowest);
+            for (var i = 0; i < priorities.Length; i++)
+            {
+                priorities[i] = lowest;
+            }
         }
 
         plan = new PatternPlan(
