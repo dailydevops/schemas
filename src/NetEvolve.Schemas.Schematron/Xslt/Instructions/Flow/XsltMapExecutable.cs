@@ -17,6 +17,8 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
     private readonly bool _keywords;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
+    private readonly XsltSequenceType? _recordType;
+    private readonly string _instruction;
 
     internal XsltMapExecutable(
         XsltBodyExecutable? body,
@@ -24,9 +26,13 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
         QueryExpression? onDuplicates,
         bool keywords,
         int slotEnd,
-        DocumentLocation location
+        DocumentLocation location,
+        XsltSequenceType? recordType = null,
+        string instruction = "xsl:map"
     )
     {
+        _recordType = recordType;
+        _instruction = instruction;
         _body = body;
         _select = select;
         _onDuplicates = onDuplicates;
@@ -128,12 +134,36 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
                         frame,
                         _location,
                         "XTDE3365",
-                        "Two entries of xsl:map have the same key."
+                        $"Two entries of {_instruction} have the same key."
                     );
                 }
 
                 merged = merged.Put(entry.Key, entry.Value);
             }
+        }
+
+        if (_recordType is not null)
+        {
+            // xsl:record: the map is coerced to the labeled record type, which labels it, applies the defaults and the fixed fields, and checks the constraint.
+            var value = XdmSequence.Create([XdmItem.FromFunction(merged)]);
+            if (!_recordType.TryConvert(in value, out var record, out var diagnostic))
+            {
+                return frame.Fail(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.EvaluationFailed,
+                        $"The map of xsl:record does not match the record type '{_recordType.Text}': {diagnostic.Message}",
+                        _location,
+                        diagnostic.Code
+                    )
+                );
+            }
+
+            for (var i = 0; i < record.Count; i++)
+            {
+                sink.Item(record[i]);
+            }
+
+            return ConstructionOutput.Surface(frame, sink, _location);
         }
 
         sink.Item(XdmItem.FromFunction(merged));
@@ -164,8 +194,8 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
                 _location,
                 "XPTY0004",
                 _keywords
-                    ? "The duplicates attribute of xsl:map must evaluate to a keyword or one function item."
-                    : "The on-duplicates attribute of xsl:map must evaluate to one function item."
+                    ? $"The duplicates attribute of {_instruction} must evaluate to a keyword or one function item."
+                    : $"The on-duplicates attribute of {_instruction} must evaluate to one function item."
             );
             return false;
         }
@@ -235,7 +265,7 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
                     frame,
                     _location,
                     "FOJS0003",
-                    "Two entries of xsl:map have the same key and duplicates is reject."
+                    $"Two entries of {_instruction} have the same key and duplicates is reject."
                 );
                 return false;
             default:
@@ -243,12 +273,17 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
                     frame,
                     _location,
                     "FOJS0005",
-                    $"The value '{keyword}' of the duplicates attribute of xsl:map is not a valid keyword."
+                    $"The value '{keyword}' of the duplicates attribute of {_instruction} is not a valid keyword."
                 );
                 return false;
         }
     }
 
     private QueryStatus NotMap(XsltFrame frame) =>
-        ConstructionOutput.Error(frame, _location, "XTTE3375", "The content of xsl:map must produce maps only.");
+        ConstructionOutput.Error(
+            frame,
+            _location,
+            "XTTE3375",
+            $"The content of {_instruction} must produce maps only."
+        );
 }

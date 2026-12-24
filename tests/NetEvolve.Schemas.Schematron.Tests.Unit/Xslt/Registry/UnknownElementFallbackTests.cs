@@ -30,7 +30,6 @@ public class UnknownElementFallbackTests
         $"<xsl:{name}><xsl:fallback><xsl:sequence select=\"1\"/></xsl:fallback></xsl:{name}>";
 
     [Test]
-    [Arguments("record")]
     [Arguments("field")]
     [Arguments("package-location")]
     public async Task Xslt4_ElementOfXslt40WithFallback_IsRejectedWithAnErrorThatNamesIt(string name)

@@ -5,7 +5,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 
 /// <summary>
 /// The registration file of the labeled record type declaration: its module initializer stages <see cref="Register"/> into the shared
-/// catalog (design #150 EP-10, option A). The folder registers <c>xsl:record-type</c>, a declaration of XSLT 4.0.
+/// catalog (design #150 EP-10, option A). The folder registers <c>xsl:record-type</c>, a declaration, and <c>xsl:record</c>, an instruction, of XSLT 4.0.
 /// </summary>
 internal static class Registration
 {
@@ -25,5 +25,6 @@ internal static class Registration
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.Add(new XsltRecordTypeInstruction());
+        builder.Add(new XsltRecordInstruction());
     }
 }
