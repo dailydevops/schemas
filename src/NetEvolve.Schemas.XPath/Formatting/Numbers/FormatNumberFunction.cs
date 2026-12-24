@@ -85,7 +85,11 @@ internal sealed class FormatNumberFunction : XPathFunction
     {
         ArgumentNullException.ThrowIfNull(statics);
 
-        var rules = !_xslt20 && !_xslt30 && statics.Version == XPathVersion.V30 ? NumberPictureRules.Xpath30 : _rules;
+        var rules =
+            _xslt20 || _xslt30 ? _rules
+            : statics.Version == XPathVersion.V30 ? NumberPictureRules.Xpath30
+            : statics.Version == XPathVersion.V40 ? NumberPictureRules.Xpath40
+            : _rules;
         return new FormatNumberFunction(
             _xslt20,
             _xslt30,

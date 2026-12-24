@@ -11,6 +11,21 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 internal sealed class XsltDecimalFormatDeclaration : XsltExecutable
 {
+    /// <summary>The index of <c>decimal-separator</c>.</summary>
+    internal const int DecimalSeparatorAttribute = 0;
+
+    /// <summary>The index of <c>grouping-separator</c>.</summary>
+    internal const int GroupingSeparatorAttribute = 1;
+
+    /// <summary>The index of <c>percent</c>.</summary>
+    internal const int PercentAttribute = 2;
+
+    /// <summary>The index of <c>per-mille</c>.</summary>
+    internal const int PerMilleAttribute = 3;
+
+    /// <summary>The index of <c>minus-sign</c>.</summary>
+    internal const int MinusSignAttribute = 7;
+
     /// <summary>The index of the first attribute that is a string; the ones before it are single characters.</summary>
     internal const int FirstStringAttribute = 8;
 

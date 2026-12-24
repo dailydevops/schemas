@@ -15,9 +15,7 @@ fn-format-number/numberformat-510
 fn-format-number/numberformat-550
 fn-format-number/numberformat-551
 fn-format-number/numberformat-552
-fn-format-number/numberformat-553
 fn-format-number/numberformat-554
-fn-format-number/numberformat-555
 fn-format-number/numberformat-556
 fn-format-number/numberformat-557
 fn-format-number/numberformat-558

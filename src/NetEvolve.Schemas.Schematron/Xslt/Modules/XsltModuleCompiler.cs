@@ -42,7 +42,8 @@ internal static class XsltModuleCompiler
     /// <param name="compile">The compile step of the schema.</param>
     /// <param name="problems">The sink of the problems.</param>
     /// <param name="tables">The tables of the declarations that compiled, also when the result is <see langword="false"/>.</param>
-    /// <param name="xslt3">Whether the binding is <c>xslt3</c>, which checks the decimal formats with the 3.1 picture rules.</param>
+    /// <param name="xslt3">Whether the binding is <c>xslt3</c> or later, which checks the decimal formats with the 3.1 picture rules.</param>
+    /// <param name="xslt4">Whether the binding is <c>xslt4</c>, which checks them with the 4.0 picture rules.</param>
     /// <returns><see langword="true"/> when every declaration compiled and no table reported a conflict.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     internal static bool TryCompile(
@@ -51,7 +52,8 @@ internal static class XsltModuleCompiler
         XsltDeclarationCompiler compile,
         IProblemSink problems,
         out XsltModuleTables tables,
-        bool xslt3 = false
+        bool xslt3 = false,
+        bool xslt4 = false
     )
     {
         ArgumentNullException.ThrowIfNull(set);
@@ -63,7 +65,7 @@ internal static class XsltModuleCompiler
         var templates = new XsltTemplateTableBuilder();
         var globals = new XsltGlobalTableBuilder();
         var keys = new List<XsltKeyComponent>();
-        var decimals = new XsltDecimalFormatTableBuilder(xslt3);
+        var decimals = new XsltDecimalFormatTableBuilder(xslt3, xslt4);
         var whitespace = new Dictionary<string, XsltWhitespaceTable.Builder>(StringComparer.Ordinal);
         var contextItems = new List<XsltGlobalContextItemDeclaration>();
         var accumulators = new XsltAccumulatorTableBuilder();

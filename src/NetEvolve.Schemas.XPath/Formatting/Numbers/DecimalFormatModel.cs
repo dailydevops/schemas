@@ -18,25 +18,34 @@ internal sealed class DecimalFormatModel
 {
     private const int DigitFamilySize = 10;
 
-    private DecimalFormatModel(XPathDecimalFormat source)
+    private DecimalFormatModel(XPathDecimalFormat source, NumberPictureRules rules)
     {
-        DecimalSeparator = char.ConvertToUtf32(source.DecimalSeparator, 0);
-        GroupingSeparator = char.ConvertToUtf32(source.GroupingSeparator, 0);
-        ExponentSeparator = char.ConvertToUtf32(source.ExponentSeparator, 0);
+        var markers = rules == NumberPictureRules.Xpath40;
+        DecimalSeparator = ReadMarker(source.DecimalSeparator, markers, out var decimalText);
+        DecimalSeparatorText = decimalText;
+        GroupingSeparator = ReadMarker(source.GroupingSeparator, markers, out var groupingText);
+        GroupingSeparatorText = groupingText;
+        ExponentSeparator = ReadMarker(source.ExponentSeparator, markers, out var exponentText);
+        ExponentSeparatorText = exponentText;
+        Percent = ReadMarker(source.Percent, markers, out var percentText);
+        PercentText = percentText;
+        PerMille = ReadMarker(source.PerMille, markers, out var perMilleText);
+        PerMilleText = perMilleText;
         MinusSign = char.ConvertToUtf32(source.MinusSign, 0);
         MinusSignText = source.MinusSign;
-        Percent = char.ConvertToUtf32(source.Percent, 0);
-        PerMille = char.ConvertToUtf32(source.PerMille, 0);
         ZeroDigit = char.ConvertToUtf32(source.ZeroDigit, 0);
         Digit = char.ConvertToUtf32(source.Digit, 0);
         PatternSeparator = char.ConvertToUtf32(source.PatternSeparator, 0);
         PatternSeparatorText = source.PatternSeparator;
         Infinity = source.Infinity;
         NaN = source.NaN;
+        HasRenditions =
+            !string.Equals(PercentText, char.ConvertFromUtf32(Percent), StringComparison.Ordinal)
+            || !string.Equals(PerMilleText, char.ConvertFromUtf32(PerMille), StringComparison.Ordinal);
     }
 
     /// <summary>Gets the default format: the properties of <see cref="XPathDecimalFormat"/> with its defaults.</summary>
-    public static DecimalFormatModel Default { get; } = new(new XPathDecimalFormat());
+    public static DecimalFormatModel Default { get; } = new(new XPathDecimalFormat(), NumberPictureRules.Xslt20);
 
     /// <summary>Gets the decimal separator.</summary>
     public int DecimalSeparator { get; }
@@ -47,7 +56,25 @@ internal sealed class DecimalFormatModel
     /// <summary>Gets the exponent separator; the XSLT 2.0 rules do not read it.</summary>
     public int ExponentSeparator { get; }
 
-    /// <summary>Gets the minus sign.</summary>
+    /// <summary>Gets the string that the result shows for the decimal separator: the character itself, or the rendition of <c>m:r</c>.</summary>
+    public string DecimalSeparatorText { get; }
+
+    /// <summary>Gets the string that the result shows for the grouping separator.</summary>
+    public string GroupingSeparatorText { get; }
+
+    /// <summary>Gets the string that the result shows for the exponent separator.</summary>
+    public string ExponentSeparatorText { get; }
+
+    /// <summary>Gets the string that the result shows for the percent sign.</summary>
+    public string PercentText { get; }
+
+    /// <summary>Gets the string that the result shows for the per-mille sign.</summary>
+    public string PerMilleText { get; }
+
+    /// <summary>Gets a value indicating whether the percent or per-mille sign has a rendition that differs from its marker.</summary>
+    public bool HasRenditions { get; }
+
+    /// <summary>Gets the first code point of the minus sign; the formatter writes <see cref="MinusSignText"/>.</summary>
     public int MinusSign { get; }
 
     /// <summary>Gets the percent sign.</summary>
@@ -68,7 +95,7 @@ internal sealed class DecimalFormatModel
     /// <summary>Gets the pattern separator as the string of one code point, one or two UTF-16 code units.</summary>
     public string PatternSeparatorText { get; }
 
-    /// <summary>Gets the minus sign as the string of one code point, one or two UTF-16 code units.</summary>
+    /// <summary>Gets the minus sign: one code point, or any string under the XPath 4.0 rules.</summary>
     public string MinusSignText { get; }
 
     /// <summary>Gets the string of positive and negative infinity.</summary>
@@ -100,7 +127,7 @@ internal sealed class DecimalFormatModel
             return false;
         }
 
-        if (!AreCodePoints(format, out problem))
+        if (!AreCodePoints(format, rules, out problem))
         {
             return false;
         }
@@ -126,7 +153,7 @@ internal sealed class DecimalFormatModel
         }
 
         problem = null;
-        model = new DecimalFormatModel(format);
+        model = new DecimalFormatModel(format, rules);
         return true;
     }
 
@@ -137,27 +164,38 @@ internal sealed class DecimalFormatModel
         && UnicodeTables.GetCategory(candidate - 1) != UnicodeGeneralCategory.Nd
         && UnicodeTables.GetCategory(candidate + DigitFamilySize - 1) == UnicodeGeneralCategory.Nd;
 
-    private static bool AreCodePoints(XPathDecimalFormat format, out string? problem)
+    private static bool AreCodePoints(XPathDecimalFormat format, NumberPictureRules rules, out string? problem)
     {
-        (string Name, string? Value)[] properties =
+        var markers = rules == NumberPictureRules.Xpath40;
+        (string Name, string? Value, bool Marker)[] properties =
         [
-            ("decimal-separator", format.DecimalSeparator),
-            ("grouping-separator", format.GroupingSeparator),
-            ("exponent-separator", format.ExponentSeparator),
-            ("minus-sign", format.MinusSign),
-            ("percent", format.Percent),
-            ("per-mille", format.PerMille),
-            ("zero-digit", format.ZeroDigit),
-            ("digit", format.Digit),
-            ("pattern-separator", format.PatternSeparator),
+            ("decimal-separator", format.DecimalSeparator, markers),
+            ("grouping-separator", format.GroupingSeparator, markers),
+            ("exponent-separator", format.ExponentSeparator, markers),
+            ("percent", format.Percent, markers),
+            ("per-mille", format.PerMille, markers),
+            ("zero-digit", format.ZeroDigit, false),
+            ("digit", format.Digit, false),
+            ("pattern-separator", format.PatternSeparator, false),
         ];
-        foreach (var (name, value) in properties)
+        foreach (var (name, value, marker) in properties)
         {
-            if (!IsCodePoint(value))
+            if (marker ? !IsMarkerForm(value) : !IsCodePoint(value))
             {
-                problem = $"The {name} property of a decimal format must be exactly one Unicode code point.";
+                problem = marker
+                    ? $"The {name} property of a decimal format must be one Unicode code point, or a marker, a colon, and a rendition (m:r)."
+                    : $"The {name} property of a decimal format must be exactly one Unicode code point.";
                 return false;
             }
+        }
+
+        // The minus sign is a string under the XPath 4.0 rules, and a code point under the others.
+        if (markers ? string.IsNullOrEmpty(format.MinusSign) : !IsCodePoint(format.MinusSign))
+        {
+            problem = markers
+                ? "The minus-sign property of a decimal format must be a string that is not empty."
+                : "The minus-sign property of a decimal format must be exactly one Unicode code point.";
+            return false;
         }
 
         problem = null;
@@ -169,6 +207,37 @@ internal sealed class DecimalFormatModel
         value is { Length: 1 }
             ? !char.IsSurrogate(value[0])
             : value is { Length: 2 } && char.IsHighSurrogate(value[0]) && char.IsLowSurrogate(value[1]);
+
+    /// <summary>Tells whether a value has the form of the XPath 4.0 rules for a separator, percent, or per-mille property.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns><see langword="true"/> for one code point, or for a code point (the marker), a colon, and a rendition of any length.</returns>
+    // The XPath 4.0 form: one code point, or a code point (the marker), a colon, and a rendition of any length. ':' alone is a marker.
+    public static bool IsMarkerForm(string? value)
+    {
+        if (IsCodePoint(value))
+        {
+            return true;
+        }
+
+        var markerLength = MarkerLength(value);
+        return markerLength > 0 && value!.Length > markerLength && value[markerLength] == ':';
+    }
+
+    // The length of the leading code point of a text in code units, zero when it starts with no code point.
+    private static int MarkerLength(string? value) =>
+        value is null || value.Length == 0 ? 0
+        : char.IsHighSurrogate(value[0]) ? (value.Length > 1 && char.IsLowSurrogate(value[1]) ? 2 : 0)
+        : char.IsLowSurrogate(value[0]) ? 0
+        : 1;
+
+    // Reads a property that passed IsMarkerForm: the marker as a code point, and the string that the result shows for it.
+    private static int ReadMarker(string value, bool markers, out string rendition)
+    {
+        var marker = char.ConvertToUtf32(value, 0);
+        var length = MarkerLength(value);
+        rendition = markers && value.Length > length ? value.Substring(length + 1) : value;
+        return marker;
+    }
 
     private static bool AreDistinct(XPathDecimalFormat format, NumberPictureRules rules)
     {

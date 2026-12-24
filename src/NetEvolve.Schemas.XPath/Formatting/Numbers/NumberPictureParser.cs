@@ -98,7 +98,7 @@ internal static class NumberPictureParser
     {
         sub = null;
         var xpath31 = rules != NumberPictureRules.Xslt20;
-        var exponent = rules == NumberPictureRules.Xpath31;
+        var exponent = rules is NumberPictureRules.Xpath31 or NumberPictureRules.Xpath40;
 
         // The picture is read by code point: a surrogate pair is one character, a lone surrogate stands for itself.
         scoped Span<int> points;
@@ -120,6 +120,10 @@ internal static class NumberPictureParser
         {
             return false;
         }
+
+        // The percent and per-mille markers of the picture stand for their renditions in the result.
+        prefix = Render(prefix, format);
+        suffix = Render(suffix, format);
 
         var exponentIndex = exponentCount == 1 ? kinds.IndexOf(ExponentSign) : -1;
         var minimumExponentSize = 0;
@@ -342,6 +346,36 @@ internal static class NumberPictureParser
 
         problem = null;
         return true;
+    }
+
+    // Replaces the percent and per-mille markers of a prefix or suffix by their renditions; a property without a rendition of its own
+    // (a single character) is its own rendition, so the text stays as it is.
+    private static string Render(string text, DecimalFormatModel format)
+    {
+        if (!format.HasRenditions || text.Length == 0)
+        {
+            return text;
+        }
+
+        var builder = new StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            var point = (int)text[i];
+            var length = 1;
+            if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            {
+                point = char.ConvertToUtf32(text[i], text[i + 1]);
+                length = 2;
+            }
+
+            _ =
+                point == format.Percent ? builder.Append(format.PercentText)
+                : point == format.PerMille ? builder.Append(format.PerMilleText)
+                : builder.Append(text, i, length);
+            i += length - 1;
+        }
+
+        return builder.ToString();
     }
 
     // The number of times a code point occurs in a text of code units; a lone surrogate counts as itself.

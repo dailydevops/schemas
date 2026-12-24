@@ -16,13 +16,18 @@ using NetEvolve.Schemas.XPath.Formatting.Numbers;
 /// </summary>
 internal sealed class XsltDecimalFormatTableBuilder
 {
-    private readonly bool _xslt3;
+    private readonly NumberPictureRules _rules;
     private readonly List<XPathQName> _order = [];
     private readonly Dictionary<XPathQName, List<Entry>> _byName = [];
 
     /// <summary>Initializes a new instance of the <see cref="XsltDecimalFormatTableBuilder"/> class.</summary>
-    /// <param name="xslt3">Whether the binding is <c>xslt3</c>: the merged formats are then checked with the 3.1 picture rules, which add the distinctness of the exponent separator.</param>
-    internal XsltDecimalFormatTableBuilder(bool xslt3 = false) => _xslt3 = xslt3;
+    /// <param name="xslt3">Whether the binding is <c>xslt3</c> or later: the merged formats are then checked with the 3.1 picture rules, which add the distinctness of the exponent separator.</param>
+    /// <param name="xslt4">Whether the binding is <c>xslt4</c>: the 4.0 rules then read a marker and a rendition in a separator, percent, and per-mille value.</param>
+    internal XsltDecimalFormatTableBuilder(bool xslt3 = false, bool xslt4 = false) =>
+        _rules =
+            xslt4 ? NumberPictureRules.Xpath40
+            : xslt3 ? NumberPictureRules.Xpath31
+            : NumberPictureRules.Xslt20;
 
     /// <summary>Adds a declaration.</summary>
     /// <param name="declaration">The declaration.</param>
@@ -63,7 +68,7 @@ internal sealed class XsltDecimalFormatTableBuilder
                 valid &= TryMerge(entries, attribute, format, problems);
             }
 
-            if (valid && IsValid(format, entries[0].Declaration, problems, _xslt3))
+            if (valid && IsValid(format, entries[0].Declaration, problems, _rules))
             {
                 formats.Add(name, format);
             }
@@ -167,11 +172,9 @@ internal sealed class XsltDecimalFormatTableBuilder
         XPathDecimalFormat format,
         XsltDecimalFormatDeclaration first,
         IProblemSink problems,
-        bool xslt3
+        NumberPictureRules rules
     )
     {
-        // XSLT 3.0 evaluates format-number with the 3.1 rules, which add the distinctness of the exponent separator.
-        var rules = xslt3 ? NumberPictureRules.Xpath31 : NumberPictureRules.Xslt20;
         if (DecimalFormatModel.TryCreate(format, rules, out _, out var reason))
         {
             return true;

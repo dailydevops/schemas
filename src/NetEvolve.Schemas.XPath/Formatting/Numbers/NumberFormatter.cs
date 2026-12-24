@@ -172,7 +172,7 @@ internal static class NumberFormatter
             {
                 for (var n = sub.GroupingSeparatorsAfter(right); n > 0; n--)
                 {
-                    output.AppendCodePoint(format.GroupingSeparator);
+                    output.Append(format.GroupingSeparatorText);
                 }
             }
         }
@@ -189,7 +189,7 @@ internal static class NumberFormatter
         var fractionSize = Math.Max(Math.Max(number.Digits.Length - number.Point, 0), sub.MinimumFractionSize);
         if (fractionSize > 0)
         {
-            output.AppendCodePoint(format.DecimalSeparator);
+            output.Append(format.DecimalSeparatorText);
         }
 
         for (var j = 0; j < fractionSize; j++)
@@ -198,7 +198,7 @@ internal static class NumberFormatter
             {
                 for (var n = sub.GroupingSeparatorsBefore(j); n > 0; n--)
                 {
-                    output.AppendCodePoint(format.GroupingSeparator);
+                    output.Append(format.GroupingSeparatorText);
                 }
             }
 
@@ -212,10 +212,10 @@ internal static class NumberFormatter
 
     private static void WriteExponent(int exponent, int minimumSize, DecimalFormatModel format, ref TextBuilder output)
     {
-        output.AppendCodePoint(format.ExponentSeparator);
+        output.Append(format.ExponentSeparatorText);
         if (exponent < 0)
         {
-            output.AppendCodePoint(format.MinusSign);
+            output.Append(format.MinusSignText);
         }
 
         // The magnitude as a long: the negation of the smallest int does not fit an int.

@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Formatting.Numbers;
 
 /// <summary>
 /// <c>xsl:decimal-format</c> (XSLT 2.0 section 16.4.1): a top-level declaration with an optional <c>name</c> and the attributes that set
@@ -14,6 +15,10 @@ using NetEvolve.Schemas.XPath.Api;
 /// <see langword="false"/> with a default problem, which means that the problems are already reported.
 /// </summary>
 /// <remarks>
+/// XSLT 4.0 (qtspecs issue 1048): under <c>xslt4</c> the decimal separator, grouping separator, exponent separator, percent sign, and
+/// per-mille sign are a character or <c>m:r</c>, a one-character marker for the picture string and a rendition for the result, and the
+/// minus sign is any string that is not empty. The XPath package reads the form at a call.
+/// <br/>
 /// Limitations: the XSLT 3.0 attribute <c>exponent-separator</c> is accepted under the
 /// <c>xslt3</c> binding only, which evaluates <c>format-number</c> with the 3.1 picture rules that read it; every other binding reports it as
 /// not supported.
@@ -38,6 +43,7 @@ internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
         problem = default;
         var ok = TryReadName(context, out var name, out var written);
         var xslt3 = QueryBindingNames.IsXslt3OrLater(context.Binding?.Name);
+        var xslt4 = string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal);
         ok &= xslt3 || TryRejectExponentSeparator(context);
         var values = new string?[XsltDecimalFormatDeclaration.Attributes.Count];
         for (var attribute = 0; attribute < values.Length; attribute++)
@@ -47,7 +53,7 @@ internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
                 continue;
             }
 
-            ok &= TryReadAttribute(context, attribute, values);
+            ok &= TryReadAttribute(context, attribute, values, xslt4);
         }
 
         if (!ok)
@@ -120,7 +126,7 @@ internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
         return false;
     }
 
-    private static bool TryReadAttribute(XsltCompileContext context, int attribute, string?[] values)
+    private static bool TryReadAttribute(XsltCompileContext context, int attribute, string?[] values, bool xslt4)
     {
         var name = XsltDecimalFormatDeclaration.Attributes[attribute];
         if (!XsltElementReader.TryGetAttribute(context.Element, name, out var value))
@@ -128,27 +134,46 @@ internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
             return true;
         }
 
-        // infinity and NaN are strings; every other attribute, exponent-separator included, is exactly one character (XTSE0020).
-        if (
+        // infinity and NaN are strings; under xslt4 so is minus-sign, and a decimal separator, grouping separator, exponent separator,
+        // percent sign, and per-mille sign is a character or m:r (a marker and a rendition); every other attribute is exactly one
+        // character (XTSE0020).
+        var valid =
             attribute
                 is >= XsltDecimalFormatDeclaration.FirstStringAttribute
                     and < XsltDecimalFormatDeclaration.ExponentSeparatorAttribute
             || IsOneCharacter(value)
-        )
+            || (xslt4 && IsMarkerOrString(attribute, value));
+        if (valid)
         {
             values[attribute] = value;
             return true;
         }
 
+        var expected =
+            xslt4 && IsMarkerAttribute(attribute) ? "one character or of the form m:r" : "exactly one character";
         XsltProblems.Report(
             context.Problems,
             SchematronDiagnosticCodes.AttributeInvalid,
-            $"The value '{value}' of the attribute '{name}' of the xsl:decimal-format element is not exactly one character.",
+            $"The value '{value}' of the attribute '{name}' of the xsl:decimal-format element is not {expected}.",
             context.Element,
             InvalidValueConstraint
         );
         return false;
     }
+
+    private static bool IsMarkerAttribute(int attribute) =>
+        attribute
+            is XsltDecimalFormatDeclaration.DecimalSeparatorAttribute
+                or XsltDecimalFormatDeclaration.GroupingSeparatorAttribute
+                or XsltDecimalFormatDeclaration.PercentAttribute
+                or XsltDecimalFormatDeclaration.PerMilleAttribute
+                or XsltDecimalFormatDeclaration.ExponentSeparatorAttribute;
+
+    // The XSLT 4.0 forms beyond one character: m:r for the marker attributes, any string that is not empty for the minus sign.
+    private static bool IsMarkerOrString(int attribute, string value) =>
+        attribute == XsltDecimalFormatDeclaration.MinusSignAttribute
+            ? value.Length > 0
+            : IsMarkerAttribute(attribute) && DecimalFormatModel.IsMarkerForm(value);
 
     // One character is one code point: a single code unit, or a surrogate pair of a character beyond the Basic Multilingual Plane.
     private static bool IsOneCharacter(string value) =>
