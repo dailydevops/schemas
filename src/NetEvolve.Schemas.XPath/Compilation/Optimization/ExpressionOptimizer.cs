@@ -19,7 +19,7 @@ internal static class ExpressionOptimizer
     /// <param name="optimizations">The rewrites that are enabled.</param>
     /// <returns>The node itself, or the node that replaces it.</returns>
     /// <remarks>
-    /// The rewrites run in a fixed order: constant folding, the positional cutoff, the early exits of existence, of boolean tests, and of count
+    /// The rewrites run in a fixed order: constant folding, the positional cutoff (of a path: while its steps are lowered), the early exits of existence, of boolean tests, and of count
     /// comparisons. A node of a kind that only some of them look at is dispatched once to those, in that order, so a node that none of them
     /// looks at (a constant, a variable, a function call with no early exit) is not offered to each in turn.
     /// </remarks>
@@ -37,11 +37,7 @@ internal static class ExpressionOptimizer
         switch (rewritten)
         {
             case PathNode path:
-                if ((optimizations & XPathOptimizations.PositionalCutoff) != 0)
-                {
-                    path = PositionalCutoffRewrite.RewritePath(path);
-                }
-
+                // The positional cutoff of a step was decided when the step was lowered, before the path existed.
                 if ((optimizations & XPathOptimizations.BooleanExit) != 0)
                 {
                     EarlyExitRewrites.BooleanPath(path);

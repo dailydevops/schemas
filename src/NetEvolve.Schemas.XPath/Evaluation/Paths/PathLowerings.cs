@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Paths;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Compilation.Optimization;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
@@ -254,7 +255,23 @@ internal static class PathLowerings
             typed = ItemTypeMatcher.Bind(new KindItemType(location, (KindTest)nodeTest), context.StaticContext);
         }
 
-        var step = AxisPathStep.Create(axis, test, typed, LowerPredicates(predicates, context));
+        var lowered = LowerPredicates(predicates, context);
+
+        // A positional predicate at the front is decided before the step exists, so no step and no path is built twice for it (the step
+        // keeps no NonPositional flag: a step with a cutoff is never filterable).
+        if (
+            lowered.Length > 0
+            && context.CutsPositions
+            && PositionalCutoffRewrite.TryRecognize(lowered[0], out var cutoff)
+        )
+        {
+            return new CutoffAxisPathStep(axis, test, typed, PositionalCutoffRewrite.Skip(lowered), cutoff)
+            {
+                NodeFilter = filter,
+            };
+        }
+
+        var step = AxisPathStep.Create(axis, test, typed, lowered);
         step.NodeFilter = filter;
         step.NonPositional =
             predicates.Count > 0
