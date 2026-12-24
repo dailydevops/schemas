@@ -53,14 +53,12 @@ public class IfThenElseTests
     }
 
     [Test]
-    public async Task Xslt4_IfWithoutElse_KeepsTheEmptySequenceResult()
-    {
+    public async Task Xslt4_IfWithoutElse_KeepsTheEmptySequenceResult() =>
         await Assert
             .That(
                 IsValid("xslt4", "<xsl:if test=\"$n = 2\"><xsl:sequence select=\"'a'\"/></xsl:if>", "empty(f:pick(1))")
             )
             .IsTrue();
-    }
 
     [Test]
     public async Task Xslt4_IfWithThenAndSequenceConstructor_IsRejected()
