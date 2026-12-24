@@ -256,6 +256,17 @@ public class JNodeTypeTests
     public async Task IsSubtypeOf_IsReflexive(string sub, string super) =>
         await Assert.That(Subtype(sub, super)).IsTrue();
 
+    // fn:name takes XNodes only until the node functions are extended to JNodes, so its parameter is node() and xnode() at once.
+    [Test]
+    [Arguments("name#1 instance of function(xnode()?) as xs:string", "boolean:True")]
+    [Arguments("name#1 instance of fn(xnode()?) as xs:string", "boolean:True")]
+    [Arguments("name#1 instance of function(node()?) as xs:string", "boolean:True")]
+    [Arguments("name#1 instance of function(element()?) as xs:string", "boolean:False")]
+    [Arguments("name#1 instance of function(jnode()?) as xs:string", "boolean:False")]
+    [Arguments("name#1 instance of function(xnode()) as xs:string", "boolean:False")]
+    public async Task InstanceOf_FunctionTestWithNodeParameter_Evaluates(string expression, string expected) =>
+        await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
     [Test]
     public async Task Bind_JNodeTypeWithAnUnknownValueType_FailsWithXPST0051()
     {

@@ -81,6 +81,12 @@ internal sealed partial class SequenceTypeInfo
             new XPathParameterType(XPathItemType.Item, Occurrence.ZeroOrMore)
         );
 
+    /// <summary>Gets the type of a node parameter of a built-in function: <c>node()</c> that accepts XNodes only, so it equals <c>xnode()</c> as well.</summary>
+    /// <param name="occurrence">The occurrence indicator.</param>
+    /// <returns>The type.</returns>
+    public static SequenceTypeInfo BuiltInNodes(Occurrence occurrence) =>
+        FromParameter(new XPathParameterType(XPathItemType.Node, occurrence));
+
     /// <summary>Gets the signature of a typed function test, <see langword="null"/> for <c>function(*)</c> and for a type that is not a function test.</summary>
     public FunctionSignature? Function { get; }
 
@@ -206,7 +212,8 @@ internal sealed partial class SequenceTypeInfo
         return parameter.ItemType switch
         {
             XPathItemType.Item => new(ItemKind.Any, default, null, null, occurrence, false, parameter),
-            XPathItemType.Node => new(ItemKind.Node, default, null, null, occurrence, false, parameter),
+            // The node functions take XNodes only until they are extended to JNodes (see BuiltInNodeKey).
+            XPathItemType.Node => new(ItemKind.Node, default, BuiltInNodeKey, null, occurrence, false, parameter),
             XPathItemType.AnyAtomic => new(ItemKind.Atomic, AnyAtomic, null, null, occurrence, false, parameter),
             XPathItemType.Numeric => new(ItemKind.Numeric, default, null, null, occurrence, false, parameter),
             _ when parameter.AtomicTypeId.Value > 0 => new(
@@ -355,6 +362,18 @@ internal sealed partial class SequenceTypeInfo
     // A null key is node(); otherwise the key names the kind test with its names, and a test without names covers every test of its kind.
     private static bool NodeIsSubtype(string? sub, string? super)
     {
+        // The node() parameter of a built-in function is declared node() and accepts XNodes only, so it is equal to
+        // node() and to xnode() for the invariant comparison of function types (XPath 4.0, Subtyping Functions).
+        if (string.Equals(super, BuiltInNodeKey, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        if (string.Equals(sub, BuiltInNodeKey, StringComparison.Ordinal))
+        {
+            return super is null || string.Equals(super, XNodeKey, StringComparison.Ordinal);
+        }
+
         if (super is null)
         {
             return true;
@@ -429,6 +448,8 @@ internal sealed partial class SequenceTypeInfo
     }
 
     private const string XNodeKey = "xnode()";
+
+    private const string BuiltInNodeKey = "node(xnode)";
 
     // The key constraint of a JNode test.
     private sealed class JNodeKey
