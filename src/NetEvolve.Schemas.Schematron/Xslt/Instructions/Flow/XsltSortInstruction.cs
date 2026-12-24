@@ -178,7 +178,8 @@ internal sealed class XsltSortInstruction : IXsltInstruction
             defaultCollation is not null
             && !string.Equals(defaultCollation.Uri, CodepointCollation, StringComparison.Ordinal)
                 ? defaultCollation
-                : null
+                : null,
+            QueryBindingNames.IsXslt4(context.Binding?.Name)
         );
         return true;
     }

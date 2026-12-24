@@ -415,7 +415,8 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
             string.Equals(order, "descending", StringComparison.Ordinal),
             string.Equals(dataType, "text", StringComparison.Ordinal),
             string.Equals(dataType, "number", StringComparison.Ordinal),
-            XsltElementResolver.LocationOf(element, null)
+            XsltElementResolver.LocationOf(element, null),
+            composite: QueryBindingNames.IsXslt4(context.Binding?.Name)
         );
         return true;
     }

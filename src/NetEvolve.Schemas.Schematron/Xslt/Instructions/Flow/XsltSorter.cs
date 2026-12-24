@@ -17,7 +17,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// value converts, so a mix of integers beyond 2^53 and doubles can order differently from the specification. The collation is the codepoint
 /// collation, or the default collation of the scope for a key without a collation attribute (#1576); the collation attribute names the codepoint collation only (DEF-43, #55).
 /// Keys of type xs:date, xs:dateTime, xs:time, or a duration are not sortable until the XPath package compares them (XP-26); a sort of two
-/// such values raises XTDE1030.
+/// such values raises XTDE1030. Under the <c>xslt4</c> binding a key is a sequence of atomic items that is compared item by item, and a
+/// sequence that is a prefix of another sorts first (#2904); under the other bindings a key of more than one item is XTTE1020.
 /// </remarks>
 internal static class XsltSorter
 {
@@ -86,7 +87,7 @@ internal static class XsltSorter
         }
 
         var values = new SortValue[count * width];
-        using var key = new ItemBuffer(1);
+        using var key = NewKeyBuffer(frame, keys);
         for (var i = 0; i < count; i++)
         {
             var item = items.Get(i);
@@ -129,6 +130,13 @@ internal static class XsltSorter
             );
     }
 
+    /// <summary>Creates the buffer that receives one key value: one item, or up to the sequence limit when a key is composite (XSLT 4.0).</summary>
+    /// <param name="frame">The frame, for the sequence limit.</param>
+    /// <param name="keys">The keys that use the buffer.</param>
+    /// <returns>The buffer.</returns>
+    internal static ItemBuffer NewKeyBuffer(XsltFrame frame, XsltSortKey[] keys) =>
+        new(Array.Exists(keys, static key => key.Composite) ? frame.MaxSequenceLength : 1);
+
     /// <summary>Evaluates one key for one item into a sort value; the problem is recorded on the frame.</summary>
     internal static QueryStatus TryEvaluateKey(
         XsltFrame frame,
@@ -149,14 +157,22 @@ internal static class XsltSorter
 
         if (buffer.Overflow)
         {
-            return frame.Fail(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.EvaluationFailed,
-                    "A sort key value is a sequence of more than one item (XTTE1020).",
-                    sort.Location,
-                    "XTTE1020"
+            return sort.Composite
+                ? frame.Fail(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.EvaluationLimitStop,
+                        $"A composite sort key has more than the limit of {frame.MaxSequenceLength} items.",
+                        sort.Location
+                    )
                 )
-            );
+                : frame.Fail(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.EvaluationFailed,
+                        "A sort key value is a sequence of more than one item (XTTE1020).",
+                        sort.Location,
+                        "XTTE1020"
+                    )
+                );
         }
 
         if (buffer.Count == 0)
@@ -170,16 +186,37 @@ internal static class XsltSorter
             return QueryStatus.Ok;
         }
 
-        var item = buffer.Get(0);
-        return SortValue.TryCreate(in item, asText, asNumber, out value)
-            ? QueryStatus.Ok
-            : frame.Fail(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.EvaluationFailed,
-                    $"A sort key value of kind {item.Kind} has no text form (no cast to xs:string).",
-                    sort.Location
-                )
-            );
+        var tail = buffer.Count > 1 ? new SortValue[buffer.Count - 1] : null;
+        for (var n = 0; n < buffer.Count; n++)
+        {
+            var item = buffer.Get(n);
+            if (!SortValue.TryCreate(in item, asText, asNumber, out var created))
+            {
+                return frame.Fail(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.EvaluationFailed,
+                        $"A sort key value of kind {item.Kind} has no text form (no cast to xs:string).",
+                        sort.Location
+                    )
+                );
+            }
+
+            if (n == 0)
+            {
+                value = created;
+            }
+            else
+            {
+                tail![n - 1] = created;
+            }
+        }
+
+        if (tail is not null)
+        {
+            value = value.WithTail(tail);
+        }
+
+        return QueryStatus.Ok;
     }
 
     // A key with a sequence constructor runs it with the focus of the item; the focus of the caller is restored in every case.
@@ -214,6 +251,30 @@ internal static class XsltSorter
     /// <param name="collation">The collation of the text values, <see langword="null"/> for the codepoint collation.</param>
     /// <returns>A negative number, zero, or a positive number.</returns>
     internal static int Compare(in SortValue x, in SortValue y, out bool comparable, XPathCollation? collation = null)
+    {
+        var order = CompareItems(in x, in y, out comparable, collation);
+        if (order != 0 || !comparable || (x.Tail is null && y.Tail is null))
+        {
+            return order;
+        }
+
+        // The heads are equal: the tails are compared item by item, and a sequence that is a prefix of another is the lesser (XSLT 4.0).
+        var xTail = x.Tail ?? [];
+        var yTail = y.Tail ?? [];
+        var shared = Math.Min(xTail.Length, yTail.Length);
+        for (var n = 0; n < shared; n++)
+        {
+            order = CompareItems(in xTail[n], in yTail[n], out comparable, collation);
+            if (order != 0 || !comparable)
+            {
+                return order;
+            }
+        }
+
+        return xTail.Length.CompareTo(yTail.Length);
+    }
+
+    private static int CompareItems(in SortValue x, in SortValue y, out bool comparable, XPathCollation? collation)
     {
         comparable = true;
         if (x.Category == SortCategory.Empty || y.Category == SortCategory.Empty)

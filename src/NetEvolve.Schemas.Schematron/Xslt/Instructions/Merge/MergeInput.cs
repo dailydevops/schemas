@@ -22,8 +22,8 @@ internal sealed class MergeInput(int source, int count, int width)
     /// <summary>Gets the classified key values, <c>width</c> per item.</summary>
     internal SortValue[] Values { get; private set; } = new SortValue[count * width];
 
-    /// <summary>Gets the key items as evaluated, <c>width</c> per item; the empty key is the default item.</summary>
-    internal XdmItem[] Raw { get; private set; } = new XdmItem[count * width];
+    /// <summary>Gets the key items as evaluated, <c>width</c> per item; the empty key has no items and a composite key (XSLT 4.0) several.</summary>
+    internal XdmItem[][] Raw { get; private set; } = new XdmItem[count * width][];
 
     /// <summary>Compares the keys of two items, honoring the direction of every key.</summary>
     /// <param name="a">The input of the first item.</param>
@@ -106,7 +106,7 @@ internal sealed class MergeInput(int source, int count, int width)
 
         var items = new XdmItem[Items.Length];
         var values = new SortValue[Values.Length];
-        var raw = new XdmItem[Raw.Length];
+        var raw = new XdmItem[Raw.Length][];
         for (var n = 0; n < order.Length; n++)
         {
             items[n] = Items[order[n]];
@@ -132,13 +132,10 @@ internal sealed class MergeInput(int source, int count, int width)
         var key = new List<XdmItem>(width);
         for (var k = 0; k < width; k++)
         {
-            var item = Raw[(index * width) + k];
-            if (item.Kind == XdmItemKind.None)
+            foreach (var item in Raw[(index * width) + k])
             {
-                continue;
+                key.Add(item.TryGetNode(out var node) ? XdmItem.FromUntypedAtomic(node.StringValue()) : item);
             }
-
-            key.Add(item.TryGetNode(out var node) ? XdmItem.FromUntypedAtomic(node.StringValue()) : item);
         }
 
         return XdmSequence.Create(key.ToArray());

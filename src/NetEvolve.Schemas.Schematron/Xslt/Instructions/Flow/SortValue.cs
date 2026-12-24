@@ -24,6 +24,14 @@ internal readonly struct SortValue
     /// <summary>Gets the string of a text value.</summary>
     internal string? Text { get; }
 
+    /// <summary>Gets the values after the first one of a composite key (XSLT 4.0), or <see langword="null"/> for a key of at most one item.</summary>
+    internal SortValue[]? Tail { get; init; }
+
+    /// <summary>Gets a copy of the value that has the given tail.</summary>
+    /// <param name="tail">The values after the first one.</param>
+    /// <returns>The value with the tail.</returns>
+    internal SortValue WithTail(SortValue[] tail) => new(Category, Item, Text) { Tail = tail };
+
     /// <summary>Gets the value of a key that is the empty sequence: equal to every other empty key and less than any other value.</summary>
     internal static SortValue Empty => default;
 

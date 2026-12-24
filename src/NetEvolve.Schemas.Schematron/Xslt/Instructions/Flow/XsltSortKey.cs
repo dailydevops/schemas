@@ -24,7 +24,8 @@ internal sealed class XsltSortKey : XsltExecutable, IXsltSlotReader
         bool asNumber,
         DocumentLocation location,
         XsltSortAttributes? attributes = null,
-        XPathCollation? collation = null
+        XPathCollation? collation = null,
+        bool composite = false
     )
     {
         Debug.Assert(select is null != body is null, "Exactly one of select and body is set.");
@@ -37,6 +38,7 @@ internal sealed class XsltSortKey : XsltExecutable, IXsltSlotReader
         Location = location;
         Attributes = attributes;
         Collation = collation;
+        Composite = composite;
         var slots = new SlotSet();
         if (select is not null)
         {
@@ -92,6 +94,9 @@ internal sealed class XsltSortKey : XsltExecutable, IXsltSlotReader
 
     /// <summary>Gets the default collation that orders the text values, <see langword="null"/> for the codepoint collation or for a collation attribute.</summary>
     internal XPathCollation? Collation { get; }
+
+    /// <summary>Gets a value indicating whether the key is a sequence of atomic items compared item by item (XSLT 4.0, <c>xslt4</c> binding).</summary>
+    internal bool Composite { get; }
 
     /// <summary>Gets the location of the <c>xsl:sort</c> element, for a problem.</summary>
     internal DocumentLocation Location { get; }
