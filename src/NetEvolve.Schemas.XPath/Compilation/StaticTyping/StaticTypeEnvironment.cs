@@ -109,6 +109,9 @@ internal sealed class StaticTypeEnvironment
                     return axis is Axis.Attribute or Axis.Namespace ? principal : StaticItemType.AnyNode;
                 case KindTest kind:
                     return ConvertKind(kind);
+                case UnionNodeTest union:
+                    // Name tests select the principal node kind only; with a kind test among the operands any node can pass.
+                    return AllNameTests(union) ? principal : StaticItemType.AnyNode;
             }
         }
         catch (XPathException)
@@ -117,6 +120,19 @@ internal sealed class StaticTypeEnvironment
         }
 
         return principal;
+    }
+
+    private static bool AllNameTests(UnionNodeTest union)
+    {
+        for (var i = 0; i < union.Alternatives.Count; i++)
+        {
+            if (union.Alternatives[i] is not NameTest)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Gets the static type of a variable reference: the bound type, else the declared type, else <c>item()*</c>.</summary>

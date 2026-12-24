@@ -159,6 +159,16 @@ internal abstract class SyntaxVisitor<TResult>
     /// <returns>The result.</returns>
     public virtual TResult? VisitNameTest(NameTest node) => default;
 
+    /// <summary>Visits a <see cref="UnionNodeTest"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitUnionNodeTest(UnionNodeTest node) => default;
+
+    /// <summary>Visits a <see cref="DynamicNodeTest"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitDynamicNodeTest(DynamicNodeTest node) => default;
+
     /// <summary>Visits a <see cref="AnyKindTest"/>.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The result.</returns>

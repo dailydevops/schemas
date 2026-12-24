@@ -238,7 +238,15 @@ internal static class PathLowerings
         var location = nodeTest.Location;
 
         ItemTypeMatcher? typed = null;
-        if (!XPathNodeTest.TryFromSyntax(nodeTest, axis, context.StaticContext, out var test))
+        StepNodeFilter? filter = null;
+        XPathNodeTest test;
+        if (nodeTest is UnionNodeTest or DynamicNodeTest)
+        {
+            // XPath 4.0: the matcher is node(); the filter decides before the predicates count positions.
+            test = XPathNodeTest.AnyNode;
+            filter = LowerNodeFilter(axis, nodeTest, context);
+        }
+        else if (!XPathNodeTest.TryFromSyntax(nodeTest, axis, context.StaticContext, out test))
         {
             // A kind test that carries a type name, or names a schema declaration: the item type matcher knows both.
             test = XPathNodeTest.AnyNode;
@@ -246,6 +254,7 @@ internal static class PathLowerings
         }
 
         var step = AxisPathStep.Create(axis, test, typed, LowerPredicates(predicates, context));
+        step.NodeFilter = filter;
         step.NonPositional =
             predicates.Count > 0
             && NonPositionalPredicates.All(
@@ -255,6 +264,32 @@ internal static class PathLowerings
                 context.MaxRecursionDepth
             );
         return step;
+    }
+
+    private static StepNodeFilter LowerNodeFilter(Axis axis, NodeTest nodeTest, LoweringContext context)
+    {
+        if (nodeTest is DynamicNodeTest dynamic)
+        {
+            return new DynamicNodeFilter(dynamic.Content is null ? null : context.Lower(dynamic.Content), axis);
+        }
+
+        var union = (UnionNodeTest)nodeTest;
+        var tests = new XPathNodeTest[union.Alternatives.Count];
+        var typed = new ItemTypeMatcher?[tests.Length];
+        for (var i = 0; i < tests.Length; i++)
+        {
+            var alternative = union.Alternatives[i];
+            if (!XPathNodeTest.TryFromSyntax(alternative, axis, context.StaticContext, out tests[i]))
+            {
+                // A kind test that carries a type name, or names a schema declaration: the item type matcher knows both.
+                typed[i] = ItemTypeMatcher.Bind(
+                    new KindItemType(alternative.Location, (KindTest)alternative),
+                    context.StaticContext
+                );
+            }
+        }
+
+        return new UnionNodeFilter(tests, typed);
     }
 
     private static ExecutableNode[] LowerPredicates(IReadOnlyList<Expression> predicates, LoweringContext context)

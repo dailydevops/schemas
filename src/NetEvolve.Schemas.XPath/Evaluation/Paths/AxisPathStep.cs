@@ -82,8 +82,13 @@ internal class AxisPathStep : PathStep
     /// <remarks>Such a predicate decides for each node alone, so a truth test may evaluate it node by node and stop at the first node that passes.</remarks>
     public bool NonPositional { get; set; }
 
+    /// <summary>Gets or sets the filter of an XPath 4.0 union or dynamic node test, <see langword="null"/> for a plain node test; set by the lowering, which then makes <see cref="Test"/> <c>node()</c>.</summary>
+    /// <remarks>The filter decides before the predicates count positions, like the node test.</remarks>
+    public StepNodeFilter? NodeFilter { get; set; }
+
     /// <summary>Gets a value indicating whether a truth test may run the step node by node: no type name, no cutoff, and no predicate that can select by position.</summary>
-    public bool IsFilterable => _typed is null && Cutoff is null && (_predicates.Length == 0 || NonPositional);
+    public bool IsFilterable =>
+        _typed is null && NodeFilter is null && Cutoff is null && (_predicates.Length == 0 || NonPositional);
 
     /// <summary>Determines whether a node passes every predicate of a filterable step.</summary>
     /// <param name="context">The evaluation context; the caller enters the focus of the node and restores the previous one.</param>
@@ -128,10 +133,14 @@ internal class AxisPathStep : PathStep
     /// <param name="predicates">The predicates that are evaluated per item.</param>
     /// <param name="cutoff">The positional predicate that applies before them, <see langword="null"/> for none.</param>
     /// <returns>The step.</returns>
-    public AxisPathStep With(ExecutableNode[] predicates, PositionalCutoff? cutoff) =>
-        cutoff is { } value
+    public AxisPathStep With(ExecutableNode[] predicates, PositionalCutoff? cutoff)
+    {
+        var step = cutoff is { } value
             ? new CutoffAxisPathStep(_axis, _test, _typed?.Value, predicates, value)
             : Create(_axis, _test, _typed?.Value, predicates);
+        step.NodeFilter = NodeFilter;
+        return step;
+    }
 
     /// <summary>Gets the axis.</summary>
     public Axis Axis => _axis;
@@ -140,7 +149,7 @@ internal class AxisPathStep : PathStep
     public XPathNodeTest Test => _test;
 
     /// <summary>Gets a value indicating whether the step is a plain axis and node test: no predicate, no cutoff, and no type name to check.</summary>
-    public bool IsPlain => _predicates.Length == 0 && _typed is null && Cutoff is null;
+    public bool IsPlain => _predicates.Length == 0 && _typed is null && NodeFilter is null && Cutoff is null;
 
     /// <inheritdoc />
     public override bool DeliversNodesOnly => true;
@@ -158,7 +167,7 @@ internal class AxisPathStep : PathStep
         ArgumentNullException.ThrowIfNull(context);
 
         var item = context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
-        var state = new BindingState();
+        var state = new BindingState { Run = NodeFilter?.Begin(context) };
         var delivered = default(XdmItemList);
         try
         {
@@ -187,7 +196,7 @@ internal class AxisPathStep : PathStep
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var state = new BindingState();
+        var state = new BindingState { Run = NodeFilter?.Begin(context) };
         var delivered = default(XdmItemList);
         try
         {
@@ -260,8 +269,10 @@ internal class AxisPathStep : PathStep
 
             var current = XdmItem.FromNode(iterator.Current);
             if (
-                _typed is null
-                || _typed.Value.Matches(current, context.Annotations, ref state.TypedTree, ref state.TypedMatcher)
+                (
+                    _typed is null
+                    || _typed.Value.Matches(current, context.Annotations, ref state.TypedTree, ref state.TypedMatcher)
+                ) && (state.Run is null || state.Run.Matches(context, current))
             )
             {
                 target.Add(current);
@@ -294,5 +305,6 @@ internal class AxisPathStep : PathStep
         public XPathNodeMatcher Matcher;
         public XmlTree? TypedTree;
         public XPathNodeMatcher TypedMatcher;
+        public StepFilterRun? Run;
     }
 }
