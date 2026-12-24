@@ -118,8 +118,6 @@ app-spec-examples/fo-test-fn-ends-with-006
 app-spec-examples/fo-test-fn-ends-with-007
 app-spec-examples/fo-test-fn-expanded-QName-001
 app-spec-examples/fo-test-fn-expanded-QName-002
-app-spec-examples/fo-test-fn-format-integer-005
-app-spec-examples/fo-test-fn-format-integer-006
 app-spec-examples/fo-test-fn-format-integer-011
 app-spec-examples/fo-test-fn-format-integer-012
 app-spec-examples/fo-test-fn-format-integer-013

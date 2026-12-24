@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V40;
+﻿namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V40;
 
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
@@ -41,11 +41,12 @@ public class XPath40KeywordArgumentTests
         await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
 
     [Test]
-    [Arguments("string-length(value := 'x')")]
+    [Arguments("string-length(val := 'x')")]
+    [Arguments("xs:string(value := 'x')")]
     [Arguments("contains('abc', foo := 'b')")]
     [Arguments("contains(substring := 'b')")]
     [Arguments("contains('abc', value := 'b')")]
-    public async Task Evaluate_KeywordArgument_OnOtherBuiltIns_OrBadNames_RaisesXPST0017(string expression) =>
+    public async Task Evaluate_KeywordArgument_OnUnknownNames_OrNonBuiltIns_RaisesXPST0017(string expression) =>
         await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPST0017");
 
     [Test]

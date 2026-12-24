@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+﻿namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
@@ -8,121 +8,17 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>
-/// Keyword arguments of a static call (XPath 4.0): the call is rewritten to the positional call of the same function. Only the built-in
-/// functions in <see cref="Names"/> are known by parameter name (verified against the Functions and Operators 4.0 draft); every other
-/// function, host functions included, raises XPST0017. ponytail: the names stay internal; the rest of the catalog comes in a later slice, and
-/// a skipped parameter takes the default in <c>Defaults</c> where the table has one.
+/// Keyword arguments of a static call (XPath 4.0): the call is rewritten to the positional call of the same function. Every built-in
+/// function of the fn, math, map, and array namespaces is known by the parameter names of Functions and Operators 4.0
+/// (<see cref="FunctionParameterNames"/>); every other function, host functions included, raises XPST0017. The names stay internal, and a
+/// skipped parameter takes the literal default of the draft where it gives one.
 /// </summary>
 internal static class KeywordCalls
 {
     private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
     private const string MapNamespace = FunctionNamespace + "/map";
     private const string ArrayNamespace = FunctionNamespace + "/array";
-
-    private static readonly string[] SubstringNames = ["value", "substring", "collation"];
-
-    private static readonly string[] SubsequenceNames = ["input", "subsequence", "compare"];
-
-    private static readonly Dictionary<string, string[]> Names = new(StringComparer.Ordinal)
-    {
-        ["contains"] = SubstringNames,
-        ["starts-with"] = SubstringNames,
-        ["ends-with"] = SubstringNames,
-        ["substring-before"] = SubstringNames,
-        ["substring-after"] = SubstringNames,
-        ["substring-before-last"] = SubstringNames,
-        ["substring-after-last"] = SubstringNames,
-        ["index-of-substring"] = ["value", "substring"],
-        ["trim-space"] = ["value", "options"],
-        ["pad-string"] = ["value", "length", "options"],
-        ["char"] = ["value"],
-        ["characters"] = ["value"],
-        ["graphemes"] = ["value"],
-        ["collation"] = ["options"],
-        ["collation-available"] = ["collation"],
-        ["hash"] = ["value", "algorithm", "options"],
-        ["identity"] = ["input"],
-        ["void"] = ["input"],
-        ["insert-separator"] = ["input", "separator"],
-        ["slice"] = ["input", "start", "end", "step"],
-        ["atomic-equal"] = ["value1", "value2"],
-        ["duplicate-values"] = ["values", "collation"],
-        ["starts-with-subsequence"] = SubsequenceNames,
-        ["ends-with-subsequence"] = SubsequenceNames,
-        ["contains-subsequence"] = SubsequenceNames,
-
-        // The higher-order functions of Functions and Operators 4.0 (#2776).
-        ["for-each"] = ["input", "action"],
-        ["filter"] = ["input", "predicate"],
-        ["fold-left"] = ["input", "init", "action"],
-        ["fold-right"] = ["input", "init", "action"],
-        ["for-each-pair"] = ["input1", "input2", "action"],
-        ["sort"] = ["input", "collation", "key"],
-        ["apply"] = ["function", "arguments"],
-        ["while-do"] = ["input", "predicate", "action"],
-        ["do-until"] = ["input", "action", "predicate"],
-        ["every"] = ["input", "predicate"],
-        ["some"] = ["input", "predicate"],
-        ["index-where"] = ["input", "predicate"],
-        ["take-while"] = ["input", "predicate"],
-        ["drop-while"] = ["input", "predicate"],
-        ["partition"] = ["input", "split-when"],
-        ["scan"] = ["input", "init", "action"],
-        ["highest"] = ["input", "collation", "key"],
-        ["lowest"] = ["input", "collation", "key"],
-        ["sort-by"] = ["input", "keys"],
-        ["sort-with"] = ["input", "comparators"],
-        ["partial-apply"] = ["function", "arguments"],
-        ["op"] = ["operator"],
-        ["transitive-closure"] = ["node", "step"],
-        ["function-annotations"] = ["function"],
-        [MapKey("get")] = ["map", "key", "default"],
-        [MapKey("for-each")] = ["map", "action"],
-        [ArrayKey("get")] = ["array", "position", "default"],
-        [ArrayKey("for-each")] = ["array", "action"],
-        [ArrayKey("filter")] = ["array", "predicate"],
-        [ArrayKey("fold-left")] = ["array", "init", "action"],
-        [ArrayKey("fold-right")] = ["array", "init", "action"],
-        [ArrayKey("for-each-pair")] = ["array1", "array2", "action"],
-        [ArrayKey("sort")] = ["array", "collation", "key"],
-
-        // The functions of the map and array namespaces are keyed by the expanded name, because slice, build, and the like repeat.
-        [MapKey("items")] = ["map"],
-        [MapKey("entries")] = ["map"],
-        [MapKey("empty")] = ["map"],
-        [MapKey("filter")] = ["map", "predicate"],
-        [MapKey("build")] = ["input", "key", "value", "options"],
-        [ArrayKey("empty")] = ["array"],
-        [ArrayKey("index-of")] = ["array", "target", "collation"],
-        [ArrayKey("index-where")] = ["array", "predicate"],
-        [ArrayKey("slice")] = ["array", "start", "end", "step"],
-        [ArrayKey("foot")] = ["array"],
-        [ArrayKey("trunk")] = ["array"],
-        [ArrayKey("build")] = ["input", "action"],
-        [ArrayKey("split")] = ["array"],
-        [ArrayKey("sort-by")] = ["array", "keys"],
-        [ArrayKey("sort-with")] = ["array", "comparators"],
-        [ArrayKey("items")] = ["array"],
-    };
-
-    // The default of a parameter that a call skips, where the draft gives one that the function reads like the argument itself: fn:slice
-    // takes 0 for every bound and step, and the subsequence functions take the empty sequence for the callback (fn:deep-equal#2).
-    private static readonly Dictionary<string, string?[]> Defaults = new(StringComparer.Ordinal)
-    {
-        ["slice"] = [null, "0", "0", "0"],
-        ["sort"] = [null, "()", "()"],
-        ["every"] = [null, "()"],
-        ["some"] = [null, "()"],
-        ["highest"] = [null, "()", "()"],
-        ["lowest"] = [null, "()", "()"],
-        [ArrayKey("sort")] = [null, "()", "()"],
-        ["starts-with-subsequence"] = [null, null, "()"],
-        ["ends-with-subsequence"] = [null, null, "()"],
-        ["contains-subsequence"] = [null, null, "()"],
-        [MapKey("build")] = [null, "()", "()", "()"],
-        [ArrayKey("index-of")] = [null, null, "()"],
-        [ArrayKey("slice")] = [null, "0", "0", "0"],
-    };
+    private const string MathNamespace = FunctionNamespace + "/math";
 
     public static FunctionCall ToPositional(
         FunctionCall node,
@@ -138,10 +34,12 @@ internal static class KeywordCalls
         }
 
         var key = KeyOf(namespaceName, node.Name.LocalName);
-        if (!Names.TryGetValue(key, out var names))
+        if (!FunctionParameterNames.TryGet(key, out var parameters))
         {
             throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
         }
+
+        var names = Array.ConvertAll(parameters, static parameter => parameter.Name);
 
         var positional = new List<Expression>();
         var slots = new Dictionary<int, Expression>();
@@ -150,8 +48,8 @@ internal static class KeywordCalls
         {
             if (argument is KeywordArgument keyword)
             {
-                var index = Array.IndexOf(names, keyword.Name.LocalName);
-                if (index < positional.Count)
+                var index = keyword.Name.Prefix is null ? Array.IndexOf(names, keyword.Name.LocalName) : -1;
+                if (index < positional.Count || slots.ContainsKey(index))
                 {
                     // An unknown name, or a parameter that a positional argument already supplies.
                     throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
@@ -172,7 +70,7 @@ internal static class KeywordCalls
             // A skipped parameter takes its default value; a function that lists none for it is an unknown function.
             positional.Add(
                 slots.TryGetValue(i, out var value) ? value
-                : DefaultOf(node, key, i) is { } fallback ? fallback
+                : DefaultOf(node, parameters, i) is { } fallback ? fallback
                 : throw XPathErrors.UnknownFunction(node.Name, arity, node.Location)
             );
         }
@@ -184,21 +82,28 @@ internal static class KeywordCalls
             : new FunctionCall(node.Location, node.Name, positional);
     }
 
-    private static string MapKey(string localName) => KeyOf(MapNamespace, localName);
-
-    private static string ArrayKey(string localName) => KeyOf(ArrayNamespace, localName);
-
-    // A function of the fn namespace is keyed by its local name, a function of another namespace by its expanded name.
+    // A function of the fn namespace is keyed by its local name, one of the map, array, and math namespaces by its prefix and local name.
     private static string KeyOf(string? namespaceName, string localName) =>
-        namespaceName == FunctionNamespace ? localName : $"Q{{{namespaceName}}}{localName}";
+        namespaceName switch
+        {
+            FunctionNamespace => localName,
+            MapNamespace => $"map:{localName}",
+            ArrayNamespace => $"array:{localName}",
+            MathNamespace => $"math:{localName}",
+            _ => $"Q{{{namespaceName}}}{localName}",
+        };
 
-    private static Expression? DefaultOf(FunctionCall node, string key, int index) =>
-        Defaults.TryGetValue(key, out var defaults) && index < defaults.Length
-            ? defaults[index] switch
-            {
-                "0" => new IntegerLiteral(node.Location, "0"),
-                "()" => new ParenthesizedExpression(node.Location, null),
-                _ => null,
-            }
-            : null;
+    private static Expression? DefaultOf(FunctionCall node, (string Name, string? Default)[] parameters, int index)
+    {
+        var text = index < parameters.Length ? parameters[index].Default : null;
+        return text switch
+        {
+            null => null,
+            "()" => new ParenthesizedExpression(node.Location, null),
+            "{}" => new MapConstructor(node.Location, []),
+            "." => new ContextItemExpression(node.Location),
+            _ when text[0] is '"' or '\'' => new StringLiteral(node.Location, text[1..^1]),
+            _ => new IntegerLiteral(node.Location, text),
+        };
+    }
 }

@@ -1,2 +1,1 @@
-fn-all-equal/all-equal-030
 fn-all-equal/all-equal-032
