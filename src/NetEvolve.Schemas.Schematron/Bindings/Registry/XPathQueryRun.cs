@@ -42,6 +42,7 @@ internal sealed class XPathQueryRun
         IXsltGroupRun,
         IWorkBudgetRun,
         IXsltRegexRun,
+        IExternalAccessRun,
         IXPathResourceResolver
 {
     // The public code type, not the internal table of the XPath package, which the seam rule keeps out of reach.
@@ -141,6 +142,9 @@ internal sealed class XPathQueryRun
 
     /// <inheritdoc />
     public bool XsltAssertions { get; set; }
+
+    /// <inheritdoc />
+    public bool DeniesExternalResources { get; set; }
 
     /// <inheritdoc />
     public IXPathDecimalFormatProvider? DecimalFormats
@@ -426,6 +430,12 @@ internal sealed class XPathQueryRun
     {
         cancellationToken.ThrowIfCancellationRequested();
         var loading = _loading ??= new RunLoading(new ResourceLoader(_resources.Resolver, _resources.Limits));
+        if (DeniesExternalResources)
+        {
+            loading.Denied = true;
+            return ResourceResult.Denied("External resources are not available to an untrusted xsl:evaluate.");
+        }
+
         var loaded = loading.Loader.Load(
             request.Kind,
             request.Reference,

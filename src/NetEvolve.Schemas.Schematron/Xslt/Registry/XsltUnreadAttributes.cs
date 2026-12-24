@@ -30,7 +30,6 @@ internal static class XsltUnreadAttributes
         ["non-matching-substring"] = ["select"],
         ["map"] = ["select", "duplicates"],
         ["sequence"] = ["as"],
-        ["evaluate"] = ["trusted"],
     };
 
     // The elements that the compiler of their parent reads without passing them through the registry.

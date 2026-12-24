@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -59,6 +60,14 @@ internal sealed class XsltEvaluateInstruction : IXsltInstruction
         }
 
         var ok = RejectUnsupportedAttributes(context, element);
+
+        // XSLT 4.0 draft: the default of trusted is no, so an evaluated expression reaches no external resource; XSLT 3.0 has no such attribute.
+        var trusted = true;
+        if (string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal))
+        {
+            ok &= XsltTemplateNames.TryReadFlag(context, element, "trusted", out trusted);
+        }
+
         QueryExpression? xpath = null;
         if (XsltElementReader.TryGetAttribute(element, "xpath", out var xpathText))
         {
@@ -122,6 +131,7 @@ internal sealed class XsltEvaluateInstruction : IXsltInstruction
             contextItem,
             namespaceContext,
             declaredType,
+            trusted,
             slots.ToArray(),
             values.ToArray(),
             variableNames,

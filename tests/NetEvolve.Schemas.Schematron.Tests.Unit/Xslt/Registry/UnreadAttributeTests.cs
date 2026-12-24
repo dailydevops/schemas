@@ -73,7 +73,6 @@ public class UnreadAttributeTests
         "<xsl:map duplicates=\"use-last\"><xsl:map-entry key=\"1\" select=\"1\"/></xsl:map>"
     )]
     [Arguments("sequence", "as", "<xsl:sequence select=\"1\" as=\"xs:integer\"/>")]
-    [Arguments("evaluate", "trusted", "<xsl:evaluate xpath=\"'1'\" trusted=\"yes\"/>")]
     public async Task Xslt4_AttributeNotRead_IsRejectedWithAnErrorThatNamesIt(
         string instruction,
         string attribute,
