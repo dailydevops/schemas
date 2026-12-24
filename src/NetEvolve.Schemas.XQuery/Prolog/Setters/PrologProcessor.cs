@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Construction.Core;
+using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -115,8 +116,15 @@ internal static class PrologProcessor
         }
 
         var (options, warnings) = ResolveOptions(prolog, builder);
+        var staticContext = builder.Build();
+        DirectConstructorSettings.SetBoundarySpace(
+            staticContext,
+            boundarySpace == BoundarySpaceMode.Preserve
+                ? Construction.Direct.BoundarySpaceMode.Preserve
+                : Construction.Direct.BoundarySpaceMode.Strip
+        );
         return new PrologResult(
-            builder.Build(),
+            staticContext,
             new PrologSettings(boundarySpace, construction, ordering, emptyOrder, copyNamespaces, options, warnings)
         );
     }
