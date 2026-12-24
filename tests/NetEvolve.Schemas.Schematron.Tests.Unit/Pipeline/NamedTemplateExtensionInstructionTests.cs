@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
@@ -194,12 +195,16 @@ public class NamedTemplateExtensionInstructionTests
     }
 
     [Test]
-    public async Task Instruction_RegisteredByTheHost_TakesPrecedenceOverTheTemplate()
+    public async Task Instruction_RegisteredByTheHost_TakesPrecedenceOverTheTemplate(
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var schema = Schema(Tpl(string.Empty, "7"), "<t:go/>", "t:run() = 'host'");
 
         var builder = Builder(schema).WithExtensions(registry => registry.Add("urn:t", "go", _ => "host"));
 
-        await Assert.That(Validate(await builder.BuildAsync(), "<a/>").IsValid).IsTrue();
+        await Assert.That(Validate(await builder.BuildAsync(cancellationToken), "<a/>").IsValid).IsTrue();
     }
 }
