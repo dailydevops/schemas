@@ -8,5 +8,3 @@ prod-TreatExpr/cbcl-treat-as-020
 prod-TreatExpr/cbcl-treat-as-021
 prod-TreatExpr/cbcl-treat-as-022
 prod-TreatExpr/cbcl-treat-as-023
-prod-TreatExpr/treat-as-26
-prod-TreatExpr/treat-as-27

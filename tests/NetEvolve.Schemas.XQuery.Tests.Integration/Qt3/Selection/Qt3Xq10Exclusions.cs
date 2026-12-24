@@ -10,6 +10,7 @@ internal static class Qt3Xq10Exclusions
     private const string D5 = "D5";
     private const string XPathRunner = "rule of the XPath runner";
     private const string YearLimit = "decision of #889";
+    private const string StringJoinArity = "decision of #2873";
 
     public static IReadOnlyList<Qt3Xq10Rule> Entries { get; } =
     [
@@ -39,6 +40,18 @@ internal static class Qt3Xq10Exclusions
             "year of 17 digits",
             "the year limit of 17 digits is a documented limitation; the case expects FODT0001 for a smaller implementation-defined range",
             YearLimit
+        ),
+        new(
+            "case",
+            "prod-TreatExpr/treat-as-26",
+            "the case needs the one-argument fn:string-join of XPath 3.0; XQuery 1.0 has only the two-argument form",
+            StringJoinArity
+        ),
+        new(
+            "case",
+            "prod-TreatExpr/treat-as-27",
+            "the case needs the one-argument fn:string-join of XPath 3.0; XQuery 1.0 has only the two-argument form",
+            StringJoinArity
         ),
         new("feature", "namespace-axis", "the namespace axis is not implemented", XPathRunner),
         new(
