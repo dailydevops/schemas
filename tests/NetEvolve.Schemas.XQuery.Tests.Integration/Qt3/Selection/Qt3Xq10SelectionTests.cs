@@ -181,6 +181,33 @@ public class Qt3Xq10SelectionTests
     }
 
     [Test]
+    [Arguments("xs:date('25252734927766555-07-28-14:00') + xs:dayTimeDuration('PT24H')")]
+    [Arguments("'-25252734927766555-06-06' cast as xs:date")]
+    public async Task Select_QueryWithAYearAtTheSeventeenDigitLimit_IsExcludedAsADocumentedLimitation(string query)
+    {
+        var selection = Select(
+            Dependency("spec", "XQ10+")
+                + $"<test-case name=\"c1\"><test>{query}</test><result><error code=\"FODT0001\"/></result></test-case>"
+        );
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("17 digits");
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("#889");
+    }
+
+    [Test]
+    public async Task Select_QueryWithAShorterYear_StaysSelected()
+    {
+        var selection = Select(
+            Dependency("spec", "XQ10+")
+                + "<test-case name=\"c1\"><test>xs:date(&quot;2525-07-28&quot;)</test><result><assert-true/></result></test-case>"
+        );
+
+        await Assert.That(selection.Cases.Selected).HasSingleItem();
+    }
+
+    [Test]
     public async Task Select_NotApplicableSpecWinsOverAnExcludedFeature()
     {
         var selection = SelectCase(Dependency("spec", "XQ30+") + Dependency("feature", "schemaImport"));

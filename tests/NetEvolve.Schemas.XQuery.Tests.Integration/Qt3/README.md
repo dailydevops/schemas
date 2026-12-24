@@ -15,7 +15,7 @@ the links, and the conformance tests.
   accepts `XQ10` or `XQ10+`. A case without a `spec` dependency, or for another language or version, is not applicable and is not counted.
 - `Selection/Qt3Xq10Exclusions.cs` lists the exclusions with a reason each: decision D5 of #2292 (Update, Scripting, Full Text, schema-aware
   features, static typing, serialization, `fn:collection`, module cases that need files from the file system) and the host limits that the XPath
-  runner already excludes (namespace axis, a host collation, XML 1.1, XSD 1.1, a normalization form). An excluded case is reported as skipped,
+  runner already excludes (namespace axis, a host collation, XML 1.1, XSD 1.1, a normalization form), and the cases whose query uses the year `25252734927766555`, which has 17 digits and is within the documented year limit of the library (decision of #889). An excluded case is reported as skipped,
   with its reason.
 - Update, Scripting and Full Text match no case of the pinned suite today; the entries record the decision.
 

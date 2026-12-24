@@ -9,6 +9,7 @@ internal static class Qt3Xq10Exclusions
 {
     private const string D5 = "D5";
     private const string XPathRunner = "rule of the XPath runner";
+    private const string YearLimit = "decision of #889";
 
     public static IReadOnlyList<Qt3Xq10Rule> Entries { get; } =
     [
@@ -32,6 +33,12 @@ internal static class Qt3Xq10Exclusions
             "module files",
             "the case needs module files from the file system; module resolution is deny-by-default",
             D5
+        ),
+        new(
+            "query",
+            "year of 17 digits",
+            "the year limit of 17 digits is a documented limitation; the case expects FODT0001 for a smaller implementation-defined range",
+            YearLimit
         ),
         new("feature", "namespace-axis", "the namespace axis is not implemented", XPathRunner),
         new(

@@ -1,4 +1,0 @@
-prod-CastExpr.derived/cbcl-cast-date-001
-prod-CastExpr.derived/cbcl-cast-date-002
-prod-CastExpr.derived/cbcl-cast-dateTime-001
-prod-CastExpr.derived/cbcl-cast-dateTime-002
