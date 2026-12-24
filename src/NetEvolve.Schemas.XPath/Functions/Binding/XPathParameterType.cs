@@ -92,6 +92,16 @@ internal readonly struct XPathParameterType
             item = parenthesized.Inner;
         }
 
+        // A named item type is its definition; the original syntax still binds through the matcher, which expands the name itself.
+        var expanded = Types.NamedItemTypes.Expand(item, context, out var declared);
+        if (!ReferenceEquals(expanded, item) && expanded is not AtomicType)
+        {
+            var named = SequenceTypeMatcher.Create(syntax, context);
+            return new(XPathItemType.Other, occurrence, default, named);
+        }
+
+        item = expanded;
+        context = declared;
         switch (item)
         {
             case AnyItemType:

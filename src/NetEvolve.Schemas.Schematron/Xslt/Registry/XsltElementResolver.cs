@@ -99,6 +99,10 @@ internal static class XsltElementResolver
                     LocationOf(element, moduleSystemId)
                 );
                 return false;
+            case XsltElementClass.Misplaced
+                when !xslt4 && XsltKnownElements.Contains(local, true) && !XsltKnownElements.Contains(local):
+                // A declaration of XSLT 4.0 in a sequence constructor is an unknown element of XSLT 3.0 and earlier: the fallback applies.
+                goto default;
             case XsltElementClass.Misplaced:
                 problem = new SchematronProblem(
                     SchematronDiagnosticCodes.ElementMisplaced,

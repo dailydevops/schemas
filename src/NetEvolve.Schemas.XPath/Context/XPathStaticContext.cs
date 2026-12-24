@@ -8,6 +8,7 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>The static context of an expression (XPath 2.0, 2.1.1): immutable and thread-safe.</summary>
 /// <remarks>
@@ -50,6 +51,7 @@ public sealed class XPathStaticContext
         _collations = builder.Collations;
         _defaultCollationSource = builder.DefaultCollationSource;
         SchemaProvider = builder.SchemaProvider;
+        NamedItemTypes = builder.NamedItemTypes;
         StaticTyping = builder.StaticTyping;
 
         // Resolved here, so the order of WithDefaultCollation, WithCollation, and WithBaseUri does not matter; an unknown URI is FOCH0002.
@@ -66,6 +68,9 @@ public sealed class XPathStaticContext
 
     /// <summary>Gets the provider of the schema definitions that are in scope; <see langword="null"/> when only the built-in types are.</summary>
     public IXPathSchemaProvider? SchemaProvider { get; }
+
+    /// <summary>Gets the named item types that are in scope, which a host language declares; <see langword="null"/> when there are none.</summary>
+    internal IXPathNamedItemTypes? NamedItemTypes { get; }
 
     /// <summary>Gets a value indicating whether the optional XPath 2.0 Static Typing Feature is on; the default is <see langword="false"/>.</summary>
     /// <remarks>
@@ -243,6 +248,7 @@ public sealed class XPathStaticContext
             Collations = source._collations;
             DefaultCollationSource = source._defaultCollationSource;
             SchemaProvider = source.SchemaProvider;
+            NamedItemTypes = source.NamedItemTypes;
             StaticTyping = source.StaticTyping;
         }
 
@@ -275,6 +281,8 @@ public sealed class XPathStaticContext
         internal string? DefaultCollationSource { get; private set; }
 
         internal IXPathSchemaProvider? SchemaProvider { get; private set; }
+
+        internal IXPathNamedItemTypes? NamedItemTypes { get; private set; }
 
         internal bool StaticTyping { get; private set; }
 
@@ -458,6 +466,15 @@ public sealed class XPathStaticContext
         public Builder WithSchemaProvider(IXPathSchemaProvider? provider)
         {
             SchemaProvider = provider;
+            return this;
+        }
+
+        /// <summary>Registers the named item types that are in scope (a host language declares them).</summary>
+        /// <param name="types">The table, <see langword="null"/> for none.</param>
+        /// <returns>This builder.</returns>
+        internal Builder WithNamedItemTypes(IXPathNamedItemTypes? types)
+        {
+            NamedItemTypes = types;
             return this;
         }
 

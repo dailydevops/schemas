@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
 /// The binding for the XPath 2.0 contract, shared by the names <c>xpath2</c>, <c>xslt2</c>, and <c>xslt3</c>, and, with the language version of XPath 3.0 or 3.1, <c>xpath3</c> and <c>xpath31</c> (design #137 AP-25). The
@@ -40,6 +41,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
     private readonly bool _xpath10Compatibility;
     private readonly XPathVersion? _version;
     private readonly IXPathSchemaProvider? _schemaProvider;
+    private readonly IXPathNamedItemTypes? _namedItemTypes;
     private readonly StaticContextExtension? _extension;
     private readonly IReadOnlyList<XPathHostFunction>? _functions;
     private readonly ConditionalWeakTable<QueryStaticScope, XPathStaticContext> _byScope = new();
@@ -53,6 +55,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
     /// <param name="functions">The host functions of one schema (the stylesheet functions), or <see langword="null"/> for none.</param>
     /// <param name="version">The language version of every expression, or <see langword="null"/> for the XPath 2.0 contract.</param>
     /// <param name="schemaProvider">The simple types that <c>xsl:import-schema</c> imported, or <see langword="null"/> for the built-in types only.</param>
+    /// <param name="namedItemTypes">The named item types that <c>xsl:item-type</c> declared, or <see langword="null"/> for none.</param>
     internal XPathQueryBinding(
         string name,
         bool allowsXsltInstructions,
@@ -60,7 +63,8 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         StaticContextExtension? extension = null,
         IReadOnlyList<XPathHostFunction>? functions = null,
         XPathVersion? version = null,
-        IXPathSchemaProvider? schemaProvider = null
+        IXPathSchemaProvider? schemaProvider = null,
+        IXPathNamedItemTypes? namedItemTypes = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -72,6 +76,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         _functions = functions;
         _version = version;
         _schemaProvider = schemaProvider;
+        _namedItemTypes = namedItemTypes;
     }
 
     /// <summary>
@@ -107,7 +112,8 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             _extension,
             all,
             _version,
-            _schemaProvider
+            _schemaProvider,
+            _namedItemTypes
         );
     }
 
@@ -123,7 +129,25 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             _extension,
             _functions,
             _version,
-            provider
+            provider,
+            _namedItemTypes
+        );
+    }
+
+    /// <inheritdoc />
+    public IQueryBinding WithNamedItemTypes(IXPathNamedItemTypes types)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+
+        return new XPathQueryBinding(
+            Name,
+            AllowsXsltInstructions,
+            _xpath10Compatibility,
+            _extension,
+            _functions,
+            _version,
+            _schemaProvider,
+            types
         );
     }
 
@@ -261,6 +285,11 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         if (_schemaProvider is not null)
         {
             statics = statics.ToBuilder().WithSchemaProvider(_schemaProvider).Build();
+        }
+
+        if (_namedItemTypes is not null)
+        {
+            statics = statics.ToBuilder().WithNamedItemTypes(_namedItemTypes).Build();
         }
 
         // After the extension, so a collation that it registered counts; the first URI of the list that the context knows is the default.

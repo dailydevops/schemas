@@ -14,6 +14,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
+using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 
@@ -103,6 +104,16 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             if (imported is not null && resolved is IFunctionHostBinding schemaBinding)
             {
                 resolved = schemaBinding.WithSchemaProvider(imported);
+            }
+        }
+
+        // The named item types of xsl:item-type (#2887) are in every static context, as the imported schema types are.
+        if (linked && conditions && string.Equals(resolved.Name, "xslt4", StringComparison.Ordinal))
+        {
+            conditions = XsltItemTypeTable.TryBuild(modules, problems, out var namedTypes);
+            if (namedTypes is not null && resolved is IFunctionHostBinding typeBinding)
+            {
+                resolved = typeBinding.WithNamedItemTypes(namedTypes);
             }
         }
 
