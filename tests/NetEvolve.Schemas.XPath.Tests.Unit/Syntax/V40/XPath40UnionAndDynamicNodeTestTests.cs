@@ -3,8 +3,11 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V40;
 using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -148,6 +151,15 @@ public class XPath40UnionAndDynamicNodeTestTests
     [Arguments("child::{ xs:anyURI('b') }", "b1 b2")]
     [Arguments("child::{ concat('b', '') }", "b1 b2")]
     [Arguments("child::{'b'} | child::p:e", "b1 b2 e")]
+    [Arguments("child::{}", "()")]
+    [Arguments("child::{'b'}[1]", "b1")]
+    [Arguments("child::(b|p:e)[1]", "b1")]
+    [Arguments("child::(b|p:e)[position() le 2][last()]", "b2")]
+    [Arguments("child::(element(b, xs:untyped)|text())", "b1 b2")]
+    [Arguments("child::(element(b)|element(p:e))", "b1 b2 e")]
+    [Arguments("descendant::(element(i, xs:untyped)|comment())", "c i")]
+    [Arguments("namespace::{'p'}", "ns")]
+    [Arguments("namespace::(p|xml)", "ns")]
     [Arguments("descendant::{'i'}", "i")]
     [Arguments(".//child::{'b'}[1]", "b1")]
     [Arguments("*/child::{'i'}", "i")]
@@ -201,6 +213,23 @@ public class XPath40UnionAndDynamicNodeTestTests
     [Arguments("child::{'b'}")]
     public async Task Compile_TheForms_InVersion31_FailsWithXPST0003(string expression) =>
         await Assert.That(Outcome(expression, "a", XPathVersion.V31)).IsEqualTo("XPST0003");
+
+    [Test]
+    [Arguments("child::(b|c)", "child", "element(*)")]
+    [Arguments("@(b|c)", "attribute", "attribute(*)")]
+    [Arguments("child::(b|text())", "child", "node()")]
+    [Arguments("child::{'b'}", "child", "element(*)")]
+    [Arguments("@{'b'}", "attribute", "attribute(*)")]
+    public async Task NodeTestItem_OfTheForms_CoversEveryOperand(string text, string axisName, string expected)
+    {
+        _ = XPathParser.TryParse(text.AsSpan(), XPathVersion.V40, out var syntax, out _);
+        var step = (AxisStep)syntax!;
+        var axis = Enum.Parse<Axis>(axisName, ignoreCase: true);
+
+        var item = StaticTypeEnvironment.Create(XPathStaticContext.Default).NodeTestItem(axis, step.Test);
+
+        await Assert.That(item.ToString()).IsEqualTo(expected);
+    }
 
     private static string Run(string expression, string context) =>
         PathFixture.Render(Evaluate(expression, context, XPathVersion.V40));
