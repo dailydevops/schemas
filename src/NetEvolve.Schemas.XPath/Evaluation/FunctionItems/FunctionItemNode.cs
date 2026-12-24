@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
@@ -58,9 +59,10 @@ internal sealed class FunctionItemNode : ExecutableNode
         var names = new XPathQName[_free.Length];
         var values = new XdmSequence[_free.Length];
         var count = 0;
+        var variables = context.Variables;
+        List<(XPathQName Name, int Slot)>? late = null;
         for (var i = 0; i < _free.Length; i++)
         {
-            var variables = context.Variables;
             if (
                 _freeSlots[i] >= 0
                     ? variables.TryGetSlot(_freeSlots[i], out var value)
@@ -70,6 +72,12 @@ internal sealed class FunctionItemNode : ExecutableNode
                 names[count] = _free[i];
                 values[count++] = value;
             }
+            else if (_freeSlots[i] >= 0)
+            {
+                // A host variable that is still being computed, as a global variable is while its own value is built (XSLT 4.0, a
+                // global variable is in scope in its definition): the function reads it when it is called.
+                (late ??= []).Add((_free[i], _freeSlots[i]));
+            }
         }
 
         if (count < names.Length)
@@ -78,8 +86,12 @@ internal sealed class FunctionItemNode : ExecutableNode
             System.Array.Resize(ref values, count);
         }
 
-        return XdmSequence.Create(
-            XdmItem.FromFunction(new InlineFunction(_signature, _parameters, _body, names, values, _bodyDepth))
-        );
+        var function = new InlineFunction(_signature, _parameters, _body, names, values, _bodyDepth);
+        if (late is not null)
+        {
+            function.AddLateBound(variables, late);
+        }
+
+        return XdmSequence.Create(XdmItem.FromFunction(function));
     }
 }

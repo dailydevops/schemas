@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
@@ -23,6 +24,9 @@ internal sealed class InlineFunction : XdmFunction
     private readonly XPathQName[] _closureNames;
     private readonly XdmSequence[] _closureValues;
     private readonly int _bodyDepth;
+    private XPathQName[] _lateNames = [];
+    private int[] _lateSlots = [];
+    private XPathVariables? _lateVariables;
 
     /// <summary>Initializes a new instance of the <see cref="InlineFunction"/> class.</summary>
     /// <param name="signature">The signature; its arity is the number of parameters.</param>
@@ -54,6 +58,24 @@ internal sealed class InlineFunction : XdmFunction
         _bodyDepth = bodyDepth;
     }
 
+    /// <summary>
+    /// Adds the host variables that had no value when the function was created: the function reads them from the slots of
+    /// <paramref name="variables"/> when it is called, because the variable that holds the function is still being computed at creation.
+    /// </summary>
+    /// <param name="variables">The variable table that holds the slots, the one of the evaluation that created the function.</param>
+    /// <param name="late">The names and host slots of the variables.</param>
+    internal void AddLateBound(XPathVariables variables, List<(XPathQName Name, int Slot)> late)
+    {
+        _lateVariables = variables;
+        _lateNames = new XPathQName[late.Count];
+        _lateSlots = new int[late.Count];
+        for (var i = 0; i < _lateNames.Length; i++)
+        {
+            _lateNames[i] = late[i].Name;
+            _lateSlots[i] = late[i].Slot;
+        }
+    }
+
     /// <inheritdoc />
     internal override int BodyDepth => _bodyDepth;
 
@@ -82,14 +104,19 @@ internal sealed class InlineFunction : XdmFunction
         }
 
         var variables = context.Variables;
-        var count = _closureNames.Length + _parameters.Length;
+        var closure = _closureNames.Length;
+        var lateEnd = closure + _lateNames.Length;
+        var count = lateEnd + _parameters.Length;
         var names = new XPathQName[count];
         var previous = new XdmSequence[count];
         var shadowed = new bool[count];
         var focus = context.Focus;
         for (var i = 0; i < count; i++)
         {
-            names[i] = i < _closureNames.Length ? _closureNames[i] : _parameters[i - _closureNames.Length];
+            names[i] =
+                i < closure ? _closureNames[i]
+                : i < lateEnd ? _lateNames[i - closure]
+                : _parameters[i - lateEnd];
             shadowed[i] = variables.TryGet(names[i], out previous[i]);
         }
 
@@ -98,6 +125,21 @@ internal sealed class InlineFunction : XdmFunction
             for (var i = 0; i < _closureNames.Length; i++)
             {
                 variables.Set(_closureNames[i], _closureValues[i]);
+            }
+
+            for (var i = 0; i < _lateNames.Length; i++)
+            {
+                // The variable is bound by now, or it is the one whose value is being computed: it stays unbound, so a read is
+                // the unbound-variable error, and a variable of the caller that has the same name stays hidden.
+                if (_lateVariables!.TryGetSlot(_lateSlots[i], out var late))
+                {
+                    variables.Set(_lateNames[i], late);
+                }
+                else
+                {
+                    variables.Remove(_lateNames[i]);
+                    variables.LateUnbound++;
+                }
             }
 
             for (var i = 0; i < _parameters.Length; i++)

@@ -18,6 +18,8 @@ internal sealed class SlotReferences
     private readonly QueryStaticScope _scope;
     private readonly List<string> _ranges = [];
     private readonly List<int> _slots = [];
+    private readonly List<int> _eager = [];
+    private int _inFunction;
 
     private SlotReferences(QueryStaticScope scope) => _scope = scope;
 
@@ -68,13 +70,29 @@ internal sealed class SlotReferences
     /// <param name="scope">The scope it compiled in.</param>
     /// <param name="slots">The slots.</param>
     /// <param name="names">The name of each slot, parallel to <paramref name="slots"/>.</param>
-    internal static void Collect(Expression tree, QueryStaticScope scope, out int[] slots, out XPathQName[] names)
+    internal static void Collect(Expression tree, QueryStaticScope scope, out int[] slots, out XPathQName[] names) =>
+        Collect(tree, scope, out slots, out names, out _);
+
+    /// <summary>Collects the slots the expression reads from its parse tree, in order of first use, and the slots it reads only inside the body of an inline function.</summary>
+    /// <param name="tree">The parse tree of the expression, which has already compiled.</param>
+    /// <param name="scope">The scope it compiled in.</param>
+    /// <param name="slots">The slots.</param>
+    /// <param name="names">The name of each slot, parallel to <paramref name="slots"/>.</param>
+    /// <param name="deferred">The slots that are read only inside inline function bodies, where the read happens at the call of the function.</param>
+    internal static void Collect(
+        Expression tree,
+        QueryStaticScope scope,
+        out int[] slots,
+        out XPathQName[] names,
+        out int[] deferred
+    )
     {
         ArgumentNullException.ThrowIfNull(tree);
         ArgumentNullException.ThrowIfNull(scope);
 
         slots = [];
         names = [];
+        deferred = [];
         if (!AnyVisible(scope))
         {
             return;
@@ -82,6 +100,16 @@ internal sealed class SlotReferences
 
         var run = new SlotReferences(scope);
         run.Visit(tree);
+        var later = new List<int>();
+        foreach (var slot in run._slots)
+        {
+            if (!run._eager.Contains(slot))
+            {
+                later.Add(slot);
+            }
+        }
+
+        deferred = [.. later];
         slots = [.. run._slots];
         names = new XPathQName[slots.Length];
         for (var i = 0; i < slots.Length; i++)
@@ -109,6 +137,11 @@ internal sealed class SlotReferences
         {
             case VariableReference reference:
                 Reference(reference.Name);
+                break;
+            case InlineFunctionExpression function:
+                _inFunction++;
+                Visit(function.Body);
+                _inFunction--;
                 break;
             case ForExpression loop:
                 Bind(loop.Bindings, loop.Return);
@@ -161,6 +194,11 @@ internal sealed class SlotReferences
                 if (!_slots.Contains(slot))
                 {
                     _slots.Add(slot);
+                }
+
+                if (_inFunction == 0 && !_eager.Contains(slot))
+                {
+                    _eager.Add(slot);
                 }
 
                 return;

@@ -513,6 +513,7 @@ internal sealed class XPathQueryRun
         // that is running must stay untouched: the nested one takes the next context.
         _level++;
         XPathResult result;
+        context.Variables.LateUnbound = 0;
         try
         {
             result = query.Expression.TryEvaluate(context);
@@ -526,6 +527,18 @@ internal sealed class XPathQueryRun
         if (result.Status == XPathEvaluationStatus.Ok)
         {
             return true;
+        }
+
+        if (result.Diagnostic.QName == UnsetContext && context.Variables.LateUnbound > 0)
+        {
+            // An inline function read the variable whose value is being computed (XSLT 4.0): the circularity error, not a missing variable.
+            _problem = new SchematronProblem(
+                SchematronDiagnosticCodes.EvaluationFailed,
+                "The value of the variable depends on itself.",
+                query.Location,
+                "XTDE0640"
+            );
+            return false;
         }
 
         _ = Fail(query, result.Diagnostic);

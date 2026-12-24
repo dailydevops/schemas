@@ -20,4 +20,7 @@ internal enum SerializationMethod
 
     /// <summary>The adaptive method.</summary>
     Adaptive,
+
+    /// <summary>The csv method (Serialization 4.0).</summary>
+    Csv,
 }
