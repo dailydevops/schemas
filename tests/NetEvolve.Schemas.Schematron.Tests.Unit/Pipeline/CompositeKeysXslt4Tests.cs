@@ -25,8 +25,6 @@ public class CompositeKeysXslt4Tests
         + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"tokenize(., ',')\" data-type=\"text\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
         + "<xsl:function name=\"f:raw\" as=\"xs:string*\"><xsl:param name=\"rows\"/>"
         + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"for $t in tokenize(., ',') return if ($t = 'x') then $t else xs:integer($t)\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
-        + "<xsl:function name=\"f:qname\" as=\"xs:string*\"><xsl:param name=\"rows\"/>"
-        + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"(1, QName('urn:x', 'x'))\" data-type=\"text\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
         + "<xsl:function name=\"f:number\" as=\"xs:string*\"><xsl:param name=\"rows\"/>"
         + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"tokenize(., ',')\" data-type=\"number\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
         + "<xsl:function name=\"f:big\" as=\"xs:string*\"><xsl:param name=\"rows\"/>"
@@ -47,10 +45,16 @@ public class CompositeKeysXslt4Tests
         + "<xsl:merge><xsl:merge-source select=\"$a\" sort-before-merge=\"yes\"><xsl:merge-key select=\"for $t in tokenize(., ',') return xs:integer($t)\"/></xsl:merge-source>"
         + "<xsl:merge-action><xsl:sequence select=\"string(current-merge-group())\"/></xsl:merge-action></xsl:merge></xsl:function>";
 
+    // Needs a function item as a key item, which only the xslt4 binding accepts here.
+    private const string Xslt4Functions =
+        "<xsl:function name=\"f:qname\" as=\"xs:string*\"><xsl:param name=\"rows\"/>"
+        + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"(1, abs#1)\" data-type=\"text\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>";
+
     private static string Principal(string test, string binding = "xslt4") =>
         Wrap(
             Ns
                 + Functions
+                + (binding == "xslt4" ? Xslt4Functions : string.Empty)
                 + $"<pattern id=\"p\"><rule context=\"a\"><assert test=\"{test}\">Failed.</assert></rule></pattern>",
             $" queryBinding=\"{binding}\" schematronEdition=\"2025\" {Xsl} xmlns:f=\"urn:f\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\""
         );
@@ -114,7 +118,9 @@ public class CompositeKeysXslt4Tests
 
     [Test]
     public async Task Sort_CompositeKey_ItemWithoutTextForm_IsAnEvaluationError() =>
-        await Assert.That(Validate(Build(Principal("count(f:qname(('a', 'b'))) = 0")), "<a/>").IsValid).IsFalse();
+        await Assert
+            .That(Validate(Build(Principal("count(f:qname(('a', 'b'))) = 0")), "<a/>").Issues[0].Message)
+            .Contains("no text form");
 
     [Test]
     public async Task Sort_CompositeKey_AsNumber_ConvertsEveryItem() =>
