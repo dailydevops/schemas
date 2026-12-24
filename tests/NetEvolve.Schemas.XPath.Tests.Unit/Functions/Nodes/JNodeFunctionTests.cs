@@ -170,4 +170,36 @@ public class JNodeFunctionTests
 
         await Assert.That(MapFixture.Code(query, XPathVersion.V40)).IsEqualTo("XPTY0004");
     }
+
+    [Test]
+    // Decision 5 of #3011 asks for the value under the JSON and adaptive methods; until slice 6 every method raises SENR0001.
+    [Arguments("serialize(jtree(1))")]
+    [Arguments("serialize(jtree(1), map { 'method': 'text' })")]
+    [Arguments("serialize(jtree(1), map { 'method': 'json' })")]
+    [Arguments("serialize(jtree(1), map { 'method': 'adaptive' })")]
+    [Arguments("serialize((1, jtree(1)), map { 'method': 'adaptive' })")]
+    [Arguments("serialize([ jtree(1) ], map { 'method': 'json' })")]
+    public async Task Serialize_OfAJNode_RaisesSenr0001UntilSliceSix(string query, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(MapFixture.Code(query, XPathVersion.V40)).IsEqualTo("SENR0001");
+    }
+
+    [Test]
+    [Arguments("jkey(jtree(1))", "0")]
+    [Arguments("jtree(1) ! jkey(.)", "0")]
+    [Arguments("jvalue(jtree(()), 1)", "XPST0017")]
+    public async Task Jkey_AndJvalue_WithTheContextItemOrTooManyArguments(
+        string query,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var code = MapFixture.Code(query, XPathVersion.V40);
+
+        await Assert.That(code).IsEqualTo(expected == "0" ? string.Empty : expected);
+    }
 }

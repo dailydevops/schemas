@@ -273,6 +273,48 @@ public class XPathJNodeTests
     }
 
     [Test]
+    public async Task IsSameNode_NodesAtTheSameDepthWithDifferentKeys_AreDifferent(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var value = Items(
+            ArrayOf(Items(ArrayOf(Items(Number(1)), Items(Number(2)))), Items(ArrayOf(Items(Number(3)))))
+        );
+        var root = Root(in value);
+        var firstInner = Children(Children(root)[0])[0];
+        var secondInner = Children(Children(root)[1])[0];
+        var siblingInner = Children(Children(root)[0])[1];
+
+        await Assert.That(firstInner.IsSameNode(in secondInner)).IsFalse();
+        await Assert.That(firstInner.IsSameNode(in siblingInner)).IsFalse();
+        await Assert.That(firstInner.IsSameNode(in root)).IsFalse();
+        await Assert.That(firstInner.Equals((object)secondInner)).IsFalse();
+        await Assert.That(firstInner.Equals((object)"x")).IsFalse();
+        await Assert.That(firstInner.Equals((object)Children(Children(root)[0])[0])).IsTrue();
+        await Assert.That(firstInner.CompareDocumentOrder(in secondInner)).IsLessThan(0);
+        await Assert.That(secondInner.CompareDocumentOrder(in firstInner)).IsGreaterThan(0);
+        await Assert.That(firstInner.CompareDocumentOrder(in root)).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task Default_IsNoJNode_ButEqualToItself(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var none = default(XPathJNode);
+        var value = Items(Number(1));
+        var root = Root(in value);
+
+        await Assert.That(none.Equals(default(XPathJNode))).IsTrue();
+        await Assert.That(none.Equals(root)).IsFalse();
+        await Assert.That(root.Equals(none)).IsFalse();
+        await Assert.That(none.GetHashCode()).IsEqualTo(0);
+        await Assert.That(() => none.IsRoot).Throws<InvalidOperationException>();
+        await Assert.That(() => none.Kind).Throws<InvalidOperationException>();
+        await Assert.That(() => root.IsSameNode(in none)).Throws<InvalidOperationException>();
+    }
+
+    [Test]
     public async Task Item_FromJNode_RoundTripsAndKeepsIdentity(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
