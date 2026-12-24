@@ -1,7 +1,10 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V40;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.FunctionItems;
 using static NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V30.XPath30Dump;
 
@@ -138,4 +141,56 @@ public class XPath40ForMemberAndEntryBindingTests
         await Assert
             .That(FunctionItemFixture.Code("for member $m at $p in [$p] return $m", version: XPathVersion.V40))
             .IsEqualTo("XPST0008");
+
+    [Test]
+    [Arguments(
+        "for key $k as xs:string at $p value $v as xs:integer at $q in $x return 1",
+        "ForExpression(VariableBinding<Kind=KeyValue>(k VariableReference(x) SequenceType<Occurrence=ExactlyOne>(AtomicType(xs:string)) p v SequenceType<Occurrence=ExactlyOne>(AtomicType(xs:integer)) q) IntegerLiteral<Lexeme=1>)"
+    )]
+    [Arguments(
+        "for\n(: c :) member (: c :) $m in $a return 1",
+        "ForExpression(VariableBinding<Kind=Member>(m VariableReference(a)) IntegerLiteral<Lexeme=1>)"
+    )]
+    public async Task Parse_TypedPositionalAndSpacedBindings_InVersion40(string text, string expected)
+    {
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
+            .Build();
+        _ = statics;
+
+        await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("for member")]
+    [Arguments("for member (: open")]
+    [Arguments("for keys $k in $x return 1")]
+    [Arguments("for membership $k in $x return 1")]
+    [Arguments("for 1member $m in $x return 1")]
+    public async Task Parse_NotABindingKeyword_FailsWithXPST0003(string text)
+    {
+        var diagnostic = Diagnose(text, XPathVersion.V40);
+
+        await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0003);
+    }
+
+    [Test]
+    [Arguments("for member $m in $a return $m", "item()*")]
+    [Arguments("for key $k value $v in $x return $v", "item()*")]
+    [Arguments("for member $m in [1] return 1", "xs:integer*")]
+    [Arguments("for key $k value $v in map {} return 1", "xs:integer*")]
+    public async Task Infer_MemberAndEntryBindings_AreZeroOrMoreOfTheBody(string text, string expected)
+    {
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithVersion(XPathVersion.V40)
+            .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
+            .Build();
+        _ = XPathParser.TryParse(text, XPathVersion.V40, 100, out var syntax, out _);
+        var inferrer = new StaticTypeInferrer(StaticTypeEnvironment.Create(statics));
+        var type = inferrer.Infer(syntax!).ToString();
+
+        await Assert.That(type).IsEqualTo(expected);
+    }
 }
