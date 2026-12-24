@@ -4371,8 +4371,6 @@ prod-TreatExpr/cbcl-treat-as-020	#2802	The user-defined functions are not implem
 prod-TreatExpr/cbcl-treat-as-021	#2802	The user-defined functions are not implemented yet.
 prod-TreatExpr/cbcl-treat-as-022	#2802	The user-defined functions are not implemented yet.
 prod-TreatExpr/cbcl-treat-as-023	#2802	The user-defined functions are not implemented yet.
-prod-TreatExpr/treat-as-26	#2873	The case calls fn:string-join with one argument, which XQuery 1.0 does not have.
-prod-TreatExpr/treat-as-27	#2873	The case calls fn:string-join with one argument, which XQuery 1.0 does not have.
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-10	#2795	The typeswitch expression is not implemented yet.
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-11	#2795	The typeswitch expression is not implemented yet.
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-12	#2795	The typeswitch expression is not implemented yet.

@@ -197,6 +197,48 @@ public class Qt3Xq10SelectionTests
     }
 
     [Test]
+    [Arguments("treat-as-26")]
+    [Arguments("treat-as-27")]
+    public async Task Select_TreatAsCaseWithOneArgumentStringJoin_IsExcludedAsAnXPath30Function(string name)
+    {
+        using var temp = new TempDirectory();
+        var selection = Qt3Xq10Selector.Select(
+            WriteSuite(
+                temp,
+                (
+                    "prod-TreatExpr",
+                    Dependency("spec", "XQ10+")
+                        + $"<test-case name=\"{name}\"><test>string-join(('a') treat as xs:string*)</test><result><error code=\"XPDY0050\"/></result></test-case>"
+                )
+            )
+        );
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].CaseId).IsEqualTo($"prod-TreatExpr/{name}");
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("one-argument fn:string-join");
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("XPath 3.0");
+    }
+
+    [Test]
+    public async Task Select_OtherTreatAsCase_StaysSelected()
+    {
+        using var temp = new TempDirectory();
+        var selection = Qt3Xq10Selector.Select(
+            WriteSuite(
+                temp,
+                (
+                    "prod-TreatExpr",
+                    Dependency("spec", "XQ10+")
+                        + "<test-case name=\"treat-as-25\"><test>1 treat as xs:integer</test><result><assert-true/></result></test-case>"
+                )
+            )
+        );
+
+        await Assert.That(selection.Cases.Selected).HasSingleItem();
+    }
+
+    [Test]
     public async Task Select_QueryWithAShorterYear_StaysSelected()
     {
         var selection = Select(

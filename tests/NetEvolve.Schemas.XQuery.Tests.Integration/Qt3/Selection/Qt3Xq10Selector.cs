@@ -64,6 +64,11 @@ internal static partial class Qt3Xq10Selector
                     reasons.Add(Qt3Xq10Exclusions.Find("query", "year of 17 digits").Text);
                 }
 
+                if (Qt3Xq10Exclusions.TryFind("case", testCase.Id) is { } caseRule)
+                {
+                    reasons.Add(caseRule.Text);
+                }
+
                 if (moduleCases.Contains(testCase.Id))
                 {
                     reasons.Add(Qt3Xq10Exclusions.Find("module", "module files").Text);

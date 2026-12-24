@@ -87,7 +87,6 @@ internal static class Qt3Xq10Links
     private static readonly Dictionary<int, string> Reasons = new()
     {
         [2872] = "The namespace axis is accepted where XPST0003 is expected.",
-        [2873] = "The case calls fn:string-join with one argument, which XQuery 1.0 does not have.",
         [2790] = "The main module body, the version declaration, or a string literal is not handled yet.",
         [2792] = "The prolog setters and the namespace declarations are not implemented yet.",
         [2793] = "The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.",
@@ -150,7 +149,7 @@ internal static class Qt3Xq10Links
             }
         }
 
-        return caseId is "prod-TreatExpr/treat-as-26" or "prod-TreatExpr/treat-as-27" ? 2873 : null;
+        return null;
     }
 
     /// <summary>Writes the links file and the open issues list for the failing cases.</summary>
