@@ -6,4 +6,3 @@ array-sort-with/array-sort-with-017
 array-sort-with/array-sort-with-018
 array-sort-with/array-sort-with-022
 array-sort-with/array-sort-with-024
-array-sort-with/array-sort-with-025

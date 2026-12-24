@@ -1,17 +1,2 @@
-fn-partial-apply/fn-partial-apply-01
-fn-partial-apply/fn-partial-apply-02
-fn-partial-apply/fn-partial-apply-03
-fn-partial-apply/fn-partial-apply-04
-fn-partial-apply/fn-partial-apply-06
-fn-partial-apply/fn-partial-apply-07
 fn-partial-apply/fn-partial-apply-08
-fn-partial-apply/fn-partial-apply-09
-fn-partial-apply/fn-partial-apply-10
-fn-partial-apply/fn-partial-apply-11
-fn-partial-apply/fn-partial-apply-12
 fn-partial-apply/fn-partial-apply-13
-fn-partial-apply/fn-partial-apply-16
-fn-partial-apply/fn-partial-apply-17
-fn-partial-apply/fn-partial-apply-20
-fn-partial-apply/fn-partial-apply-21
-fn-partial-apply/fn-partial-apply-22

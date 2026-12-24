@@ -62,4 +62,3 @@ prod-CastableExpr.composite/castable-record-902
 prod-CastableExpr.composite/castable-record-903
 prod-CastableExpr.composite/castable-record-904
 prod-CastableExpr.composite/castable-record-905
-prod-CastableExpr.composite/castable-record-906

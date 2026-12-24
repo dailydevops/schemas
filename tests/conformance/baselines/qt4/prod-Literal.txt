@@ -1,6 +1,5 @@
 prod-Literal/K-Literals-30a
 prod-Literal/Literals-40-043
-prod-Literal/Literals-40-050
 prod-Literal/Literals-40-908
 prod-Literal/Literals-40-925
 prod-Literal/Literals-40-926

@@ -72,7 +72,6 @@ fn-deep-equal/deep-equal-40-function-items-077
 fn-deep-equal/deep-equal-40-function-items-079
 fn-deep-equal/deep-equal-40-function-items-080
 fn-deep-equal/deep-equal-40-function-items-083
-fn-deep-equal/deep-equal-40-function-items-084
 fn-deep-equal/deep-equal-40-function-items-085
 fn-deep-equal/deep-equal-40-function-items-086
 fn-deep-equal/deep-equal-40-function-items-087
@@ -135,7 +134,6 @@ fn-deep-equal/deep-equal-40-items-equal-009
 fn-deep-equal/deep-equal-40-items-equal-010
 fn-deep-equal/deep-equal-40-items-equal-011
 fn-deep-equal/deep-equal-40-items-equal-012
-fn-deep-equal/deep-equal-40-map-order-001
 fn-deep-equal/deep-equal-40-map-order-002
 fn-deep-equal/deep-equal-40-map-order-003
 fn-deep-equal/deep-equal-40-map-order-004

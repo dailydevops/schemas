@@ -63,4 +63,3 @@ prod-CastExpr.composite/cast-record-902
 prod-CastExpr.composite/cast-record-903
 prod-CastExpr.composite/cast-record-904
 prod-CastExpr.composite/cast-record-905
-prod-CastExpr.composite/cast-record-906

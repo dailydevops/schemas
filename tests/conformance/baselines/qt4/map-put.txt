@@ -1,9 +1,4 @@
 map-put/map-put-002a-hof
 map-put/map-put-003a-hof
 map-put/map-put-011
-map-put/map-put-024
-map-put/map-put-025
-map-put/map-put-026
-map-put/map-put-027
 map-put/map-put-028b
-map-put/map-put-029

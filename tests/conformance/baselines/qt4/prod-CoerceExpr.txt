@@ -1,9 +1,6 @@
 prod-CoerceExpr/coerce-003
-prod-CoerceExpr/coerce-006
 prod-CoerceExpr/coerce-014
 prod-CoerceExpr/coerce-015
 prod-CoerceExpr/coerce-016
 prod-CoerceExpr/coerce-017
-prod-CoerceExpr/coerce-911
 prod-CoerceExpr/coerce-916
-prod-CoerceExpr/coerce-917
