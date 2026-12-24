@@ -32,6 +32,37 @@ internal readonly struct XPathNodeTest
     /// <summary>Gets the kind of the test.</summary>
     public XPathNodeTestKind Kind => _kind;
 
+    /// <summary>Returns the parts of the test, for a holder that keeps them in fields of its own and rebuilds the test with <see cref="FromParts"/>.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <param name="local">The local name, or the target of a processing instruction test; <see langword="null"/> for any.</param>
+    /// <param name="namespaceUri">The namespace URI, <see langword="null"/> for any.</param>
+    /// <param name="requireDocumentElement">Whether a document test names the element of the document.</param>
+    internal void Deconstruct(
+        out XPathNodeTestKind kind,
+        out string? local,
+        out string? namespaceUri,
+        out bool requireDocumentElement
+    )
+    {
+        kind = _kind;
+        local = _local;
+        namespaceUri = _namespaceUri;
+        requireDocumentElement = _requireDocumentElement;
+    }
+
+    /// <summary>Creates a test from the parts that <see cref="Deconstruct"/> returns.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <param name="local">The local name.</param>
+    /// <param name="namespaceUri">The namespace URI.</param>
+    /// <param name="requireDocumentElement">Whether a document test names the element of the document.</param>
+    /// <returns>The test.</returns>
+    internal static XPathNodeTest FromParts(
+        XPathNodeTestKind kind,
+        string? local,
+        string? namespaceUri,
+        bool requireDocumentElement
+    ) => new(kind, local, namespaceUri, requireDocumentElement);
+
     /// <summary>Gets <c>node()</c>.</summary>
     public static XPathNodeTest AnyNode => new(XPathNodeTestKind.AnyNode, null, null, false);
 

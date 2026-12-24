@@ -26,11 +26,17 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal class AxisPathStep : PathStep
 {
-    private readonly Axis _axis;
-    private readonly XPathNodeTest _test;
+    // The node test is kept as its parts, and the axis and the kind as bytes, so the step is one 64-byte object with no nested struct: a
+    // compilation allocates one step for each step of each path.
+    private readonly string? _testLocal;
+    private readonly string? _testNamespace;
+    private readonly byte _axis;
+    private readonly byte _testKind;
+    private readonly bool _testRequiresDocumentElement;
 
-    // The 40-byte matcher of element(N, T), attribute(N, T), and schema tests lives behind a reference: name and kind tests have none.
-    private readonly StrongBox<ItemTypeMatcher>? _typed;
+    // Either the 40-byte matcher of element(N, T), attribute(N, T), and schema tests behind a reference (a StrongBox), or the filter of an
+    // XPath 4.0 union or dynamic node test (a StepNodeFilter), or null: a step has at most one of them, and name and kind tests have none.
+    private object? _special;
     private readonly ExecutableNode[] _predicates;
 
     // Symbols the names had in the last table seen: only guesses, checked against the table on each bind.
@@ -48,9 +54,10 @@ internal class AxisPathStep : PathStep
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)axis, (int)Axis.Item, nameof(axis));
         ArgumentNullException.ThrowIfNull(predicates);
 
-        _axis = axis;
-        _test = test;
-        _typed = typed.HasValue ? new StrongBox<ItemTypeMatcher>(typed.GetValueOrDefault()) : null;
+        _axis = (byte)axis;
+        test.Deconstruct(out var kind, out _testLocal, out _testNamespace, out _testRequiresDocumentElement);
+        _testKind = (byte)kind;
+        _special = typed.HasValue ? new StrongBox<ItemTypeMatcher>(typed.GetValueOrDefault()) : null;
         _predicates = predicates;
     }
 
@@ -84,11 +91,23 @@ internal class AxisPathStep : PathStep
 
     /// <summary>Gets or sets the filter of an XPath 4.0 union or dynamic node test, <see langword="null"/> for a plain node test; set by the lowering, which then makes <see cref="Test"/> <c>node()</c>.</summary>
     /// <remarks>The filter decides before the predicates count positions, like the node test.</remarks>
-    public StepNodeFilter? NodeFilter { get; set; }
+    /// <exception cref="InvalidOperationException">A filter is set on a step that has a type name to check; the lowering never does.</exception>
+    public StepNodeFilter? NodeFilter
+    {
+        get => _special as StepNodeFilter;
+        set
+        {
+            if (_special is StrongBox<ItemTypeMatcher> && value is not null)
+            {
+                throw new InvalidOperationException("A step with a type name has no node filter.");
+            }
+
+            _special = value ?? (_special is StepNodeFilter ? null : _special);
+        }
+    }
 
     /// <summary>Gets a value indicating whether a truth test may run the step node by node: no type name, no cutoff, and no predicate that can select by position.</summary>
-    public bool IsFilterable =>
-        _typed is null && NodeFilter is null && Cutoff is null && (_predicates.Length == 0 || NonPositional);
+    public bool IsFilterable => _special is null && Cutoff is null && (_predicates.Length == 0 || NonPositional);
 
     /// <summary>Determines whether a node passes every predicate of a filterable step.</summary>
     /// <param name="context">The evaluation context; the caller enters the focus of the node and restores the previous one.</param>
@@ -139,20 +158,24 @@ internal class AxisPathStep : PathStep
     public AxisPathStep With(ExecutableNode[] predicates, PositionalCutoff? cutoff)
     {
         var step = cutoff is { } value
-            ? new CutoffAxisPathStep(_axis, _test, _typed?.Value, predicates, value)
-            : Create(_axis, _test, _typed?.Value, predicates);
+            ? new CutoffAxisPathStep(Axis, Test, GetTyped(), predicates, value)
+            : Create(Axis, Test, GetTyped(), predicates);
         step.NodeFilter = NodeFilter;
         return step;
     }
 
     /// <summary>Gets the axis.</summary>
-    public Axis Axis => _axis;
+    public Axis Axis => (Axis)_axis;
+
+    // The matcher of the type name of the step, null for a step without one.
+    private ItemTypeMatcher? GetTyped() => (_special as StrongBox<ItemTypeMatcher>)?.Value;
 
     /// <summary>Gets the node test.</summary>
-    public XPathNodeTest Test => _test;
+    public XPathNodeTest Test =>
+        XPathNodeTest.FromParts((XPathNodeTestKind)_testKind, _testLocal, _testNamespace, _testRequiresDocumentElement);
 
     /// <summary>Gets a value indicating whether the step is a plain axis and node test: no predicate, no cutoff, and no type name to check.</summary>
-    public bool IsPlain => _predicates.Length == 0 && _typed is null && NodeFilter is null && Cutoff is null;
+    public bool IsPlain => _predicates.Length == 0 && _special is null && Cutoff is null;
 
     /// <inheritdoc />
     public override bool DeliversNodesOnly => true;
@@ -219,7 +242,7 @@ internal class AxisPathStep : PathStep
     }
 
     /// <inheritdoc />
-    public override XPathOrderProperties Compose(XPathOrderProperties input) => XPathOrderAnalysis.Step(input, _axis);
+    public override XPathOrderProperties Compose(XPathOrderProperties input) => XPathOrderAnalysis.Step(input, Axis);
 
     private void Process(
         XPathEvaluationContext context,
@@ -239,7 +262,7 @@ internal class AxisPathStep : PathStep
         if (!ReferenceEquals(tree, state.Tree))
         {
             state.Tree = tree;
-            state.Matcher = _test.Bind(tree!.Names, ref _localHint, ref _namespaceHint);
+            state.Matcher = Test.Bind(tree!.Names, ref _localHint, ref _namespaceHint);
         }
 
         // A step without predicates and cutoff delivers straight into the results; the others collect, filter, and copy.
@@ -261,7 +284,8 @@ internal class AxisPathStep : PathStep
         // The walk is charged in batches of 1,024 nodes, so one large step can still hit the budget or the cancellation token.
         var visited = 1L;
         var charged = 0L;
-        var iterator = new XPathAxisIterator(node, _axis, state.Matcher);
+        var typed = _special as StrongBox<ItemTypeMatcher>;
+        var iterator = new XPathAxisIterator(node, Axis, state.Matcher);
         while (iterator.MoveNext())
         {
             if (++visited - charged >= 1024)
@@ -273,8 +297,8 @@ internal class AxisPathStep : PathStep
             var current = XdmItem.FromNode(iterator.Current);
             if (
                 (
-                    _typed is null
-                    || _typed.Value.Matches(current, context.Annotations, ref state.TypedTree, ref state.TypedMatcher)
+                    typed is null
+                    || typed.Value.Matches(current, context.Annotations, ref state.TypedTree, ref state.TypedMatcher)
                 ) && (state.Run is null || state.Run.Matches(context, current))
             )
             {
