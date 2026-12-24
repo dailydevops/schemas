@@ -87,7 +87,21 @@ internal sealed partial class XsltModuleLinker
         internal Dictionary<string, PackageParameter> Parameters { get; } = new(StringComparer.Ordinal);
     }
 
-    private readonly record struct PackageParameter(XPathNode Element, string Owner, bool IsStatic);
+    private sealed class PackageParameter
+    {
+        internal PackageParameter(XPathNode element, string owner, bool isStatic)
+        {
+            Element = element;
+            Owner = owner;
+            IsStatic = isStatic;
+        }
+
+        internal XPathNode Element { get; }
+
+        internal string Owner { get; }
+
+        internal bool IsStatic { get; }
+    }
 
     // The keys of the parameters of the package that is being used: under xslt4 they are private, so a name in xsl:accept or xsl:override gets a precise message.
     private HashSet<string> _parameterKeys = [];
