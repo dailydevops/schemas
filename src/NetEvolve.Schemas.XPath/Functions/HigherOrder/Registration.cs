@@ -133,5 +133,29 @@ internal static class Registration
         builder.DeclareParameter("for-each", 1, "function(item()) as item()*", V30Up);
         builder.DeclareParameter("filter", 1, "function(item()) as xs:boolean", V30Up);
         builder.DeclareParameter("for-each-pair", 2, "function(item(), item()) as item()*", V30Up);
+
+        // The callback signatures of the XPath 4.0 draft (qt4cg/qtspecs f0c99407) for the V40 overloads: the position is the last parameter, and a callback
+        // may declare fewer parameters than the draft passes, which the bodies allow (#2973).
+        builder.DeclareParameter("for-each", 1, "function(item(), xs:integer) as item()*", V40);
+        builder.DeclareParameter("filter", 1, "function(item(), xs:integer) as xs:boolean?", V40);
+        builder.DeclareParameter("fold-left", 2, "function(item()*, item(), xs:integer) as item()*", V40);
+        builder.DeclareParameter("fold-right", 2, "function(item(), item()*, xs:integer) as item()*", V40);
+        builder.DeclareParameter("for-each-pair", 2, "function(item(), item(), xs:integer) as item()*", V40);
+        builder.DeclareParameter("sort", 2, "(function(item()) as xs:anyAtomicType*)?", V40);
+        builder.DeclareParameter("while-do", 1, "function(item()*, xs:integer) as xs:boolean?", V40);
+        builder.DeclareParameter("while-do", 2, "function(item()*, xs:integer) as item()*", V40);
+        builder.DeclareParameter("do-until", 1, "function(item()*, xs:integer) as item()*", V40);
+        builder.DeclareParameter("do-until", 2, "function(item()*, xs:integer) as xs:boolean?", V40);
+        builder.DeclareParameter("every", 1, "(function(item(), xs:integer) as xs:boolean?)?", V40);
+        builder.DeclareParameter("some", 1, "(function(item(), xs:integer) as xs:boolean?)?", V40);
+        builder.DeclareParameter("index-where", 1, "function(item(), xs:integer) as xs:boolean?", V40);
+        builder.DeclareParameter("take-while", 1, "function(item(), xs:integer) as xs:boolean?", V40);
+        builder.DeclareParameter("drop-while", 1, "function(item(), xs:integer) as xs:boolean?", V40);
+        builder.DeclareParameter("partition", 1, "function(item()*, item(), xs:integer) as xs:boolean?", V40);
+        builder.DeclareParameter("scan", 2, "function(item()*, item()) as item()*", V40);
+        builder.DeclareParameter("highest", 2, "(function(item()) as xs:anyAtomicType*)?", V40);
+        builder.DeclareParameter("lowest", 2, "(function(item()) as xs:anyAtomicType*)?", V40);
+        builder.DeclareParameter("sort-with", 1, "(function(item(), item()) as xs:integer)*", V40);
+        builder.DeclareParameter("transitive-closure", 1, "function(node()) as node()*", V40);
     }
 }

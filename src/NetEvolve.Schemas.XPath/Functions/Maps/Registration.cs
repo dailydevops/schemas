@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Maps;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -61,5 +62,13 @@ internal static class Registration
         builder.Declare("empty", "xs:boolean");
         builder.Declare("filter", "map(*)");
         builder.Declare("build", "map(*)");
+
+        // The action signature of the XPath 4.0 draft (qt4cg/qtspecs f0c99407) for the V40 overload of map:for-each; an action may declare fewer parameters (#2973).
+        builder.DeclareParameter(
+            "for-each",
+            1,
+            "function(xs:anyAtomicType, item()*, xs:integer) as item()*",
+            XPathVersionMask.V40
+        );
     }
 }
