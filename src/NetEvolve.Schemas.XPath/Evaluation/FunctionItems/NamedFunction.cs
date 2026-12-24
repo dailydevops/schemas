@@ -50,6 +50,14 @@ internal sealed class NamedFunction : XdmFunction
         return new FunctionSignature(parameters, function.DeclaredResult(arity) ?? BuiltInResultTypes.Of(function));
     }
 
+    /// <summary>Gets the conversion that a direct call applies to an argument.</summary>
+    /// <param name="index">The zero-based position of the argument.</param>
+    /// <returns>
+    /// The parameter type that the call converts to at run time. It is not the declared type of the signature: a callback may declare fewer
+    /// parameters than the declared function test, and the function drops the arguments that it does not take.
+    /// </returns>
+    internal XPathParameterType RuntimeParameter(int index) => _function.ParameterTypeAt(index);
+
     /// <inheritdoc />
     public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)
     {
