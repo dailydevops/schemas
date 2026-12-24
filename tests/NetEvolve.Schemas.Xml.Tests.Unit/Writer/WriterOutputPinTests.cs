@@ -475,7 +475,7 @@ public class WriterOutputPinTests
             writer.StartElement(N(table, "n", prefix, namespaceName), default)
         );
 
-        await Assert.That(error!.Code.ToString()).IsEqualTo(code);
+        await Assert.That($"{error!.Code}").IsEqualTo(code);
         await Assert.That(buffer.WrittenSpan.ToString()).IsEqualTo("<r><q:n xmlns:q=\"urn:q\"/>");
     }
 
