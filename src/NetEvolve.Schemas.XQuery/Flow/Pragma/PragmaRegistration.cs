@@ -17,13 +17,14 @@ using NetEvolve.Schemas.XQuery.Syntax;
 /// <remarks>
 /// <para>
 /// No pragma has a defined meaning here, so every pragma is ignored and the expression evaluates to its operand. An extension expression
-/// without an enclosed expression has nothing to evaluate instead and is the error XPST0003, which the specification requires when no pragma is
-/// recognized. A pragma is not part of the XPath lexer, whose tokens do not cover <c>(#</c> and the free text of the content, so the handler
+/// with empty braces has nothing to evaluate instead and is the error XQST0079, which the specification requires when no pragma is recognized; one
+/// without braces is not in the grammar and is the error XPST0003. A pragma is not part of the XPath lexer, whose tokens do not cover <c>(#</c> and the free text of the content, so the handler
 /// scans the pragma in the query text itself and restarts the lexer behind it.
 /// </para>
 /// <para>
-/// A name that is not a QName is the error XPST0003, as for any token that the grammar does not allow. The prefix of the name is resolved when the
-/// query is lowered, because the namespaces of the prolog are known only then; a prefix that is not declared is XPST0081.
+/// A name that is not a QName is the error XPST0003, as for any token that the grammar does not allow. The name is resolved when the query is lowered,
+/// because the namespaces of the prolog are known only then; it has no default namespace, so a name without a prefix, a prefix that is not declared, and
+/// a prefix bound to the empty namespace are the error XPST0081.
 /// </para>
 /// </remarks>
 internal static class PragmaRegistration
@@ -45,11 +46,16 @@ internal static class PragmaRegistration
     {
         foreach (var pragma in node.Pragmas)
         {
-            if (pragma.Prefix is { } prefix && !context.StaticContext.TryResolveNamespace(prefix, out _))
+            // The name has no default namespace, and a prefix bound to the empty namespace names nothing.
+            if (
+                pragma.Prefix is not { } prefix
+                || !context.StaticContext.TryResolveNamespace(prefix, out var namespaceUri)
+                || string.IsNullOrEmpty(namespaceUri)
+            )
             {
                 throw XQueryErrors.CreateException(
                     "XPST0081",
-                    $"The prefix '{prefix}' of the pragma '{prefix}:{pragma.LocalName}' is not declared.",
+                    $"The name of the pragma '{pragma.LocalName}' is not in a declared namespace.",
                     pragma.Location.Offset,
                     pragma.Location.Length
                 );
@@ -90,9 +96,11 @@ internal static class PragmaRegistration
             parser.ResumeAt(position + 1);
             if (IsBrace(ref parser, '}'))
             {
-                throw cursor.Failure(
+                throw XQueryErrors.CreateException(
+                    "XQST0079",
                     "An extension expression needs an enclosed expression when no pragma is recognized.",
-                    position
+                    position,
+                    1
                 );
             }
 
