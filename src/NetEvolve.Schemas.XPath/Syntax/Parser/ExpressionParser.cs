@@ -482,14 +482,20 @@ internal ref partial struct ExpressionParser
         {
             _ = Advance();
             Expect(XPathTokenKind.As);
-            expression = new CastExpression(Span(start), expression, ParseSingleType());
+            expression =
+                _v40 && IsStructuredCastTarget()
+                    ? ParseTypedCast(start, expression, castable: false)
+                    : new CastExpression(Span(start), expression, ParseSingleType());
         }
 
         if (_current.Kind == XPathTokenKind.Castable)
         {
             _ = Advance();
             Expect(XPathTokenKind.As);
-            expression = new CastableExpression(Span(start), expression, ParseSingleType());
+            expression =
+                _v40 && IsStructuredCastTarget()
+                    ? ParseTypedCast(start, expression, castable: true)
+                    : new CastableExpression(Span(start), expression, ParseSingleType());
         }
 
         // XPath 4.0 [CoerceExpr]: the coercion rules applied explicitly; the keyword is a token under V40 only.

@@ -63,6 +63,14 @@ internal abstract class SyntaxVisitor
     /// <param name="node">The node.</param>
     public virtual void VisitCoerceExpression(CoerceExpression node) { }
 
+    /// <summary>Visits a <see cref="TypedCastExpression"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitTypedCastExpression(TypedCastExpression node) { }
+
+    /// <summary>Visits a <see cref="TypedCastableExpression"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitTypedCastableExpression(TypedCastableExpression node) { }
+
     /// <summary>Visits a <see cref="TreatExpression"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitTreatExpression(TreatExpression node) { }

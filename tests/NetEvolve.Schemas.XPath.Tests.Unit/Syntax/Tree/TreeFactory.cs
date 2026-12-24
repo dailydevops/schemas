@@ -147,6 +147,8 @@ internal sealed class TreeFactory
             Make(s => new CoerceExpression(s, Var("x"), SeqType(Item(), Occurrence.OneOrMore))),
             Castable(),
             Cast(),
+            Make(s => new TypedCastExpression(s, Var("x"), Make(p => new AnyMapTest(p)), true)),
+            Make(s => new TypedCastableExpression(s, Var("x"), Make(p => new AnyMapTest(p)), false)),
             Unary(UnaryOperator.Minus),
             Dec(),
             Dbl(),
