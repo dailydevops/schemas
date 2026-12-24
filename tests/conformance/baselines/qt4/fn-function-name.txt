@@ -3,7 +3,6 @@ fn-function-name/fn-function-name-025
 fn-function-name/fn-function-name-026
 fn-function-name/fn-function-name-028
 fn-function-name/fn-function-name-030
-fn-function-name/fn-function-name-031
 fn-function-name/fn-function-name-032
 fn-function-name/fn-function-name-033
 fn-function-name/fn-function-name-034

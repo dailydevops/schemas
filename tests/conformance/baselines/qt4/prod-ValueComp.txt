@@ -1,5 +1,4 @@
 prod-ValueComp/value-comp-QName-001
-prod-ValueComp/value-comp-QName-002
 prod-ValueComp/value-comp-QName-003
 prod-ValueComp/value-comp-duration-001
 prod-ValueComp/value-comp-duration-002

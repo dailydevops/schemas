@@ -1,2 +1,0 @@
-array-fold-right/array-fold-right-403
-array-fold-right/array-fold-right-404
