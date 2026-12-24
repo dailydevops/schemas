@@ -179,7 +179,9 @@ internal sealed partial class XsltModuleLinker
                 placement.SystemId,
                 placement.Level.Rank,
                 placement.Level.First,
-                placement.Owner
+                placement.Owner,
+                placement.Supply,
+                placement.SupplyOwner
             );
         }
 
@@ -553,8 +555,17 @@ internal sealed partial class XsltModuleLinker
 
     private readonly struct Placement
     {
-        internal Placement(XPathNode element, string? systemId, Level level, string owner = XsltPackageViews.Principal)
+        internal Placement(
+            XPathNode element,
+            string? systemId,
+            Level level,
+            string owner = XsltPackageViews.Principal,
+            XPathNode? supply = null,
+            string supplyOwner = XsltPackageViews.Principal
+        )
         {
+            Supply = supply;
+            SupplyOwner = supplyOwner;
             Element = element;
             SystemId = systemId;
             Level = level;
@@ -568,5 +579,9 @@ internal sealed partial class XsltModuleLinker
         internal Level Level { get; }
 
         internal string Owner { get; }
+
+        internal XPathNode? Supply { get; }
+
+        internal string SupplyOwner { get; }
     }
 }

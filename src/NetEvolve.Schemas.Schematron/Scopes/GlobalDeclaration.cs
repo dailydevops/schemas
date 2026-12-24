@@ -21,7 +21,8 @@ internal sealed class GlobalDeclaration
         string? baseUri = null,
         string? visibleName = null,
         IReadOnlyDictionary<string, string>? view = null,
-        string? parameterName = null
+        string? parameterName = null,
+        bool isSupplied = false
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -37,7 +38,11 @@ internal sealed class GlobalDeclaration
         Location = location;
         ContentSource = contentSource;
         BaseUri = baseUri;
+        IsSupplied = isSupplied;
     }
+
+    /// <summary>Gets a value indicating whether an <c>xsl:with-param</c> of an <c>xsl:use-package</c> supplies the value (#2900).</summary>
+    internal bool IsSupplied { get; }
 
     /// <summary>Gets the name under which the caller gives a value to a parameter; it differs from <see cref="Name"/> for a parameter of a used package (#2344).</summary>
     internal string ParameterName { get; }

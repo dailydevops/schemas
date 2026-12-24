@@ -326,6 +326,22 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             }
         }
 
+        // XTSE3013: a value of the host and an xsl:with-param of an xsl:use-package for one parameter (#2900).
+        foreach (var global in globals?.Declarations ?? [])
+        {
+            if (global.IsSupplied && settings.Parameters.ContainsKey(global.ParameterName))
+            {
+                problems.Add(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.ParamUnknown,
+                        $"XTSE3013: the parameter '{global.ParameterName}' is already bound by WithParameter, and an xsl:with-param of an xsl:use-package supplies a value for it too.",
+                        global.Location
+                    )
+                );
+                ok = false;
+            }
+        }
+
         foreach (var parameter in schema.Parameters)
         {
             if (parameter.Value is null && !settings.Parameters.ContainsKey(parameter.Name))

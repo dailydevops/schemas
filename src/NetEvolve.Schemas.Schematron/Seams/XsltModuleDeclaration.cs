@@ -14,7 +14,9 @@ internal sealed class XsltModuleDeclaration
         string? systemId,
         int precedence,
         int firstImported = 0,
-        string owner = XsltPackageViews.Principal
+        string owner = XsltPackageViews.Principal,
+        XPathNode? supply = null,
+        string supplyOwner = XsltPackageViews.Principal
     )
     {
         ArgumentNullException.ThrowIfNull(element.Tree);
@@ -26,6 +28,8 @@ internal sealed class XsltModuleDeclaration
         Precedence = precedence;
         FirstImported = firstImported < 1 ? precedence : firstImported;
         Owner = owner;
+        Supply = supply;
+        SupplyOwner = supplyOwner;
     }
 
     /// <summary>Gets the declaration element.</summary>
@@ -45,4 +49,13 @@ internal sealed class XsltModuleDeclaration
     /// system identifier of the package document for a declaration of a used package (DEF-13).
     /// </summary>
     internal string Owner { get; }
+
+    /// <summary>
+    /// Gets the <c>xsl:with-param</c> child of an <c>xsl:use-package</c> that supplies the value of this <c>xsl:param</c> of a used package
+    /// (#2900), or <see langword="null"/>.
+    /// </summary>
+    internal XPathNode? Supply { get; }
+
+    /// <summary>Gets the owner of the module that wrote <see cref="Supply"/>; its view of the globals reads the value.</summary>
+    internal string SupplyOwner { get; }
 }
