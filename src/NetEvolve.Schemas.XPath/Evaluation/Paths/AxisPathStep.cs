@@ -125,6 +125,9 @@ internal class AxisPathStep : PathStep
     /// <summary>Gets the predicates that are evaluated per item, after the cutoff.</summary>
     public IReadOnlyList<ExecutableNode> Predicates => _predicates;
 
+    /// <summary>Gets the predicates as the array of the step, for the optimization stage, which reads it and never changes it.</summary>
+    internal ExecutableNode[] PredicateArray => _predicates;
+
     /// <summary>Gets the positional predicate that was split off the front of the predicates, <see langword="null"/> for none.</summary>
     /// <remarks>Only <see cref="CutoffAxisPathStep"/> has one, so a step without a cutoff pays nothing for it.</remarks>
     public virtual PositionalCutoff? Cutoff => null;

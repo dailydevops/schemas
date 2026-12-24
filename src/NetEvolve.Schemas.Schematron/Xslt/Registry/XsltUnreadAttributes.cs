@@ -33,9 +33,6 @@ internal static class XsltUnreadAttributes
         ["when"] = ["select"],
         ["otherwise"] = ["select"],
         ["for-each-group"] = ["split-when", "merge-when"],
-        ["analyze-string"] = ["compiled-regex"],
-        ["matching-substring"] = ["select"],
-        ["non-matching-substring"] = ["select"],
         // The serialization parameters of XSLT 4.0 (#2906); the shared serializer does not know them yet.
         ["output"] =
         [
@@ -49,6 +46,8 @@ internal static class XsltUnreadAttributes
             "csv-quote-character",
             "csv-separator",
         ],
+        // Variadic functions are not in the pinned XSLT 4.0 draft; the attribute is named so that its use is not silently ignored.
+        ["function"] = ["variadic"],
     };
 
     // The values of an attribute that XSLT 4.0 adds and that no instruction supports yet: element, attribute, value.
@@ -61,7 +60,6 @@ internal static class XsltUnreadAttributes
     private static readonly Dictionary<string, string[]> ChildrenOf = new(StringComparer.Ordinal)
     {
         ["choose"] = ["when", "otherwise"],
-        ["analyze-string"] = ["matching-substring", "non-matching-substring"],
         ["merge"] = ["merge-source"],
     };
 

@@ -28,7 +28,9 @@ internal sealed class XsltOriginalFunction : XPathFunction
             && host.Table.TryGet(current.Name, MinArity, out var original, _owner)
         )
         {
-            if (host.Caller.TryCall(original, invocation.Arguments, out var result) == QueryStatus.Ok)
+            QueryFocus? focus =
+                invocation.Arguments.Length < original.Arity ? XsltUserFunction.FocusOf(invocation.Context) : null;
+            if (host.Caller.TryCall(original, invocation.Arguments, out var result, focus) == QueryStatus.Ok)
             {
                 invocation.Result = result;
                 return XPathEvaluationStatus.Ok;

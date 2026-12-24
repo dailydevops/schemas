@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 
 /// <summary>
@@ -35,5 +36,6 @@ internal static class Registration
         builder.Add(new XsltApplyImportsInstruction(nextMatch: true));
         builder.Add(new XsltModeInstruction());
         builder.Add(new XsltWithParamInstruction());
+        builder.AddSynthetic(XsltSyntheticElement.NamedTemplateCall, new XsltNamedTemplateCallInstruction());
     }
 }

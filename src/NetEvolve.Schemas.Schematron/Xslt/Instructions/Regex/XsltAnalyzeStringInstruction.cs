@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Regex;
 
+using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
@@ -41,8 +42,18 @@ internal sealed class XsltAnalyzeStringInstruction : IXsltInstruction
         executable = null!;
         problem = default;
         var ok = TryCompileSelect(context, out var select);
-        ok &= TryCompileTemplate(context, "regex", required: true, out var regex);
+        ok &= TryCompileCompiledRegex(context, out var compiledRegex, out var hasCompiledRegex);
+        ok &= TryCompileTemplate(context, "regex", required: !hasCompiledRegex, out var regex);
         ok &= TryCompileTemplate(context, "flags", required: false, out var flags);
+        if (hasCompiledRegex && (regex is not null || flags is not null))
+        {
+            ok = Misplaced(
+                context,
+                context.Element,
+                "The xsl:analyze-string element has a compiled-regex attribute together with a regex or flags attribute."
+            );
+        }
+
         ok &= TryReadChildren(context, out var matching, out var nonMatching, out var slotEnd);
         if (!ok)
         {
@@ -51,8 +62,9 @@ internal sealed class XsltAnalyzeStringInstruction : IXsltInstruction
 
         executable = new XsltAnalyzeStringExecutable(
             select!,
-            regex!,
+            regex,
             flags,
+            compiledRegex,
             matching,
             nonMatching,
             slotEnd,
@@ -76,6 +88,26 @@ internal sealed class XsltAnalyzeStringInstruction : IXsltInstruction
             context.Element
         );
         return false;
+    }
+
+    // XSLT 4.0: compiled-regex is an expression whose value is the record of fn:regex; it replaces regex and flags.
+    private static bool TryCompileCompiledRegex(
+        XsltCompileContext context,
+        out QueryExpression? compiledRegex,
+        out bool present
+    )
+    {
+        compiledRegex = null;
+        present =
+            string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal)
+            && XsltElementReader.TryGetAttribute(context.Element, "compiled-regex", out _);
+        if (!present)
+        {
+            return true;
+        }
+
+        _ = XsltElementReader.TryGetAttribute(context.Element, "compiled-regex", out var text);
+        return FlowCompile.TryCompileExpression(context, text, QueryExpressionKind.Value, out compiledRegex);
     }
 
     private static bool TryCompileTemplate(
@@ -108,8 +140,8 @@ internal sealed class XsltAnalyzeStringInstruction : IXsltInstruction
 
     private static bool TryReadChildren(
         XsltCompileContext context,
-        out XsltBodyExecutable? matching,
-        out XsltBodyExecutable? nonMatching,
+        out XsltExecutable? matching,
+        out XsltExecutable? nonMatching,
         out int slotEnd
     )
     {
@@ -158,8 +190,8 @@ internal sealed class XsltAnalyzeStringInstruction : IXsltInstruction
     private static bool TryReadChild(
         XsltCompileContext context,
         XPathNode child,
-        ref XsltBodyExecutable? matching,
-        ref XsltBodyExecutable? nonMatching,
+        ref XsltExecutable? matching,
+        ref XsltExecutable? nonMatching,
         ref int slotEnd
     )
     {

@@ -234,7 +234,7 @@ internal sealed class XsltCallTemplateInstruction : IXsltInstruction
         return true;
     }
 
-    private static bool CheckAgainstSignature(
+    internal static bool CheckAgainstSignature(
         XsltCompileContext context,
         string written,
         List<XsltCallArgument> arguments,

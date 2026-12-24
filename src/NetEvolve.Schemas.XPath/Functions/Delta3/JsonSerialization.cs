@@ -15,7 +15,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal static class JsonSerialization
 {
     private static readonly SourceSpan NoLocation = new(-1, 0);
-    private static readonly Func<string, string> Escape = EscapeString;
+    private static readonly Func<string, string> Escape = static value => EscapeString(value, true);
+    private static readonly Func<string, string> EscapeKeepingSolidus = static value => EscapeString(value, false);
 
     /// <summary>Serializes a sequence of at most one item.</summary>
     /// <param name="items">The sequence.</param>
@@ -27,18 +28,38 @@ internal static class JsonSerialization
     {
         var output = new StringBuilder();
         var writer = new Writer(output, parameters, limits);
-        writer.WriteSequence(in items, 0);
+        if (!parameters.JsonLines)
+        {
+            writer.WriteSequence(in items, 0);
+            return output.ToString();
+        }
+
+        // json-lines: every item is its own JSON text, the texts are joined by one U+000A and the empty input is empty.
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (i > 0)
+            {
+                _ = output.Append('\n');
+            }
+
+            writer.WriteItem(items[i], 1);
+        }
+
         return output.ToString();
     }
 
     /// <summary>Quotes a string and escapes it as JSON text, the character map applied first.</summary>
     /// <param name="value">The value.</param>
     /// <param name="map">The character map, or <see langword="null"/>.</param>
+    /// <param name="escapeSolidus">Whether <c>/</c> is written as <c>\/</c>.</param>
     /// <returns>The quoted string.</returns>
-    internal static string Quote(string value, CharacterMap? map) =>
-        "\"" + (map is null ? EscapeString(value) : map.Apply(value, Escape)) + "\"";
+    internal static string Quote(string value, CharacterMap? map, bool escapeSolidus = true)
+    {
+        var escape = escapeSolidus ? Escape : EscapeKeepingSolidus;
+        return "\"" + (map is null ? escape(value) : map.Apply(value, escape)) + "\"";
+    }
 
-    private static string EscapeString(string value)
+    private static string EscapeString(string value, bool escapeSolidus)
     {
         var output = new StringBuilder(value.Length);
         foreach (var c in value)
@@ -51,7 +72,7 @@ internal static class JsonSerialization
                 case '\\':
                     _ = output.Append("\\\\");
                     break;
-                case '/':
+                case '/' when escapeSolidus:
                     _ = output.Append("\\/");
                     break;
                 case '\b':
@@ -115,7 +136,7 @@ internal static class JsonSerialization
             }
         }
 
-        private void WriteItem(in XdmItem item, int depth)
+        public void WriteItem(in XdmItem item, int depth)
         {
             _limits.ThrowIfTooDeep(depth, NoLocation);
             if (item.TryGetFunction(out var function))
@@ -140,7 +161,7 @@ internal static class JsonSerialization
                     SerializationParameters.ForNode(_parameters.JsonNodeOutputMethod),
                     _limits
                 );
-                _ = _output.Append(Quote(text, _parameters.CharacterMap));
+                _ = _output.Append(Quote(text, _parameters.CharacterMap, _parameters.EscapeSolidus));
                 return;
             }
 
@@ -171,7 +192,7 @@ internal static class JsonSerialization
                     or XdmItemKind.XsDouble
                     or XdmItemKind.XsFloat
                 ? _output.Append(text)
-                : _output.Append(Quote(text, _parameters.CharacterMap));
+                : _output.Append(Quote(text, _parameters.CharacterMap, _parameters.EscapeSolidus));
         }
 
         private void WriteArray(XdmArray array, int depth)
@@ -224,7 +245,9 @@ internal static class JsonSerialization
 
                 first = false;
                 NewLine(depth);
-                _ = _output.Append(Quote(key, _parameters.CharacterMap)).Append(_parameters.Indent ? ": " : ":");
+                _ = _output
+                    .Append(Quote(key, _parameters.CharacterMap, _parameters.EscapeSolidus))
+                    .Append(_parameters.Indent ? ": " : ":");
                 WriteSequence(entry.Value, depth);
             }
 
@@ -234,7 +257,8 @@ internal static class JsonSerialization
 
         private void NewLine(int depth)
         {
-            if (!_parameters.Indent)
+            // json-lines keeps every item on one line, so the line breaks of indent are dropped.
+            if (!_parameters.Indent || _parameters.JsonLines)
             {
                 return;
             }
