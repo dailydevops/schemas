@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Formatting.Numbers;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -74,6 +75,12 @@ internal static class FormatNumberHarness
         if (name is not null)
         {
             arguments.Add(XdmSequence.Create(XdmItem.FromString(name)));
+        }
+
+        // A compiled call binds the function to its static context, which selects the rules of version 3.0 and 4.0.
+        if (function is FormatNumberFunction formatNumber && version is XPathVersion.V40)
+        {
+            function = formatNumber.BindTo(XPathStaticContext.Default.ToBuilder().WithVersion(version).Build());
         }
 
         using var context = new XPathEvaluationContext();

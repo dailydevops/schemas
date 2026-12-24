@@ -34,6 +34,14 @@ digit value zero, checked against the Unicode version pinned by the Xml package.
 strings of exactly one Unicode code point (a surrogate pair for a character outside the Basic Multilingual Plane, such as U+1D7CE as the zero
 digit); an empty string, more than one code point, and a lone surrogate make the format invalid. The picture is read by code point.
 
+Under the XPath 4.0 rules (`NumberPictureRules.Xpath40`, selected by a static context of version 4.0) the decimal separator, grouping
+separator, exponent separator, percent, and per-mille properties are one code point, or `m:r`: a one-character marker that the picture
+string uses, a colon, and a rendition of any length (also empty) that the result shows in its place (XSLT 4.0, qtspecs issue 1048). The
+markers take part in the rule that the properties differ; the renditions do not. The minus sign is any string that is not empty. Zero
+digit, digit, and pattern separator stay one code point. The percent and per-mille markers of a prefix or suffix are replaced by their
+renditions when the picture is read, so the minus sign that a one-part picture implies is never rewritten. Every other rule set reads
+`m:r` as an invalid format.
+
 The decimal formats come from the host slot `XPathEvaluationContext.Host.DecimalFormats` (#123, AP11):
 
 - the two-argument form and an empty name (XPath 3) use the unnamed format: the provider is asked for `default(XPathQName)`, and the default
