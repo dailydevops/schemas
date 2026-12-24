@@ -11,8 +11,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// <c>xsl:switch</c> (XSLT 4.0 draft, section "Conditional processing", qt4cg/qtspecs commit
-/// <c>f0c99407a0db5b0f23fe892f2c6a66602aaece49</c>): a required <c>select</c>, one or more <c>xsl:when</c> children with a
-/// <c>test</c>, and an optional last <c>xsl:otherwise</c>. The result of a branch is its <c>select</c> or its sequence constructor,
+/// <c>f0c99407a0db5b0f23fe892f2c6a66602aaece49</c>): a required <see langword="select"/>, one or more <c>xsl:when</c> children with a
+/// <c>test</c>, and an optional last <c>xsl:otherwise</c>. The result of a branch is its <see langword="select"/> or its sequence constructor,
 /// not both. The instruction reads its children directly, like <c>xsl:choose</c>.
 /// </summary>
 /// <remarks>
