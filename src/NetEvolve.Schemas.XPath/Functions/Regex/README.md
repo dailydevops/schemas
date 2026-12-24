@@ -54,3 +54,13 @@ compiled again. Each set of flags has its own entry, so `i` and `ii` share one.
 - `fn:matches` runs the search that records capture groups, which is slower than a search for the extent alone.
 - One-argument `fn:tokenize` is XP-71 (#334); `xsl:analyze-string` is SCH-69.
 - `fn:analyze-string` is implemented (XP-64, #332; XPath 3.0 gated).
+
+## fn:regex (XPath 4.0)
+
+`fn:regex($pattern, $flags := "")` is registered under XPath 4.0 only (`RegexRecordFunction`). It compiles the pattern once through the shared cache
+and returns the `fn:compiled-regex-record` of the pinned draft (qt4cg/qtspecs commit f0c99407): an ordinary map with the fields `pattern`, `flags`,
+`matches`, `tokenize`, `replace`, and `analyze-string`. The last four are function items over the compiled pattern. There is no regex item kind and no public API.
+
+- FORX0002 (pattern) and FORX0001 (flags) are raised by the call of `fn:regex`.
+- `matching-segments` is absent: `fn:matching-segments` does not exist in this package.
+- `replace` takes a replacement string only; the draft also allows a replacement function, which `fn:replace` here does not support.
