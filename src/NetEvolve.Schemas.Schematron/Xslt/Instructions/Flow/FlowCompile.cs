@@ -64,19 +64,21 @@ internal static class FlowCompile
     /// <param name="body">The compiled body when the result is <see langword="true"/>.</param>
     /// <param name="slotEnd">The first slot above every slot the body uses; valid also when the compile failed.</param>
     /// <param name="stopBefore">The local name of the XSLT element that ends the content, or <see langword="null"/> for none.</param>
+    /// <param name="preserveWhitespace"><see langword="true"/> to keep the white space text nodes (the content of <c>xsl:text</c>).</param>
     /// <returns><see langword="true"/> when every child compiled.</returns>
     internal static bool TryCompileBody(
         XsltCompileContext context,
         XmlNode first,
         out XsltBodyExecutable body,
         out int slotEnd,
-        string? stopBefore = null
+        string? stopBefore = null,
+        bool preserveWhitespace = false
     )
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var names = new List<string>(context.Scope.VariableNames);
-        var ok = XsltSequenceConstructor.TryCompile(context, first, names, out body, stopBefore);
+        var ok = XsltSequenceConstructor.TryCompile(context, first, names, out body, stopBefore, preserveWhitespace);
         slotEnd = names.Count;
         return ok;
     }
@@ -287,6 +289,24 @@ internal static class FlowCompile
 
         return true;
     }
+
+    internal static readonly string[] Booleans = ["yes", "no", "true", "false", "1", "0"];
+
+    /// <summary>
+    /// Reads the <c>cdata</c> attribute of <c>xsl:text</c> and <c>xsl:value-of</c> (XSLT 4.0): a boolean attribute value template that
+    /// asks the serializer for a CDATA section. It is checked and has no other effect, because the package produces no serialized output (#33).
+    /// </summary>
+    /// <param name="context">The compile context; it receives the problem.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="elementName">The element as written in a message.</param>
+    /// <param name="template">The template when the value has an expression, which the instruction checks when it runs; else <see langword="null"/>.</param>
+    /// <returns><see langword="false"/> when a problem was reported.</returns>
+    internal static bool TryReadCdata(
+        XsltCompileContext context,
+        XPathNode element,
+        string elementName,
+        out AttributeValueTemplate? template
+    ) => TryReadChoiceTemplate(context, element, "cdata", elementName, Booleans, out _, out template);
 
     /// <summary>Reads an attribute template that must be one of a few words; a constant is checked now, a template after its evaluation (<see cref="FlowTemplate"/>).</summary>
     /// <param name="context">The compile context; it receives the problem.</param>

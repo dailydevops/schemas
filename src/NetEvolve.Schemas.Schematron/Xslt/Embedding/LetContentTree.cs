@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -39,7 +40,7 @@ internal static class LetContentTree
         using var sink = new TreeContentSink(names, UriReference.AbsoluteOrNull(baseUri));
         var pass = new Pass(sink);
         var writer = ContentWriter.ForDocument(sink, sink.Content);
-        pass.Write(content, writer);
+        pass.Write(content, writer, false);
         pass.Note(writer);
         if (pass.Problem is { } found)
         {
@@ -72,14 +73,15 @@ internal static class LetContentTree
 
         internal void Note(ContentWriter writer) => Problem ??= writer.Problem;
 
-        internal void Write(IReadOnlyList<SchematronNode> children, ContentWriter writer)
+        // White space text is formatting, except as a child of xsl:text, where it is content (XSLT 2.0 section 4.3).
+        internal void Write(IReadOnlyList<SchematronNode> children, ContentWriter writer, bool keepWhitespace)
         {
             for (var i = 0; i < children.Count && Problem is null; i++)
             {
                 switch (children[i])
                 {
                     case SchematronText text:
-                        if (!XsltElementReader.IsWhitespace(text.Text))
+                        if (keepWhitespace || !XsltElementReader.IsWhitespace(text.Text))
                         {
                             writer.Text(text.Text.AsSpan());
                         }
@@ -93,6 +95,10 @@ internal static class LetContentTree
                 Note(writer);
             }
         }
+
+        private static bool IsXsltText(SchematronForeignElement element) =>
+            string.Equals(element.NamespaceUri, XsltInstructionRegistry.Namespace, StringComparison.Ordinal)
+            && string.Equals(element.LocalName, "text", StringComparison.Ordinal);
 
         private void WriteElement(SchematronForeignElement element, ContentWriter parent)
         {
@@ -125,7 +131,7 @@ internal static class LetContentTree
                 _ = writer.TryAddAttribute(prefix, local, uri, attribute.Value);
             }
 
-            Write(element.Children, writer);
+            Write(element.Children, writer, IsXsltText(element));
             writer.Finish();
             Note(writer);
         }

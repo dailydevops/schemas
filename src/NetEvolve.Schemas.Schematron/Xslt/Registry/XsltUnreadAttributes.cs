@@ -20,8 +20,6 @@ internal static class XsltUnreadAttributes
     {
         ["when"] = ["select"],
         ["otherwise"] = ["select"],
-        ["text"] = ["select", "cdata"],
-        ["value-of"] = ["cdata"],
         ["for-each-group"] = ["split-when", "merge-when"],
         ["analyze-string"] = ["compiled-regex"],
         ["matching-substring"] = ["select"],
