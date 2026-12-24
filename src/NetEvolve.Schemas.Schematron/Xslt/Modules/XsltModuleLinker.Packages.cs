@@ -46,6 +46,8 @@ internal sealed partial class XsltModuleLinker
 {
     private const int MaxPackageDepth = 32;
 
+    private readonly bool _packageLocations;
+
     private readonly IXsltPackageResolver? _packageResolver;
     private readonly IReadOnlyList<Model.SchematronNamespace> _namespaces;
     private readonly Dictionary<string, Package?> _packages = new(StringComparer.Ordinal);
@@ -108,12 +110,12 @@ internal sealed partial class XsltModuleLinker
             return;
         }
 
-        if (!TryReadUseChildren(element, systemId, out var accepts, out var overrides))
+        if (!TryReadUseChildren(element, systemId, out var accepts, out var overrides, out var locations))
         {
             return;
         }
 
-        if (!TryLoadPackage(element, name, text, pattern, systemId, depth, out var package))
+        if (!TryLoadPackage(element, name, text, pattern, systemId, depth, locations, out var package))
         {
             return;
         }
@@ -591,11 +593,13 @@ internal sealed partial class XsltModuleLinker
         XPathNode element,
         string? systemId,
         out List<XPathNode> accepts,
-        out List<XPathNode> overrides
+        out List<XPathNode> overrides,
+        out List<PackageLocation> locations
     )
     {
         accepts = [];
         overrides = [];
+        locations = [];
         var ok = true;
         for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
@@ -612,12 +616,25 @@ internal sealed partial class XsltModuleLinker
             {
                 overrides.Add(new XPathNode(child));
             }
+            else if (_packageLocations && XsltElementReader.IsXslt(child, "package-location"))
+            {
+                if (!TryReadLocation(new XPathNode(child), systemId, out var location))
+                {
+                    ok = false;
+                }
+                else if (location is not null)
+                {
+                    locations.Add(location);
+                }
+            }
             else
             {
                 ok = false;
                 Report(
                     SchematronDiagnosticCodes.ElementMisplaced,
-                    "The xsl:use-package element may only have xsl:accept and xsl:override children.",
+                    _packageLocations
+                        ? "The xsl:use-package element may only have xsl:package-location, xsl:accept, and xsl:override children."
+                        : "The xsl:use-package element may only have xsl:accept and xsl:override children.",
                     new XPathNode(child),
                     systemId,
                     StructureConstraint
@@ -635,11 +652,11 @@ internal sealed partial class XsltModuleLinker
         XsltPackageVersionPattern pattern,
         string? systemId,
         int depth,
+        List<PackageLocation> locations,
         out Package package
     )
     {
         package = null!;
-        var location = XsltElementResolver.LocationOf(element, systemId);
         if (depth >= MaxPackageDepth)
         {
             Report(
@@ -651,24 +668,74 @@ internal sealed partial class XsltModuleLinker
             return false;
         }
 
+        if (locations.Count > 0)
+        {
+            return TryLoadFromLocations(element, name, versionText, pattern, systemId, depth, locations, out package);
+        }
+
         if (!TrySelect(element, name, versionText, pattern, systemId, out var candidate))
         {
             return false;
         }
 
-        var reference = new ModuleReference(ModuleKind.XsltPackage, candidate.Location, systemId, location);
+        return TryLoadAt(element, name, candidate.Location, systemId, depth, null, null, null, out package)
+            == Fetch.Found;
+    }
+
+    private enum Fetch
+    {
+        Found,
+        NotFound,
+        Failed,
+    }
+
+    // Loads and reads the package at a location. With skipped, a resource that is missing or refused is not an error: it is added to
+    // skipped and the result is NotFound. With pattern, the version of the package is checked against it (a located package declares
+    // its own version).
+    private Fetch TryLoadAt(
+        XPathNode element,
+        string name,
+        string href,
+        string? systemId,
+        int depth,
+        List<SchematronProblem>? skipped,
+        XsltPackageVersionPattern? pattern,
+        string? versionText,
+        out Package package
+    )
+    {
+        package = null!;
+        var location = XsltElementResolver.LocationOf(element, systemId);
+        var reference = new ModuleReference(ModuleKind.XsltPackage, href, systemId, location);
         var key = UriReference.Resolve(reference.Href, reference.BaseUri).Uri;
-        if (key is not null && _packages.TryGetValue(key, out var cached))
+        if (pattern is null && key is not null && _packages.TryGetValue(key, out var cached))
         {
             package = cached!;
-            return cached is not null;
+            return cached is not null ? Fetch.Found : Fetch.Failed;
         }
 
         if (!_loader.TryLoad(in reference, _cancellationToken, out var loaded, out var problem))
         {
+            if (
+                skipped is not null
+                && (
+                    problem.Code == CoreDiagnosticCodes.ResourceNotFound
+                    || problem.Code == CoreDiagnosticCodes.ResourceDenied
+                )
+            )
+            {
+                skipped.Add(problem);
+                return Fetch.NotFound;
+            }
+
             _failed = true;
             _problems.Add(in problem);
-            return false;
+            return Fetch.Failed;
+        }
+
+        if (pattern is not null && !HasMatchingVersion(in loaded, element, name, pattern, versionText!, systemId))
+        {
+            return Fetch.Failed;
         }
 
         if (_activePackages.Contains(loaded.SystemId))
@@ -679,7 +746,7 @@ internal sealed partial class XsltModuleLinker
                 element,
                 systemId
             );
-            return false;
+            return Fetch.Failed;
         }
 
         if (!_packages.TryGetValue(loaded.SystemId, out var read))
@@ -696,7 +763,7 @@ internal sealed partial class XsltModuleLinker
         }
 
         package = read!;
-        return read is not null;
+        return read is not null ? Fetch.Found : Fetch.Failed;
     }
 
     // The candidates come from the host; the highest version that matches the pattern wins.
@@ -706,13 +773,19 @@ internal sealed partial class XsltModuleLinker
         string versionText,
         XsltPackageVersionPattern pattern,
         string? systemId,
-        out XsltPackageCandidate best
+        out XsltPackageCandidate best,
+        bool quiet = false
     )
     {
         best = null!;
         var location = XsltElementResolver.LocationOf(element, systemId);
         if (_packageResolver is null)
         {
+            if (quiet)
+            {
+                return false;
+            }
+
             _failed = true;
             var missing = new SchematronProblem(
                 CoreDiagnosticCodes.ResourceNotFound,
@@ -749,9 +822,9 @@ internal sealed partial class XsltModuleLinker
             }
         }
 
-        if (best is not null)
+        if (best is not null || quiet)
         {
-            return true;
+            return best is not null;
         }
 
         _failed = true;

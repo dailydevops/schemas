@@ -76,6 +76,7 @@ internal sealed partial class XsltModuleLinker
     /// </param>
     /// <param name="packageResolver">The locator of the packages of <c>xsl:use-package</c>, or <see langword="null"/> when the host registered none.</param>
     /// <param name="namespaces">The namespaces of the schema, which bind a prefix in a package name test that the element does not bind.</param>
+    /// <param name="packageLocations"><see langword="true"/> under <c>xslt4</c>, where <c>xsl:use-package</c> may have <c>xsl:package-location</c> children.</param>
     /// <exception cref="ArgumentNullException"><paramref name="loader"/> or <paramref name="problems"/> is <see langword="null"/>.</exception>
     internal XsltModuleLinker(
         IModuleLoader loader,
@@ -83,7 +84,8 @@ internal sealed partial class XsltModuleLinker
         CancellationToken cancellationToken,
         XsltReferenceCondition? condition = null,
         IXsltPackageResolver? packageResolver = null,
-        IReadOnlyList<SchematronNamespace>? namespaces = null
+        IReadOnlyList<SchematronNamespace>? namespaces = null,
+        bool packageLocations = false
     )
     {
         ArgumentNullException.ThrowIfNull(loader);
@@ -95,6 +97,7 @@ internal sealed partial class XsltModuleLinker
         _condition = condition;
         _packageResolver = packageResolver;
         _namespaces = namespaces ?? [];
+        _packageLocations = packageLocations;
     }
 
     /// <summary>Links the principal module with the modules it includes and imports.</summary>
