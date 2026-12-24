@@ -146,6 +146,9 @@ internal sealed class KindNameVisitor : SyntaxVisitor<string>
 
     public override string? VisitMapConstructor(MapConstructor node) => nameof(MapConstructor);
 
+    public override string? VisitComputedNodeConstructor(ComputedNodeConstructor node) =>
+        nameof(ComputedNodeConstructor);
+
     public override string? VisitSquareArrayConstructor(SquareArrayConstructor node) => nameof(SquareArrayConstructor);
 
     public override string? VisitCurlyArrayConstructor(CurlyArrayConstructor node) => nameof(CurlyArrayConstructor);

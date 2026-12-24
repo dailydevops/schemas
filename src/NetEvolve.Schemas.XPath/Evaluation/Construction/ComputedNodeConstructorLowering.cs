@@ -1,0 +1,67 @@
+namespace NetEvolve.Schemas.XPath.Evaluation.Construction;
+
+using System;
+using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+
+/// <summary>
+/// The lowering of the computed node constructors. A literal name is resolved here, against the static context: an unprefixed element name takes
+/// the default element namespace, an unprefixed attribute name has no namespace, and a prefix that the static context does not declare is the
+/// error XPST0081. The target of a processing instruction and the prefix of a namespace constructor are NCNames and need no resolution.
+/// </summary>
+internal static class ComputedNodeConstructorLowering
+{
+    private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
+
+    /// <summary>Registers the lowering of <see cref="ComputedNodeConstructor"/>.</summary>
+    /// <param name="registry">The registry.</param>
+    public static void Register(LoweringRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+
+        registry.Register<ComputedNodeConstructor>(static (node, context) => Lower(node, context));
+    }
+
+    private static ComputedNodeConstructorNode Lower(ComputedNodeConstructor node, LoweringContext context)
+    {
+        var staticContext = context.StaticContext;
+        ComputedName? literal = node.LiteralName is { } name ? Resolve(node.Kind, name, staticContext) : null;
+        var nameNode = node.NameExpression is { } nameExpression ? context.Lower(nameExpression) : null;
+        var content = node.Content is { } contentExpression ? context.Lower(contentExpression) : null;
+        return new ComputedNodeConstructorNode(node.Kind, literal, nameNode, content, staticContext, node.Location);
+    }
+
+    private static ComputedName Resolve(ComputedNodeKind kind, QualifiedName name, XPathStaticContext staticContext)
+    {
+        if (kind is ComputedNodeKind.ProcessingInstruction or ComputedNodeKind.Namespace)
+        {
+            return new ComputedName(string.Empty, null, name.LocalName);
+        }
+
+        if (name.NamespaceUri is not null)
+        {
+            return new ComputedName(name.NamespaceUri, null, name.LocalName);
+        }
+
+        if (name.Prefix is null)
+        {
+            var space =
+                kind == ComputedNodeKind.Element ? staticContext.DefaultElementNamespace ?? string.Empty : string.Empty;
+            return new ComputedName(space, null, name.LocalName);
+        }
+
+        if (string.Equals(name.Prefix, "xml", StringComparison.Ordinal))
+        {
+            return new ComputedName(XmlNamespace, name.Prefix, name.LocalName);
+        }
+
+        if (!staticContext.TryResolveNamespace(name.Prefix, out var uri))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
+        }
+
+        return new ComputedName(uri!, name.Prefix, name.LocalName);
+    }
+}

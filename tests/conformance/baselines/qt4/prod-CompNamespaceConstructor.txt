@@ -1,6 +1,1 @@
-prod-CompNamespaceConstructor/nscons-017
-prod-CompNamespaceConstructor/nscons-018
-prod-CompNamespaceConstructor/nscons-022
-prod-CompNamespaceConstructor/nscons-030
 prod-CompNamespaceConstructor/nscons-042
-prod-CompNamespaceConstructor/nscons-050

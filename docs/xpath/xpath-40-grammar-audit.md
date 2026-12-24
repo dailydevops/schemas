@@ -138,18 +138,18 @@ The ternary `C ?? T !! E` is parsed under `V40` but is not a production of the p
 | `FunctionCall` | supported | `max((1, 2))` | `Syntax/Parser/XPathParserTests.cs` |
 | `Argument` | supported | `max((1, 2))` | `Syntax/Parser/XPathParserTests.cs` |
 | `ArgumentPlaceholder` | supported | `substring(?, 2)` | `Syntax/V30/XPath30ParserTests.cs` |
-| `NodeConstructor` | gap | `element a { 1 }` | failing test described in #2840 |
-| `ComputedConstructor` | gap | `element a { 1 }` | failing test described in #2840 |
-| `CompDocConstructor` | gap | `document { 1 }` | failing test described in #2840 |
-| `CompElemConstructor` | gap | `element a { 1 }` | failing test described in #2840 |
-| `CompNodeName` | gap | `element #a { 1 }` | failing test described in #2840 |
-| `CompNodeNCName` | gap | `namespace #a { 'u' }` | failing test described in #2840 |
-| `EnclosedContentExpr` | gap | `element a { 1 }` | failing test described in #2840 |
-| `CompAttrConstructor` | gap | `attribute a { 1 }` | failing test described in #2840 |
-| `CompNamespaceConstructor` | gap | `namespace a { 'u' }` | failing test described in #2840 |
-| `CompTextConstructor` | gap | `text { 'a' }` | failing test described in #2840 |
-| `CompCommentConstructor` | gap | `comment { 'a' }` | failing test described in #2840 |
-| `CompPIConstructor` | gap | `processing-instruction a { 'b' }` | failing test described in #2840 |
+| `NodeConstructor` | supported | `element a { 1 }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `ComputedConstructor` | supported | `element a { 1 }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `CompDocConstructor` | supported | `document { 1 }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `CompElemConstructor` | supported | `element a { 1 }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `CompNodeName` | supported | `element #a { 1 }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `CompNodeNCName` | supported | `namespace #a { 'u' }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `EnclosedContentExpr` | supported | `element a { 1 }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `CompAttrConstructor` | supported | `attribute a { 1 }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `CompNamespaceConstructor` | supported | `namespace a { 'u' }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `CompTextConstructor` | supported | `text { 'a' }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `CompCommentConstructor` | supported | `comment { 'a' }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
+| `CompPIConstructor` | supported | `processing-instruction a { 'b' }` | `Syntax/V40/XPath40ComputedConstructorTests.cs` |
 | `FunctionItemExpr` | supported | `fn:abs#1` | `Syntax/V30/XPath30ParserTests.cs` |
 | `NamedFunctionRef` | supported | `fn:abs#1` | `Syntax/V30/XPath30ParserTests.cs` |
 | `InlineFunctionExpr` | supported | `fn($a) { $a }  /  fn { 1 }` | `Syntax/V40/XPath40FnKeywordTests.cs` |

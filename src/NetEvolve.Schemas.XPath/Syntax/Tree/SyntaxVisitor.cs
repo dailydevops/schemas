@@ -271,6 +271,10 @@ internal abstract class SyntaxVisitor
     /// <param name="node">The node.</param>
     public virtual void VisitMapConstructor(MapConstructor node) { }
 
+    /// <summary>Visits a <see cref="ComputedNodeConstructor"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitComputedNodeConstructor(ComputedNodeConstructor node) { }
+
     /// <summary>Visits a <see cref="SquareArrayConstructor"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitSquareArrayConstructor(SquareArrayConstructor node) { }
