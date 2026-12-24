@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Seams;
 
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// The declarations of a principal module and of every module it includes or imports, in the order of the walk (an include is spliced
@@ -36,6 +37,9 @@ internal sealed class XsltModuleSet
     /// binding of the schema; <see langword="null"/> when no package is used.
     /// </summary>
     internal IReadOnlyDictionary<string, IQueryBinding>? OwnerBindings { get; set; }
+
+    /// <summary>Gets the <c>xsl:field</c> children of <c>xsl:record-type</c> declarations whose <c>use-when</c> is false (#2886); they are not part of their record type.</summary>
+    internal HashSet<XPathNode> ExcludedFields { get; } = [];
 
     /// <summary>Gets the static parameters and variables that the <c>use-when</c> conditions read (#1524), or <see langword="null"/> for none.</summary>
     internal XsltStaticValues? Statics { get; }

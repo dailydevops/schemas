@@ -281,11 +281,11 @@ internal sealed class LabeledRecordType
 
     private BoundField[] Bind()
     {
-        var statics = _declaration();
         var bound = new BoundField[_fields.Length];
         for (var i = 0; i < bound.Length; i++)
         {
             var field = _fields[i];
+            var statics = field.Context is { } own ? own() : _declaration();
             var type = field.Type ?? new SequenceType(default, new AnyItemType(default), Occurrence.ZeroOrMore);
             var castTarget = default(XdmTypeId);
             LabeledRecordType? castRecord = null;

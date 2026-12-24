@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Types;
 
 using System;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -12,12 +13,14 @@ internal sealed class LabeledRecordField
     /// <param name="type">The declared type; <see langword="null"/> for <c>item()*</c>. Its names resolve in the static context of the declaration.</param>
     /// <param name="isFixed">Whether the field is <c>%fixed</c>: every instance has the value of the initializer.</param>
     /// <param name="initializer">Evaluates the initializing expression; <see langword="null"/> when the field has none.</param>
+    /// <param name="context">The static context that resolves the names in the type of this field, <see langword="null"/> for the context of the declaring type; a field that a derived type inherits keeps the context of the declaration that wrote it.</param>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     public LabeledRecordField(
         string name,
         SequenceType? type,
         bool isFixed = false,
-        Func<XdmSequence>? initializer = null
+        Func<XdmSequence>? initializer = null,
+        Func<XPathStaticContext>? context = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -26,6 +29,7 @@ internal sealed class LabeledRecordField
         Type = type;
         IsFixed = isFixed;
         Initializer = initializer;
+        Context = context;
     }
 
     /// <summary>Gets the field name.</summary>
@@ -36,6 +40,9 @@ internal sealed class LabeledRecordField
 
     /// <summary>Gets a value indicating whether the field is <c>%fixed</c>.</summary>
     public bool IsFixed { get; }
+
+    /// <summary>Gets the static context that resolves the names in the type of the field, <see langword="null"/> for the context of the declaring type.</summary>
+    public Func<XPathStaticContext>? Context { get; }
 
     /// <summary>Gets the evaluation of the initializing expression, <see langword="null"/> when there is none.</summary>
     public Func<XdmSequence>? Initializer { get; }

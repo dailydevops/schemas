@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.RecordTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -17,15 +18,50 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// through other names, is the error XTSE4035. The table is the <c>in-scope named item types</c> of every static context of the build: of the
 /// expressions through the binding, and of the <see langword="as"/> attributes through <see cref="XsltElementReader.StaticContext"/>.
 /// </summary>
-internal sealed class XsltItemTypeTable : IXPathNamedItemTypes
+internal sealed class XsltItemTypeTable : IXPathNamedItemTypes, IXPathLabeledRecordTypes
 {
     // The as of a declaration is parsed from the element alone, without a binding, so the table is kept per module tree (as the schema
     // types of xsl:import-schema are). ponytail: keyed by the tree; a tree that two concurrent builds share sees the last registration.
     private static readonly ConditionalWeakTable<object, XsltItemTypeTable> Tables = new();
 
     private readonly Dictionary<XPathQName, XsltItemTypeDeclaration> _byName;
+    private readonly Dictionary<XPathNode, XsltRecordInfo> _records;
+    private readonly Dictionary<XPathQName, LabeledRecordType> _recordTypes;
 
-    private XsltItemTypeTable(Dictionary<XPathQName, XsltItemTypeDeclaration> byName) => _byName = byName;
+    private XsltItemTypeTable(
+        Dictionary<XPathQName, XsltItemTypeDeclaration> byName,
+        Dictionary<XPathNode, XsltRecordInfo> records,
+        Dictionary<XPathQName, LabeledRecordType> recordTypes,
+        HashSet<XPathNode> excludedFields
+    )
+    {
+        _byName = byName;
+        _records = records;
+        _recordTypes = recordTypes;
+        ExcludedFields = excludedFields;
+    }
+
+    /// <summary>Gets the <c>xsl:field</c> elements whose <c>use-when</c> is false; they are not part of their record type.</summary>
+    internal HashSet<XPathNode> ExcludedFields { get; }
+
+    /// <inheritdoc />
+    public bool TryGet(XPathQName name, out LabeledRecordType type) => _recordTypes.TryGetValue(name, out type!);
+
+    /// <summary>Gets the merged fields and constraints of a record type declaration, including the fields of its base record type.</summary>
+    /// <param name="element">The <c>xsl:record-type</c> element.</param>
+    /// <param name="record">The merged record when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the declaration is in the table and valid.</returns>
+    internal bool TryGetRecord(XPathNode element, out XsltRecordInfo record)
+    {
+        if (_records.TryGetValue(element, out var found))
+        {
+            record = found;
+            return true;
+        }
+
+        record = null!;
+        return false;
+    }
 
     /// <summary>Gets the named item types of the build that the module of an element belongs to.</summary>
     /// <param name="element">The element of a stylesheet module.</param>
@@ -48,13 +84,24 @@ internal sealed class XsltItemTypeTable : IXPathNamedItemTypes
         var seen = new HashSet<(XPathNode, int)>();
         foreach (var placement in modules.Declarations)
         {
+            if (!seen.Add((placement.Element, placement.Precedence)))
+            {
+                continue;
+            }
+
             if (
-                IsItemType(placement.Element)
-                && seen.Add((placement.Element, placement.Precedence))
+                IsDeclaration(placement.Element, "item-type")
                 && XsltItemTypeInstruction.TryRead(placement.Element, out var declaration, out _)
             )
             {
                 all.Add((placement, declaration));
+            }
+            else if (
+                IsDeclaration(placement.Element, "record-type")
+                && XsltRecordTypeInstruction.TryRead(placement.Element, modules.ExcludedFields, out var record, out _)
+            )
+            {
+                all.Add((placement, new XsltItemTypeDeclaration(record)));
             }
         }
 
@@ -87,7 +134,7 @@ internal sealed class XsltItemTypeTable : IXPathNamedItemTypes
                 problems.Add(
                     new SchematronProblem(
                         SchematronDiagnosticCodes.AttributeInvalid,
-                        $"The item type '{entry.Declaration.Name}' has two xsl:item-type declarations of the same import precedence (XTSE4030).",
+                        $"The item type '{entry.Declaration.Name}' has two declarations of the same import precedence (XTSE4030).",
                         XsltElementResolver.LocationOf(entry.Placement.Element, entry.Placement.SystemId),
                         "XTSE4030"
                     )
@@ -96,14 +143,32 @@ internal sealed class XsltItemTypeTable : IXPathNamedItemTypes
             }
         }
 
+        var records = new Dictionary<XPathNode, XsltRecordInfo>();
+        var recordsOk = XsltRecordResolver.TryResolve(winners, records, problems);
+        ok &= recordsOk;
         var byName = new Dictionary<XPathQName, XsltItemTypeDeclaration>();
+        var recordTypes = new Dictionary<XPathQName, LabeledRecordType>();
         foreach (var pair in winners)
         {
-            byName.Add(pair.Key, pair.Value.Declaration);
+            // A record type is a nominal type of its own, never a named item type; one that failed to resolve is reported and left out.
+            if (pair.Value.Declaration.Record is null)
+            {
+                byName.Add(pair.Key, pair.Value.Declaration);
+            }
+            else if (records.TryGetValue(pair.Value.Placement.Element, out var info))
+            {
+                recordTypes.Add(pair.Key, info.Type);
+            }
         }
 
-        table = new XsltItemTypeTable(byName);
-        ok &= CheckCycles(winners, problems);
+        var built = new XsltItemTypeTable(byName, records, recordTypes, modules.ExcludedFields);
+        if (!CheckCycles(winners, problems))
+        {
+            // A name that refers to itself would send every sequence type that mentions it into the matcher without end.
+            return false;
+        }
+
+        table = built;
         foreach (var placement in modules.Declarations)
         {
             if (placement.Element.Tree is { } tree)
@@ -113,7 +178,8 @@ internal sealed class XsltItemTypeTable : IXPathNamedItemTypes
             }
         }
 
-        return ok;
+        // The expressions of the record types see the names of the stylesheet, so they compile once the table is in place.
+        return XsltRecordResolver.Check(records, problems) && ok;
     }
 
     /// <inheritdoc />
@@ -203,6 +269,12 @@ internal sealed class XsltItemTypeTable : IXPathNamedItemTypes
         state[name] = false;
         var ok = true;
         var (_, declaration) = winners[name];
+        if (declaration.ItemType is null)
+        {
+            state[name] = true;
+            return true;
+        }
+
         var context = XsltElementReader.StaticContext(declaration.Element);
         var references = new List<XPathQName>();
         Collect(declaration.ItemType, context, references);
@@ -291,7 +363,7 @@ internal sealed class XsltItemTypeTable : IXPathNamedItemTypes
         }
     }
 
-    private static bool IsItemType(XPathNode element)
+    private static bool IsDeclaration(XPathNode element, string local)
     {
         if (element.Tree is not { } tree)
         {
@@ -306,6 +378,6 @@ internal sealed class XsltItemTypeTable : IXPathNamedItemTypes
                 XsltInstructionRegistry.Namespace,
                 StringComparison.Ordinal
             )
-            && string.Equals(names.GetString(name.Local), "item-type", StringComparison.Ordinal);
+            && string.Equals(names.GetString(name.Local), local, StringComparison.Ordinal);
     }
 }

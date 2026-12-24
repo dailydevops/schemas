@@ -212,7 +212,7 @@ internal static class XsltElementReader
         // The named item types of xsl:item-type (#2887) are in scope of every sequence type of the module.
         if (ItemTypes.XsltItemTypeTable.Of(element) is { } namedTypes)
         {
-            _ = builder.WithNamedItemTypes(namedTypes);
+            _ = builder.WithNamedItemTypes(namedTypes).WithLabeledRecordTypes(namedTypes);
         }
 
         // The types of xsl:import-schema (#23) are in scope of every sequence type of the module.
