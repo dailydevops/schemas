@@ -42,21 +42,6 @@ public class UnreadAttributeTests
         "merge-when",
         "<xsl:for-each-group select=\"(1, 2)\" group-by=\".\" merge-when=\"true()\"><xsl:sequence select=\".\"/></xsl:for-each-group>"
     )]
-    [Arguments(
-        "analyze-string",
-        "compiled-regex",
-        "<xsl:analyze-string select=\"'a'\" regex=\"a\" compiled-regex=\"()\"><xsl:matching-substring/></xsl:analyze-string>"
-    )]
-    [Arguments(
-        "matching-substring",
-        "select",
-        "<xsl:analyze-string select=\"'a'\" regex=\"a\"><xsl:matching-substring select=\"1\"/></xsl:analyze-string>"
-    )]
-    [Arguments(
-        "non-matching-substring",
-        "select",
-        "<xsl:analyze-string select=\"'a'\" regex=\"a\"><xsl:non-matching-substring select=\"1\"/></xsl:analyze-string>"
-    )]
     [Arguments("sequence", "as", "<xsl:sequence select=\"1\" as=\"xs:integer\"/>")]
     public async Task Xslt4_AttributeNotRead_IsRejectedWithAnErrorThatNamesIt(
         string instruction,

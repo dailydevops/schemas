@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xml.Regex.Operations;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Regex;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -25,34 +26,41 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class XsltAnalyzeStringExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
     private readonly QueryExpression _select;
-    private readonly AttributeValueTemplate _regex;
+    private readonly AttributeValueTemplate? _regex;
     private readonly AttributeValueTemplate? _flags;
-    private readonly XsltBodyExecutable? _matching;
-    private readonly XsltBodyExecutable? _nonMatching;
+    private readonly QueryExpression? _compiledRegex;
+    private readonly XsltExecutable? _matching;
+    private readonly XsltExecutable? _nonMatching;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
 
     internal XsltAnalyzeStringExecutable(
         QueryExpression select,
-        AttributeValueTemplate regex,
+        AttributeValueTemplate? regex,
         AttributeValueTemplate? flags,
-        XsltBodyExecutable? matching,
-        XsltBodyExecutable? nonMatching,
+        QueryExpression? compiledRegex,
+        XsltExecutable? matching,
+        XsltExecutable? nonMatching,
         int slotEnd,
         DocumentLocation location
     )
     {
         ArgumentNullException.ThrowIfNull(select);
-        ArgumentNullException.ThrowIfNull(regex);
-
+        // The instruction compiler passes either the regex or the compiled regex.
         _select = select;
         _regex = regex;
         _flags = flags;
+        _compiledRegex = compiledRegex;
         _matching = matching;
         _nonMatching = nonMatching;
         _location = location;
         SlotEnd = slotEnd;
-        var slots = new SlotSet().Add(select).Add(regex.ReferencedSlots).Add(matching).Add(nonMatching);
+        var slots = new SlotSet().Add(select).Add(compiledRegex).Add(matching).Add(nonMatching);
+        if (regex is not null)
+        {
+            _ = slots.Add(regex.ReferencedSlots);
+        }
+
         if (flags is not null)
         {
             _ = slots.Add(flags.ReferencedSlots);
@@ -175,20 +183,31 @@ internal sealed class XsltAnalyzeStringExecutable : XsltExecutable, IXsltSlotRea
     private QueryStatus TryCompile(XsltFrame frame, out RegexOperations? operations)
     {
         operations = null;
-        if (_regex.TryEvaluate(frame, in _location, out var regex) == QueryStatus.Problem)
-        {
-            return QueryStatus.Problem;
-        }
-
+        string? regex;
         var flags = string.Empty;
-        if (_flags is not null && _flags.TryEvaluate(frame, in _location, out flags) == QueryStatus.Problem)
+        if (_compiledRegex is not null)
         {
-            return QueryStatus.Problem;
+            if (TryReadRecord(frame, out regex, out flags) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+        }
+        else
+        {
+            if (_regex!.TryEvaluate(frame, in _location, out regex) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+
+            if (_flags is not null && _flags.TryEvaluate(frame, in _location, out flags) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
         }
 
         try
         {
-            operations = PatternCache.Shared.Get(regex, flags, allowLiteral: false);
+            operations = PatternCache.Shared.Get(regex!, flags, allowLiteral: false);
         }
         catch (XPathException failure)
         {
@@ -208,6 +227,49 @@ internal sealed class XsltAnalyzeStringExecutable : XsltExecutable, IXsltSlotRea
                 "XTDE1150"
             )
             : QueryStatus.Ok;
+    }
+
+    // XSLT 4.0: the value of compiled-regex is the map that fn:regex returns; its pattern and flags fields are compiled again through the
+    // shared cache, so an ordinary map with the two string fields works as well.
+    private QueryStatus TryReadRecord(XsltFrame frame, out string? pattern, out string flags)
+    {
+        pattern = null;
+        flags = string.Empty;
+        using var items = new ItemBuffer(2);
+        if (frame.Run.TryEvaluate(_compiledRegex!, frame.Focus, items) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        var value = items.Count == 1 && !items.Overflow ? XdmSequence.Create(items.Get(0)) : default;
+        if (
+            items.Count != 1
+            || items.Overflow
+            || !XdmMap.TryRead(in value, out var map)
+            || !TryText(map!, "pattern", out pattern)
+            || !TryText(map!, "flags", out var text)
+        )
+        {
+            return Fail(
+                frame,
+                SchematronDiagnosticCodes.EvaluationFailed,
+                "The compiled-regex of xsl:analyze-string is not the record that fn:regex returns, with a pattern and flags string (XTTE0570).",
+                "XTTE0570"
+            );
+        }
+
+        flags = text!;
+        return QueryStatus.Ok;
+    }
+
+    private static bool TryText(XdmMap map, string field, out string? text)
+    {
+        text = null;
+        var key = XdmItem.FromString(field);
+        return map.TryGet(in key, out var value)
+            && value.Count == 1
+            && value[0].TryGetString(out text)
+            && text is not null;
     }
 
     // One walk of the iterator: the text of every substring, and the groups of every matching one (null for a non-matching one).
