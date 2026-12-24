@@ -367,7 +367,7 @@ The selection also leaves the excluded cases of XSD 1.1 out of these counts, for
 
 ```powershell
 $env:GITHUB_STEP_SUMMARY = "$PWD/summary.md"
-dotnet test --project tests/NetEvolve.Schemas.Xsd.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*Conformance*/*/*"
+dotnet test --project tests/NetEvolve.Schemas.Xsd.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/*/*[Category=Conformance]"
 ```
 
 The summary file then also holds the row `NetEvolve.Schemas.Xsd`, which counts the cases of XSD 1.0 and XSD 1.1 together. Both tables are generated from the conformance run and the committed baselines (see `tests/conformance/suites/README.md`); the tests `XsdReadmeConformanceTests` check only that the generated blocks are present.
