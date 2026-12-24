@@ -243,7 +243,7 @@ The engine is measured against the W3C QT3 test suite, pinned by commit `201a6e4
 Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run the conformance tests; one line per suite with its counts and its rate is appended to that file, and a failed case is listed below its line.
 
 ```bash
-dotnet test --project tests/NetEvolve.Schemas.XPath.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*Conformance*/*/*"
+dotnet test --project tests/NetEvolve.Schemas.XPath.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/*/*[Category=Conformance]"
 ```
 
 The XPath 2.0 selection excludes the cases that need XSD 1.1, XML 1.1, static typing, the namespace axis, or a collation other than the codepoint collation. The cases that need schema import or schema validation are selected: the runner registers the schemas of the environment through the provider of `NetEvolve.Schemas.Xsd` and validates the sources that declare `validation="strict"` or `"lax"` (XSD 1.0 only). The type annotations of the validated document of the context item are used; a source bound to a variable stays untyped. The selection rules are in [`Qt3Selector.cs`](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Runner/Qt3Selector.cs) and the [suite manifest notes](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/README.md).
