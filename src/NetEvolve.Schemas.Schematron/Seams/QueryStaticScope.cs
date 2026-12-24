@@ -80,6 +80,17 @@ internal sealed class QueryStaticScope
     /// </summary>
     internal string? DefaultElementNamespace { get; }
 
+    /// <summary>
+    /// The value of <see cref="DefaultElementNamespace"/> for <c>xpath-default-namespace="##any"</c> (XSLT 4.0, 5.2.1): an unprefixed element
+    /// name matches in any namespace. The scope carries it as the value, so every copy of a scope keeps it and the compiled-expression cache
+    /// tells it apart; it is not a namespace name: a control character cannot occur in an XML attribute value, so no stylesheet can write it (under <c>xslt3</c> the text <c>##any</c> stays an ordinary namespace name).
+    /// </summary>
+    internal const string AnyElementNamespace = "\u0001any";
+
+    /// <summary>Gets a value indicating whether an unprefixed element name matches in any namespace.</summary>
+    internal bool IsAnyElementNamespace =>
+        string.Equals(DefaultElementNamespace, AnyElementNamespace, StringComparison.Ordinal);
+
     /// <summary>Gets this scope with another default element namespace.</summary>
     /// <param name="namespaceName">The namespace, <see langword="null"/> or empty for no namespace.</param>
     /// <returns>The scope.</returns>

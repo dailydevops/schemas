@@ -70,20 +70,19 @@ public class UnreadAttributeTests
     }
 
     [Test]
-    public async Task Xslt4_DefaultNamespaceAny_IsRejectedWithAnErrorThatNamesIt()
+    public async Task Xslt4_DefaultNamespaceAny_Compiles(CancellationToken cancellationToken)
     {
-        var failure = Capture(() =>
-            _ = SchemaValidator
-                .ForSchematron(
-                    Schema("xslt4", "<xsl:sequence select=\"1\" xpath-default-namespace=\"##any\"/>").AsSpan(),
-                    SchemaSystemId,
-                    new SchematronCompileOptions(allowDynamicEvaluation: true)
-                )
-                .Build()
-        );
+        cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert.That(failure.Issues[0].Message).Contains("'##any'").And.Contains("'xpath-default-namespace'");
+        var validator = await SchemaValidator
+            .ForSchematron(
+                Schema("xslt4", "<xsl:sequence select=\"1\" xpath-default-namespace=\"##any\"/>").AsSpan(),
+                SchemaSystemId,
+                new SchematronCompileOptions(allowDynamicEvaluation: true)
+            )
+            .BuildAsync(cancellationToken);
+
+        await Assert.That(validator).IsNotNull();
     }
 
     [Test]

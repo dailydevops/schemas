@@ -162,12 +162,35 @@ internal static class XsltElementReader
         return true;
     }
 
-    /// <summary>Looks a prefix up in the in-scope namespaces of an element.</summary>
+    /// <summary>
+    /// Looks a prefix up for a QName or type in an attribute of an element: in the in-scope namespaces of the element, or, when the module has a
+    /// <c>fixed-namespaces</c> attribute, in its bindings (XSLT 4.0). The empty prefix is the default namespace of the element in both cases.
+    /// </summary>
     /// <param name="element">The element.</param>
     /// <param name="prefix">The prefix; empty for the default namespace.</param>
     /// <param name="namespaceName">The namespace name when the result is <see langword="true"/>.</param>
     /// <returns><see langword="true"/> when the prefix is bound.</returns>
     internal static bool TryResolvePrefix(XPathNode element, string prefix, out string namespaceName)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+
+        if (prefix.Length > 0 && Modules.XsltFixedNamespaces.Of(element) is { } fixedNamespaces)
+        {
+            return fixedNamespaces.TryResolve(prefix, out namespaceName);
+        }
+
+        return TryResolveNativePrefix(element, prefix, out namespaceName);
+    }
+
+    /// <summary>
+    /// Looks a prefix up in the in-scope namespaces of an element whatever <c>fixed-namespaces</c> says: the prefixes of the element and attribute names
+    /// of the stylesheet, <c>exclude-result-prefixes</c>, <c>extension-element-prefixes</c>, and <c>xsl:namespace-alias</c> are native bindings.
+    /// </summary>
+    /// <param name="element">The element.</param>
+    /// <param name="prefix">The prefix; empty for the default namespace.</param>
+    /// <param name="namespaceName">The namespace name when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the prefix is bound.</returns>
+    internal static bool TryResolveNativePrefix(XPathNode element, string prefix, out string namespaceName)
     {
         ArgumentNullException.ThrowIfNull(prefix);
         ArgumentNullException.ThrowIfNull(element.Tree);
@@ -200,12 +223,22 @@ internal static class XsltElementReader
 
         var names = element.Tree.Names;
         var builder = XPathStaticContext.Default.ToBuilder().WithNamespace("xs", XmlSchemaNamespace);
-        for (var node = element.Node.FirstNamespace; !node.IsEmpty; node = node.NextNamespace)
+        if (Modules.XsltFixedNamespaces.Of(element) is { } fixedNamespaces)
         {
-            var name = node.Name;
-            if (!name.Local.IsEmpty)
+            foreach (var binding in fixedNamespaces.Bindings)
             {
-                _ = builder.WithNamespace(names.GetString(name.Local), node.StringValue);
+                _ = builder.WithNamespace(binding.Key, binding.Value);
+            }
+        }
+        else
+        {
+            for (var node = element.Node.FirstNamespace; !node.IsEmpty; node = node.NextNamespace)
+            {
+                var name = node.Name;
+                if (!name.Local.IsEmpty)
+                {
+                    _ = builder.WithNamespace(names.GetString(name.Local), node.StringValue);
+                }
             }
         }
 

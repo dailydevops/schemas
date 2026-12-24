@@ -25,7 +25,7 @@ internal static class XsltStandardScope
     /// <summary>Gets the scope of the expressions of an element: <paramref name="scope"/> with the in-scope default element namespace and default collation.</summary>
     /// <param name="element">The element.</param>
     /// <param name="scope">The scope of the element before its standard attributes.</param>
-    /// <param name="binding">The binding of the schema; only <c>xslt4</c> reads the <c>schema-role</c>.</param>
+    /// <param name="binding">The binding of the schema; only <c>xslt4</c> reads the <c>schema-role</c> and takes <c>##any</c> as the wildcard of <c>xpath-default-namespace</c>.</param>
     /// <returns>The scope.</returns>
     internal static QueryStaticScope Apply(XPathNode element, QueryStaticScope scope, IQueryBinding? binding = null)
     {
@@ -41,7 +41,8 @@ internal static class XsltStandardScope
         var collationFound = false;
 
         // The role is a standard attribute of XSLT 4.0 only; under the older bindings it stays without effect.
-        var roleFound = !string.Equals(binding?.Name, "xslt4", StringComparison.Ordinal);
+        var xslt4 = string.Equals(binding?.Name, "xslt4", StringComparison.Ordinal);
+        var roleFound = !xslt4;
         for (
             var current = element.Node;
             !current.IsEmpty && current.Kind == XmlNodeKind.Element && !(namespaceFound && collationFound && roleFound);
@@ -52,7 +53,12 @@ internal static class XsltStandardScope
             var value = namespaceFound ? null : Read(current, names, XPathDefaultNamespace);
             if (value is not null)
             {
-                scope = scope.WithDefaultElementNamespace(value.Trim());
+                var trimmed = value.Trim();
+                scope = scope.WithDefaultElementNamespace(
+                    xslt4 && string.Equals(trimmed, "##any", StringComparison.Ordinal)
+                        ? QueryStaticScope.AnyElementNamespace
+                        : trimmed
+                );
                 namespaceFound = true;
             }
 

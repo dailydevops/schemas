@@ -53,7 +53,12 @@ internal static class NamedItemTypes
 
         if (name.Prefix is null)
         {
-            expanded = new XPathQName(context.DefaultElementNamespace ?? string.Empty, name.LocalName);
+            expanded = new XPathQName(
+                context.AnyElementNamespace
+                    ? "http://www.w3.org/2001/XMLSchema"
+                    : context.DefaultElementNamespace ?? string.Empty,
+                name.LocalName
+            );
             return true;
         }
 
