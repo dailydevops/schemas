@@ -71,6 +71,8 @@ public class UnknownElementFallbackTests
     {
         ArgumentNullException.ThrowIfNull(name);
 
+        cancellationToken.ThrowIfCancellationRequested();
+
         var validator = await SchemaValidator
             .ForSchematron(Schema("xslt3", WithFallback(name)).AsSpan(), SchemaSystemId)
             .BuildAsync(cancellationToken);
@@ -81,6 +83,8 @@ public class UnknownElementFallbackTests
     [Test]
     public async Task Xslt4_UnknownElementWithFallback_TakesTheFallback(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var validator = await SchemaValidator
             .ForSchematron(Schema("xslt4", WithFallback("no-such-instruction")).AsSpan(), SchemaSystemId)
             .BuildAsync(cancellationToken);
