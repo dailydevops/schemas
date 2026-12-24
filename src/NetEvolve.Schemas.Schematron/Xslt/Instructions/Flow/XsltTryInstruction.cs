@@ -16,7 +16,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 /// <remarks>
 /// Limitation: the variables <c>err:value</c> and <c>err:additional</c> are always the empty sequence, because the XPath run reports no
-/// error value; <c>err:module</c>, <c>err:line-number</c>, and <c>err:column-number</c> are the location of the failing expression and
+/// error value. Under <c>xslt4</c> (#2902) <c>err:stack-trace</c> lists at most 16 frames, innermost first, each a map of <c>module</c> and
+/// <c>line-number</c> of the function or template that runs, and <c>err:map</c> holds all error variables under their local names; <c>err:module</c>, <c>err:line-number</c>, and <c>err:column-number</c> are the location of the failing expression and
 /// empty when it is unknown.
 /// </remarks>
 internal sealed class XsltTryInstruction : IXsltInstruction
@@ -173,6 +174,15 @@ internal sealed class XsltTryInstruction : IXsltInstruction
             names.Add(VariableKey.Of(XsltCatchClause.ErrorNamespace, variable));
         }
 
+        var xslt4 = string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal);
+        if (xslt4)
+        {
+            foreach (var variable in XsltCatchClause.Xslt4Variables)
+            {
+                names.Add(VariableKey.Of(XsltCatchClause.ErrorNamespace, variable));
+            }
+        }
+
         var scope = new QueryStaticScope(
             outer.Namespaces,
             names.ToArray(),
@@ -212,7 +222,8 @@ internal sealed class XsltTryInstruction : IXsltInstruction
                 firstSlot,
                 context.Binding
                     ?? throw new InvalidOperationException("The compiler of the context gave no query binding."),
-                scope
+                scope,
+                xslt4
             );
         }
 

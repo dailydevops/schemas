@@ -68,6 +68,9 @@ internal sealed class XsltFunctionCaller
         _frame = new XsltFrame(run, cancellationToken) { Messages = messages };
     }
 
+    /// <summary>Gets the counter of the nested evaluations of the run, which also keeps the stack that <c>err:stack-trace</c> lists.</summary>
+    internal XsltCallDepth CallDepth => _depth;
+
     /// <summary>Gets the number of nested evaluations that are active now, of the whole run.</summary>
     internal int Depth => _depth.Current;
 
@@ -92,6 +95,22 @@ internal sealed class XsltFunctionCaller
         out XdmSequence result
     )
     {
+        var entries = _depth.Entries;
+        var status = TryCallCore(function, arguments, out result);
+        if (status == QueryStatus.Problem && _depth.Entries != entries)
+        {
+            _depth.NoteFailure();
+        }
+
+        return status;
+    }
+
+    private QueryStatus TryCallCore(
+        XsltFunctionComponent function,
+        ReadOnlySpan<XdmSequence> arguments,
+        out XdmSequence result
+    )
+    {
         ArgumentNullException.ThrowIfNull(function);
         ArgumentOutOfRangeException.ThrowIfNotEqual(arguments.Length, function.Arity);
 
@@ -108,7 +127,7 @@ internal sealed class XsltFunctionCaller
             );
         }
 
-        _depth.Enter();
+        _depth.Enter(function.Location);
         var saved = function.SlotCount == 0 ? null : ArrayPool<SavedSlot>.Shared.Rent(function.SlotCount);
         var entered = false;
 

@@ -54,6 +54,11 @@ internal sealed class XsltTryExecutable : XsltExecutable, IXsltSlotReader, IXslt
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
 
+        if (frame.Run is IXsltFunctionRun { FunctionCalls: XsltFunctionHost host })
+        {
+            host.Caller.CallDepth.ClearFailure();
+        }
+
         var recording = _rollback ? new RecordingSink(sink) : null;
         var status = RunBody(frame, recording ?? sink);
         if (status == QueryStatus.Ok)
