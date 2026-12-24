@@ -162,7 +162,12 @@ internal sealed class LoweringContext
     {
         ArgumentNullException.ThrowIfNull(name);
 
-        var qname = Expand(name, StaticContext.DefaultFunctionNamespace);
+        var qname = Expand(
+            name,
+            name.Prefix is null && name.NamespaceUri is null
+                ? StaticContext.UnprefixedFunctionNamespace(name.LocalName, arity)
+                : StaticContext.DefaultFunctionNamespace
+        );
         if (StaticContext.TryResolveFunction(qname, arity, out var function))
         {
             return function!;

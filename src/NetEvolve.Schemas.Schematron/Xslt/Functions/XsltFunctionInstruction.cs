@@ -10,8 +10,8 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
-/// <c>xsl:function</c> (XSLT 2.0 section 10.3, design #150 EP-9 and EP-13): a top-level declaration with a prefixed name, an optional
-/// <see langword="as"/> type, <c>xsl:param</c> children, and a sequence constructor. The compile scope of the element is the function scope: the
+/// <c>xsl:function</c> (XSLT 2.0 section 10.3, design #150 EP-9 and EP-13): a top-level declaration with a prefixed name (under <c>xslt4</c>, an unprefixed name for a private function), an optional
+/// <see langword="as"/> type, <c>xsl:param</c> children (under <c>xslt4</c> optional ones with a default value), and a sequence constructor. The compile scope of the element is the function scope: the
 /// schema-level names, padded with empty entries up to the first slot a function may use (above every slot of the schema, phase,
 /// pattern, and rule blocks), so a body reads schema-level variables and its own parameters and locals, and nothing of a phase,
 /// pattern, or rule. Every problem is reported through the context and the compile continues after one; a failed compile returns
@@ -42,15 +42,19 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
 
         executable = null!;
         problem = default;
-        var ok = TryReadName(context, out var name, out var written);
+        var xslt4 = IsXslt4(context);
+        var ok = TryReadName(context, xslt4, out var name, out var written);
         ok &= TryReadResultType(context, written, out var result);
         ok &= TryReadOverride(context, written, out var overridesImported);
+        ok &= !xslt4 || TryReadCache(context, written);
 
         var names = new List<string>(context.Scope.VariableNames);
         var slotBase = names.Count;
         var parameters = new List<XsltFunctionParameter>();
         var bodyStart = ReadHead(context, names, parameters, out var headOk);
         ok &= headOk;
+        var slotEnd = names.Count;
+        ok &= !xslt4 || TryCompileDefaults(context, names.Count, parameters, ref slotEnd);
         ok &= XsltSequenceConstructor.TryCompile(context, bodyStart, names, out var body);
         if (!ok)
         {
@@ -64,8 +68,8 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
             result,
             body,
             slotBase,
-            names.Count - slotBase,
-            SchemaSlots(body, slotBase),
+            Math.Max(names.Count, slotEnd) - slotBase,
+            SchemaSlots(body, slotBase, parameters),
             overridesImported,
             XsltElementResolver.LocationOf(context.Element, null)
         );
@@ -90,6 +94,7 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
         IReadOnlyList<SchematronNamespace> namespaces,
         out XPathQName name,
         out int arity,
+        out int minArity,
         IQueryBinding? binding = null,
         QueryStaticScope? scope = null,
         XsltStaticValues? statics = null
@@ -97,9 +102,11 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
     {
         name = default;
         arity = 0;
+        minArity = 0;
+        var xslt4 = binding is not null && QueryBindingNames.IsXslt4(binding.Name);
         if (
             !XsltElementReader.TryGetAttribute(element, "name", out var written)
-            || !TryExpand(element, written, namespaces, out name, out _, out _)
+            || !TryExpand(element, written, namespaces, xslt4 && IsPrivate(element), out name, out _, out _)
         )
         {
             return false;
@@ -125,6 +132,10 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
                 )
                 {
                     arity++;
+                    if (!xslt4 || IsRequired(new XPathNode(child)))
+                    {
+                        minArity = arity;
+                    }
                 }
             }
             else if (
@@ -139,8 +150,51 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
         return true;
     }
 
+    /// <summary>
+    /// Tells whether a parameter is required: it is unless <c>required</c> is <c>no</c>, <c>false</c>, or <c>0</c>. A value that is not a
+    /// boolean counts as required here; the compile of the parameter reports it.
+    /// </summary>
+    internal static bool IsRequired(XPathNode parameter) =>
+        !XsltElementReader.TryGetAttribute(parameter, "required", out var text) || !IsFalse(text.Trim());
+
+    private static bool IsFalse(string text) =>
+        string.Equals(text, "no", StringComparison.Ordinal)
+        || string.Equals(text, "false", StringComparison.Ordinal)
+        || string.Equals(text, "0", StringComparison.Ordinal);
+
+    private static bool IsXslt4(XsltCompileContext context) => QueryBindingNames.IsXslt4(context.Binding?.Name);
+
+    // The default visibility of a function is private (XSLT 3.0 section 3.5.3); only a private function can be in no namespace.
+    private static bool IsPrivate(XPathNode element) =>
+        !XsltElementReader.TryGetAttribute(element, "visibility", out var visibility)
+        || string.Equals(visibility.Trim(), "private", StringComparison.Ordinal);
+
+    // The cache attribute is a hint that the processor may ignore (XSLT 4.0 draft, "Memoization"): only its value is checked.
+    private static bool TryReadCache(XsltCompileContext context, string written)
+    {
+        if (!XsltElementReader.TryGetAttribute(context.Element, "cache", out var text) || IsBoolean(text.Trim()))
+        {
+            return true;
+        }
+
+        XsltProblems.Report(
+            context.Problems,
+            SchematronDiagnosticCodes.AttributeInvalid,
+            $"The value '{text}' of the cache attribute of the function '{written}' is not a boolean (yes or no).",
+            context.Element,
+            "XTSE0020"
+        );
+        return false;
+    }
+
+    private static bool IsBoolean(string text) =>
+        IsFalse(text)
+        || string.Equals(text, "yes", StringComparison.Ordinal)
+        || string.Equals(text, "true", StringComparison.Ordinal)
+        || string.Equals(text, "1", StringComparison.Ordinal);
+
     // The slots of the schema level that the body reads; the slots of the function itself are bound by the call.
-    private static int[] SchemaSlots(XsltBodyExecutable body, int slotBase)
+    private static int[] SchemaSlots(XsltBodyExecutable body, int slotBase, List<XsltFunctionParameter> parameters)
     {
         var slots = new List<int>();
         foreach (var slot in body.ReferencedSlots)
@@ -151,7 +205,109 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
             }
         }
 
+        // The default values run at the call, so the slots they read are bound at entry as well.
+        foreach (var parameter in parameters)
+        {
+            if (parameter.Default is IXsltSlotReader reader)
+            {
+                foreach (var slot in reader.ReferencedSlots)
+                {
+                    if (slot < slotBase && !slots.Contains(slot))
+                    {
+                        slots.Add(slot);
+                    }
+                }
+            }
+        }
+
         return slots.ToArray();
+    }
+
+    // The default value of an optional parameter is compiled like a global variable: it sees the schema-level names and no parameter
+    // (one empty entry per parameter keeps the slots, and hides the names), and the locals of its content take the slots above every
+    // parameter. The call evaluates it with the focus of the caller (XSLT 4.0 draft, "Parameters").
+    private static bool TryCompileDefaults(
+        XsltCompileContext context,
+        int parameterEnd,
+        List<XsltFunctionParameter> parameters,
+        ref int slotEnd
+    )
+    {
+        var ok = true;
+        var scope = context.Scope;
+        foreach (var parameter in parameters)
+        {
+            if (parameter.Required)
+            {
+                continue;
+            }
+
+            var element = parameter.Element;
+            var names = new List<string>(scope.VariableNames);
+            while (names.Count < parameterEnd)
+            {
+                names.Add(string.Empty);
+            }
+
+            var hasSelect = XsltElementReader.TryGetAttribute(element, "select", out var select);
+            if (hasSelect && XsltVariableInstruction.HasContent(element))
+            {
+                XsltProblems.Report(
+                    context.Problems,
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    $"The parameter '{parameter.Name}' has either a select attribute or content, not both.",
+                    element,
+                    "XTSE0620"
+                );
+                ok = false;
+            }
+            else if (hasSelect)
+            {
+                var binding = context.Binding
+                    ?? throw new InvalidOperationException(
+                        "The compiler of the context gave no query binding for an expression."
+                    );
+                var valueScope = new QueryStaticScope(
+                    scope.Namespaces,
+                    names,
+                    scope.BaseUri,
+                    scope.Edition,
+                    null,
+                    scope.DefaultElementNamespace,
+                    scope.DefaultCollation
+                );
+                if (binding.TryCompile(select, QueryExpressionKind.Value, valueScope, out var value, out var found))
+                {
+                    parameter.Default = new XsltVariableExecutable(parameter.Name, parameter.Slot, value);
+                }
+                else
+                {
+                    context.Problems.Add(in found);
+                    ok = false;
+                }
+            }
+            else if (XsltVariableInstruction.HasContent(element))
+            {
+                if (XsltSequenceConstructor.TryCompile(context, element.Node.FirstChild, names, out var body))
+                {
+                    parameter.Default = new XsltVariableContentExecutable(
+                        parameter.Name,
+                        parameter.Slot,
+                        parameter.Type,
+                        body,
+                        parameter.Location,
+                        names.Count
+                    );
+                    slotEnd = Math.Max(slotEnd, names.Count);
+                }
+                else
+                {
+                    ok = false;
+                }
+            }
+        }
+
+        return ok;
     }
 
     private static bool TryReadResultType(XsltCompileContext context, string written, out XsltSequenceType? result)
@@ -285,7 +441,7 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
         return true;
     }
 
-    private static bool TryReadName(XsltCompileContext context, out XPathQName name, out string written)
+    private static bool TryReadName(XsltCompileContext context, bool xslt4, out XPathQName name, out string written)
     {
         name = default;
         var element = context.Element;
@@ -301,7 +457,15 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
         }
 
         if (
-            !TryExpand(element, written, context.Scope.Namespaces, out var expanded, out var constraint, out var reason)
+            !TryExpand(
+                element,
+                written,
+                context.Scope.Namespaces,
+                xslt4 && IsPrivate(element),
+                out var expanded,
+                out var constraint,
+                out var reason
+            )
         )
         {
             XsltProblems.Report(
@@ -323,6 +487,7 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
         XPathNode element,
         string written,
         IReadOnlyList<SchematronNamespace> namespaces,
+        bool allowNoNamespace,
         out XPathQName name,
         out string? constraint,
         out string? reason
@@ -336,13 +501,17 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
             constraint = "XTSE0020";
             reason = "is not a QName";
         }
+        else if (prefix is null && allowNoNamespace)
+        {
+            name = new XPathQName(string.Empty, local);
+        }
         else if (prefix is null)
         {
             constraint = "XTSE0740";
             reason =
-                "has no prefix, which a stylesheet function needs to stay apart from the functions of the default namespace";
+                "has no prefix, which a stylesheet function needs to stay apart from the functions of the default namespace; under xslt4 only a private function can be in no namespace";
         }
-        else if (!TryResolve(element, prefix, namespaces, out var uri))
+        else if (!TryResolve(element, prefix!, namespaces, out var uri))
         {
             constraint = "XTSE0280";
             reason = $"uses the prefix '{prefix}', which is not bound to a namespace";

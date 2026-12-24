@@ -50,6 +50,8 @@ internal static class XsltUnreadAttributes
             "csv-quote-character",
             "csv-separator",
         ],
+        // Variadic functions are not in the pinned XSLT 4.0 draft; the attribute is named so that its use is not silently ignored.
+        ["function"] = ["variadic"],
     };
 
     // The values of an attribute that XSLT 4.0 adds and that no instruction supports yet: element, attribute, value.

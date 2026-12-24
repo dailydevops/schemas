@@ -27,7 +27,12 @@ internal static class KeywordCalls
     )
     {
         var statics = context.StaticContext;
-        var namespaceName = node.Name.NamespaceUri ?? statics.DefaultFunctionNamespace;
+        var namespaceName = node.Name.NamespaceUri
+            ?? (
+                node.Name.Prefix is null
+                    ? statics.UnprefixedFunctionNamespace(node.Name.LocalName, node.Arguments.Count)
+                    : statics.DefaultFunctionNamespace
+            );
         if (node.Name.Prefix is not null && !statics.TryResolveNamespace(node.Name.Prefix, out namespaceName))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPST0081, node.Name.Location.Offset, node.Name.Location.Length);

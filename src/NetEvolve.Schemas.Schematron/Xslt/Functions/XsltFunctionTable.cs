@@ -39,7 +39,7 @@ internal sealed class XsltFunctionTable
     /// <param name="arity">The number of arguments.</param>
     /// <param name="function">The function when the result is <see langword="true"/>.</param>
     /// <param name="owner">The owner that declared the function: empty for the principal module, the package otherwise (DEF-13).</param>
-    /// <returns><see langword="true"/> when a function of that owner has that name and arity.</returns>
+    /// <returns><see langword="true"/> when a function of that owner has that name and an arity range that holds the arity.</returns>
     internal bool TryGet(in XPathQName name, int arity, out XsltFunctionComponent function, string owner = "")
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(arity, 0);
@@ -48,7 +48,7 @@ internal sealed class XsltFunctionTable
         {
             for (var i = 0; i < overloads.Length; i++)
             {
-                if (overloads[i].Arity == arity)
+                if (arity >= overloads[i].MinArity && arity <= overloads[i].Arity)
                 {
                     function = overloads[i];
                     return true;
