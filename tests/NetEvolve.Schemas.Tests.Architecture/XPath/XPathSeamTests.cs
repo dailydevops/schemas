@@ -34,6 +34,8 @@ public class XPathSeamTests
         "NetEvolve.Schemas.XPath.Evaluation.Temporal",
         // The Schematron xsl:map and xsl:map-entry build and merge the XPath map value with its key rules, and test the function items of the sequence for maps, instead of a second map type (#38).
         "NetEvolve.Schemas.XPath.Xdm.Maps",
+        // The Schematron xsl:array builds the XPath array value and tells the members of xsl:array-member apart from array items, instead of a second array type (#2884).
+        "NetEvolve.Schemas.XPath.Xdm.Arrays",
         // ... and QName values by the expanded name of XdmQName, which ignores the prefix like eq does (#778).
         "NetEvolve.Schemas.XPath.Xdm.Values",
         // The Schematron sort with data-type="number" converts its keys with the number() rules of the XPath code, instead of a second copy (#682).
