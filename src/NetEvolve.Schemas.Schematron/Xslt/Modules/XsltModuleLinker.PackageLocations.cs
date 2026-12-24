@@ -1,0 +1,345 @@
+namespace NetEvolve.Schemas.Schematron.Xslt.Modules;
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using NetEvolve.Schemas;
+using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
+using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+
+/// <summary>
+/// <c>xsl:package-location</c> in <c>xsl:use-package</c> (XSLT 4.0 draft, "Locating Packages", #2889), read under <c>xslt4</c> only.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The locations are tried in this order: the high priority ones (no <c>is-priority</c>, or <see langword="true"/>) in document order, the
+/// <see cref="IXsltPackageResolver"/> of the host, the low priority ones (<c>is-priority="false"</c>) in document order. The first
+/// resource that is found is the optimal location and no other one is tried; its package is then checked against the name and the
+/// version of the <c>xsl:use-package</c>. A resource is fetched through the module loader, so the deny-by-default resolver and the
+/// limits of the build apply; a resource that the resolver does not find or refuses counts as not found, and when no location is
+/// found every one of those problems is reported.
+/// </para>
+/// <para>
+/// Limitations, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> naming the attribute: <c>path-in-archive</c> and
+/// <c>archive-type</c> (the package resolver has no archive concept), a <c>format</c> other than <c>xslt</c>, and a shadow attribute
+/// (<c>_href</c>), because the static parameters are not known while the modules are linked. <c>use-when</c> is evaluated without
+/// static parameters, like the one of <c>xsl:include</c>.
+/// </para>
+/// </remarks>
+internal sealed partial class XsltModuleLinker
+{
+    private const string LocationElement = "xsl:package-location";
+
+    // One xsl:package-location that is not excluded and that passed the attribute checks.
+    private sealed class PackageLocation(XPathNode element, string href, bool isPriority)
+    {
+        internal XPathNode Element { get; } = element;
+
+        internal string Href { get; } = href;
+
+        internal bool IsPriority { get; } = isPriority;
+    }
+
+    private bool TryReadLocation(XPathNode child, string? systemId, out PackageLocation? location)
+    {
+        location = null;
+        if (_condition is not null && IsExcluded(child, systemId))
+        {
+            // A failed condition was reported by IsExcluded and also stops the build; an excluded element is just dropped.
+            return !_failed;
+        }
+
+        var names = child.Tree!.Names;
+        string? href = null;
+        var priority = true;
+        var ok = true;
+        for (var attribute = child.Node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
+        {
+            var name = attribute.Name;
+            if (!name.NamespaceUri.IsEmpty && names.GetString(name.NamespaceUri).Length > 0)
+            {
+                continue;
+            }
+
+            var local = names.GetString(name.Local);
+            var value = attribute.StringValue;
+            switch (local)
+            {
+                case "href":
+                    href = value;
+                    break;
+                case "is-priority":
+                    if (TryParseBoolean(value, out var parsed))
+                    {
+                        priority = parsed;
+                    }
+                    else
+                    {
+                        ok = false;
+                        Report(
+                            SchematronDiagnosticCodes.AttributeInvalid,
+                            $"The is-priority attribute of {LocationElement} must be yes, no, true, false, 1, or 0, not '{value}'.",
+                            child,
+                            systemId
+                        );
+                    }
+
+                    break;
+                case "format":
+                    if (!string.Equals(value.Trim(), "xslt", StringComparison.Ordinal))
+                    {
+                        ok = false;
+                        ReportLocationUnsupported(
+                            child,
+                            systemId,
+                            $"the format '{value}' of {LocationElement} is not supported; only the format 'xslt' is read."
+                        );
+                    }
+
+                    break;
+                case "path-in-archive":
+                case "archive-type":
+                    ok = false;
+                    ReportLocationUnsupported(
+                        child,
+                        systemId,
+                        $"the attribute {local} of {LocationElement} is not supported: a package in an archive is not read, the package resolver has no archive concept."
+                    );
+                    break;
+                case "use-when":
+                    break;
+                default:
+                    ok = false;
+                    if (local.Length > 1 && local[0] == '_')
+                    {
+                        ReportLocationUnsupported(
+                            child,
+                            systemId,
+                            $"the shadow attribute {local} of {LocationElement} is not supported: the static parameters are not known while the packages are located; write {local.Substring(1)} instead."
+                        );
+                    }
+                    else
+                    {
+                        Report(
+                            SchematronDiagnosticCodes.AttributeInvalid,
+                            $"The attribute {local} is not allowed on {LocationElement}.",
+                            child,
+                            systemId
+                        );
+                    }
+
+                    break;
+            }
+        }
+
+        if (ok && href is null)
+        {
+            ok = false;
+            Report(
+                SchematronDiagnosticCodes.AttributeMissing,
+                $"The {LocationElement} element has no href attribute.",
+                child,
+                systemId,
+                StructureConstraint
+            );
+        }
+
+        for (var content = child.Node.FirstChild; ok && !content.IsEmpty; content = content.NextSibling)
+        {
+            if (
+                content.Kind == XmlNodeKind.Element
+                || (content.Kind == XmlNodeKind.Text && !XsltElementReader.IsWhitespace(content.StringValue))
+            )
+            {
+                ok = false;
+                Report(
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    $"The {LocationElement} element must be empty.",
+                    child,
+                    systemId,
+                    StructureConstraint
+                );
+            }
+        }
+
+        if (ok)
+        {
+            location = new PackageLocation(child, href!, priority);
+        }
+
+        return ok;
+    }
+
+    private void ReportLocationUnsupported(XPathNode element, string? systemId, string detail) =>
+        Report(SchematronDiagnosticCodes.XsltUnsupported, "XSLT 4.0: " + detail, element, systemId);
+
+    private static bool TryParseBoolean(string text, out bool value)
+    {
+        switch (text.Trim())
+        {
+            case "yes" or "true" or "1":
+                value = true;
+                return true;
+            case "no" or "false" or "0":
+                value = false;
+                return true;
+            default:
+                value = false;
+                return false;
+        }
+    }
+
+    // Tries the locations in the order of the draft; the first resource that is found is the package, which is checked once.
+    private bool TryLoadFromLocations(
+        XPathNode element,
+        string name,
+        string versionText,
+        XsltPackageVersionPattern pattern,
+        string? systemId,
+        int depth,
+        List<PackageLocation> locations,
+        out Package package
+    )
+    {
+        package = null!;
+        var skipped = new List<SchematronProblem>();
+        foreach (var location in locations)
+        {
+            if (location.IsPriority)
+            {
+                var result = TryLoadAt(
+                    element,
+                    name,
+                    location.Href,
+                    systemId,
+                    depth,
+                    skipped,
+                    pattern,
+                    versionText,
+                    out package
+                );
+                if (result != Fetch.NotFound)
+                {
+                    return result == Fetch.Found;
+                }
+            }
+        }
+
+        if (TrySelect(element, name, versionText, pattern, systemId, out var candidate, quiet: true))
+        {
+            var result = TryLoadAt(
+                element,
+                name,
+                candidate.Location,
+                systemId,
+                depth,
+                skipped,
+                null,
+                null,
+                out package
+            );
+            if (result != Fetch.NotFound)
+            {
+                return result == Fetch.Found;
+            }
+        }
+        else if (_failed)
+        {
+            return false;
+        }
+
+        foreach (var location in locations)
+        {
+            if (!location.IsPriority)
+            {
+                var result = TryLoadAt(
+                    element,
+                    name,
+                    location.Href,
+                    systemId,
+                    depth,
+                    skipped,
+                    pattern,
+                    versionText,
+                    out package
+                );
+                if (result != Fetch.NotFound)
+                {
+                    return result == Fetch.Found;
+                }
+            }
+        }
+
+        _failed = true;
+        var places = string.Join(", ", locations.ConvertAll(l => $"'{l.Href}'"));
+        var summary = new SchematronProblem(
+            CoreDiagnosticCodes.ResourceNotFound,
+            $"No package '{name}' with a version that matches '{versionText}' was found at the {LocationElement} elements ({places}) or through the package resolver.",
+            XsltElementResolver.LocationOf(element, systemId)
+        );
+        _problems.Add(in summary);
+        foreach (var problem in skipped)
+        {
+            _problems.Add(problem);
+        }
+
+        return false;
+    }
+
+    // A package that is found at a location declares its version itself; one without a version matches the pattern '*' only.
+    private bool HasMatchingVersion(
+        in LoadedModule loaded,
+        XPathNode element,
+        string name,
+        XsltPackageVersionPattern pattern,
+        string versionText,
+        string? systemId
+    )
+    {
+        var root = loaded.Root.Node.FirstChild;
+        while (!root.IsEmpty && root.Kind != XmlNodeKind.Element)
+        {
+            root = root.NextSibling;
+        }
+
+        // A root that is no package is reported by the read of the package.
+        if (root.IsEmpty || !XsltElementReader.IsXslt(root, "package"))
+        {
+            return true;
+        }
+
+        var rootNode = new XPathNode(root);
+        if (!XsltElementReader.TryGetAttribute(rootNode, "package-version", out var written))
+        {
+            if (string.Equals(versionText.Trim(), "*", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            Report(
+                SchematronDiagnosticCodes.ModuleInvalid,
+                $"The package '{name}' at '{loaded.SystemId}' declares no package-version, which the package-version of the xsl:use-package requires.",
+                element,
+                systemId
+            );
+            return false;
+        }
+
+        if (XsltPackageVersion.TryParse(written, out var version) && pattern.IsMatch(version))
+        {
+            return true;
+        }
+
+        Report(
+            SchematronDiagnosticCodes.ModuleInvalid,
+            $"The package '{name}' at '{loaded.SystemId}' has the package-version '{written}', which does not match the package-version of the xsl:use-package.",
+            element,
+            systemId
+        );
+        return false;
+    }
+}
