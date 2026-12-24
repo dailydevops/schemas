@@ -1,13 +1,2 @@
 fn-distinct-values/K-SeqDistinctValuesFunc-6
 fn-distinct-values/cbcl-distinct-values-002
-fn-distinct-values/cbcl-distinct-values-004
-fn-distinct-values/cbcl-distinct-values-005
-fn-distinct-values/cbcl-distinct-values-006
-fn-distinct-values/cbcl-distinct-values-007
-fn-distinct-values/cbcl-distinct-values-008
-fn-distinct-values/cbcl-distinct-values-009
-fn-distinct-values/cbcl-distinct-values-010
-fn-distinct-values/cbcl-distinct-values-011
-fn-distinct-values/cbcl-distinct-values-012
-fn-distinct-values/cbcl-distinct-values-013
-fn-distinct-values/cbcl-distinct-values-014

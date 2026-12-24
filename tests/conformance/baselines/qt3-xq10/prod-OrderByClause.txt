@@ -67,7 +67,6 @@ prod-OrderByClause/orderBy60
 prod-OrderByClause/orderBy61
 prod-OrderByClause/orderBy62
 prod-OrderByClause/orderBy63
-prod-OrderByClause/orderBy67
 prod-OrderByClause/orderBy68
 prod-OrderByClause/orderBy7
 prod-OrderByClause/orderBy8
