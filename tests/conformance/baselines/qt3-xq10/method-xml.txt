@@ -1,3 +1,0 @@
-method-xml/K2-Serialization-12
-method-xml/K2-Serialization-7a
-method-xml/K2-Serialization-8a

@@ -1,3 +1,2 @@
 app-UseCaseSTRING/string-queries-results-q2
 app-UseCaseSTRING/string-queries-results-q4
-app-UseCaseSTRING/string-queries-results-q5

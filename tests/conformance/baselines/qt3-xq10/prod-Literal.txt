@@ -1,7 +1,0 @@
-prod-Literal/K2-Literals-16
-prod-Literal/K2-Literals-17
-prod-Literal/K2-Literals-18
-prod-Literal/K2-Literals-19
-prod-Literal/Literals005
-prod-Literal/Literals066
-prod-Literal/Literals067

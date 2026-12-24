@@ -1,12 +1,3 @@
-prod-AxisStep.following-sibling/K2-following-siblingAxis-1
-prod-AxisStep.following-sibling/K2-following-siblingAxis-10
-prod-AxisStep.following-sibling/K2-following-siblingAxis-2
-prod-AxisStep.following-sibling/K2-following-siblingAxis-3
 prod-AxisStep.following-sibling/K2-following-siblingAxis-4
 prod-AxisStep.following-sibling/K2-following-siblingAxis-5
 prod-AxisStep.following-sibling/K2-following-siblingAxis-6
-prod-AxisStep.following-sibling/K2-following-siblingAxis-7
-prod-AxisStep.following-sibling/K2-following-siblingAxis-8
-prod-AxisStep.following-sibling/K2-following-siblingAxis-9
-prod-AxisStep.following-sibling/following-sibling-attr
-prod-AxisStep.following-sibling/followingsibling-21

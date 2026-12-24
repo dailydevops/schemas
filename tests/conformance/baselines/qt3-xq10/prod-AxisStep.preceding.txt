@@ -6,7 +6,3 @@ prod-AxisStep.preceding/K2-precedingAxis-5
 prod-AxisStep.preceding/K2-precedingAxis-6
 prod-AxisStep.preceding/K2-precedingAxis-7
 prod-AxisStep.preceding/K2-precedingAxis-8
-prod-AxisStep.preceding/preceding-21
-prod-AxisStep.preceding/preceding-22
-prod-AxisStep.preceding/preceding-23
-prod-AxisStep.preceding/preceding-24

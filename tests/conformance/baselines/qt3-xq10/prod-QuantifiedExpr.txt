@@ -22,12 +22,6 @@ prod-QuantifiedExpr/K-QuantExprWithout-42
 prod-QuantifiedExpr/K-QuantExprWithout-43
 prod-QuantifiedExpr/K-QuantExprWithout-44
 prod-QuantifiedExpr/K-QuantExprWithout-45
-prod-QuantifiedExpr/K2-QuantExprWithout-3
-prod-QuantifiedExpr/K2-QuantExprWithout-5
-prod-QuantifiedExpr/K2-QuantExprWithout-6
-prod-QuantifiedExpr/K2-QuantExprWithout-7
-prod-QuantifiedExpr/K2-QuantExprWithout-8
-prod-QuantifiedExpr/K2-QuantExprWithout-9
 prod-QuantifiedExpr/quantexpr-61
 prod-QuantifiedExpr/quantexpr-62
 prod-QuantifiedExpr/quantexpr-63

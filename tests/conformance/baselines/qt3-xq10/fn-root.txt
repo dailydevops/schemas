@@ -1,15 +1,8 @@
-fn-root/K2-NodeRootFunc-1
-fn-root/K2-NodeRootFunc-2
 fn-root/K2-NodeRootFunc-3
-fn-root/K2-NodeRootFunc-4
 fn-root/K2-NodeRootFunc-5
-fn-root/fn-root-12
-fn-root/fn-root-13
 fn-root/fn-root-21
 fn-root/fn-root-22
 fn-root/fn-root-4
 fn-root/fn-root-5
-fn-root/fn-root-6
-fn-root/fn-root-7
 fn-root/fn-root-8
 fn-root/fn-root-9
