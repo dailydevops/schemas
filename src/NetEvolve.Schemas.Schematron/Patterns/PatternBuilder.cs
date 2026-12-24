@@ -30,6 +30,9 @@ internal sealed class PatternBuilder(
     bool extended
 )
 {
+    // XSLT 4.0 default priorities (#2913) apply under the xslt4 binding only.
+    private readonly bool xslt4 = string.Equals(binding.Name, "xslt4", StringComparison.Ordinal);
+
     private const string UnsupportedRule = "node-test";
     private const string PredicateRule = "predicate";
 
@@ -62,6 +65,18 @@ internal sealed class PatternBuilder(
         {
             problem = Problem(SchematronDiagnosticCodes.ExpressionInvalid, exception.Diagnostic);
             return false;
+        }
+
+        if (xslt4 && priorities.Length > 1)
+        {
+            // XSLT 4.0: a union without an explicit priority is one rule with the lowest priority of its alternatives.
+            var lowest = priorities[0];
+            for (var i = 1; i < priorities.Length; i++)
+            {
+                lowest = Math.Min(lowest, priorities[i]);
+            }
+
+            Array.Fill(priorities, lowest);
         }
 
         plan = new PatternPlan(
@@ -121,7 +136,7 @@ internal sealed class PatternBuilder(
                     return false;
                 }
 
-                alternative = new SetPatternAlternative(set.Operator, left, right);
+                alternative = new SetPatternAlternative(set.Operator, left, right, xslt4);
                 return true;
             }
             case ParenthesizedExpression { Inner: { } inner } when extended:
@@ -131,7 +146,7 @@ internal sealed class PatternBuilder(
                 prefilter.Kinds |= QueryNodeKinds.Document | QueryNodeKinds.Element | QueryNodeKinds.Attribute;
                 prefilter.Kinds |= QueryNodeKinds.Text | QueryNodeKinds.Comment | QueryNodeKinds.ProcessingInstruction;
                 prefilter.AnyName = true;
-                alternative = new AnyNodePatternAlternative();
+                alternative = new AnyNodePatternAlternative(xslt4 ? -1m : 0.5m);
                 return true;
             case FilterExpression
             {
