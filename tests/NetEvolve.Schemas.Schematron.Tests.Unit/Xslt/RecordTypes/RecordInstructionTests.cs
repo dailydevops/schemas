@@ -9,7 +9,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
 /// <c>xsl:record</c> under the <c>xslt4</c> binding (XSLT 4.0 draft, section "The xsl:record instruction", #2885): the map of the
-/// <c>select</c> attribute or of the sequence constructor is coerced to the named labeled record type. Under <c>xslt3</c> the element
+/// <see langword="select"/> attribute or of the sequence constructor is coerced to the named labeled record type. Under <c>xslt3</c> the element
 /// stays unsupported.
 /// </summary>
 public class RecordInstructionTests
