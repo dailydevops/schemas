@@ -54,7 +54,13 @@ internal static class XsltElementResolver
         var namespaceUri = xmlName.NamespaceUri.IsEmpty ? string.Empty : names.GetString(xmlName.NamespaceUri);
         var name = new XPathQName(namespaceUri, local);
 
-        switch (registry.Classify(in name, where, out instruction))
+        var kind = registry.Classify(in name, where, out instruction);
+        if (kind == XsltElementClass.Registered && !xslt4 && instruction is IXsltXslt4Instruction)
+        {
+            kind = XsltElementClass.Unregistered;
+        }
+
+        switch (kind)
         {
             case XsltElementClass.Registered:
                 problem = default;

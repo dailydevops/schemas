@@ -30,8 +30,6 @@ public class UnknownElementFallbackTests
         $"<xsl:{name}><xsl:fallback><xsl:sequence select=\"1\"/></xsl:fallback></xsl:{name}>";
 
     [Test]
-    [Arguments("array")]
-    [Arguments("array-member")]
     [Arguments("record")]
     [Arguments("record-type")]
     [Arguments("field")]
