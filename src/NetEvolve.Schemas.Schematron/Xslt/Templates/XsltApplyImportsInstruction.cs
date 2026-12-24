@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -77,8 +78,46 @@ internal sealed class XsltApplyImportsInstruction : IXsltInstruction
             arguments.ToArray(),
             names.Count,
             _nextMatch,
-            XsltElementResolver.LocationOf(context.Element, null)
+            XsltElementResolver.LocationOf(context.Element, null),
+            PassesParametersOn(context)
         );
+        return true;
+    }
+
+    // XSLT 4.0 draft, "Overriding Template Rules" (qtspecs issue 1861): the invocation parameters are passed on only under xslt4, and only
+    // when the effective version of the instruction is 4.0 or greater; version="3.0" on the instruction or an ancestor restores 3.0.
+    private static bool PassesParametersOn(XsltCompileContext context)
+    {
+        if (!QueryBindingNames.IsXslt4(context.Binding?.Name) || context.Element.Tree is not { } tree)
+        {
+            return false;
+        }
+
+        for (
+            var current = context.Element.Node;
+            !current.IsEmpty && current.Kind == XmlNodeKind.Element;
+            current = current.Parent
+        )
+        {
+            var value = XsltStandardScope.Read(current, tree.Names, "version");
+            if (value is not null)
+            {
+                var text = value.Trim();
+                var dot = text.IndexOf('.', StringComparison.Ordinal);
+                if (
+                    int.TryParse(
+                        dot < 0 ? text : text[..dot],
+                        NumberStyles.None,
+                        CultureInfo.InvariantCulture,
+                        out var major
+                    )
+                )
+                {
+                    return major >= 4;
+                }
+            }
+        }
+
         return true;
     }
 }

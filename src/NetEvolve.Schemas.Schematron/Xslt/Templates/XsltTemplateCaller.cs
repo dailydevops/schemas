@@ -38,6 +38,7 @@ internal sealed class XsltTemplateCaller
     private Dictionary<string, XdmSequence>? _tunnel;
     private HashSet<long>? _reported;
     private XsltMatchRule? _current;
+    private XsltTemplateArgument[] _currentArguments = [];
     private string _mode = XsltModes.Default;
 
     /// <summary>Initializes a new instance of the <see cref="XsltTemplateCaller"/> class.</summary>
@@ -377,7 +378,9 @@ internal sealed class XsltTemplateCaller
     )
     {
         var outer = _current;
+        var outerArguments = _currentArguments;
         _current = chosen;
+        _currentArguments = arguments;
         try
         {
             if (Table.ModeOf(_mode, _depth.Owner).ResultType is { } modeType)
@@ -398,6 +401,7 @@ internal sealed class XsltTemplateCaller
         finally
         {
             _current = outer;
+            _currentArguments = outerArguments;
         }
     }
 
@@ -409,13 +413,15 @@ internal sealed class XsltTemplateCaller
     /// <param name="sink">The sink that receives the result.</param>
     /// <param name="arguments">The evaluated <c>xsl:with-param</c> values.</param>
     /// <param name="location">The location of the <c>xsl:apply-imports</c> element.</param>
+    /// <param name="passOn"><see langword="true"/> to pass the non-tunnel parameters of the current rule on (XSLT 4.0 draft); an explicit value wins.</param>
     /// <returns><see cref="QueryStatus.Problem"/> without a current template rule (XTDE0560), or when a match or a body failed.</returns>
     internal QueryStatus TryApplyImports(
         XsltFrame frame,
         ISequenceSink sink,
         XsltTemplateArgument[] arguments,
-        DocumentLocation location
-    ) => TryContinue(frame, sink, arguments, location, nextMatch: false);
+        DocumentLocation location,
+        bool passOn = false
+    ) => TryContinue(frame, sink, arguments, location, nextMatch: false, passOn);
 
     /// <summary>
     /// Applies the next template rule that matches the context node after the current template rule (XSLT 2.0 section 6.7): the best
@@ -425,20 +431,23 @@ internal sealed class XsltTemplateCaller
     /// <param name="sink">The sink that receives the result.</param>
     /// <param name="arguments">The evaluated <c>xsl:with-param</c> values.</param>
     /// <param name="location">The location of the <c>xsl:next-match</c> element.</param>
+    /// <param name="passOn"><see langword="true"/> to pass the non-tunnel parameters of the current rule on (XSLT 4.0 draft); an explicit value wins.</param>
     /// <returns><see cref="QueryStatus.Problem"/> without a current template rule (XTDE0560), or when a match or a body failed.</returns>
     internal QueryStatus TryNextMatch(
         XsltFrame frame,
         ISequenceSink sink,
         XsltTemplateArgument[] arguments,
-        DocumentLocation location
-    ) => TryContinue(frame, sink, arguments, location, nextMatch: true);
+        DocumentLocation location,
+        bool passOn = false
+    ) => TryContinue(frame, sink, arguments, location, nextMatch: true, passOn);
 
     private QueryStatus TryContinue(
         XsltFrame frame,
         ISequenceSink sink,
         XsltTemplateArgument[] arguments,
         DocumentLocation location,
-        bool nextMatch
+        bool nextMatch,
+        bool passOn
     )
     {
         ArgumentNullException.ThrowIfNull(frame);
@@ -473,7 +482,27 @@ internal sealed class XsltTemplateCaller
         var status = nextMatch
             ? Choose(frame, in node, int.MinValue, current.Precedence, current, out var chosen)
             : Choose(frame, in node, current.FirstImported, current.Precedence - 1, null, out chosen);
-        return status == QueryStatus.Problem ? status : Run(frame, sink, in node, chosen, arguments, location);
+        return status == QueryStatus.Problem
+            ? status
+            : Run(frame, sink, in node, chosen, passOn ? PassOn(arguments) : arguments, location);
+    }
+
+    // The non-tunnel arguments of the invocation of the current rule follow the explicit ones, which win (XSLT 4.0 draft, qtspecs issue 1861).
+    private XsltTemplateArgument[] PassOn(XsltTemplateArgument[] explicitArguments)
+    {
+        List<XsltTemplateArgument>? merged = null;
+        foreach (var inherited in _currentArguments)
+        {
+            if (inherited.Tunnel || Array.Exists(explicitArguments, a => !a.Tunnel && a.Key == inherited.Key))
+            {
+                continue;
+            }
+
+            merged ??= [.. explicitArguments];
+            merged.Add(inherited);
+        }
+
+        return merged is null ? explicitArguments : [.. merged];
     }
 
     // Finds the template for a node; the patterns are matched in declaration order, so a tie goes to the later template.
