@@ -26,6 +26,7 @@ internal sealed class XsltEvaluateExecutable : XsltExecutable, IXsltSlotReader, 
     private readonly QueryExpression? _contextItem;
     private readonly QueryExpression? _namespaceContext;
     private readonly string? _declaredType;
+    private readonly bool _trusted;
     private readonly int[] _parameterSlots;
     private readonly QueryExpression[] _parameterValues;
     private readonly string[] _variableNames;
@@ -41,6 +42,7 @@ internal sealed class XsltEvaluateExecutable : XsltExecutable, IXsltSlotReader, 
         QueryExpression? contextItem,
         QueryExpression? namespaceContext,
         string? declaredType,
+        bool trusted,
         int[] parameterSlots,
         QueryExpression[] parameterValues,
         string[] variableNames,
@@ -55,6 +57,7 @@ internal sealed class XsltEvaluateExecutable : XsltExecutable, IXsltSlotReader, 
         _contextItem = contextItem;
         _namespaceContext = namespaceContext;
         _declaredType = declaredType;
+        _trusted = trusted;
         _parameterSlots = parameterSlots;
         _parameterValues = parameterValues;
         _variableNames = variableNames;
@@ -130,9 +133,21 @@ internal sealed class XsltEvaluateExecutable : XsltExecutable, IXsltSlotReader, 
             }
         }
 
-        return _declaredType is null
-            ? frame.Run.TryEvaluate(compiled.Expression, focus, sink)
-            : TryEvaluateTyped(frame, compiled.Expression, focus, sink);
+        // An untrusted expression (the default under xslt4) is evaluated with every external resource denied, then the run is restored.
+        var access = _trusted ? null : frame.Run as IExternalAccessRun;
+        var before = access?.DeniesExternalResources ?? false;
+        access?.DeniesExternalResources = true;
+
+        try
+        {
+            return _declaredType is null
+                ? frame.Run.TryEvaluate(compiled.Expression, focus, sink)
+                : TryEvaluateTyped(frame, compiled.Expression, focus, sink);
+        }
+        finally
+        {
+            access?.DeniesExternalResources = before;
+        }
     }
 
     // The attribute "as" holds one of the atomic types of the variable declarations: the result is exactly one item of that type.

@@ -67,7 +67,6 @@ public class UnreadAttributeTests
         "<xsl:analyze-string select=\"'a'\" regex=\"a\"><xsl:non-matching-substring select=\"1\"/></xsl:analyze-string>"
     )]
     [Arguments("sequence", "as", "<xsl:sequence select=\"1\" as=\"xs:integer\"/>")]
-    [Arguments("evaluate", "trusted", "<xsl:evaluate xpath=\"'1'\" trusted=\"yes\"/>")]
     public async Task Xslt4_AttributeNotRead_IsRejectedWithAnErrorThatNamesIt(
         string instruction,
         string attribute,
