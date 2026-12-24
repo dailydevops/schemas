@@ -1477,16 +1477,6 @@ misc-CombinedErrorCodes/FODC0001_1	#2799	The direct element and attribute constr
 misc-CombinedErrorCodes/FODC0001_2	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/FONS0004-1	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/FORG0002	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/K-CombinedErrorCodes-1	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-misc-CombinedErrorCodes/K-CombinedErrorCodes-10	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-misc-CombinedErrorCodes/K-CombinedErrorCodes-11	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-misc-CombinedErrorCodes/K-CombinedErrorCodes-12	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-misc-CombinedErrorCodes/K-CombinedErrorCodes-2	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-misc-CombinedErrorCodes/K-CombinedErrorCodes-3	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-misc-CombinedErrorCodes/K-CombinedErrorCodes-4	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-misc-CombinedErrorCodes/K-CombinedErrorCodes-5	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-misc-CombinedErrorCodes/K-CombinedErrorCodes-6	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-misc-CombinedErrorCodes/K-CombinedErrorCodes-9	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 misc-CombinedErrorCodes/XPDY0002_02	#2801	The global and external variable declarations are not implemented yet.
 misc-CombinedErrorCodes/XPTY0004_08	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XPTY0004_28	#2802	The user-defined functions are not implemented yet.
@@ -1541,7 +1531,6 @@ misc-CombinedErrorCodes/XQST0046_07	#2792	The prolog setters and the namespace d
 misc-CombinedErrorCodes/XQST0049	#2801	The global and external variable declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0054	#2802	The user-defined functions are not implemented yet.
 misc-CombinedErrorCodes/XQST0055	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0057	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 misc-CombinedErrorCodes/XQST0059_4	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0060	#2802	The user-defined functions are not implemented yet.
 misc-CombinedErrorCodes/XQST0065	#2792	The prolog setters and the namespace declarations are not implemented yet.
@@ -1550,7 +1539,6 @@ misc-CombinedErrorCodes/XQST0066_3	#2792	The prolog setters and the namespace de
 misc-CombinedErrorCodes/XQST0067	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0068	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0069	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0070_1	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 misc-CombinedErrorCodes/XQST0070_2	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0070_4	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0071_1	#2799	The direct element and attribute constructors are not implemented yet.
@@ -1566,7 +1554,6 @@ misc-CombinedErrorCodes/XQTY0024_4	#2799	The direct element and attribute constr
 misc-CombinedErrorCodes/XQTY0086_1	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XQTY0086_2	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XQTY0086_3	#2799	The direct element and attribute constructors are not implemented yet.
-misc-CombinedErrorCodes/combined-errors-2	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 misc-CombinedErrorCodes/combined-errors-3	#2799	The direct element and attribute constructors are not implemented yet.
 misc-ErrorsAndOptimization/errors-and-optimization-3	#2799	The direct element and attribute constructors are not implemented yet.
 misc-StaticContext/static-context-1	#2799	The direct element and attribute constructors are not implemented yet.
@@ -3261,7 +3248,6 @@ prod-EmptyOrderDecl/emptyorderdecl-7	#2792	The prolog setters and the namespace 
 prod-EmptyOrderDecl/emptyorderdecl-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-EmptyOrderDecl/emptyorderdecl-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-ExtensionExpr/K-ExtensionExpression-3	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K-ExtensionExpression-4	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 prod-ExtensionExpr/K-ExtensionExpression-5	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 prod-ExtensionExpr/K-ExtensionExpression-6	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 prod-ExtensionExpr/K-ExtensionExpression-7	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
@@ -3269,7 +3255,6 @@ prod-ExtensionExpr/K-ExtensionExpression-8	#2796	Ordered and unordered expressio
 prod-ExtensionExpr/K2-ExtensionExpression-1	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 prod-ExtensionExpr/K2-ExtensionExpression-11	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 prod-ExtensionExpr/K2-ExtensionExpression-12	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K2-ExtensionExpression-17	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 prod-ExtensionExpr/K2-ExtensionExpression-2	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 prod-ExtensionExpr/K2-ExtensionExpression-3	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 prod-ExtensionExpr/K2-ExtensionExpression-4	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
@@ -4426,30 +4411,6 @@ prod-TypeswitchExpr/typeswitchhc6	#2795	The typeswitch expression is not impleme
 prod-TypeswitchExpr/typeswitchhc7	#2795	The typeswitch expression is not implemented yet.
 prod-TypeswitchExpr/typeswitchhc8	#2795	The typeswitch expression is not implemented yet.
 prod-TypeswitchExpr/typeswitchhc9	#2795	The typeswitch expression is not implemented yet.
-prod-UnorderedExpr/K-OrderExpr-3	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/K-OrderExpr-4	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-1	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-10	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-11	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-12	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-13	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-14	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-15	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-16	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-17	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-18	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-19	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-2	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-20	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-5	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-6	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/Orderexpr-9	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/orderedunorderedexpr-1	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/orderedunorderedexpr-2	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/orderedunorderedexpr-3	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/orderedunorderedexpr-4	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/orderedunorderedexpr-5	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-UnorderedExpr/orderedunorderedexpr-6	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWith-1	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWith-10	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWith-12	#2801	The global and external variable declarations are not implemented yet.

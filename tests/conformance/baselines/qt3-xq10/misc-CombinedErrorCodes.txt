@@ -5,16 +5,6 @@ misc-CombinedErrorCodes/FODC0001_1
 misc-CombinedErrorCodes/FODC0001_2
 misc-CombinedErrorCodes/FONS0004-1
 misc-CombinedErrorCodes/FORG0002
-misc-CombinedErrorCodes/K-CombinedErrorCodes-1
-misc-CombinedErrorCodes/K-CombinedErrorCodes-10
-misc-CombinedErrorCodes/K-CombinedErrorCodes-11
-misc-CombinedErrorCodes/K-CombinedErrorCodes-12
-misc-CombinedErrorCodes/K-CombinedErrorCodes-2
-misc-CombinedErrorCodes/K-CombinedErrorCodes-3
-misc-CombinedErrorCodes/K-CombinedErrorCodes-4
-misc-CombinedErrorCodes/K-CombinedErrorCodes-5
-misc-CombinedErrorCodes/K-CombinedErrorCodes-6
-misc-CombinedErrorCodes/K-CombinedErrorCodes-9
 misc-CombinedErrorCodes/XPDY0002_02
 misc-CombinedErrorCodes/XPTY0004_08
 misc-CombinedErrorCodes/XPTY0004_28
@@ -69,7 +59,6 @@ misc-CombinedErrorCodes/XQST0046_07
 misc-CombinedErrorCodes/XQST0049
 misc-CombinedErrorCodes/XQST0054
 misc-CombinedErrorCodes/XQST0055
-misc-CombinedErrorCodes/XQST0057
 misc-CombinedErrorCodes/XQST0059_4
 misc-CombinedErrorCodes/XQST0060
 misc-CombinedErrorCodes/XQST0065
@@ -78,7 +67,6 @@ misc-CombinedErrorCodes/XQST0066_3
 misc-CombinedErrorCodes/XQST0067
 misc-CombinedErrorCodes/XQST0068
 misc-CombinedErrorCodes/XQST0069
-misc-CombinedErrorCodes/XQST0070_1
 misc-CombinedErrorCodes/XQST0070_2
 misc-CombinedErrorCodes/XQST0070_4
 misc-CombinedErrorCodes/XQST0071_1
@@ -94,5 +82,4 @@ misc-CombinedErrorCodes/XQTY0024_4
 misc-CombinedErrorCodes/XQTY0086_1
 misc-CombinedErrorCodes/XQTY0086_2
 misc-CombinedErrorCodes/XQTY0086_3
-misc-CombinedErrorCodes/combined-errors-2
 misc-CombinedErrorCodes/combined-errors-3
