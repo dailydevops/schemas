@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Compilation;
+using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
 
 /// <summary>Global and external variable declarations (XQuery 1.0, section 4.14) with synthetic queries.</summary>
@@ -334,4 +335,58 @@ public class VariableDeclarationTests
         await Assert.That(module.Variables[1].Declaration.IsExternal).IsTrue();
         await Assert.That(XQueryCompiler.Compile("1").Module.Variables).IsEmpty();
     }
+
+    private sealed class FixedResolver(int slot, long value) : IHostSlotResolver
+    {
+        public bool TryResolve(int requested, out XdmSequence result)
+        {
+            result = requested == slot ? Integer(value) : default;
+            return requested == slot;
+        }
+    }
+
+    [Test]
+    public async Task Run_ForASlotOfAnotherHost_AsksThePreviousResolver()
+    {
+        var program = XQueryCompiler.Compile("declare variable $a := 1; $a");
+        using var context = new XPathEvaluationContext();
+        context.Variables.SlotResolver = new FixedResolver(7, 70);
+        var run = new GlobalVariableRun(GlobalsOf(program), context);
+
+        await Assert.That(run.TryResolve(7, out var other)).IsTrue();
+        await Assert.That(Render(other)).IsEqualTo("70");
+        await Assert.That(run.TryResolve(8, out _)).IsFalse();
+        await Assert.That(run.TryResolve(GlobalVariables.SlotBase + 5, out _)).IsFalse();
+
+        using (run.Enter())
+        {
+            await Assert.That(context.Variables.TryGetSlot(GlobalVariables.SlotBase, out var own)).IsTrue();
+            await Assert.That(Render(own)).IsEqualTo("1");
+            await Assert.That(context.Variables.TryGetSlot(7, out _)).IsTrue();
+            await Assert.That(context.Variables.TryGetSlot(9, out _)).IsFalse();
+        }
+
+        await Assert.That(context.Variables.TryGetSlot(GlobalVariables.SlotBase, out _)).IsFalse();
+        await Assert.That(context.Variables.TryGetSlot(7, out _)).IsTrue();
+    }
+
+    [Test]
+    public async Task Run_WithoutAPreviousResolver_DoesNotOwnForeignSlots()
+    {
+        var program = XQueryCompiler.Compile("declare variable $a := 1; $a");
+        using var context = new XPathEvaluationContext();
+        var run = new GlobalVariableRun(GlobalsOf(program), context);
+
+        await Assert.That(run.TryResolve(3, out _)).IsFalse();
+        await Assert.That(context.Variables.TryGetSlot(3, out _)).IsFalse();
+    }
+
+    private static GlobalVariables GlobalsOf(XQueryProgram program) =>
+        (GlobalVariables)
+            typeof(XQueryProgram)
+                .GetField(
+                    "_globals",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
+                )!
+                .GetValue(program)!;
 }
