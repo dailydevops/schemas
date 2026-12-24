@@ -165,6 +165,45 @@ public class ItemTypeTests
     ) => await Assert.That(Messages(declarations)).Contains(mention);
 
     [Test]
+    [Arguments("array(f:a)")]
+    [Arguments("map(xs:string, f:a)")]
+    [Arguments("record(x as f:a)")]
+    [Arguments("function(f:a) as xs:string")]
+    [Arguments("function(xs:string) as f:a")]
+    [Arguments("(xs:string | Q{urn:f}a)")]
+    public async Task Xslt4_NameThatReachesItselfThroughAStructuredType_IsRejected(string definition) =>
+        await Assert.That(Messages($"<xsl:item-type name=\"f:a\" as=\"{definition}\"/>")).Contains("refers to itself");
+
+    [Test]
+    public async Task Xslt4_ThreeDeclarationsOfOneName_ReportTheConflictOnce()
+    {
+        const string declarations =
+            "<xsl:item-type name=\"f:a\" as=\"xs:string\"/>"
+            + "<xsl:item-type name=\"f:a\" as=\"xs:integer\"/>"
+            + "<xsl:item-type name=\"f:a\" as=\"xs:double\"/>";
+
+        await Assert.That(Messages(declarations).Split('|').Length).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Xslt4_NameWrittenAsAnExpandedQName_IsDeclaredAndUsed()
+    {
+        const string declarations = "<xsl:item-type name=\"Q{urn:f}color\" as=\"enum('red')\"/>";
+
+        await Assert
+            .That(IsValid(declarations, "'red' instance of Q{urn:f}color and 'red' instance of f:color"))
+            .IsTrue();
+    }
+
+    [Test]
+    [Arguments("Q{urn:f")]
+    [Arguments("Q{urn:f}")]
+    [Arguments("Q{urn:f}a:b")]
+    [Arguments("1a")]
+    public async Task Xslt4_MalformedName_IsRejected(string name) =>
+        await Assert.That(Messages($"<xsl:item-type name=\"{name}\" as=\"xs:string\"/>")).Contains("not an EQName");
+
+    [Test]
     public async Task Xslt4_UnknownTypeName_IsStillAnError()
     {
         const string declarations =
