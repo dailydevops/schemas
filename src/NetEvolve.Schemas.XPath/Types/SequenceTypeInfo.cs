@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Immutable.
 /// </summary>
 /// <remarks>
-/// Limitations: a kind test is compared by its kind and its names as written, so two element tests that name the same expanded name through
+/// Limitations: a simple record type that is not <c>record(*)</c> is described as <c>item()</c>, so a labeled record type is a subtype of it; a kind test is compared by its kind and its names as written, so two element tests that name the same expanded name through
 /// different prefixes are not subtypes of each other; the numeric pseudo type of a built-in parameter is the union of the three primitive numeric types.
 /// </remarks>
 internal sealed partial class SequenceTypeInfo
@@ -36,6 +36,9 @@ internal sealed partial class SequenceTypeInfo
     // The value type of a map test or the member type of an array test; null for map(*) and array(*) and for any other type.
     private readonly SequenceTypeInfo? _memberType;
 
+    // The labeled record type of a labeled record test; null for every other type.
+    private readonly LabeledRecordType? _labeled;
+
     private SequenceTypeInfo(
         ItemKind kind,
         XdmTypeId atomic,
@@ -44,10 +47,12 @@ internal sealed partial class SequenceTypeInfo
         Occurrence occurrence,
         bool emptySequence,
         XPathParameterType conversion,
-        SequenceTypeInfo? memberType = null
+        SequenceTypeInfo? memberType = null,
+        LabeledRecordType? labeled = null
     )
     {
         _memberType = memberType;
+        _labeled = labeled;
         _kind = kind;
         _atomic = atomic;
         _node = node;
@@ -103,6 +108,12 @@ internal sealed partial class SequenceTypeInfo
         }
 
         item = NamedItemTypes.Expand(item, context, out context);
+
+        if (LabeledRecordTypes.TryResolve(item, context, out var labeled))
+        {
+            return new(ItemKind.Labeled, default, null, null, syntax.Occurrence, false, conversion, labeled: labeled);
+        }
+
         switch (item)
         {
             case AtomicType atomic:
@@ -137,6 +148,8 @@ internal sealed partial class SequenceTypeInfo
                     conversion,
                     Bind(map.ValueType, context)
                 );
+            case AnyRecordTest:
+                return new(ItemKind.AnyRecord, default, null, null, syntax.Occurrence, false, conversion);
             case AnyArrayTest:
                 return new(ItemKind.Array, default, null, null, syntax.Occurrence, false, conversion);
             case TypedArrayTest array:
@@ -251,10 +264,33 @@ internal sealed partial class SequenceTypeInfo
                     ItemKind.Function => other.Function is null || AsFunction().IsSubtypeOf(other.Function),
                     _ => false,
                 };
+            case ItemKind.Labeled:
+                // A labeled record type is a subtype of another one only through extends, and of record(*), which is a map(xs:string, item()*).
+                return other._kind switch
+                {
+                    ItemKind.Labeled => _labeled!.IsSubtypeOf(other._labeled!),
+                    ItemKind.AnyRecord => true,
+                    ItemKind.Map => IsAnyStringMap(other),
+                    ItemKind.Function => other.Function is null,
+                    _ => false,
+                };
+            case ItemKind.AnyRecord:
+                return other._kind switch
+                {
+                    ItemKind.AnyRecord => true,
+                    ItemKind.Map => IsAnyStringMap(other),
+                    ItemKind.Function => other.Function is null,
+                    _ => false,
+                };
             default:
                 return false;
         }
     }
+
+    // map(*), or a map test whose keys admit xs:string and whose values are item()*.
+    private static bool IsAnyStringMap(SequenceTypeInfo map) =>
+        map._memberType is null
+        || (XdmTypes.IsDerivedFrom(XdmTypeId.XsString, map._atomic) && AnyItems.IsSubtypeOf(map._memberType));
 
     // The signature of a map test or an array test taken as a function: function(xs:anyAtomicType) as V? or function(xs:integer) as X.
     // Only reached when a map or an array test is compared with a typed function test, so the signature is not cached.
@@ -276,7 +312,7 @@ internal sealed partial class SequenceTypeInfo
     }
 
     private SequenceTypeInfo WithOccurrence(Occurrence occurrence) =>
-        new(_kind, _atomic, _node, Function, occurrence, _emptySequence, Conversion, _memberType);
+        new(_kind, _atomic, _node, Function, occurrence, _emptySequence, Conversion, _memberType, _labeled);
 
     private static bool IsNumeric(XdmTypeId type) =>
         XdmTypes.IsDerivedFrom(type, XdmTypeId.XsDecimal)
@@ -347,5 +383,7 @@ internal sealed partial class SequenceTypeInfo
         Function = 4,
         Map = 5,
         Array = 6,
+        Labeled = 7,
+        AnyRecord = 8,
     }
 }

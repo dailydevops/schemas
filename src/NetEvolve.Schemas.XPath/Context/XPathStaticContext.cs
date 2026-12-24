@@ -52,6 +52,7 @@ public sealed class XPathStaticContext
         _defaultCollationSource = builder.DefaultCollationSource;
         SchemaProvider = builder.SchemaProvider;
         NamedItemTypes = builder.NamedItemTypes;
+        LabeledRecordTypes = builder.LabeledRecordTypes;
         StaticTyping = builder.StaticTyping;
 
         // Resolved here, so the order of WithDefaultCollation, WithCollation, and WithBaseUri does not matter; an unknown URI is FOCH0002.
@@ -71,6 +72,9 @@ public sealed class XPathStaticContext
 
     /// <summary>Gets the named item types that are in scope, which a host language declares; <see langword="null"/> when there are none.</summary>
     internal IXPathNamedItemTypes? NamedItemTypes { get; }
+
+    /// <summary>Gets the labeled record types that are in scope, which a host language declares; <see langword="null"/> when there are none.</summary>
+    internal IXPathLabeledRecordTypes? LabeledRecordTypes { get; }
 
     /// <summary>Gets a value indicating whether the optional XPath 2.0 Static Typing Feature is on; the default is <see langword="false"/>.</summary>
     /// <remarks>
@@ -249,6 +253,7 @@ public sealed class XPathStaticContext
             DefaultCollationSource = source._defaultCollationSource;
             SchemaProvider = source.SchemaProvider;
             NamedItemTypes = source.NamedItemTypes;
+            LabeledRecordTypes = source.LabeledRecordTypes;
             StaticTyping = source.StaticTyping;
         }
 
@@ -283,6 +288,8 @@ public sealed class XPathStaticContext
         internal IXPathSchemaProvider? SchemaProvider { get; private set; }
 
         internal IXPathNamedItemTypes? NamedItemTypes { get; private set; }
+
+        internal IXPathLabeledRecordTypes? LabeledRecordTypes { get; private set; }
 
         internal bool StaticTyping { get; private set; }
 
@@ -475,6 +482,15 @@ public sealed class XPathStaticContext
         internal Builder WithNamedItemTypes(IXPathNamedItemTypes? types)
         {
             NamedItemTypes = types;
+            return this;
+        }
+
+        /// <summary>Registers the labeled record types that are in scope (a host language declares them).</summary>
+        /// <param name="types">The table, <see langword="null"/> for none.</param>
+        /// <returns>This builder.</returns>
+        internal Builder WithLabeledRecordTypes(IXPathLabeledRecordTypes? types)
+        {
+            LabeledRecordTypes = types;
             return this;
         }
 

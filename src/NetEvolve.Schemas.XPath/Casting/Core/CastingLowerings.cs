@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>The lowerings of this folder: <c>cast as</c> and <c>castable as</c>.</summary>
@@ -40,6 +41,17 @@ internal static class CastingLowerings
         registry.Register<CastExpression>(
             (node, context) =>
             {
+                if (LabeledRecordTypes.TryResolve(node.Type.Name, context.StaticContext, out var record))
+                {
+                    return new LabeledRecordCastNode(
+                        context.Lower(node.Operand),
+                        record,
+                        node.Type.AllowsEmpty,
+                        node.Location,
+                        castable: false
+                    );
+                }
+
                 if (CastTargetResolver.IsNumeric(node.Type, context.StaticContext))
                 {
                     return new CastNode(
@@ -67,6 +79,17 @@ internal static class CastingLowerings
         registry.Register<CastableExpression>(
             (node, context) =>
             {
+                if (LabeledRecordTypes.TryResolve(node.Type.Name, context.StaticContext, out var record))
+                {
+                    return new LabeledRecordCastNode(
+                        context.Lower(node.Operand),
+                        record,
+                        node.Type.AllowsEmpty,
+                        node.Location,
+                        castable: true
+                    );
+                }
+
                 if (CastTargetResolver.IsNumeric(node.Type, context.StaticContext))
                 {
                     return new CastableNode(

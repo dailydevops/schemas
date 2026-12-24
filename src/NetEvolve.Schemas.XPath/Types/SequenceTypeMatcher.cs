@@ -5,7 +5,9 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -47,6 +49,43 @@ internal sealed class SequenceTypeMatcher
     /// <param name="value">The value.</param>
     /// <returns><see langword="true"/> when the value matches the sequence type.</returns>
     public bool Matches(in XdmSequence value) => Matches(value, UntypedAnnotationSource.Instance);
+
+    /// <summary>Applies the coercion rules for a labeled record type (XPath 4.0, Coercion Rules): each map of the value is converted to a record.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
+    /// <param name="limits">The limits that bound the nesting of arrays to atomize.</param>
+    /// <param name="coerced">The converted value; <see langword="default"/> when this is no labeled record type or the value is not a sequence of maps of an allowed length.</param>
+    /// <returns><see langword="true"/> when the matcher is a labeled record type and the value could be converted.</returns>
+    /// <exception cref="XPathException">A map cannot be coerced to the record type (XPTY0004), or its integrity constraint fails (XPDY0157).</exception>
+    public bool TryCoerceRecord(
+        in XdmSequence value,
+        IXdmTypeAnnotationSource annotations,
+        XPathLimits? limits,
+        out XdmSequence coerced
+    )
+    {
+        coerced = default;
+        var type = _item.LabeledRecord;
+        var count = value.Count;
+        if (type is null || _emptySequence || !CountMatches(count))
+        {
+            return false;
+        }
+
+        var items = new XdmItem[count];
+        for (var i = 0; i < count; i++)
+        {
+            if (!value[i].TryGetFunction(out var function) || function is not XdmMap map)
+            {
+                return false;
+            }
+
+            items[i] = XdmItem.FromFunction(type.Coerce(map, annotations, limits));
+        }
+
+        coerced = XdmSequence.FromOwnedArray(items);
+        return true;
+    }
 
     /// <summary>Applies function coercion (XPath 3.0, 3.1.5.2): a value that is a sequence of function items of the arity of a typed function test is converted to the test.</summary>
     /// <param name="value">The value.</param>
