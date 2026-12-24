@@ -85,6 +85,7 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
     /// <param name="namespaces">The namespaces of the schema, which bind a prefix that the element does not.</param>
     /// <param name="name">The expanded name when the result is <see langword="true"/>.</param>
     /// <param name="arity">The number of <c>xsl:param</c> children at the start of the content, without those with a false <c>use-when</c>.</param>
+    /// <param name="minArity">The lowest number of arguments of a call: the position of the last required parameter; under <c>xslt4</c> a parameter with <c>required="no"</c> is optional.</param>
     /// <param name="binding">The binding that evaluates the conditions of the parameters, or <see langword="null"/> to count them all.</param>
     /// <param name="scope">The scope of the element for the conditions.</param>
     /// <param name="statics">The static values the conditions read, or <see langword="null"/> for none.</param>
@@ -151,7 +152,7 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
     }
 
     /// <summary>
-    /// Tells whether a parameter is required: it is unless <c>required</c> is <c>no</c>, <c>false</c>, or <c>0</c>. A value that is not a
+    /// Tells whether a parameter is required: it is unless <see langword="required"/> is no, <see langword="false"/>, or 0. A value that is not a
     /// boolean counts as required here; the compile of the parameter reports it.
     /// </summary>
     internal static bool IsRequired(XPathNode parameter) =>
