@@ -70,4 +70,22 @@ public class Qt3Xq10EngineTests
     public async Task Evaluate_PrefixesNoneDeclared_AreNotPredeclaredBeyondTheStaticContext() =>
         // math is not predeclared in XQuery 1.0, so the use of an undeclared prefix is XPST0081.
         await Assert.That(Run("math:pi() gt 3", "<error code=\"XPST0081\"/>")).IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_CaseWithoutStaticBaseUri_HasTheTestSetFileAsStaticBaseUri() =>
+        await Assert
+            .That(Run("ends-with(static-base-uri(), '/set.xml')", "<assert-true/>"))
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_RelativeBaseUriDeclaration_IsResolvedAgainstTheTestSetFile() =>
+        await Assert
+            .That(Run("declare base-uri \"abc\"; ends-with(static-base-uri(), '/abc')", "<assert-true/>"))
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_EmptyBaseUriDeclaration_KeepsTheTestSetFileAsStaticBaseUri() =>
+        await Assert
+            .That(Run("declare base-uri \"\"; ends-with(static-base-uri(), '/set.xml')", "<assert-true/>"))
+            .IsEqualTo(CaseOutcome.Pass);
 }

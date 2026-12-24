@@ -36,7 +36,7 @@ using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QN
 /// <para>
 /// Limitations: schemas, collections, decimal formats and the XSLT transform are not bound (the cases that need them are excluded or known
 /// failures); source documents are loaded with their internal document type declaration processed and are not validated; the static base URI
-/// is absent unless the environment gives one, so that a result never depends on the checkout path.
+/// is the one of the environment, or the location of the test-set file when it gives none.
 /// </para>
 /// </remarks>
 internal sealed class Qt3Xq10Engine : IQt3Engine
@@ -90,6 +90,13 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
     private EngineResult EvaluateCore(Qt3Case testCase)
     {
         var environment = _environments.Resolve(testCase);
+
+        // A case whose environment names no static base URI is run at the location of its test-set file, the base URI the catalog assumes:
+        // a relative base URI declaration then resolves against it, and a case may expect static-base-uri() to end with the file path.
+        if (environment.StaticBaseUri is null)
+        {
+            environment = environment with { StaticBaseUri = new Uri(_environments.TestSetFile(testCase)).AbsoluteUri };
+        }
         var query = testCase.QueryFile is null ? testCase.Query : File.ReadAllText(testCase.QueryFile);
         var isAssertion = testCase.ResultVariable is not null;
         var statics = Statics(environment, isAssertion);
