@@ -36,7 +36,6 @@ internal static class XsltUnreadAttributes
         ["analyze-string"] = ["compiled-regex"],
         ["matching-substring"] = ["select"],
         ["non-matching-substring"] = ["select"],
-        ["sequence"] = ["as"],
         // The serialization parameters of XSLT 4.0 (#2906); the shared serializer does not know them yet.
         ["output"] =
         [
