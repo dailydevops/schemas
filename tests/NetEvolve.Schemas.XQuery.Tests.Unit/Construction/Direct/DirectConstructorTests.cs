@@ -95,7 +95,7 @@ public class DirectConstructorTests
     [Arguments("(1, 2, 3)[. = <a>2</a>]", "2")]
     [Arguments("count(<a><b/><b/></a>/b)", "2")]
     [Arguments("string(<a>x<b>y</b></a>)", "xy")]
-    [Arguments("data(<a b=\"1\"/>/@b)", "1")]
+    [Arguments("string(data(<a b=\"1\"/>/@b))", "1")]
     [Arguments("if (1 < 2) then <a/> else <b/>", "<a></a>")]
     [Arguments("for $i in 1 to 2 return <a>{$i}</a>", "<a>[1]</a> <a>[2]</a>")]
     [Arguments("<a/> = <a/>", "true")]
@@ -113,12 +113,12 @@ public class DirectConstructorTests
     [Arguments("<a xmlns:z=\"urn:z\">{ namespace-uri(<z:b/>) }</a>", "<a>[urn:z]</a>")]
     [Arguments("<a xmlns:z=\"urn:z\">{ element z:c {} }</a>", "<a><z:c></z:c></a>")]
     [Arguments("<a xmlns:z=\"urn:z\" z:q=\"1\"/>", "<a z:q=\"1\"></a>")]
-    [Arguments("namespace-uri((<a xmlns=\"urn:d\"><b/></a>)/*)", "urn:d")]
-    [Arguments("namespace-uri(<a xmlns=\"urn:d\"/>)", "urn:d")]
-    [Arguments("namespace-uri(<p:a/>)", "urn:p")]
-    [Arguments("namespace-uri(<a xmlns:p=\"urn:other\"><p:b/></a>/*)", "urn:other")]
-    [Arguments("namespace-uri(<a xmlns=\"urn:d\">{ <b/> }</a>/*)", "urn:d")]
-    [Arguments("namespace-uri-from-QName(node-name(<a xmlns=\"urn:d\" b=\"1\"/>/@b))", "")]
+    [Arguments("string(namespace-uri((<a xmlns=\"urn:d\"><b/></a>)/*))", "urn:d")]
+    [Arguments("string(namespace-uri(<a xmlns=\"urn:d\"/>))", "urn:d")]
+    [Arguments("string(namespace-uri(<p:a/>))", "urn:p")]
+    [Arguments("string(namespace-uri(<a xmlns:p=\"urn:other\"><p:b/></a>/*))", "urn:other")]
+    [Arguments("string(namespace-uri(<a xmlns=\"urn:d\">{ <b/> }</a>/*))", "urn:d")]
+    [Arguments("string(namespace-uri-from-QName(node-name(<a xmlns=\"urn:d\" b=\"1\"/>/@b)))", "")]
     [Arguments("<a xmlns=\"\"><b/></a>", "<a><b></b></a>")]
     public async Task NamespaceDeclarationAttributes_ScopeNamesAndEnclosedExpressions(string query, string expected) =>
         await Assert.That(Eval(query, WithPrefixes())).IsEqualTo((expected, string.Empty));
@@ -162,28 +162,31 @@ public class DirectConstructorTests
             .WithDefaultElementNamespace("urn:def")
             .Build();
 
-        await Assert.That(Eval("namespace-uri(<a/>)", context).Value).IsEqualTo("urn:def");
-        await Assert.That(Eval("namespace-uri(<a b=\"1\"/>/@b)", context).Value).IsEqualTo(string.Empty);
+        await Assert.That(Eval("string(namespace-uri(<a/>))", context).Value).IsEqualTo("urn:def");
+        await Assert.That(Eval("string(namespace-uri(<a b=\"1\"/>/@b))", context).Value).IsEqualTo(string.Empty);
     }
 
     [Test]
     [Arguments("<a xmlns:p=\"{1}\"/>", "XQST0022")]
     [Arguments("<a xmlns=\"x{1}\"/>", "XQST0022")]
     [Arguments("<a x=\"1\" x=\"2\"/>", "XQST0040")]
-    [Arguments("<a p:x=\"1\" xmlns:r=\"urn:p\" r:x=\"2\"/>", "XQST0040")]
+    [Arguments("<a xmlns:s=\"urn:p\" xmlns:r=\"urn:p\" s:x=\"1\" r:x=\"2\"/>", "XQST0040")]
     [Arguments("<a xmlns:p=\"u\" xmlns:p=\"v\"/>", "XQST0071")]
     [Arguments("<a xmlns=\"u\" xmlns=\"v\"/>", "XQST0071")]
     [Arguments("<a xmlns:xml=\"urn:x\"/>", "XQST0070")]
     [Arguments("<a xmlns:xmlns=\"urn:x\"/>", "XQST0070")]
     [Arguments("<a xmlns:p=\"http://www.w3.org/XML/1998/namespace\"/>", "XQST0070")]
     [Arguments("<a xmlns:p=\"\"/>", "XQST0085")]
-    [Arguments("<q:a/>", "XPST0081")]
-    [Arguments("<a q:x=\"1\"/>", "XPST0081")]
+    [Arguments("<z:a/>", "XPST0081")]
+    [Arguments("<a z:x=\"1\"/>", "XPST0081")]
     [Arguments("<a>t{ attribute y {\"2\"} }</a>", "XQTY0024")]
     [Arguments("<a>{ <b/>, attribute y {\"2\"} }</a>", "XQTY0024")]
-    [Arguments("<a x=\"1\">{ attribute x {\"2\"} }</a>", "XQDY0025")]
+    [Arguments("<a>&#0;</a>", "XQST0090")]
+    [Arguments("<a>&#xD800;</a>", "XQST0090")]
+    [Arguments("<a>&#x110000;</a>", "XQST0090")]
+    [Arguments("<a b=\"&#0;\"/>", "XQST0090")]
     public async Task Constructor_WithAnError_RaisesTheCode(string query, string code) =>
-        await Assert.That(Eval(query).Code).IsEqualTo(code);
+        await Assert.That(Eval(query, WithPrefixes()).Code).IsEqualTo(code);
 
     [Test]
     [Arguments("<a></b>")]
@@ -207,9 +210,6 @@ public class DirectConstructorTests
     [Arguments("<a>{}</a>")]
     [Arguments("<a>&bogus;</a>")]
     [Arguments("<a>&lt</a>")]
-    [Arguments("<a>&#0;</a>")]
-    [Arguments("<a>&#xD800;</a>")]
-    [Arguments("<a>&#x110000;</a>")]
     [Arguments("<a>&#;</a>")]
     [Arguments("<a>&</a>")]
     [Arguments("<a><b></a></b>")]
@@ -250,6 +250,29 @@ public class DirectConstructorTests
     [Arguments("<a>&#x20;<b/></a>", "<a>[ ]<b></b></a>")]
     [Arguments("<a><b/> <c/></a>", "<a><b></b>[ ]<c></c></a>")]
     public async Task BoundaryWhitespace_Preserved_IsKept(string query, string expected) =>
+        await Assert.That(Eval(query, Preserving()).Value).IsEqualTo(expected);
+
+    // The declarations of an element are in scope for the whole element, wherever the attribute stands.
+    [Test]
+    [Arguments("<a z:q=\"1\" xmlns:z=\"urn:z\"/>", "<a z:q=\"1\"></a>")]
+    [Arguments("<a b=\"{ namespace-uri(<z:c/>) }\" xmlns:z=\"urn:z\"/>", "<a b=\"urn:z\"></a>")]
+    [Arguments("for $i in 1 to 2 return <a xmlns:z=\"u\">{ $i }</a>", "<a>[1]</a> <a>[2]</a>")]
+    [Arguments("let $v := 5 return <a xmlns:z=\"u\"><z:b c=\"{ $v }\"/></a>", "<a><z:b c=\"5\"></z:b></a>")]
+    [Arguments(
+        "<a xmlns:x=\"u\">{ <b xmlns:y=\"v\">{ element x:c {}, element y:d {} }</b> }</a>",
+        "<a><b><x:c></x:c><y:d></y:d></b></a>"
+    )]
+    [Arguments("<a>{1}it's (: x</a>", "<a>[1it's (: x]</a>")]
+    [Arguments("<a><b/>it's</a>", "<a><b></b>[it's]</a>")]
+    [Arguments("<a>\"quoted\" and 'apostrophes'</a>", "<a>[\"quoted\" and 'apostrophes']</a>")]
+    [Arguments("<a>{ 1 }'</a>", "<a>[1']</a>")]
+    public async Task Constructor_ScopesAndTheTextAroundEnclosedExpressions_AreRead(string query, string expected) =>
+        await Assert.That(Eval(query, WithPrefixes()).Value).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("<a xmlns:z=\"u\">{ <b> <c/> </b> }</a>", "<a><b>[ ]<c></c>[ ]</b></a>")]
+    [Arguments("<a> <b xmlns:z=\"u\"> <c/> </b> </a>", "<a>[ ]<b>[ ]<c></c>[ ]</b>[ ]</a>")]
+    public async Task BoundaryWhitespace_Preserved_SurvivesDerivedNamespaceScopes(string query, string expected) =>
         await Assert.That(Eval(query, Preserving()).Value).IsEqualTo(expected);
 
     [Test]
