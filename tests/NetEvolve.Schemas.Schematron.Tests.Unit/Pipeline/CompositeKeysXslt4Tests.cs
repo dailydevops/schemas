@@ -25,6 +25,10 @@ public class CompositeKeysXslt4Tests
         + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"tokenize(., ',')\" data-type=\"text\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
         + "<xsl:function name=\"f:raw\" as=\"xs:string*\"><xsl:param name=\"rows\"/>"
         + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"for $t in tokenize(., ',') return if ($t = 'x') then $t else xs:integer($t)\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
+        + "<xsl:function name=\"f:qname\" as=\"xs:string*\"><xsl:param name=\"rows\"/>"
+        + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"(1, QName('urn:x', 'x'))\" data-type=\"text\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
+        + "<xsl:function name=\"f:number\" as=\"xs:string*\"><xsl:param name=\"rows\"/>"
+        + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"tokenize(., ',')\" data-type=\"number\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
         + "<xsl:function name=\"f:merged\" as=\"xs:string*\"><xsl:param name=\"a\"/><xsl:param name=\"b\"/>"
         + "<xsl:merge>"
         + "<xsl:merge-source name=\"a\" select=\"$a\"><xsl:merge-key select=\"for $t in tokenize(., ',') return xs:integer($t)\"/></xsl:merge-source>"
@@ -99,4 +103,12 @@ public class CompositeKeysXslt4Tests
     [Test]
     public async Task Merge_CompositeKey_UnderXslt3_IsStillXtte1020() =>
         await Fails("count(f:merged(('1,2'), ('1,3'))) = 0", "XTTE1020", "xslt3");
+
+    [Test]
+    public async Task Sort_CompositeKey_ItemWithoutTextForm_IsAnEvaluationError() =>
+        await Assert.That(Validate(Build(Principal("count(f:qname(('a', 'b'))) = 0")), "<a/>").IsValid).IsFalse();
+
+    [Test]
+    public async Task Sort_CompositeKey_AsNumber_ConvertsEveryItem() =>
+        await Holds("string-join(f:number(('10,9', '9,10', '9,x')), ' ') = '9,x 9,10 10,9'");
 }
