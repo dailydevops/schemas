@@ -9,4 +9,3 @@ prod-ChoiceItemType/choice-type-160
 prod-ChoiceItemType/choice-type-161
 prod-ChoiceItemType/choice-type-162
 prod-ChoiceItemType/choice-type-163
-prod-ChoiceItemType/choice-type-166
