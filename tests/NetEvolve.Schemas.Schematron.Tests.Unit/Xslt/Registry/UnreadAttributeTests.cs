@@ -121,6 +121,84 @@ public class UnreadAttributeTests
     }
 
     [Test]
+    [Arguments("canonical")]
+    [Arguments("escape-solidus")]
+    [Arguments("json-lines")]
+    [Arguments("indent-unit")]
+    [Arguments("indent-attributes")]
+    [Arguments("line-ending")]
+    [Arguments("csv-header")]
+    [Arguments("csv-quote-character")]
+    [Arguments("csv-separator")]
+    public async Task Xslt4_OutputSerializationParameterNotRead_IsRejectedWithAnErrorThatNamesIt(string attribute)
+    {
+        ArgumentNullException.ThrowIfNull(attribute);
+
+        var failure = BuildOutputFailure("xslt4", $"{attribute}=\"yes\"");
+
+        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+        await Assert
+            .That(failure.Issues[0].Message)
+            .IsEqualTo($"The XSLT 4.0 attribute '{attribute}' of 'xsl:output' is not supported.");
+        await Assert.That(failure.Issues[0].Location.ToString()).StartsWith(SchemaSystemId);
+    }
+
+    [Test]
+    public async Task Xslt4_OutputMethodCsv_IsRejectedWithAnErrorThatNamesIt()
+    {
+        var failure = BuildOutputFailure("xslt4", "method=\"csv\"");
+
+        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+        await Assert
+            .That(failure.Issues[0].Message)
+            .IsEqualTo("The XSLT 4.0 method 'csv' of 'xsl:output' is not supported.");
+    }
+
+    [Test]
+    [Arguments("canonical=\"yes\"")]
+    [Arguments("json-lines=\"yes\"")]
+    [Arguments("indent-unit=\"  \"")]
+    [Arguments("csv-header=\"yes\"")]
+    public async Task Xslt3_OutputSerializationParameterNotRead_StillCompiles(
+        string attributes,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(attributes);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var validator = await SchemaValidator
+            .ForSchematron(OutputSchema("xslt3", attributes).AsSpan(), SchemaSystemId)
+            .BuildAsync(cancellationToken);
+
+        await Assert.That(validator).IsNotNull();
+    }
+
+    [Test]
+    public async Task Xslt4_OutputWithSupportedParameters_StillCompiles(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var validator = await SchemaValidator
+            .ForSchematron(OutputSchema("xslt4", "method=\"json\" indent=\"yes\"").AsSpan(), SchemaSystemId)
+            .BuildAsync(cancellationToken);
+
+        await Assert.That(validator).IsNotNull();
+    }
+
+    private static string OutputSchema(string binding, string attributes) =>
+        Wrap(
+            $"<xsl:output {attributes}/><pattern><rule context=\"doc\"><assert test=\"true()\">Failed.</assert></rule></pattern>",
+            $" queryBinding=\"{binding}\" schematronEdition=\"2025\" {Xsl}"
+        );
+
+    private static SchemaCompilationException BuildOutputFailure(string binding, string attributes) =>
+        Capture(() =>
+            _ = SchemaValidator.ForSchematron(OutputSchema(binding, attributes).AsSpan(), SchemaSystemId).Build()
+        );
+
+    [Test]
     [Arguments("<xsl:if test=\"true()\" then=\"1\"/>")]
     [Arguments("<xsl:if test=\"true()\" else=\"1\"/>")]
     [Arguments("<xsl:for-each select=\"(1, 2)\" separator=\",\"><xsl:sequence select=\".\"/></xsl:for-each>")]
