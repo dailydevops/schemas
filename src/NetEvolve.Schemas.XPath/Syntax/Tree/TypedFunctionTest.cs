@@ -9,12 +9,22 @@ internal sealed class TypedFunctionTest : ItemType
     /// <param name="location">The source location.</param>
     /// <param name="parameterTypes">Gets the parameter types.</param>
     /// <param name="returnType">Gets the return type.</param>
-    public TypedFunctionTest(SourceSpan location, IReadOnlyList<SequenceType> parameterTypes, SequenceType returnType)
+    /// <param name="parameterNames">The names of the parameters (XPath 4.0), one entry per parameter, <see langword="null"/> for an unnamed one; <see langword="null"/> when no parameter has a name.</param>
+    public TypedFunctionTest(
+        SourceSpan location,
+        IReadOnlyList<SequenceType> parameterTypes,
+        SequenceType returnType,
+        IReadOnlyList<QualifiedName?>? parameterNames = null
+    )
         : base(location)
     {
         ParameterTypes = NodeList.Copy(parameterTypes);
         ReturnType = returnType;
+        ParameterNames = parameterNames is null ? null : [.. parameterNames];
     }
+
+    /// <summary>Gets the parameter names (XPath 4.0), one entry per parameter with <see langword="null"/> for an unnamed one, or <see langword="null"/> when no parameter has a name. The names do not take part in matching.</summary>
+    public IReadOnlyList<QualifiedName?>? ParameterNames { get; }
 
     /// <summary>Gets the parameter types.</summary>
     public IReadOnlyList<SequenceType> ParameterTypes { get; }
@@ -28,7 +38,16 @@ internal sealed class TypedFunctionTest : ItemType
         get
         {
             List<SyntaxNode> children = [];
-            children.AddRange(ParameterTypes);
+            for (var i = 0; i < ParameterTypes.Count; i++)
+            {
+                if (ParameterNames?[i] is { } name)
+                {
+                    children.Add(name);
+                }
+
+                children.Add(ParameterTypes[i]);
+            }
+
             children.Add(ReturnType);
             return children.AsReadOnly();
         }
