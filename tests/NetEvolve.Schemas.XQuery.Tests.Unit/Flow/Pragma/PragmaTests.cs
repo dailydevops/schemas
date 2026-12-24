@@ -13,7 +13,7 @@ public class PragmaTests
     [Arguments("(# local:a #) { (# local:b #) { 7 } }", "7")]
     [Arguments("(# local:a #) { 1 } + (# local:b #) { 2 }", "3")]
     [Arguments("(: c :) (# local:a #) (: c :) { (: c :) 8 }", "8")]
-    [Arguments("for $i in (1, 2) return (# local:a #) { $i * 2 }", "4 6")]
+    [Arguments("for $i in (1, 2) return (# local:a #) { $i * 2 }", "2 4")]
     [Arguments("(# xs:something #) { \"x\" }", "x")]
     [Arguments("(# local:a\n\tmulti\nline #) { 9 }", "9")]
     public async Task UnknownPragma_IsIgnored_AndTheExpressionIsEvaluated(string query, string expected) =>
