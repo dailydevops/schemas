@@ -298,6 +298,7 @@ public class NodeLayoutCharacterizationTests
             new NameTest(span, NameTestKind.AnyLocalName, null, null, "urn:p"),
             new NameTest(span, NameTestKind.AnyLocalName, null, null, string.Empty),
             new NameTest(span, NameTestKind.AnyNamespace, null, "x"),
+            new NameTest(span, NameTestKind.QualifiedName, "p", "x", "urn:p"),
         };
 
         var text = new StringBuilder();
@@ -320,6 +321,7 @@ public class NodeLayoutCharacterizationTests
                     "AnyLocalName|<null>|<null>|'urn:p'|4+5|0",
                     "AnyLocalName|<null>|<null>|''|4+5|0",
                     "AnyNamespace|<null>|'x'|<null>|4+5|0",
+                    "QualifiedName|'p'|'x'|'urn:p'|4+5|0",
                     string.Empty
                 )
             );
