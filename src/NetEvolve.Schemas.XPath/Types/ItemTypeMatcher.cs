@@ -75,6 +75,8 @@ internal readonly struct ItemTypeMatcher
         ArgumentNullException.ThrowIfNull(itemType);
         ArgumentNullException.ThrowIfNull(context);
 
+        // A named item type is its definition, bound against the context of its declaration.
+        itemType = NamedItemTypes.Expand(itemType, context, out context)!;
         switch (itemType)
         {
             case AnyItemType:

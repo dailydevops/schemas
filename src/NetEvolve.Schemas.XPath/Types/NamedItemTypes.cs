@@ -1,0 +1,68 @@
+namespace NetEvolve.Schemas.XPath.Types;
+
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+
+/// <summary>Replaces the name of a named item type by its definition (XPath 4.0, named item types are abbreviations).</summary>
+internal static class NamedItemTypes
+{
+    // The host rejects a cycle when it builds the table; the bound only keeps a malformed table from looping.
+    private const int MaxExpansions = 64;
+
+    /// <summary>Expands an item type while it is the name of a named item type; every other item type is returned as it is.</summary>
+    /// <param name="item">The item type.</param>
+    /// <param name="context">The static context of the use.</param>
+    /// <param name="resolved">The static context that resolves the names inside the result: the declaration of the last expanded name, or <paramref name="context"/>.</param>
+    /// <returns>The item type that the name stands for, or <paramref name="item"/>.</returns>
+    internal static ItemType? Expand(ItemType? item, XPathStaticContext context, out XPathStaticContext resolved)
+    {
+        resolved = context;
+        for (var i = 0; i < MaxExpansions; i++)
+        {
+            while (item is ParenthesizedItemType parenthesized)
+            {
+                item = parenthesized.Inner;
+            }
+
+            if (
+                resolved.NamedItemTypes is not { } table
+                || item is not AtomicType atomic
+                || !TryExpandName(atomic.Name, resolved, out var name)
+                || !table.TryGet(name, out var inner, out var declaration)
+            )
+            {
+                return item;
+            }
+
+            item = inner;
+            resolved = declaration;
+        }
+
+        return item;
+    }
+
+    private static bool TryExpandName(QualifiedName name, XPathStaticContext context, out XPathQName expanded)
+    {
+        expanded = default;
+        if (name.NamespaceUri is { } uri)
+        {
+            expanded = new XPathQName(uri, name.LocalName);
+            return true;
+        }
+
+        if (name.Prefix is null)
+        {
+            expanded = new XPathQName(context.DefaultElementNamespace ?? string.Empty, name.LocalName);
+            return true;
+        }
+
+        if (!context.TryResolveNamespace(name.Prefix, out var resolved))
+        {
+            return false;
+        }
+
+        expanded = new XPathQName(resolved!, name.LocalName);
+        return true;
+    }
+}

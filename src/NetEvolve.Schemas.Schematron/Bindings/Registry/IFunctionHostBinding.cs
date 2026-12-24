@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
 /// A binding that can add the signature-only host functions of one schema (the stylesheet functions, design #150 EP-13) to the
@@ -21,4 +22,9 @@ internal interface IFunctionHostBinding : IQueryBinding
     /// <param name="provider">The provider of the imported simple types.</param>
     /// <returns>The derived binding with the same name, flags, and functions.</returns>
     IQueryBinding WithSchemaProvider(IXPathSchemaProvider provider);
+
+    /// <summary>Creates a binding whose static contexts carry the named item types of the stylesheet (<c>xsl:item-type</c>, #2887).</summary>
+    /// <param name="types">The named item types.</param>
+    /// <returns>The derived binding with the same name, flags, functions, and schema types.</returns>
+    IQueryBinding WithNamedItemTypes(IXPathNamedItemTypes types);
 }

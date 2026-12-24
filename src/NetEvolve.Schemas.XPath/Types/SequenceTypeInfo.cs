@@ -102,6 +102,7 @@ internal sealed partial class SequenceTypeInfo
             item = parenthesized.Inner;
         }
 
+        item = NamedItemTypes.Expand(item, context, out context);
         switch (item)
         {
             case AtomicType atomic:

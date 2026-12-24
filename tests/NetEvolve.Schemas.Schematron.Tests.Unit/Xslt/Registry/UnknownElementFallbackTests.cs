@@ -33,7 +33,6 @@ public class UnknownElementFallbackTests
     [Arguments("array")]
     [Arguments("array-member")]
     [Arguments("record")]
-    [Arguments("item-type")]
     [Arguments("record-type")]
     [Arguments("field")]
     [Arguments("note")]

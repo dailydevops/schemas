@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
+using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
 using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
@@ -325,6 +326,9 @@ internal static class XsltModuleCompiler
                 return true;
             case XsltSerializationDeclaration:
                 // Parsed and checked, then ignored: nothing applies the serialization declarations to the SVRL output (#33).
+                return true;
+            case XsltItemTypeDeclaration:
+                // The table that the sequence types read is built before the bodies compile (#2887).
                 return true;
             case XsltNamespaceAliasDeclaration:
                 // The table that the literal result elements read is built before the bodies compile; the conflicts are checked at the end.

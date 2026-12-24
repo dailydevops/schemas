@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
 /// The binding of the names <c>xslt</c>, <c>xslt1</c>, and <c>xpath</c>, and of a missing <c>queryBinding</c>: the XPath 2.0 contract
@@ -53,6 +54,10 @@ internal sealed class XPath10QueryBinding : IFunctionHostBinding
     /// <inheritdoc />
     public IQueryBinding WithSchemaProvider(IXPathSchemaProvider provider) =>
         new XPath10QueryBinding((XPathQueryBinding)_inner.WithSchemaProvider(provider));
+
+    /// <inheritdoc />
+    public IQueryBinding WithNamedItemTypes(IXPathNamedItemTypes types) =>
+        new XPath10QueryBinding((XPathQueryBinding)_inner.WithNamedItemTypes(types));
 
     /// <summary>
     /// Creates the static context of the expressions in <paramref name="scope"/>: XPath 1.0 compatibility mode on, the prefixed
