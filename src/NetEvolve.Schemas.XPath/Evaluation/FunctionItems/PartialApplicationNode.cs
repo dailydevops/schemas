@@ -62,15 +62,25 @@ internal sealed class PartialApplicationNode : ExecutableNode
             if (_arguments[i] is { } argument)
             {
                 // The conversion happens once here, so a wrong argument is an error of the application, not of its calls.
-                fixedArguments[i] = FunctionConversion.Convert(
-                    argument.Evaluate(context),
-                    target.Signature.Parameter(i).Conversion,
-                    context.Annotations
-                );
+                var value = argument.Evaluate(context);
+                var conversion = target.Signature.Parameter(i).Conversion;
+                // A library function takes a callback with fewer parameters than the declared function test, as a direct call does (#2992).
+                if (target is NamedFunction named && TakesFewerParameters(value, conversion))
+                {
+                    conversion = named.RuntimeParameter(i);
+                }
+
+                fixedArguments[i] = FunctionConversion.Convert(value, conversion, context.Annotations);
             }
         }
 
         var signature = target.Signature.Keep(_open);
         return XdmSequence.Create(XdmItem.FromFunction(new PartialFunction(signature, target, fixedArguments, _open)));
     }
+
+    private static bool TakesFewerParameters(in XdmSequence value, XPathParameterType expected) =>
+        expected.Matcher?.FunctionTestArity is { } arity
+        && value.Count == 1
+        && value[0].TryGetFunction(out var function)
+        && function!.Arity < arity;
 }

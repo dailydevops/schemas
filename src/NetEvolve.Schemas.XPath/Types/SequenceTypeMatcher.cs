@@ -43,6 +43,9 @@ internal sealed class SequenceTypeMatcher
             : new(ItemTypeMatcher.Bind(syntax.ItemType, context), syntax.Occurrence, emptySequence: false);
     }
 
+    /// <summary>Gets the number of parameters of the typed function test that this matcher binds; <see langword="null"/> when it is no typed function test.</summary>
+    internal int? FunctionTestArity => _emptySequence ? null : _item.FunctionSignature?.Arity;
+
     /// <summary>Determines whether a value matches; nodes are untyped.</summary>
     /// <param name="value">The value.</param>
     /// <returns><see langword="true"/> when the value matches the sequence type.</returns>
