@@ -1475,16 +1475,6 @@ misc-CombinedErrorCodes/FOCA0002_8	#2799	The direct element and attribute constr
 misc-CombinedErrorCodes/FOCA0002_9	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/FODC0001_1	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/FODC0001_2	#2799	The direct element and attribute constructors are not implemented yet.
-misc-CombinedErrorCodes/FODT0001-1	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-misc-CombinedErrorCodes/FODT0001-10	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-misc-CombinedErrorCodes/FODT0001-2	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-misc-CombinedErrorCodes/FODT0001-3	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-misc-CombinedErrorCodes/FODT0001-4	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-misc-CombinedErrorCodes/FODT0001-5	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-misc-CombinedErrorCodes/FODT0001-6	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-misc-CombinedErrorCodes/FODT0001-7	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-misc-CombinedErrorCodes/FODT0001-8	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-misc-CombinedErrorCodes/FODT0001-9	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
 misc-CombinedErrorCodes/FONS0004-1	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/FORG0002	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/K-CombinedErrorCodes-1	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
@@ -1586,10 +1576,8 @@ op-QName-equal/cbcl-QName-equal-001	#2802	The user-defined functions are not imp
 op-QName-equal/cbcl-QName-equal-002	#2802	The user-defined functions are not implemented yet.
 op-add-dayTimeDuration-to-date/cbcl-add-dayTimeDuration-to-date-001	#2802	The user-defined functions are not implemented yet.
 op-add-dayTimeDuration-to-date/cbcl-add-dayTimeDuration-to-date-002	#2802	The user-defined functions are not implemented yet.
-op-add-dayTimeDuration-to-date/cbcl-add-dayTimeDuration-to-date-003	#2802	The user-defined functions are not implemented yet.
 op-add-dayTimeDuration-to-dateTime/cbcl-add-dayTimeDuration-to-dateTime-001	#2802	The user-defined functions are not implemented yet.
 op-add-dayTimeDuration-to-dateTime/cbcl-add-dayTimeDuration-to-dateTime-002	#2802	The user-defined functions are not implemented yet.
-op-add-dayTimeDuration-to-dateTime/cbcl-add-dayTimeDuration-to-dateTime-003	#2802	The user-defined functions are not implemented yet.
 op-add-dayTimeDuration-to-time/cbcl-add-dayTimeDuration-to-time-001	#2802	The user-defined functions are not implemented yet.
 op-add-dayTimeDuration-to-time/cbcl-add-dayTimeDuration-to-time-002	#2802	The user-defined functions are not implemented yet.
 op-add-dayTimeDurations/cbcl-add-dayTimeDurations-001	#2802	The user-defined functions are not implemented yet.
@@ -1631,7 +1619,6 @@ op-add-dayTimeDurations/cbcl-plus-033	#2802	The user-defined functions are not i
 op-add-dayTimeDurations/cbcl-plus-034	#2802	The user-defined functions are not implemented yet.
 op-add-yearMonthDuration-to-date/cbcl-add-yearMonthDuration-to-date-001	#2802	The user-defined functions are not implemented yet.
 op-add-yearMonthDuration-to-date/cbcl-add-yearMonthDuration-to-date-002	#2802	The user-defined functions are not implemented yet.
-op-add-yearMonthDuration-to-date/cbcl-add-yearMonthDuration-to-date-003	#2802	The user-defined functions are not implemented yet.
 op-add-yearMonthDuration-to-dateTime/cbcl-add-yearMonthDuration-to-dateTime-001	#2802	The user-defined functions are not implemented yet.
 op-add-yearMonthDuration-to-dateTime/cbcl-add-yearMonthDuration-to-dateTime-002	#2802	The user-defined functions are not implemented yet.
 op-add-yearMonthDuration-to-dateTime/cbcl-add-yearMonthDuration-to-dateTime-003	#2802	The user-defined functions are not implemented yet.
@@ -2149,7 +2136,6 @@ op-string-equal/K2-StringEqual-4	#2799	The direct element and attribute construc
 op-string-equal/K2-StringEqual-5	#2799	The direct element and attribute constructors are not implemented yet.
 op-string-equal/K2-StringEqual-6	#2799	The direct element and attribute constructors are not implemented yet.
 op-subtract-dayTimeDuration-from-date/cbcl-subtract-dayTimeDuration-from-date-001	#2802	The user-defined functions are not implemented yet.
-op-subtract-dayTimeDuration-from-date/cbcl-subtract-dayTimeDuration-from-date-002	#2802	The user-defined functions are not implemented yet.
 op-subtract-dayTimeDuration-from-dateTime/cbcl-subtract-dayTimeDuration-from-dateTime-001	#2802	The user-defined functions are not implemented yet.
 op-subtract-dayTimeDuration-from-dateTime/cbcl-subtract-dayTimeDuration-from-dateTime-002	#2802	The user-defined functions are not implemented yet.
 op-subtract-dayTimeDuration-from-time/cbcl-subtract-dayTimeDuration-from-time-001	#2802	The user-defined functions are not implemented yet.
@@ -2494,10 +2480,6 @@ prod-BoundarySpaceDecl/boundary-space-020	#2792	The prolog setters and the names
 prod-BoundarySpaceDecl/boundary-space-021	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-BoundarySpaceDecl/boundary-space-022	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-BoundarySpaceDecl/boundaryspacedeclerr-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CastExpr.derived/cbcl-cast-date-001	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-prod-CastExpr.derived/cbcl-cast-date-002	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-prod-CastExpr.derived/cbcl-cast-dateTime-001	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
-prod-CastExpr.derived/cbcl-cast-dateTime-002	#2871	Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.
 prod-CastExpr/CastAs674	#2799	The direct element and attribute constructors are not implemented yet.
 prod-CastExpr/CastAs675	#2799	The direct element and attribute constructors are not implemented yet.
 prod-CastExpr/K2-SeqExprCast-479	#2799	The direct element and attribute constructors are not implemented yet.

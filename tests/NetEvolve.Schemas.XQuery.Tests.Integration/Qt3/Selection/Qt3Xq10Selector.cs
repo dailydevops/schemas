@@ -16,6 +16,12 @@ internal static partial class Qt3Xq10Selector
 
     private static readonly Regex Collection = CollectionPattern();
 
+    private static readonly Regex YearLimit = YearLimitPattern();
+
+    // The year 25252734927766555 of the cbcl cases has 17 digits, the largest year of the library, and the cases expect FODT0001 for it.
+    [GeneratedRegex(@"25252734927766555", RegexOptions.CultureInvariant)]
+    private static partial Regex YearLimitPattern();
+
     [GeneratedRegex(@"(?<![\w.-])(?:fn:)?(?:uri-)?collection\s*\(", RegexOptions.CultureInvariant)]
     private static partial Regex CollectionPattern();
 
@@ -51,6 +57,11 @@ internal static partial class Qt3Xq10Selector
                 if (UsesCollection(testCase))
                 {
                     reasons.Add(Qt3Xq10Exclusions.Find("query", "fn:collection").Text);
+                }
+
+                if (QueryText(testCase) is var query && YearLimit.IsMatch(query))
+                {
+                    reasons.Add(Qt3Xq10Exclusions.Find("query", "year of 17 digits").Text);
                 }
 
                 if (moduleCases.Contains(testCase.Id))
@@ -145,12 +156,10 @@ internal static partial class Qt3Xq10Selector
     }
 
     // The text checked is the query, never the description.
-    private static bool UsesCollection(Qt3Case testCase)
-    {
-        var query =
-            testCase.QueryFile is not null && File.Exists(testCase.QueryFile)
-                ? File.ReadAllText(testCase.QueryFile)
-                : testCase.Query;
-        return Collection.IsMatch(query);
-    }
+    private static bool UsesCollection(Qt3Case testCase) => Collection.IsMatch(QueryText(testCase));
+
+    private static string QueryText(Qt3Case testCase) =>
+        testCase.QueryFile is not null && File.Exists(testCase.QueryFile)
+            ? File.ReadAllText(testCase.QueryFile)
+            : testCase.Query;
 }

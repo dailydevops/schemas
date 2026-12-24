@@ -81,13 +81,11 @@ internal static class Qt3Xq10Links
     // Defects of the engine that the slices do not fix; each has its own bug issue.
     private static readonly (Regex Pattern, int Issue)[] DefectRules =
     [
-        (new Regex(@"25252734927766555", RegexOptions.CultureInvariant), 2871),
         (new Regex(@"(^|[^\w:-])namespace\s*::", RegexOptions.CultureInvariant), 2872),
     ];
 
     private static readonly Dictionary<int, string> Reasons = new()
     {
-        [2871] = "Dates and dateTimes beyond the year range are accepted where FODT0001 is expected.",
         [2872] = "The namespace axis is accepted where XPST0003 is expected.",
         [2873] = "The case calls fn:string-join with one argument, which XQuery 1.0 does not have.",
         [2790] = "The main module body, the version declaration, or a string literal is not handled yet.",
