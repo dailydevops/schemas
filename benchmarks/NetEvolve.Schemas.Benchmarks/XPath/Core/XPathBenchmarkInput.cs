@@ -30,6 +30,17 @@ internal static class XPathBenchmarkInput
         "//InvoiceLine[Item/TaxCategory/Code]",
     ];
 
+    /// <summary>Gets the XPath 1.0 compatible expressions whose predicate combines comparisons and tests for a node with <see langword="and"/>, <see langword="or"/>, and <see langword="not"/>.</summary>
+    public static string[] LogicalPredicates { get; } =
+    [
+        "/Invoice/InvoiceLine[Item/TaxCategory/Code = 'S' and not(Item/Note)]",
+        "/Invoice/InvoiceLine[Quantity > 5 and Item/TaxCategory/Code = 'S']",
+        "/Invoice/InvoiceLine[Item/TaxCategory/Code = 'Z' or Quantity > 8]",
+        "/Invoice/InvoiceLine/LineAmount[@currency = 'EUR' and not(@vat)]",
+        "//InvoiceLine[not(Item/TaxCategory/Code = 'Z')]",
+        "/Invoice/InvoiceLine[not(Price/Discount) and Price/Amount]",
+    ];
+
     /// <summary>Gets the XPath 1.0 compatible expressions whose predicate selects a range of positions.</summary>
     public static string[] PositionalRanges { get; } =
     [

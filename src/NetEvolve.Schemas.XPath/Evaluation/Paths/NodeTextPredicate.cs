@@ -40,7 +40,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// step, as the truth test of the path does, reads no value, and so does not depend on the annotation source or the collation.
 /// </para>
 /// </remarks>
-internal sealed class NodeTextPredicate
+internal sealed class NodeTextPredicate : CompiledNodePredicate
 {
     private readonly ComparisonRelation _relation;
     private readonly string? _literal;
@@ -84,11 +84,14 @@ internal sealed class NodeTextPredicate
         _location = location;
     }
 
+    /// <summary>Gets a value indicating whether the predicate only tests whether a relative path has a node and reads no value.</summary>
+    public bool IsExistence => _existence;
+
     /// <summary>Gets a value indicating whether the operand is the candidate itself.</summary>
     public bool IsContextItem => _contextItem;
 
-    /// <summary>Gets the number of node tests of the operand, which <see cref="Bind"/> binds.</summary>
-    public int OperandSteps => _contextItem ? 0 : _steps?.Length ?? 1;
+    /// <inheritdoc />
+    public override int OperandSteps => _contextItem ? 0 : _steps?.Length ?? 1;
 
     /// <summary>Recognizes the shape.</summary>
     /// <param name="predicate">The lowered predicate.</param>
@@ -253,10 +256,8 @@ internal sealed class NodeTextPredicate
         return copy;
     }
 
-    /// <summary>Binds the node tests of the operand to the name table of a tree.</summary>
-    /// <param name="names">The name table.</param>
-    /// <param name="matchers">The matchers, one for each step of the operand, <see cref="OperandSteps"/> in all.</param>
-    public void Bind(XmlNameTable names, Span<XPathNodeMatcher> matchers)
+    /// <inheritdoc />
+    public override void Bind(XmlNameTable names, Span<XPathNodeMatcher> matchers)
     {
         if (_contextItem)
         {

@@ -85,6 +85,12 @@
     "allocatedBytes": 10840
   },
   {
+    "name": "XPathLogicalPredicateBenchmarks.EvaluateLogicalPredicates",
+    "meanNs": 125000,
+    "allocatedBytes": 10344,
+    "baselineRatio": 0.77
+  },
+  {
     "name": "XPathExistencePredicateBenchmarks.EvaluateExistencePredicates",
     "meanNs": 44200,
     "allocatedBytes": 9696,

@@ -22,7 +22,7 @@ internal sealed class CompiledAxisPathStep : AxisPathStep
         : base(axis, test, null, predicates) => _compiled = compiled;
 
     /// <inheritdoc />
-    public override NodeTextPredicate? Compiled => _compiled;
+    public override CompiledNodePredicate? Compiled => _compiled;
 
     /// <inheritdoc />
     public override bool Admits(
