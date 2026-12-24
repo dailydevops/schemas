@@ -325,6 +325,36 @@ internal readonly struct ItemTypeMatcher
         {
             case SchemaElementTest or SchemaAttributeTest:
                 return BindSchemaDeclaration(test, context);
+            case DocumentTest { Element: ElementTest { NameUnion: { } documentNames } unionElement }:
+                var (_, unionType, unionNilled, unionLeaves) = BindNamedTest(
+                    new ElementTest(unionElement.Location, null, unionElement.TypeName, unionElement.IsNillable),
+                    context
+                );
+                var documentAlternatives = new ItemTypeMatcher[documentNames.Count];
+                for (var i = 0; i < documentAlternatives.Length; i++)
+                {
+                    documentAlternatives[i] = new(
+                        ItemTypeKind.DocumentElement,
+                        XPathNodeTest.FromUnionName(documentNames[i], isAttribute: false, context),
+                        unionType,
+                        unionLeaves,
+                        unionNilled
+                    );
+                }
+
+                return new(ItemTypeKind.Choice, default, default, documentAlternatives);
+            case ElementTest { NameUnion: { } elementNames } unionTest:
+                var (_, elementAnnotation, elementNilled, elementLeaves) = BindNamedTest(
+                    new ElementTest(unionTest.Location, null, unionTest.TypeName, unionTest.IsNillable),
+                    context
+                );
+                return BindNameUnion(elementNames, false, elementAnnotation, elementLeaves, elementNilled, context);
+            case AttributeTest { NameUnion: { } attributeNames } unionAttribute:
+                var (_, attributeAnnotation, _, attributeLeaves) = BindNamedTest(
+                    new AttributeTest(unionAttribute.Location, null, unionAttribute.TypeName),
+                    context
+                );
+                return BindNameUnion(attributeNames, true, attributeAnnotation, attributeLeaves, false, context);
             case DocumentTest { Element: { } element }:
                 var (documentElement, type, documentNilled, documentLeaves) = BindNamedTest(element, context);
                 return new(ItemTypeKind.DocumentElement, documentElement, type, documentLeaves, documentNilled);
@@ -337,6 +367,31 @@ internal readonly struct ItemTypeMatcher
                 // text(), comment(), processing-instruction(), and document-node() carry no name or type.
                 return new(ItemTypeKind.Node, ToNodeTest(test, context), default);
         }
+    }
+
+    // XPath 4.0 name test union: a node matches when any member name matches and the type part holds, so one matcher per member.
+    private static ItemTypeMatcher BindNameUnion(
+        IReadOnlyList<NameTest> names,
+        bool isAttribute,
+        XdmTypeId annotation,
+        object? leaves,
+        bool rejectNilled,
+        XPathStaticContext context
+    )
+    {
+        var alternatives = new ItemTypeMatcher[names.Count];
+        for (var i = 0; i < alternatives.Length; i++)
+        {
+            alternatives[i] = new(
+                ItemTypeKind.Node,
+                XPathNodeTest.FromUnionName(names[i], isAttribute, context),
+                annotation,
+                leaves,
+                rejectNilled
+            );
+        }
+
+        return new(ItemTypeKind.Choice, default, default, alternatives);
     }
 
     // An element or attribute test: the name part is the existing node test, the type name is bound here.

@@ -309,13 +309,30 @@ internal sealed partial class SequenceTypeInfo
         test switch
         {
             AnyKindTest => null,
-            ElementTest element => $"element({Name(element.Name)},{Name(element.TypeName)})",
-            AttributeTest attribute => $"attribute({Name(attribute.Name)},{Name(attribute.TypeName)})",
+            ElementTest element => $"element({Name(element)},{Name(element.TypeName)})",
+            AttributeTest attribute => $"attribute({Name(attribute)},{Name(attribute.TypeName)})",
             DocumentTest { Element: { } element } => $"document-node({NodeKey(element)})",
             DocumentTest => "document-node()",
             ProcessingInstructionTest instruction => $"processing-instruction({instruction.Target})",
             _ => $"{test.GetType().Name}()",
         };
+
+    // A name test union has no general form; its key lists the members, so it only equals itself.
+    private static string Name(ElementTest test) => test.NameUnion is { } union ? Join(union) : Name(test.Name);
+
+    private static string Name(AttributeTest test) => test.NameUnion is { } union ? Join(union) : Name(test.Name);
+
+    private static string Join(IReadOnlyList<NameTest> union)
+    {
+        var parts = new string[union.Count];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            var test = union[i];
+            parts[i] = $"{test.Kind}:{test.Prefix}:{test.LocalName}:{test.NamespaceUri}";
+        }
+
+        return string.Join("|", parts);
+    }
 
     private static string Name(QualifiedName? name) =>
         name is null ? "*" : (name.Prefix is null ? string.Empty : $"{name.Prefix}:") + name.LocalName;

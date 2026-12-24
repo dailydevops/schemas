@@ -361,10 +361,11 @@ internal ref partial struct ExpressionParser
     {
         QualifiedName? name = null;
         QualifiedName? type = null;
+        IReadOnlyList<NameTest>? union = null;
         var nillable = false;
         if (_current.Kind != XPathTokenKind.RightParen)
         {
-            name = ParseNameOrWildcard();
+            (name, union) = ParseNameOrUnion();
             if (Accept(XPathTokenKind.Comma))
             {
                 type = ParseTypeName();
@@ -373,7 +374,7 @@ internal ref partial struct ExpressionParser
         }
 
         Expect(XPathTokenKind.RightParen);
-        return new ElementTest(Span(start), name, type, nillable);
+        return new ElementTest(Span(start), name, type, nillable, union);
     }
 
     // [59] AttributeTest, [60] AttribNameOrWildcard
@@ -381,9 +382,10 @@ internal ref partial struct ExpressionParser
     {
         QualifiedName? name = null;
         QualifiedName? type = null;
+        IReadOnlyList<NameTest>? union = null;
         if (_current.Kind != XPathTokenKind.RightParen)
         {
-            name = ParseNameOrWildcard();
+            (name, union) = ParseNameOrUnion();
             if (Accept(XPathTokenKind.Comma))
             {
                 type = ParseTypeName();
@@ -391,7 +393,60 @@ internal ref partial struct ExpressionParser
         }
 
         Expect(XPathTokenKind.RightParen);
-        return new AttributeTest(Span(start), name, type);
+        return new AttributeTest(Span(start), name, type, union);
+    }
+
+    // XPath 4.0 NameTestUnion: NameTest ("|" NameTest)*. A single name or "*" keeps the plain representation, anything else
+    // (a "|", or a wildcard other than "*") is a union of name tests. Before 4.0 only a name or "*" is accepted.
+    private (QualifiedName? Name, IReadOnlyList<NameTest>? Union) ParseNameOrUnion()
+    {
+        if (!_v40)
+        {
+            return (ParseNameOrWildcard(), null);
+        }
+
+        var plain =
+            _current.Kind
+            is XPathTokenKind.Wildcard
+                or XPathTokenKind.Name
+                or XPathTokenKind.QName
+                or XPathTokenKind.BracedName;
+        if (plain && PeekKind() != XPathTokenKind.Pipe)
+        {
+            return (ParseNameOrWildcard(), null);
+        }
+
+        List<NameTest> tests = [ParseNameTestOperand()];
+        while (Accept(XPathTokenKind.Pipe))
+        {
+            tests.Add(ParseNameTestOperand());
+        }
+
+        return (null, tests);
+    }
+
+    // [NameTest] of a union: a name or one of the wildcards, never a kind test.
+    private NameTest ParseNameTestOperand()
+    {
+        var token = _current;
+        if (token.Kind is XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName)
+        {
+            _ = Advance();
+            return CreateNameTest(token);
+        }
+
+        if (
+            token.Kind
+            is XPathTokenKind.Wildcard
+                or XPathTokenKind.PrefixWildcard
+                or XPathTokenKind.LocalWildcard
+                or XPathTokenKind.BracedWildcard
+        )
+        {
+            return (NameTest)ParseNodeTest();
+        }
+
+        throw Unexpected();
     }
 
     // A name, or "*" which is represented as no name.
