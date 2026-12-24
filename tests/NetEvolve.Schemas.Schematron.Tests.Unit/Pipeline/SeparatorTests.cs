@@ -131,4 +131,37 @@ public class SeparatorTests
             string.Empty,
             "<xsl:template match=\"b\"><xsl:sequence select=\"string(.)\"/></xsl:template>"
         );
+
+    [Test]
+    [Arguments("<xsl:for-each select=\"1 to 2\" separator=\"{\"><xsl:sequence select=\".\"/></xsl:for-each>")]
+    [Arguments("<xsl:apply-templates select=\"$n/b\" separator=\"{\"/>")]
+    public async Task Separator_NotAValidTemplate_IsRejectedAtCompileTime(string function)
+    {
+        var failure = Capture(() => _ = Builder(Schema("xslt4", function, string.Empty, "true()")).Build());
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    [Arguments("<xsl:for-each select=\"1 to 2\" separator=\"{1 idiv 0}\"><xsl:sequence select=\".\"/></xsl:for-each>")]
+    [Arguments("<xsl:apply-templates select=\"$n/b\" separator=\"{1 idiv 0}\"/>")]
+    public async Task Separator_FailingExpression_ReportsAProblem(string function)
+    {
+        var result = Validate(
+            Build(
+                Schema(
+                    "xslt4",
+                    function,
+                    "<xsl:template match=\"b\"><xsl:sequence select=\"string(.)\"/></xsl:template>",
+                    "count(f:run(.)) = 0"
+                )
+            ),
+            "<a><b>x</b><b>y</b></a>"
+        );
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert
+            .That(result.Issues.Any(i => i.Message.Contains("Got:", System.StringComparison.Ordinal)))
+            .IsFalse();
+    }
 }
