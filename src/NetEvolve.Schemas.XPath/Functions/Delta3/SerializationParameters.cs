@@ -22,6 +22,8 @@ internal sealed class SerializationParameters
     /// <summary>The parameters of a call without a second argument, or with an empty one.</summary>
     public static SerializationParameters Default { get; } = new();
 
+    private SerializationProfile _profile;
+
     /// <summary>Gets the output method.</summary>
     public SerializationMethod Method { get; private set; }
 
@@ -82,6 +84,33 @@ internal sealed class SerializationParameters
     /// <summary>Gets the elements that are not indented, nor their descendants, as <c>Q{uri}local</c> keys; <see langword="null"/> when none.</summary>
     public HashSet<string>? SuppressIndentation { get; private set; }
 
+    /// <summary>Gets a value indicating whether the canonical form is requested (<c>canonical</c>, Serialization 4.0); the default is no.</summary>
+    public bool Canonical { get; private set; }
+
+    /// <summary>Gets a value indicating whether the json method writes <c>/</c> as <c>\/</c> (<c>escape-solidus</c>); the default is yes.</summary>
+    public bool EscapeSolidus { get; private set; } = true;
+
+    /// <summary>Gets a value indicating whether the json method writes one JSON text per item (<c>json-lines</c>); the default is no.</summary>
+    public bool JsonLines { get; private set; }
+
+    /// <summary>Gets the string for one indentation level, already unescaped; <see langword="null"/> for the implementation default.</summary>
+    public string? IndentUnit { get; private set; }
+
+    /// <summary>Gets a value indicating whether attributes may go on separate lines when indenting (<c>indent-attributes</c>); the default is no.</summary>
+    public bool IndentAttributes { get; private set; }
+
+    /// <summary>Gets the string that replaces every line feed, already unescaped; <see langword="null"/> for the implementation default.</summary>
+    public string? LineEnding { get; private set; }
+
+    /// <summary>Gets the field separator of the csv method; the default is a comma.</summary>
+    public char CsvSeparator { get; private set; } = ',';
+
+    /// <summary>Gets the quote character of the csv method; the default is a double quote.</summary>
+    public char CsvQuoteCharacter { get; private set; } = '"';
+
+    /// <summary>Gets a value indicating whether the csv method writes the column names as the first row; the default is no.</summary>
+    public bool CsvHeader { get; private set; }
+
     /// <summary>Builds the key of an element name in <see cref="CdataSectionElements"/> and <see cref="SuppressIndentation"/>.</summary>
     /// <param name="namespaceUri">The namespace URI, empty for none.</param>
     /// <param name="local">The local name.</param>
@@ -97,9 +126,16 @@ internal sealed class SerializationParameters
     /// <param name="argument">The second argument: empty, a map, or an <c>output:serialization-parameters</c> element.</param>
     /// <returns>The parameters.</returns>
     /// <exception cref="XPathException">A parameter is invalid (SEPM0016), has the wrong type (XPTY0004), or names an unsupported method (SESU0013).</exception>
-    public static SerializationParameters Read(in XdmSequence argument)
+    public static SerializationParameters Read(in XdmSequence argument) => Read(in argument, SerializationProfile.V31);
+
+    /// <summary>Reads the parameters argument under an edition of the serialization parameters.</summary>
+    /// <param name="argument">The second argument: empty, a map, or an <c>output:serialization-parameters</c> element.</param>
+    /// <param name="profile">The edition; under <see cref="SerializationProfile.V31"/> the parameters of version 4.0 are ignored.</param>
+    /// <returns>The parameters.</returns>
+    /// <exception cref="XPathException">A parameter is invalid (SEPM0016), has the wrong type (XPTY0004), or names an unsupported method (SESU0013).</exception>
+    public static SerializationParameters Read(in XdmSequence argument, SerializationProfile profile)
     {
-        var result = new SerializationParameters();
+        var result = new SerializationParameters { _profile = profile };
         if (argument.IsEmpty)
         {
             return result;
@@ -117,6 +153,7 @@ internal sealed class SerializationParameters
                 result.ApplyEntry(key!, entry.Value);
             }
 
+            result.CheckCsvCharacters();
             return result;
         }
 
@@ -135,6 +172,7 @@ internal sealed class SerializationParameters
                 }
             }
 
+            result.CheckCsvCharacters();
             return result;
         }
 
@@ -153,7 +191,7 @@ internal sealed class SerializationParameters
             _ => null,
         };
 
-    private static SerializationMethod ParseMethod(string? value, bool nodeMethod) =>
+    private SerializationMethod ParseMethod(string? value, bool nodeMethod) =>
         value switch
         {
             "xml" => SerializationMethod.Xml,
@@ -162,13 +200,177 @@ internal sealed class SerializationParameters
             "html" => SerializationMethod.Html,
             "json" when !nodeMethod => SerializationMethod.Json,
             "adaptive" when !nodeMethod => SerializationMethod.Adaptive,
+            "csv" when !nodeMethod && _profile == SerializationProfile.V40 => SerializationMethod.Csv,
             null => throw SerializeErrors.InvalidParameter(),
             _ => throw SerializeErrors.UnsupportedMethod(),
         };
 
+    private static readonly string[] NewParameters =
+    [
+        "canonical",
+        "escape-solidus",
+        "json-lines",
+        "indent-unit",
+        "indent-attributes",
+        "line-ending",
+        "csv-separator",
+        "csv-quote-character",
+        "csv-header",
+    ];
+
+    private bool IsNewParameter(string key) =>
+        _profile == SerializationProfile.V40 && Array.IndexOf(NewParameters, key) >= 0;
+
+    // indent-unit: only spaces or only tabs, a tab may be written \t (pattern (\t|\\t)*| *).
+    private static string ParseIndentUnit(string raw)
+    {
+        if (raw.Trim(' ').Length == 0)
+        {
+            return raw;
+        }
+
+        var unit = new StringBuilder();
+        for (var i = 0; i < raw.Length; i++)
+        {
+            if (raw[i] == (char)9)
+            {
+                _ = unit.Append((char)9);
+            }
+            else if (raw[i] == '\\' && i + 1 < raw.Length && raw[i + 1] == 't')
+            {
+                _ = unit.Append((char)9);
+                i++;
+            }
+            else
+            {
+                throw SerializeErrors.InvalidParameter();
+            }
+        }
+
+        return unit.ToString();
+    }
+
+    // line-ending: a line feed, a carriage return, or both, each possibly written as an escape (\n, \r).
+    private static string ParseLineEnding(string raw) =>
+        raw switch
+        {
+            "\n" or "\\n" => "\n",
+            "\r" or "\\r" => "\r",
+            "\r\n" or "\\r\\n" => "\r\n",
+            _ => throw SerializeErrors.InvalidParameter(),
+        };
+
+    // csv-separator and csv-quote-character: exactly one character, not a line break.
+    private static char ParseCsvCharacter(string raw) =>
+        raw.Length == 1 && raw[0] is not ('\n' or '\r') ? raw[0] : throw SerializeErrors.InvalidParameter();
+
+    // The separator and the quote character differ; checked once both are read, so the order of the entries does not matter.
+    private void CheckCsvCharacters()
+    {
+        if (CsvSeparator == CsvQuoteCharacter)
+        {
+            throw SerializeErrors.InvalidParameter();
+        }
+    }
+
+    // A parameter of the 4.0 edition read from a map; true when the key is one of them.
+    private bool ApplyNewEntry(string key, in XdmSequence value)
+    {
+        if (!IsNewParameter(key))
+        {
+            return false;
+        }
+
+        if (value.Count == 0)
+        {
+            // Declared with "?": the empty sequence stands for the default.
+            return true;
+        }
+
+        switch (key)
+        {
+            case "canonical":
+                Canonical = Boolean(in value);
+                break;
+            case "escape-solidus":
+                EscapeSolidus = Boolean(in value);
+                break;
+            case "json-lines":
+                JsonLines = Boolean(in value);
+                break;
+            case "indent-unit":
+                IndentUnit = ParseIndentUnit(String(in value));
+                break;
+            case "indent-attributes":
+                IndentAttributes = Boolean(in value);
+                break;
+            case "line-ending":
+                LineEnding = ParseLineEnding(String(in value));
+                break;
+            case "csv-separator":
+                CsvSeparator = ParseCsvCharacter(String(in value));
+                break;
+            case "csv-quote-character":
+                CsvQuoteCharacter = ParseCsvCharacter(String(in value));
+                break;
+            default:
+                CsvHeader = Boolean(in value);
+                break;
+        }
+
+        return true;
+    }
+
+    // A parameter of the 4.0 edition read from a parameter element; true when the name is one of them.
+    private bool ApplyNewElement(string name, string raw)
+    {
+        if (!IsNewParameter(name))
+        {
+            return false;
+        }
+
+        switch (name)
+        {
+            case "canonical":
+                Canonical = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+                break;
+            case "escape-solidus":
+                EscapeSolidus = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+                break;
+            case "json-lines":
+                JsonLines = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+                break;
+            case "indent-unit":
+                IndentUnit = ParseIndentUnit(raw);
+                break;
+            case "indent-attributes":
+                IndentAttributes = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+                break;
+            case "line-ending":
+                LineEnding = ParseLineEnding(raw);
+                break;
+            case "csv-separator":
+                CsvSeparator = ParseCsvCharacter(raw);
+                break;
+            case "csv-quote-character":
+                CsvQuoteCharacter = ParseCsvCharacter(raw);
+                break;
+            default:
+                CsvHeader = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+                break;
+        }
+
+        return true;
+    }
+
     // A parameter of a map: the value is a sequence that must have the type of the parameter, else XPTY0004.
     private void ApplyEntry(string key, in XdmSequence value)
     {
+        if (ApplyNewEntry(key, in value))
+        {
+            return;
+        }
+
         // These parameters are declared with "?" (Functions and Operators 3.1, 14.8): the empty sequence stands for the default.
         if (
             value.Count == 0
@@ -411,22 +613,23 @@ internal sealed class SerializationParameters
         {
             // Other parameters carry content instead of a value; only the ones we read need one.
             if (
-                name
-                is "method"
-                    or "omit-xml-declaration"
-                    or "indent"
-                    or "allow-duplicate-names"
-                    or "item-separator"
-                    or "json-node-output-method"
-                    or "cdata-section-elements"
-                    or "suppress-indentation"
-                    or "version"
-                    or "standalone"
-                    or "doctype-public"
-                    or "doctype-system"
-                    or "encoding"
-                    or "normalization-form"
-                    or "byte-order-mark"
+                IsNewParameter(name)
+                || name
+                    is "method"
+                        or "omit-xml-declaration"
+                        or "indent"
+                        or "allow-duplicate-names"
+                        or "item-separator"
+                        or "json-node-output-method"
+                        or "cdata-section-elements"
+                        or "suppress-indentation"
+                        or "version"
+                        or "standalone"
+                        or "doctype-public"
+                        or "doctype-system"
+                        or "encoding"
+                        or "normalization-form"
+                        or "byte-order-mark"
             )
             {
                 throw SerializeErrors.InvalidParameter();
@@ -436,6 +639,11 @@ internal sealed class SerializationParameters
         }
 
         var raw = attribute.StringValue();
+        if (ApplyNewElement(name, raw))
+        {
+            return;
+        }
+
         switch (name)
         {
             case "method":
