@@ -10,11 +10,7 @@ fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-13
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-14
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-15
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-16
-fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-17
-fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-18
-fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-19
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-2
-fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-20
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-21
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-22
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-23

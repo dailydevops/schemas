@@ -48,7 +48,6 @@ prod-FunctionDecl/K-FunctionProlog-59
 prod-FunctionDecl/K-FunctionProlog-60
 prod-FunctionDecl/K-FunctionProlog-61
 prod-FunctionDecl/K-FunctionProlog-62
-prod-FunctionDecl/K-FunctionProlog-64
 prod-FunctionDecl/K-FunctionProlog-65
 prod-FunctionDecl/K-FunctionProlog-66
 prod-FunctionDecl/K-FunctionProlog-67

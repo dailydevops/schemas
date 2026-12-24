@@ -1,5 +1,5 @@
-app-CatalogCheck/Catalog001	#2792	The prolog setters and the namespace declarations are not implemented yet.
-app-CatalogCheck/Catalog003	#2792	The prolog setters and the namespace declarations are not implemented yet.
+app-CatalogCheck/Catalog001	#2934	The catalog check returns items where it expects none; the cause is not known yet.
+app-CatalogCheck/Catalog003	#2934	The catalog check returns items where it expects none; the cause is not known yet.
 app-CatalogCheck/Catalog004	#2799	The direct element and attribute constructors are not implemented yet.
 app-CatalogCheck/Catalog005	#2802	The user-defined functions are not implemented yet.
 app-CatalogCheck/Catalog006	#2802	The user-defined functions are not implemented yet.
@@ -7,7 +7,7 @@ app-CatalogCheck/Catalog008	#2799	The direct element and attribute constructors 
 app-CatalogCheck/Catalog010	#2799	The direct element and attribute constructors are not implemented yet.
 app-CatalogCheck/Catalog011	#2799	The direct element and attribute constructors are not implemented yet.
 app-CatalogCheck/Catalog012	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-CatalogCheck/Catalog013	#2792	The prolog setters and the namespace declarations are not implemented yet.
+app-CatalogCheck/Catalog013	#2934	The catalog check returns items where it expects none; the cause is not known yet.
 app-Demos/RexParser	#2798	The computed constructors are not implemented yet.
 app-Demos/currencysvg	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 app-Demos/sudoku	#2799	The direct element and attribute constructors are not implemented yet.
@@ -813,8 +813,6 @@ app-XMark/XMark-Q6	#2799	The direct element and attribute constructors are not i
 app-XMark/XMark-Q7	#2799	The direct element and attribute constructors are not implemented yet.
 app-XMark/XMark-Q8	#2799	The direct element and attribute constructors are not implemented yet.
 app-XMark/XMark-Q9	#2799	The direct element and attribute constructors are not implemented yet.
-fn-QName/ExpandedQNameConstructFunc020	#2798	The computed constructors are not implemented yet.
-fn-QName/ExpandedQNameConstructFunc021	#2798	The computed constructors are not implemented yet.
 fn-abs/fn-abs-more-args-004-dyn	#2801	The global and external variable declarations are not implemented yet.
 fn-abs/fn-absdbl1args-1-dyn	#2801	The global and external variable declarations are not implemented yet.
 fn-abs/fn-absdec1args-1-dyn	#2801	The global and external variable declarations are not implemented yet.
@@ -824,16 +822,12 @@ fn-base-uri/K2-BaseURIFunc-1	#2800	The direct comment, processing instruction, a
 fn-base-uri/K2-BaseURIFunc-10	#2799	The direct element and attribute constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-11	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-12	#2799	The direct element and attribute constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-13	#2798	The computed constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-14	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-15	#2798	The computed constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-16	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-17	#2798	The computed constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-18	#2799	The direct element and attribute constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-19	#2799	The direct element and attribute constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-20	#2799	The direct element and attribute constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-22	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-23	#2798	The computed constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-24	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-27	#2798	The computed constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-28	#2798	The computed constructors are not implemented yet.
@@ -856,7 +850,6 @@ fn-base-uri/fn-base-uri-11	#2799	The direct element and attribute constructors a
 fn-base-uri/fn-base-uri-12	#2799	The direct element and attribute constructors are not implemented yet.
 fn-base-uri/fn-base-uri-13	#2799	The direct element and attribute constructors are not implemented yet.
 fn-base-uri/fn-base-uri-15	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/fn-base-uri-17	#2798	The computed constructors are not implemented yet.
 fn-base-uri/fn-base-uri-18	#2799	The direct element and attribute constructors are not implemented yet.
 fn-base-uri/fn-base-uri-19	#2799	The direct element and attribute constructors are not implemented yet.
 fn-base-uri/fn-base-uri-20	#2799	The direct element and attribute constructors are not implemented yet.
@@ -1196,7 +1189,6 @@ fn-id/cbcl-id-002	#2799	The direct element and attribute constructors are not im
 fn-id/cbcl-id-003	#2799	The direct element and attribute constructors are not implemented yet.
 fn-id/fn-id-24	#2799	The direct element and attribute constructors are not implemented yet.
 fn-id/fn-id-25	#2799	The direct element and attribute constructors are not implemented yet.
-fn-id/fn-id-dtd-23	#2792	The prolog setters and the namespace declarations are not implemented yet.
 fn-idref/cbcl-idref-001	#2799	The direct element and attribute constructors are not implemented yet.
 fn-idref/cbcl-idref-002	#2799	The direct element and attribute constructors are not implemented yet.
 fn-idref/cbcl-idref-003	#2799	The direct element and attribute constructors are not implemented yet.
@@ -1205,8 +1197,6 @@ fn-idref/fn-idref-dtd-8	#2799	The direct element and attribute constructors are 
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-1	#2799	The direct element and attribute constructors are not implemented yet.
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-10	#2799	The direct element and attribute constructors are not implemented yet.
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-11	#2799	The direct element and attribute constructors are not implemented yet.
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-12	#2798	The computed constructors are not implemented yet.
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-13	#2798	The computed constructors are not implemented yet.
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-16	#2799	The direct element and attribute constructors are not implemented yet.
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-17	#2799	The direct element and attribute constructors are not implemented yet.
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-18	#2799	The direct element and attribute constructors are not implemented yet.
@@ -1238,7 +1228,6 @@ fn-in-scope-prefixes/fn-in-scope-prefixes-19	#2799	The direct element and attrib
 fn-in-scope-prefixes/fn-in-scope-prefixes-20	#2799	The direct element and attribute constructors are not implemented yet.
 fn-in-scope-prefixes/fn-in-scope-prefixes-3	#2799	The direct element and attribute constructors are not implemented yet.
 fn-in-scope-prefixes/fn-in-scope-prefixes-4	#2799	The direct element and attribute constructors are not implemented yet.
-fn-in-scope-prefixes/fn-in-scope-prefixes-6	#2798	The computed constructors are not implemented yet.
 fn-in-scope-prefixes/fn-in-scope-prefixes-7	#2799	The direct element and attribute constructors are not implemented yet.
 fn-in-scope-prefixes/fn-in-scope-prefixes-8	#2799	The direct element and attribute constructors are not implemented yet.
 fn-in-scope-prefixes/fn-in-scope-prefixes-9	#2799	The direct element and attribute constructors are not implemented yet.
@@ -1262,11 +1251,9 @@ fn-last/cbcl-last-in-sequence-012	#2802	The user-defined functions are not imple
 fn-local-name/fn-local-name-1	#2802	The user-defined functions are not implemented yet.
 fn-local-name/fn-local-name-10	#2799	The direct element and attribute constructors are not implemented yet.
 fn-local-name/fn-local-name-11	#2799	The direct element and attribute constructors are not implemented yet.
-fn-local-name/fn-local-name-13	#2798	The computed constructors are not implemented yet.
 fn-local-name/fn-local-name-15	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-local-name/fn-local-name-16	#2799	The direct element and attribute constructors are not implemented yet.
 fn-local-name/fn-local-name-17	#2799	The direct element and attribute constructors are not implemented yet.
-fn-local-name/fn-local-name-18	#2798	The computed constructors are not implemented yet.
 fn-local-name/fn-local-name-19	#2799	The direct element and attribute constructors are not implemented yet.
 fn-local-name/fn-local-name-20	#2799	The direct element and attribute constructors are not implemented yet.
 fn-local-name/fn-local-name-23	#2802	The user-defined functions are not implemented yet.
@@ -1322,11 +1309,7 @@ fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-13	#2799	The direct elem
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-14	#2799	The direct element and attribute constructors are not implemented yet.
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-15	#2799	The direct element and attribute constructors are not implemented yet.
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-16	#2799	The direct element and attribute constructors are not implemented yet.
-fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-17	#2798	The computed constructors are not implemented yet.
-fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-18	#2798	The computed constructors are not implemented yet.
-fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-19	#2798	The computed constructors are not implemented yet.
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-2	#2799	The direct element and attribute constructors are not implemented yet.
-fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-20	#2798	The computed constructors are not implemented yet.
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-21	#2799	The direct element and attribute constructors are not implemented yet.
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-22	#2799	The direct element and attribute constructors are not implemented yet.
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-23	#2799	The direct element and attribute constructors are not implemented yet.
@@ -1345,14 +1328,10 @@ fn-namespace-uri/K2-NodeNamespaceURIFunc-1	#2800	The direct comment, processing 
 fn-namespace-uri/K2-NodeNamespaceURIFunc-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-namespace-uri/cbcl-namespace-uri-001	#2799	The direct element and attribute constructors are not implemented yet.
 fn-namespace-uri/fn-namespace-uri-17	#2799	The direct element and attribute constructors are not implemented yet.
-fn-namespace-uri/fn-namespace-uri-18	#2798	The computed constructors are not implemented yet.
-fn-namespace-uri/fn-namespace-uri-19	#2798	The computed constructors are not implemented yet.
 fn-namespace-uri/fn-namespace-uri-20	#2799	The direct element and attribute constructors are not implemented yet.
 fn-namespace-uri/fn-namespace-uri-21	#2799	The direct element and attribute constructors are not implemented yet.
 fn-namespace-uri/fn-namespace-uri-22	#2799	The direct element and attribute constructors are not implemented yet.
 fn-namespace-uri/fn-namespace-uri-23	#2799	The direct element and attribute constructors are not implemented yet.
-fn-namespace-uri/fn-namespace-uri-24	#2798	The computed constructors are not implemented yet.
-fn-namespace-uri/fn-namespace-uri-25	#2798	The computed constructors are not implemented yet.
 fn-namespace-uri/fn-namespace-uri-6	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-namespace-uri/fn-namespace-uri-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-nilled/cbcl-nilled-007	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -1414,11 +1393,9 @@ fn-resolve-QName/fn-resolve-qname-6	#2799	The direct element and attribute const
 fn-resolve-QName/fn-resolve-qname-7	#2799	The direct element and attribute constructors are not implemented yet.
 fn-resolve-QName/fn-resolve-qname-8	#2799	The direct element and attribute constructors are not implemented yet.
 fn-resolve-QName/fn-resolve-qname-9	#2799	The direct element and attribute constructors are not implemented yet.
-fn-resolve-uri/fn-resolve-uri-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
 fn-reverse/K2-SeqReverseFunc-1	#2799	The direct element and attribute constructors are not implemented yet.
 fn-reverse/K2-SeqReverseFunc-2	#2799	The direct element and attribute constructors are not implemented yet.
 fn-reverse/K2-SeqReverseFunc-3	#2799	The direct element and attribute constructors are not implemented yet.
-fn-reverse/K2-SeqReverseFunc-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
 fn-root/K2-NodeRootFunc-1	#2799	The direct element and attribute constructors are not implemented yet.
 fn-root/K2-NodeRootFunc-2	#2799	The direct element and attribute constructors are not implemented yet.
 fn-root/K2-NodeRootFunc-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -1434,19 +1411,6 @@ fn-root/fn-root-6	#2799	The direct element and attribute constructors are not im
 fn-root/fn-root-7	#2799	The direct element and attribute constructors are not implemented yet.
 fn-root/fn-root-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-root/fn-root-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-static-base-uri/fn-static-base-10	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-11	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-12	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-13	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-14	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
-fn-static-base-uri/fn-static-base-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
 fn-string-join/cbcl-fn-string-join-001	#2802	The user-defined functions are not implemented yet.
 fn-subsequence/cbcl-subsequence-025	#2799	The direct element and attribute constructors are not implemented yet.
 fn-subsequence/fn-subsequence-mix-args-025	#2799	The direct element and attribute constructors are not implemented yet.
@@ -1476,7 +1440,6 @@ misc-CombinedErrorCodes/FOCA0002_9	#2799	The direct element and attribute constr
 misc-CombinedErrorCodes/FODC0001_1	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/FODC0001_2	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/FONS0004-1	#2799	The direct element and attribute constructors are not implemented yet.
-misc-CombinedErrorCodes/FORG0002	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XPDY0002_02	#2801	The global and external variable declarations are not implemented yet.
 misc-CombinedErrorCodes/XPTY0004_08	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XPTY0004_28	#2802	The user-defined functions are not implemented yet.
@@ -1511,11 +1474,7 @@ misc-CombinedErrorCodes/XQDY0091	#2799	The direct element and attribute construc
 misc-CombinedErrorCodes/XQDY0092	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XQST0022_1	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XQST0022_2	#2799	The direct element and attribute constructors are not implemented yet.
-misc-CombinedErrorCodes/XQST0032	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0033	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0034	#2802	The user-defined functions are not implemented yet.
-misc-CombinedErrorCodes/XQST0038_1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0038_3	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0039	#2802	The user-defined functions are not implemented yet.
 misc-CombinedErrorCodes/XQST0040	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XQST0045-1	#2802	The user-defined functions are not implemented yet.
@@ -1523,27 +1482,13 @@ misc-CombinedErrorCodes/XQST0045-2	#2802	The user-defined functions are not impl
 misc-CombinedErrorCodes/XQST0045-3	#2802	The user-defined functions are not implemented yet.
 misc-CombinedErrorCodes/XQST0045-4	#2802	The user-defined functions are not implemented yet.
 misc-CombinedErrorCodes/XQST0046_01	#2799	The direct element and attribute constructors are not implemented yet.
-misc-CombinedErrorCodes/XQST0046_03	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0046_04	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0046_05	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0046_06	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0046_07	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0049	#2801	The global and external variable declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0054	#2802	The user-defined functions are not implemented yet.
-misc-CombinedErrorCodes/XQST0055	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0059_4	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0060	#2802	The user-defined functions are not implemented yet.
-misc-CombinedErrorCodes/XQST0065	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0066_1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0066_3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0067	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0068	#2792	The prolog setters and the namespace declarations are not implemented yet.
-misc-CombinedErrorCodes/XQST0069	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0070_2	#2803	The library modules and import module are not implemented yet.
-misc-CombinedErrorCodes/XQST0070_4	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0071_1	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XQST0071_2	#2799	The direct element and attribute constructors are not implemented yet.
-misc-CombinedErrorCodes/XQST0079	#2792	The prolog setters and the namespace declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0085	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XQST0088_1	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0090	#2799	The direct element and attribute constructors are not implemented yet.
@@ -1554,7 +1499,6 @@ misc-CombinedErrorCodes/XQTY0024_4	#2799	The direct element and attribute constr
 misc-CombinedErrorCodes/XQTY0086_1	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XQTY0086_2	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XQTY0086_3	#2799	The direct element and attribute constructors are not implemented yet.
-misc-CombinedErrorCodes/combined-errors-3	#2799	The direct element and attribute constructors are not implemented yet.
 misc-ErrorsAndOptimization/errors-and-optimization-3	#2799	The direct element and attribute constructors are not implemented yet.
 misc-StaticContext/static-context-1	#2799	The direct element and attribute constructors are not implemented yet.
 misc-XMLEdition/XML10-3ed-Mixed-content	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -2318,11 +2262,9 @@ prod-AxisStep/Axes089	#2799	The direct element and attribute constructors are no
 prod-AxisStep/Axes090	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/Axes091	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/Axes092	#2799	The direct element and attribute constructors are not implemented yet.
-prod-AxisStep/Axes095	#2798	The computed constructors are not implemented yet.
 prod-AxisStep/Axes096	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/Axes097	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/Axes098	#2799	The direct element and attribute constructors are not implemented yet.
-prod-AxisStep/Axes101	#2798	The computed constructors are not implemented yet.
 prod-AxisStep/Axes102	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/Axes103	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep/Axes104	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -2404,67 +2346,34 @@ prod-AxisStep/cbcl-precedingAxis-003	#2799	The direct element and attribute cons
 prod-AxisStep/cbcl-selfAxis-001	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/cbcl-wild-001	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/cbcl-wild-002	#2799	The direct element and attribute constructors are not implemented yet.
-prod-BaseURIDecl/K-BaseURIProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/K-BaseURIProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/K-BaseURIProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/K2-BaseURIProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/K2-BaseURIProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/K2-BaseURIProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/K2-BaseURIProlog-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/K2-BaseURIProlog-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/K2-BaseURIProlog-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-11	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-12	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-13	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-14	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-15	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-18	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-19	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-20	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-21	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-22	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-23	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-24	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-URI-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-uri-25	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-uri-26	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-uri-27	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-uri-28	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BaseURIDecl/base-uri-29	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/K-BoundarySpaceProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/K-BoundarySpaceProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/K-BoundarySpaceProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-001	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-002	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-003	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-004	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-005	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-006	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-007	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-008	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-009	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-010	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-011	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-012	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-013	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-014	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-015	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-016	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-017	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-018	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-019	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-020	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-021	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundary-space-022	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-BoundarySpaceDecl/boundaryspacedeclerr-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
+prod-BaseURIDecl/K2-BaseURIProlog-4	#2802	The user-defined functions are not implemented yet.
+prod-BaseURIDecl/K2-BaseURIProlog-5	#2931	The case needs a static base URI that the runner does not pass for a case without one.
+prod-BaseURIDecl/K2-BaseURIProlog-6	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BaseURIDecl/base-URI-8	#2802	The user-defined functions are not implemented yet.
+prod-BaseURIDecl/base-uri-26	#2931	The case needs a static base URI that the runner does not pass for a case without one.
+prod-BaseURIDecl/base-uri-27	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BaseURIDecl/base-uri-28	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BaseURIDecl/base-uri-29	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-001	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-002	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-003	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-004	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-005	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-006	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-007	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-008	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-009	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-010	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-011	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-012	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-013	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-014	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-015	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-016	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-017	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-018	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-019	#2799	The direct element and attribute constructors are not implemented yet.
+prod-BoundarySpaceDecl/boundary-space-020	#2799	The direct element and attribute constructors are not implemented yet.
 prod-CastExpr/CastAs674	#2799	The direct element and attribute constructors are not implemented yet.
 prod-CastExpr/CastAs675	#2799	The direct element and attribute constructors are not implemented yet.
 prod-CastExpr/K2-SeqExprCast-479	#2799	The direct element and attribute constructors are not implemented yet.
@@ -2484,7 +2393,6 @@ prod-CompAttrConstructor/Constr-compattr-compname-16	#2798	The computed construc
 prod-CompAttrConstructor/Constr-compattr-enclexpr-2	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/Constr-compattr-enclexpr-4	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/Constr-compattr-id-2	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/Constr-compattr-name-2	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-10	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-11	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-12	#2798	The computed constructors are not implemented yet.
@@ -2515,8 +2423,6 @@ prod-CompAttrConstructor/K2-ComputeConAttr-34	#2798	The computed constructors ar
 prod-CompAttrConstructor/K2-ComputeConAttr-35	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-36	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-4	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-42	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-43	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-46	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-48	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-49	#2798	The computed constructors are not implemented yet.
@@ -2556,10 +2462,6 @@ prod-CompCommentConstructor/cbcl-constr-compcomment-002	#2798	The computed const
 prod-CompDocConstructor/Constr-docnode-adjtext-3	#2798	The computed constructors are not implemented yet.
 prod-CompDocConstructor/Constr-docnode-attr-2	#2798	The computed constructors are not implemented yet.
 prod-CompDocConstructor/Constr-docnode-attr-3	#2798	The computed constructors are not implemented yet.
-prod-CompDocConstructor/Constr-docnode-constrmod-1	#2798	The computed constructors are not implemented yet.
-prod-CompDocConstructor/Constr-docnode-constrmod-2	#2798	The computed constructors are not implemented yet.
-prod-CompDocConstructor/Constr-docnode-constrmod-3	#2798	The computed constructors are not implemented yet.
-prod-CompDocConstructor/Constr-docnode-constrmod-4	#2798	The computed constructors are not implemented yet.
 prod-CompDocConstructor/Constr-docnode-nodeid-1	#2798	The computed constructors are not implemented yet.
 prod-CompDocConstructor/Constr-docnode-nodeid-3	#2798	The computed constructors are not implemented yet.
 prod-CompDocConstructor/Constr-docnode-nodeid-4	#2798	The computed constructors are not implemented yet.
@@ -2589,20 +2491,12 @@ prod-CompElemConstructor/Constr-compelem-baseuri-2	#2798	The computed constructo
 prod-CompElemConstructor/Constr-compelem-baseuri-3	#2798	The computed constructors are not implemented yet.
 prod-CompElemConstructor/Constr-compelem-compname-13	#2798	The computed constructors are not implemented yet.
 prod-CompElemConstructor/Constr-compelem-compname-16	#2798	The computed constructors are not implemented yet.
-prod-CompElemConstructor/Constr-compelem-constrmod-3	#2798	The computed constructors are not implemented yet.
-prod-CompElemConstructor/Constr-compelem-constrmod-4	#2798	The computed constructors are not implemented yet.
-prod-CompElemConstructor/Constr-compelem-constrmod-7	#2798	The computed constructors are not implemented yet.
-prod-CompElemConstructor/Constr-compelem-constrmod-8	#2798	The computed constructors are not implemented yet.
-prod-CompElemConstructor/Constr-compelem-name-2	#2798	The computed constructors are not implemented yet.
 prod-CompElemConstructor/Constr-compelem-nodeid-1	#2798	The computed constructors are not implemented yet.
 prod-CompElemConstructor/Constr-compelem-nodeid-2	#2798	The computed constructors are not implemented yet.
 prod-CompElemConstructor/Constr-compelem-nodeid-3	#2798	The computed constructors are not implemented yet.
 prod-CompElemConstructor/Constr-compelem-nodeid-4	#2798	The computed constructors are not implemented yet.
 prod-CompElemConstructor/Constr-compelem-nodeid-5	#2798	The computed constructors are not implemented yet.
-prod-CompElemConstructor/K2-ComputeConElem-10	#2798	The computed constructors are not implemented yet.
-prod-CompElemConstructor/K2-ComputeConElem-12	#2798	The computed constructors are not implemented yet.
 prod-CompElemConstructor/K2-ComputeConElem-14	#2798	The computed constructors are not implemented yet.
-prod-CompElemConstructor/K2-ComputeConElem-15	#2798	The computed constructors are not implemented yet.
 prod-CompElemConstructor/K2-ComputeConElem-2	#2798	The computed constructors are not implemented yet.
 prod-CompElemConstructor/K2-ComputeConElem-3	#2798	The computed constructors are not implemented yet.
 prod-CompPIConstructor/Constr-comppi-compname-13	#2798	The computed constructors are not implemented yet.
@@ -2627,116 +2521,78 @@ prod-CompTextConstructor/K2-ConText-4	#2798	The computed constructors are not im
 prod-CompTextConstructor/K2-ConText-7	#2798	The computed constructors are not implemented yet.
 prod-CompTextConstructor/K2-ConText-8	#2798	The computed constructors are not implemented yet.
 prod-CompTextConstructor/K2-ConText-9	#2798	The computed constructors are not implemented yet.
-prod-ConstructionDecl/K-ConstructionProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/K-ConstructionProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/K-ConstructionProlog-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-10	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-11	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-12	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-13	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-14	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-15	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-16	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-17	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-18	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-19	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-20	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-21	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ConstructionDecl/constprolog-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
+prod-ConstructionDecl/constprolog-10	#2799	The direct element and attribute constructors are not implemented yet.
+prod-ConstructionDecl/constprolog-12	#2799	The direct element and attribute constructors are not implemented yet.
+prod-ConstructionDecl/constprolog-14	#2799	The direct element and attribute constructors are not implemented yet.
+prod-ConstructionDecl/constprolog-16	#2799	The direct element and attribute constructors are not implemented yet.
+prod-ConstructionDecl/constprolog-18	#2799	The direct element and attribute constructors are not implemented yet.
+prod-ConstructionDecl/constprolog-2	#2799	The direct element and attribute constructors are not implemented yet.
+prod-ConstructionDecl/constprolog-20	#2799	The direct element and attribute constructors are not implemented yet.
+prod-ConstructionDecl/constprolog-4	#2799	The direct element and attribute constructors are not implemented yet.
+prod-ConstructionDecl/constprolog-6	#2799	The direct element and attribute constructors are not implemented yet.
+prod-ConstructionDecl/constprolog-8	#2799	The direct element and attribute constructors are not implemented yet.
 prod-ContextItemExpr/externalcontextitem-1	#2802	The user-defined functions are not implemented yet.
 prod-ContextItemExpr/internalcontextitem-1	#2802	The user-defined functions are not implemented yet.
-prod-CopyNamespacesDecl/K-CopyNamespacesProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/K-CopyNamespacesProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/K-CopyNamespacesProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-10	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-11	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-12	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-13	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-14	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-15	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-16	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-17	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-18	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-19	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-20	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-21	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-22	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultCollationDecl/K-CollationProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultCollationDecl/K-CollationProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultCollationDecl/K-CollationProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultCollationDecl/K-CollationProlog-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultCollationDecl/K-CollationProlog-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultCollationDecl/defaultcolldecl-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultCollationDecl/defaultcolldecl-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K-DefaultNamespaceProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K-DefaultNamespaceProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K-DefaultNamespaceProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K-DefaultNamespaceProlog-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K-DefaultNamespaceProlog-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-10	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-11	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-12	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-17	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-001	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-002	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-003	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-004	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-005	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-006	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-007	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-008	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-009	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-010	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-011	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-012	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-013	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-014	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-015	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-016	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-017	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-018	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-019	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-020	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-021	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-022	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
+prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-1	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-4	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-5	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-6	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-7	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-8	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-9	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-10	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-11	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-12	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-13	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-14	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-15	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-16	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-17	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-18	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-19	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-2	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-20	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-21	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-22	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-3	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-4	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-5	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-6	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-7	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-8	#2799	The direct element and attribute constructors are not implemented yet.
+prod-CopyNamespacesDecl/copynamespace-9	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-1	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-10	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-11	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-12	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-17	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-2	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-6	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-7	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-8	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-9	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-001	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-002	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-003	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-004	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-005	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-006	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-007	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-008	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-009	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-010	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-011	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-012	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-013	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-014	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-015	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-016	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-017	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-018	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-019	#2799	The direct element and attribute constructors are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-020	#2802	The user-defined functions are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-021	#2801	The global and external variable declarations are not implemented yet.
+prod-DefaultNamespaceDecl/default_namespace-022	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirAttributeList/Constr-attr-charref-1	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirAttributeList/Constr-attr-content-1	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirAttributeList/Constr-attr-distnames-1	#2799	The direct element and attribute constructors are not implemented yet.
@@ -2811,7 +2667,6 @@ prod-DirAttributeList/K2-DirectConElemAttr-69	#2799	The direct element and attri
 prod-DirAttributeList/K2-DirectConElemAttr-70	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirAttributeList/K2-DirectConElemAttr-71	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirAttributeList/K2-DirectConElemAttr-72	#2799	The direct element and attribute constructors are not implemented yet.
-prod-DirAttributeList/K2-DirectConElemAttr-73	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirAttributeList/K2-DirectConElemAttr-74	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirAttributeList/K2-DirectConElemAttr-75	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirAttributeList/K2-DirectConElemAttr-76	#2799	The direct element and attribute constructors are not implemented yet.
@@ -2938,7 +2793,6 @@ prod-DirElemContent.namespace/K2-DirectConElemNamespace-35	#2799	The direct elem
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-36	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-37	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-39	#2799	The direct element and attribute constructors are not implemented yet.
-prod-DirElemContent.namespace/K2-DirectConElemNamespace-4	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-40	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-41	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-42	#2799	The direct element and attribute constructors are not implemented yet.
@@ -3212,76 +3066,24 @@ prod-DirectConstructor/K2-DirectConOther-68	#2799	The direct element and attribu
 prod-DirectConstructor/K2-DirectConOther-69	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirectConstructor/K2-DirectConOther-70	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirectConstructor/K2-DirectConOther-71	#2799	The direct element and attribute constructors are not implemented yet.
-prod-EmptyOrderDecl/K-EmptyOrderProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/K-EmptyOrderProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/K-EmptyOrderProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-10	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-11	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-12	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-13	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-14	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-15	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-16	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-17	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-18	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-19	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-20	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-21	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-22	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-23	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-24	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-25	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-26	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-27	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-28	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-29	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-EmptyOrderDecl/emptyorderdecl-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-ExtensionExpr/K-ExtensionExpression-3	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K-ExtensionExpression-5	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K-ExtensionExpression-6	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K-ExtensionExpression-7	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K-ExtensionExpression-8	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K2-ExtensionExpression-1	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K2-ExtensionExpression-11	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K2-ExtensionExpression-12	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K2-ExtensionExpression-2	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K2-ExtensionExpression-3	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K2-ExtensionExpression-4	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/K2-ExtensionExpression-5	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-1	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-10	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-11	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-12	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-13	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-14	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-15	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-16	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-17	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-18	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-19	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-2	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-20	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-21	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-22	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-23	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-24	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-25	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-26	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-3	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-4	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-5	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-6	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-7	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-8	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
-prod-ExtensionExpr/extexpr-9	#2796	Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-10	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-11	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-12	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-13	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-14	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-15	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-18	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-19	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-2	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-22	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-24	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-26	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-28	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-3	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-4	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-6	#2799	The direct element and attribute constructors are not implemented yet.
+prod-EmptyOrderDecl/emptyorderdecl-7	#2799	The direct element and attribute constructors are not implemented yet.
 prod-ForClause/ForExpr002	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/ForExpr003	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/ForExpr004	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
@@ -3290,32 +3092,6 @@ prod-ForClause/ForExpr010	#2793	The FLWOR clauses for, let, where, return, and t
 prod-ForClause/ForExpr011	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/ForExpr028	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/ForExprType009	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType011	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType014	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType022	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType023	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType024	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType036	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType054	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType055	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType056	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType057	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType058	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType059	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType060	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType061	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType062	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType063	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType064	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType065	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType066	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType067	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType068	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType069	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType070	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType071	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType072	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/ForExprType073	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/K-ForExprWithout-52	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/K-ForExprWithout-53	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/K-ForExprWithout-54	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
@@ -3425,7 +3201,6 @@ prod-FunctionDecl/K-FunctionProlog-59	#2802	The user-defined functions are not i
 prod-FunctionDecl/K-FunctionProlog-60	#2802	The user-defined functions are not implemented yet.
 prod-FunctionDecl/K-FunctionProlog-61	#2802	The user-defined functions are not implemented yet.
 prod-FunctionDecl/K-FunctionProlog-62	#2802	The user-defined functions are not implemented yet.
-prod-FunctionDecl/K-FunctionProlog-64	#2802	The user-defined functions are not implemented yet.
 prod-FunctionDecl/K-FunctionProlog-65	#2802	The user-defined functions are not implemented yet.
 prod-FunctionDecl/K-FunctionProlog-66	#2802	The user-defined functions are not implemented yet.
 prod-FunctionDecl/K-FunctionProlog-67	#2802	The user-defined functions are not implemented yet.
@@ -3903,8 +3678,6 @@ prod-NameTest/K2-NameTest-23	#2800	The direct comment, processing instruction, a
 prod-NameTest/K2-NameTest-30	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-NameTest/K2-NameTest-31	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-NameTest/K2-NameTest-32	#2799	The direct element and attribute constructors are not implemented yet.
-prod-NameTest/K2-NameTest-39	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NameTest/K2-NameTest-40	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-NameTest/K2-NameTest-47	#2799	The direct element and attribute constructors are not implemented yet.
 prod-NameTest/K2-NameTest-48	#2799	The direct element and attribute constructors are not implemented yet.
 prod-NameTest/K2-NameTest-49	#2799	The direct element and attribute constructors are not implemented yet.
@@ -3953,48 +3726,28 @@ prod-NameTest/nametest-6	#2799	The direct element and attribute constructors are
 prod-NameTest/nametest-7	#2799	The direct element and attribute constructors are not implemented yet.
 prod-NameTest/nametest-8	#2799	The direct element and attribute constructors are not implemented yet.
 prod-NameTest/nametest-9	#2799	The direct element and attribute constructors are not implemented yet.
-prod-NamespaceDecl/K-NamespaceProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K-NamespaceProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-10	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-11	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-12	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-13	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-15	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/K2-NamespaceProlog-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/cbcl-declare-namespace-001	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-10	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-11	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-12	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-13	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-14	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-15	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-16	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-17	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-18	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-19	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-20	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-21	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-22	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-23	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-24	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-NamespaceDecl/namespaceDecl-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
+prod-NamespaceDecl/K2-NamespaceProlog-13	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/cbcl-declare-namespace-001	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-10	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-11	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-12	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-13	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-14	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-15	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-16	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-17	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-18	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-19	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-20	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-21	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-22	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-23	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-24	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-6	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-7	#2799	The direct element and attribute constructors are not implemented yet.
+prod-NamespaceDecl/namespaceDecl-9	#2799	The direct element and attribute constructors are not implemented yet.
 prod-NodeTest/K2-NodeTest-1	#2799	The direct element and attribute constructors are not implemented yet.
 prod-NodeTest/K2-NodeTest-2	#2799	The direct element and attribute constructors are not implemented yet.
-prod-NodeTest/K2-NodeTest-20	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-NodeTest/K2-NodeTest-21	#2802	The user-defined functions are not implemented yet.
 prod-NodeTest/K2-NodeTest-28	#2799	The direct element and attribute constructors are not implemented yet.
 prod-NodeTest/K2-NodeTest-31	#2799	The direct element and attribute constructors are not implemented yet.
@@ -4031,27 +3784,17 @@ prod-NodeTest/NodeTesthc-5	#2799	The direct element and attribute constructors a
 prod-NodeTest/NodeTesthc-6	#2799	The direct element and attribute constructors are not implemented yet.
 prod-NodeTest/NodeTesthc-7	#2799	The direct element and attribute constructors are not implemented yet.
 prod-NodeTest/NodeTesthc-8	#2799	The direct element and attribute constructors are not implemented yet.
-prod-OptionDecl/K-OptionDeclarationProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OptionDecl/K-OptionDeclarationProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OptionDecl/K-OptionDeclarationProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OptionDecl/K-OptionDeclarationProlog-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OptionDecl/K-OptionDeclarationProlog-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OptionDecl/optiondeclprolog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OptionDecl/optiondeclprolog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-OrExpr/cbcl-logical-and-002	#2802	The user-defined functions are not implemented yet.
 prod-OrExpr/cbcl-logical-and-003	#2802	The user-defined functions are not implemented yet.
 prod-OrExpr/cbcl-logical-or-001	#2802	The user-defined functions are not implemented yet.
 prod-OrExpr/cbcl-logical-or-002	#2802	The user-defined functions are not implemented yet.
 prod-OrExpr/cbcl-logical-or-003	#2802	The user-defined functions are not implemented yet.
-prod-OrderByClause/K2-OrderbyExprWithout-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-OrderByClause/K2-OrderbyExprWithout-14	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/K2-OrderbyExprWithout-15	#2799	The direct element and attribute constructors are not implemented yet.
-prod-OrderByClause/K2-OrderbyExprWithout-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-OrderByClause/K2-OrderbyExprWithout-20	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/K2-OrderbyExprWithout-21	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/K2-OrderbyExprWithout-24	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/K2-OrderbyExprWithout-29	#2799	The direct element and attribute constructors are not implemented yet.
-prod-OrderByClause/K2-OrderbyExprWithout-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-OrderByClause/K2-OrderbyExprWithout-30	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/K2-OrderbyExprWithout-43	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/K2-OrderbyExprWithout-48	#2799	The direct element and attribute constructors are not implemented yet.
@@ -4111,7 +3854,6 @@ prod-OrderByClause/orderBy6	#2799	The direct element and attribute constructors 
 prod-OrderByClause/orderBy60	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/orderBy61	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/orderBy62	#2799	The direct element and attribute constructors are not implemented yet.
-prod-OrderByClause/orderBy63	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-OrderByClause/orderBy68	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/orderBy7	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/orderBy8	#2799	The direct element and attribute constructors are not implemented yet.
@@ -4204,31 +3946,8 @@ prod-OrderByClause/orderbywithout-6	#2799	The direct element and attribute const
 prod-OrderByClause/orderbywithout-7	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/orderbywithout-8	#2799	The direct element and attribute constructors are not implemented yet.
 prod-OrderByClause/orderbywithout-9	#2799	The direct element and attribute constructors are not implemented yet.
-prod-OrderingModeDecl/K-DefaultOrderingProlog-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/K-DefaultOrderingProlog-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/K-DefaultOrderingProlog-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-1	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-10	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-11	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-12	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-13	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-15	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-16	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-17	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-18	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-2	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-20	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-21	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-22	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-23	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-4	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-8	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderDecl-9	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderdecl-14	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderdecl-3	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderdecl-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-OrderingModeDecl/orderdecl-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
+prod-OrderingModeDecl/orderDecl-2	#2799	The direct element and attribute constructors are not implemented yet.
+prod-OrderingModeDecl/orderdecl-3	#2799	The direct element and attribute constructors are not implemented yet.
 prod-ParenthesizedExpr/Parenexpr-15	#2799	The direct element and attribute constructors are not implemented yet.
 prod-ParenthesizedExpr/Parenexpr-16	#2799	The direct element and attribute constructors are not implemented yet.
 prod-ParenthesizedExpr/Parenexpr-17	#2799	The direct element and attribute constructors are not implemented yet.
@@ -4612,10 +4331,7 @@ prod-VarDecl/vardeclwithtype-6	#2801	The global and external variable declaratio
 prod-VarDecl/vardeclwithtype-7	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/vardeclwithtype-8	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/vardeclwithtype-9	#2801	The global and external variable declarations are not implemented yet.
-prod-VersionDecl/K-VersionProlog-5	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-VersionDecl/prolog-version-5	#2799	The direct element and attribute constructors are not implemented yet.
-prod-VersionDecl/prolog-version-6	#2792	The prolog setters and the namespace declarations are not implemented yet.
-prod-VersionDecl/prolog-version-7	#2792	The prolog setters and the namespace declarations are not implemented yet.
 prod-WhereClause/WhereExpr001	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-WhereClause/WhereExpr002	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-WhereClause/WhereExpr003	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.

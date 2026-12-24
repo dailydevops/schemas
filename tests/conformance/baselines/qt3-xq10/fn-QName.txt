@@ -1,2 +1,0 @@
-fn-QName/ExpandedQNameConstructFunc020
-fn-QName/ExpandedQNameConstructFunc021

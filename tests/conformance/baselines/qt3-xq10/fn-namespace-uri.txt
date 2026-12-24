@@ -2,13 +2,9 @@ fn-namespace-uri/K2-NodeNamespaceURIFunc-1
 fn-namespace-uri/K2-NodeNamespaceURIFunc-2
 fn-namespace-uri/cbcl-namespace-uri-001
 fn-namespace-uri/fn-namespace-uri-17
-fn-namespace-uri/fn-namespace-uri-18
-fn-namespace-uri/fn-namespace-uri-19
 fn-namespace-uri/fn-namespace-uri-20
 fn-namespace-uri/fn-namespace-uri-21
 fn-namespace-uri/fn-namespace-uri-22
 fn-namespace-uri/fn-namespace-uri-23
-fn-namespace-uri/fn-namespace-uri-24
-fn-namespace-uri/fn-namespace-uri-25
 fn-namespace-uri/fn-namespace-uri-6
 fn-namespace-uri/fn-namespace-uri-8

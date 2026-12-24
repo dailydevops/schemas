@@ -1,6 +1,3 @@
-prod-BoundarySpaceDecl/K-BoundarySpaceProlog-1
-prod-BoundarySpaceDecl/K-BoundarySpaceProlog-2
-prod-BoundarySpaceDecl/K-BoundarySpaceProlog-3
 prod-BoundarySpaceDecl/boundary-space-001
 prod-BoundarySpaceDecl/boundary-space-002
 prod-BoundarySpaceDecl/boundary-space-003
@@ -21,6 +18,3 @@ prod-BoundarySpaceDecl/boundary-space-017
 prod-BoundarySpaceDecl/boundary-space-018
 prod-BoundarySpaceDecl/boundary-space-019
 prod-BoundarySpaceDecl/boundary-space-020
-prod-BoundarySpaceDecl/boundary-space-021
-prod-BoundarySpaceDecl/boundary-space-022
-prod-BoundarySpaceDecl/boundaryspacedeclerr-1
