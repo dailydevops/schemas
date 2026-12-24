@@ -22,6 +22,31 @@ public sealed partial class XmlWriter
         public int ValLen;
     }
 
+    /// <summary>One open element: the name written and the binding counts to restore when it ends.</summary>
+    // Three integers and a sequential layout keep the frame at 20 bytes: the automatic layout rounds it up to 24.
+    [StructLayout(LayoutKind.Sequential)]
+    private readonly struct Frame
+    {
+        private readonly int _prefix;
+        private readonly int _local;
+        private readonly int _namespaceUri;
+
+        public Frame(XmlName name, int mark, int renderMark)
+        {
+            _prefix = name.Prefix.Value;
+            _local = name.Local.Value;
+            _namespaceUri = name.NamespaceUri.Value;
+            Mark = mark;
+            RenderMark = renderMark;
+        }
+
+        public XmlName Name => new XmlName(new XmlSymbol(_prefix), new XmlSymbol(_local), new XmlSymbol(_namespaceUri));
+
+        public int Mark { get; }
+
+        public int RenderMark { get; }
+    }
+
     /// <summary>One in-scope namespace binding.</summary>
     private readonly struct Binding
     {

@@ -68,9 +68,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
     private Entry[] _entries = new Entry[8];
     private int _entryCount;
-    private XmlName[] _open = new XmlName[16];
-    private int[] _openMark = new int[16];
-    private int[] _openRender = new int[16];
+    private Frame[] _open = new Frame[16];
     private byte[] _symbolFlags = [];
     private int _depth;
     private Binding[] _bindings = new Binding[16];
@@ -231,7 +229,11 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             throw Error(XmlErrorCodes.XML0012);
         }
 
-        ValidateName(name);
+        if (!TryGetTag(name, out _))
+        {
+            ValidateName(name);
+        }
+
         CloseTag();
         _rootSeen = true;
         _pending = name;
@@ -347,15 +349,15 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             throw Error(XmlErrorCodes.XML0005);
         }
 
-        var top = _open[_depth - 1];
+        var top = _open[_depth - 1].Name;
         if (top.Local != name.Local || top.NamespaceUri != name.NamespaceUri)
         {
             throw Error(XmlErrorCodes.XML0005);
         }
 
         _depth--;
-        _bindCount = _openMark[_depth];
-        _renderCount = _openRender[_depth];
+        _bindCount = _open[_depth].Mark;
+        _renderCount = _open[_depth].RenderMark;
         if (_tagOpen && !_canonical)
         {
             _tagOpen = false;
@@ -364,7 +366,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         }
 
         CloseTag();
-        PutMarkup("</", Str(top.Prefix), Str(top.Local), ">");
+        PutEndTag(top);
     }
 
     /// <inheritdoc />
@@ -500,11 +502,10 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
         _adapter?.Dispose();
         _stream?.Dispose();
-        if (_symbolFlags.Length > 0)
-        {
-            ArrayPool<byte>.Shared.Return(_symbolFlags);
-            _symbolFlags = [];
-        }
+        Return(ref _symbolFlags);
+        Return(ref _tags);
+        Return(ref _markup);
+        _markupLength = 0;
     }
 
     private void Flush() => _adapter?.Flush();
@@ -540,7 +541,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
     private void WriteStartTag()
     {
-        PutMarkup("<", Str(_pending.Prefix), Str(_pending.Local), default);
+        PutOpenTag(_pending);
         var span = _chars.WrittenSpan;
         for (var pass = 0; pass < (_canonical ? 1 : 2); pass++)
         {
@@ -593,13 +594,9 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         if (_depth == _open.Length)
         {
             Array.Resize(ref _open, _depth * 2);
-            Array.Resize(ref _openMark, _depth * 2);
-            Array.Resize(ref _openRender, _depth * 2);
         }
 
-        _open[_depth] = name;
-        _openMark[_depth] = mark;
-        _openRender[_depth] = renderMark;
+        _open[_depth] = new Frame(name, mark, renderMark);
         _depth++;
     }
 
