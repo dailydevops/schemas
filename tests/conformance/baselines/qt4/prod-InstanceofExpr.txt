@@ -12,6 +12,5 @@ prod-InstanceofExpr/instanceof404
 prod-InstanceofExpr/instanceof405
 prod-InstanceofExpr/instanceof406
 prod-InstanceofExpr/instanceof407
-prod-InstanceofExpr/instanceof408
 prod-InstanceofExpr/instanceof411
 prod-InstanceofExpr/instanceof412

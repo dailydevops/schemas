@@ -256,17 +256,45 @@ internal ref partial struct ExpressionParser
         }
 
         List<SequenceType> parameterTypes = [];
+        List<QualifiedName?>? parameterNames = null;
         if (_current.Kind != XPathTokenKind.RightParen)
         {
             do
             {
+                // XPath 4.0 [TypedFunctionParam]: an optional "$name as" before the sequence type; the name is ignored by matching.
+                QualifiedName? name = null;
+                if (_v40 && _current.Kind == XPathTokenKind.Dollar)
+                {
+                    _ = Advance();
+                    name = ParseVariableName();
+                    Expect(XPathTokenKind.As);
+                    parameterNames ??= [.. new QualifiedName?[parameterTypes.Count]];
+                    for (var i = 0; i < parameterNames.Count; i++)
+                    {
+                        if (
+                            parameterNames[i] is { } other
+                            && other.Prefix == name.Prefix
+                            && other.LocalName == name.LocalName
+                            && other.NamespaceUri == name.NamespaceUri
+                        )
+                        {
+                            throw XPathErrors.Exception(
+                                XPathErrorCodes.XQST0039,
+                                name.Location.Offset,
+                                name.Location.Length
+                            );
+                        }
+                    }
+                }
+
+                parameterNames?.Add(name);
                 parameterTypes.Add(ParseSequenceType());
             } while (Accept(XPathTokenKind.Comma));
         }
 
         Expect(XPathTokenKind.RightParen);
         Expect(XPathTokenKind.As);
-        return new TypedFunctionTest(Span(start), parameterTypes, ParseSequenceType());
+        return new TypedFunctionTest(Span(start), parameterTypes, ParseSequenceType(), parameterNames);
     }
 
     // [54] to [58]: the name of a type; a prefix is resolved later.
