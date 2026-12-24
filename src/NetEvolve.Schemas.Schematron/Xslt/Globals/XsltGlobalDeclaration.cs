@@ -32,27 +32,39 @@ internal sealed class XsltGlobalDeclaration : XsltExecutable
     /// <param name="owner">The owner that declared the global.</param>
     /// <param name="packages">What each owner sees of the used packages.</param>
     /// <returns>The declaration of the owner.</returns>
-    internal XsltGlobalDeclaration ForOwner(string owner, XsltPackageViews? packages)
+    /// <param name="supply">
+    /// The <c>xsl:with-param</c> of an <c>xsl:use-package</c> that supplies the value (#2900), read as a declaration, or <see langword="null"/>:
+    /// its value replaces the default, in the view of <paramref name="supplyOwner"/>, and the declared type stays that of the parameter.
+    /// </param>
+    /// <param name="supplyOwner">The owner of the using module that wrote <paramref name="supply"/>.</param>
+    internal XsltGlobalDeclaration ForOwner(
+        string owner,
+        XsltPackageViews? packages,
+        XsltGlobalDeclaration? supply = null,
+        string supplyOwner = XsltPackageViews.Principal
+    )
     {
         var key = XsltPackageViews.GlobalKey(owner, Name);
         var visible =
             packages?.GlobalNamesOf(string.Empty) is { } principal && principal.TryGetValue(key, out var written)
                 ? written
                 : string.Empty;
+        var source = supply?.Declaration ?? Declaration;
         return new XsltGlobalDeclaration(
             VariableKey.ToQName(key),
             new GlobalDeclaration(
                 key,
-                Declaration.Value,
+                source.Value,
                 Declaration.DeclaredType,
                 Declaration.IsParameter,
-                Declaration.IsRequired,
-                Declaration.Location,
-                Declaration.ContentSource,
-                Declaration.BaseUri,
+                supply is null && Declaration.IsRequired,
+                source.Location,
+                source.ContentSource,
+                source.BaseUri,
                 visible,
-                packages?.GlobalNamesOf(owner),
-                Declaration.ParameterName
+                packages?.GlobalNamesOf(supply is null ? owner : supplyOwner),
+                Declaration.ParameterName,
+                supply is not null
             )
         );
     }

@@ -87,6 +87,25 @@ internal static class XsltModuleCompiler
                 aliases.Add((declaration, alias));
             }
 
+            XsltGlobalDeclaration? supply = null;
+            if (declaration.Supply is { } supplied && executable is not null)
+            {
+                // The xsl:with-param is read as the declaration of the parameter: the same rules for name, select, and as.
+                var supplier = new XsltModuleDeclaration(
+                    supplied,
+                    declaration.SystemId,
+                    declaration.Precedence,
+                    declaration.FirstImported,
+                    declaration.SupplyOwner
+                );
+                supply = Compile(supplier, registry, compile, problems, declaration.Element) as XsltGlobalDeclaration;
+                if (supply is null)
+                {
+                    ok = false;
+                    continue;
+                }
+            }
+
             ok &=
                 executable is not null
                 && Merge(
@@ -103,7 +122,9 @@ internal static class XsltModuleCompiler
                     accumulators,
                     winners,
                     set.Packages,
-                    problems
+                    problems,
+                    supply,
+                    declaration.SupplyOwner
                 );
         }
 
@@ -190,13 +211,14 @@ internal static class XsltModuleCompiler
         XsltModuleDeclaration declaration,
         IXsltInstructionRegistry registry,
         XsltDeclarationCompiler compile,
-        IProblemSink problems
+        IProblemSink problems,
+        XPathNode? resolveAs = null
     )
     {
         if (
             !XsltElementResolver.TryResolve(
                 registry,
-                declaration.Element,
+                resolveAs ?? declaration.Element,
                 XsltPosition.Declaration,
                 declaration.SystemId,
                 out var instruction,
@@ -225,7 +247,9 @@ internal static class XsltModuleCompiler
         XsltAccumulatorTableBuilder accumulators,
         Dictionary<string, Winner> winners,
         XsltPackageViews? packages,
-        IProblemSink problems
+        IProblemSink problems,
+        XsltGlobalDeclaration? supply = null,
+        string supplyOwner = XsltPackageViews.Principal
     )
     {
         SchematronProblem problem;
@@ -280,7 +304,10 @@ internal static class XsltModuleCompiler
                 break;
             case XsltGlobalDeclaration declared:
                 // A global of a used package is planned under a key of its owner, so it meets no global of another owner.
-                var global = declaration.Owner.Length == 0 ? declared : declared.ForOwner(declaration.Owner, packages);
+                var global =
+                    declaration.Owner.Length == 0
+                        ? declared
+                        : declared.ForOwner(declaration.Owner, packages, supply, supplyOwner);
                 key = $"g|{global.Name.NamespaceName}|{global.Name.LocalName}";
                 if (globals.TryAdd(global, declaration.Precedence, out problem))
                 {

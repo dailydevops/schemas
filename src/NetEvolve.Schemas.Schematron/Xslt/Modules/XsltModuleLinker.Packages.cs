@@ -53,6 +53,7 @@ internal sealed partial class XsltModuleLinker
     private readonly Dictionary<string, Package?> _packages = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _uses = new(StringComparer.Ordinal);
     private readonly HashSet<string> _overridden = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _supplied = new(StringComparer.Ordinal);
 
     // The attribute sets that an xsl:override replaces, as owner and component key: a declaration of the using module that is homonymous with one is XTSE3055.
     private readonly HashSet<string> _overriddenSets = new(StringComparer.Ordinal);
@@ -81,7 +82,29 @@ internal sealed partial class XsltModuleLinker
         internal Dictionary<string, XsltPackageComponent> Components { get; } = new(StringComparer.Ordinal);
 
         internal string Id { get; set; } = string.Empty;
+
+        // The top-level xsl:param declarations of the package itself, by component key (#2900).
+        internal Dictionary<string, PackageParameter> Parameters { get; } = new(StringComparer.Ordinal);
     }
+
+    private sealed class PackageParameter
+    {
+        internal PackageParameter(XPathNode element, string owner, bool isStatic)
+        {
+            Element = element;
+            Owner = owner;
+            IsStatic = isStatic;
+        }
+
+        internal XPathNode Element { get; }
+
+        internal string Owner { get; }
+
+        internal bool IsStatic { get; }
+    }
+
+    // The keys of the parameters of the package that is being used: under xslt4 they are private, so a name in xsl:accept or xsl:override gets a precise message.
+    private HashSet<string> _parameterKeys = [];
 
     // Handles one xsl:use-package of the module of an owner; into holds the components of the package that is being read, or null for the principal module.
     private void UsePackage(XPathNode element, string owner, string? systemId, Package? into, int depth)
@@ -110,7 +133,16 @@ internal sealed partial class XsltModuleLinker
             return;
         }
 
-        if (!TryReadUseChildren(element, systemId, out var accepts, out var overrides, out var locations))
+        if (
+            !TryReadUseChildren(
+                element,
+                systemId,
+                out var accepts,
+                out var overrides,
+                out var locations,
+                out var supplies
+            )
+        )
         {
             return;
         }
@@ -120,11 +152,26 @@ internal sealed partial class XsltModuleLinker
             return;
         }
 
+        if (!SupplyParameters(supplies, package, systemId, owner, out var supplied))
+        {
+            return;
+        }
+
+        _parameterKeys = [.. package.Parameters.Keys];
         var accepted = Accept(package, accepts, systemId);
-        var overridden = overrides.Count > 0 || accepted?.Exists(c => c.Visibility == XsltVisibility.Abstract) == true;
+        var overridden =
+            overrides.Count > 0 || supplied || accepted?.Exists(c => c.Visibility == XsltVisibility.Abstract) == true;
         if (accepted is null || !TrackUses(accepted, overridden, package.Id, element, systemId))
         {
             return;
+        }
+
+        if (supplied)
+        {
+            foreach (var parameter in package.Parameters.Values)
+            {
+                _ = _supplied.Add(parameter.Owner);
+            }
         }
 
         if (overridden && !ApplyOverrides(overrides, element, accepted, systemId, into is not null))
@@ -166,6 +213,107 @@ internal sealed partial class XsltModuleLinker
         }
     }
 
+    private static bool IsStaticParameter(XPathNode item) =>
+        XsltElementReader.TryGetAttribute(item, "static", out var text) && text.Trim() is "yes" or "true" or "1";
+
+    // XSLT 4.0 draft, "Supplying Package Parameters": the xsl:with-param children give the value of the stylesheet parameters of the used package.
+    // A name that the package does not declare as a parameter is ignored. The value of a static parameter and a sequence constructor are not supported yet (#2900).
+    private bool SupplyParameters(
+        List<XPathNode> supplies,
+        Package package,
+        string? systemId,
+        string owner,
+        out bool supplied
+    )
+    {
+        supplied = false;
+        var ok = true;
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var with in supplies)
+        {
+            if (!XsltElementReader.TryGetAttribute(with, "name", out var written))
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeMissing,
+                    "The xsl:with-param element of xsl:use-package has no name attribute.",
+                    with,
+                    systemId
+                );
+                ok = false;
+                continue;
+            }
+
+            if (!XsltTemplateNames.TryExpand(with, written, _namespaces, out var name, out _, out _))
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The name '{written}' of the xsl:with-param element of xsl:use-package is not a valid name.",
+                    with,
+                    systemId
+                );
+                ok = false;
+                continue;
+            }
+
+            var key = XsltPackageComponent.KeyOf(XsltComponentKind.Variable, name, 0);
+            if (!names.Add(key))
+            {
+                Report(
+                    SchematronDiagnosticCodes.LetDuplicate,
+                    $"The parameter '{written}' is supplied more than once by the xsl:use-package.",
+                    with,
+                    systemId
+                );
+                ok = false;
+                continue;
+            }
+
+            if (!package.Parameters.TryGetValue(key, out var parameter))
+            {
+                continue;
+            }
+
+            if (parameter.IsStatic)
+            {
+                ok = ReportUnsupported(
+                    with,
+                    systemId,
+                    $"The xsl:with-param for the static parameter '{written}' of the used package is not supported yet: the value of a static parameter must be known before the modules are linked (#2900)."
+                );
+                continue;
+            }
+
+            if (HasBody(with))
+            {
+                ok = ReportUnsupported(
+                    with,
+                    systemId,
+                    $"The xsl:with-param '{written}' of xsl:use-package with a sequence constructor is not supported: use the select attribute (#2900)."
+                );
+                continue;
+            }
+
+            for (var i = 0; i < _placements.Count; i++)
+            {
+                var placement = _placements[i];
+                if (placement.Element.Equals(parameter.Element) && placement.Owner == parameter.Owner)
+                {
+                    _placements[i] = new Placement(
+                        placement.Element,
+                        placement.SystemId,
+                        placement.Level,
+                        placement.Owner,
+                        with,
+                        owner
+                    );
+                    supplied = true;
+                }
+            }
+        }
+
+        return ok;
+    }
+
     // A package has one instance per build, so an overridden package may be used only once (a per-use instance is a follow-up of #2344).
     private bool TrackUses(
         List<AcceptedComponent> accepted,
@@ -190,12 +338,12 @@ internal sealed partial class XsltModuleLinker
                 _uses[owner] = ++count;
             }
 
-            if (_overridden.Contains(owner) || (overrides && count > 1))
+            if (_overridden.Contains(owner) || _supplied.Contains(owner) || (overrides && count > 1))
             {
                 return ReportUnsupported(
                     element,
                     systemId,
-                    "A package that is overridden by an xsl:override must be used by exactly one xsl:use-package: a second use of the package is not supported."
+                    "A package that is overridden by an xsl:override or given a value by an xsl:with-param must be used by exactly one xsl:use-package: a second use of the package is not supported."
                 );
             }
         }
@@ -311,8 +459,10 @@ internal sealed partial class XsltModuleLinker
         {
             Report(
                 SchematronDiagnosticCodes.AttributeInvalid,
-                target is null
-                    ? $"The overriding {Describe(item)} '{signature.Name.LocalName}' matches no component that the package makes visible."
+                target is null && _parameterKeys.Contains(key)
+                        ? $"The overriding {Describe(item)} names the parameter '{signature.Name.LocalName}': a stylesheet parameter is always private and cannot be overridden under xslt4."
+                    : target is null
+                        ? $"The overriding {Describe(item)} '{signature.Name.LocalName}' matches no component that the package makes visible."
                     : $"The component '{signature.Name.LocalName}' is final and cannot be overridden.",
                 item,
                 systemId
@@ -594,12 +744,14 @@ internal sealed partial class XsltModuleLinker
         string? systemId,
         out List<XPathNode> accepts,
         out List<XPathNode> overrides,
-        out List<PackageLocation> locations
+        out List<PackageLocation> locations,
+        out List<XPathNode> supplies
     )
     {
         accepts = [];
         overrides = [];
         locations = [];
+        supplies = [];
         var ok = true;
         for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
@@ -615,6 +767,10 @@ internal sealed partial class XsltModuleLinker
             else if (XsltElementReader.IsXslt(child, "override"))
             {
                 overrides.Add(new XPathNode(child));
+            }
+            else if (_xslt4 && XsltElementReader.IsXslt(child, "with-param"))
+            {
+                supplies.Add(new XPathNode(child));
             }
             else if (_packageLocations && XsltElementReader.IsXslt(child, "package-location"))
             {
@@ -632,8 +788,10 @@ internal sealed partial class XsltModuleLinker
                 ok = false;
                 Report(
                     SchematronDiagnosticCodes.ElementMisplaced,
-                    _packageLocations
-                        ? "The xsl:use-package element may only have xsl:package-location, xsl:accept, and xsl:override children."
+                    _xslt4
+                            ? "The xsl:use-package element may only have xsl:package-location, xsl:with-param, xsl:accept, and xsl:override children."
+                        : _packageLocations
+                            ? "The xsl:use-package element may only have xsl:package-location, xsl:accept, and xsl:override children."
                         : "The xsl:use-package element may only have xsl:accept and xsl:override children.",
                     new XPathNode(child),
                     systemId,
@@ -996,6 +1154,13 @@ internal sealed partial class XsltModuleLinker
         var isVariable = kind == XsltComponentKind.Variable;
 
         var ok = TryReadVisibility(item, systemId, out var visibility);
+        // XSLT 4.0 draft, "Visibility of Components": a stylesheet parameter is always private, whatever its visibility attribute says.
+        var isParameter = _xslt4 && XsltElementReader.IsXslt(item.Node, "param");
+        if (isParameter)
+        {
+            visibility = XsltVisibility.Private;
+        }
+
         var isAbstract = visibility == XsltVisibility.Abstract;
         // XSLT 3.0 10.2.2: an abstract attribute set has no xsl:attribute children and no use-attribute-sets attribute.
         if (isAbstract && kind == XsltComponentKind.AttributeSet && HasAttributeSetBody(item))
@@ -1066,11 +1231,16 @@ internal sealed partial class XsltModuleLinker
                         component.Arity,
                         systemId,
                         visibility,
-                        visibility is XsltVisibility.Final or XsltVisibility.Abstract
-                            ? visibility
+                        isParameter ? XsltVisibility.Private
+                            : visibility is XsltVisibility.Final or XsltVisibility.Abstract ? visibility
                             : XsltVisibility.Public
                     )
                 );
+            }
+
+            if (isParameter && !package.Parameters.ContainsKey(key))
+            {
+                package.Parameters.Add(key, new PackageParameter(item, systemId, IsStaticParameter(item)));
             }
         }
 
@@ -1307,6 +1477,30 @@ internal sealed partial class XsltModuleLinker
         }
 
         var matched = new bool[tests.Count];
+        // A name of a parameter in xsl:accept is an error under xslt4; a wildcard skips the parameters (they are private anyway).
+        var named = new bool[tests.Count];
+        foreach (var parameter in package.Parameters.Keys)
+        {
+            var declared = package.Components[parameter];
+            _ = Selects(kind, declared) && tests.Matches(declared, named);
+        }
+
+        for (var i = 0; i < named.Length; i++)
+        {
+            named[i] = !named[i];
+        }
+
+        if (tests.FirstUnmatched(named) is { } parameterName)
+        {
+            Report(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                $"The name '{parameterName}' of the xsl:accept element is a parameter: a stylesheet parameter is always private and cannot be accepted or hidden under xslt4.",
+                accept,
+                systemId
+            );
+            return false;
+        }
+
         foreach (var component in package.Components.Values)
         {
             if (

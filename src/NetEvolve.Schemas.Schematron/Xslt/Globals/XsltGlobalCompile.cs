@@ -52,6 +52,8 @@ internal static class XsltGlobalCompile
             || XsltElementReader.IsXslt(parent, "transform")
             || XsltElementReader.IsXslt(parent, "package")
             || XsltElementReader.IsXslt(parent, "override")
+            // An xsl:with-param of an xsl:use-package is read as the declaration of the parameter it supplies (#2900).
+            || XsltElementReader.IsXslt(parent, "use-package")
             || IsSchematron(parent, "schema")
             || IsSchematron(parent, "library");
     }
