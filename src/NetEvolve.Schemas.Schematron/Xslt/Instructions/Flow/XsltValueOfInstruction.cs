@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 
+using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
 
@@ -49,6 +51,25 @@ internal sealed class XsltValueOfInstruction : IXsltInstruction
             out var separator,
             out var separatorTemplate
         );
+        var xslt4 = string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal);
+        AttributeValueTemplate? cdataTemplate = null;
+        if (xslt4)
+        {
+            ok &= FlowCompile.TryReadCdata(context, element, "xsl:value-of", out cdataTemplate);
+        }
+
+        // XSLT 4.0: neither a select attribute nor content gives a zero-length text node.
+        if (xslt4 && !hasSelect && !hasContent)
+        {
+            if (!ok)
+            {
+                return false;
+            }
+
+            executable = new XsltTextExecutable(string.Empty);
+            return true;
+        }
+
         if (hasSelect == hasContent)
         {
             XsltProblems.Report(
@@ -86,7 +107,8 @@ internal sealed class XsltValueOfInstruction : IXsltInstruction
             separator ?? (hasSelect ? " " : string.Empty),
             separatorTemplate,
             XsltElementResolver.LocationOf(element, null),
-            slotEnd
+            slotEnd,
+            cdataTemplate
         );
         return true;
     }

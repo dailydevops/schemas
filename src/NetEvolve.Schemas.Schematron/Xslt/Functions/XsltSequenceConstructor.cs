@@ -30,13 +30,15 @@ internal static class XsltSequenceConstructor
     /// <param name="names">The visible variable names, slot by slot; the names of the local variables are appended in order.</param>
     /// <param name="body">The compiled sequence constructor when the result is <see langword="true"/>.</param>
     /// <param name="stopBefore">The local name of the XSLT element that ends the constructor, such as <see langword="catch"/> in <c>xsl:try</c>; <see langword="null"/> for none.</param>
+    /// <param name="preserveWhitespace"><see langword="true"/> to keep the white space text nodes, as for the content of <c>xsl:text</c> (XSLT 4.0).</param>
     /// <returns><see langword="true"/> when every child compiled.</returns>
     internal static bool TryCompile(
         XsltCompileContext context,
         XmlNode first,
         List<string> names,
         out XsltBodyExecutable body,
-        string? stopBefore = null
+        string? stopBefore = null,
+        bool preserveWhitespace = false
     )
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -74,7 +76,7 @@ internal static class XsltSequenceConstructor
 
             ok &= node.Kind switch
             {
-                XmlNodeKind.Text => TryCompileText(context, node, names, instructions),
+                XmlNodeKind.Text => TryCompileText(context, node, names, instructions, preserveWhitespace),
                 XmlNodeKind.Element => TryCompileElement(context, node, names, instructions),
                 _ => true,
             };
@@ -98,10 +100,11 @@ internal static class XsltSequenceConstructor
         XsltCompileContext context,
         XmlNode text,
         List<string> names,
-        List<XsltExecutable> instructions
+        List<XsltExecutable> instructions,
+        bool preserveWhitespace
     )
     {
-        if (XsltElementReader.IsWhitespace(text.StringValue))
+        if (!preserveWhitespace && XsltElementReader.IsWhitespace(text.StringValue))
         {
             return true;
         }
