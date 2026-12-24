@@ -19,7 +19,7 @@ internal sealed class XsltIfInstruction : IXsltInstruction
         ArgumentNullException.ThrowIfNull(context);
 
         problem = default;
-        var ok = FlowCompile.TryReadBranch(context, context.Element, "xsl:if", out var branch);
+        var ok = FlowCompile.TryReadBranch(context, context.Element, "xsl:if", out var branch, thenElse: true);
         executable = ok ? branch : null!;
         return ok;
     }

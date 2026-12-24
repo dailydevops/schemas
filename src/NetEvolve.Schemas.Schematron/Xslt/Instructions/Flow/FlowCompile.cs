@@ -86,12 +86,14 @@ internal static class FlowCompile
     /// <param name="element">The element.</param>
     /// <param name="elementName">The element as written in a message, such as <c>xsl:when</c>.</param>
     /// <param name="branch">The compiled branch when the result is <see langword="true"/>.</param>
+    /// <param name="thenElse"><see langword="true"/> to read then and else under the <c>xslt4</c> binding (XSLT 4.0, <c>xsl:if</c>).</param>
     /// <returns><see langword="true"/> when the element compiled.</returns>
     internal static bool TryReadBranch(
         XsltCompileContext context,
         XPathNode element,
         string elementName,
-        out XsltIfExecutable branch
+        out XsltIfExecutable branch,
+        bool thenElse = false
     )
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -115,14 +117,73 @@ internal static class FlowCompile
             ok = false;
         }
 
+        QueryExpression? then = null;
+        QueryExpression? otherwise = null;
+        if (thenElse && string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal))
+        {
+            ok &= TryReadThenElse(context, element, out then, out otherwise);
+        }
+
         ok &= TryCompileBody(context, element.Node.FirstChild, out var body, out var slotEnd);
         if (!ok)
         {
             return false;
         }
 
-        branch = new XsltIfExecutable(test!, body, slotEnd);
+        branch = new XsltIfExecutable(test!, body, slotEnd, then, otherwise);
         return true;
+    }
+
+    // The then and else attributes of xsl:if (XSLT 4.0): then excludes a sequence constructor.
+    private static bool TryReadThenElse(
+        XsltCompileContext context,
+        XPathNode element,
+        out QueryExpression? then,
+        out QueryExpression? otherwise
+    )
+    {
+        then = null;
+        otherwise = null;
+        var ok = true;
+        if (XsltElementReader.TryGetAttribute(element, "then", out var thenText))
+        {
+            if (HasContent(element))
+            {
+                Report(
+                    context,
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    "The xsl:if element has both a then attribute and a sequence constructor.",
+                    element,
+                    MisplacedConstraint
+                );
+                ok = false;
+            }
+
+            ok &= TryCompileExpression(context, thenText, QueryExpressionKind.Value, out then);
+        }
+
+        if (XsltElementReader.TryGetAttribute(element, "else", out var elseText))
+        {
+            ok &= TryCompileExpression(context, elseText, QueryExpressionKind.Value, out otherwise);
+        }
+
+        return ok;
+    }
+
+    private static bool HasContent(XPathNode element)
+    {
+        for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (
+                child.Kind == XmlNodeKind.Element
+                || (child.Kind == XmlNodeKind.Text && !XsltElementReader.IsWhitespace(child.StringValue))
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Reads an attribute whose value must be a constant (see the limitation of the class).</summary>
