@@ -615,7 +615,8 @@ internal sealed class XsltDeclarations
                 XsltPosition.Instruction,
                 null,
                 out var instruction,
-                out var found
+                out var found,
+                string.Equals(binding.Name, "xslt4", StringComparison.Ordinal)
             )
         )
         {
@@ -876,6 +877,11 @@ internal sealed class XsltDeclarations
             return null;
         }
 
+        if (!XsltUnreadAttributes.Check(element, _binding, systemId, problems))
+        {
+            return null;
+        }
+
         XsltExecutable? Child(XPathNode child, QueryStaticScope inner)
         {
             if (
@@ -885,7 +891,8 @@ internal sealed class XsltDeclarations
                     XsltPosition.Instruction,
                     systemId,
                     out var resolved,
-                    out var found
+                    out var found,
+                    string.Equals(_binding.Name, "xslt4", StringComparison.Ordinal)
                 )
             )
             {
