@@ -114,5 +114,13 @@ internal static class Registration
         builder.Declare("sort-by", "array(*)");
         builder.Declare("sort-with", "array(*)");
         builder.Declare("items", "item()*");
+
+        // The callback signatures of the XPath 4.0 draft (qt4cg/qtspecs f0c99407) for the V40 overloads; a callback may declare fewer parameters (#2973).
+        builder.DeclareParameter("for-each", 1, "function(item()*, xs:integer) as item()*", V40);
+        builder.DeclareParameter("filter", 1, "function(item()*, xs:integer) as xs:boolean?", V40);
+        builder.DeclareParameter("fold-left", 2, "function(item()*, item()*, xs:integer) as item()*", V40);
+        builder.DeclareParameter("fold-right", 2, "function(item()*, item()*, xs:integer) as item()*", V40);
+        builder.DeclareParameter("for-each-pair", 2, "function(item()*, item()*, xs:integer) as item()*", V40);
+        builder.DeclareParameter("sort", 2, "(function(item()*) as xs:anyAtomicType*)?", V40);
     }
 }
