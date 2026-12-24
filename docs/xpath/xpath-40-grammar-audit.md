@@ -130,8 +130,8 @@ The ternary `C ?? T !! E` is parsed under `V40` but is not a production of the p
 | `PrimaryExpr` | supported | `1` | `Syntax/Parser/XPathParserTests.cs` |
 | `Literal` | supported | `1.5` | `Syntax/Parser/XPathParserTests.cs` |
 | `NumericLiteral` | gap | `0xFF` | failing test described in #2837 |
-| `QNameLiteral` | gap | `#xs:integer` | failing test described in #2838 |
-| `MarkedNCName` | gap | `#a` | failing test described in #2838 |
+| `QNameLiteral` | supported | `#xs:integer` | `Syntax/V40/XPath40QNameLiteralTests.cs` |
+| `MarkedNCName` | supported | `#a` | `Syntax/V40/XPath40QNameLiteralTests.cs` |
 | `VarRef` | supported | `$x` | `Syntax/Parser/XPathParserTests.cs` |
 | `ParenthesizedExpr` | supported | `(1)` | `Syntax/Parser/XPathParserTests.cs` |
 | `ContextValueRef` | supported | `.` | `Syntax/Parser/XPathParserTests.cs` |

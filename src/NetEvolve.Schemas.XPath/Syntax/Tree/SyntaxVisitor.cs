@@ -195,6 +195,10 @@ internal abstract class SyntaxVisitor
     /// <param name="node">The node.</param>
     public virtual void VisitStringTemplateExpression(StringTemplateExpression node) { }
 
+    /// <summary>Visits a <see cref="QNameLiteral"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitQNameLiteral(QNameLiteral node) { }
+
     /// <summary>Visits a <see cref="ArgumentPlaceholder"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitArgumentPlaceholder(ArgumentPlaceholder node) { }

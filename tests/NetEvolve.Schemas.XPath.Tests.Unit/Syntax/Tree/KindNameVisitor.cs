@@ -103,6 +103,9 @@ internal sealed class KindNameVisitor : SyntaxVisitor<string>
 
     public override string? VisitOtherwiseExpression(OtherwiseExpression node) => nameof(OtherwiseExpression);
 
+    public override string? VisitQNameLiteral(QNameLiteral node) => nameof(QNameLiteral);
+
+    /// <inheritdoc />
     public override string? VisitStringTemplateExpression(StringTemplateExpression node) =>
         nameof(StringTemplateExpression);
 

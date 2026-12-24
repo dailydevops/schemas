@@ -344,6 +344,24 @@ internal ref partial struct ExpressionParser
         return new NamedFunctionReference(Span(nameToken.Span.Offset), name, value);
     }
 
+    // XPath 4.0 [QNameLiteral] and [MarkedNCName]: "#" and an EQName with no whitespace in between. The prefix of a
+    // prefixed name is resolved when the expression is lowered.
+    private QNameLiteral ParseQNameLiteral()
+    {
+        var hash = Advance();
+        var nameToken = _current;
+        if (
+            nameToken.Kind is not (XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName)
+            || nameToken.Span.Offset != hash.Span.Offset + hash.Span.Length
+        )
+        {
+            throw Unexpected();
+        }
+
+        _ = Advance();
+        return new QNameLiteral(Span(hash.Span.Offset), CreateName(nameToken));
+    }
+
     // XPath 3.1 [Lookup] and [UnaryLookup]: "?" and a key specifier, which is a name, an integer, "*", or a
     // parenthesized expression. The lexer reads the name after the "?" as a plain name, so "?div" is not an operator.
     private LookupExpression ParseLookup(int start, Expression? operand)
@@ -573,6 +591,8 @@ internal ref partial struct ExpressionParser
                 return new StringLiteral(token.Span, UnquoteString(token));
             case XPathTokenKind.Backtick:
                 return ParseStringTemplate();
+            case XPathTokenKind.Hash when _v40:
+                return ParseQNameLiteral();
             case XPathTokenKind.Dollar:
                 _ = Advance();
                 var variable = ParseVariableName();
