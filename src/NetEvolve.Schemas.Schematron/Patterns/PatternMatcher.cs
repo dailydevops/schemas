@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The one pattern matcher of the package: it decides whether a node matches a rule context, and later serves
@@ -44,33 +45,31 @@ internal sealed class PatternMatcher : IPatternMatcher
     }
 
     /// <summary>
-    /// Matches a node and answers the highest default priority among the alternatives that match: a union pattern stands for one rule per
-    /// alternative (XSLT 2.0 section 6.4).
+    /// Matches an item that is a node or not (XSLT 4.0 draft) and answers the highest default priority among the alternatives that match.
     /// </summary>
     /// <param name="compiled">The pattern this matcher compiled.</param>
     /// <param name="run">The run that evaluates the predicates.</param>
-    /// <param name="candidate">The node.</param>
+    /// <param name="candidate">The item.</param>
     /// <param name="matched">Whether an alternative matches.</param>
     /// <param name="priority">The highest default priority of a matching alternative; zero when none matches.</param>
-    /// <returns><see cref="QueryStatus.Problem"/> when a predicate failed.</returns>
-    internal static QueryStatus MatchesWithPriority(
+    /// <returns><see cref="QueryStatus.Problem"/> when a problem occurred that no pattern can mask.</returns>
+    internal static QueryStatus MatchesItemWithPriority(
         CompiledPattern compiled,
         IQueryRun run,
-        in XPathNode candidate,
+        in XdmItem candidate,
         out bool matched,
         out decimal priority
     )
     {
         ArgumentNullException.ThrowIfNull(compiled);
         ArgumentNullException.ThrowIfNull(run);
-        ArgumentNullException.ThrowIfNull(candidate.Tree);
 
         var plan = (PatternPlan)compiled;
         matched = false;
         priority = 0m;
         for (var i = 0; i < plan.Alternatives.Length; i++)
         {
-            var status = plan.Alternatives[i].Matches(run, in candidate, out var hit);
+            var status = plan.Alternatives[i].MatchesItem(run, in candidate, out var hit);
             if (status != QueryStatus.Ok)
             {
                 return status;
@@ -86,28 +85,50 @@ internal sealed class PatternMatcher : IPatternMatcher
         return QueryStatus.Ok;
     }
 
-    /// <summary>
-    /// Matches an atomic item (XSLT 3.0 section 5.5): only the context item pattern <c>.</c> matches one, with its default priority.
-    /// </summary>
+    /// <summary>Matches an item against the alternatives of a plan; a dynamic error is a non-match (XSLT 4.0 draft, "Errors in Patterns").</summary>
+    /// <param name="plan">The plan.</param>
+    /// <param name="run">The run that evaluates the predicates.</param>
+    /// <param name="candidate">The item.</param>
+    /// <param name="matched">Whether an alternative matches.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> for a problem that no pattern can mask.</returns>
+    internal static QueryStatus MatchesItemOf(PatternPlan plan, IQueryRun run, in XdmItem candidate, out bool matched)
+    {
+        var alternatives = plan.Alternatives;
+        for (var i = 0; i < alternatives.Length; i++)
+        {
+            var status = alternatives[i].MatchesItem(run, in candidate, out matched);
+            if (status != QueryStatus.Ok)
+            {
+                return ItemPatternAlternative.Absorb(run, status, out matched);
+            }
+
+            if (matched)
+            {
+                return QueryStatus.Ok;
+            }
+        }
+
+        matched = false;
+        return QueryStatus.Ok;
+    }
+
+    /// <summary>Determines whether a pattern has an item pattern form (XSLT 4.0 draft), which matches an item that is not a node.</summary>
     /// <param name="compiled">The pattern this matcher compiled.</param>
-    /// <param name="matched">Whether an alternative is the context item pattern.</param>
-    /// <param name="priority">The priority of the context item pattern; zero when none matches.</param>
-    /// <remarks>A predicate on the context item pattern (<c>.[. gt 1]</c> or a type test) is not evaluated for atomic items yet.</remarks>
-    internal static void MatchesAtomic(CompiledPattern compiled, out bool matched, out decimal priority)
+    /// <returns><see langword="true"/> when an alternative is the context item pattern, or an atomic, map, or array pattern, of XSLT 4.0.</returns>
+    internal static bool HasItemForms(CompiledPattern compiled)
     {
         ArgumentNullException.ThrowIfNull(compiled);
 
-        var plan = (PatternPlan)compiled;
-        matched = false;
-        priority = 0m;
-        for (var i = 0; i < plan.Alternatives.Length; i++)
+        var alternatives = ((PatternPlan)compiled).Alternatives;
+        for (var i = 0; i < alternatives.Length; i++)
         {
-            if (plan.Alternatives[i] is AnyNodePatternAlternative && (!matched || plan.Priorities[i] > priority))
+            if (alternatives[i] is ItemPatternAlternative)
             {
-                matched = true;
-                priority = plan.Priorities[i];
+                return true;
             }
         }
+
+        return false;
     }
 
     /// <inheritdoc />
@@ -128,6 +149,15 @@ internal sealed class PatternMatcher : IPatternMatcher
 
         var text = pattern;
         var locator = new PatternLocator(text, scope.BaseUri);
+        if (
+            string.Equals(_binding.Name, "xslt4", StringComparison.Ordinal)
+            && ItemPatternParser.TryClassify(text, 0, out var itemKind)
+            && (itemKind != ItemPatternKind.AnyItem || (use == PatternUse.TemplateMatch && IsOnlyContextItem(text)))
+        )
+        {
+            return TryCompileItem(text, use, scope, locator, itemKind, out compiled, out problem);
+        }
+
         if (!XPathParser.TryParse(pattern, out var tree, out var syntaxError))
         {
             problem = new SchematronProblem(
@@ -162,6 +192,75 @@ internal sealed class PatternMatcher : IPatternMatcher
         return true;
     }
 
+    // The context item pattern with predicates is an item pattern only when nothing else follows; ". | b" and the like are node patterns.
+    private static bool IsOnlyContextItem(string text) =>
+        ItemPatternParser.TryParse(text, 0, out var syntax, out _, out _) && text.AsSpan(syntax.End).Trim().IsEmpty;
+
+    // The item pattern forms of the XSLT 4.0 draft are read by their own parser; a node pattern is not, it stays with the XPath parser.
+    private bool TryCompileItem(
+        string text,
+        PatternUse use,
+        QueryStaticScope scope,
+        PatternLocator locator,
+        ItemPatternKind kind,
+        out CompiledPattern compiled,
+        out SchematronProblem problem
+    )
+    {
+        compiled = null!;
+        var form = kind switch
+        {
+            ItemPatternKind.AnyItem => "context item",
+            ItemPatternKind.Atomic => "atomic",
+            ItemPatternKind.Map => "map",
+            ItemPatternKind.Array => "array",
+            ItemPatternKind.Record => "record",
+            _ => "jnode",
+        };
+        if (use != PatternUse.TemplateMatch && kind is not (ItemPatternKind.Record or ItemPatternKind.JNode))
+        {
+            problem = new SchematronProblem(
+                SchematronDiagnosticCodes.PatternUnsupported,
+                $"The {form} pattern is supported in the match attribute of xsl:template only.",
+                locator.Locate(0),
+                form
+            );
+            return false;
+        }
+
+        if (!ItemPatternParser.TryParse(text, 0, out var syntax, out var message, out var offset))
+        {
+            problem = new SchematronProblem(
+                SchematronDiagnosticCodes.ExpressionInvalid,
+                $"The {form} pattern is not valid: {message}",
+                locator.Locate(offset),
+                "XPST0003"
+            );
+            return false;
+        }
+
+        var rest = text.AsSpan(syntax.End).Trim();
+        if (!rest.IsEmpty)
+        {
+            problem = new SchematronProblem(
+                SchematronDiagnosticCodes.ExpressionInvalid,
+                $"The {form} pattern is followed by text that is not part of it ('{rest.ToString()}'); item patterns cannot be combined by a union or a path.",
+                locator.Locate(syntax.End),
+                "XPST0003"
+            );
+            return false;
+        }
+
+        var builder = new ItemPatternBuilder(_binding, this, use, scope, StaticContextOf(scope), locator);
+        if (!builder.TryBuild(syntax, out var plan, out problem))
+        {
+            return false;
+        }
+
+        compiled = plan;
+        return true;
+    }
+
     /// <inheritdoc />
     public QueryStatus Matches(CompiledPattern compiled, IQueryRun run, in XPathNode candidate, out bool matched)
     {
@@ -181,6 +280,15 @@ internal sealed class PatternMatcher : IPatternMatcher
 
         matched = false;
         return QueryStatus.Ok;
+    }
+
+    /// <inheritdoc />
+    public QueryStatus Matches(CompiledPattern compiled, IQueryRun run, in XdmItem candidate, out bool matched)
+    {
+        ArgumentNullException.ThrowIfNull(compiled);
+        ArgumentNullException.ThrowIfNull(run);
+
+        return MatchesItemOf((PatternPlan)compiled, run, in candidate, out matched);
     }
 
     // One matcher serves one build and the registry may share it between threads, so the memo is one immutable entry, published with

@@ -198,7 +198,7 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
         if (
             new PatternMatcher(binding).TryCompile(
                 text,
-                PatternUse.KeyMatch,
+                PatternUse.TemplateMatch,
                 context.Scope,
                 out var compiled,
                 out var found
