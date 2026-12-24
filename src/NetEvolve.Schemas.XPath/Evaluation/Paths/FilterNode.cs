@@ -36,6 +36,9 @@ internal sealed class FilterNode : ExecutableNode, IOrderedNodeSequence
     /// <summary>Gets the predicates that are evaluated per item, after the cutoff.</summary>
     public IReadOnlyList<ExecutableNode> Predicates => _predicates;
 
+    /// <summary>Gets the predicates as the array of the node, for the optimization stage, which reads it and never changes it.</summary>
+    internal ExecutableNode[] PredicateArray => _predicates;
+
     /// <summary>Gets the positional predicate that was split off the front of the predicates, <see langword="null"/> for none.</summary>
     public PositionalCutoff? Cutoff => _cutoff;
 

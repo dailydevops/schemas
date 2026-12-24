@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Compilation.Optimization;
 
 using System;
-using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
@@ -19,17 +18,6 @@ using NetEvolve.Schemas.XPath.Evaluation.Paths;
 internal static class PositionalCutoffRewrite
 {
     private const long Bound = 1_000_000_000;
-
-    /// <summary>Rewrites a filter expression or a path.</summary>
-    /// <param name="node">The lowered node.</param>
-    /// <returns>The rewritten node, or the node itself.</returns>
-    public static ExecutableNode Rewrite(ExecutableNode node) =>
-        node switch
-        {
-            FilterNode { Cutoff: null } filter when filter.Predicates.Count > 0 => RewriteFilter(filter),
-            PathNode path => RewritePath(path),
-            _ => node,
-        };
 
     /// <summary>Recognizes a positional predicate.</summary>
     /// <param name="predicate">The lowered predicate.</param>
@@ -109,9 +97,13 @@ internal static class PositionalCutoffRewrite
         }
     }
 
-    private static FilterNode RewriteFilter(FilterNode filter)
+    /// <summary>Splits a positional predicate off the front of the predicates of a filter.</summary>
+    /// <param name="filter">The lowered filter.</param>
+    /// <returns>The filter itself, or the filter with the cutoff.</returns>
+    public static FilterNode RewriteFilter(FilterNode filter)
     {
-        if (!TryRecognize(filter.Predicates[0], out var cutoff))
+        var predicates = filter.PredicateArray;
+        if (filter.Cutoff is not null || predicates.Length == 0 || !TryRecognize(predicates[0], out var cutoff))
         {
             return filter;
         }
@@ -122,31 +114,35 @@ internal static class PositionalCutoffRewrite
             _ = path.TryLimit(cutoff.Budget);
         }
 
-        return new FilterNode(filter.Primary, Skip(filter.Predicates), cutoff);
+        return new FilterNode(filter.Primary, Skip(predicates), cutoff);
     }
 
-    private static PathNode RewritePath(PathNode path)
+    /// <summary>Splits a positional predicate off the front of the predicates of each step of a path.</summary>
+    /// <param name="path">The lowered path.</param>
+    /// <returns>The path itself, or the path over the steps with the cutoff.</returns>
+    public static PathNode RewritePath(PathNode path)
     {
+        var original = path.StepArray;
         PathStep[]? steps = null;
-        for (var i = 0; i < path.Steps.Count; i++)
+        for (var i = 0; i < original.Length; i++)
         {
-            if (
-                path.Steps[i] is AxisPathStep { Cutoff: null } step
-                && step.Predicates.Count > 0
-                && TryRecognize(step.Predicates[0], out var cutoff)
-            )
+            if (original[i] is AxisPathStep { Cutoff: null } step)
             {
-                steps ??= Copy(path.Steps);
-                steps[i] = step.With(Skip(step.Predicates), cutoff);
+                var predicates = step.PredicateArray;
+                if (predicates.Length > 0 && TryRecognize(predicates[0], out var cutoff))
+                {
+                    steps ??= Copy(original);
+                    steps[i] = step.With(Skip(predicates), cutoff);
+                }
             }
         }
 
         return steps is null ? path : path.WithSteps(steps);
     }
 
-    private static PathStep[] Copy(IReadOnlyList<PathStep> steps)
+    private static PathStep[] Copy(PathStep[] steps)
     {
-        var copy = new PathStep[steps.Count];
+        var copy = new PathStep[steps.Length];
         for (var i = 0; i < copy.Length; i++)
         {
             copy[i] = steps[i];
@@ -155,9 +151,9 @@ internal static class PositionalCutoffRewrite
         return copy;
     }
 
-    private static ExecutableNode[] Skip(IReadOnlyList<ExecutableNode> predicates)
+    private static ExecutableNode[] Skip(ExecutableNode[] predicates)
     {
-        var rest = new ExecutableNode[predicates.Count - 1];
+        var rest = new ExecutableNode[predicates.Length - 1];
         for (var i = 0; i < rest.Length; i++)
         {
             rest[i] = predicates[i + 1];
