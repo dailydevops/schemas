@@ -25,6 +25,10 @@
     {
         bool TryLookup(in NetEvolve.Schemas.XPath.Api.XPathQName name, in NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence values, in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node, bool subtree, out NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence nodes);
     }
+    public interface IXPathOptionsAwareResourceResolver : NetEvolve.Schemas.Resources.IResourceResolver, NetEvolve.Schemas.XPath.Abstractions.IXPathResourceResolver
+    {
+        NetEvolve.Schemas.Resources.ResourceResult Resolve(in NetEvolve.Schemas.Resources.ResourceRequest request, NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions options, System.Threading.CancellationToken cancellationToken);
+    }
     public interface IXPathResourceResolver : NetEvolve.Schemas.Resources.IResourceResolver { }
     public interface IXPathSchemaProvider
     {
@@ -74,6 +78,22 @@
         public string Percent { get; set; }
         public string ZeroDigit { get; set; }
     }
+    public sealed class XPathDocumentLoadOptions
+    {
+        public bool DtdValidation { get; }
+        public bool RetainLocation { get; }
+        public NetEvolve.Schemas.XPath.Abstractions.XPathSpaceStripping StripSpace { get; }
+        public bool TrustExternal { get; }
+        public bool UseXsiSchemaLocation { get; }
+        public bool XInclude { get; }
+        public static NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions Default { get; }
+        public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithDtdValidation(bool value) { }
+        public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithRetainLocation(bool value) { }
+        public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithStripSpace(NetEvolve.Schemas.XPath.Abstractions.XPathSpaceStripping value) { }
+        public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithTrustExternal(bool value) { }
+        public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithUseXsiSchemaLocation(bool value) { }
+        public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithXInclude(bool value) { }
+    }
     public sealed class XPathHostSlots
     {
         public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence? CurrentGroup { get; set; }
@@ -104,6 +124,12 @@
         Atomic = 0,
         List = 1,
         Union = 2,
+    }
+    public enum XPathSpaceStripping
+    {
+        Conditional = 0,
+        None = 1,
+        All = 2,
     }
 }
 namespace NetEvolve.Schemas.XPath.Api

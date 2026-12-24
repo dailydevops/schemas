@@ -1,0 +1,122 @@
+namespace NetEvolve.Schemas.XPath.Abstractions;
+
+using System;
+
+/// <summary>
+/// The per-call options of a document load: the options that <c>fn:doc</c> and <c>document()</c> take in XPath 4.0 and XSLT 4.0, and that
+/// <c>xsl:source-document</c> and <c>xsl:merge-source</c> take as attributes. The type is immutable; <see cref="Default"/> holds the
+/// defaults of the specification and every <c>With</c> method returns a copy, so the type can grow without breaking callers.
+/// </summary>
+/// <remarks>
+/// The options never widen what a resolver serves: a resolver that denies a resource denies it under every option set (deny by default).
+/// Limitation: the loader does not honor the options yet; they only separate the pooled documents and reach an
+/// <see cref="IXPathOptionsAwareResourceResolver"/>. The behavior follows with the later slices of #2986.
+/// </remarks>
+public sealed class XPathDocumentLoadOptions
+{
+    private XPathDocumentLoadOptions() { }
+
+    /// <summary>Gets the options with every option at its default: nothing is validated, included or trusted.</summary>
+    public static XPathDocumentLoadOptions Default { get; } = new();
+
+    /// <summary>Gets a value indicating whether DTD validation takes place (<c>dtd-validation</c>, default <see langword="false"/>).</summary>
+    public bool DtdValidation { get; private set; }
+
+    /// <summary>Gets a value indicating whether location information is requested for the nodes (<c>retain-location</c>, default <see langword="false"/>).</summary>
+    public bool RetainLocation { get; private set; }
+
+    /// <summary>Gets how whitespace-only text nodes are handled (<c>strip-space</c>, default <see cref="XPathSpaceStripping.Conditional"/>).</summary>
+    public XPathSpaceStripping StripSpace { get; private set; }
+
+    /// <summary>Gets a value indicating whether processing may fetch further external resources (<c>trust-external</c>, default <see langword="false"/>); it never overrides a refusal of the resolver.</summary>
+    public bool TrustExternal { get; private set; }
+
+    /// <summary>Gets a value indicating whether schema hints of the document are used (<c>use-xsi-schema-location</c>, default <see langword="false"/>).</summary>
+    public bool UseXsiSchemaLocation { get; private set; }
+
+    /// <summary>Gets a value indicating whether <c>xi:include</c> elements are expanded (<c>xinclude</c>, default <see langword="false"/>).</summary>
+    public bool XInclude { get; private set; }
+
+    /// <summary>Gets the part of a pool key that the options contribute: the zero-length string for <see cref="Default"/>, a stable text of the set options otherwise.</summary>
+    internal string CacheKey =>
+        !DtdValidation
+        && !RetainLocation
+        && StripSpace == XPathSpaceStripping.Conditional
+        && !TrustExternal
+        && !UseXsiSchemaLocation
+        && !XInclude
+            ? string.Empty
+            : string.Concat(
+                DtdValidation ? "d" : "-",
+                RetainLocation ? "l" : "-",
+                StripSpace switch
+                {
+                    XPathSpaceStripping.None => "n",
+                    XPathSpaceStripping.All => "a",
+                    _ => "-",
+                },
+                TrustExternal ? "t" : "-",
+                UseXsiSchemaLocation ? "x" : "-",
+                XInclude ? "i" : "-"
+            );
+
+    /// <summary>Returns options with the <c>dtd-validation</c> option set.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The options; this instance when the value does not change.</returns>
+    public XPathDocumentLoadOptions WithDtdValidation(bool value) =>
+        value == DtdValidation ? this : Copy(this, o => o.DtdValidation = value);
+
+    /// <summary>Returns options with the <c>retain-location</c> option set.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The options; this instance when the value does not change.</returns>
+    public XPathDocumentLoadOptions WithRetainLocation(bool value) =>
+        value == RetainLocation ? this : Copy(this, o => o.RetainLocation = value);
+
+    /// <summary>Returns options with the <c>strip-space</c> option set.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The options; this instance when the value does not change.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a member of <see cref="XPathSpaceStripping"/>.</exception>
+    public XPathDocumentLoadOptions WithStripSpace(XPathSpaceStripping value)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan((int)value, (int)XPathSpaceStripping.Conditional);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)value, (int)XPathSpaceStripping.All);
+
+        return value == StripSpace ? this : Copy(this, o => o.StripSpace = value);
+    }
+
+    /// <summary>Returns options with the <c>trust-external</c> option set.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The options; this instance when the value does not change.</returns>
+    public XPathDocumentLoadOptions WithTrustExternal(bool value) =>
+        value == TrustExternal ? this : Copy(this, o => o.TrustExternal = value);
+
+    /// <summary>Returns options with the <c>use-xsi-schema-location</c> option set.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The options; this instance when the value does not change.</returns>
+    public XPathDocumentLoadOptions WithUseXsiSchemaLocation(bool value) =>
+        value == UseXsiSchemaLocation ? this : Copy(this, o => o.UseXsiSchemaLocation = value);
+
+    /// <summary>Returns options with the <c>xinclude</c> option set.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The options; this instance when the value does not change.</returns>
+    public XPathDocumentLoadOptions WithXInclude(bool value) =>
+        value == XInclude ? this : Copy(this, o => o.XInclude = value);
+
+    private static XPathDocumentLoadOptions Copy(
+        XPathDocumentLoadOptions source,
+        Action<XPathDocumentLoadOptions> change
+    )
+    {
+        var copy = new XPathDocumentLoadOptions
+        {
+            DtdValidation = source.DtdValidation,
+            RetainLocation = source.RetainLocation,
+            StripSpace = source.StripSpace,
+            TrustExternal = source.TrustExternal,
+            UseXsiSchemaLocation = source.UseXsiSchemaLocation,
+            XInclude = source.XInclude,
+        };
+        change(copy);
+        return copy;
+    }
+}

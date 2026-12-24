@@ -80,10 +80,25 @@ internal abstract class DocumentFunction : NodeFunction
     /// <param name="reference">The reference as written.</param>
     /// <param name="tree">The document when the result is <see cref="DocumentStatus.Loaded"/>.</param>
     /// <returns>The status.</returns>
-    protected DocumentStatus TryLoad(XPathEvaluationContext context, string reference, out XmlDocumentTree? tree)
+    protected DocumentStatus TryLoad(XPathEvaluationContext context, string reference, out XmlDocumentTree? tree) =>
+        TryLoad(context, reference, XPathDocumentLoadOptions.Default, out tree);
+
+    /// <summary>Gets the document of a reference under the options of the load, from the pool of the context, loading it through the resolver of the context on first use.</summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="reference">The reference as written.</param>
+    /// <param name="loadOptions">The options of the load; <see cref="XPathDocumentLoadOptions.Default"/> loads exactly what the overload without options loads.</param>
+    /// <param name="tree">The document when the result is <see cref="DocumentStatus.Loaded"/>.</param>
+    /// <returns>The status.</returns>
+    protected DocumentStatus TryLoad(
+        XPathEvaluationContext context,
+        string reference,
+        XPathDocumentLoadOptions loadOptions,
+        out XmlDocumentTree? tree
+    )
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reference);
+        ArgumentNullException.ThrowIfNull(loadOptions);
 
         tree = null;
         var status = ResourceUris.Resolve(reference, _staticBaseUri, out var absolute);
@@ -97,7 +112,9 @@ internal abstract class DocumentFunction : NodeFunction
             return DocumentStatus.Unavailable;
         }
 
-        tree = DocumentPool.For(context).GetDocument(resolver, reference, _staticBaseUri, absolute!, _options);
+        tree = DocumentPool
+            .For(context)
+            .GetDocument(resolver, reference, _staticBaseUri, absolute!, _options, loadOptions);
         return tree is null ? DocumentStatus.Unavailable : DocumentStatus.Loaded;
     }
 
