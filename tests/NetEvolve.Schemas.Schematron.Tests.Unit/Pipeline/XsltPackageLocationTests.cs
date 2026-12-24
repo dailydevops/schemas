@@ -280,4 +280,88 @@ public class XsltPackageLocationTests
                 )
             )
         );
+
+    private static string Unversioned(string name) =>
+        $"<xsl:package name=\"{name}\" version=\"3.0\" {Xsl} xmlns:f=\"urn:f\">"
+        + "<xsl:function name=\"f:v\" visibility=\"public\"><xsl:sequence select=\"1\"/></xsl:function></xsl:package>";
+
+    [Test]
+    public async Task PackageWithoutAVersion_MatchesTheDefaultPattern() =>
+        await AssertPasses(Build(Use(Location("lib.xsl")), Files(("lib.xsl", Unversioned(Lib)))));
+
+    [Test]
+    public async Task PackageWithoutAVersion_DoesNotMatchAnotherPattern() =>
+        await AssertFails(Use(Location("lib.xsl"), "1.*"), Files(("lib.xsl", Unversioned(Lib))), "no package-version");
+
+    [Test]
+    public async Task PackageWithANonNumericVersion_DoesNotMatch() =>
+        await AssertFails(Use(Location("lib.xsl")), Files(("lib.xsl", Package(Lib, "one", 1))), "does not match");
+
+    [Test]
+    public async Task DocumentThatIsNoPackage_IsAnError() =>
+        await AssertFails(
+            Use(Location("lib.xsl")),
+            Files(("lib.xsl", $"<xsl:stylesheet version=\"3.0\" {Xsl}/>")),
+            "not a package"
+        );
+
+    [Test]
+    public async Task IsPriorityValues_AreAllRead() =>
+        await AssertPasses(
+            Build(
+                Use(
+                    Location("a.xsl", " is-priority=\"no\"")
+                        + Location("b.xsl", " is-priority=\"0\"")
+                        + Location("c.xsl", " is-priority=\"yes\"")
+                        + Location("d.xsl", " is-priority=\"true\"")
+                        + Location("e.xsl", " is-priority=\"false\"")
+                ),
+                Files(("c.xsl", Package(Lib, "1.0", 1)), ("a.xsl", Package(Lib, "1.0", 2)))
+            )
+        );
+
+    [Test]
+    public async Task UnknownAttribute_IsAnError() =>
+        await AssertFails(Use(Location("lib.xsl", " color=\"red\"")), Files(), "color");
+
+    [Test]
+    public async Task ShadowAttributeOtherThanHref_IsRejectedByName() =>
+        await AssertFails(Use(Location("lib.xsl", " _format=\"{1}\"")), Files(), "_format");
+
+    [Test]
+    public async Task TextInsideALocation_IsAnError() =>
+        await AssertFails(Use("<xsl:package-location href=\"lib.xsl\">text</xsl:package-location>"), Files(), "empty");
+
+    [Test]
+    public async Task AttributeInAnotherNamespace_IsIgnored() =>
+        await AssertPasses(
+            Build(
+                Use(Location("lib.xsl", " xmlns:x=\"urn:x\" x:note=\"n\"")),
+                Files(("lib.xsl", Package(Lib, "1.0", 1)))
+            )
+        );
+
+    [Test]
+    public async Task UseWhenThatFails_IsReported() =>
+        await AssertFails(Use(Location("lib.xsl", " use-when=\"1 +\"")), Files(), "XPath grammar");
+
+    [Test]
+    public async Task OtherChildOfUsePackage_NamesTheLocationElement() =>
+        await AssertFails(Use("<xsl:variable name=\"v\"/>"), Files(), "xsl:package-location");
+
+    [Test]
+    public async Task ResolverCandidate_IsFound_WhenNoLocationIs() =>
+        await AssertPasses(
+            Build(
+                Use(Location("missing.xsl")),
+                Files(("resolved.xsl", Package(Lib, "1.0", 1))),
+                new Packages("resolved.xsl")
+            )
+        );
+
+    [Test]
+    public async Task SamePackageAtTwoUses_IsLoadedOnce() =>
+        await AssertPasses(
+            Build(Use(Location("lib.xsl")) + Use(Location("lib.xsl")), Files(("lib.xsl", Package(Lib, "1.0", 1))))
+        );
 }
