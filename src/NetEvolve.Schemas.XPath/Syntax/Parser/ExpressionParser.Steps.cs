@@ -167,7 +167,7 @@ internal ref partial struct ExpressionParser
             "descendant-or-self" => Axis.DescendantOrSelf,
             "following-sibling" => Axis.FollowingSibling,
             "following" => Axis.Following,
-            "namespace" => Axis.Namespace,
+            "namespace" when _extension is not IRejectsNamespaceAxis => Axis.Namespace,
             "parent" => Axis.Parent,
             "ancestor" => Axis.Ancestor,
             "preceding-sibling" => Axis.PrecedingSibling,
