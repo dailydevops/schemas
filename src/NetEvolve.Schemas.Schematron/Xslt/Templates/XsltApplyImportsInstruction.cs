@@ -2,7 +2,6 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -102,16 +101,21 @@ internal sealed class XsltApplyImportsInstruction : IXsltInstruction
             var value = XsltStandardScope.Read(current, tree.Names, "version");
             if (value is not null)
             {
-                var text = value.Trim();
-                var dot = text.IndexOf('.', StringComparison.Ordinal);
-                if (
-                    int.TryParse(
-                        dot < 0 ? text : text[..dot],
-                        NumberStyles.None,
-                        CultureInfo.InvariantCulture,
-                        out var major
-                    )
-                )
+                // The major version: the leading digits of the value.
+                var major = 0;
+                var digits = 0;
+                foreach (var c in value.AsSpan().Trim())
+                {
+                    if (c is < '0' or > '9' || major > 1000)
+                    {
+                        break;
+                    }
+
+                    major = (major * 10) + (c - '0');
+                    digits++;
+                }
+
+                if (digits > 0)
                 {
                     return major >= 4;
                 }
