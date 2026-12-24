@@ -1,9 +1,13 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Unit.Flow.Typeswitch;
 
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Compilation;
+using NetEvolve.Schemas.XQuery.Flow.Typeswitch;
+using NetEvolve.Schemas.XQuery.Syntax;
 using NetEvolve.Schemas.XQuery.Tests.Unit.Compilation;
 using NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Core;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
@@ -148,4 +152,42 @@ public class TypeswitchTests
     [Arguments("(: c :) typeswitch (1) (: c :) case (: c :) xs:integer (: c :) return (: c :) 5 default return 6", "5")]
     public async Task Typeswitch_ComposesWithOtherExpressions(string query, string expected) =>
         await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    public async Task Typeswitch_SyntaxNode_ExposesItsChildrenAndAcceptsVisitors()
+    {
+        var parsed = XQueryParser.TryParse(
+            "typeswitch (1) case $a as xs:integer return 2 case xs:string return 3 default $d return 4",
+            out var module,
+            out _,
+            XPathStaticContext.Default.MaxRecursionDepth
+        );
+        var node = (TypeswitchExpression)module!.Body;
+        var visitor = new CountingVisitor();
+        var resultVisitor = new CountingResultVisitor();
+
+        node.Accept(visitor);
+        var result = node.Accept(resultVisitor);
+
+        await Assert.That(parsed).IsTrue();
+        await Assert.That(node.Cases.Count).IsEqualTo(2);
+        await Assert.That(node.Cases[0].Variable).IsNotNull();
+        await Assert.That(node.Cases[1].Variable).IsNull();
+        await Assert.That(node.DefaultVariable).IsNotNull();
+        await Assert.That(node.Children.Count).IsEqualTo(6);
+        await Assert.That(visitor.Visited).IsEqualTo(1);
+        await Assert.That(result).IsEqualTo(1);
+    }
+
+    private sealed class CountingVisitor : SyntaxVisitor
+    {
+        public int Visited { get; private set; }
+
+        public override void VisitExtension(SyntaxNode node) => Visited++;
+    }
+
+    private sealed class CountingResultVisitor : SyntaxVisitor<int>
+    {
+        public override int VisitExtension(SyntaxNode node) => 1;
+    }
 }
