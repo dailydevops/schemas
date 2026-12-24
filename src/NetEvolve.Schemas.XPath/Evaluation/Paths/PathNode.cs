@@ -86,6 +86,9 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     /// <summary>Gets the steps.</summary>
     public IReadOnlyList<PathStep> Steps => _steps;
 
+    /// <summary>Gets the steps as the array of the node, for the optimization stage, which reads it and never changes it.</summary>
+    internal PathStep[] StepArray => _steps;
+
     /// <summary>Creates the same path over other steps.</summary>
     /// <param name="steps">The steps.</param>
     /// <returns>The path.</returns>

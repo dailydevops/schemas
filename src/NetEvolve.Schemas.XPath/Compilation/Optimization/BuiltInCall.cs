@@ -11,7 +11,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 /// </summary>
 internal static class BuiltInCall
 {
-    private static readonly string FunctionNamespace = XPathStaticContext.Default.DefaultFunctionNamespace;
+    internal static readonly string FunctionNamespace = XPathStaticContext.Default.DefaultFunctionNamespace;
 
     /// <summary>Determines whether a node is a call of a built-in function.</summary>
     /// <param name="node">The node.</param>

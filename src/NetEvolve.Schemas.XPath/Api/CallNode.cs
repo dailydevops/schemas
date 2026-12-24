@@ -56,6 +56,9 @@ internal sealed class CallNode : ExecutableNode
     /// <summary>Gets the argument expressions.</summary>
     public IReadOnlyList<ExecutableNode> Arguments => _arguments;
 
+    /// <summary>Gets the arguments as the array of the node, for the optimization stage, which reads it and never changes it.</summary>
+    internal ExecutableNode[] ArgumentArray => _arguments;
+
     /// <inheritdoc />
     /// <exception cref="XPathException">An argument does not match its type (XPTY0004) or cannot be cast (FORG0001), or the function reports an error.</exception>
     public override XdmSequence Evaluate(XPathEvaluationContext context)

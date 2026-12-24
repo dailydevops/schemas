@@ -25,8 +25,8 @@ internal sealed class LoweringContext
     // Engine error for a syntax node kind without a lowering; the engine range is XP0xxx.
     internal static readonly XPathErrorCode NoLowering = new(XPathLimitErrors.EngineNamespace, "XP0002");
 
-    private readonly LoweringRegistry _registry;
-    private readonly XPathLimits _limits;
+    private LoweringRegistry _registry;
+    private XPathLimits _limits;
 
     // Created on the first variable or inline function: most expressions have neither.
     private List<XPathQName>? _scope;
@@ -34,10 +34,15 @@ internal sealed class LoweringContext
     // The innermost index of each name in _scope, and per entry the index it shadows (-1 for none): the lookups are hashed, not linear.
     private Dictionary<XPathQName, int>? _innermost;
     private List<int>? _shadowed;
-    private readonly XPathOptimizations _optimizations;
+    private XPathOptimizations _optimizations;
     private List<CaptureFrame>? _captures;
     private int _depth;
     private int _peak;
+
+    // The context of the last compilation of this thread that needed no variable scope, kept for the next one: a compilation takes it out of
+    // the slot and puts it back when it ends, so a compilation inside a compilation, or on another thread, gets an instance of its own.
+    [ThreadStatic]
+    private static LoweringContext? s_spare;
 
     internal LoweringContext(
         XPathStaticContext staticContext,
@@ -52,6 +57,60 @@ internal sealed class LoweringContext
         _limits = limits ?? XPathLimits.Default;
     }
 
+    /// <summary>Takes the context of this thread that an earlier compilation returned, or creates one.</summary>
+    /// <param name="staticContext">The static context.</param>
+    /// <param name="registry">The lowerings.</param>
+    /// <param name="limits">The limits the lowering recurses under; <see langword="null"/> for <see cref="XPathLimits.Default"/>.</param>
+    /// <param name="optimizations">The rewrites applied to each lowered node.</param>
+    /// <returns>A context in the state of a new one; give it to <see cref="Return"/> when the compilation ends, whether it succeeded or not.</returns>
+    internal static LoweringContext Rent(
+        XPathStaticContext staticContext,
+        LoweringRegistry registry,
+        XPathLimits? limits,
+        XPathOptimizations optimizations
+    )
+    {
+        var spare = s_spare;
+        if (spare is null)
+        {
+            return new LoweringContext(staticContext, registry, limits, optimizations);
+        }
+
+        s_spare = null;
+        spare._optimizations = optimizations;
+        spare.StaticContext = staticContext;
+        spare._registry = registry;
+        spare._limits = limits ?? XPathLimits.Default;
+        return spare;
+    }
+
+    /// <summary>Ends a compilation: the context is kept for the next one when no variable scope was needed.</summary>
+    /// <param name="context">The context that <see cref="Rent"/> returned.</param>
+    /// <remarks>
+    /// A lowering does not restore its state when it fails, so a context that has seen a variable scope or a capture is dropped, and the one that
+    /// is kept holds no reference to the static context of the compilation, which is theirs to free.
+    /// </remarks>
+    internal static void Return(LoweringContext context)
+    {
+        if (
+            context._scope is not null
+            || context._innermost is not null
+            || context._shadowed is not null
+            || context._captures is not null
+        )
+        {
+            return;
+        }
+
+        context._depth = 0;
+        context._peak = 0;
+        context.MaxDepth = 0;
+        context.StaticContext = null!;
+        context._registry = null!;
+        context._limits = null!;
+        s_spare = context;
+    }
+
     /// <summary>Gets the deepest level the lowering reached, the root being one.</summary>
     public int MaxDepth { get; private set; }
 
@@ -59,7 +118,7 @@ internal sealed class LoweringContext
     internal int MaxRecursionDepth => _limits.MaxRecursionDepth;
 
     /// <summary>Gets the static context.</summary>
-    public XPathStaticContext StaticContext { get; }
+    public XPathStaticContext StaticContext { get; private set; }
 
     /// <summary>Lowers a node through the lowering registered for its kind.</summary>
     /// <param name="node">The node.</param>
