@@ -29,6 +29,14 @@ public class CompositeKeysXslt4Tests
         + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"(1, QName('urn:x', 'x'))\" data-type=\"text\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
         + "<xsl:function name=\"f:number\" as=\"xs:string*\"><xsl:param name=\"rows\"/>"
         + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"tokenize(., ',')\" data-type=\"number\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
+        + "<xsl:function name=\"f:big\" as=\"xs:string*\"><xsl:param name=\"rows\"/>"
+        + "<xsl:for-each select=\"$rows\"><xsl:sort select=\"1 to 1000001\"/><xsl:sequence select=\"string(.)\"/></xsl:for-each></xsl:function>"
+        + "<xsl:function name=\"f:mixedmerge\" as=\"xs:string*\"><xsl:param name=\"a\"/><xsl:param name=\"b\"/>"
+        + "<xsl:merge>"
+        + "<xsl:merge-source select=\"$a\"><xsl:merge-key select=\"for $t in tokenize(., ',') return if ($t = 'x') then $t else xs:integer($t)\"/></xsl:merge-source>"
+        + "<xsl:merge-source select=\"$b\"><xsl:merge-key select=\"for $t in tokenize(., ',') return if ($t = 'x') then $t else xs:integer($t)\"/></xsl:merge-source>"
+        + "<xsl:merge-action><xsl:sequence select=\"string(current-merge-group())\"/></xsl:merge-action>"
+        + "</xsl:merge></xsl:function>"
         + "<xsl:function name=\"f:merged\" as=\"xs:string*\"><xsl:param name=\"a\"/><xsl:param name=\"b\"/>"
         + "<xsl:merge>"
         + "<xsl:merge-source name=\"a\" select=\"$a\"><xsl:merge-key select=\"for $t in tokenize(., ',') return xs:integer($t)\"/></xsl:merge-source>"
@@ -111,4 +119,19 @@ public class CompositeKeysXslt4Tests
     [Test]
     public async Task Sort_CompositeKey_AsNumber_ConvertsEveryItem() =>
         await Holds("string-join(f:number(('10,9', '9,10', '9,x')), ' ') = '9,x 9,10 10,9'");
+
+    [Test]
+    public async Task Sort_CompositeKey_OverTheSequenceLimit_IsStoppedByTheLimit()
+    {
+        var result = Validate(Build(Principal("count(f:big(('a', 'b'))) = 0")), "<a/>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+    }
+
+    [Test]
+    public async Task Merge_CompositeKey_OfIncomparableItems_IsAnEvaluationError() =>
+        await Assert
+            .That(Validate(Build(Principal("count(f:mixedmerge(('1,2'), ('1,x'))) = 0")), "<a/>").IsValid)
+            .IsFalse();
 }
