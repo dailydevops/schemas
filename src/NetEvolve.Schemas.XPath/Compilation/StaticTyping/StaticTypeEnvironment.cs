@@ -228,7 +228,12 @@ internal sealed class StaticTypeEnvironment
     {
         ArgumentNullException.ThrowIfNull(name);
 
-        var namespaceName = name.NamespaceUri ?? Context.DefaultFunctionNamespace;
+        var namespaceName = name.NamespaceUri
+            ?? (
+                name.Prefix is null
+                    ? Context.UnprefixedFunctionNamespace(name.LocalName, arity)
+                    : Context.DefaultFunctionNamespace
+            );
         if (name.Prefix is not null && !Context.TryResolveNamespace(name.Prefix, out namespaceName))
         {
             return null;

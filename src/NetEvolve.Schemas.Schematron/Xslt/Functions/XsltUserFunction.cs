@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Functions;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -65,7 +66,9 @@ internal sealed class XsltUserFunction : XPathFunction
             return XPathEvaluationStatus.Error;
         }
 
-        if (host.Caller.TryCall(function, invocation.Arguments, out var result) == QueryStatus.Ok)
+        // An omitted optional parameter takes its default value with the focus of this call (XSLT 4.0 draft, "Parameters").
+        QueryFocus? focus = invocation.Arguments.Length < function.Arity ? FocusOf(invocation.Context) : null;
+        if (host.Caller.TryCall(function, invocation.Arguments, out var result, focus) == QueryStatus.Ok)
         {
             invocation.Result = result;
             return XPathEvaluationStatus.Ok;
@@ -82,4 +85,9 @@ internal sealed class XsltUserFunction : XPathFunction
         );
         return XPathEvaluationStatus.Error;
     }
+
+    internal static QueryFocus FocusOf(XPathEvaluationContext context) =>
+        context.HasContextValue && context.ContextItem is { } item
+            ? QueryFocus.ForItem(in item, context.Position, context.Size)
+            : XsltFunctionFocus.None;
 }

@@ -29,31 +29,62 @@ internal sealed class XsltFunctionTableBuilder
             _byName.Add((function.Owner, function.Name), overloads);
         }
 
+        // The arity range of a function is MinArity to Arity (XSLT 4.0 draft, "Function Name and Arity"); without optional parameters it is one arity.
+        // Every function of the name that overlaps is checked first, so a conflict is found whatever the order of the declarations.
+        var overlapping = new List<int>();
         for (var i = 0; i < overloads.Count; i++)
         {
-            var existing = overloads[i];
-            if (existing.Function.Arity != function.Arity)
+            if (Overlaps(overloads[i].Function, function))
             {
-                continue;
+                overlapping.Add(i);
             }
+        }
 
+        var eclipsed = false;
+        foreach (var i in overlapping)
+        {
+            var existing = overloads[i];
             if (existing.Precedence == precedence)
             {
                 problem = new SchematronProblem(
                     SchematronDiagnosticCodes.LetDuplicate,
-                    $"The function '{function.DisplayName}' with {function.Arity} parameters is declared more than once at the same import precedence; the other declaration is at line {existing.Function.Location.Line}.",
+                    $"The function '{function.DisplayName}' with {Describe(function)} is declared more than once at the same import precedence; the other declaration is at line {existing.Function.Location.Line}.",
                     function.Location,
                     "XTSE0770"
                 );
                 return false;
             }
+        }
 
-            if (precedence > existing.Precedence)
+        foreach (var i in overlapping)
+        {
+            // The declaration of the higher precedence has to include the whole range of the other one (XTSE0769); the other one is eclipsed.
+            var existing = overloads[i];
+            var higher = precedence > existing.Precedence ? function : existing.Function;
+            var lower = precedence > existing.Precedence ? existing.Function : function;
+            if (higher.MinArity > lower.MinArity || higher.Arity < lower.Arity)
             {
-                overloads[i] = new Entry(function, precedence);
+                problem = new SchematronProblem(
+                    SchematronDiagnosticCodes.LetDuplicate,
+                    $"The function '{function.DisplayName}' with {Describe(higher)} overrides the function with {Describe(lower)} only in part of its arity range.",
+                    function.Location,
+                    "XTSE0769"
+                );
+                return false;
             }
 
+            eclipsed |= existing.Precedence > precedence;
+        }
+
+        if (eclipsed)
+        {
             return true;
+        }
+
+        for (var k = overlapping.Count - 1; k >= 0; k--)
+        {
+            overloads.RemoveAt(overlapping[k]);
+            _count--;
         }
 
         overloads.Add(new Entry(function, precedence));
@@ -79,6 +110,14 @@ internal sealed class XsltFunctionTableBuilder
 
         return new XsltFunctionTable(byName, _count);
     }
+
+    private static bool Overlaps(XsltFunctionComponent left, XsltFunctionComponent right) =>
+        left.MinArity <= right.Arity && right.MinArity <= left.Arity;
+
+    private static string Describe(XsltFunctionComponent function) =>
+        function.MinArity == function.Arity
+            ? $"{function.Arity} parameters"
+            : $"{function.MinArity} to {function.Arity} parameters";
 
     private readonly struct Entry
     {

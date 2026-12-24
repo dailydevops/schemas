@@ -218,7 +218,8 @@ internal static class PathLowerings
             child.Predicates,
             context.StaticContext.DefaultFunctionNamespace,
             XPathStaticContext.Default.DefaultFunctionNamespace,
-            context.MaxRecursionDepth
+            context.MaxRecursionDepth,
+            context.StaticContext
         );
 
     private static PathStep LowerStep(Expression step, LoweringContext context) =>
@@ -261,7 +262,8 @@ internal static class PathLowerings
                 predicates,
                 context.StaticContext.DefaultFunctionNamespace,
                 XPathStaticContext.Default.DefaultFunctionNamespace,
-                context.MaxRecursionDepth
+                context.MaxRecursionDepth,
+                context.StaticContext
             );
         return step;
     }

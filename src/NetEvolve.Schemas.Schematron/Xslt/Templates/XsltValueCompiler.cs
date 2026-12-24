@@ -56,6 +56,7 @@ internal static class XsltValueCompiler
     /// <param name="names">The visible names; one entry is added for the slot of the value, and more for the locals of its content.</param>
     /// <param name="type">The <see langword="as"/> type that <see cref="TryReadType"/> read.</param>
     /// <param name="value">The value when the result is <see langword="true"/>.</param>
+    /// <param name="selectOverride">The expression to use instead of the <see langword="select"/> attribute and the content, for the attribute of an extension instruction.</param>
     /// <returns><see langword="true"/> when the value compiled.</returns>
     internal static bool TryCompile(
         XsltCompileContext context,
@@ -63,7 +64,8 @@ internal static class XsltValueCompiler
         string written,
         List<string> names,
         XsltSequenceType? type,
-        out XsltBoundValue value
+        out XsltBoundValue value,
+        string? selectOverride = null
     )
     {
         value = null!;
@@ -81,8 +83,9 @@ internal static class XsltValueCompiler
 
         // A failed value still takes its slot, so the slots of the later ones stay where the compile expects them.
         names.Add(string.Empty);
-        var hasSelect = XsltElementReader.TryGetAttribute(element, "select", out var select);
-        var hasContent = XsltVariableInstruction.HasContent(element);
+        var select = selectOverride;
+        var hasSelect = selectOverride is not null || XsltElementReader.TryGetAttribute(element, "select", out select);
+        var hasContent = selectOverride is null && XsltVariableInstruction.HasContent(element);
         if (hasSelect && hasContent)
         {
             XsltProblems.Report(
@@ -127,7 +130,7 @@ internal static class XsltValueCompiler
                 );
             if (
                 !binding.TryCompile(
-                    (hasSelect ? select : "''"),
+                    (hasSelect ? select! : "''"),
                     QueryExpressionKind.Value,
                     scope,
                     out var expression,

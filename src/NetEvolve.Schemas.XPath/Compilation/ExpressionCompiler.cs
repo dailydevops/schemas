@@ -66,14 +66,22 @@ internal static class ExpressionCompiler
                 }
             }
 
-            var lowering = new LoweringContext(context, registry, limits, optimizations);
-            var root = lowering.Lower(syntax);
-            if (typing is not null)
+            var lowering = LoweringContext.Rent(context, registry, limits, optimizations);
+            try
             {
-                throw typing;
+                var root = lowering.Lower(syntax);
+                if (typing is not null)
+                {
+                    throw typing;
+                }
+
+                compiled = new CompiledExpression(source, context.Version, root, lowering.MaxDepth, location);
+            }
+            finally
+            {
+                LoweringContext.Return(lowering);
             }
 
-            compiled = new CompiledExpression(source, context.Version, root, lowering.MaxDepth, location);
             diagnostic = default;
             return true;
         }

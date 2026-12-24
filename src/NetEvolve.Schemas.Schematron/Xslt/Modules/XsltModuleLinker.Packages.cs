@@ -89,18 +89,15 @@ internal sealed partial class XsltModuleLinker
 
     private sealed class PackageParameter
     {
-        internal PackageParameter(XPathNode element, string owner, bool isStatic)
+        internal PackageParameter(XPathNode element, string owner)
         {
             Element = element;
             Owner = owner;
-            IsStatic = isStatic;
         }
 
         internal XPathNode Element { get; }
 
         internal string Owner { get; }
-
-        internal bool IsStatic { get; }
     }
 
     // The keys of the parameters of the package that is being used: under xslt4 they are private, so a name in xsl:accept or xsl:override gets a precise message.
@@ -213,11 +210,8 @@ internal sealed partial class XsltModuleLinker
         }
     }
 
-    private static bool IsStaticParameter(XPathNode item) =>
-        XsltElementReader.TryGetAttribute(item, "static", out var text) && text.Trim() is "yes" or "true" or "1";
-
     // XSLT 4.0 draft, "Supplying Package Parameters": the xsl:with-param children give the value of the stylesheet parameters of the used package.
-    // A name that the package does not declare as a parameter is ignored. The value of a static parameter and a sequence constructor are not supported yet (#2900).
+    // A name that the package does not declare as a parameter is ignored. The value of a static parameter is evaluated with the static values of the build (XsltDeclarations.TryFilter); a sequence constructor is not supported yet (#2900).
     private bool SupplyParameters(
         List<XPathNode> supplies,
         Package package,
@@ -270,16 +264,6 @@ internal sealed partial class XsltModuleLinker
 
             if (!package.Parameters.TryGetValue(key, out var parameter))
             {
-                continue;
-            }
-
-            if (parameter.IsStatic)
-            {
-                ok = ReportUnsupported(
-                    with,
-                    systemId,
-                    $"The xsl:with-param for the static parameter '{written}' of the used package is not supported yet: the value of a static parameter must be known before the modules are linked (#2900)."
-                );
                 continue;
             }
 
@@ -1245,7 +1229,7 @@ internal sealed partial class XsltModuleLinker
 
             if (isParameter && !package.Parameters.ContainsKey(key))
             {
-                package.Parameters.Add(key, new PackageParameter(item, systemId, IsStaticParameter(item)));
+                package.Parameters.Add(key, new PackageParameter(item, systemId));
             }
         }
 
@@ -1339,7 +1323,9 @@ internal sealed partial class XsltModuleLinker
         component = default;
         if (kind == XsltComponentKind.Function)
         {
-            if (!XsltFunctionInstruction.TryReadSignature(item, _namespaces, out var functionName, out var arity))
+            if (
+                !XsltFunctionInstruction.TryReadSignature(item, _namespaces, out var functionName, out var arity, out _)
+            )
             {
                 return false;
             }

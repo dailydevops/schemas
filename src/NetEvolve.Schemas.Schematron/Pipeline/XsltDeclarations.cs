@@ -144,14 +144,21 @@ internal sealed class XsltDeclarations
                     schema.Namespaces,
                     out var name,
                     out var arity,
+                    out var minArity,
                     binding,
                     scopes.Scope(declaration.Element),
                     modules.Statics
                 )
-                && seen.Add((name, arity))
             )
             {
-                functions.Add(new XsltUserFunction(name, arity, owner));
+                // One signature per positional arity of the range: a call that omits trailing optional parameters resolves to the function.
+                for (var supplied = minArity; supplied <= arity; supplied++)
+                {
+                    if (seen.Add((name, supplied)))
+                    {
+                        functions.Add(new XsltUserFunction(name, supplied, owner));
+                    }
+                }
             }
         }
 
@@ -168,14 +175,20 @@ internal sealed class XsltDeclarations
                     schema.Namespaces,
                     out _,
                     out var originalArity,
+                    out var originalMin,
                     binding,
                     scopes.Scope(declaration.Element),
                     modules.Statics
                 )
-                && arities.Add(originalArity)
             )
             {
-                functions.Add(new XsltOriginalFunction(originalArity, originals));
+                for (var supplied = originalMin; supplied <= originalArity; supplied++)
+                {
+                    if (arities.Add(supplied))
+                    {
+                        functions.Add(new XsltOriginalFunction(supplied, originals));
+                    }
+                }
             }
         }
 
@@ -184,11 +197,44 @@ internal sealed class XsltDeclarations
             return;
         }
 
+        // The linker reads a function of a package by name and arity; the arity range is read again here, where the binding is known.
+        var minimums = new Dictionary<(string Owner, XPathQName Name, int Arity), int>();
+        foreach (var declaration in modules.Declarations)
+        {
+            if (
+                XsltElementReader.IsXslt(declaration.Element.Node, "function")
+                && XsltFunctionInstruction.TryReadSignature(
+                    declaration.Element,
+                    schema.Namespaces,
+                    out var declared,
+                    out var declaredArity,
+                    out var declaredMin,
+                    binding,
+                    scopes.Scope(declaration.Element),
+                    modules.Statics
+                )
+            )
+            {
+                minimums[(declaration.Owner, declared, declaredArity)] = declaredMin;
+            }
+        }
+
         foreach (var component in packages.ViewOf(owner))
         {
-            if (component.IsFunction && seen.Add((component.Name, component.Arity)))
+            if (!component.IsFunction)
             {
-                functions.Add(new XsltUserFunction(component.Name, component.Arity, component.Owner));
+                continue;
+            }
+
+            var min = minimums.TryGetValue((component.Owner, component.Name, component.Arity), out var found)
+                ? found
+                : component.Arity;
+            for (var supplied = min; supplied <= component.Arity; supplied++)
+            {
+                if (seen.Add((component.Name, supplied)))
+                {
+                    functions.Add(new XsltUserFunction(component.Name, supplied, component.Owner));
+                }
             }
         }
     }
@@ -289,7 +335,8 @@ internal sealed class XsltDeclarations
                 selected.Add(declaration);
                 if (XsltGlobalCompile.IsStaticGlobal(declaration.Element))
                 {
-                    ok &= TryAddStatic(declaration.Element, binding, scope, settings, statics, sink);
+                    var supplyScope = declaration.Supply is { } supply ? step.Scope(supply) : scope;
+                    ok &= TryAddStatic(declaration, binding, scope, supplyScope, settings, statics, sink);
                 }
 
                 ok &= XsltShadowAttributes.TryApplyDescendants(declaration.Element, binding, scope, sink, statics);
@@ -306,15 +353,19 @@ internal sealed class XsltDeclarations
     }
 
     // A static declaration that cannot be read (no name, content form) is left to the global compile, which reports it.
+    // XSLT 4.0 draft, "Supplying Package Parameters" (#2900): the select of the xsl:with-param of an xsl:use-package gives a static parameter of
+    // the used package its value. It is a static expression in the scope of the using module, so it reads the static values settled so far.
     private static bool TryAddStatic(
-        XPathNode element,
+        XsltModuleDeclaration declaration,
         IQueryBinding binding,
         QueryStaticScope scope,
+        QueryStaticScope supplyScope,
         BuildSettings settings,
         XsltStaticValues statics,
         XsltModuleProblemSink problems
     )
     {
+        var element = declaration.Element;
         var isParameter = XsltElementReader.IsXslt(element.Node, "param");
         var hasSelect = XsltElementReader.TryGetAttribute(element, "select", out var select);
         if (
@@ -333,6 +384,41 @@ internal sealed class XsltDeclarations
 
         var location = XsltElementResolver.LocationOf(element, null);
         string? literal = null;
+        if (isParameter && declaration.Supply is { } supply)
+        {
+            if (settings.Parameters.ContainsKey(name))
+            {
+                problems.Add(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.ParamUnknown,
+                        $"XTSE3013: the parameter '{name}' is already bound by WithParameter, and an xsl:with-param of an xsl:use-package supplies a value for it too.",
+                        location
+                    )
+                );
+                return false;
+            }
+
+            var supplyLocation = XsltElementResolver.LocationOf(supply, null);
+            if (
+                statics.TryAdd(
+                    binding,
+                    supplyScope,
+                    name,
+                    null,
+                    XsltElementReader.TryGetAttribute(supply, "select", out var supplied) ? supplied : "''",
+                    declared,
+                    in supplyLocation,
+                    out var rejected
+                )
+            )
+            {
+                return true;
+            }
+
+            problems.Add(in rejected);
+            return false;
+        }
+
         if (isParameter && settings.Parameters.TryGetValue(name, out var given))
         {
             literal = given;

@@ -22,7 +22,7 @@ internal sealed class XsltInstructionRegistry : IXsltInstructionRegistry
     internal const string SchematronNamespace = "http://purl.oclc.org/dsdl/schematron";
 
     /// <summary>The number of <see cref="XsltSyntheticElement"/> members.</summary>
-    internal const int SyntheticKinds = 3;
+    internal const int SyntheticKinds = 4;
 
     private readonly Dictionary<XPathQName, IXsltInstruction> _named;
     private readonly IXsltInstruction?[] _synthetic;

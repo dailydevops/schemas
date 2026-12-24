@@ -6,7 +6,13 @@ namespace NetEvolve.Schemas.Schematron.Seams;
 /// </summary>
 internal readonly struct XsltTemplateParameterInfo
 {
-    internal XsltTemplateParameterInfo(string key, string name, bool required, bool tunnel)
+    internal XsltTemplateParameterInfo(
+        string key,
+        string name,
+        bool required,
+        bool tunnel,
+        XsltParameterValueKind valueKind = XsltParameterValueKind.Expression
+    )
     {
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(name);
@@ -15,6 +21,7 @@ internal readonly struct XsltTemplateParameterInfo
         Name = name;
         Required = required;
         Tunnel = tunnel;
+        ValueKind = valueKind;
     }
 
     /// <summary>Gets the expanded name of the parameter, in the form of the variable names of a scope.</summary>
@@ -28,4 +35,7 @@ internal readonly struct XsltTemplateParameterInfo
 
     /// <summary>Gets a value indicating whether the parameter is <c>tunnel="yes"</c>.</summary>
     internal bool Tunnel { get; }
+
+    /// <summary>Gets how an extension instruction reads an attribute that supplies the parameter (XSLT 4.0, #2910).</summary>
+    internal XsltParameterValueKind ValueKind { get; }
 }
