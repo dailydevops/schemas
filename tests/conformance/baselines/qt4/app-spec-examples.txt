@@ -273,7 +273,6 @@ app-spec-examples/fo-test-fn-round-022
 app-spec-examples/fo-test-fn-round-023
 app-spec-examples/fo-test-fn-round-024
 app-spec-examples/fo-test-fn-round-025
-app-spec-examples/fo-test-fn-scan-001
 app-spec-examples/fo-test-fn-schema-type-001
 app-spec-examples/fo-test-fn-schema-type-002
 app-spec-examples/fo-test-fn-schema-type-003

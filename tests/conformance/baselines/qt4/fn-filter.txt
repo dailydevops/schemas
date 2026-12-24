@@ -3,5 +3,4 @@ fn-filter/fn-filter-016
 fn-filter/fn-filter-019
 fn-filter/fn-filter-022
 fn-filter/fn-filter-024
-fn-filter/fn-filter-027
 fn-filter/fn-filter-406

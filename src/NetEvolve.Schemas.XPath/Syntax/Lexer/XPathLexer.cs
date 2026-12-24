@@ -303,6 +303,17 @@ internal ref struct XPathLexer
         }
 
         var kind = _afterOperand ? OperatorKeyword(word) : OperandKeyword(word, end);
+        if (
+            kind == XPathTokenKind.Name
+            && _afterOperand
+            && _v40
+            && (word.SequenceEqual("for") || word.SequenceEqual("let"))
+        )
+        {
+            // XPath 4.0 [ForLetReturn]: a for or let clause may follow the clause before it without "return".
+            kind = OperandKeyword(word, end);
+        }
+
         if (kind == XPathTokenKind.Name)
         {
             return Emit(kind, start, length, true);

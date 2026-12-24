@@ -195,9 +195,24 @@ internal ref partial struct ExpressionParser
     {
         var start = Advance().Span.Offset;
         var bindings = _v40 ? ParseForBindings() : ParseBindings(XPathTokenKind.In, true);
-        Expect(XPathTokenKind.Return);
-        var result = ParseExprSingle();
+        var result = ParseForLetReturn();
         return new ForExpression(Span(start), bindings, result);
+    }
+
+    // XPath 4.0 [ForLetReturn]: a clause is followed by "return" and an ExprSingle, or under V40 by another for or let
+    // clause. The chain is the nested expression "for ... return for ...", so the later clause sees the earlier variables.
+    private Expression ParseForLetReturn()
+    {
+        if (_v40 && _current.Kind is XPathTokenKind.For or XPathTokenKind.Let)
+        {
+            Enter();
+            var chained = _current.Kind == XPathTokenKind.For ? (Expression)ParseFor() : ParseLet();
+            _depth--;
+            return chained;
+        }
+
+        Expect(XPathTokenKind.Return);
+        return ParseExprSingle();
     }
 
     // XPath 4.0 [ForClause]: each binding is an item binding, "member $m" over an array, or "key $k" and "value $v" over a map.
@@ -290,8 +305,7 @@ internal ref partial struct ExpressionParser
     {
         var start = Advance().Span.Offset;
         var bindings = ParseLetBindings();
-        Expect(XPathTokenKind.Return);
-        var result = ParseExprSingle();
+        var result = ParseForLetReturn();
         return new LetExpression(Span(start), bindings, result);
     }
 

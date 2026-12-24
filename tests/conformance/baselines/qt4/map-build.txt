@@ -1,4 +1,1 @@
-map-build/map-build-117
-map-build/map-build-118
-map-build/map-build-119
 map-build/map-build-123

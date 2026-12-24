@@ -6,10 +6,6 @@ prod-LetClause/K2-LetExprWithout-14a
 prod-LetClause/K2-LetExprWithout-15a
 prod-LetClause/K2-LetExprWithout-7a
 prod-LetClause/K2-LetExprWithout-9a
-prod-LetClause/LetExpr020
-prod-LetClause/LetExpr022
-prod-LetClause/LetExpr023a
-prod-LetClause/LetExpr024a
 prod-LetClause/let-arr-007
 prod-LetClause/let-arr-011
 prod-LetClause/let-arr-012
@@ -19,14 +15,8 @@ prod-LetClause/let-map-007
 prod-LetClause/let-map-011
 prod-LetClause/let-map-012
 prod-LetClause/let-map-016
-prod-LetClause/let-map-017
 prod-LetClause/let-map-020
-prod-LetClause/let-map-021
 prod-LetClause/let-map-022
-prod-LetClause/let-map-027
-prod-LetClause/let-map-030
-prod-LetClause/let-map-031
-prod-LetClause/let-map-032
 prod-LetClause/let-seq-007
 prod-LetClause/let-seq-011
 prod-LetClause/let-seq-012

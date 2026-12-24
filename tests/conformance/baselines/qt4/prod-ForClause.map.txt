@@ -1,6 +1,3 @@
-prod-ForClause.map/for-map-complex-001
-prod-ForClause.map/for-map-complex-002
-prod-ForClause.map/for-map-key-006
 prod-ForClause.map/for-map-key-014
 prod-ForClause.map/for-map-key-022
 prod-ForClause.map/for-map-key-023
@@ -9,7 +6,6 @@ prod-ForClause.map/for-map-key-025
 prod-ForClause.map/for-map-key-value-010
 prod-ForClause.map/for-map-key-value-011
 prod-ForClause.map/for-map-key-value-012
-prod-ForClause.map/for-map-value-006
 prod-ForClause.map/for-map-value-014
 prod-ForClause.map/for-map-value-022
 prod-ForClause.map/for-map-value-023
