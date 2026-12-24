@@ -18,7 +18,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// parameters than the declared type is called with the leading arguments only (<see cref="Callbacks"/>).
 /// </summary>
 /// <remarks>
-/// Limitations: <c>array:members</c> and <c>array:of-members</c> are defined on JNodes, which the engine does not have, so they are not
+/// Limitations: <c>array:members</c> and <c>array:of-members</c> are defined on JNodes, whose axes and selectors are not implemented yet (slices 3 to 5 of #3011), so they are not
 /// registered. <c>array:sort-by</c> reads a sort key definition as a map and ignores every entry other than <c>key</c>,
 /// <c>collation</c>, and <c>order</c>; the collation applies to <c>xs:string</c> and <c>xs:untypedAtomic</c> keys, as in <c>array:sort</c>, so an <c>xs:anyURI</c> key
 /// is ordered without it (the draft applies it to <c>xs:anyURI</c> too).

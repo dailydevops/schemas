@@ -242,7 +242,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
     {
         for (var i = 0; i < count; i++)
         {
-            if (sequence[i].Kind == XdmItemKind.Function)
+            if (sequence[i].Kind is XdmItemKind.Function or XdmItemKind.JNode)
             {
                 return true;
             }

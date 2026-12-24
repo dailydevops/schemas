@@ -47,7 +47,7 @@ internal static class XPathAtomization
         if (count == 1)
         {
             var only = sequence[0];
-            if (only.Kind == XdmItemKind.Function)
+            if (only.Kind is XdmItemKind.Function or XdmItemKind.JNode)
             {
                 return AtomizeItems(sequence, source, limits);
             }
@@ -60,7 +60,7 @@ internal static class XPathAtomization
         for (var i = 0; i < count; i++)
         {
             var item = sequence[i];
-            if (item.Kind == XdmItemKind.Function)
+            if (item.Kind is XdmItemKind.Function or XdmItemKind.JNode)
             {
                 return AtomizeItems(sequence, source, limits);
             }
@@ -93,7 +93,9 @@ internal static class XPathAtomization
     /// <param name="item">The item, not a function item.</param>
     /// <returns>The atomic value.</returns>
     internal static XdmItem AtomizeUntyped(in XdmItem item) =>
-        item.IsNode ? AtomizeNode(item, UntypedAnnotationSource.Instance)[0] : item;
+        item.IsNode ? AtomizeNode(item, UntypedAnnotationSource.Instance)[0]
+        : item.IsJNode ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
+        : item;
 
     /// <summary>Computes the effective boolean value of items in a span; the same rules as for a sequence.</summary>
     /// <param name="items">The items.</param>
@@ -106,7 +108,7 @@ internal static class XPathAtomization
             return false;
         }
 
-        if (items[0].IsNode)
+        if (items[0].IsGNode)
         {
             return true;
         }
@@ -129,7 +131,7 @@ internal static class XPathAtomization
         }
 
         var item = sequence[0];
-        if (item.IsNode)
+        if (item.IsGNode)
         {
             return true;
         }
@@ -208,6 +210,12 @@ internal static class XPathAtomization
         for (var i = 0; i < count; i++)
         {
             var item = sequence[i];
+            if (item.IsJNode)
+            {
+                // Limitation: the typed value of a JNode is slice 4 of #3011; until then a JNode has none.
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+
             if (item.Kind != XdmItemKind.Function)
             {
                 if (item.IsNode)

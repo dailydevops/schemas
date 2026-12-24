@@ -25,7 +25,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitations: <c>fn:function-annotations</c> always gives the empty sequence, because the engine has no function annotations.
-/// <c>fn:transitive-closure</c> works on XNodes only, because the engine has no JNodes. <c>fn:op</c> does not accept <c>but with</c>, because the
+/// <c>fn:transitive-closure</c> works on XNodes only, because the JNode axes are not implemented yet (slice 5 of #3011). <c>fn:op</c> does not accept <c>but with</c>, because the
 /// engine has no record update expression. <c>fn:highest</c> and <c>fn:lowest</c> order by the value comparison operators of the repository,
 /// like <c>fn:sort</c>. A loop of <c>fn:while-do</c> or <c>fn:do-until</c> that never ends stops at the work budget of the evaluation context,
 /// when the host has set one.

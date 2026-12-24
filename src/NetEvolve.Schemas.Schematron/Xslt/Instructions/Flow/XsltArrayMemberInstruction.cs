@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// value of <see langword="select"/> or of the sequence constructor (XTSE3185 when both are given).
 /// </summary>
 /// <remarks>
-/// Limitation: the draft returns a JNode, which the engine does not have, so the instruction is only valid below <c>xsl:array</c>,
+/// Limitation: the draft returns a JNode, which no XSLT instruction produces yet (slice 6 of #3011), so the instruction is only valid below <c>xsl:array</c>,
 /// through the instructions that pass their items on (<c>xsl:if</c>, <c>xsl:choose</c>, <c>xsl:for-each</c>, <c>xsl:for-each-group</c>,
 /// <c>xsl:iterate</c>, <c>xsl:try</c>, and the conditional-content instructions); anywhere else it is XTSE0010.
 /// </remarks>

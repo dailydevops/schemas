@@ -1,0 +1,232 @@
+namespace NetEvolve.Schemas.XPath.Xdm.Nodes;
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using NetEvolve.Schemas.XPath.Xdm.Arrays;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+
+/// <summary>
+/// A JNode of the data model (XPath 4.0; Data Model 4.0, "JNodes"): a value together with its place in a tree of maps, arrays, and
+/// sequences. It has three properties: <c>jvalue</c> (any value, including the empty sequence), <c>jkey</c> (an atomic item, absent
+/// for the root), and <c>jparent</c> (a JNode, absent for the root). Immutable; the children are produced on demand from the value and
+/// never stored, so the same map or array can be part of many trees without a copy.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Identity is a value: two JNodes are the same node when they belong to the same tree (the root was created once) and the keys from
+/// the root to each of them are the same keys (<c>fn:atomic-equal</c>, as for map keys). Two navigations to the same member therefore
+/// give the same node, and two roots over the same value are different nodes.
+/// </para>
+/// <para>
+/// Document order within a tree is the order of the positions of the ancestors-or-self from the root, with the parent before its
+/// children and every descendant of a child before the next sibling. Trees order by the identity of the tree and never interleave
+/// (decision 4 of #3011).
+/// </para>
+/// Limitation: a JNode reached by the <c>item</c> axis, which is not a child of its parent, needs its own position slot; the axis is slice 3 of #3011.
+/// </remarks>
+internal sealed class XdmJNode
+{
+    private static long s_nextTreeId;
+
+    private XdmJNode(XdmJNode? parent, XdmItem? key, XdmSequence value, long treeId, int position, int depth)
+    {
+        Parent = parent;
+        Key = key;
+        Value = value;
+        TreeId = treeId;
+        Position = position;
+        Depth = depth;
+    }
+
+    /// <summary>Gets the parent (<c>jparent</c>), <see langword="null"/> for a root.</summary>
+    internal XdmJNode? Parent { get; }
+
+    /// <summary>Gets the key (<c>jkey</c>), <see langword="null"/> for a root.</summary>
+    internal XdmItem? Key { get; }
+
+    /// <summary>Gets the value (<c>jvalue</c>).</summary>
+    internal XdmSequence Value { get; }
+
+    /// <summary>Gets the number that tells the trees apart; every root gets its own.</summary>
+    internal long TreeId { get; }
+
+    /// <summary>Gets the one-based position among the children of the parent, zero for a root.</summary>
+    internal int Position { get; }
+
+    /// <summary>Gets the number of ancestors, zero for a root.</summary>
+    internal int Depth { get; }
+
+    /// <summary>Gets a value indicating whether the node has no parent.</summary>
+    internal bool IsRoot => Parent is null;
+
+    /// <summary>Gets the kind that the value determines.</summary>
+    internal XPathJNodeKind Kind
+    {
+        get
+        {
+            var count = Value.Count;
+            if (count == 0)
+            {
+                return XPathJNodeKind.Leaf;
+            }
+
+            if (count > 1)
+            {
+                return XPathJNodeKind.Sequence;
+            }
+
+            var only = Value[0];
+            return XdmArray.TryGet(only, out _) ? XPathJNodeKind.Array
+                : XdmMap.TryRead(Value, out _) ? XPathJNodeKind.Map
+                : XPathJNodeKind.Leaf;
+        }
+    }
+
+    /// <summary>Creates a root: a node with a new identity.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The root.</returns>
+    internal static XdmJNode CreateRoot(in XdmSequence value) =>
+        new(null, null, value.Materialize(), Interlocked.Increment(ref s_nextTreeId), 0, 0);
+
+    /// <summary>Produces the children (<c>j-children</c>): one for each member of an array (key: the position), for each entry of a map in map order (key: the key), and for each item of a sequence of two or more items (key: the position); none for a leaf.</summary>
+    /// <returns>The children in document order.</returns>
+    internal IEnumerable<XdmJNode> Children()
+    {
+        var count = Value.Count;
+        if (count == 0)
+        {
+            yield break;
+        }
+
+        if (count > 1)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                yield return Child(XdmItem.FromInteger(i + 1), XdmSequence.Create(Value[i]), i + 1);
+            }
+
+            yield break;
+        }
+
+        var only = Value[0];
+        if (XdmArray.TryGet(only, out var array))
+        {
+            for (var i = 0; i < array!.Size; i++)
+            {
+                yield return Child(XdmItem.FromInteger(i + 1), array[i], i + 1);
+            }
+        }
+        else if (XdmMap.TryRead(Value, out var map))
+        {
+            var entries = map!.Entries();
+            for (var i = 0; i < entries.Length; i++)
+            {
+                yield return Child(entries[i].Key, entries[i].Value, i + 1);
+            }
+        }
+    }
+
+    /// <summary>Determines whether another node is the same node (the <see langword="is"/> operator).</summary>
+    /// <param name="other">The other node.</param>
+    /// <returns><see langword="true"/> when both are the same node.</returns>
+    internal bool IsSameNode(XdmJNode other)
+    {
+        if (ReferenceEquals(this, other))
+        {
+            return true;
+        }
+
+        if (TreeId != other.TreeId || Depth != other.Depth)
+        {
+            return false;
+        }
+
+        // The depth is the same, so both chains end at the root at the same step; the keys decide.
+        var left = this;
+        var right = other;
+        while (left.Parent is not null)
+        {
+            if (ReferenceEquals(left, right))
+            {
+                return true;
+            }
+
+            if (!MapKeys.SameKey(left.Key!.Value, right.Key!.Value))
+            {
+                return false;
+            }
+
+            left = left.Parent;
+            right = right.Parent!;
+        }
+
+        return true;
+    }
+
+    /// <summary>Gets the hash code that agrees with <see cref="IsSameNode"/>.</summary>
+    /// <returns>The hash code.</returns>
+    internal int GetIdentityHash()
+    {
+        var hash = TreeId.GetHashCode();
+        for (var node = this; node.Parent is not null; node = node.Parent)
+        {
+            hash = unchecked((hash * 31) + MapKeys.Hash(node.Key!.Value));
+        }
+
+        return hash;
+    }
+
+    /// <summary>Compares this node with another in document order.</summary>
+    /// <param name="other">The other node.</param>
+    /// <returns>Less than zero when this node comes first, zero for the same node, greater than zero otherwise.</returns>
+    internal int CompareDocumentOrder(XdmJNode other)
+    {
+        if (ReferenceEquals(this, other))
+        {
+            return 0;
+        }
+
+        if (TreeId != other.TreeId)
+        {
+            return TreeId.CompareTo(other.TreeId);
+        }
+
+        // Bring the deeper node up to the depth of the other; the nodes meet at their closest common ancestor.
+        var left = this;
+        var right = other;
+        var leftBelow = 0;
+        var rightBelow = 0;
+        while (left.Depth > right.Depth)
+        {
+            leftBelow = left.Position;
+            left = left.Parent!;
+        }
+
+        while (right.Depth > left.Depth)
+        {
+            rightBelow = right.Position;
+            right = right.Parent!;
+        }
+
+        if (left.IsSameNode(right))
+        {
+            // One node is an ancestor-or-self of the other: the ancestor comes first.
+            return leftBelow == 0 && rightBelow == 0 ? 0
+                : leftBelow == 0 ? -1
+                : 1;
+        }
+
+        while (!left.Parent!.IsSameNode(right.Parent!))
+        {
+            left = left.Parent!;
+            right = right.Parent!;
+        }
+
+        return left.Position.CompareTo(right.Position);
+    }
+
+    private XdmJNode Child(in XdmItem key, in XdmSequence value, int position) =>
+        new(this, key, value.Materialize(), TreeId, position, Depth + 1);
+}

@@ -63,7 +63,7 @@ internal static class Registration
         builder.Add(new ArrayFunction("flatten", 1, [Items], ArrayBodies.Flatten));
 
         // The functions that Functions and Operators 4.0 adds; each one is visible in XPath 4.0 only (#50, #2775). array:members and
-        // array:of-members are not among them: they are defined on JNodes, which the engine does not have.
+        // array:of-members are not among them: they are defined on JNodes, whose axes and selectors are not implemented yet (slices 3 to 5 of #3011).
         builder.Add(new ArrayFunction("empty", 1, [One], Xpath4ArrayBodies.Empty, V40));
         builder.Add(new ArrayFunction("index-of", 2, [One, Items, Collation], Xpath4ArrayBodies.IndexOf, V40));
         builder.Add(new ArrayFunction("index-where", 2, [One, One], Xpath4ArrayBodies.IndexWhere, V40));

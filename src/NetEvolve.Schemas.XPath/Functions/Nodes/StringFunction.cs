@@ -55,6 +55,12 @@ internal sealed class StringFunction : NodeFunction
             throw XPathErrors.Exception(XPathErrorCodes.FOTY0014);
         }
 
+        if (item.IsJNode)
+        {
+            // Limitation: the string value of a JNode is slice 4 of #3011.
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
         var status = CastingCatalog.Default.Table.TryCast(in item, XdmTypeId.XsString, out var result);
         if (status != CastStatus.Ok)
         {

@@ -8,7 +8,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
 /// <c>xsl:array</c> and <c>xsl:array-member</c> under <c>xslt4</c> (XSLT 4.0 draft, section "Array Construction", pinned at commit
-/// f0c99407a0db5b0f23fe892f2c6a66602aaece49): the real XPath evaluator and the public builder. The engine has no JNodes, so
+/// f0c99407a0db5b0f23fe892f2c6a66602aaece49): the real XPath evaluator and the public builder. No XSLT instruction produces a JNode yet (slice 6 of #3011), so
 /// <c>xsl:array-member</c> is only valid below <c>xsl:array</c>.
 /// </summary>
 public class ArrayTests
