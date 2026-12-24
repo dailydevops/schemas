@@ -1,9 +1,1 @@
-app-UseCaseR/rdb-queries-results-q1
-app-UseCaseR/rdb-queries-results-q10
 app-UseCaseR/rdb-queries-results-q12
-app-UseCaseR/rdb-queries-results-q13
-app-UseCaseR/rdb-queries-results-q14
-app-UseCaseR/rdb-queries-results-q16
-app-UseCaseR/rdb-queries-results-q18
-app-UseCaseR/rdb-queries-results-q2
-app-UseCaseR/rdb-queries-results-q9

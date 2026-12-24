@@ -1,3 +1,0 @@
-app-UseCaseXMP/xmp-queries-results-q12
-app-UseCaseXMP/xmp-queries-results-q4
-app-UseCaseXMP/xmp-queries-results-q7

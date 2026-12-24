@@ -1,16 +1,7 @@
-prod-ForClause/ForExpr002
-prod-ForClause/ForExpr003
-prod-ForClause/ForExpr004
-prod-ForClause/ForExpr006
-prod-ForClause/ForExpr010
-prod-ForClause/ForExpr011
-prod-ForClause/ForExpr028
 prod-ForClause/ForExprType009
 prod-ForClause/K-ForExprWithout-52
 prod-ForClause/K-ForExprWithout-53
 prod-ForClause/K-ForExprWithout-54
-prod-ForClause/K2-ForExprWithout-13
-prod-ForClause/K2-ForExprWithout-14
 prod-ForClause/K2-ForExprWithout-15
 prod-ForClause/K2-ForExprWithout-16
 prod-ForClause/K2-ForExprWithout-17
@@ -40,5 +31,3 @@ prod-ForClause/K2-ForExprWithout-38
 prod-ForClause/K2-ForExprWithout-39
 prod-ForClause/K2-ForExprWithout-4
 prod-ForClause/K2-ForExprWithout-5
-prod-ForClause/K2-ForExprWithout-6
-prod-ForClause/K2-ForExprWithout-8

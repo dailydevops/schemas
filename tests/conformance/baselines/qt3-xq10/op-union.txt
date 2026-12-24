@@ -1,6 +1,2 @@
 op-union/cbcl-fn-union-001
 op-union/cbcl-fn-union-002
-op-union/combiningnodeseqhc1
-op-union/combiningnodeseqhc2
-op-union/combiningnodeseqhc3
-op-union/combiningnodeseqhc4

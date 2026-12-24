@@ -1,5 +1,3 @@
-prod-DirElemContent/Constr-cont-attr-7
-prod-DirElemContent/Constr-cont-attr-8
 prod-DirElemContent/Constr-cont-baseuri-3
 prod-DirElemContent/Constr-cont-cdata-1
 prod-DirElemContent/Constr-cont-constrmod-1
