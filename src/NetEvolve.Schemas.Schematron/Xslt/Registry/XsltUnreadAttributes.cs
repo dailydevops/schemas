@@ -18,25 +18,31 @@ internal static class XsltUnreadAttributes
 {
     private static readonly Dictionary<string, string[]> ByElement = new(StringComparer.Ordinal)
     {
-        ["when"] = ["select", "schema-role"],
-        ["otherwise"] = ["select", "schema-role"],
+        ["when"] = ["select"],
+        ["otherwise"] = ["select"],
         ["text"] = ["select", "cdata"],
         ["value-of"] = ["cdata"],
         ["for-each-group"] = ["split-when", "merge-when"],
         ["analyze-string"] = ["compiled-regex"],
-        ["matching-substring"] = ["select", "schema-role"],
-        ["non-matching-substring"] = ["select", "schema-role"],
-        ["sort"] = ["schema-role"],
-        ["with-param"] = ["schema-role"],
-        ["catch"] = ["schema-role"],
+        ["matching-substring"] = ["select"],
+        ["non-matching-substring"] = ["select"],
         ["sequence"] = ["as"],
     };
 
-    // The elements that the compiler of their parent reads without passing them through the registry. The schema-role of such an element
-    // cannot reach its expressions, which the parent compiles in its own scope (#2907).
+    // The elements that the compiler of their parent reads without passing them through the registry.
     private static readonly Dictionary<string, string[]> ChildrenOf = new(StringComparer.Ordinal)
     {
         ["choose"] = ["when", "otherwise"],
+        ["analyze-string"] = ["matching-substring", "non-matching-substring"],
+    };
+
+    // The children that a parent compiles in its own scope: the schema-role of such a child cannot reach its expressions (#2907). A child
+    // can have children of this kind itself (the merge keys of a merge source).
+    private static readonly Dictionary<string, string[]> RoleChildrenOf = new(StringComparer.Ordinal)
+    {
+        ["choose"] = ["when", "otherwise"],
+        ["switch"] = ["when", "otherwise"],
+        ["analyze-string"] = ["matching-substring", "non-matching-substring"],
         ["for-each"] = ["sort"],
         ["for-each-group"] = ["sort"],
         ["perform-sort"] = ["sort"],
@@ -44,8 +50,11 @@ internal static class XsltUnreadAttributes
         ["call-template"] = ["with-param"],
         ["next-match"] = ["with-param"],
         ["apply-imports"] = ["with-param"],
+        ["next-iteration"] = ["with-param"],
+        ["iterate"] = ["param", "on-completion"],
         ["try"] = ["catch"],
-        ["analyze-string"] = ["matching-substring", "non-matching-substring"],
+        ["merge"] = ["merge-source"],
+        ["merge-source"] = ["merge-key"],
     };
 
     /// <summary>Checks an element and the children that its compiler reads on its own.</summary>
@@ -79,11 +88,19 @@ internal static class XsltUnreadAttributes
             return false;
         }
 
-        if (!ChildrenOf.TryGetValue(local, out var children))
+        return CheckChildren(element, local, systemId, problems);
+    }
+
+    private static bool CheckChildren(XPathNode element, string local, string? systemId, IProblemSink problems)
+    {
+        ChildrenOf.TryGetValue(local, out var read);
+        RoleChildrenOf.TryGetValue(local, out var roleOnly);
+        if (read is null && roleOnly is null)
         {
             return true;
         }
 
+        var names = element.Tree!.Names;
         for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
             if (child.Kind != XmlNodeKind.Element || !IsXslt(child, names))
@@ -92,11 +109,47 @@ internal static class XsltUnreadAttributes
             }
 
             var childLocal = names.GetString(child.Name.Local);
+            var node = new XPathNode(child);
             if (
-                Array.IndexOf(children, childLocal) >= 0
-                && !CheckOne(new XPathNode(child), childLocal, systemId, problems)
+                (
+                    read is not null
+                    && Array.IndexOf(read, childLocal) >= 0
+                    && !CheckOne(node, childLocal, systemId, problems)
+                )
+                || (
+                    roleOnly is not null
+                    && Array.IndexOf(roleOnly, childLocal) >= 0
+                    && (
+                        !CheckSchemaRole(node, childLocal, systemId, problems)
+                        || !CheckChildren(node, childLocal, systemId, problems)
+                    )
+                )
             )
             {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool CheckSchemaRole(XPathNode element, string local, string? systemId, IProblemSink problems)
+    {
+        var names = element.Tree!.Names;
+        for (var found = element.Node.FirstAttribute; !found.IsEmpty; found = found.NextAttribute)
+        {
+            if (
+                found.Name.NamespaceUri.IsEmpty
+                && string.Equals(names.GetString(found.Name.Local), "schema-role", StringComparison.Ordinal)
+            )
+            {
+                problems.Add(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.XsltUnsupported,
+                        $"The XSLT 4.0 attribute 'schema-role' of 'xsl:{local}' is not supported: its parent compiles it in its own scope.",
+                        XsltElementResolver.LocationOf(element, systemId)
+                    )
+                );
                 return false;
             }
         }

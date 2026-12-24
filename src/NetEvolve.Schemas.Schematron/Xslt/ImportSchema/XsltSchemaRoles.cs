@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// The rule of XSLT 4.0 section 3.12.1 (XTSE4045, #2907): under <c>xslt4</c> the value of every <c>[xsl:]schema-role</c> of a package must
 /// match the <c>role</c> of some <c>xsl:import-schema</c> of the same package. The check does not need a schema importer.
 /// </summary>
-/// <remarks>Limitation: a <c>schema-role</c> inside a subtree that a <c>use-when</c> below the top level excludes still counts.</remarks>
+/// <remarks>Limitation: a <c>schema-role</c> inside a subtree that a <c>use-when</c> excludes still counts.</remarks>
 internal static class XsltSchemaRoles
 {
     /// <summary>Checks the roles that the declarations of the modules use.</summary>
@@ -24,6 +24,47 @@ internal static class XsltSchemaRoles
         ArgumentNullException.ThrowIfNull(modules);
         ArgumentNullException.ThrowIfNull(problems);
 
+        var imported = RolesOf(modules);
+
+        // The whole document of each declaration counts, not the declarations alone: the root of a module and the XSLT content of a
+        // Schematron element such as a property carry roles too.
+        var ok = true;
+        var roots = new HashSet<XPathNode>();
+        foreach (var declaration in modules.Declarations)
+        {
+            var root = declaration.Element.Node;
+            while (!root.Parent.IsEmpty && root.Parent.Kind == XmlNodeKind.Element)
+            {
+                root = root.Parent;
+            }
+
+            var top = new XPathNode(root);
+            if (roots.Add(top))
+            {
+                _ = imported.TryGetValue(declaration.Owner, out var roles);
+                ok &= CheckTree(top, roles, declaration.SystemId, problems);
+            }
+        }
+
+        return ok;
+    }
+
+    /// <summary>Checks the roles that the XSLT content of a property uses against the roles that the principal package imports.</summary>
+    /// <param name="element">The XSLT element of the property.</param>
+    /// <param name="modules">The linked modules, or <see langword="null"/> when the schema declares none.</param>
+    /// <param name="problems">The sink of the problems.</param>
+    /// <returns><see langword="true"/> when every role is imported.</returns>
+    internal static bool CheckContent(XPathNode element, XsltModuleSet? modules, IProblemSink problems)
+    {
+        ArgumentNullException.ThrowIfNull(problems);
+
+        HashSet<string>? roles = null;
+        _ = modules is not null && RolesOf(modules).TryGetValue(XsltPackageViews.Principal, out roles);
+        return CheckTree(element, roles, null, problems);
+    }
+
+    private static Dictionary<string, HashSet<string>> RolesOf(XsltModuleSet modules)
+    {
         var imported = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         foreach (var declaration in modules.Declarations)
         {
@@ -45,54 +86,17 @@ internal static class XsltSchemaRoles
             _ = roles.Add(role.Trim());
         }
 
-        var ok = true;
-        var seen = new HashSet<XPathNode>();
-        foreach (var declaration in modules.Declarations)
-        {
-            _ = imported.TryGetValue(declaration.Owner, out var roles);
-            ok &= CheckTree(declaration.Element, roles, true, declaration.SystemId, seen, problems);
-        }
-
-        return ok;
+        return imported;
     }
 
-    private static bool CheckTree(
-        XPathNode element,
-        HashSet<string>? roles,
-        bool withAncestors,
-        string? systemId,
-        HashSet<XPathNode> seen,
-        IProblemSink problems
-    )
+    private static bool CheckTree(XPathNode element, HashSet<string>? roles, string? systemId, IProblemSink problems)
     {
-        var ok = true;
-        if (seen.Add(element))
-        {
-            ok &= CheckElement(element, roles, systemId, problems);
-        }
-
-        // The root of the module can carry the attribute for every declaration below it.
-        if (withAncestors)
-        {
-            for (
-                var parent = element.Node.Parent;
-                !parent.IsEmpty && parent.Kind == XmlNodeKind.Element;
-                parent = parent.Parent
-            )
-            {
-                var node = new XPathNode(parent);
-                if (seen.Add(node))
-                {
-                    ok &= CheckElement(node, roles, systemId, problems);
-                }
-            }
-        }
-
+        var ok = CheckElement(element, roles, systemId, problems);
         for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
             if (child.Kind == XmlNodeKind.Element)
             {
-                ok &= CheckTree(new XPathNode(child), roles, false, systemId, seen, problems);
+                ok &= CheckTree(new XPathNode(child), roles, systemId, problems);
             }
         }
 

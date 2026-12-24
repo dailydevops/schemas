@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.Documents;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
+using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -623,6 +624,15 @@ internal sealed class XsltDeclarations
         )
         {
             problems.Add(in found);
+            return false;
+        }
+
+        // The content of a property is not part of a module, so the roles that it names are checked here (XTSE4045, #2907).
+        if (
+            string.Equals(binding.Name, "xslt4", StringComparison.Ordinal)
+            && !XsltSchemaRoles.CheckContent(element, modules, problems)
+        )
+        {
             return false;
         }
 

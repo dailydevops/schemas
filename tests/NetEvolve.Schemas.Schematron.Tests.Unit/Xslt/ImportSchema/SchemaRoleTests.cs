@@ -277,6 +277,106 @@ public class SchemaRoleTests
         await Assert.That(issue.Message).Contains("schema-role").And.Contains(element);
     }
 
+    // Every child below carries a schema-role that does not declare t:red and an expression that needs it: the build must fail,
+    // either because the role was applied or because the attribute was rejected. A build that succeeds ignored the role.
+    [Test]
+    [Arguments("<xsl:switch select=\"1\"><xsl:when test=\"{E}\" {R}>1</xsl:when></xsl:switch>")]
+    [Arguments(
+        "<xsl:switch select=\"1\"><xsl:otherwise {R}><xsl:sequence select=\"{E}\"/></xsl:otherwise></xsl:switch>"
+    )]
+    [Arguments("<xsl:iterate select=\"1\"><xsl:param name=\"p\" select=\"{E}\" {R}/>1</xsl:iterate>")]
+    [Arguments(
+        "<xsl:iterate select=\"1\"><xsl:param name=\"p\" select=\"1\"/><xsl:next-iteration><xsl:with-param name=\"p\" select=\"{E}\" {R}/></xsl:next-iteration></xsl:iterate>"
+    )]
+    [Arguments("<xsl:iterate select=\"1\"><xsl:on-completion {R} select=\"{E}\"/>1</xsl:iterate>")]
+    [Arguments(
+        "<xsl:merge><xsl:merge-source select=\"1\"><xsl:merge-key select=\"{E}\" {R}/></xsl:merge-source><xsl:merge-action><xsl:sequence select=\"1\"/></xsl:merge-action></xsl:merge>"
+    )]
+    [Arguments(
+        "<xsl:merge><xsl:merge-source select=\"{E}\" {R}><xsl:merge-key select=\"1\"/></xsl:merge-source><xsl:merge-action><xsl:sequence select=\"1\"/></xsl:merge-action></xsl:merge>"
+    )]
+    [Arguments(
+        "<xsl:merge><xsl:merge-source select=\"1\"><xsl:merge-key select=\"1\"/></xsl:merge-source><xsl:merge-action {R}><xsl:sequence select=\"{E}\"/></xsl:merge-action></xsl:merge>"
+    )]
+    [Arguments("<xsl:next-match><xsl:with-param name=\"p\" select=\"{E}\" {R}/></xsl:next-match>")]
+    [Arguments("<xsl:apply-imports><xsl:with-param name=\"p\" select=\"{E}\" {R}/></xsl:apply-imports>")]
+    [Arguments("<xsl:call-template name=\"n\"><xsl:with-param name=\"p\" select=\"{E}\" {R}/></xsl:call-template>")]
+    [Arguments(
+        "<xsl:analyze-string select=\"'a'\" regex=\"a\"><xsl:matching-substring {R}><xsl:sequence select=\"{E}\"/></xsl:matching-substring></xsl:analyze-string>"
+    )]
+    [Arguments("<xsl:for-each-group select=\"1\" group-by=\".\"><xsl:sort select=\"{E}\" {R}/></xsl:for-each-group>")]
+    [Arguments("<xsl:perform-sort select=\"1\"><xsl:sort select=\"{E}\" {R}/></xsl:perform-sort>")]
+    [Arguments(
+        "<xsl:try><xsl:sequence select=\"1\"/><xsl:catch {R}><xsl:sequence select=\"{E}\"/></xsl:catch></xsl:try>"
+    )]
+    [Arguments("<xsl:fork><xsl:sequence {R} select=\"{E}\"/></xsl:fork>")]
+    [Arguments("<xsl:map><xsl:map-entry key=\"1\" select=\"{E}\" {R}/></xsl:map>")]
+    [Arguments("<xsl:on-empty {R} select=\"{E}\"/>")]
+    [Arguments("<xsl:where-populated {R}><xsl:sequence select=\"{E}\"/></xsl:where-populated>")]
+    [Arguments("<xsl:variable name=\"w\" select=\"{E}\" {R}/>")]
+    [Arguments("<xsl:value-of select=\"{E}\" {R}/>")]
+    [Arguments("<xsl:copy-of select=\"{E}\" {R}/>")]
+    [Arguments("<xsl:assert test=\"{E}\" {R}/>")]
+    public async Task SchemaRole_OnAnyChild_IsAppliedOrRejected_NeverIgnored(string body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+
+        var text = body.Replace("{E}", "(1) instance of schema-element(t:red)", StringComparison.Ordinal)
+            .Replace("{R}", "schema-role=\"blue\"", StringComparison.Ordinal);
+        var (_, builder) = Create(Schema(Red() + Blue() + Function("schema-role=\"red\"", text)));
+
+        var failure = Capture(() => _ = builder.BuildNow());
+
+        // The failure is the role at work or the attribute by name, not an unrelated mistake of the probe.
+        await Assert
+            .That(
+                failure.Issues.Any(issue =>
+                    issue.Message.Contains("schema-role", StringComparison.Ordinal)
+                    || issue.Message.Contains("not defined in the static context", StringComparison.Ordinal)
+                )
+            )
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task UnknownRole_InsideAProperty_IsAStaticError()
+    {
+        var property =
+            "<properties><property id=\"pr\"><xsl:value-of select=\"1\" schema-role=\"green\"/></property></properties>"
+            + "<pattern id=\"q\"><rule context=\"a\"><assert test=\"true()\" properties=\"pr\">F.</assert></rule></pattern>";
+        var (_, builder) = Create(Schema(Red() + Variable("v", "red", "schema-role=\"red\"") + property));
+
+        var failure = Capture(() => _ = builder.BuildNow());
+
+        await Assert.That(failure.Issues.Any(issue => issue.Constraint == "XTSE4045")).IsTrue();
+        await Assert.That(failure.Issues.Any(issue => issue.Constraint == "XTSE4045")).IsTrue();
+    }
+
+    [Test]
+    public async Task KnownRole_InsideAProperty_Builds()
+    {
+        var property =
+            "<properties><property id=\"pr\"><xsl:value-of select=\"1\" schema-role=\"red\"/></property></properties>"
+            + "<pattern id=\"q\"><rule context=\"a\"><assert test=\"true()\" properties=\"pr\">F.</assert></rule></pattern>";
+
+        await Assert.That(Compiles(Schema(Red() + property))).IsTrue();
+    }
+
+    [Test]
+    public async Task TwoModules_ImportingOneRole_AnswerAsOne()
+    {
+        var module =
+            $"<xsl:stylesheet version=\"3.0\" {Xsl}>{Blue().Replace("role=\"blue\"", "role=\"red\"", StringComparison.Ordinal)}</xsl:stylesheet>";
+        var schema = Schema(
+            Red()
+                + "<xsl:include href=\"module.xsl\"/>"
+                + Variable("a", "red", "schema-role=\"red\"")
+                + Variable("b", "blue", "schema-role=\"red\"")
+        );
+
+        await Assert.That(Compiles(schema, module)).IsTrue();
+    }
+
     [Test]
     public async Task XslSchemaRole_OfALiteralResultElement_AppliesToItsDescendants()
     {
