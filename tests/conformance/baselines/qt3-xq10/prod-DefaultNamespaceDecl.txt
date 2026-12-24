@@ -28,5 +28,4 @@ prod-DefaultNamespaceDecl/default_namespace-017
 prod-DefaultNamespaceDecl/default_namespace-018
 prod-DefaultNamespaceDecl/default_namespace-019
 prod-DefaultNamespaceDecl/default_namespace-020
-prod-DefaultNamespaceDecl/default_namespace-021
 prod-DefaultNamespaceDecl/default_namespace-022

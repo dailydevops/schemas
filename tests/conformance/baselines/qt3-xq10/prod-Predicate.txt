@@ -28,4 +28,3 @@ prod-Predicate/cbcl-first-in-sequence-011
 prod-Predicate/cbcl-first-in-sequence-012
 prod-Predicate/filter-limits-005
 prod-Predicate/predicates-29
-prod-Predicate/predicates-32

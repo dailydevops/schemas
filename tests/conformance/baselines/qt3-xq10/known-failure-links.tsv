@@ -813,11 +813,6 @@ app-XMark/XMark-Q6	#2799	The direct element and attribute constructors are not i
 app-XMark/XMark-Q7	#2799	The direct element and attribute constructors are not implemented yet.
 app-XMark/XMark-Q8	#2799	The direct element and attribute constructors are not implemented yet.
 app-XMark/XMark-Q9	#2799	The direct element and attribute constructors are not implemented yet.
-fn-abs/fn-abs-more-args-004-dyn	#2801	The global and external variable declarations are not implemented yet.
-fn-abs/fn-absdbl1args-1-dyn	#2801	The global and external variable declarations are not implemented yet.
-fn-abs/fn-absdec1args-1-dyn	#2801	The global and external variable declarations are not implemented yet.
-fn-abs/fn-absflt1args-1-dyn	#2801	The global and external variable declarations are not implemented yet.
-fn-abs/fn-absint1args-1-dyn	#2801	The global and external variable declarations are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-10	#2799	The direct element and attribute constructors are not implemented yet.
 fn-base-uri/K2-BaseURIFunc-11	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -864,13 +859,6 @@ fn-boolean/cbcl-boolean-002	#2799	The direct element and attribute constructors 
 fn-boolean/cbcl-boolean-003	#2799	The direct element and attribute constructors are not implemented yet.
 fn-boolean/cbcl-boolean-005	#2798	The computed constructors are not implemented yet.
 fn-boolean/cbcl-boolean-006	#2798	The computed constructors are not implemented yet.
-fn-ceiling/K-CeilingFunc-3-dyn	#2801	The global and external variable declarations are not implemented yet.
-fn-ceiling/fn-ceiling-double-8-dyn	#2801	The global and external variable declarations are not implemented yet.
-fn-ceiling/fn-ceiling-float-8-dyn	#2801	The global and external variable declarations are not implemented yet.
-fn-ceiling/fn-ceilingdbl1args-1-dyn	#2801	The global and external variable declarations are not implemented yet.
-fn-ceiling/fn-ceilingdec1args-1-dyn	#2801	The global and external variable declarations are not implemented yet.
-fn-ceiling/fn-ceilingflt1args-1-dyn	#2801	The global and external variable declarations are not implemented yet.
-fn-ceiling/fn-ceilingint1args-1-dyn	#2801	The global and external variable declarations are not implemented yet.
 fn-codepoint-equal/cbcl-codepoint-equal-001	#2802	The user-defined functions are not implemented yet.
 fn-codepoint-equal/cbcl-codepoint-equal-002	#2802	The user-defined functions are not implemented yet.
 fn-codepoint-equal/cbcl-codepoint-equal-003	#2802	The user-defined functions are not implemented yet.
@@ -1158,7 +1146,6 @@ fn-deep-equal/fn-deep-equal-node-args-5	#2799	The direct element and attribute c
 fn-distinct-values/K-SeqDistinctValuesFunc-6	#2802	The user-defined functions are not implemented yet.
 fn-distinct-values/cbcl-distinct-values-002	#2802	The user-defined functions are not implemented yet.
 fn-doc/K2-SeqDocFunc-12	#2799	The direct element and attribute constructors are not implemented yet.
-fn-doc/K2-SeqDocFunc-13	#2801	The global and external variable declarations are not implemented yet.
 fn-doc/K2-SeqDocFunc-2	#2799	The direct element and attribute constructors are not implemented yet.
 fn-doc/fn-doc-33	#2799	The direct element and attribute constructors are not implemented yet.
 fn-doc/fn-doc-38	#2799	The direct element and attribute constructors are not implemented yet.
@@ -1440,7 +1427,6 @@ misc-CombinedErrorCodes/FOCA0002_9	#2799	The direct element and attribute constr
 misc-CombinedErrorCodes/FODC0001_1	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/FODC0001_2	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/FONS0004-1	#2799	The direct element and attribute constructors are not implemented yet.
-misc-CombinedErrorCodes/XPDY0002_02	#2801	The global and external variable declarations are not implemented yet.
 misc-CombinedErrorCodes/XPTY0004_08	#2799	The direct element and attribute constructors are not implemented yet.
 misc-CombinedErrorCodes/XPTY0004_28	#2802	The user-defined functions are not implemented yet.
 misc-CombinedErrorCodes/XPTY0004_29	#2798	The computed constructors are not implemented yet.
@@ -1482,7 +1468,6 @@ misc-CombinedErrorCodes/XQST0045-2	#2802	The user-defined functions are not impl
 misc-CombinedErrorCodes/XQST0045-3	#2802	The user-defined functions are not implemented yet.
 misc-CombinedErrorCodes/XQST0045-4	#2802	The user-defined functions are not implemented yet.
 misc-CombinedErrorCodes/XQST0046_01	#2799	The direct element and attribute constructors are not implemented yet.
-misc-CombinedErrorCodes/XQST0049	#2801	The global and external variable declarations are not implemented yet.
 misc-CombinedErrorCodes/XQST0054	#2802	The user-defined functions are not implemented yet.
 misc-CombinedErrorCodes/XQST0059_4	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0060	#2802	The user-defined functions are not implemented yet.
@@ -2591,7 +2576,6 @@ prod-DefaultNamespaceDecl/default_namespace-017	#2799	The direct element and att
 prod-DefaultNamespaceDecl/default_namespace-018	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DefaultNamespaceDecl/default_namespace-019	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DefaultNamespaceDecl/default_namespace-020	#2802	The user-defined functions are not implemented yet.
-prod-DefaultNamespaceDecl/default_namespace-021	#2801	The global and external variable declarations are not implemented yet.
 prod-DefaultNamespaceDecl/default_namespace-022	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirAttributeList/Constr-attr-charref-1	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirAttributeList/Constr-attr-content-1	#2799	The direct element and attribute constructors are not implemented yet.
@@ -3092,9 +3076,6 @@ prod-ForClause/ForExpr010	#2793	The FLWOR clauses for, let, where, return, and t
 prod-ForClause/ForExpr011	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/ForExpr028	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/ForExprType009	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/K-ForExprWithout-52	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/K-ForExprWithout-53	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-ForClause/K-ForExprWithout-54	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/K2-ForExprWithout-13	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/K2-ForExprWithout-14	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/K2-ForExprWithout-15	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
@@ -3211,7 +3192,6 @@ prod-FunctionDecl/K2-FunctionProlog-11	#2802	The user-defined functions are not 
 prod-FunctionDecl/K2-FunctionProlog-12	#2802	The user-defined functions are not implemented yet.
 prod-FunctionDecl/K2-FunctionProlog-13	#2802	The user-defined functions are not implemented yet.
 prod-FunctionDecl/K2-FunctionProlog-14	#2802	The user-defined functions are not implemented yet.
-prod-FunctionDecl/K2-FunctionProlog-15	#2802	The user-defined functions are not implemented yet.
 prod-FunctionDecl/K2-FunctionProlog-16	#2802	The user-defined functions are not implemented yet.
 prod-FunctionDecl/K2-FunctionProlog-17	#2802	The user-defined functions are not implemented yet.
 prod-FunctionDecl/K2-FunctionProlog-18	#2802	The user-defined functions are not implemented yet.
@@ -3629,7 +3609,6 @@ prod-InstanceofExpr/K2-SeqExprInstanceOf-7	#2799	The direct element and attribut
 prod-InstanceofExpr/K2-SeqExprInstanceOf-72	#2799	The direct element and attribute constructors are not implemented yet.
 prod-InstanceofExpr/K2-SeqExprInstanceOf-73	#2799	The direct element and attribute constructors are not implemented yet.
 prod-InstanceofExpr/K2-SeqExprInstanceOf-99	#2799	The direct element and attribute constructors are not implemented yet.
-prod-LetClause/K-LetExprWithout-4	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-LetClause/K2-LetExprWithout-1	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-LetClause/K2-LetExprWithout-16	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-LetClause/K2-LetExprWithout-17	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
@@ -3991,7 +3970,6 @@ prod-Predicate/cbcl-first-in-sequence-011	#2802	The user-defined functions are n
 prod-Predicate/cbcl-first-in-sequence-012	#2802	The user-defined functions are not implemented yet.
 prod-Predicate/filter-limits-005	#2799	The direct element and attribute constructors are not implemented yet.
 prod-Predicate/predicates-29	#2799	The direct element and attribute constructors are not implemented yet.
-prod-Predicate/predicates-32	#2801	The global and external variable declarations are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-1	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-10	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-11	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
@@ -4012,10 +3990,6 @@ prod-QuantifiedExpr/K-QuantExprWith-4	#2793	The FLWOR clauses for, let, where, r
 prod-QuantifiedExpr/K-QuantExprWith-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-6	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-9	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWithout-42	#2801	The global and external variable declarations are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWithout-43	#2801	The global and external variable declarations are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWithout-44	#2801	The global and external variable declarations are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWithout-45	#2801	The global and external variable declarations are not implemented yet.
 prod-QuantifiedExpr/K2-QuantExprWithout-3	#2799	The direct element and attribute constructors are not implemented yet.
 prod-QuantifiedExpr/K2-QuantExprWithout-5	#2799	The direct element and attribute constructors are not implemented yet.
 prod-QuantifiedExpr/K2-QuantExprWithout-6	#2799	The direct element and attribute constructors are not implemented yet.
@@ -4125,94 +4099,17 @@ prod-TypeswitchExpr/typeswitchhc6	#2795	The typeswitch expression is not impleme
 prod-TypeswitchExpr/typeswitchhc7	#2795	The typeswitch expression is not implemented yet.
 prod-TypeswitchExpr/typeswitchhc8	#2795	The typeswitch expression is not implemented yet.
 prod-TypeswitchExpr/typeswitchhc9	#2795	The typeswitch expression is not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-1	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-10	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-12	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-13	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-14	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-15	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-16	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-17	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-18	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-19	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-2	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-20	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-21	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWith-23	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-3	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-4	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-5	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-6	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-7	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-8	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWith-9	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWithout-1	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWithout-10	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWithout-11	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWithout-12	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWithout-13	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWithout-19	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWithout-2	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWithout-20	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWithout-21	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/K2-ExternalVariablesWithout-22	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWithout-3	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWithout-4	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWithout-5	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWithout-6	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWithout-7	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWithout-8	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/K2-ExternalVariablesWithout-9	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-1	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-10	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-11	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-12	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-13	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-14	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-15	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-16	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-17	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-18	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-19	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-2	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-20	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-21	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-22	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-23	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/extvardeclwithouttype-24	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-3	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-4	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-5	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-6	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-7	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-8	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithouttype-9	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-1	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-10	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-11	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-12	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-13	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-14	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-15	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-16	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-17	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-18	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-19	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-2	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-20	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-21	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-22	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/extvardeclwithtype-23	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/extvardeclwithtype-24	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-3	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-4	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-5	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-6	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-7	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-8	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl.external/extvardeclwithtype-9	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-1	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-11	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K-InternalVariablesWith-12	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K-InternalVariablesWith-13	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K-InternalVariablesWith-14	#2801	The global and external variable declarations are not implemented yet.
@@ -4221,20 +4118,9 @@ prod-VarDecl/K-InternalVariablesWith-16	#2801	The global and external variable d
 prod-VarDecl/K-InternalVariablesWith-17	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K-InternalVariablesWith-18	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K-InternalVariablesWith-19	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-2	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K-InternalVariablesWith-20	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-21	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-3	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-4	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-5	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-6a	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-9a	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K2-InternalVariablesWith-1	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K2-InternalVariablesWithout-1	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K2-InternalVariablesWithout-10	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K2-InternalVariablesWithout-11	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K2-InternalVariablesWithout-12	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K2-InternalVariablesWithout-13	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K2-InternalVariablesWithout-14	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K2-InternalVariablesWithout-2	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K2-InternalVariablesWithout-3	#2801	The global and external variable declarations are not implemented yet.
@@ -4244,93 +4130,7 @@ prod-VarDecl/K2-InternalVariablesWithout-6	#2801	The global and external variabl
 prod-VarDecl/K2-InternalVariablesWithout-7	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K2-InternalVariablesWithout-8	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K2-InternalVariablesWithout-9	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl001	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl002	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl003	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl004	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl005	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl006	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl007	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl008	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl009	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl010	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl011	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl012	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl013	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl014	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl015	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl016	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl017	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl018	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl019	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl020	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl021	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl022	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl023	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl024	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl025	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl026	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl027	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl028	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl029	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl030	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl031	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl032	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl033	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl034	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl035	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl036	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl037	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl038	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl039	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl040	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl041	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl042	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl043	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl044	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl045	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl046	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl047	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl048	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl049	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl050	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl051	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl052	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl053	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl054	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl055	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl056	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl057	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl058	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl059	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl060	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl061	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/VarDecl062	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/internalvar-1	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/internalvar-2	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/vardeclerr	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-1	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-10	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-11	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-12	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-13	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-14	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-15a	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-16	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-17	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-18	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-19	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-2	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-20	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-21	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-22	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-3	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-4	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-5	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-6	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-7	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-8	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/vardeclwithtype-9	#2801	The global and external variable declarations are not implemented yet.
 prod-VersionDecl/prolog-version-5	#2799	The direct element and attribute constructors are not implemented yet.
 prod-WhereClause/WhereExpr001	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-WhereClause/WhereExpr002	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
