@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.RecordTypes;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -22,6 +23,22 @@ internal sealed class XsltItemTypeDeclaration : XsltExecutable
         Visibility = visibility;
         Element = element;
     }
+
+    /// <summary>Creates the declaration of a labeled record type, which has no item type: its name resolves to the nominal type of the table.</summary>
+    /// <param name="record">The <c>xsl:record-type</c> declaration.</param>
+    internal XsltItemTypeDeclaration(XsltRecordTypeDeclaration record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+
+        Name = record.Name;
+        ItemType = null!;
+        Visibility = record.Visibility;
+        Element = record.Element;
+        Record = record;
+    }
+
+    /// <summary>Gets the record type declaration, or <see langword="null"/> for an <c>xsl:item-type</c>.</summary>
+    internal XsltRecordTypeDeclaration? Record { get; }
 
     /// <summary>Gets the expanded name.</summary>
     internal XPathQName Name { get; }

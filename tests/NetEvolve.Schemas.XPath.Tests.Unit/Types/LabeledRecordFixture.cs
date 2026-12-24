@@ -62,6 +62,14 @@ internal static class LabeledRecordFixture
             Field("hi", "xs:integer")
         );
         _ = Types.Add("measure", null, Field("v", "xs:double"));
+        // The prefix q is bound only in the context of the field, as for a field that a derived type inherits from another module.
+        _ = Types.Add(
+            "own-context",
+            null,
+            Field("n", "q:integer", context: () =>
+                Statics.ToBuilder().WithNamespace("q", "http://www.w3.org/2001/XMLSchema").Build()
+            )
+        );
         var kinded = Types.Add(
             "kinded",
             null,
@@ -171,11 +179,12 @@ internal static class LabeledRecordFixture
         string name,
         string type,
         Func<XdmSequence>? initializer = null,
-        bool isFixed = false
+        bool isFixed = false,
+        Func<XPathStaticContext>? context = null
     )
     {
         _ = XPathParser.TryParse($"() instance of {type}", XPathVersion.V40, out var tree, out _);
-        return new(name, ((InstanceOfExpression)tree!).Type, isFixed, initializer);
+        return new(name, ((InstanceOfExpression)tree!).Type, isFixed, initializer, context);
     }
 
     // A named item type that stands for a labeled record type.

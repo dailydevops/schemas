@@ -371,4 +371,11 @@ public class LabeledRecordTypeTests
     [Arguments("map{'name': 'Ada'} castable as t:person")]
     public async Task Compile_LabeledRecordType_WithStaticTyping_Succeeds(string expression) =>
         await Assert.That(LabeledRecordFixture.Code(expression, staticTyping: true)).IsEqualTo(string.Empty);
+
+    [Test]
+    public async Task Coerce_FieldWithItsOwnStaticContext_ResolvesItsTypeThere()
+    {
+        await Assert.That(LabeledRecordFixture.LabelOf("map{'n': 1} coerce as t:own-context")).IsEqualTo("own-context");
+        await Assert.That(LabeledRecordFixture.Code("map{'n': 'x'} coerce as t:own-context")).IsEqualTo("XPTY0004");
+    }
 }

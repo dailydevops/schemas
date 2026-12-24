@@ -13,6 +13,7 @@ using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
 using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
+using NetEvolve.Schemas.Schematron.Xslt.RecordTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Serialization;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
@@ -263,6 +264,30 @@ internal static class XsltModuleCompiler
                 if (functions.TryAdd(function.Component, declaration.Precedence, out problem))
                 {
                     Track(winners, key, declaration);
+                    return true;
+                }
+
+                break;
+            case XsltRecordTypeDeclaration record:
+                // The record type is in the table of the named types; the constructors are functions of the module (#2886).
+                problem = default;
+                key = string.Empty;
+                foreach (var constructor in record.Constructors)
+                {
+                    constructor.Owner = declaration.Owner;
+                    key =
+                        $"{declaration.Owner}|f|{constructor.Name.NamespaceName}|{constructor.Name.LocalName}|{constructor.Arity}";
+                    if (!functions.TryAdd(constructor, declaration.Precedence, out problem))
+                    {
+                        break;
+                    }
+
+                    Track(winners, key, declaration);
+                    key = string.Empty;
+                }
+
+                if (key.Length == 0)
+                {
                     return true;
                 }
 

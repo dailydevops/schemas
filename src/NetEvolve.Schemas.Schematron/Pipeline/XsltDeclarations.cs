@@ -13,10 +13,13 @@ using NetEvolve.Schemas.Schematron.Xslt.Documents;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
+using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
+using NetEvolve.Schemas.Schematron.Xslt.RecordTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
@@ -155,6 +158,28 @@ internal sealed class XsltDeclarations
             }
         }
 
+        // The constructor functions of xsl:record-type (#2886) are functions of the module, one for each number of arguments.
+        foreach (var declaration in modules.Declarations)
+        {
+            if (
+                string.Equals(declaration.Owner, owner, StringComparison.Ordinal)
+                && !XsltPackageViews.IsOriginal(owner)
+                && XsltElementReader.IsXslt(declaration.Element.Node, "record-type")
+                && XsltItemTypeTable.Of(declaration.Element) is { } table
+                && table.TryGetRecord(declaration.Element, out var record)
+                && record.Declaration.HasConstructor
+            )
+            {
+                foreach (var arity in XsltRecordConstructors.Arities(record))
+                {
+                    if (seen.Add((record.Declaration.Name, arity)))
+                    {
+                        functions.Add(new XsltUserFunction(record.Declaration.Name, arity, owner));
+                    }
+                }
+            }
+        }
+
         // xsl:original(...) of an override reaches the original of its package, which sits under the owner of the originals (#2344).
         var originals = XsltPackageViews.OriginalOf(owner);
         var arities = new HashSet<int>();
@@ -273,6 +298,7 @@ internal sealed class XsltDeclarations
         // One object for the build: the token, the work budget, and the run that the conditions and the static values share.
         var statics = new XsltStaticValues(XsltStaticValues.DefaultWorkUnits, settings.CancellationToken);
         var selected = new List<XsltModuleDeclaration>(modules.Declarations.Count);
+        var excludedFields = new HashSet<XPathNode>();
         try
         {
             foreach (var declaration in modules.Declarations)
@@ -293,6 +319,10 @@ internal sealed class XsltDeclarations
                 }
 
                 ok &= XsltShadowAttributes.TryApplyDescendants(declaration.Element, binding, scope, sink, statics);
+                if (XsltElementReader.IsXslt(declaration.Element.Node, "record-type"))
+                {
+                    ok &= TryExcludeFields(declaration.Element, binding, scope, sink, statics, excludedFields);
+                }
             }
         }
         finally
@@ -302,6 +332,36 @@ internal sealed class XsltDeclarations
         }
 
         kept = new XsltModuleSet(selected, statics, modules.Packages);
+        kept.ExcludedFields.UnionWith(excludedFields);
+        return ok;
+    }
+
+    // An xsl:field with a false use-when is not part of its record type (#2886).
+    private static bool TryExcludeFields(
+        XPathNode record,
+        IQueryBinding binding,
+        QueryStaticScope scope,
+        XsltModuleProblemSink sink,
+        XsltStaticValues statics,
+        HashSet<XPathNode> excluded
+    )
+    {
+        var ok = true;
+        for (var child = record.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind != XmlNodeKind.Element || !XsltElementReader.IsXslt(child, "field"))
+            {
+                continue;
+            }
+
+            var field = new XPathNode(child);
+            ok &= XsltUseWhen.TryIsExcluded(field, binding, scope, sink, out var drop, statics);
+            if (drop)
+            {
+                _ = excluded.Add(field);
+            }
+        }
+
         return ok;
     }
 
@@ -756,6 +816,7 @@ internal sealed class XsltDeclarations
             if (
                 (
                     XsltElementReader.IsXslt(node, "function")
+                    || XsltElementReader.IsXslt(node, "record-type")
                     || XsltElementReader.IsXslt(node, "template")
                     || XsltElementReader.IsXslt(node, "mode")
                     || XsltElementReader.IsXslt(node, "attribute-set")

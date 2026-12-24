@@ -318,7 +318,12 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
 
         if (_namedItemTypes is not null)
         {
-            statics = statics.ToBuilder().WithNamedItemTypes(_namedItemTypes).Build();
+            // The labeled record types of xsl:record-type (#2886) are in the same table as the named item types.
+            statics = statics
+                .ToBuilder()
+                .WithNamedItemTypes(_namedItemTypes)
+                .WithLabeledRecordTypes(_namedItemTypes as IXPathLabeledRecordTypes)
+                .Build();
         }
 
         // After the extension, so a collation that it registered counts; the first URI of the list that the context knows is the default.

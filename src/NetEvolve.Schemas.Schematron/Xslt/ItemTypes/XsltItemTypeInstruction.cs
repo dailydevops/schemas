@@ -25,7 +25,7 @@ internal sealed class XsltItemTypeInstruction : IXsltInstruction
     private const string UnboundConstraint = "XTSE0280";
     private const string ReservedConstraint = "XTSE4030";
 
-    private static readonly string[] ReservedNamespaces =
+    internal static readonly string[] ReservedNamespaces =
     [
         XsltInstructionRegistry.Namespace,
         "http://www.w3.org/2001/XMLSchema",
@@ -165,7 +165,13 @@ internal sealed class XsltItemTypeInstruction : IXsltInstruction
         return true;
     }
 
-    private static bool TryExpandName(XPathNode element, string text, out XPathQName name, out Failure failure)
+    internal static bool TryExpandName(
+        XPathNode element,
+        string text,
+        out XPathQName name,
+        out Failure failure,
+        string instruction = "xsl:item-type"
+    )
     {
         name = default;
         failure = default;
@@ -176,7 +182,7 @@ internal sealed class XsltItemTypeInstruction : IXsltInstruction
             var local = close < 0 ? string.Empty : trimmed.Substring(close + 1);
             if (close < 0 || !XsltElementReader.TryParseQName(local, out var qualified, out _) || qualified is not null)
             {
-                failure = Invalid($"The name '{text}' of xsl:item-type is not an EQName.", null);
+                failure = Invalid($"The name '{text}' of {instruction} is not an EQName.", null);
                 return false;
             }
 
@@ -186,7 +192,7 @@ internal sealed class XsltItemTypeInstruction : IXsltInstruction
 
         if (!XsltElementReader.TryParseQName(trimmed, out var prefix, out var localName))
         {
-            failure = Invalid($"The name '{text}' of xsl:item-type is not an EQName.", null);
+            failure = Invalid($"The name '{text}' of {instruction} is not an EQName.", null);
             return false;
         }
 
@@ -199,7 +205,7 @@ internal sealed class XsltItemTypeInstruction : IXsltInstruction
 
         if (!XsltElementReader.TryResolvePrefix(element, prefix, out var uri))
         {
-            failure = Invalid($"The prefix of the name '{text}' of xsl:item-type is not bound.", UnboundConstraint);
+            failure = Invalid($"The prefix of the name '{text}' of {instruction} is not bound.", UnboundConstraint);
             return false;
         }
 
@@ -214,7 +220,7 @@ internal sealed class XsltItemTypeInstruction : IXsltInstruction
             null
         );
 
-    private static Failure Invalid(string message, string? constraint) =>
+    internal static Failure Invalid(string message, string? constraint) =>
         new(SchematronDiagnosticCodes.AttributeInvalid, message, constraint);
 
     /// <summary>A problem of the declaration, reported by the compile.</summary>
