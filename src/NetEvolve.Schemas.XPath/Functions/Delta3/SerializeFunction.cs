@@ -82,6 +82,9 @@ internal sealed class SerializeFunction : Delta3Function
                     AdaptiveSerialization.Serialize(in items, parameters, limits),
                     parameters.NormalizationForm
                 );
+            case SerializationMethod.Csv:
+                // The csv output is not written yet; the method is read and validated only.
+                throw SerializeErrors.UnsupportedMethod();
             case SerializationMethod.Xhtml:
             case SerializationMethod.Html:
                 return SerializeMarkup(in items, parameters, limits);
