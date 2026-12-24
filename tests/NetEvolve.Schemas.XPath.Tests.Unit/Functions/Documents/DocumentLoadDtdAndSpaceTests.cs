@@ -204,4 +204,43 @@ public class DocumentLoadDtdAndSpaceTests
         await Assert.That(tree).IsNotNull();
         await Assert.That(WhitespaceTextNodes(tree!.Document)).IsEqualTo(4);
     }
+
+    [Test]
+    public async Task StripSpace_All_KeepsCommentsInstructionsNamespacesAndDefaultedSpace()
+    {
+        const string xml =
+            "<?pi data?><a xmlns:n=\"urn:test:n\" xml:space=\"preserve\"> <!--c--> <b xml:space=\"default\"> <c/> <![CDATA[ ]]> </b><?x y?> </a>";
+        var resolver = new DocumentsHarness.FakeResolver().Add(Uri, xml);
+
+        var tree = Load(resolver, XPathDocumentLoadOptions.Default.WithStripSpace(XPathSpaceStripping.All));
+
+        await Assert.That(tree).IsNotNull();
+        var a = tree!.Document.FirstChild.NextSibling;
+        await Assert.That(a.Kind).IsEqualTo(XmlNodeKind.Element);
+        await Assert.That(a.FirstNamespace.IsEmpty).IsFalse();
+
+        // Within xml:space="preserve" the whitespace stays (before the comment, after it, and around the instruction); the
+        // element b resets the scope to default, so only the one of its children is stripped.
+        await Assert.That(WhitespaceTextNodes(a)).IsEqualTo(3);
+    }
+
+    [Test]
+    public async Task StripSpace_All_KeepsTheCommentsAroundTheDocumentElement()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(Uri, "<!--before--><a> </a><!--after-->");
+
+        var tree = Load(resolver, XPathDocumentLoadOptions.Default.WithStripSpace(XPathSpaceStripping.All));
+
+        await Assert.That(tree).IsNotNull();
+        await Assert.That(tree!.Document.FirstChild.Kind).IsEqualTo(XmlNodeKind.Comment);
+        await Assert.That(WhitespaceTextNodes(tree.Document)).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task DtdValidation_AMalformedDocument_FailsTheLoad()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(Uri, "<!DOCTYPE a [<!ELEMENT a EMPTY>]><a>");
+
+        await Assert.That(Load(resolver, Validating)).IsNull();
+    }
 }
