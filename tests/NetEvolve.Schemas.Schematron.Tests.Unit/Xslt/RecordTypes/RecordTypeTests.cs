@@ -432,4 +432,123 @@ public class RecordTypeTests
 
         await Assert.That(Validate(validator, "<doc/>").IsValid).IsTrue();
     }
+
+    [Test]
+    public async Task Xslt4_FieldTypeWithAnUnknownName_IsRejectedAtTheConstructor() =>
+        await Assert
+            .That(Messages("<xsl:record-type name=\"f:a\"><xsl:field name=\"x\" as=\"f:nothing\"/></xsl:record-type>"))
+            .Contains("field 'x'");
+
+    [Test]
+    public async Task Xslt4_ExtendsWithAnUnboundPrefix_IsRejected() =>
+        await Assert.That(Messages("<xsl:record-type name=\"f:a\" extends=\"nope:b\"/>")).Contains("not bound");
+
+    [Test]
+    public async Task Xslt4_ExtendsWithAnExpandedName_ResolvesTheBase()
+    {
+        const string declarations =
+            "<xsl:record-type name=\"Q{urn:f}b\"><xsl:field name=\"x\" as=\"xs:integer\"/></xsl:record-type>"
+            + "<xsl:record-type name=\"f:a\" extends=\"Q{urn:f}b\"/>";
+
+        await Assert.That(IsValid(declarations, "f:a(1) instance of f:b")).IsTrue();
+    }
+
+    [Test]
+    public async Task Xslt4_ExtendsWithAnInvalidName_IsRejected() =>
+        await Assert.That(Messages("<xsl:record-type name=\"f:a\" extends=\"1 2\"/>")).Contains("not an EQName");
+
+    [Test]
+    public async Task Xslt4_BooleanFlagsAcceptTrueFalseOneAndZero()
+    {
+        const string declarations =
+            "<xsl:record-type name=\"f:a\" constructor=\"true\"><xsl:field name=\"x\" as=\"xs:integer\"/>"
+            + "<xsl:field name=\"k\" as=\"xs:integer\" fixed=\"1\" select=\"5\"/>"
+            + "<xsl:field name=\"j\" as=\"xs:integer\" fixed=\"0\" select=\"6\"/></xsl:record-type>"
+            + "<xsl:record-type name=\"f:b\" constructor=\"false\"/>";
+
+        await Assert.That(IsValid(declarations, "f:a(1, 2)?k = 5 and f:a(1, 2)?j = 2")).IsTrue();
+        await Assert.That(Messages(declarations, "exists(f:b())")).Contains("f:b");
+    }
+
+    [Test]
+    public async Task Xslt4_CommentsAndWhitespaceInTheDeclaration_AreIgnored() =>
+        await Assert
+            .That(
+                IsValid(
+                    "<xsl:record-type name=\"f:a\">\n  <!-- c --><xsl:field name=\"x\"/>\n</xsl:record-type>",
+                    "f:a(1)?x = 1"
+                )
+            )
+            .IsTrue();
+
+    [Test]
+    public async Task Xslt4_TextInTheDeclaration_IsRejected() =>
+        await Assert
+            .That(Messages("<xsl:record-type name=\"f:a\">text<xsl:field name=\"x\"/></xsl:record-type>"))
+            .Contains("text content");
+
+    [Test]
+    public async Task Xslt4_FieldWithAnInvalidSelect_IsRejected() =>
+        await Assert
+            .That(Messages("<xsl:record-type name=\"f:a\"><xsl:field name=\"x\" select=\"(\"/></xsl:record-type>"))
+            .Contains("select");
+
+    [Test]
+    public async Task Xslt4_RedeclaredFieldWithoutAType_InheritsTheTypeOfTheBase()
+    {
+        const string declarations =
+            "<xsl:record-type name=\"f:b\"><xsl:field name=\"k\" as=\"xs:integer\" fixed=\"yes\" select=\"1\"/></xsl:record-type>"
+            + "<xsl:record-type name=\"f:a\" extends=\"f:b\"><xsl:field name=\"k\" fixed=\"yes\" select=\"2\"/></xsl:record-type>";
+
+        await Assert.That(IsValid(declarations, "f:a()?k = 2")).IsTrue();
+    }
+
+    [Test]
+    public async Task Xslt4_DerivedRecordTypeOfAFailedBase_ReportsOnlyTheBase()
+    {
+        const string declarations =
+            "<xsl:record-type name=\"f:b\" extends=\"f:nope\"/><xsl:record-type name=\"f:a\" extends=\"f:b\"/>";
+
+        await Assert.That(Messages(declarations)).Contains("urn:f}nope");
+    }
+
+    [Test]
+    public async Task Xslt4_RedeclaredFieldWithAnInvalidType_IsRejected()
+    {
+        const string declarations =
+            "<xsl:record-type name=\"f:b\"><xsl:field name=\"k\" as=\"xs:integer\" fixed=\"yes\" select=\"1\"/></xsl:record-type>"
+            + "<xsl:record-type name=\"f:a\" extends=\"f:b\"><xsl:field name=\"k\" as=\"f:nothing\" fixed=\"yes\" select=\"1\"/></xsl:record-type>";
+
+        await Assert.That(Messages(declarations)).Contains("XTSE4055");
+    }
+
+    [Test]
+    public async Task Xslt4_ConstructorOfARecordWithOnlyFixedFields_TakesNoArguments() =>
+        await Assert
+            .That(
+                IsValid(
+                    "<xsl:record-type name=\"f:c\"><xsl:field name=\"k\" fixed=\"yes\" select=\"3\"/></xsl:record-type>",
+                    "f:c()?k = 3"
+                )
+            )
+            .IsTrue();
+
+    [Test]
+    public async Task Xslt4_WhereConstraintThatRaisesAnError_RaisesIt()
+    {
+        const string declarations =
+            "<xsl:record-type name=\"f:a\" where=\"error()\"><xsl:field name=\"x\"/></xsl:record-type>";
+
+        await Assert.That(IsValid(declarations, "exists(f:a(1))")).IsFalse();
+    }
+
+    [Test]
+    public async Task Xslt4_InitialValueThatRaisesAnError_RaisesItWhenUsed()
+    {
+        const string declarations =
+            "<xsl:record-type name=\"f:a\"><xsl:field name=\"x\"/><xsl:field name=\"y\" select=\"error()\"/></xsl:record-type>";
+
+        await Assert.That(IsValid(declarations, "exists(f:a(1))")).IsFalse();
+        await Assert.That(IsValid(declarations, "exists(f:a(1, 2))")).IsTrue();
+    }
 }
