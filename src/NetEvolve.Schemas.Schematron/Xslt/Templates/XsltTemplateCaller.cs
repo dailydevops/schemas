@@ -89,6 +89,23 @@ internal sealed class XsltTemplateCaller
         XsltTemplateArgument[] arguments
     )
     {
+        var entries = _depth.Entries;
+        var status = TryCallCore(template, frame, sink, arguments);
+        if (status == QueryStatus.Problem && _depth.Entries != entries)
+        {
+            _depth.NoteFailure();
+        }
+
+        return status;
+    }
+
+    private QueryStatus TryCallCore(
+        XsltTemplateComponent template,
+        XsltFrame frame,
+        ISequenceSink sink,
+        XsltTemplateArgument[] arguments
+    )
+    {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
@@ -106,7 +123,7 @@ internal sealed class XsltTemplateCaller
             );
         }
 
-        _depth.Enter();
+        _depth.Enter(template.Location);
         var saved = template.SlotCount == 0 ? null : ArrayPool<SavedSlot>.Shared.Rent(template.SlotCount);
         var inherited = _tunnel;
         var focus = frame.Focus;
@@ -749,7 +766,7 @@ internal sealed class XsltTemplateCaller
             );
         }
 
-        _depth.Enter();
+        _depth.Enter(location);
         try
         {
             return TryApply(frame, sink, children, null, arguments, location, XsltModes.Current);

@@ -27,11 +27,15 @@ internal sealed class XsltCatchClause
         "additional",
     ];
 
+    /// <summary>The local names of the variables that only <c>xslt4</c> binds (XSLT 4.0), in slot order after <see cref="Variables"/>.</summary>
+    internal static readonly string[] Xslt4Variables = ["stack-trace", "map"];
+
     private readonly (string? Namespace, string? Local)[]? _tests;
     private readonly QueryExpression? _select;
     private readonly XsltBodyExecutable? _body;
     private readonly IQueryBinding _binding;
     private readonly QueryStaticScope _scope;
+    private readonly bool _xslt4;
 
     internal XsltCatchClause(
         (string? Namespace, string? Local)[]? tests,
@@ -39,7 +43,8 @@ internal sealed class XsltCatchClause
         XsltBodyExecutable? body,
         int firstSlot,
         IQueryBinding binding,
-        QueryStaticScope scope
+        QueryStaticScope scope,
+        bool xslt4 = false
     )
     {
         ArgumentNullException.ThrowIfNull(binding);
@@ -51,6 +56,7 @@ internal sealed class XsltCatchClause
         FirstSlot = firstSlot;
         _binding = binding;
         _scope = scope;
+        _xslt4 = xslt4;
     }
 
     /// <summary>Gets the slot of <c>err:code</c>; the other variables follow.</summary>
@@ -119,6 +125,8 @@ internal sealed class XsltCatchClause
         var column = location.Column > 0 ? location.Column.ToString(CultureInfo.InvariantCulture) : "()";
         var module = string.IsNullOrEmpty(location.Source) ? "()" : Literal(location.Source);
 
+        var trace = _xslt4 ? Trace(frame) : "()";
+
         // ponytail: the values are compiled per caught error because they differ every time; cache them if a hot path ever throws.
         if (
             !TryBind(frame, 0, code)
@@ -128,12 +136,47 @@ internal sealed class XsltCatchClause
             || !TryBind(frame, 4, line)
             || !TryBind(frame, 5, column)
             || !TryBind(frame, 6, "()")
+            || (_xslt4 && !TryBind(frame, 7, trace))
+            || (
+                _xslt4
+                && !TryBind(
+                    frame,
+                    8,
+                    $"map{{'code': {code}, 'description': {Literal(problem.Message)}, 'value': (), 'module': {module}, "
+                        + $"'line-number': {line}, 'column-number': {column}, 'additional': (), 'stack-trace': {trace}}}"
+                )
+            )
         )
         {
             return QueryStatus.Problem;
         }
 
         return _select is null ? _body!.TryExecute(frame, sink) : frame.Run.TryEvaluate(_select, frame.Focus, sink);
+    }
+
+    // The frames of the stack at the failing point, innermost first: a map of module and line number each.
+    private static string Trace(XsltFrame frame)
+    {
+        if (frame.Run is not IXsltFunctionRun { FunctionCalls: XsltFunctionHost host })
+        {
+            return "()";
+        }
+
+        var frames = host.Caller.CallDepth.TakeTrace();
+        if (frames.Length == 0)
+        {
+            return "()";
+        }
+
+        var parts = new string[frames.Length];
+        for (var i = 0; i < frames.Length; i++)
+        {
+            var module = string.IsNullOrEmpty(frames[i].Source) ? "()" : Literal(frames[i].Source);
+            var line = frames[i].Line > 0 ? frames[i].Line.ToString(CultureInfo.InvariantCulture) : "()";
+            parts[i] = $"map{{'module': {module}, 'line-number': {line}}}";
+        }
+
+        return "(" + string.Join(", ", parts) + ")";
     }
 
     private bool TryBind(XsltFrame frame, int variable, string text)
