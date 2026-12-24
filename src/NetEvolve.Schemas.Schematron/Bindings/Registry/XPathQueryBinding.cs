@@ -442,14 +442,18 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             return false;
         }
 
-        SlotReferences.Collect(syntax!, scope, out var slots, out var names);
+        SlotReferences.Collect(syntax!, scope, out var slots, out var names, out var deferred);
         expression = new XPathQueryExpression(
             result.Expression!,
             new DocumentLocation(scope.BaseUri, 0, 0),
             slots,
             names,
             scope.DeclaredType,
-            typeCheck
+            typeCheck,
+            // XSLT 4.0 lets a global variable read itself in a function body; the earlier versions treat every self-reference as a circularity.
+            QueryBindingNames.IsXslt4(Name)
+                ? deferred
+                : null
         );
         problem = default;
         return true;
