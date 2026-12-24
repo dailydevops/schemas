@@ -633,7 +633,8 @@ internal sealed class XsltDeclarations
             scope.VariableNames,
             scope.BaseUri,
             scope.Edition,
-            defaultCollation: scope.DefaultCollation
+            defaultCollation: scope.DefaultCollation,
+            schemaRole: scope.SchemaRole
         );
         var compiled = step.Compile(element, instruction, inner, null, problems);
         if (compiled is null)
@@ -882,7 +883,7 @@ internal sealed class XsltDeclarations
         IProblemSink problems
     )
     {
-        scope = XsltStandardScope.Apply(element, scope);
+        scope = XsltStandardScope.Apply(element, scope, _binding);
         if (!XsltStandardScope.CheckDefaultCollation(element, scope, _binding, problems))
         {
             return null;
@@ -993,7 +994,8 @@ internal sealed class XsltDeclarations
             outer.BaseUri,
             outer.Edition,
             defaultElementNamespace: outer.DefaultElementNamespace,
-            defaultCollation: outer.DefaultCollation
+            defaultCollation: outer.DefaultCollation,
+            schemaRole: outer.SchemaRole
         );
         if (!XsltUseWhen.TryIsExcluded(attribute, _binding, scope, sink, out var excluded, _statics))
         {

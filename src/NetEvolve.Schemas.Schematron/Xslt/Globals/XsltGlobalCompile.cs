@@ -72,6 +72,22 @@ internal static class XsltGlobalCompile
         var hasSelect = XsltElementReader.TryGetAttribute(element, "select", out var select);
         var hasContent = !hasSelect && XsltVariableInstruction.HasContent(element);
         var ok = TryReadName(context, kind, out var written, out var name);
+
+        // The value of a global is compiled by the planner from its text, outside the scope of the element, so a schema role cannot reach it (#2907).
+        if (
+            hasSelect
+            && string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal)
+            && XsltStandardScope.SchemaRoleOf(element) is { } role
+        )
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.XsltUnsupported,
+                $"The select attribute of the global {kind} '{written}' is in the scope of the schema role '{role}', which is not supported for the value of a global declaration.",
+                element
+            );
+            ok = false;
+        }
         string? declared = null;
         ok &= hasContent
             ? TryCheckContentType(context, written)

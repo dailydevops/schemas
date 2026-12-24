@@ -18,21 +18,33 @@ internal static class XsltUnreadAttributes
 {
     private static readonly Dictionary<string, string[]> ByElement = new(StringComparer.Ordinal)
     {
-        ["when"] = ["select"],
-        ["otherwise"] = ["select"],
+        ["when"] = ["select", "schema-role"],
+        ["otherwise"] = ["select", "schema-role"],
         ["text"] = ["select", "cdata"],
         ["value-of"] = ["cdata"],
         ["for-each-group"] = ["split-when", "merge-when"],
         ["analyze-string"] = ["compiled-regex"],
-        ["matching-substring"] = ["select"],
-        ["non-matching-substring"] = ["select"],
+        ["matching-substring"] = ["select", "schema-role"],
+        ["non-matching-substring"] = ["select", "schema-role"],
+        ["sort"] = ["schema-role"],
+        ["with-param"] = ["schema-role"],
+        ["catch"] = ["schema-role"],
         ["sequence"] = ["as"],
     };
 
-    // The elements that the compiler of their parent reads without passing them through the registry.
+    // The elements that the compiler of their parent reads without passing them through the registry. The schema-role of such an element
+    // cannot reach its expressions, which the parent compiles in its own scope (#2907).
     private static readonly Dictionary<string, string[]> ChildrenOf = new(StringComparer.Ordinal)
     {
         ["choose"] = ["when", "otherwise"],
+        ["for-each"] = ["sort"],
+        ["for-each-group"] = ["sort"],
+        ["perform-sort"] = ["sort"],
+        ["apply-templates"] = ["sort", "with-param"],
+        ["call-template"] = ["with-param"],
+        ["next-match"] = ["with-param"],
+        ["apply-imports"] = ["with-param"],
+        ["try"] = ["catch"],
         ["analyze-string"] = ["matching-substring", "non-matching-substring"],
     };
 
