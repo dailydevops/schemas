@@ -23,6 +23,9 @@ internal static class DurationLexical
         public long Seconds;
         public int FractionStart;
         public int FractionLength;
+
+        // The fraction digits as an integer; exact only while FractionLength is at most 18.
+        public ulong FractionValue;
     }
 
     internal static DatatypeError Scan(ReadOnlySpan<char> s, DurationKind kind, out Parts parts, out int errorOffset)
@@ -89,7 +92,22 @@ internal static class DurationLexical
     {
         errorOffset = 0;
         var start = i;
-        i = SkipDigits(s, i);
+
+        // One walk over the digits accumulates the value; a component of more than 17 digits is rare and
+        // recomputes it after the leading zeros are trimmed, so a wrapped accumulator is never used.
+        long value = 0;
+        while (i < s.Length)
+        {
+            var digit = (uint)(s[i] - '0');
+            if (digit > 9)
+            {
+                break;
+            }
+
+            value = (value * 10) + digit;
+            i++;
+        }
+
         if (i == start)
         {
             return Fail(s, i, out errorOffset);
@@ -101,8 +119,21 @@ internal static class DurationLexical
         {
             dot = i++;
             parts.FractionStart = i;
-            i = SkipDigits(s, i);
+            ulong fraction = 0;
+            while (i < s.Length)
+            {
+                var digit = (uint)(s[i] - '0');
+                if (digit > 9)
+                {
+                    break;
+                }
+
+                fraction = (fraction * 10) + digit;
+                i++;
+            }
+
             parts.FractionLength = i - parts.FractionStart;
+            parts.FractionValue = fraction;
             if (parts.FractionLength == 0)
             {
                 return Fail(s, i, out errorOffset);
@@ -131,7 +162,7 @@ internal static class DurationLexical
             return Fail(s, i, out errorOffset);
         }
 
-        var error = Number(s, start, numberEnd, ref parts, next, out errorOffset);
+        var error = Number(s, start, numberEnd, value, ref parts, next, out errorOffset);
         if (error != DatatypeError.None)
         {
             return error;
@@ -146,33 +177,37 @@ internal static class DurationLexical
         ReadOnlySpan<char> s,
         int start,
         int end,
+        long value,
         ref Parts parts,
         int rank,
         out int errorOffset
     )
     {
         errorOffset = start;
-        var significant = start;
-        while (significant < end - 1 && s[significant] == '0')
+        if (end - start > MaxComponentDigits)
         {
-            significant++;
-        }
+            var significant = start;
+            while (significant < end - 1 && s[significant] == '0')
+            {
+                significant++;
+            }
 
-        if (end - significant > MaxComponentDigits)
-        {
-            return DatatypeError.YearOrComponentCap;
+            if (end - significant > MaxComponentDigits)
+            {
+                return DatatypeError.YearOrComponentCap;
+            }
+
+            value = 0;
+            for (var i = significant; i < end; i++)
+            {
+                value = (value * 10) + (s[i] - '0');
+            }
         }
 
         if (rank == 6 && parts.FractionLength > XsdDecimal.DefaultMaxDigits)
         {
             errorOffset = parts.FractionStart + XsdDecimal.DefaultMaxDigits;
             return DatatypeError.DigitCap;
-        }
-
-        long value = 0;
-        for (var i = significant; i < end; i++)
-        {
-            value = (value * 10) + (s[i] - '0');
         }
 
         switch (rank)
@@ -198,16 +233,6 @@ internal static class DurationLexical
         }
 
         return DatatypeError.None;
-    }
-
-    private static int SkipDigits(ReadOnlySpan<char> s, int i)
-    {
-        while (i < s.Length && s[i] is >= '0' and <= '9')
-        {
-            i++;
-        }
-
-        return i;
     }
 
     private static int DateRank(char c) =>
