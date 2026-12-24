@@ -244,6 +244,11 @@ internal abstract class SyntaxVisitor<TResult>
     /// <returns>The result.</returns>
     public virtual TResult? VisitStringConcatExpression(StringConcatExpression node) => default;
 
+    /// <summary>Visits a <see cref="NamespaceDeclarationsExpression"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result of the visit.</returns>
+    public virtual TResult? VisitNamespaceDeclarationsExpression(NamespaceDeclarationsExpression node) => default;
+
     /// <summary>Visits a <see cref="ButWithExpression"/>.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The result of the visit.</returns>

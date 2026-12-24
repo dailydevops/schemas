@@ -68,6 +68,9 @@ public class QueryBindingRegistryTests
     [Arguments("xpath31", "if (1 = 1) { 2 }", false)]
     [Arguments("xpath4", "(1, 2) =!> abs()", true)]
     [Arguments("xpath31", "(1, 2) =!> abs()", false)]
+    [Arguments("xpath4", "declare namespace p = 'urn:x'; #p:q", true)]
+    [Arguments("xpath4", "#p:q", false)]
+    [Arguments("xpath31", "declare namespace p = 'urn:x'; #p:q", false)]
     public async Task Compile_LanguageVersionOfTheName_DecidesTheStaticError(string name, string text, bool compiles)
     {
         QueryBindingRegistry.Default.TryResolve(Schema(name), out var binding, out _);

@@ -98,7 +98,7 @@ public class XPathErrorCodesTests
     ];
 
     // XML Path Language (XPath) 4.0 (editor's draft), appendix "Error Conditions": the conditions that record types add.
-    private static readonly string[] XPath40Codes = ["XPST0021"];
+    private static readonly string[] XPath40Codes = ["XPST0021", "XQST0033"];
 
     // XPath and XQuery Functions and Operators 4.0 (editor's draft), error summary: the condition that fn:hash adds.
     private static readonly string[] Functions40Codes = ["FOHA0001"];
@@ -129,7 +129,7 @@ public class XPathErrorCodesTests
         [
             .. XPath20Codes,
             .. XPath30Codes.Where(static c => c.StartsWith("XP", StringComparison.Ordinal)),
-            .. XPath40Codes,
+            .. XPath40Codes.Where(static c => c.StartsWith("XP", StringComparison.Ordinal)),
         ];
 
         await Assert.That(table.SetEquals(xpCodes)).IsTrue();

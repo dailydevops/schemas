@@ -114,6 +114,8 @@ internal sealed class CountingVisitor : SyntaxVisitor
 
     public override void VisitButWithExpression(ButWithExpression node) => Count(node);
 
+    public override void VisitNamespaceDeclarationsExpression(NamespaceDeclarationsExpression node) => Count(node);
+
     public override void VisitOtherwiseExpression(OtherwiseExpression node) => Count(node);
 
     public override void VisitQNameLiteral(QNameLiteral node) => Count(node);

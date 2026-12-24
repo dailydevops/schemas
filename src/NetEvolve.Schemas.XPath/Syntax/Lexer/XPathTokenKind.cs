@@ -280,6 +280,9 @@ internal enum XPathTokenKind
     /// <summary><c>!!</c>, the branch separator of the ternary conditional (XPath 4.0).</summary>
     TernaryElse,
 
+    /// <summary><c>;</c>, the end of a namespace declaration before the expression (XPath 4.0).</summary>
+    Semicolon,
+
     /// <summary><c>:</c>, the separator of a map entry (XPath 3.1).</summary>
     Colon,
 

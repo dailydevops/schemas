@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Compilation;
 
+using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Compilation.Optimization;
 using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
 using NetEvolve.Schemas.XPath.Context;
@@ -41,6 +43,14 @@ internal static class ExpressionCompiler
 
         try
         {
+            // The declarations before the expression (XPath 4.0) apply to a copy of the static context of the caller, which stays as it is.
+            var location = syntax.Location;
+            if (syntax is NamespaceDeclarationsExpression declarations)
+            {
+                context = ApplyNamespaceDeclarations(declarations, context);
+                syntax = declarations.Body;
+            }
+
             // The typing pass is opt-in (design #2334): with the option off nothing is allocated and no pass runs.
             // A static error of the lowering (an unknown function, for example) is reported before a static type error.
             XPathException? typing = null;
@@ -63,7 +73,7 @@ internal static class ExpressionCompiler
                 throw typing;
             }
 
-            compiled = new CompiledExpression(source, context.Version, root, lowering.MaxDepth, syntax.Location);
+            compiled = new CompiledExpression(source, context.Version, root, lowering.MaxDepth, location);
             diagnostic = default;
             return true;
         }
@@ -73,5 +83,58 @@ internal static class ExpressionCompiler
             diagnostic = exception.Diagnostic;
             return false;
         }
+    }
+
+    private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
+    private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
+
+    // A declaration replaces the binding of the static context; an empty namespace removes the binding (XQuery 4.0, 4.14).
+    // A prefix declared twice is XQST0033; xml and xmlns as prefixes, and their namespaces on any prefix or as the default
+    // element namespace, are XQST0070.
+    private static XPathStaticContext ApplyNamespaceDeclarations(
+        NamespaceDeclarationsExpression declarations,
+        XPathStaticContext context
+    )
+    {
+        var builder = context.ToBuilder();
+        if (declarations.DefaultElementNamespace is { } defaultNamespace)
+        {
+            if (defaultNamespace is XmlNamespace or XmlnsNamespace)
+            {
+                throw XPathErrors.Exception(
+                    XPathErrorCodes.XQST0070,
+                    declarations.Location.Offset,
+                    declarations.Location.Length
+                );
+            }
+
+            _ = builder.WithDefaultElementNamespace(defaultNamespace.Length == 0 ? null : defaultNamespace);
+        }
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var declaration in declarations.Declarations)
+        {
+            var location = declaration.Location;
+            if (declaration.Prefix is "xml" or "xmlns" || declaration.NamespaceName is XmlNamespace or XmlnsNamespace)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XQST0070, location.Offset, location.Length);
+            }
+
+            if (!seen.Add(declaration.Prefix))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XQST0033, location.Offset, location.Length);
+            }
+
+            if (declaration.NamespaceName.Length == 0)
+            {
+                _ = builder.Namespaces.Remove(declaration.Prefix);
+            }
+            else
+            {
+                _ = builder.WithNamespace(declaration.Prefix, declaration.NamespaceName);
+            }
+        }
+
+        return builder.Build();
     }
 }
