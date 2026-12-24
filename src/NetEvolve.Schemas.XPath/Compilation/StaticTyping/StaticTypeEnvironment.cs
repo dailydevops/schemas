@@ -92,6 +92,13 @@ internal sealed class StaticTypeEnvironment
         {
             switch (test)
             {
+                case NameTest name
+                    when name.Kind == NameTestKind.QualifiedName
+                        && axis is not (Axis.Attribute or Axis.Namespace)
+                        && name.Prefix is null
+                        && name.NamespaceUri is null
+                        && Context.AnyElementNamespace:
+                    return principal;
                 case NameTest name when name.Kind == NameTestKind.QualifiedName && axis != Axis.Namespace:
                     var expanded = Expand(
                         name.Prefix,
@@ -240,7 +247,7 @@ internal sealed class StaticTypeEnvironment
     }
 
     private StaticItemType ResolveAtomic(QualifiedName name) =>
-        StaticItemType.Atomic(Expand(name, Context.DefaultElementNamespace ?? string.Empty), Context.SchemaProvider);
+        StaticItemType.Atomic(Expand(name, UnprefixedTypeNamespace), Context.SchemaProvider);
 
     // The declared type is the text of a sequence type, so it is read with the grammar of the parser: "() instance of <type>".
     private StaticType ParseDeclared(string declared) =>
@@ -314,7 +321,9 @@ internal sealed class StaticTypeEnvironment
             NamespaceNodeTest => StaticItemType.NamespaceNode,
             ProcessingInstructionTest pi => StaticItemType.ProcessingInstruction(pi.Target),
             ElementTest element => StaticItemType.Element(
-                element.Name is null ? null : Expand(element.Name, Context.DefaultElementNamespace ?? string.Empty)
+                element.Name is null || IsAnyNamespaceName(element.Name)
+                    ? null
+                    : Expand(element.Name, Context.DefaultElementNamespace ?? string.Empty)
             ),
             AttributeTest attribute => StaticItemType.Attribute(
                 attribute.Name is null ? null : Expand(attribute.Name, string.Empty)
@@ -327,6 +336,15 @@ internal sealed class StaticTypeEnvironment
             SchemaAttributeTest => StaticItemType.Attribute(),
             _ => StaticItemType.AnyNode,
         };
+
+    private bool IsAnyNamespaceName(QualifiedName name) =>
+        Context.AnyElementNamespace && name.Prefix is null && name.NamespaceUri is null;
+
+    // The default element namespace names the unprefixed types of an expression; ##any puts them in the XML Schema namespace.
+    private string UnprefixedTypeNamespace =>
+        Context.AnyElementNamespace
+            ? "http://www.w3.org/2001/XMLSchema"
+            : Context.DefaultElementNamespace ?? string.Empty;
 
     private XPathQName Expand(QualifiedName name, string unprefixedNamespace) =>
         Expand(name.Prefix, name.NamespaceUri, name.LocalName, name.Location, unprefixedNamespace);

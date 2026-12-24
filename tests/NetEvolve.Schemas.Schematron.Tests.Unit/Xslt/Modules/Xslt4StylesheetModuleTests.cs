@@ -9,7 +9,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Modules.ModuleHarness;
 /// <summary>
 /// The stylesheet-level rules of XSLT 4.0 in the module linker under <c>xslt4</c> (#2908): duplicate <c>xsl:include</c>
 /// declarations of one level are ignored, a module may be a simplified stylesheet, and the attributes
-/// <c>fixed-namespaces</c> and <c>xpath-default-namespace="##any"</c> are rejected with an error that names them.
+/// <c>fixed-namespaces</c> and <c>xpath-default-namespace="##any"</c> of a module root are read, not rejected.
 /// </summary>
 public class Xslt4StylesheetModuleTests
 {
@@ -125,11 +125,10 @@ public class Xslt4StylesheetModuleTests
     }
 
     [Test]
-    [Arguments("fixed-namespaces=\"xs\"", "fixed-namespaces")]
-    [Arguments("xpath-default-namespace=\"##any\"", "xpath-default-namespace")]
-    public async Task Module_AttributeNotRead_IsRejectedUnderXslt4WithAnErrorThatNamesIt(
+    [Arguments("fixed-namespaces=\"xs\"")]
+    [Arguments("xpath-default-namespace=\"##any\"")]
+    public async Task Module_FixedNamespacesAndAnyDefaultNamespace_AreReadUnderXslt4(
         string attribute,
-        string name,
         CancellationToken cancellationToken
     )
     {
@@ -143,10 +142,8 @@ public class Xslt4StylesheetModuleTests
 
         var ok = harness.Link(Sheet(Include("x.xsl")), xslt4: true);
 
-        await Assert.That(ok).IsFalse();
-        var problem = harness.Problems.Problems[0];
-        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert.That(problem.Message).Contains($"'{name}'");
+        await Assert.That(ok).IsTrue();
+        await Assert.That(Describe(harness.Set)).IsEqualTo("x@1");
     }
 
     [Test]

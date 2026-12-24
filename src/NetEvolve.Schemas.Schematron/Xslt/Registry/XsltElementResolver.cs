@@ -188,7 +188,7 @@ internal static class XsltElementResolver
             foreach (var token in value.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
             {
                 if (
-                    XsltElementReader.TryResolvePrefix(
+                    XsltElementReader.TryResolveNativePrefix(
                         owner,
                         string.Equals(token, "#default", StringComparison.Ordinal) ? string.Empty : token,
                         out var uri

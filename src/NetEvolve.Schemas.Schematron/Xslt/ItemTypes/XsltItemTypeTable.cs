@@ -234,7 +234,12 @@ internal sealed class XsltItemTypeTable : IXPathNamedItemTypes
                 else if (atomic.Name.Prefix is null)
                 {
                     references.Add(
-                        new XPathQName(context.DefaultElementNamespace ?? string.Empty, atomic.Name.LocalName)
+                        new XPathQName(
+                            context.AnyElementNamespace
+                                ? "http://www.w3.org/2001/XMLSchema"
+                                : context.DefaultElementNamespace ?? string.Empty,
+                            atomic.Name.LocalName
+                        )
                     );
                 }
                 else if (context.TryResolveNamespace(atomic.Name.Prefix, out var resolved))

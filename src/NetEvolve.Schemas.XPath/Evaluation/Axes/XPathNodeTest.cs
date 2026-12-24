@@ -246,6 +246,10 @@ internal readonly struct XPathNodeTest
                 CheckBraced(name.NamespaceUri, name.Location)
                     ?? Resolve(name.Prefix, context, useDefaultElementNamespace: false, name.Location)
             ),
+            _ when IsAnyNamespaceName(name.Prefix, name.NamespaceUri, context, !isAttribute && !isNamespace) => (
+                name.LocalName,
+                null
+            ),
             _ => (
                 name.LocalName,
                 CheckBraced(name.NamespaceUri, name.Location)
@@ -271,11 +275,20 @@ internal readonly struct XPathNodeTest
     )
     {
         var local = name?.LocalName;
-        var namespaceUri = name is null
-            ? null
-            : name.NamespaceUri ?? Resolve(name.Prefix, context, !isAttribute, location);
+        var namespaceUri =
+            name is null || IsAnyNamespaceName(name.Prefix, name.NamespaceUri, context, !isAttribute)
+                ? null
+                : name.NamespaceUri ?? Resolve(name.Prefix, context, !isAttribute, location);
         return isAttribute ? Attribute(local, namespaceUri) : Element(local, namespaceUri);
     }
+
+    // xpath-default-namespace="##any": an unprefixed element name matches the local name in every namespace.
+    private static bool IsAnyNamespaceName(
+        string? prefix,
+        string? namespaceUri,
+        XPathStaticContext context,
+        bool isElementName
+    ) => isElementName && prefix is null && namespaceUri is null && context.AnyElementNamespace;
 
     // The reserved xmlns namespace is not allowed in a URIQualifiedName (XQST0070).
     private static string? CheckBraced(string? namespaceUri, SourceSpan location) =>

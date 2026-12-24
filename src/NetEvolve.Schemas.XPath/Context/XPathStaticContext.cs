@@ -40,6 +40,7 @@ public sealed class XPathStaticContext
         BaseUri = builder.BaseUri;
         StaticBase = builder.StaticBase;
         DefaultElementNamespace = builder.DefaultElementNamespace;
+        AnyElementNamespace = builder.AnyElementNamespace;
         DefaultFunctionNamespace = builder.DefaultFunctionNamespace;
         FunctionResolver = builder.FunctionResolver;
         MaxRecursionDepth = builder.MaxRecursionDepth ?? DefaultMaxRecursionDepth;
@@ -102,6 +103,12 @@ public sealed class XPathStaticContext
 
     /// <summary>Gets the default element namespace, <see langword="null"/> for none.</summary>
     public string? DefaultElementNamespace { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether an unprefixed element name matches an element in any namespace, or in none, and an unprefixed type name is in the
+    /// XML Schema namespace (the value <c>##any</c> of the XSLT 4.0 attribute <c>xpath-default-namespace</c>). Host code of this assembly family sets it.
+    /// </summary>
+    internal bool AnyElementNamespace { get; }
 
     /// <summary>Gets the deepest nesting the compiler accepts; the parser rejects a deeper expression with XPST0003, and, when it was set, the lowering and the evaluation recurse under the same bound.</summary>
     /// <remarks>The default is 100, the bound of the parser; until it is set, the lowering and the evaluation keep their own default depth.</remarks>
@@ -242,6 +249,7 @@ public sealed class XPathStaticContext
             BaseUri = source.BaseUri;
             StaticBase = source.StaticBase;
             DefaultElementNamespace = source.DefaultElementNamespace;
+            AnyElementNamespace = source.AnyElementNamespace;
             DefaultFunctionNamespace = source.DefaultFunctionNamespace;
             FunctionResolver = source.FunctionResolver;
             MaxRecursionDepth = source.HasRecursionDepth ? source.MaxRecursionDepth : null;
@@ -266,6 +274,8 @@ public sealed class XPathStaticContext
         internal StaticBase StaticBase { get; private set; }
 
         internal string? DefaultElementNamespace { get; private set; }
+
+        internal bool AnyElementNamespace { get; private set; }
 
         internal string DefaultFunctionNamespace { get; private set; }
 
@@ -367,6 +377,16 @@ public sealed class XPathStaticContext
         public Builder WithDefaultElementNamespace(string? namespaceName)
         {
             DefaultElementNamespace = namespaceName;
+            AnyElementNamespace = false;
+            return this;
+        }
+
+        /// <summary>Makes an unprefixed element name match in any namespace and an unprefixed type name belong to the XML Schema namespace; a later default element namespace replaces it.</summary>
+        /// <returns>This builder.</returns>
+        internal Builder WithAnyElementNamespace()
+        {
+            DefaultElementNamespace = null;
+            AnyElementNamespace = true;
             return this;
         }
 

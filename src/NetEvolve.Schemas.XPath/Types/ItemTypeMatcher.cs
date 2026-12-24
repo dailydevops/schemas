@@ -620,7 +620,9 @@ internal readonly struct ItemTypeMatcher
     {
         if (name.Prefix is null)
         {
-            return context.DefaultElementNamespace ?? string.Empty;
+            return context.AnyElementNamespace
+                ? "http://www.w3.org/2001/XMLSchema"
+                : context.DefaultElementNamespace ?? string.Empty;
         }
 
         // The builder stores no null namespace name for a prefix.

@@ -86,7 +86,7 @@ internal sealed class XsltNamespaceAliasInstruction : IXsltInstruction
         prefix = isDefault ? string.Empty : value;
         if (
             (!isDefault && !(XsltElementReader.TryParseQName(value, out var parsed, out _) && parsed is null))
-            || (!XsltElementReader.TryResolvePrefix(element, prefix, out uri) && !isDefault)
+            || (!XsltElementReader.TryResolveNativePrefix(element, prefix, out uri) && !isDefault)
             || (uri.Length == 0 && !isDefault)
         )
         {

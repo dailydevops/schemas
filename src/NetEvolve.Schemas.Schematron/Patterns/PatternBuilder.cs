@@ -577,7 +577,10 @@ internal sealed class PatternBuilder(
         }
 
         // A pattern with a key start or a parenthesized prefix has the priority 0.5 (XSLT 2.0 section 6.4: not a single step).
-        var priority = keyStart is null && prefix is null ? PatternPriority.Of(root, axisSteps) : 0.5m;
+        var priority =
+            keyStart is null && prefix is null
+                ? PatternPriority.Of(root, axisSteps, context.AnyElementNamespace)
+                : 0.5m;
         alternative = new PathAlternative(root, steps.ToArray(), priority, keyStart, prefix);
         return true;
     }
@@ -667,6 +670,12 @@ internal sealed class PatternBuilder(
     {
         switch (last?.Test)
         {
+            // xpath-default-namespace="##any": an unprefixed element name matches in every namespace, so no expanded name filters it.
+            case NameTest { Kind: NameTestKind.QualifiedName, Prefix: null, NamespaceUri: null }
+                when context.AnyElementNamespace && last.Axis != Axis.Attribute:
+                return false;
+            case ElementTest { Name: { Prefix: null, NamespaceUri: null } } when context.AnyElementNamespace:
+                return false;
             case NameTest { Kind: NameTestKind.QualifiedName } name:
                 names.Add(Expand(name.Prefix, name.LocalName!, last.Axis != Axis.Attribute));
                 return true;

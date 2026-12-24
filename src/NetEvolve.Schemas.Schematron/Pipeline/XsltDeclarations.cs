@@ -1058,13 +1058,30 @@ internal sealed class XsltDeclarations
         ArgumentNullException.ThrowIfNull(element.Tree);
 
         var names = element.Tree.Names;
-        var namespaces = new List<SchematronNamespace>(schema.Namespaces);
-        for (var ns = element.Node.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
+        // The fixed-namespaces attribute of the module (XSLT 4.0) is the whole set of bindings of its expressions: neither the
+        // prefixes of the schema nor the in-scope namespaces of the element add to it.
+        List<SchematronNamespace> namespaces;
+        if (XsltFixedNamespaces.Of(element) is { } fixedNamespaces)
         {
-            var prefix = ns.Name.Local.IsEmpty ? string.Empty : names.GetString(ns.Name.Local);
-            if (prefix.Length > 0 && !string.Equals(prefix, "xml", StringComparison.Ordinal))
+            namespaces = new List<SchematronNamespace>(fixedNamespaces.Bindings.Count);
+            foreach (var binding in fixedNamespaces.Bindings)
             {
-                namespaces.Add(new SchematronNamespace(schema.Location, prefix, ns.StringValue));
+                if (!string.Equals(binding.Key, "xml", StringComparison.Ordinal))
+                {
+                    namespaces.Add(new SchematronNamespace(schema.Location, binding.Key, binding.Value));
+                }
+            }
+        }
+        else
+        {
+            namespaces = new List<SchematronNamespace>(schema.Namespaces);
+            for (var ns = element.Node.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
+            {
+                var prefix = ns.Name.Local.IsEmpty ? string.Empty : names.GetString(ns.Name.Local);
+                if (prefix.Length > 0 && !string.Equals(prefix, "xml", StringComparison.Ordinal))
+                {
+                    namespaces.Add(new SchematronNamespace(schema.Location, prefix, ns.StringValue));
+                }
             }
         }
 
