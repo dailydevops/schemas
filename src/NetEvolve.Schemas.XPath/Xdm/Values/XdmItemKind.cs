@@ -1,6 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Xdm.Values;
 
-/// <summary>The kind of an item: a node, one atomic family of the data model, or a function item.</summary>
+/// <summary>The kind of an item: a node, one atomic family of the data model, a function item, or a JNode.</summary>
 /// <remarks>Limitation: the contract names every family, but the factories and accessors for decimal, date and time, and duration values arrive with XP-06 (#185).</remarks>
 public enum XdmItemKind
 {
@@ -81,4 +81,7 @@ public enum XdmItemKind
 
     /// <summary>A function item (XPath 3.0).</summary>
     Function = 25,
+
+    /// <summary>A JNode (XPath 4.0): a node of a tree of maps, arrays, and values that has a key, a value, and a parent.</summary>
+    JNode = 26,
 }

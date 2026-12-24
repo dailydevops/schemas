@@ -118,6 +118,12 @@ internal static class JsonSerialization
         private void WriteItem(in XdmItem item, int depth)
         {
             _limits.ThrowIfTooDeep(depth, NoLocation);
+            if (item.IsJNode)
+            {
+                // Limitation: decision 5 of #3011 serializes a JNode as its value under the JSON method; that is slice 6.
+                throw SerializeErrors.NotSerializable();
+            }
+
             if (item.TryGetFunction(out var function))
             {
                 switch (function)

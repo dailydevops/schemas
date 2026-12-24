@@ -6,7 +6,7 @@ using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// The stand-in for the JNode that <c>xsl:array-member</c> returns in the XSLT 4.0 draft: the engine has no JNodes, so the instruction
+/// The stand-in for the JNode that <c>xsl:array-member</c> returns in the XSLT 4.0 draft: no XSLT instruction produces a JNode yet (slice 6 of #3011), so the instruction
 /// pushes a one-member array that this class remembers by reference, and the enclosing <c>xsl:array</c> reads the member back. A
 /// real array item is never one of them, so an array that the stylesheet selects stays one member.
 /// </summary>

@@ -10,7 +10,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// of the sequence constructor, or, with <see langword="for-each"/>, one member per item of that sequence (the value of the
 /// <see langword="select"/> or of the constructor with that item as the focus). XTSE3185 when both a select and content are given.
 /// </summary>
-/// <remarks>Limitation: the engine has no JNodes, so a member comes from <c>xsl:array-member</c> or a plain item; a JNode is never produced or read.</remarks>
+/// <remarks>Limitation: no instruction produces a JNode yet (slice 6 of #3011), so a member comes from <c>xsl:array-member</c> or a plain item; a JNode is never produced or read.</remarks>
 internal sealed class XsltArrayInstruction : IXsltXslt4Instruction
 {
     /// <inheritdoc />

@@ -64,7 +64,7 @@ internal sealed class XsltMapEntryExecutable : XsltExecutable, IXsltSlotReader, 
             return QueryStatus.Problem;
         }
 
-        if (keys.Count != 1 || keys.Get(0).Kind is XdmItemKind.Node or XdmItemKind.Function)
+        if (keys.Count != 1 || keys.Get(0).Kind is XdmItemKind.Node or XdmItemKind.Function or XdmItemKind.JNode)
         {
             return ConstructionOutput.Error(
                 frame,

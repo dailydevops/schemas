@@ -421,6 +421,28 @@ namespace NetEvolve.Schemas.XPath.Limits
 }
 namespace NetEvolve.Schemas.XPath.Xdm.Nodes
 {
+    public readonly struct XPathJNode : System.IEquatable<NetEvolve.Schemas.XPath.Xdm.Nodes.XPathJNode>
+    {
+        public bool IsRoot { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Values.XdmItem? Key { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Nodes.XPathJNodeKind Kind { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Nodes.XPathJNode? Parent { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence Value { get; }
+        public System.Collections.Generic.IEnumerable<NetEvolve.Schemas.XPath.Xdm.Nodes.XPathJNode> Children() { }
+        public int CompareDocumentOrder(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathJNode other) { }
+        public bool Equals(NetEvolve.Schemas.XPath.Xdm.Nodes.XPathJNode other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public bool IsSameNode(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathJNode other) { }
+        public static NetEvolve.Schemas.XPath.Xdm.Nodes.XPathJNode Create(in NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence value) { }
+    }
+    public enum XPathJNodeKind
+    {
+        Leaf = 0,
+        Array = 1,
+        Map = 2,
+        Sequence = 3,
+    }
     public readonly struct XPathNode : System.IEquatable<NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode>
     {
         public XPathNode(NetEvolve.Schemas.Xml.Contracts.XmlNode node) { }
@@ -451,6 +473,8 @@ namespace NetEvolve.Schemas.XPath.Xdm.Values
 {
     public readonly struct XdmItem : System.IEquatable<NetEvolve.Schemas.XPath.Xdm.Values.XdmItem>
     {
+        public bool IsGNode { get; }
+        public bool IsJNode { get; }
         public bool IsNode { get; }
         public NetEvolve.Schemas.XPath.Xdm.Values.XdmItemKind Kind { get; }
         public NetEvolve.Schemas.XPath.Xdm.Values.XdmTypeId TypeId { get; }
@@ -463,6 +487,7 @@ namespace NetEvolve.Schemas.XPath.Xdm.Values
         public bool TryGetDouble(out double value) { }
         public bool TryGetDuration(out NetEvolve.Schemas.Xml.Datatypes.Duration.XsdDuration value) { }
         public bool TryGetInteger(out long value) { }
+        public bool TryGetJNode(out NetEvolve.Schemas.XPath.Xdm.Nodes.XPathJNode jnode) { }
         public bool TryGetNode(out NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node) { }
         public bool TryGetString(out string? value) { }
         public static NetEvolve.Schemas.XPath.Xdm.Values.XdmItem FromBoolean(bool value) { }
@@ -471,6 +496,7 @@ namespace NetEvolve.Schemas.XPath.Xdm.Values
         public static NetEvolve.Schemas.XPath.Xdm.Values.XdmItem FromDouble(double value) { }
         public static NetEvolve.Schemas.XPath.Xdm.Values.XdmItem FromDuration(in NetEvolve.Schemas.Xml.Datatypes.Duration.XsdDuration value, NetEvolve.Schemas.Xml.Datatypes.Duration.DurationKind kind = 0) { }
         public static NetEvolve.Schemas.XPath.Xdm.Values.XdmItem FromInteger(long value) { }
+        public static NetEvolve.Schemas.XPath.Xdm.Values.XdmItem FromJNode(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathJNode jnode) { }
         public static NetEvolve.Schemas.XPath.Xdm.Values.XdmItem FromNode(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node) { }
         public static NetEvolve.Schemas.XPath.Xdm.Values.XdmItem FromString(string value) { }
         public static bool operator !=(NetEvolve.Schemas.XPath.Xdm.Values.XdmItem left, NetEvolve.Schemas.XPath.Xdm.Values.XdmItem right) { }
@@ -504,6 +530,7 @@ namespace NetEvolve.Schemas.XPath.Xdm.Values
         HexBinary = 23,
         Base64Binary = 24,
         Function = 25,
+        JNode = 26,
     }
     public readonly struct XdmSequence : System.IEquatable<NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence>
     {

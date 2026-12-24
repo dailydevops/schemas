@@ -144,7 +144,7 @@ internal sealed class CallNode : ExecutableNode
     {
         foreach (var item in items)
         {
-            if (item.Kind == XdmItemKind.Function)
+            if (item.Kind is XdmItemKind.Function or XdmItemKind.JNode)
             {
                 return true;
             }

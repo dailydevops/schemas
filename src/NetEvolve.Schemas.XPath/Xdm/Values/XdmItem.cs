@@ -44,6 +44,12 @@ public readonly struct XdmItem : IEquatable<XdmItem>
     /// <summary>Gets a value indicating whether the item is a node.</summary>
     public bool IsNode => Kind == XdmItemKind.Node;
 
+    /// <summary>Gets a value indicating whether the item is a JNode (XPath 4.0).</summary>
+    public bool IsJNode => Kind == XdmItemKind.JNode;
+
+    /// <summary>Gets a value indicating whether the item is a generic node: a node of an XML tree or a JNode.</summary>
+    public bool IsGNode => IsNode || IsJNode;
+
     /// <summary>Creates a boolean item.</summary>
     /// <param name="value">The value.</param>
     /// <returns>The item.</returns>
@@ -226,6 +232,18 @@ public readonly struct XdmItem : IEquatable<XdmItem>
         ArgumentNullException.ThrowIfNull(tree);
 
         return new(XdmItemKind.Node, node.TypeAnnotation, node.Node.Index, tree);
+    }
+
+    /// <summary>Creates a JNode item.</summary>
+    /// <param name="jnode">The JNode.</param>
+    /// <returns>The item; it carries no type annotation, and two JNode items are equal when they are the same node.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="jnode"/> is <see langword="default"/>.</exception>
+    public static XdmItem FromJNode(in XPathJNode jnode)
+    {
+        var node = jnode.Equals(default(XPathJNode)) ? null : jnode.Node;
+        ArgumentNullException.ThrowIfNull(node);
+
+        return new(XdmItemKind.JNode, default, 0, node);
     }
 
     /// <summary>Creates a function item.</summary>
@@ -418,6 +436,15 @@ public readonly struct XdmItem : IEquatable<XdmItem>
         return IsNode;
     }
 
+    /// <summary>Gets the JNode.</summary>
+    /// <param name="jnode">The JNode, <see langword="default"/> unless the item is a JNode.</param>
+    /// <returns><see langword="true"/> when the item is a JNode.</returns>
+    public bool TryGetJNode(out XPathJNode jnode)
+    {
+        jnode = IsJNode ? new XPathJNode((XdmJNode)_reference!) : default;
+        return IsJNode;
+    }
+
     /// <inheritdoc />
     public bool Equals(XdmItem other) =>
         Kind == other.Kind && TypeId == other.TypeId && _bits == other._bits && ReferencesEqual(other);
@@ -429,7 +456,7 @@ public readonly struct XdmItem : IEquatable<XdmItem>
     public override int GetHashCode() =>
         unchecked((((((((int)Kind * 31) + TypeId.Value) * 31) + _bits.GetHashCode()) * 31)) + ReferenceHash());
 
-    // Strings compare ordinally, boxed value types by value, nodes by tree identity, and function items by identity.
+    // Strings compare ordinally, boxed value types by value, nodes by tree identity, function items by identity, and JNodes by the identity of the JNode model.
     private bool ReferencesEqual(XdmItem other) =>
         Kind switch
         {
@@ -439,6 +466,7 @@ public readonly struct XdmItem : IEquatable<XdmItem>
                 StringComparison.Ordinal
             ),
             XdmItemKind.Node or XdmItemKind.Function => ReferenceEquals(_reference, other._reference),
+            XdmItemKind.JNode => ((XdmJNode)_reference!).IsSameNode((XdmJNode)other._reference!),
             _ => Equals(_reference, other._reference),
         };
 
@@ -448,6 +476,7 @@ public readonly struct XdmItem : IEquatable<XdmItem>
             XdmItemKind.XsString or XdmItemKind.UntypedAtomic or XdmItemKind.AnyUri =>
                 StringComparer.Ordinal.GetHashCode((string)_reference!),
             XdmItemKind.Node or XdmItemKind.Function => RuntimeHelpers.GetHashCode(_reference),
+            XdmItemKind.JNode => ((XdmJNode)_reference!).GetIdentityHash(),
             _ => _reference?.GetHashCode() ?? 0,
         };
 

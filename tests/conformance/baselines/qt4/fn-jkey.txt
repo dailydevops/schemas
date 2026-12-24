@@ -1,6 +1,3 @@
-fn-jkey/fn-jkey-001
-fn-jkey/fn-jkey-002
-fn-jkey/fn-jkey-003
 fn-jkey/fn-jkey-004
 fn-jkey/fn-jkey-005
 fn-jkey/fn-jkey-006
@@ -13,7 +10,4 @@ fn-jkey/fn-jkey-021
 fn-jkey/fn-jkey-022
 fn-jkey/fn-jkey-023
 fn-jkey/fn-jkey-901
-fn-jkey/fn-jkey-902
-fn-jkey/fn-jkey-903
-fn-jkey/fn-jkey-904
 fn-jkey/fn-jkey-905

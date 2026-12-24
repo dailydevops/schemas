@@ -1,8 +1,3 @@
-fn-jtree/fn-jtree-001
-fn-jtree/fn-jtree-002
-fn-jtree/fn-jtree-003
-fn-jtree/fn-jtree-004
-fn-jtree/fn-jtree-005
 fn-jtree/fn-jtree-006
 fn-jtree/fn-jtree-007
 fn-jtree/fn-jtree-008
@@ -12,7 +7,6 @@ fn-jtree/fn-jtree-011
 fn-jtree/fn-jtree-012
 fn-jtree/fn-jtree-013
 fn-jtree/fn-jtree-014
-fn-jtree/fn-jtree-015
 fn-jtree/fn-jtree-017
 fn-jtree/fn-jtree-019
 fn-jtree/fn-jtree-020
@@ -21,10 +15,5 @@ fn-jtree/fn-jtree-022
 fn-jtree/fn-jtree-024
 fn-jtree/fn-jtree-025
 fn-jtree/fn-jtree-026
-fn-jtree/fn-jtree-027
-fn-jtree/fn-jtree-028
-fn-jtree/fn-jtree-029
 fn-jtree/fn-jtree-030
-fn-jtree/fn-jtree-031
 fn-jtree/fn-jtree-032
-fn-jtree/fn-jtree-033

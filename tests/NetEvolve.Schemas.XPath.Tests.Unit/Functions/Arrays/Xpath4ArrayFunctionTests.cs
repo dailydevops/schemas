@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Maps;
 /// The functions of the <c>array</c> namespace that Functions and Operators 4.0 adds (qt4cg/qtspecs commit f0c99407, 2026-12-15):
 /// <c>array:empty</c>, <c>array:index-of</c>, <c>array:index-where</c>, <c>array:slice</c>, <c>array:foot</c>, <c>array:trunk</c>,
 /// <c>array:build</c>, <c>array:split</c>, <c>array:sort-by</c>, <c>array:sort-with</c>, and <c>array:items</c>. Each is visible in XPath
-/// 4.0 only. <c>array:members</c> and <c>array:of-members</c> are defined on JNodes, which the engine does not have, so they stay
+/// 4.0 only. <c>array:members</c> and <c>array:of-members</c> are defined on JNodes, whose axes are not implemented yet (slices 3 to 5 of #3011), so they stay
 /// unregistered; a test pins that.
 /// </summary>
 public class Xpath4ArrayFunctionTests

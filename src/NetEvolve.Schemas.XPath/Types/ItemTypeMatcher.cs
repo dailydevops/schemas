@@ -180,11 +180,11 @@ internal readonly struct ItemTypeMatcher
             case ItemTypeKind.AnyItem:
                 return true;
             case ItemTypeKind.Atomic:
-                return !item.IsNode && item.Kind != XdmItemKind.Function && XdmTypes.IsDerivedFrom(item.TypeId, _type);
+                return !item.IsGNode && item.Kind != XdmItemKind.Function && XdmTypes.IsDerivedFrom(item.TypeId, _type);
             case ItemTypeKind.AtomicSet:
-                return !item.IsNode && item.Kind != XdmItemKind.Function && IsDerivedFromAny(item.TypeId, _detail);
+                return !item.IsGNode && item.Kind != XdmItemKind.Function && IsDerivedFromAny(item.TypeId, _detail);
             case ItemTypeKind.Numeric:
-                return !item.IsNode
+                return !item.IsGNode
                     && item.Kind != XdmItemKind.Function
                     && (
                         XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsDecimal)

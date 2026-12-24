@@ -318,6 +318,12 @@ internal sealed class SerializeFunction : Delta3Function
     )
     {
         limits.ThrowIfTooDeep(depth, NoLocation);
+        if (item.IsJNode)
+        {
+            // Decision 5 of #3011: SENR0001 under the XML and text methods.
+            throw SerializeErrors.NotSerializable();
+        }
+
         if (item.TryGetFunction(out var function))
         {
             if (function is not XdmArray array)

@@ -197,7 +197,7 @@ internal static class AtomicEquality
             XdmItemKind.Boolean => Family.Boolean,
             XdmItemKind.Duration or XdmItemKind.YearMonthDuration or XdmItemKind.DayTimeDuration => Family.Duration,
             >= XdmItemKind.DateTime and <= XdmItemKind.GMonth => Family.Temporal,
-            XdmItemKind.None or XdmItemKind.Node => Family.None,
+            XdmItemKind.None or XdmItemKind.Node or XdmItemKind.JNode => Family.None,
             _ => Family.Other,
         };
 
