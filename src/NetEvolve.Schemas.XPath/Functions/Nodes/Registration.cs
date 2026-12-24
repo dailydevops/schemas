@@ -51,6 +51,7 @@ internal static class Registration
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("name", "xs:string");
+        builder.DeclareParameter("name", 0, "node()?");
         builder.Declare("local-name", "xs:string");
         builder.Declare("namespace-uri", "xs:anyURI");
         builder.Declare("node-name", "xs:QName?");

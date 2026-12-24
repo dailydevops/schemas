@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Types;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -121,7 +122,11 @@ internal sealed partial class SequenceTypeInfo
                     parameters[i] = Bind(typed.ParameterTypes[i], context);
                 }
 
-                var signature = new FunctionSignature(parameters, Bind(typed.ReturnType, context));
+                var signature = new FunctionSignature(
+                    parameters,
+                    Bind(typed.ReturnType, context),
+                    invariantParameters: context.Version >= XPathVersion.V40
+                );
                 return new(ItemKind.Function, default, null, signature, syntax.Occurrence, false, conversion);
             case AnyMapTest:
                 return new(ItemKind.Map, default, null, null, syntax.Occurrence, false, conversion);
