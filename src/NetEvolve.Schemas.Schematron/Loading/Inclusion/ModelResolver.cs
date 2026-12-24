@@ -167,6 +167,7 @@ internal sealed class ModelResolver : IModelResolver
             _referenceCondition?.Invoke(schema),
             _packageResolver,
             schema.Namespaces,
+            string.Equals(schema.QueryBinding, "xslt4", StringComparison.OrdinalIgnoreCase),
             string.Equals(schema.QueryBinding, "xslt4", StringComparison.OrdinalIgnoreCase)
         ).TryLink(top, schema.Location.Source, out modules);
     }

@@ -94,6 +94,39 @@ public class UnreadAttributeTests
     }
 
     [Test]
+    public async Task Xslt4_DefaultNamespaceAny_IsRejectedWithAnErrorThatNamesIt()
+    {
+        var failure = Capture(() =>
+            _ = SchemaValidator
+                .ForSchematron(
+                    Schema("xslt4", "<xsl:sequence select=\"1\" xpath-default-namespace=\"##any\"/>").AsSpan(),
+                    SchemaSystemId,
+                    new SchematronCompileOptions(allowDynamicEvaluation: true)
+                )
+                .Build()
+        );
+
+        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+        await Assert.That(failure.Issues[0].Message).Contains("'##any'").And.Contains("'xpath-default-namespace'");
+    }
+
+    [Test]
+    public async Task Xslt3_DefaultNamespaceAny_StillCompiles(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var validator = await SchemaValidator
+            .ForSchematron(
+                Schema("xslt3", "<xsl:sequence select=\"1\" xpath-default-namespace=\"##any\"/>").AsSpan(),
+                SchemaSystemId,
+                new SchematronCompileOptions(allowDynamicEvaluation: true)
+            )
+            .BuildAsync(cancellationToken);
+
+        await Assert.That(validator).IsNotNull();
+    }
+
+    [Test]
     [Arguments("<xsl:if test=\"true()\" then=\"1\"/>")]
     [Arguments("<xsl:if test=\"true()\" else=\"1\"/>")]
     [Arguments("<xsl:for-each select=\"(1, 2)\" separator=\",\"><xsl:sequence select=\".\"/></xsl:for-each>")]

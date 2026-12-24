@@ -82,7 +82,6 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 {
-    private const string XsltNamespace = "http://www.w3.org/1999/XSL/Transform";
     private const string OutputKey = "output";
     private const long EvaluationBudgetUnits = 1_000_000_000;
 
@@ -473,7 +472,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             element = element.NextSibling;
         }
 
-        if (!element.IsEmpty && TryWrapSimplified(new XPathNode(element), limits, out var wrapped))
+        if (
+            !element.IsEmpty && XsltSimplifiedStylesheet.TryWrap(new XPathNode(element), limits, false, out var wrapped)
+        )
         {
             element = wrapped;
         }
@@ -543,72 +544,6 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         {
             request.SourceNode = new XPathNode(XsltWhitespaceStripper.Strip(tree, whitespace).Document);
         }
-    }
-
-    // A simplified stylesheet, a literal result element with xsl:version, stands for an xsl:stylesheet whose one template matches "/"
-    // (XSLT 3.0, 3.9). The element is serialized into that wrapper, which declares the namespaces in scope on the element.
-    private static bool TryWrapSimplified(XPathNode element, XPathLimits limits, out XmlNode wrapped)
-    {
-        wrapped = default;
-        if (element.Tree is not { } tree)
-        {
-            return false;
-        }
-
-        var names = tree.Names;
-        string? version = null;
-        for (var attribute = element.Node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
-        {
-            var name = attribute.Name;
-            if (
-                string.Equals(names.GetString(name.NamespaceUri), XsltNamespace, StringComparison.Ordinal)
-                && string.Equals(names.GetString(name.Local), "version", StringComparison.Ordinal)
-            )
-            {
-                version = attribute.StringValue;
-            }
-        }
-
-        if (
-            version is null
-            || XsltElementReader.IsXslt(element.Node, "stylesheet")
-            || XsltElementReader.IsXslt(element.Node, "transform")
-        )
-        {
-            return false;
-        }
-
-        var text = new StringBuilder("<xsl:stylesheet xmlns:xsl=\"" + XsltNamespace + "\" version=\"")
-            .Append(System.Security.SecurityElement.Escape(version))
-            .Append('"');
-        for (var ns = element.Node.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
-        {
-            var prefix = ns.Name.Local.IsEmpty ? string.Empty : names.GetString(ns.Name.Local);
-            if (prefix is not ("xsl" or "xml"))
-            {
-                _ = text.Append(" xmlns")
-                    .Append(prefix.Length == 0 ? "" : ":" + prefix)
-                    .Append("=\"")
-                    .Append(System.Security.SecurityElement.Escape(ns.StringValue))
-                    .Append('"');
-            }
-        }
-
-        var literal = SerializeFunction.SerializeItems(
-            XdmSequence.Create(XdmItem.FromNode(element)),
-            SerializationParameters.Default,
-            limits
-        );
-        _ = text.Append("><xsl:template match=\"/\">").Append(literal).Append("</xsl:template></xsl:stylesheet>");
-        var baseUri = element.Node.BaseUriString;
-        wrapped = XmlDocumentLoader
-            .LoadWithSystemId(
-                text.ToString().AsSpan(),
-                XmlDocumentLoader.WithSystemId(XmlReaderOptions.Default, baseUri),
-                baseUri
-            )
-            .Document.FirstChild;
-        return true;
     }
 
     private XdmSequence? Run(

@@ -10,6 +10,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -63,6 +64,7 @@ internal sealed partial class XsltModuleLinker
     private readonly Dictionary<string, Module?> _byUri = new(StringComparer.Ordinal);
     private readonly HashSet<string> _active = new(StringComparer.Ordinal);
     private readonly List<Placement> _placements = [];
+    private readonly bool _xslt4;
     private bool _failed;
     private int _rank;
 
@@ -77,6 +79,10 @@ internal sealed partial class XsltModuleLinker
     /// <param name="packageResolver">The locator of the packages of <c>xsl:use-package</c>, or <see langword="null"/> when the host registered none.</param>
     /// <param name="namespaces">The namespaces of the schema, which bind a prefix in a package name test that the element does not bind.</param>
     /// <param name="packageLocations"><see langword="true"/> under <c>xslt4</c>, where <c>xsl:use-package</c> may have <c>xsl:package-location</c> children.</param>
+    /// <param name="xslt4">
+    /// <see langword="true"/> under <c>xslt4</c>: a duplicate <c>xsl:include</c> of one level is ignored, a module may be a simplified
+    /// stylesheet, and <c>fixed-namespaces</c> and <c>xpath-default-namespace="##any"</c> of a module root are rejected (#2908).
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="loader"/> or <paramref name="problems"/> is <see langword="null"/>.</exception>
     internal XsltModuleLinker(
         IModuleLoader loader,
@@ -85,7 +91,8 @@ internal sealed partial class XsltModuleLinker
         XsltReferenceCondition? condition = null,
         IXsltPackageResolver? packageResolver = null,
         IReadOnlyList<SchematronNamespace>? namespaces = null,
-        bool packageLocations = false
+        bool packageLocations = false,
+        bool xslt4 = false
     )
     {
         ArgumentNullException.ThrowIfNull(loader);
@@ -98,6 +105,7 @@ internal sealed partial class XsltModuleLinker
         _packageResolver = packageResolver;
         _namespaces = namespaces ?? [];
         _packageLocations = packageLocations;
+        _xslt4 = xslt4;
     }
 
     /// <summary>Links the principal module with the modules it includes and imports.</summary>
@@ -123,7 +131,12 @@ internal sealed partial class XsltModuleLinker
         }
 
         var stack = new List<Frame>();
-        Push(stack, root, new Level(), true);
+        var first = new Level();
+        if (principalSystemId is not null)
+        {
+            _ = first.Modules.Add(principalSystemId);
+        }
+        Push(stack, root, first, true);
         while (stack.Count > 0)
         {
             _cancellationToken.ThrowIfCancellationRequested();
@@ -225,6 +238,12 @@ internal sealed partial class XsltModuleLinker
             return;
         }
 
+        // XSLT 4.0 (xsl:include): a repeated include in one level, and an include of the module that opens the level, are ignored.
+        if (_xslt4 && !isImport && module.SystemId is not null && !parent.Level.Modules.Add(module.SystemId))
+        {
+            return;
+        }
+
         if (module.SystemId is not null && _active.Contains(module.SystemId))
         {
             Report(
@@ -237,7 +256,17 @@ internal sealed partial class XsltModuleLinker
             return;
         }
 
-        Push(stack, module, isImport ? new Level { First = _rank + 1 } : parent.Level, isImport);
+        var level = parent.Level;
+        if (isImport)
+        {
+            level = new Level { First = _rank + 1 };
+            if (module.SystemId is not null)
+            {
+                _ = level.Modules.Add(module.SystemId);
+            }
+        }
+
+        Push(stack, module, level, isImport);
     }
 
     // Finds the module by the resolved URI before asking the loader, so that a module that is reached again costs no load, and by the
@@ -294,6 +323,17 @@ internal sealed partial class XsltModuleLinker
             root = root.NextSibling;
         }
 
+        // XSLT 4.0 (simplified stylesheet modules): any other element is the one template rule of a stylesheet.
+        if (
+            _xslt4
+            && !root.IsEmpty
+            && !(XsltElementReader.IsXslt(root, "stylesheet") || XsltElementReader.IsXslt(root, "transform"))
+            && XsltSimplifiedStylesheet.TryWrap(new XPathNode(root), XPathLimits.Default, true, out var wrapped)
+        )
+        {
+            root = wrapped;
+        }
+
         if (
             root.IsEmpty
             || !(XsltElementReader.IsXslt(root, "stylesheet") || XsltElementReader.IsXslt(root, "transform"))
@@ -306,6 +346,12 @@ internal sealed partial class XsltModuleLinker
                 reference.Location
             );
             _problems.Add(in problem);
+            module = null;
+            return false;
+        }
+
+        if (_xslt4 && !CheckRootAttributes(new XPathNode(root), loaded.SystemId))
+        {
             module = null;
             return false;
         }
@@ -330,6 +376,32 @@ internal sealed partial class XsltModuleLinker
         }
 
         module = new Module(loaded.SystemId, Seal(items, loaded.SystemId));
+        return true;
+    }
+
+    // The attributes of XSLT 4.0 that no reader of the compiler supports yet are an error that names them (#2880, #2908).
+    private bool CheckRootAttributes(XPathNode root, string? systemId)
+    {
+        foreach (var name in new[] { "fixed-namespaces", "xpath-default-namespace" })
+        {
+            if (
+                XsltElementReader.TryGetAttribute(root, name, out var value)
+                && (name == "fixed-namespaces" || value.Trim() == "##any")
+            )
+            {
+                _failed = true;
+                var problem = new SchematronProblem(
+                    SchematronDiagnosticCodes.XsltUnsupported,
+                    name == "fixed-namespaces"
+                        ? "The XSLT 4.0 attribute 'fixed-namespaces' of 'xsl:stylesheet' is not supported."
+                        : "The value '##any' of the XSLT 4.0 attribute 'xpath-default-namespace' of 'xsl:stylesheet' is not supported.",
+                    XsltElementResolver.LocationOf(root, systemId)
+                );
+                _problems.Add(in problem);
+                return false;
+            }
+        }
+
         return true;
     }
 
@@ -453,6 +525,9 @@ internal sealed partial class XsltModuleLinker
     private sealed class Level
     {
         internal int Rank { get; set; }
+
+        // The modules that the level holds: the one that opens it and every module that it includes (XSLT 4.0, xsl:include).
+        internal HashSet<string> Modules { get; } = [];
 
         // The lowest rank of the levels this level imports, directly or indirectly; those are the ranks First to Rank - 1.
         internal int First { get; set; } = 1;

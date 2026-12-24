@@ -109,10 +109,10 @@ internal sealed class ModuleHarness
     }
 
     /// <summary>Links the principal module with the loader over the resolver of the harness.</summary>
-    internal bool Link(string principal, string? systemId = Principal)
+    internal bool Link(string principal, string? systemId = Principal, bool xslt4 = false)
     {
         var loader = new ModuleLoader(_resolver, _limits);
-        var linker = new XsltModuleLinker(loader, Problems, CancellationToken.None);
+        var linker = new XsltModuleLinker(loader, Problems, CancellationToken.None, xslt4: xslt4);
         var ok = linker.TryLink(TopLevel(principal), systemId, out var set);
         Set = set;
         return ok;
