@@ -14,7 +14,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Ordering;
 public class XsdBigDateTimeTests
 {
     private const long SecondsPerCycle = 146097L * 86400L;
-    private const int SizeOfXsdDateTime = 72;
+    private const int SizeOfXsdDateTime = 64;
 
     private static XsdBigDateTime Big(string lexical, XsdDateTimeKind kind = XsdDateTimeKind.Date)
     {

@@ -13,7 +13,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 /// (no trailing zeros in the mantissa, zero has scale 0), so equality and the hash code ignore trailing zeros.
 /// </summary>
 /// <remarks>
-/// A magnitude of up to 64 bits is kept inline in a <see cref="ulong"/>; only a larger magnitude uses a <see cref="BigInteger"/>.
+/// A magnitude of up to 64 bits is kept inline in a <see cref="ulong"/>; only a larger magnitude is kept as a boxed <see cref="BigInteger"/> behind a single reference.
 /// Limitations: parsing caps the digit count (<see cref="DefaultMaxDigits"/> by default, DT0010); the scale of a result is a
 /// 32-bit integer and an overflow throws <see cref="OverflowException"/>; division, rounding, and conversions are not part of this type yet.
 /// </remarks>
@@ -49,9 +49,12 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
 
     private readonly int _sign;
     private readonly ulong _mag;
-    private readonly BigInteger _big;
 
-    private XsdDecimal(int sign, ulong mag, BigInteger big, int scale)
+    // Invariant: _big is non-null if and only if the magnitude does not fit 64 bits (then _mag is 0); it holds a boxed
+    // BigInteger, so the struct carries one reference instead of a 16-byte BigInteger and default(XsdDecimal) is zero.
+    private readonly object? _big;
+
+    private XsdDecimal(int sign, ulong mag, object? big, int scale)
     {
         _sign = sign;
         _mag = mag;
@@ -70,7 +73,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
         {
             _sign = 0;
             _mag = 0;
-            _big = default;
+            _big = null;
             Scale = 0;
             return;
         }
@@ -87,7 +90,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
             }
 
             _mag = small;
-            _big = default;
+            _big = null;
         }
         else
         {
@@ -107,7 +110,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
             if (magnitude <= ulong.MaxValue)
             {
                 _mag = (ulong)magnitude;
-                _big = default;
+                _big = null;
             }
             else
             {
@@ -170,7 +173,9 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     /// <summary>Gets the number of fraction digits, defined by the <c>fractionDigits</c> facet.</summary>
     public int FractionDigits => Scale > 0 ? Scale : 0;
 
-    private BigInteger Magnitude => _big.IsZero ? new BigInteger(_mag) : _big;
+    private BigInteger Magnitude => _big is null ? new BigInteger(_mag) : Big;
+
+    private BigInteger Big => (BigInteger)_big!;
 
     /// <summary>Gets the magnitude of the mantissa without creating a <see cref="BigInteger"/>.</summary>
     /// <param name="magnitude">The magnitude, when it is kept inline.</param>
@@ -178,7 +183,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     internal bool TryGetInlineMagnitude(out ulong magnitude)
     {
         magnitude = _mag;
-        return _big.IsZero;
+        return _big is null;
     }
 
     /// <summary>Parses the <c>xs:decimal</c> lexical space: an optional sign, digits, and at most one decimal point with at least one digit; no exponent and no whitespace.</summary>
@@ -247,7 +252,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     /// <returns>The sum.</returns>
     public XsdDecimal Add(XsdDecimal other)
     {
-        if (_big.IsZero && other._big.IsZero && TryAddInline(other, out var inline))
+        if (_big is null && other._big is null && TryAddInline(other, out var inline))
         {
             return inline;
         }
@@ -266,7 +271,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     /// <returns>The product.</returns>
     /// <exception cref="OverflowException">The scale of the product does not fit a 32-bit integer.</exception>
     public XsdDecimal Multiply(XsdDecimal other) =>
-        _big.IsZero && other._big.IsZero && TryMultiplyInline(other, out var inline)
+        _big is null && other._big is null && TryMultiplyInline(other, out var inline)
             ? inline
             : new(Mantissa * other.Mantissa, checked(Scale + other.Scale));
 
@@ -295,14 +300,19 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
 
     /// <inheritdoc />
     public bool Equals(XsdDecimal other) =>
-        _sign == other._sign && Scale == other.Scale && _mag == other._mag && _big == other._big;
+        _sign == other._sign
+        && Scale == other.Scale
+        && _mag == other._mag
+        && (_big is null ? other._big is null : other._big is not null && Big == other.Big);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is XsdDecimal other && Equals(other);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        unchecked((((((_sign * 397) ^ Scale) * 397) ^ _mag.GetHashCode()) * 397) ^ _big.GetHashCode());
+        unchecked(
+            (((((_sign * 397) ^ Scale) * 397) ^ _mag.GetHashCode()) * 397) ^ (_big is null ? 0 : Big.GetHashCode())
+        );
 
     /// <summary>Gets the canonical lexical form: no plus sign, no leading or trailing zeros except <c>0</c> before the point, and no point for an integer.</summary>
     /// <returns>The canonical form.</returns>
@@ -313,7 +323,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
             return "0";
         }
 
-        if (_big.IsZero && Scale is >= -40 and <= 40)
+        if (_big is null && Scale is >= -40 and <= 40)
         {
             // At most 1 sign + 20 digits + 40 zeros, or 2 + 40 characters: one allocation, the result.
             Span<char> buffer = stackalloc char[64];
@@ -321,9 +331,9 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
             return buffer.Slice(0, written).ToString();
         }
 
-        var digits = _big.IsZero
+        var digits = _big is null
             ? _mag.ToString(CultureInfo.InvariantCulture)
-            : _big.ToString(CultureInfo.InvariantCulture);
+            : Big.ToString(CultureInfo.InvariantCulture);
         var builder = new StringBuilder(digits.Length + Math.Abs(Scale) + 3);
         if (_sign < 0)
         {
@@ -370,7 +380,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
 
         Span<char> inlineDigits = stackalloc char[20];
         ReadOnlySpan<char> digits = inlineDigits;
-        if (_big.IsZero)
+        if (_big is null)
         {
             var start = inlineDigits.Length;
             var rest = _mag;
@@ -384,7 +394,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
         }
         else
         {
-            digits = _big.ToString(CultureInfo.InvariantCulture).AsSpan();
+            digits = Big.ToString(CultureInfo.InvariantCulture).AsSpan();
         }
 
         var scale = Scale;
@@ -565,13 +575,13 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     /// <returns>The digit count.</returns>
     internal int MantissaDigits()
     {
-        if (!_big.IsZero)
+        if (_big is not null)
         {
 #if NET5_0_OR_GREATER
             BigDigitBounds(out var low, out var high);
             return low == high ? low : FormattedLength(high);
 #else
-            return _big.ToString(CultureInfo.InvariantCulture).Length;
+            return Big.ToString(CultureInfo.InvariantCulture).Length;
 #endif
         }
 
@@ -593,7 +603,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     private void BigDigitBounds(out int low, out int high)
     {
         // 2^(bits - 1) <= magnitude < 2^bits
-        var bits = _big.GetBitLength();
+        var bits = Big.GetBitLength();
         low = (int)(((bits - 1) * Log2Low) >> 32) + 1;
         high = (int)((bits * Log2High) >> 32) + 1;
     }
@@ -601,7 +611,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     // The exponent e of value = mantissa x 10^-scale lies in [e - 1, e) as a power of ten, with e = digits - scale.
     private void ExponentRange(out long minimum, out long maximum)
     {
-        if (_big.IsZero)
+        if (_big is null)
         {
             minimum = maximum = MantissaDigits() - (long)Scale;
             return;
@@ -621,7 +631,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
         try
         {
             // The buffer holds one character more than the largest possible digit count.
-            _ = _big.TryFormat(buffer, out var written, default, CultureInfo.InvariantCulture);
+            _ = Big.TryFormat(buffer, out var written, default, CultureInfo.InvariantCulture);
             return written;
         }
         finally
@@ -638,7 +648,9 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     {
         if (Scale == other.Scale)
         {
-            return _big.IsZero && other._big.IsZero ? _mag.CompareTo(other._mag) : Magnitude.CompareTo(other.Magnitude);
+            return _big is null && other._big is null
+                ? _mag.CompareTo(other._mag)
+                : Magnitude.CompareTo(other.Magnitude);
         }
 
 #if NET5_0_OR_GREATER
@@ -665,7 +677,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
         }
 
         // Equal exponents mean the digit counts differ by the scale difference only, so the alignment is bounded.
-        if (_big.IsZero && other._big.IsZero)
+        if (_big is null && other._big is null)
         {
             // A magnitude scaled past 64 bits exceeds the other side, which fits.
             return Scale > other.Scale
