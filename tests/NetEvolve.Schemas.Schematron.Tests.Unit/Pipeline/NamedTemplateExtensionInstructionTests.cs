@@ -207,4 +207,69 @@ public class NamedTemplateExtensionInstructionTests
 
         await Assert.That(Validate(await builder.BuildAsync(cancellationToken), "<a/>").IsValid).IsTrue();
     }
+
+    [Test]
+    public async Task Instruction_WithoutATemplateButWithAFallback_RunsTheFallback()
+    {
+        var schema = Schema(
+            Tpl(string.Empty, "1", "t:other"),
+            "<t:go><xsl:fallback><xsl:sequence select=\"5\"/></xsl:fallback></t:go>",
+            "t:run() = 5"
+        );
+
+        await Assert.That(Valid(schema)).IsTrue();
+    }
+
+    [Test]
+    [Arguments("xs:boolean", "{")]
+    [Arguments("xs:integer", "{")]
+    [Arguments("xs:integer", "}")]
+    public async Task Instruction_WithAMalformedAttributeValueTemplate_IsRejected(string type, string value)
+    {
+        var schema = Schema(
+            Tpl($"<xsl:param name=\"p\" as=\"{type}\"/>", "$p"),
+            $"<t:go p=\"{value}\"/>",
+            "exists(t:run())"
+        );
+
+        var failure = BuildFailure(schema);
+
+        await Assert.That(failure.Issues).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task Instruction_WithAnInvalidExpression_IsRejected()
+    {
+        var schema = Schema(Tpl("<xsl:param name=\"x\"/>", "$x"), "<t:go x=\"1 +\"/>", "exists(t:run())");
+
+        var failure = BuildFailure(schema);
+
+        await Assert.That(failure.Issues).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task Instruction_WithAnAttributeInANamespace_SuppliesAParameterOfThatName()
+    {
+        var schema = Schema(Tpl("<xsl:param name=\"t:x\"/>", "$t:x + 1"), "<t:go t:x=\"4\"/>", "t:run() = 5");
+
+        await Assert.That(Valid(schema)).IsTrue();
+    }
+
+    [Test]
+    public async Task Instruction_WithAnOptionalItemParameter_ReadsTheAttributeAsXPath()
+    {
+        var schema = Schema(Tpl("<xsl:param name=\"x\" as=\"item()?\"/>", "$x"), "<t:go x=\"1 + 1\"/>", "t:run() = 2");
+
+        await Assert.That(Valid(schema)).IsTrue();
+    }
+
+    [Test]
+    public async Task Instruction_WithATunnelParameter_CannotSupplyIt()
+    {
+        var schema = Schema(Tpl("<xsl:param name=\"x\" tunnel=\"yes\"/>", "1"), "<t:go x=\"1\"/>", "t:run() = 1");
+
+        var failure = BuildFailure(schema);
+
+        await Assert.That(failure.Issues).IsNotEmpty();
+    }
 }
