@@ -12,7 +12,17 @@ internal sealed class DirectAttributeNode
     {
         Name = name;
         Parts = parts;
+        IsXmlId =
+            string.Equals(name.LocalName, "id", System.StringComparison.Ordinal)
+            && string.Equals(
+                name.NamespaceUri,
+                "http://www.w3.org/XML/1998/namespace",
+                System.StringComparison.Ordinal
+            );
     }
+
+    /// <summary>Gets a value indicating the attribute <c>xml:id</c>, whose value is normalized like an ID (3.7.1.1).</summary>
+    public bool IsXmlId { get; }
 
     /// <summary>Gets the resolved name.</summary>
     public DirectName Name { get; }

@@ -148,6 +148,31 @@ internal sealed class DirectElementNode : ExecutableNode
             }
         }
 
+        return attribute.IsXmlId ? NormalizeId(builder.ToString()) : builder.ToString();
+    }
+
+    // The value of xml:id: leading and trailing whitespace dropped, each run of whitespace inside one space.
+    private static string NormalizeId(string value)
+    {
+        var builder = new StringBuilder(value.Length);
+        var pending = false;
+        foreach (var c in value)
+        {
+            if (c is ' ' or '\t' or '\r' or '\n')
+            {
+                pending = builder.Length > 0;
+                continue;
+            }
+
+            if (pending)
+            {
+                _ = builder.Append(' ');
+                pending = false;
+            }
+
+            _ = builder.Append(c);
+        }
+
         return builder.ToString();
     }
 

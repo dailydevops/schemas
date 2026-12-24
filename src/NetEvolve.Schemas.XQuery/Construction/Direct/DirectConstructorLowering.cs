@@ -47,6 +47,7 @@ internal static class DirectConstructorLowering
     private static List<DirectNamespaceDeclaration> ReadDeclarations(DirectElementExpression node)
     {
         List<DirectNamespaceDeclaration> declarations = [];
+        HashSet<string> seen = [];
         foreach (var attribute in node.Attributes)
         {
             if (!attribute.IsNamespaceDeclaration)
@@ -57,17 +58,16 @@ internal static class DirectConstructorLowering
             var location = attribute.Name.Location;
             var prefix = attribute.Name.Prefix is null ? string.Empty : attribute.Name.LocalName;
             var uri = Join(attribute.Parts);
-            foreach (var other in declarations)
+            if (seen.Contains(prefix))
             {
-                if (string.Equals(other.Prefix, prefix, StringComparison.Ordinal))
-                {
-                    throw Error("XQST0071", "A namespace is declared twice on one element.", location);
-                }
+                throw Error("XQST0071", "A namespace is declared twice on one element.", location);
             }
 
+            // The prefix xml is bound to the XML namespace and to nothing else, and no other prefix is bound to it; xmlns is never declared.
+            var isXmlNamespace = string.Equals(uri, XmlNamespace, StringComparison.Ordinal);
             if (
-                prefix is "xml" or "xmlns"
-                || string.Equals(uri, XmlNamespace, StringComparison.Ordinal)
+                prefix == "xmlns"
+                || (prefix == "xml") != isXmlNamespace
                 || string.Equals(uri, XmlnsNamespace, StringComparison.Ordinal)
             )
             {
@@ -84,7 +84,13 @@ internal static class DirectConstructorLowering
                 throw Error("XQST0046", $"'{uri}' is not a valid URI.", location);
             }
 
-            declarations.Add(new DirectNamespaceDeclaration(prefix, uri));
+            // The binding of xml is implicit: it is validated and counted for XQST0071 but neither scoped nor declared on the element.
+            if (prefix != "xml")
+            {
+                declarations.Add(new DirectNamespaceDeclaration(prefix, uri));
+            }
+
+            _ = seen.Add(prefix);
         }
 
         return declarations;
