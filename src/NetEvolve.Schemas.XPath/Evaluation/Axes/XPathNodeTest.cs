@@ -110,16 +110,16 @@ internal readonly struct XPathNodeTest
             case ProcessingInstructionTest pi:
                 result = ProcessingInstruction(pi.Target);
                 return true;
-            case ElementTest { TypeName: null } element:
+            case ElementTest { TypeName: null, NameUnion: null } element:
                 result = FromName(element.Name, context, isAttribute: false, test.Location);
                 return true;
-            case AttributeTest { TypeName: null } attribute:
+            case AttributeTest { TypeName: null, NameUnion: null } attribute:
                 result = FromName(attribute.Name, context, isAttribute: true, test.Location);
                 return true;
             case DocumentTest { Element: null }:
                 result = Document;
                 return true;
-            case DocumentTest { Element: ElementTest { TypeName: null } documentElement }:
+            case DocumentTest { Element: ElementTest { TypeName: null, NameUnion: null } documentElement }:
                 var inner = FromName(documentElement.Name, context, isAttribute: false, test.Location);
                 result = DocumentWithElement(inner._local, inner._namespaceUri);
                 return true;
@@ -217,6 +217,20 @@ internal readonly struct XPathNodeTest
         }
 
         return names.TryGet(text.AsSpan(), out symbol);
+    }
+
+    /// <summary>Resolves one name test of a name test union in <c>element()</c> or <c>attribute()</c> (XPath 4.0).</summary>
+    /// <param name="name">The name test, possibly a wildcard.</param>
+    /// <param name="isAttribute"><see langword="true"/> for <c>attribute()</c>, <see langword="false"/> for <c>element()</c>.</param>
+    /// <param name="context">The static context that resolves prefixes and supplies the default element namespace.</param>
+    /// <returns>The test.</returns>
+    /// <exception cref="XPathException">A prefix is not bound (XPST0081).</exception>
+    public static XPathNodeTest FromUnionName(NameTest name, bool isAttribute, XPathStaticContext context)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(context);
+
+        return FromNameTest(name, isAttribute ? Axis.Attribute : Axis.Child, context);
     }
 
     private static XPathNodeTest FromNameTest(NameTest name, Axis axis, XPathStaticContext context)

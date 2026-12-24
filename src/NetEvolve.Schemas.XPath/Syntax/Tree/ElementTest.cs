@@ -10,9 +10,17 @@ internal sealed class ElementTest : KindTest
     /// <param name="name">Gets the element name, or <see langword="null"/> for <c>*</c> or none.</param>
     /// <param name="typeName">Gets the type name (production TypeName), or <see langword="null"/>.</param>
     /// <param name="isNillable">Gets a value indicating whether the type name is followed by <c>?</c>.</param>
-    public ElementTest(SourceSpan location, QualifiedName? name, QualifiedName? typeName, bool isNillable)
+    /// <param name="nameUnion">Gets the name tests of an XPath 4.0 name test union, <see langword="null"/> for a single name or <c>*</c>; then <paramref name="name"/> is <see langword="null"/>.</param>
+    public ElementTest(
+        SourceSpan location,
+        QualifiedName? name,
+        QualifiedName? typeName,
+        bool isNillable,
+        IReadOnlyList<NameTest>? nameUnion = null
+    )
         : base(location)
     {
+        NameUnion = nameUnion is null ? null : NodeList.Copy(nameUnion);
         Name = name;
         TypeName = typeName;
         IsNillable = isNillable;
@@ -20,6 +28,9 @@ internal sealed class ElementTest : KindTest
 
     /// <summary>Gets the element name, or <see langword="null"/> for <c>*</c> or none.</summary>
     public QualifiedName? Name { get; }
+
+    /// <summary>Gets the name tests of an XPath 4.0 name test union (production NameTestUnion), <see langword="null"/> for a single name or <c>*</c>; a node matches when any of them matches.</summary>
+    public IReadOnlyList<NameTest>? NameUnion { get; }
 
     /// <summary>Gets the type name (production TypeName), or <see langword="null"/>.</summary>
     public QualifiedName? TypeName { get; }
@@ -36,6 +47,10 @@ internal sealed class ElementTest : KindTest
             if (Name is not null)
             {
                 children.Add(Name);
+            }
+            if (NameUnion is not null)
+            {
+                children.AddRange(NameUnion);
             }
             if (TypeName is not null)
             {

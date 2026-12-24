@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Types;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -309,13 +310,22 @@ internal sealed partial class SequenceTypeInfo
         test switch
         {
             AnyKindTest => null,
-            ElementTest element => $"element({Name(element.Name)},{Name(element.TypeName)})",
-            AttributeTest attribute => $"attribute({Name(attribute.Name)},{Name(attribute.TypeName)})",
+            ElementTest element => $"element({Name(element)},{Name(element.TypeName)})",
+            AttributeTest attribute => $"attribute({Name(attribute)},{Name(attribute.TypeName)})",
             DocumentTest { Element: { } element } => $"document-node({NodeKey(element)})",
             DocumentTest => "document-node()",
             ProcessingInstructionTest instruction => $"processing-instruction({instruction.Target})",
             _ => $"{test.GetType().Name}()",
         };
+
+    // A name test union has no general form; its key lists the members, so it only equals itself.
+    private static string Name(ElementTest test) =>
+        test.NameUnion is { } union ? string.Join("|", union.Select(Member)) : Name(test.Name);
+
+    private static string Name(AttributeTest test) =>
+        test.NameUnion is { } union ? string.Join("|", union.Select(Member)) : Name(test.Name);
+
+    private static string Member(NameTest test) => $"{test.Kind}:{test.Prefix}:{test.LocalName}:{test.NamespaceUri}";
 
     private static string Name(QualifiedName? name) =>
         name is null ? "*" : (name.Prefix is null ? string.Empty : $"{name.Prefix}:") + name.LocalName;

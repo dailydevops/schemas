@@ -55,9 +55,10 @@ internal static class PatternProfile
         test switch
         {
             NameTest or AnyKindTest or TextTest or CommentTest or ProcessingInstructionTest => true,
-            ElementTest { TypeName: null } or AttributeTest { TypeName: null } => true,
+            ElementTest { TypeName: null, NameUnion: null } or AttributeTest { TypeName: null, NameUnion: null } =>
+                true,
             DocumentTest { Element: null } => true,
-            DocumentTest { Element: ElementTest { TypeName: null } } => true,
+            DocumentTest { Element: ElementTest { TypeName: null, NameUnion: null } } => true,
             _ => false,
         };
 }
