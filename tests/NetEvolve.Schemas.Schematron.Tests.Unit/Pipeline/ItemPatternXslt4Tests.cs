@@ -444,6 +444,49 @@ public class ItemPatternXslt4Tests
             "Ko"
         );
 
+    // ---- rejected and rarely used forms
+
+    [Test]
+    [Arguments("{'a': b c}")]
+    [Arguments("{'a': atomic(xs:nonesuch)}")]
+    [Arguments("{'a': atomic(xs:integer) x}")]
+    [Arguments("{'a'}[1 +]")]
+    [Arguments("{'a'}[")]
+    [Arguments("{'a'} x")]
+    [Arguments("atomic(xs:integer)[bad(]")]
+    [Arguments("array(b c)")]
+    [Arguments("array(atomic(xs:nonesuch))")]
+    [Arguments(".[1 +]")]
+    [Arguments("{'a', #nope:x}")]
+    public async Task Malformed_IsRejected(string pattern) => await AssertRejected(pattern, "");
+
+    [Test]
+    public async Task Atomic_ThatIsNoAtomicType_IsRejectedNamingIt() =>
+        await AssertRejected("atomic(xs:anySimpleType)", "anySimpleType");
+
+    [Test]
+    public async Task Atomic_Numeric_MatchesEveryNumber() =>
+        await AssertLabels(Tpl("atomic(xs:numeric)", "N") + Other, "(1, 2.5, 1e0, 'a')", "NNNo");
+
+    [Test]
+    public async Task ContextItemWithANumericPredicate_IsAPositionTest() =>
+        await AssertLabels(Tpl(".[1]", "P") + Other, "(1, 'a')", "PP");
+
+    [Test]
+    public async Task NextMatch_OnAMapWithoutAFurtherRule_IsXTTE0510()
+    {
+        var result = Validate(Build(Principal("xslt4", Tpl("{*}", "<xsl:next-match/>"), "(map{})", "")), Instance);
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert
+            .That(string.Join("|", result.Issues.Select(i => i.Message)).Contains("XTTE0510", StringComparison.Ordinal))
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task Array_WithAMemberPatternThatRaisesAnError_IsNoMatch() =>
+        await AssertLabels(Tpl("array(atomic(xs:string)[. lt 1])", "A") + Other, "(['a'], [])", "oA");
+
     // ---- other templates and forms
 
     [Test]
