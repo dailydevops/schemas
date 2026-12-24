@@ -13,4 +13,3 @@ fn-json-doc/json-doc-025a
 fn-json-doc/json-doc-027
 fn-json-doc/json-doc-042
 fn-json-doc/json-doc-044a
-fn-json-doc/json-doc-045

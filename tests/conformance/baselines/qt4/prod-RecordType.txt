@@ -1,8 +1,5 @@
 prod-RecordType/RecordType-004
 prod-RecordType/RecordType-008
 prod-RecordType/RecordType-010
-prod-RecordType/RecordType-011
 prod-RecordType/RecordType-015
-prod-RecordType/RecordType-016
-prod-RecordType/RecordType-017
 prod-RecordType/RecordType-018

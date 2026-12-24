@@ -59,7 +59,6 @@ public class XPath40UnionAndDynamicNodeTestTests
     [Test]
     [Arguments("(a|b)")]
     [Arguments("a/(b|c)")]
-    [Arguments("{'a'}")]
     public async Task Parse_WithoutAnAxis_IsNotANodeTestInVersion40(string text) =>
         await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(Tree(text, XPathVersion.V31));
 

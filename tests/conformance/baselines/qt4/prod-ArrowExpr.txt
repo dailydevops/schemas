@@ -4,7 +4,6 @@ prod-ArrowExpr/ArrowExpr-404
 prod-ArrowExpr/ArrowExpr-405
 prod-ArrowExpr/ArrowExpr-406
 prod-ArrowExpr/ArrowExpr-407
-prod-ArrowExpr/ArrowExpr-408
 prod-ArrowExpr/ArrowExpr-410
 prod-ArrowExpr/ArrowExpr-411
 prod-ArrowExpr/ArrowExpr-412
