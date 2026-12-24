@@ -11,7 +11,13 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 /// </summary>
 internal sealed class XsltAccumulatorRule
 {
-    internal XsltAccumulatorRule(CompiledPattern match, bool atEnd, QueryExpression? use, XsltBodyExecutable? body)
+    internal XsltAccumulatorRule(
+        CompiledPattern match,
+        bool atEnd,
+        QueryExpression? use,
+        XsltBodyExecutable? body,
+        bool capture = false
+    )
     {
         ArgumentNullException.ThrowIfNull(match);
 
@@ -19,6 +25,7 @@ internal sealed class XsltAccumulatorRule
         AtEnd = atEnd;
         Use = use;
         Body = body;
+        Capture = capture;
     }
 
     /// <summary>Gets the match pattern.</summary>
@@ -32,4 +39,10 @@ internal sealed class XsltAccumulatorRule
 
     /// <summary>Gets the sequence constructor, or <see langword="null"/> when there is a <see langword="select"/> expression.</summary>
     internal XsltBodyExecutable? Body { get; }
+
+    /// <summary>
+    /// Gets a value that says whether the rule is evaluated with a snapshot copy of a matched element (<c>capture="yes"</c> with
+    /// <c>phase="end"</c>, XSLT 4.0); a node that is not an element is not copied.
+    /// </summary>
+    internal bool Capture { get; }
 }

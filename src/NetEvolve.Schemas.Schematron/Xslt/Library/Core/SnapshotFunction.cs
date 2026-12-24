@@ -58,7 +58,7 @@ internal sealed class SnapshotFunction : XPathFunction
                     return XPathEvaluationStatus.Error;
                 }
 
-                item = XdmItem.FromNode(new XPathNode(Copy(node.Node)));
+                item = XdmItem.FromNode(new XPathNode(Copy(node.Node, _ancestors)));
             }
 
             items[i] = item;
@@ -68,12 +68,19 @@ internal sealed class SnapshotFunction : XPathFunction
         return XPathEvaluationStatus.Ok;
     }
 
-    private XmlNode Copy(XmlNode node)
+    /// <summary>
+    /// Copies a node into a new tree, with the ancestors and their attributes and namespaces when <paramref name="ancestors"/> is set;
+    /// no accumulator value is copied. The capturing accumulator rules of XSLT 4.0 use it with the ancestors.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <param name="ancestors">Whether the copy keeps the ancestors of the node.</param>
+    /// <returns>The copy of the node.</returns>
+    internal static XmlNode Copy(XmlNode node, bool ancestors)
     {
         var names = node.Tree!.Names;
         var attribute = node.Kind is XmlNodeKind.Attribute or XmlNodeKind.Namespace;
         var chain = new List<XmlNode>();
-        if (_ancestors)
+        if (ancestors)
         {
             for (var parent = node.Parent; !parent.IsEmpty; parent = parent.Parent)
             {
