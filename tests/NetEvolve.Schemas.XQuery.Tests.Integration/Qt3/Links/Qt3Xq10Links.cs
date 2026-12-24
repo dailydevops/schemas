@@ -40,13 +40,6 @@ internal static class Qt3Xq10Links
         (new Regex(@"<!--|<\?[A-Za-z]|<!\[CDATA\[", RegexOptions.CultureInvariant), 2800),
         (
             new Regex(
-                @"(^|[(,{=+*|!;<>-]|\b(eq|ne|lt|le|gt|ge|is|div|idiv|mod|and|or|return|then|else|satisfies|in|to|union|intersect|except|where|case|default)\b)\s*<[A-Za-z_]",
-                RegexOptions.CultureInvariant
-            ),
-            2799
-        ),
-        (
-            new Regex(
                 @"\b(element|attribute|document|text|comment|processing-instruction|namespace)\s*(\{|[\w:.-]+\s*\{)",
                 RegexOptions.CultureInvariant
             ),
@@ -63,7 +56,6 @@ internal static class Qt3Xq10Links
             ),
             2796
         ),
-        (new Regex(@"/\s*<", RegexOptions.CultureInvariant), 2799),
         (new Regex(@"\b(for|let|some|every)\s+\$[\w:.-]+\s+(as|in|at|:=)", RegexOptions.CultureInvariant), 2793),
     ];
 
@@ -71,6 +63,7 @@ internal static class Qt3Xq10Links
     private static readonly (Regex Pattern, int Issue)[] DefectRules =
     [
         (new Regex(@"(^|[^\w:-])namespace\s*::", RegexOptions.CultureInvariant), 2872),
+        (new Regex(@"/\s*<", RegexOptions.CultureInvariant), 2932),
     ];
 
     private static readonly Dictionary<int, string> Reasons = new()
@@ -78,6 +71,9 @@ internal static class Qt3Xq10Links
         [2872] = "The namespace axis is accepted where XPST0003 is expected.",
         [2931] = "The case needs a static base URI that the runner does not pass for a case without one.",
         [2934] = "The catalog check returns items where it expects none; the cause is not known yet.",
+        [2932] = "A direct constructor after a leading slash is not read as a step.",
+        [2933] = "The case uses a direct constructor and fails for a gap of the engine outside the constructors.",
+        [2873] = "The case calls fn:string-join with one argument, which XQuery 1.0 does not have.",
         [2790] = "The main module body, the version declaration, or a string literal is not handled yet.",
         [2793] = "The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.",
         [2794] = "The FLWOR order by clause is not implemented yet.",
@@ -107,33 +103,38 @@ internal static class Qt3Xq10Links
     /// <returns>The issue number, <see langword="null"/> when no slice owns the case.</returns>
     public static int? IssueFor(string caseId, string query)
     {
-        // Cases with a bug issue of their own: their text matches a rule of a slice, but the slice is not what makes them fail.
-        var byCase = caseId switch
+        if (DefectOf(caseId) is { } defect)
         {
-            "prod-BaseURIDecl/base-uri-26" or "prod-BaseURIDecl/K2-BaseURIProlog-5" => 2931,
-            "app-CatalogCheck/Catalog001" or "app-CatalogCheck/Catalog003" or "app-CatalogCheck/Catalog013" => 2934,
-            _ => 0,
-        };
-        if (byCase != 0)
-        {
-            return byCase;
+            return defect;
         }
 
         var testSet = Qt3Xq10Run.TestSetOf(caseId);
-        foreach (var (pattern, issue) in SetRules)
-        {
-            if (Regex.IsMatch(testSet, pattern, RegexOptions.CultureInvariant))
-            {
-                return issue;
-            }
-        }
-
         var code = query;
         var previous = string.Empty;
         while (!string.Equals(previous, code, StringComparison.Ordinal))
         {
             previous = code;
             code = Comments.Replace(code, " ");
+        }
+
+        // A direct element case that also needs another slice, such as a prolog setter, a function declaration, or a direct comment, waits for that slice.
+        if (testSet.StartsWith("prod-Dir", StringComparison.Ordinal))
+        {
+            foreach (var (pattern, issue) in QueryRules)
+            {
+                if (pattern.IsMatch(code))
+                {
+                    return issue;
+                }
+            }
+        }
+
+        foreach (var (pattern, issue) in SetRules)
+        {
+            if (Regex.IsMatch(testSet, pattern, RegexOptions.CultureInvariant))
+            {
+                return issue;
+            }
         }
 
         foreach (var (pattern, issue) in QueryRules)
@@ -153,6 +154,32 @@ internal static class Qt3Xq10Links
 
         return null;
     }
+
+    // Cases that fail for a named defect, whatever construct their query uses.
+    private static int? DefectOf(string caseId) =>
+        caseId switch
+        {
+            "prod-BaseURIDecl/base-uri-26" or "prod-BaseURIDecl/K2-BaseURIProlog-5" => 2931,
+            "app-CatalogCheck/Catalog001" or "app-CatalogCheck/Catalog003" or "app-CatalogCheck/Catalog013" => 2934,
+            "prod-TreatExpr/treat-as-26" or "prod-TreatExpr/treat-as-27" => 2873,
+            "fn-idref/fn-idref-dtd-8"
+            or "misc-CombinedErrorCodes/FODC0001_1"
+            or "misc-CombinedErrorCodes/FODC0001_2"
+            or "misc-CombinedErrorCodes/XQST0046_01"
+            or "prod-NodeTest/NodeTest013-2"
+            or "prod-DirElemContent/Constr-cont-attr-7"
+            or "prod-DirElemContent/Constr-cont-attr-8"
+            or "prod-DirElemContent/K2-DirectConElemContent-35"
+            or "prod-NameTest/K2-NameTest-69"
+            or "prod-NameTest/K2-NameTest-70"
+            or "prod-NameTest/K2-NameTest-74"
+            or "prod-NameTest/K2-NameTest-75"
+            or "prod-NameTest/K2-NameTest-87"
+            or "prod-NameTest/K2-NameTest-88"
+            or "prod-NameTest/K2-NameTest-89"
+            or "prod-NameTest/K2-NameTest-90" => 2933,
+            _ => null,
+        };
 
     /// <summary>Writes the links file and the open issues list for the failing cases.</summary>
     /// <param name="failing">The included cases that do not pass.</param>

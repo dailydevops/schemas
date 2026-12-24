@@ -61,6 +61,12 @@ internal static class Qt3Xq10Exclusions
             XPathRunner
         ),
         new("xml-version", "1.1", "an XML 1.1 case; the documents of the runner are XML 1.0", XPathRunner),
+        new(
+            "xml-version",
+            "1.0:4-",
+            "an XML 1.0 fourth edition name rule; names follow the fifth edition, as in the XPath package",
+            XPathRunner
+        ),
         new("xsd-version", "1.1", "an XSD 1.1 case; the library targets XSD 1.0", XPathRunner),
         new(
             "unicode-normalization-form",
