@@ -24,7 +24,7 @@ using NetEvolve.Schemas.XPath.Functions.Documents;
 /// Limitations: the pool is kept beside the context, not in it, because the context is outside the work package; it lives exactly as
 /// long as the context and survives <see cref="XPathEvaluationContext.Reset"/>. The size of a resource and the number of requests
 /// follow <see cref="ValidationLimits.Default"/> because the evaluation limits carry neither. The documents are loaded with the reader
-/// options of the function that asks first. Not thread-safe, like the context.
+/// options of the function that asks first, and are pooled per set of load options. Not thread-safe, like the context.
 /// </remarks>
 internal sealed class DocumentPool
 {
@@ -87,14 +87,39 @@ internal sealed class DocumentPool
         string? baseUri,
         string absolute,
         XmlReaderOptions options
+    ) => GetDocument(resolver, reference, baseUri, absolute, options, XPathDocumentLoadOptions.Default);
+
+    /// <summary>Gets the document of an absolute URI under the options of the load, loading it through the resolver on first use.</summary>
+    /// <param name="resolver">The resolver of the context.</param>
+    /// <param name="reference">The reference as written.</param>
+    /// <param name="baseUri">The base URI that the reference was resolved against, <see langword="null"/> for none.</param>
+    /// <param name="absolute">The absolute URI.</param>
+    /// <param name="options">The reader options.</param>
+    /// <param name="loadOptions">The options of the load; they are part of the pool key, so a tree loaded under one option set is never returned for another.</param>
+    /// <returns>The document, <see langword="null"/> when the resource is denied, missing, too large, or not well formed.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    internal XmlDocumentTree? GetDocument(
+        IXPathResourceResolver resolver,
+        string reference,
+        string? baseUri,
+        string absolute,
+        XmlReaderOptions options,
+        XPathDocumentLoadOptions loadOptions
     )
     {
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(reference);
         ArgumentNullException.ThrowIfNull(absolute);
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(loadOptions);
 
+        // The key of the default options is the key of old: a scope adds a part, a non-default option set adds another.
         var key = Scope?.Invoke() is { Length: > 0 } scope ? $"{absolute}\0{scope}" : absolute;
+        if (loadOptions.CacheKey is { Length: > 0 } optionsKey)
+        {
+            key = $"{key}\0\0{optionsKey}";
+        }
+
         if (_documents.TryGetValue(key, out var pooled))
         {
             return pooled;
@@ -105,7 +130,7 @@ internal sealed class DocumentPool
             return null;
         }
 
-        var loaded = Load(resolver, reference, baseUri, absolute, options);
+        var loaded = Load(resolver, reference, baseUri, absolute, options, loadOptions);
         if (loaded is not null && Filter is { } filter)
         {
             loaded = filter(loaded);
@@ -189,11 +214,14 @@ internal sealed class DocumentPool
         string reference,
         string? baseUri,
         string absolute,
-        XmlReaderOptions options
+        XmlReaderOptions options,
+        XPathDocumentLoadOptions loadOptions
     )
     {
         var request = new ResourceRequest(ResourceKind.XPathDocument, reference, baseUri, absolute);
-        using var result = resolver.Resolve(in request, CancellationToken.None);
+        using var result = resolver is IXPathOptionsAwareResourceResolver aware
+            ? aware.Resolve(in request, loadOptions, CancellationToken.None)
+            : resolver.Resolve(in request, CancellationToken.None);
         if (
             result.Status != ResourceStatus.Found
             || !ResourceContent.TryRead(in result, ValidationLimits.Default.MaxResourceSize, out var content)
