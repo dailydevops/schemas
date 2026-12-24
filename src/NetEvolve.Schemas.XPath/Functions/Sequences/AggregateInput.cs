@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Sequences;
 
 using System;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
@@ -8,6 +9,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -46,19 +48,60 @@ internal static class AggregateInput
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var first = XPathAtomization.AtomizeUntyped(items[0]);
-        if (TemporalAggregation.IsSummable(first))
+        // The leading nodes of the document model are added as doubles read from their characters: the string value of such a node is
+        // xs:untypedAtomic, which is cast to xs:double and added to a double, so no string and no item is created for it.
+        var folded = FoldNodes(items, out var running);
+        if (folded == items.Length)
         {
-            return SumDurations(items, first, context);
+            return XdmItem.FromDouble(running);
         }
 
-        var total = Number(first);
-        for (var i = 1; i < items.Length; i++)
+        var total = XdmItem.FromDouble(running);
+        var next = folded;
+        if (folded == 0)
+        {
+            var first = XPathAtomization.AtomizeUntyped(items[0]);
+            if (TemporalAggregation.IsSummable(first))
+            {
+                return SumDurations(items, first, context);
+            }
+
+            total = Number(first);
+            next = 1;
+        }
+
+        for (var i = next; i < items.Length; i++)
         {
             total = NumericArithmetic.Add(total, Number(XPathAtomization.AtomizeUntyped(items[i])), context.Limits);
         }
 
         return total;
+    }
+
+    // Adds the doubles of the leading items that are documents, elements, attributes, or text nodes of an XmlDocumentTree, in order; the first
+    // value that is not a number raises the cast error as the item by item cast does. Returns the number of items folded, which is zero when
+    // the first item is of another kind.
+    private static int FoldNodes(ReadOnlySpan<XdmItem> items, out double total)
+    {
+        total = 0;
+        var count = 0;
+        for (; count < items.Length; count++)
+        {
+            if (
+                !items[count].TryGetNode(out var node)
+                || node.Node.Tree is not XmlDocumentTree tree
+                || node.Kind
+                    is not (XdmNodeKind.Document or XdmNodeKind.Element or XdmNodeKind.Attribute or XdmNodeKind.Text)
+            )
+            {
+                break;
+            }
+
+            var value = UntypedAtomicCast.ToDouble(tree.GetStringValueSpan(node.Node.Index));
+            total = count == 0 ? value : total + value;
+        }
+
+        return count;
     }
 
     private static XdmItem SumDurations(ReadOnlySpan<XdmItem> items, XdmItem total, XPathEvaluationContext context)
