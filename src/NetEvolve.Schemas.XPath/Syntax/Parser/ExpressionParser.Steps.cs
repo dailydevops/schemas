@@ -771,6 +771,7 @@ internal ref partial struct ExpressionParser
                 or "schema-element"
                 or "text"
         || (_v30 && name is "function" or "namespace-node" or "switch" or "if")
+        || (_v40 && name is "xnode")
         || (_v31 && name is "map" or "array");
 
     // [44] VarName: the name after "$".

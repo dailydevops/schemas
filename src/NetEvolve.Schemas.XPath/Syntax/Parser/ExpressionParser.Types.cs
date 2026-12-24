@@ -346,7 +346,7 @@ internal ref partial struct ExpressionParser
                     "text" => new TextTest(Span(start)),
                     "comment" => new CommentTest(Span(start)),
                     "namespace-node" => new NamespaceNodeTest(Span(start)),
-                    _ => new AnyKindTest(Span(start)),
+                    _ => new AnyKindTest(Span(start)), // node() and, under V40, xnode()
                 };
         }
     }
@@ -488,6 +488,7 @@ internal ref partial struct ExpressionParser
         token.Kind == XPathTokenKind.Name
         && (
             (_v30 && TextOf(token) is "namespace-node")
+            || (_v40 && TextOf(token) is "xnode")
             || TextOf(token)
                 is "node"
                     or "text"
