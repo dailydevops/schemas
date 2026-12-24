@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Unit.Prolog.Variables;
 
+using System;
 using System.Text;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -257,4 +258,80 @@ public class VariableDeclarationTests
     [Arguments("declare variable $a external := 1; 1")]
     public async Task MalformedDeclaration_IsAnXPST0003(string query) =>
         await Assert.That(Run(query)).IsEqualTo((string.Empty, "XPST0003"));
+
+    [Test]
+    [Arguments("declare variable $a := $b; declare variable $b := $a; 1")]
+    [Arguments("declare variable $a := $b; declare variable $b := $c; declare variable $c := $a; 1")]
+    public async Task VariablesThatDependOnEachOther_AreAnXQST0054(string query) =>
+        await Assert.That(Run(query)).IsEqualTo((string.Empty, "XQST0054"));
+
+    [Test]
+    public async Task ForwardReference_ThroughAnotherVariable_IsAnXPST0008() =>
+        await Assert
+            .That(Run("declare variable $a := $b; declare variable $b := $c; declare variable $c := 1; 1"))
+            .IsEqualTo((string.Empty, "XPST0008"));
+
+    [Test]
+    public async Task ExpandedNameLiteral_DeclaresTheVariable() =>
+        await Assert
+            .That(Run("declare variable $Q{urn:a}v := 4; declare namespace p = \"urn:a\"; $p:v"))
+            .IsEqualTo((string.Empty, "XPST0003"));
+
+    [Test]
+    public async Task TryEvaluate_ComputesTheVariablesAndReportsTheirErrors()
+    {
+        var program = XQueryCompiler.Compile("declare variable $a external; declare variable $b := $a + 1; $b");
+        using var context = new XPathEvaluationContext();
+
+        var missing = program.TryEvaluate(context);
+        await Assert.That(missing.Status).IsNotEqualTo(XPathEvaluationStatus.Ok);
+
+        context.Variables.Set(new XPathQName(string.Empty, "a"), Integer(1));
+        var result = program.TryEvaluate(context);
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        await Assert.That(Render(result.Value)).IsEqualTo("2");
+    }
+
+    [Test]
+    public async Task Evaluate_OnADisposedContext_Throws()
+    {
+        var program = XQueryCompiler.Compile("declare variable $a := 1; $a");
+        var context = new XPathEvaluationContext();
+        context.Dispose();
+
+        _ = await Assert.That(() => program.Evaluate(context)).Throws<ObjectDisposedException>();
+        _ = await Assert.That(() => program.TryEvaluate(context)).Throws<ObjectDisposedException>();
+        _ = await Assert.That(() => program.Evaluate(null!)).Throws<ArgumentNullException>();
+        _ = await Assert.That(() => program.TryEvaluate(null!)).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task Evaluation_AfterAFailure_LeavesTheContextUsable()
+    {
+        var program = XQueryCompiler.Compile("declare variable $a := 1 div 0; $a");
+        using var context = new XPathEvaluationContext();
+
+        _ = await Assert.That(() => program.Evaluate(context)).Throws<XPathException>();
+        _ = await Assert.That(() => program.Evaluate(context)).Throws<XPathException>();
+        await Assert.That(Render(XQueryCompiler.Compile("1 + 1").Evaluate(context))).IsEqualTo("2");
+    }
+
+    [Test]
+    public async Task Variable_UsedByAnInitializerThatFailsTheTypeCheck_ReportsXPTY0004OnEveryUse() =>
+        await Assert
+            .That(Run("declare variable $a as xs:integer := 'x'; declare variable $b := $a; $b"))
+            .IsEqualTo((string.Empty, "XPTY0004"));
+
+    [Test]
+    public async Task ModuleWithVariables_ExposesTheirExpandedNames()
+    {
+        var module = XQueryCompiler
+            .Compile("declare namespace p = \"urn:a\"; declare variable $p:v := 1; declare variable $w external; 1")
+            .Module;
+
+        await Assert.That(module.Variables.Count).IsEqualTo(2);
+        await Assert.That(module.Variables[0].Name).IsEqualTo(new XPathQName("urn:a", "v"));
+        await Assert.That(module.Variables[1].Declaration.IsExternal).IsTrue();
+        await Assert.That(XQueryCompiler.Compile("1").Module.Variables).IsEmpty();
+    }
 }
