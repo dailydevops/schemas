@@ -21,5 +21,4 @@ prod-WhereClause/cbcl-map-concat-002
 prod-WhereClause/cbcl-map-concat-003
 prod-WhereClause/cbcl-product-001
 prod-WhereClause/cbcl-set-from-optional-item-001
-prod-WhereClause/whereClause-5
 prod-WhereClause/whereClause-9
