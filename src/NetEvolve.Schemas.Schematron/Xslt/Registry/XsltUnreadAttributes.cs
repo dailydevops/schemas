@@ -33,7 +33,6 @@ internal static class XsltUnreadAttributes
         ["when"] = ["select"],
         ["otherwise"] = ["select"],
         ["for-each-group"] = ["split-when", "merge-when"],
-        ["sequence"] = ["as"],
         // The serialization parameters of XSLT 4.0 (#2906); the shared serializer does not know them yet.
         ["output"] =
         [

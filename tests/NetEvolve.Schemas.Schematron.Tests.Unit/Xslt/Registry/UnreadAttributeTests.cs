@@ -42,7 +42,6 @@ public class UnreadAttributeTests
         "merge-when",
         "<xsl:for-each-group select=\"(1, 2)\" group-by=\".\" merge-when=\"true()\"><xsl:sequence select=\".\"/></xsl:for-each-group>"
     )]
-    [Arguments("sequence", "as", "<xsl:sequence select=\"1\" as=\"xs:integer\"/>")]
     public async Task Xslt4_AttributeNotRead_IsRejectedWithAnErrorThatNamesIt(
         string instruction,
         string attribute,
