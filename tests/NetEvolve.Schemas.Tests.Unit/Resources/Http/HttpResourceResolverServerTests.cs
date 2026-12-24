@@ -20,11 +20,35 @@ internal sealed class HttpResourceResolverServerTests
             .WithAllowPrivateAddresses(true)
             .WithTimeout(TimeSpan.FromSeconds(5));
 
-    private static int FreePort()
+    private const int MaxStartAttempts = 10;
+
+    /// <summary>
+    /// Picks a free loopback port and registers the listener for it. A different process or test can claim the
+    /// port between the probe and the registration, so a registration conflict retries with a new port.
+    /// </summary>
+    private static (HttpListener Listener, int Port) StartListener()
     {
-        using var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        return ((IPEndPoint)probe.LocalEndpoint).Port;
+        for (var attempt = 1; ; attempt++)
+        {
+            int port;
+            using (var probe = new TcpListener(IPAddress.Loopback, 0))
+            {
+                probe.Start();
+                port = ((IPEndPoint)probe.LocalEndpoint).Port;
+            }
+
+            var listener = new HttpListener();
+            listener.Prefixes.Add($"http://127.0.0.1:{port}/");
+            try
+            {
+                listener.Start();
+                return (listener, port);
+            }
+            catch (HttpListenerException) when (attempt < MaxStartAttempts)
+            {
+                listener.Close();
+            }
+        }
     }
 
     private static async Task Serve(
@@ -49,6 +73,7 @@ internal sealed class HttpResourceResolverServerTests
 
     private static async Task<ResourceResult> ResolveAgainst(
         HttpResourceResolverOptions options,
+        HttpListener listener,
         int port,
         Func<HttpListenerContext, Task> respond,
         string path,
@@ -57,9 +82,6 @@ internal sealed class HttpResourceResolverServerTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var listener = new HttpListener();
-        listener.Prefixes.Add($"http://127.0.0.1:{port}/");
-        listener.Start();
         var server = Serve(listener, respond, cancellationToken);
         try
         {
@@ -85,10 +107,11 @@ internal sealed class HttpResourceResolverServerTests
     public async Task Resolve_AllowedLoopbackHost_FetchesTheDocument(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var port = FreePort();
+        var (listener, port) = StartListener();
 
         using var result = await ResolveAgainst(
             Loopback(),
+            listener,
             port,
             async c => await c.Response.OutputStream.WriteAsync("<a/>"u8.ToArray(), cancellationToken),
             "/a.xml",
@@ -104,10 +127,17 @@ internal sealed class HttpResourceResolverServerTests
     public async Task Resolve_LoopbackWithoutOptIn_IsDenied(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var port = FreePort();
+        var (listener, port) = StartListener();
         var strict = Loopback().WithAllowPrivateAddresses(false);
 
-        using var result = await ResolveAgainst(strict, port, _ => Task.CompletedTask, "/a.xml", cancellationToken);
+        using var result = await ResolveAgainst(
+            strict,
+            listener,
+            port,
+            _ => Task.CompletedTask,
+            "/a.xml",
+            cancellationToken
+        );
 
         await Assert.That(result.Status).IsEqualTo(ResourceStatus.Denied);
     }
@@ -116,10 +146,11 @@ internal sealed class HttpResourceResolverServerTests
     public async Task Resolve_RedirectToUnlistedHost_IsDenied(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var port = FreePort();
+        var (listener, port) = StartListener();
 
         using var result = await ResolveAgainst(
             Loopback(),
+            listener,
             port,
             c =>
             {
@@ -138,10 +169,7 @@ internal sealed class HttpResourceResolverServerTests
     public async Task Resolve_RedirectWithinTheAllowList_IsFollowed(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var port = FreePort();
-        var listener = new HttpListener();
-        listener.Prefixes.Add($"http://127.0.0.1:{port}/");
-        listener.Start();
+        var (listener, port) = StartListener();
         var served = Task.Run(
             async () =>
             {
@@ -178,10 +206,11 @@ internal sealed class HttpResourceResolverServerTests
     public async Task Resolve_OversizeResponse_FailsWithTheSizeDiagnostic(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var port = FreePort();
+        var (listener, port) = StartListener();
 
         using var result = await ResolveAgainst(
             Loopback().WithMaxResponseBytes(100),
+            listener,
             port,
             async c => await c.Response.OutputStream.WriteAsync(new byte[10_000], cancellationToken),
             "/big.xml",
@@ -196,10 +225,11 @@ internal sealed class HttpResourceResolverServerTests
     public async Task Resolve_SlowServer_FailsWithTheTimeLimit(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var port = FreePort();
+        var (listener, port) = StartListener();
 
         using var result = await ResolveAgainst(
             Loopback().WithTimeout(TimeSpan.FromMilliseconds(300)),
+            listener,
             port,
             async _ => await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken),
             "/slow.xml",
@@ -214,10 +244,11 @@ internal sealed class HttpResourceResolverServerTests
     public async Task Resolve_MissingDocument_IsNotFound(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var port = FreePort();
+        var (listener, port) = StartListener();
 
         using var result = await ResolveAgainst(
             Loopback(),
+            listener,
             port,
             c =>
             {
