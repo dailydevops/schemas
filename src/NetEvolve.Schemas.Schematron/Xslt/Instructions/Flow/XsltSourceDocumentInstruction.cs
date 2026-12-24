@@ -16,7 +16,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Limitations: <c>streamable</c> is read and ignored, because the package has no streaming engine and no streamability analysis (#31);
-/// <c>use-accumulators</c>, <c>validation</c>, and <c>type</c> are the unsupported construct error.
+/// <c>use-accumulators</c>, <c>validation</c>, and <c>type</c> are the unsupported construct error. The XSLT 4.0 load options are rejected
+/// under <c>xslt4</c> by <c>XsltUnreadAttributes</c> (#2903).
 /// </remarks>
 internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
 {
