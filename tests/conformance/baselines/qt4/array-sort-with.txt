@@ -1,5 +1,4 @@
 array-sort-with/array-sort-with-004
-array-sort-with/array-sort-with-005
 array-sort-with/array-sort-with-011
 array-sort-with/array-sort-with-013
 array-sort-with/array-sort-with-014

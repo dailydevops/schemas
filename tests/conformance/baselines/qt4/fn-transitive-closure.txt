@@ -1,10 +1,1 @@
-fn-transitive-closure/trans-closure-001
-fn-transitive-closure/trans-closure-002
-fn-transitive-closure/trans-closure-003
-fn-transitive-closure/trans-closure-004
-fn-transitive-closure/trans-closure-005
-fn-transitive-closure/trans-closure-008
-fn-transitive-closure/trans-closure-009
 fn-transitive-closure/trans-closure-025
-fn-transitive-closure/trans-closure-910
-fn-transitive-closure/trans-closure-911

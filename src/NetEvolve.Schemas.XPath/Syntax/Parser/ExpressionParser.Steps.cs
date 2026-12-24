@@ -395,7 +395,7 @@ internal ref partial struct ExpressionParser
     }
 
     // XPath 3.1 [Lookup] and [UnaryLookup]: "?" and a key specifier, which is a name, an integer, "*", or a
-    // parenthesized expression. The lexer reads the name after the "?" as a plain name, so "?div" is not an operator.
+    // parenthesized expression; XPath 4.0 adds literals, ".", and variable references. The lexer reads the name after the "?" as a plain name, so "?div" is not an operator.
     private LookupExpression ParseLookup(int start, Expression? operand)
     {
         _ = Advance();
@@ -419,6 +419,13 @@ internal ref partial struct ExpressionParser
                 return new LookupExpression(Span(start), operand, LookupKeyKind.Wildcard, null, null);
             case XPathTokenKind.LeftParen:
                 return new LookupExpression(Span(start), operand, LookupKeyKind.Expression, null, ParsePrimary());
+            // XPath 4.0 [KeySpecifier]: a literal, the context value reference ".", or a variable reference.
+            case XPathTokenKind.StringLiteral
+            or XPathTokenKind.DecimalLiteral
+            or XPathTokenKind.DoubleLiteral
+            or XPathTokenKind.Dot
+            or XPathTokenKind.Dollar when _v40:
+                return new LookupExpression(Span(start), operand, LookupKeyKind.Expression, null, ParsePrimaryCore());
             default:
                 throw Unexpected();
         }
