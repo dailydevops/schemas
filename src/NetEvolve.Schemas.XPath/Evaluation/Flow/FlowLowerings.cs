@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 using NetEvolve.Schemas.Xml.Datatypes.Floating;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Errors;
@@ -49,6 +50,7 @@ internal static class FlowLowerings
         registry.Register<StringLiteral>(
             static (node, _) => node.Value.Length == 0 ? EmptyString : Constant(XdmItem.FromString(node.Value))
         );
+        registry.Register<QNameLiteral>(static (node, context) => LowerQNameLiteral(node, context));
         registry.Register<ParenthesizedExpression>(
             static (node, context) =>
                 node.Inner is null ? new ConstantNode(XdmSequence.Empty) : context.Lower(node.Inner)
@@ -76,6 +78,21 @@ internal static class FlowLowerings
         );
         registry.Register<ForExpression>(static (node, context) => LowerFor(node, context));
         registry.Register<QuantifiedExpression>(static (node, context) => LowerQuantified(node, context));
+    }
+
+    // A prefixed name is expanded with the statically known namespaces (XPST0081 when the prefix is unbound); an unprefixed
+    // name is in no namespace, which also holds for a marked name.
+    private static ConstantNode LowerQNameLiteral(QNameLiteral node, LoweringContext context)
+    {
+        var name = node.Name;
+        var namespaceName = name.NamespaceUri;
+        if (name.Prefix is not null && !context.StaticContext.TryResolveNamespace(name.Prefix, out namespaceName))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
+        }
+
+        var expanded = new XsdQName(string.IsNullOrEmpty(namespaceName) ? null : namespaceName, name.LocalName);
+        return Constant(XdmItem.FromQName(new XdmQName(expanded, name.Prefix)));
     }
 
     private static ConstantNode Constant(in XdmItem item) => new(XdmSequence.Create(item));

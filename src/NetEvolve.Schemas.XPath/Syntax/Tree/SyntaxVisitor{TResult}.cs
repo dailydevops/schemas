@@ -244,6 +244,11 @@ internal abstract class SyntaxVisitor<TResult>
     /// <returns>The result.</returns>
     public virtual TResult? VisitStringTemplateExpression(StringTemplateExpression node) => default;
 
+    /// <summary>Visits a <see cref="QNameLiteral"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitQNameLiteral(QNameLiteral node) => default;
+
     /// <summary>Visits a <see cref="ArgumentPlaceholder"/>.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The result.</returns>

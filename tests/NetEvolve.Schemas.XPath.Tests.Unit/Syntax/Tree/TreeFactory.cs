@@ -173,6 +173,7 @@ internal sealed class TreeFactory
             Make(s => new StringConcatExpression(s, Var(), Var())),
             Make(s => new OtherwiseExpression(s, Var(), Var())),
             Make(s => new StringTemplateExpression(s, [Var(), Var()])),
+            Make(s => new QNameLiteral(s, Q("k"))),
             Make(s => new KeywordArgument(s, Q("k"), Var())),
             Make(s => new InlineFunctionExpression(
                 s,
