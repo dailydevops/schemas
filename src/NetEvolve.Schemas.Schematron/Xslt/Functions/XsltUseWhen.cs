@@ -60,7 +60,8 @@ internal static class XsltUseWhen
             scope.BaseUri,
             scope.Edition,
             defaultElementNamespace: scope.DefaultElementNamespace,
-            defaultCollation: scope.DefaultCollation
+            defaultCollation: scope.DefaultCollation,
+            schemaRole: scope.SchemaRole
         );
         if (!binding.TryCompile(text, QueryExpressionKind.Boolean, staticScope, out var expression, out var problem))
         {

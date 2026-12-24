@@ -188,7 +188,8 @@ internal sealed class XsltTryInstruction : IXsltInstruction
             names.ToArray(),
             outer.BaseUri,
             outer.Edition,
-            defaultCollation: outer.DefaultCollation
+            defaultCollation: outer.DefaultCollation,
+            schemaRole: outer.SchemaRole
         );
         QueryExpression? select = null;
         XsltBodyExecutable? body = null;

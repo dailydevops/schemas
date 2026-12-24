@@ -63,7 +63,8 @@ internal sealed class XsltSwitchInstruction : IXsltInstruction
             outer.BaseUri,
             outer.Edition,
             defaultElementNamespace: outer.DefaultElementNamespace,
-            defaultCollation: outer.DefaultCollation
+            defaultCollation: outer.DefaultCollation,
+            schemaRole: outer.SchemaRole
         );
 
         QueryExpression? selector = null;

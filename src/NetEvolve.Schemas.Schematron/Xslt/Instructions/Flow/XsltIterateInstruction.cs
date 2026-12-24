@@ -183,7 +183,8 @@ internal sealed class XsltIterateInstruction : IXsltInstruction
             outer.BaseUri,
             outer.Edition,
             declared,
-            defaultCollation: outer.DefaultCollation
+            defaultCollation: outer.DefaultCollation,
+            schemaRole: outer.SchemaRole
         );
         if (
             !binding.TryCompile(
@@ -242,7 +243,8 @@ internal sealed class XsltIterateInstruction : IXsltInstruction
             names.ToArray(),
             outer.BaseUri,
             outer.Edition,
-            defaultCollation: outer.DefaultCollation
+            defaultCollation: outer.DefaultCollation,
+            schemaRole: outer.SchemaRole
         );
         if (binding.TryCompile(text, QueryExpressionKind.Value, scope, out select, out var found))
         {
