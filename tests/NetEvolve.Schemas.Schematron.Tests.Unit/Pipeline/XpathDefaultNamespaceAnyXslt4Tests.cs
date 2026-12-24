@@ -138,4 +138,39 @@ public class XpathDefaultNamespaceAnyXslt4Tests
 
         await AssertValid(Principal(function, "1"));
     }
+
+    [Test]
+    public async Task Types_ElementTestAndTypedVariable_UseTheWildcard()
+    {
+        var function =
+            "<xsl:function name=\"f:run\"><xsl:param name=\"n\"/>"
+            + "<xsl:variable name=\"v\" as=\"element(item)*\" select=\"$n/item\" xpath-default-namespace=\"##any\"/>"
+            + "<xsl:variable name=\"w\" as=\"element()*\" select=\"$n/item\" xpath-default-namespace=\"##any\"/>"
+            + "<xsl:variable name=\"c\" as=\"integer\" select=\"count($v)\" xpath-default-namespace=\"##any\"/>"
+            + "<xsl:sequence select=\"$c + count($w)\"/></xsl:function>";
+
+        await AssertValid(Principal(function, "6"));
+    }
+
+    [Test]
+    public async Task Pattern_ElementTest_MatchesInEveryNamespace()
+    {
+        var function =
+            "<xsl:function name=\"f:run\"><xsl:param name=\"n\"/><xsl:apply-templates select=\"$n/*\" mode=\"m\"/></xsl:function>"
+            + "<xsl:template match=\"element(item)\" mode=\"m\" xpath-default-namespace=\"##any\"><xsl:sequence select=\"1\"/></xsl:template>";
+
+        await AssertValid(Principal(function, "(1, 1, 1)"));
+    }
+
+    [Test]
+    public async Task Expression_CastAndTypeAvailable_UseTheSchemaNamespaceForTypeNames() =>
+        await AssertValid(
+            Principal(
+                Run(
+                    "(count($n/item) cast as integer) + (if (type-available('integer')) then 0 else 100)",
+                    "xpath-default-namespace=\"##any\""
+                ),
+                "3"
+            )
+        );
 }

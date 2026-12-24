@@ -233,4 +233,20 @@ public class FixedNamespacesXslt4Tests
 
         await Assert.That(Validate(validator, Instance).IsValid).IsTrue();
     }
+
+    [Test]
+    public async Task Module_TypesAndPatterns_UseTheFixedBindings()
+    {
+        var module =
+            $"<xsl:stylesheet version=\"3.0\" {Xsl} xmlns:f=\"urn:f\" xmlns:p=\"urn:p\" xmlns:xs=\"urn:not-xs\" fixed-namespaces=\"#standard f=urn:f p=urn:p\">"
+            + "<xsl:function name=\"f:count\" as=\"xs:integer*\"><xsl:param name=\"n\" as=\"element(p:doc)\"/>"
+            + "<xsl:apply-templates select=\"$n/*\" mode=\"m\"/></xsl:function>"
+            + "<xsl:template match=\"p:item\" mode=\"m\" as=\"xs:integer\"><xsl:sequence select=\"1\"/></xsl:template>"
+            + "</xsl:stylesheet>";
+        var principal = Principal().Replace("f:count(.) = 2", "sum(f:count(.)) = 2", System.StringComparison.Ordinal);
+
+        var validator = Build(principal, Files(("lib.xsl", module)));
+
+        await Assert.That(Validate(validator, Instance).IsValid).IsTrue();
+    }
 }
