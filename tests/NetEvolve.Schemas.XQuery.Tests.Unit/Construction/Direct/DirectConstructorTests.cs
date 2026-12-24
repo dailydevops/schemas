@@ -295,6 +295,38 @@ public class DirectConstructorTests
     public async Task ReservedNamespaceDeclarations_RaiseTheCode(string query, string code) =>
         await Assert.That(Eval(query, WithPrefixes()).Code).IsEqualTo(code);
 
+    // A direct constructor is a step of a path, also right behind a leading slash (the leading lone slash constraint, A.3.1).
+    [Test]
+    [Arguments("let $d := document { <a/> } return count($d[/<a/>])", "1")]
+    [Arguments("count((<a/>)/<b/>)", "1")]
+    [Arguments("count(<a/>/<b>{1}</b>)", "1")]
+    [Arguments("let $d := document { <a/> } return count($d//<b/>)", "2")]
+    [Arguments("let $d := document { <a/> } return count($d[/ <a/>])", "1")]
+    public async Task Constructor_AsAStep_IsRead(string query, string expected) =>
+        await Assert.That(Eval(query, WithPrefixes())).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("let $d := document { <a/> } return $d[/ < 5]")]
+    [Arguments("let $d := document { <a/> } return $d[/ < a]")]
+    [Arguments("let $d := document { <a/> } return $d[/ < /b]")]
+    [Arguments("let $d := document { <a/> } return $d[/<a div 3]")]
+    public async Task LeadingSlashBeforeLessThan_ThatIsNoConstructor_RaisesXPST0003(string query) =>
+        await Assert.That(Eval(query, WithPrefixes()).Code).IsEqualTo("XPST0003");
+
+    // Section 3.7.4: the namespaces that an enclosing constructor declares are in scope for a constructor inside an enclosed expression.
+    [Test]
+    [Arguments("<a xmlns:x=\"u\">{ \"x\" = in-scope-prefixes(<b/>) }</a>", "<a>[true]</a>")]
+    [Arguments("\"x\" = in-scope-prefixes(<a xmlns:x=\"u\">{ <b/> }</a>/b)", "true")]
+    [Arguments("\"x\" = in-scope-prefixes(<b/>)", "false")]
+    public async Task EnclosingNamespaceDeclarations_AreInScopeForAConstructorInAnEnclosedExpression(
+        string query,
+        string expected
+    ) => await Assert.That(Eval(query, WithPrefixes()).Value).IsEqualTo(expected);
+
+    [Test]
+    public async Task NamespaceDeclarationAttribute_WithAnInvalidUri_RaisesXQST0046() =>
+        await Assert.That(Eval("<a xmlns:p=\"http:\\\\invalid>URI\\\\someURI\"/>").Code).IsEqualTo("XQST0046");
+
     [Test]
     public async Task BoundarySpace_DefaultsToStrip() =>
         await Assert
