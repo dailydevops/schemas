@@ -156,6 +156,10 @@ internal sealed class CountingVisitor : SyntaxVisitor
 
     public override void VisitRecordFieldDeclaration(RecordFieldDeclaration node) => Count(node);
 
+    public override void VisitChoiceItemType(ChoiceItemType node) => Count(node);
+
+    public override void VisitEnumerationType(EnumerationType node) => Count(node);
+
     public override void VisitAnyArrayTest(AnyArrayTest node) => Count(node);
 
     public override void VisitTypedArrayTest(TypedArrayTest node) => Count(node);

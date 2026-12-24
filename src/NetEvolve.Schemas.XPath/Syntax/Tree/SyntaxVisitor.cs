@@ -279,6 +279,14 @@ internal abstract class SyntaxVisitor
     /// <param name="node">The node.</param>
     public virtual void VisitRecordFieldDeclaration(RecordFieldDeclaration node) { }
 
+    /// <summary>Visits a <see cref="ChoiceItemType"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitChoiceItemType(ChoiceItemType node) { }
+
+    /// <summary>Visits a <see cref="EnumerationType"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitEnumerationType(EnumerationType node) { }
+
     /// <summary>Visits a <see cref="AnyArrayTest"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitAnyArrayTest(AnyArrayTest node) { }

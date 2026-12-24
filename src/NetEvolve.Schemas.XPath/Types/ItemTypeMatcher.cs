@@ -105,6 +105,21 @@ internal readonly struct ItemTypeMatcher
                 return new(ItemTypeKind.Function, default, default, BindSignature(typed, context));
             case AnyMapTest:
                 return new(ItemTypeKind.Map, default, default);
+            case ChoiceItemType choice:
+                var alternatives = new ItemTypeMatcher[choice.Alternatives.Count];
+                for (var i = 0; i < alternatives.Length; i++)
+                {
+                    alternatives[i] = Bind(choice.Alternatives[i], context);
+                }
+
+                return new(ItemTypeKind.Choice, default, default, alternatives);
+            case EnumerationType enumeration:
+                return new(
+                    ItemTypeKind.Enumeration,
+                    default,
+                    default,
+                    new HashSet<string>(enumeration.Values, StringComparer.Ordinal)
+                );
             case AnyRecordTest:
                 return new(ItemTypeKind.AnyRecord, default, default);
             case TypedRecordTest record:
@@ -181,6 +196,24 @@ internal readonly struct ItemTypeMatcher
                 return item.TryGetFunction(out var record)
                     && record is XdmMap recordMap
                     && recordMap.MatchesRecord((RecordFieldMatcher[])_detail!, annotations);
+            case ItemTypeKind.Choice:
+                // Each alternative caches its own name test, so the cache of this matcher is not shared with them.
+                foreach (var alternative in (ItemTypeMatcher[])_detail!)
+                {
+                    XmlTree? alternativeTree = null;
+                    XPathNodeMatcher alternativeBound = default;
+                    if (alternative.Matches(item, annotations, ref alternativeTree, ref alternativeBound))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            case ItemTypeKind.Enumeration:
+                // An xs:string, or a type derived from it, whose characters are one of the listed ones in codepoint order; xs:untypedAtomic and xs:anyURI never match here (XPath 4.0, Enumeration Types).
+                return item.TryGetString(out var text)
+                    && XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsString)
+                    && ((HashSet<string>)_detail!).Contains(text!);
             case ItemTypeKind.AnyRecord:
                 // record(*) matches the records, the maps that carry the label of a labeled record type; no labeled record type is declared in the static context of XPath, so no item is one.
                 return false;
@@ -601,5 +634,7 @@ internal readonly struct ItemTypeMatcher
         AtomicSet = 10,
         Record = 11,
         AnyRecord = 12,
+        Choice = 13,
+        Enumeration = 14,
     }
 }
