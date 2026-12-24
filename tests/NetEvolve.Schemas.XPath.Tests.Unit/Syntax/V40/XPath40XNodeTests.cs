@@ -71,10 +71,8 @@ public class XPath40XNodeTests
     [Arguments("t1")]
     [Arguments("c")]
     [Arguments("pi")]
-    public async Task Evaluate_SelfXNode_AcceptsEveryKindOfNode(string key)
-    {
+    public async Task Evaluate_SelfXNode_AcceptsEveryKindOfNode(string key) =>
         await Assert.That(Run("self::xnode()", key)).IsEqualTo(key);
-    }
 
     private static string Run(string expression, string context) => PathFixture.Render(Evaluate(expression, context));
 
