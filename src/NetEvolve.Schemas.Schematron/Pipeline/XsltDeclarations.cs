@@ -402,7 +402,8 @@ internal sealed class XsltDeclarations
             step.Compile,
             problems,
             out tables,
-            IsXslt3(binding)
+            IsXslt3(binding),
+            IsXslt4(binding)
         );
     }
 
@@ -449,7 +450,8 @@ internal sealed class XsltDeclarations
             step.Compile,
             problems,
             out var compiled,
-            IsXslt3(binding)
+            IsXslt3(binding),
+            IsXslt4(binding)
         );
         tables = new XsltModuleTables(
             compiled.Functions,
@@ -710,6 +712,9 @@ internal sealed class XsltDeclarations
     }
 
     private static bool IsXslt3(IQueryBinding binding) => QueryBindingNames.IsXslt3OrLater(binding.Name);
+
+    private static bool IsXslt4(IQueryBinding binding) =>
+        string.Equals(binding.Name, "xslt4", StringComparison.Ordinal);
 
     // The aliases are read before any body compiles, because a literal result element needs them; a declaration that does not read is
     // left out here and reported by its own compile.
