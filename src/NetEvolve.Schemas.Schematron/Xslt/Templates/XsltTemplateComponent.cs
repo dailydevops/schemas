@@ -76,6 +76,9 @@ internal sealed class XsltTemplateComponent
     /// <summary>Gets the <see langword="as"/> type of the result, or <see langword="null"/> when the result is not converted.</summary>
     internal XsltSequenceType? ResultType { get; }
 
+    /// <summary>Gets or sets the key of the enclosing <c>xsl:mode</c> that holds the template (XSLT 4.0 draft), or <see langword="null"/> for a template at the top level.</summary>
+    internal string? EnclosingMode { get; set; }
+
     /// <summary>Tells whether the template belongs to a mode.</summary>
     /// <param name="mode">The key of the mode.</param>
     /// <returns><see langword="true"/> when the template lists the mode or <c>#all</c>.</returns>

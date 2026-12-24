@@ -1,21 +1,28 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
-/// <c>xsl:mode</c> (XSLT 3.0 section 6.6.1, #16): a top-level declaration without content that sets the built-in rule set
+/// <c>xsl:mode</c> (XSLT 3.0 section 6.6.1, #16): a top-level declaration that sets the built-in rule set
 /// (<c>on-no-match</c>) and the handling of several equal matches (<c>on-multiple-match</c>) of a mode, with the warning switches of both.
 /// Without a <see langword="name"/> it declares the unnamed mode. The xslt2 and xslt3 bindings accept it, so a
 /// schema with an xslt2 binding may include a stylesheet of version 3.0 that declares modes (#2262).
 /// </summary>
 /// <remarks>
-/// Limitations: the attributes <see langword="streamable"/> (yes), <see langword="typed"/>, <see langword="use-accumulators"/>, and
-/// <c>visibility="abstract"</c> are the unsupported construct error. The other visibilities are read by the package linker (#2344).
+/// Under <c>xslt4</c> (XSLT 4.0 draft, #2899) the declaration also holds the template rules of an enclosing mode, declares the
+/// <see langword="as"/> type of the results of all rules, and sets <see langword="copy-namespaces"/> for the copies of the built-in rules;
+/// <see langword="typed"/> accepts the values that need no type annotation. The value <c>shallow-copy-all</c> of
+/// <see langword="on-no-match"/> is the unsupported construct error, because the pinned draft defines no rules for it.
+/// Limitations: the attributes <see langword="streamable"/> (yes), <see langword="typed"/> (under <c>xslt3</c>),
+/// <see langword="use-accumulators"/>, and <c>visibility="abstract"</c> are the unsupported construct error. The other visibilities are read by the package linker (#2344).
 /// </remarks>
 internal sealed class XsltModeInstruction : IXsltInstruction
 {
@@ -33,12 +40,14 @@ internal sealed class XsltModeInstruction : IXsltInstruction
         executable = null!;
         problem = default;
         var element = context.Element;
+        var xslt4 = QueryBindingNames.IsXslt4(context.Binding?.Name);
         var ok = ReadName(context, out var key);
         ok &= ReadChoice(
             context,
             "on-no-match",
             ["text-only-copy", "deep-copy", "shallow-copy", "deep-skip", "shallow-skip", "fail"],
-            out var onNoMatch
+            out var onNoMatch,
+            xslt4
         );
         ok &= ReadChoice(context, "on-multiple-match", ["use-last", "fail"], out var onMultipleMatch);
         bool? warnOnNoMatch = null;
@@ -55,8 +64,28 @@ internal sealed class XsltModeInstruction : IXsltInstruction
             warnOnMultiple = multipleFlag;
         }
 
-        ok &= CheckUnsupported(context);
-        ok &= CheckContent(context);
+        XsltSequenceType? resultType = null;
+        bool? copyNamespaces = null;
+        if (xslt4)
+        {
+            ok &= ReadResultType(context, out resultType);
+            if (XsltElementReader.TryGetAttribute(element, "copy-namespaces", out var copyText))
+            {
+                ok &= ConstructionCompile.TryAcceptSwitch(
+                    context,
+                    element,
+                    "copy-namespaces",
+                    "xsl:mode",
+                    copyText,
+                    out var copyFlag
+                );
+                copyNamespaces = copyFlag;
+            }
+        }
+
+        ok &= CheckUnsupported(context, xslt4);
+        var templates = new List<XsltTemplateDeclaration>();
+        ok &= xslt4 ? CompileContent(context, key, templates) : CheckContent(context);
         if (!ok)
         {
             return false;
@@ -69,8 +98,11 @@ internal sealed class XsltModeInstruction : IXsltInstruction
                 onMultipleMatch is null ? null : onMultipleMatch == "fail",
                 warnOnNoMatch,
                 warnOnMultiple,
-                XsltElementResolver.LocationOf(element, null)
-            )
+                XsltElementResolver.LocationOf(element, null),
+                resultType,
+                copyNamespaces
+            ),
+            templates
         );
         return true;
     }
@@ -118,7 +150,13 @@ internal sealed class XsltModeInstruction : IXsltInstruction
         return false;
     }
 
-    private static bool ReadChoice(XsltCompileContext context, string attribute, string[] values, out string? value)
+    private static bool ReadChoice(
+        XsltCompileContext context,
+        string attribute,
+        string[] values,
+        out string? value,
+        bool xslt4 = false
+    )
     {
         value = null;
         if (!XsltElementReader.TryGetAttribute(context.Element, attribute, out var text))
@@ -127,6 +165,18 @@ internal sealed class XsltModeInstruction : IXsltInstruction
         }
 
         value = text.Trim();
+        if (xslt4 && attribute == "on-no-match" && value == "shallow-copy-all")
+        {
+            // The pinned draft lists the value but defines no built-in rules for it, so there is no behavior to implement.
+            Report(
+                context,
+                SchematronDiagnosticCodes.XsltUnsupported,
+                "The value 'shallow-copy-all' of the on-no-match attribute of xsl:mode is not supported: the XSLT 4.0 draft names it but does not define its built-in rules.",
+                null
+            );
+            return false;
+        }
+
         if (Array.IndexOf(values, value) >= 0)
         {
             return true;
@@ -141,7 +191,7 @@ internal sealed class XsltModeInstruction : IXsltInstruction
         return false;
     }
 
-    private static bool CheckUnsupported(XsltCompileContext context)
+    private static bool CheckUnsupported(XsltCompileContext context, bool xslt4)
     {
         var ok = true;
         if (
@@ -186,7 +236,12 @@ internal sealed class XsltModeInstruction : IXsltInstruction
             }
         }
 
-        foreach (var attribute in new[] { "typed", "use-accumulators" })
+        if (xslt4)
+        {
+            ok &= CheckTyped(context);
+        }
+
+        foreach (var attribute in xslt4 ? new[] { "use-accumulators" } : new[] { "typed", "use-accumulators" })
         {
             if (XsltElementReader.TryGetAttribute(context.Element, attribute, out _))
             {
@@ -201,6 +256,177 @@ internal sealed class XsltModeInstruction : IXsltInstruction
         }
 
         return ok;
+    }
+
+    // The typed attribute (XSLT 4.0 draft, "Declaring the Type of Values Processed by a Mode"): the values that need no type annotation
+    // are accepted, because this engine reads documents without a schema; the values that demand typed nodes cannot be met.
+    private static bool CheckTyped(XsltCompileContext context)
+    {
+        if (!XsltElementReader.TryGetAttribute(context.Element, "typed", out var written))
+        {
+            return true;
+        }
+
+        switch (written.Trim())
+        {
+            case "no" or "false" or "0" or "lax" or "unspecified":
+                return true;
+            case "yes" or "true" or "1" or "strict":
+                Report(
+                    context,
+                    SchematronDiagnosticCodes.XsltUnsupported,
+                    $"The value '{written.Trim()}' of the typed attribute of xsl:mode is not supported: nodes carry no type annotation without a schema.",
+                    null
+                );
+                return false;
+            default:
+                Report(
+                    context,
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The value '{written}' of the typed attribute of xsl:mode is not one of yes, no, true, false, 1, 0, strict, lax, or unspecified.",
+                    "XTSE0020"
+                );
+                return false;
+        }
+    }
+
+    private static bool ReadResultType(XsltCompileContext context, out XsltSequenceType? type)
+    {
+        type = null;
+        var element = context.Element;
+        if (!XsltElementReader.TryGetAttribute(element, "as", out var typeText))
+        {
+            return true;
+        }
+
+        if (XsltSequenceType.TryParse(typeText, XsltElementReader.StaticContext(element), out type, out var diagnostic))
+        {
+            return true;
+        }
+
+        Report(
+            context,
+            SchematronDiagnosticCodes.ExpressionInvalid,
+            $"The type '{typeText}' of the as attribute of xsl:mode is not valid: {diagnostic.Message}",
+            diagnostic.Code
+        );
+        return false;
+    }
+
+    // XSLT 4.0 enclosing modes: the children are xsl:template declarations that belong to the mode (XTSE4005, XTSE4010, XTSE4015).
+    private static bool CompileContent(XsltCompileContext context, string key, List<XsltTemplateDeclaration> templates)
+    {
+        var ok = true;
+        var enclosing = false;
+        for (var child = context.Element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Text && XsltElementReader.IsWhitespace(child.StringValue))
+            {
+                continue;
+            }
+
+            if (child.Kind == XmlNodeKind.Element && XsltElementReader.IsXslt(child, "template"))
+            {
+                enclosing = true;
+                continue;
+            }
+
+            if (child.Kind == XmlNodeKind.Element || child.Kind == XmlNodeKind.Text)
+            {
+                Report(
+                    context,
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    "The xsl:mode element contains only xsl:template elements.",
+                    "XTSE0010"
+                );
+                return false;
+            }
+        }
+
+        if (!enclosing)
+        {
+            return true;
+        }
+
+        if (!XsltElementReader.TryGetAttribute(context.Element, "name", out _))
+        {
+            Report(
+                context,
+                SchematronDiagnosticCodes.AttributeMissing,
+                "An xsl:mode element with xsl:template children has no name attribute.",
+                "XTSE4005"
+            );
+            return false;
+        }
+
+        ok &= CheckDefaultMode(context, context.Element, key, "The xsl:mode element");
+        for (var child = context.Element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind != XmlNodeKind.Element)
+            {
+                continue;
+            }
+
+            var template = new XPathNode(child);
+            if (!CheckTemplate(context, template, key))
+            {
+                ok = false;
+                continue;
+            }
+
+            if (context.CompileChild(template) is XsltTemplateDeclaration declaration)
+            {
+                declaration.Component.EnclosingMode = key;
+                templates.Add(declaration);
+            }
+            else
+            {
+                ok = false;
+            }
+        }
+
+        return ok;
+    }
+
+    private static bool CheckTemplate(XsltCompileContext context, XPathNode template, string key)
+    {
+        if (
+            XsltElementReader.TryGetAttribute(template, "name", out _)
+            || XsltElementReader.TryGetAttribute(template, "mode", out _)
+            || !XsltElementReader.TryGetAttribute(template, "match", out _)
+        )
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "An xsl:template in an enclosing xsl:mode has a match attribute and no name or mode attribute.",
+                template,
+                "XTSE4010"
+            );
+            return false;
+        }
+
+        return CheckDefaultMode(context, template, key, "The xsl:template element");
+    }
+
+    private static bool CheckDefaultMode(XsltCompileContext context, XPathNode element, string key, string subject)
+    {
+        if (
+            XsltElementReader.TryGetAttribute(element, "default-mode", out var written)
+            && !string.Equals(XsltModes.KeyOfWritten(element, written.Trim()), key, StringComparison.Ordinal)
+        )
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.AttributeInvalid,
+                $"{subject} in an enclosing mode has a default-mode attribute '{written}' that differs from the name of the mode.",
+                element,
+                "XTSE4015"
+            );
+            return false;
+        }
+
+        return true;
     }
 
     // XTSE0010: the element is empty.

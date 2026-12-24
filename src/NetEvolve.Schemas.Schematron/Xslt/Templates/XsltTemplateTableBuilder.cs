@@ -17,6 +17,7 @@ internal sealed class XsltTemplateTableBuilder
     > _byName = [];
     private readonly List<XsltMatchRule> _rules = [];
     private readonly Dictionary<string, (XsltModeComponent Mode, int Precedence)> _modes = [];
+    private readonly Dictionary<string, List<(XsltModeComponent Mode, int Precedence)>> _modeDeclarations = [];
 
     /// <summary>Adds a matching template to the rules; the same template at the same precedence is added once.</summary>
     /// <param name="template">The template; its match pattern is set.</param>
@@ -49,6 +50,16 @@ internal sealed class XsltTemplateTableBuilder
 
         problem = default;
         var key = XsltTemplateTable.ModeKey(owner, mode.Key);
+        if (!_modeDeclarations.TryGetValue(key, out var declarations))
+        {
+            _modeDeclarations[key] = declarations = [];
+        }
+
+        if (!declarations.Contains((mode, precedence)))
+        {
+            declarations.Add((mode, precedence));
+        }
+
         if (!_modes.TryGetValue(key, out var existing))
         {
             _modes[key] = (mode, precedence);
@@ -81,6 +92,99 @@ internal sealed class XsltTemplateTableBuilder
             mode.Location,
             "XTSE0545"
         );
+        return false;
+    }
+
+    /// <summary>
+    /// Checks the rules of enclosing modes that span declarations (XSLT 4.0 draft): no template outside the mode is applicable to it
+    /// (XTSE4020), and no other declaration of the mode has the same import precedence (XTSE4025).
+    /// </summary>
+    /// <param name="problems">Receives the problems.</param>
+    /// <returns><see langword="false"/> when a problem was reported.</returns>
+    internal bool CheckEnclosingModes(IProblemSink problems)
+    {
+        ArgumentNullException.ThrowIfNull(problems);
+
+        var ok = true;
+        var enclosing = new Dictionary<(string Owner, string Mode), int>();
+        foreach (var rule in _rules)
+        {
+            if (rule.Template.EnclosingMode is { } mode)
+            {
+                enclosing[(rule.Template.Owner, mode)] = rule.Precedence;
+            }
+        }
+
+        if (enclosing.Count == 0)
+        {
+            return true;
+        }
+
+        foreach (var rule in _rules)
+        {
+            var template = rule.Template;
+            if (template.EnclosingMode is not null)
+            {
+                continue;
+            }
+
+            foreach (var mode in template.Modes ?? [XsltModes.Default])
+            {
+                if (
+                    enclosing.ContainsKey((template.Owner, mode))
+                    || (mode == XsltModes.All && HasEnclosingIn(enclosing, template.Owner))
+                )
+                {
+                    problems.Add(
+                        new SchematronProblem(
+                            SchematronDiagnosticCodes.AttributeInvalid,
+                            $"The template at line {template.Location.Line} is applicable to the enclosing mode '{(mode == XsltModes.All ? "#all" : mode)}', which holds its own template rules.",
+                            template.Location,
+                            "XTSE4020"
+                        )
+                    );
+                    ok = false;
+                    break;
+                }
+            }
+        }
+
+        foreach (var pair in enclosing)
+        {
+            var key = XsltTemplateTable.ModeKey(pair.Key.Owner, pair.Key.Mode);
+            if (!_modeDeclarations.TryGetValue(key, out var declarations))
+            {
+                continue;
+            }
+
+            var same = declarations.FindAll(d => d.Precedence == pair.Value);
+            if (same.Count > 1)
+            {
+                problems.Add(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.AttributeInvalid,
+                        $"The enclosing mode '{pair.Key.Mode}' is declared more than once at the same import precedence.",
+                        same[same.Count - 1].Mode.Location,
+                        "XTSE4025"
+                    )
+                );
+                ok = false;
+            }
+        }
+
+        return ok;
+    }
+
+    private static bool HasEnclosingIn(Dictionary<(string Owner, string Mode), int> enclosing, string owner)
+    {
+        foreach (var (candidateOwner, _) in enclosing.Keys)
+        {
+            if (candidateOwner == owner)
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 

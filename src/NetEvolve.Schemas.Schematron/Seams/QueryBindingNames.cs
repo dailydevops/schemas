@@ -15,4 +15,9 @@ internal static class QueryBindingNames
 
         return string.Equals(name, "xslt3", comparison) || string.Equals(name, "xslt4", comparison);
     }
+
+    /// <summary>Tells whether a binding name selects the XSLT 4.0 draft behavior.</summary>
+    /// <param name="name">The binding name, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> for <c>xslt4</c>.</returns>
+    internal static bool IsXslt4(string? name) => string.Equals(name, "xslt4", StringComparison.Ordinal);
 }
