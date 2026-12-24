@@ -1,2 +1,0 @@
-fn-atomic-equal/atomic-equal-009
-fn-atomic-equal/atomic-equal-010

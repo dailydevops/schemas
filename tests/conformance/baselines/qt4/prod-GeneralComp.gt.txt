@@ -1,5 +1,4 @@
 prod-GeneralComp.gt/general-comp-QName-001
-prod-GeneralComp.gt/general-comp-QName-002
 prod-GeneralComp.gt/general-comp-QName-003
 prod-GeneralComp.gt/general-comp-duration-001
 prod-GeneralComp.gt/general-comp-duration-002

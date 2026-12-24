@@ -11,7 +11,6 @@ prod-MethodCall/method-013
 prod-MethodCall/method-014
 prod-MethodCall/method-015
 prod-MethodCall/method-016
-prod-MethodCall/method-901
 prod-MethodCall/method-902
 prod-MethodCall/method-903
 prod-MethodCall/method-904
