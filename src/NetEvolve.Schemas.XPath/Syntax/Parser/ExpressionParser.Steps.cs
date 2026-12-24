@@ -433,9 +433,11 @@ internal ref partial struct ExpressionParser
 
     // XPath 3.1 [MapConstructor]: map { key : value, ... }; the keys and values are ExprSingle, so they enter the depth
     // bound through ParseExprSingle.
-    private MapConstructor ParseMapConstructor()
+    // XPath 4.0 makes the "map" keyword optional ("{ k : v }") and lets an entry be a single ExprSingle without the colon: the
+    // shorthand "{ $a }" stands for "{ 'a' : $a }". The shorthand is resolved here, so the tree keeps its key and value form.
+    private MapConstructor ParseMapConstructor(bool bare = false)
     {
-        var start = Advance().Span.Offset;
+        var start = bare ? _current.Span.Offset : Advance().Span.Offset;
         Expect(XPathTokenKind.LeftBrace);
         List<MapEntry> entries = [];
         if (_current.Kind != XPathTokenKind.RightBrace)
@@ -444,6 +446,12 @@ internal ref partial struct ExpressionParser
             {
                 var entryStart = _current.Span.Offset;
                 var key = ParseExprSingle();
+                if (_v40 && _current.Kind != XPathTokenKind.Colon)
+                {
+                    entries.Add(ShorthandEntry(entryStart, key));
+                    continue;
+                }
+
                 Expect(XPathTokenKind.Colon);
                 entries.Add(new MapEntry(Span(entryStart), key, ParseExprSingle()));
             } while (Accept(XPathTokenKind.Comma));
@@ -451,6 +459,17 @@ internal ref partial struct ExpressionParser
 
         Expect(XPathTokenKind.RightBrace);
         return new MapConstructor(Span(start), entries);
+    }
+
+    private MapEntry ShorthandEntry(int entryStart, Expression expression)
+    {
+        var span = Span(entryStart);
+        if (expression is not VariableReference variable)
+        {
+            throw Fail(span);
+        }
+
+        return new MapEntry(span, new StringLiteral(expression.Location, variable.Name.LocalName), expression);
     }
 
     // XPath 3.1 [SquareArrayConstructor]: [ member, ... ] with ExprSingle members.
@@ -640,6 +659,8 @@ internal ref partial struct ExpressionParser
                 return ParseInlineFunction();
             case XPathTokenKind.Map when _v31:
                 return ParseMapConstructor();
+            case XPathTokenKind.LeftBrace when _v40:
+                return ParseMapConstructor(bare: true);
             case XPathTokenKind.Array when _v31:
                 return ParseCurlyArray();
             case XPathTokenKind.LeftBracket when _v31:

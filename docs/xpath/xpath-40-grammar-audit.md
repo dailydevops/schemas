@@ -153,8 +153,8 @@ The ternary `C ?? T !! E` is parsed under `V40` but is not a production of the p
 | `FunctionItemExpr` | supported | `fn:abs#1` | `Syntax/V30/XPath30ParserTests.cs` |
 | `NamedFunctionRef` | supported | `fn:abs#1` | `Syntax/V30/XPath30ParserTests.cs` |
 | `InlineFunctionExpr` | supported | `fn($a) { $a }  /  fn { 1 }` | `Syntax/V40/XPath40FnKeywordTests.cs` |
-| `MapConstructor` | gap | `{ 'a': 1 }` | failing test described in #2841 |
-| `MapConstructorEntry` | gap | `{ $a }` | failing test described in #2841 |
+| `MapConstructor` | supported | `{ 'a': 1 }` | `Syntax/V40/XPath40BareMapConstructorTests.cs` |
+| `MapConstructorEntry` | supported | `{ $a }` | `Syntax/V40/XPath40BareMapConstructorTests.cs` |
 | `ArrayConstructor` | supported | `[1, 2]` | `Syntax/V31/XPath31ParserTests.cs` |
 | `SquareArrayConstructor` | supported | `[1, 2]` | `Syntax/V31/XPath31ParserTests.cs` |
 | `CurlyArrayConstructor` | supported | `array { 1, 2 }` | `Syntax/V31/XPath31ParserTests.cs` |
