@@ -107,7 +107,11 @@ internal sealed class RegexRecordFunction : RegexFunction
         private static SequenceTypeInfo[] Parameters(int arity)
         {
             var parameters = new SequenceTypeInfo[arity];
-            Array.Fill(parameters, String);
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                parameters[i] = String;
+            }
+
             return parameters;
         }
 
