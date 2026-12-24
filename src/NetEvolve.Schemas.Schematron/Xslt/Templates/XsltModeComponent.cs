@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 
+using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
 
 /// <summary>
 /// A compiled <c>xsl:mode</c> declaration (XSLT 3.0 section 6.6.1): the built-in rule set and the handling of several matching
@@ -16,7 +18,9 @@ internal sealed class XsltModeComponent
         failOnMultiple: null,
         warnOnNoMatch: null,
         warnOnMultiple: null,
-        default
+        default,
+        resultType: null,
+        copyNamespaces: null
     );
 
     // A null field is an attribute that no declaration specified; the property then reports the default.
@@ -24,6 +28,7 @@ internal sealed class XsltModeComponent
     private readonly bool? _failOnMultiple;
     private readonly bool? _warnOnNoMatch;
     private readonly bool? _warnOnMultiple;
+    private readonly bool? _copyNamespaces;
 
     internal XsltModeComponent(
         string key,
@@ -31,7 +36,9 @@ internal sealed class XsltModeComponent
         bool? failOnMultiple,
         bool? warnOnNoMatch,
         bool? warnOnMultiple,
-        DocumentLocation location
+        DocumentLocation location,
+        XsltSequenceType? resultType = null,
+        bool? copyNamespaces = null
     )
     {
         ArgumentNullException.ThrowIfNull(key);
@@ -42,6 +49,8 @@ internal sealed class XsltModeComponent
         _warnOnNoMatch = warnOnNoMatch;
         _warnOnMultiple = warnOnMultiple;
         Location = location;
+        ResultType = resultType;
+        _copyNamespaces = copyNamespaces;
     }
 
     /// <summary>Gets the key of the mode: <see cref="XsltModes.Default"/> or the expanded name.</summary>
@@ -59,6 +68,12 @@ internal sealed class XsltModeComponent
     /// <summary>Gets a value indicating whether choosing the last of several equal matches reports a warning.</summary>
     internal bool WarnOnMultiple => _warnOnMultiple ?? true;
 
+    /// <summary>Gets the <see langword="as"/> type of the results of all rules of the mode (XSLT 4.0 draft), or <see langword="null"/> for none.</summary>
+    internal XsltSequenceType? ResultType { get; }
+
+    /// <summary>Gets a value indicating whether the copies of the built-in rules keep the namespace nodes of their source (XSLT 4.0 draft); the default is <see langword="true"/>.</summary>
+    internal bool CopyNamespaces => _copyNamespaces ?? true;
+
     /// <summary>Gets the location of the <c>xsl:mode</c> element.</summary>
     internal DocumentLocation Location { get; }
 
@@ -72,7 +87,13 @@ internal sealed class XsltModeComponent
         return Same(_onNoMatch, other._onNoMatch)
             && Same(_failOnMultiple, other._failOnMultiple)
             && Same(_warnOnNoMatch, other._warnOnNoMatch)
-            && Same(_warnOnMultiple, other._warnOnMultiple);
+            && Same(_warnOnMultiple, other._warnOnMultiple)
+            && Same(_copyNamespaces, other._copyNamespaces)
+            && (
+                ResultType is null
+                || other.ResultType is null
+                || string.Equals(ResultType.Text, other.ResultType.Text, StringComparison.Ordinal)
+            );
     }
 
     /// <summary>Merges per attribute: every attribute that <paramref name="top"/> specifies wins, the others keep this declaration's value.</summary>
@@ -88,7 +109,9 @@ internal sealed class XsltModeComponent
             top._failOnMultiple ?? _failOnMultiple,
             top._warnOnNoMatch ?? _warnOnNoMatch,
             top._warnOnMultiple ?? _warnOnMultiple,
-            top.Location
+            top.Location,
+            top.ResultType ?? ResultType,
+            top._copyNamespaces ?? _copyNamespaces
         );
     }
 

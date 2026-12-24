@@ -51,25 +51,58 @@ internal static class XsltModes
             current = current.Parent
         )
         {
+            if (EnclosingKeyOf(new XPathNode(current)) is { } enclosing)
+            {
+                return enclosing;
+            }
+
             if (XsltStandardScope.Read(current, tree.Names, "default-mode") is not { } written)
             {
                 continue;
             }
 
-            written = written.Trim();
-            if (written.StartsWith("Q{", StringComparison.Ordinal) && written.AsSpan().IndexOf('}') is var end and > 1)
-            {
-                return KeyOf(new XPathQName(written.Substring(2, end - 2), written.Substring(end + 1)));
-            }
-
-            return
-                written != "#unnamed"
-                && XsltTemplateNames.TryExpand(new XPathNode(current), written, [], out var name, out _, out _)
-                ? KeyOf(name)
-                : Default;
+            return KeyOfWritten(new XPathNode(current), written.Trim());
         }
 
         return Default;
+    }
+
+    /// <summary>Gets the key of a mode name as written in <c>default-mode</c>, <c>#unnamed</c> and a value that is no valid name giving the unnamed mode.</summary>
+    /// <param name="element">The element that holds the attribute and the namespace declarations.</param>
+    /// <param name="written">The trimmed value.</param>
+    /// <returns>The key.</returns>
+    internal static string KeyOfWritten(XPathNode element, string written)
+    {
+        if (written.StartsWith("Q{", StringComparison.Ordinal) && written.AsSpan().IndexOf('}') is var end and > 1)
+        {
+            return KeyOf(new XPathQName(written.Substring(2, end - 2), written.Substring(end + 1)));
+        }
+
+        return written != "#unnamed" && XsltTemplateNames.TryExpand(element, written, [], out var name, out _, out _)
+            ? KeyOf(name)
+            : Default;
+    }
+
+    // The mode that an xsl:mode with xsl:template children is the default mode of (XSLT 4.0 draft, enclosing modes), or null.
+    private static string? EnclosingKeyOf(XPathNode mode)
+    {
+        if (
+            !XsltElementReader.IsXslt(mode.Node, "mode")
+            || !XsltElementReader.TryGetAttribute(mode, "name", out var written)
+        )
+        {
+            return null;
+        }
+
+        for (var child = mode.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Element && XsltElementReader.IsXslt(child, "template"))
+            {
+                return KeyOfWritten(mode, written.Trim());
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Reads one mode token.</summary>

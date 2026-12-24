@@ -203,6 +203,46 @@ internal sealed class XsltTemplateCaller
         return QueryStatus.Ok;
     }
 
+    // The as attribute of xsl:mode: the rule runs into an item sink, the value is converted to the type, and the items go on to the caller.
+    private QueryStatus TryRunInMode(
+        XsltFrame frame,
+        ISequenceSink sink,
+        XsltSequenceType type,
+        DocumentLocation location,
+        Func<ISequenceSink, QueryStatus> run
+    )
+    {
+        if (!ConstructionOutput.TryNewItems(frame, sink, location, out var items))
+        {
+            return QueryStatus.Problem;
+        }
+
+        if (run(items) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        var value = items.Result;
+        if (!type.TryConvert(in value, out value, out var diagnostic))
+        {
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationFailed,
+                    $"The result of a rule of the mode '{_mode}' does not match the type '{type.Text}' that the mode declares: {diagnostic.Message}",
+                    location,
+                    diagnostic.Code
+                )
+            );
+        }
+
+        foreach (var item in value)
+        {
+            sink.Item(in item);
+        }
+
+        return QueryStatus.Ok;
+    }
+
     // Clears the current group and grouping key of the run when the binding starts a template without them; null when it keeps them.
     private IXsltGroupRun? ClearGroup(out XdmSequence? group, out XdmSequence? key)
     {
@@ -333,6 +373,17 @@ internal sealed class XsltTemplateCaller
         _current = chosen;
         try
         {
+            if (Table.ModeOf(_mode, _depth.Owner).ResultType is { } modeType)
+            {
+                // The as attribute of xsl:mode (XSLT 4.0 draft): the result of every rule, built-in ones included, is converted.
+                var focus = node;
+                return TryRunInMode(frame, sink, modeType, location, items =>
+                    chosen is { } typedRule
+                        ? TryCall(typedRule.Template, frame, items, arguments)
+                        : TryBuiltIn(frame, items, in focus, arguments, location)
+                );
+            }
+
             return chosen is { } rule
                 ? TryCall(rule.Template, frame, sink, arguments)
                 : TryBuiltIn(frame, sink, in node, arguments, location);
@@ -599,15 +650,16 @@ internal sealed class XsltTemplateCaller
                     ? TryApplyToContent(frame, sink, in node, arguments, location, attributes: true)
                     : QueryStatus.Ok;
             case XsltOnNoMatch.DeepCopy:
-                return PushCopy(frame, sink, in node, location);
+                return PushCopy(frame, sink, in node, location, mode.CopyNamespaces);
             case XsltOnNoMatch.ShallowCopy:
                 return container
                     ? new XsltCopyExecutable(
                         new XsltBodyExecutable([new XsltBuiltInContentExecutable(this, arguments, location)]),
                         location,
-                        0
+                        0,
+                        copyNamespaces: mode.CopyNamespaces
                     ).TryExecute(frame, sink)
-                    : PushCopy(frame, sink, in node, location);
+                    : PushCopy(frame, sink, in node, location, mode.CopyNamespaces);
             default:
                 switch (node.Kind)
                 {
@@ -628,11 +680,12 @@ internal sealed class XsltTemplateCaller
         XsltFrame frame,
         ISequenceSink sink,
         in XPathNode node,
-        DocumentLocation location
+        DocumentLocation location,
+        bool copyNamespaces = true
     )
     {
         var item = XdmItem.FromNode(node);
-        return ConstructionOutput.PushCopy(frame, sink, in item, in location);
+        return ConstructionOutput.PushCopy(frame, sink, in item, in location, copyNamespaces);
     }
 
     /// <summary>Applies the templates of the current mode to the children of a node, and to its attributes first when asked; the built-in rules do this.</summary>

@@ -105,6 +105,7 @@ internal static class XsltModuleCompiler
                 );
         }
 
+        ok &= templates.CheckEnclosingModes(problems);
         ok &= decimals.TryBuild(problems, out var formats);
         ok &= CheckAliases(aliases, problems);
         tables = new XsltModuleTables(
@@ -265,6 +266,12 @@ internal static class XsltModuleCompiler
                 if (templates.TryAddMode(mode.Component, declaration.Precedence, out problem, declaration.Owner))
                 {
                     Track(winners, key, declaration);
+                    foreach (var enclosed in mode.Templates)
+                    {
+                        enclosed.Component.Owner = declaration.Owner;
+                        templates.AddMatch(enclosed.Component, declaration.Precedence, declaration.FirstImported);
+                    }
+
                     return true;
                 }
 

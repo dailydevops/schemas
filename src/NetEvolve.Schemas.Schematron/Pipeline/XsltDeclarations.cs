@@ -863,6 +863,12 @@ internal sealed class XsltDeclarations
         return names;
     }
 
+    private bool IsEnclosedTemplate(XPathNode child) =>
+        string.Equals(_binding.Name, "xslt4", StringComparison.Ordinal)
+        && XsltElementReader.IsXslt(child.Node, "template")
+        && !child.Node.Parent.IsEmpty
+        && XsltElementReader.IsXslt(child.Node.Parent, "mode");
+
     private XsltExecutable? Compile(
         XPathNode element,
         IXsltInstruction instruction,
@@ -888,7 +894,8 @@ internal sealed class XsltDeclarations
                 !XsltElementResolver.TryResolve(
                     _registry,
                     child,
-                    XsltPosition.Instruction,
+                    // The xsl:template children of an xsl:mode are declarations (XSLT 4.0 enclosing modes).
+                    IsEnclosedTemplate(child) ? XsltPosition.Declaration : XsltPosition.Instruction,
                     systemId,
                     out var resolved,
                     out var found,
