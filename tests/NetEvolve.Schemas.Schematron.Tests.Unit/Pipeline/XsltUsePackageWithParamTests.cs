@@ -194,10 +194,8 @@ public class XsltUsePackageWithParamTests
         );
 
     [Test]
-    public async Task WithParam_WithContent_IsRejectedAndNamed()
-    {
+    public async Task WithParam_WithContent_IsRejectedAndNamed() =>
         await AssertFails(Param(), Use("<xsl:with-param name=\"p\">5</xsl:with-param>"), "xsl:with-param 'p'");
-    }
 
     [Test]
     public async Task WithParam_ListedTwice_IsAnError() =>
