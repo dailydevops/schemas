@@ -27,6 +27,7 @@ internal sealed class DirectElementNode : ExecutableNode
 {
     private readonly DirectName _name;
     private readonly IReadOnlyList<DirectNamespaceDeclaration> _declarations;
+    private readonly IReadOnlyList<DirectNamespaceDeclaration> _inherited;
     private readonly IReadOnlyList<DirectAttributeNode> _attributes;
     private readonly IReadOnlyList<DirectContentPart> _content;
     private readonly SourceSpan _location;
@@ -34,12 +35,14 @@ internal sealed class DirectElementNode : ExecutableNode
     /// <summary>Initializes a new instance of the <see cref="DirectElementNode"/> class.</summary>
     /// <param name="name">The resolved element name.</param>
     /// <param name="declarations">The namespace declarations.</param>
+    /// <param name="inherited">The declarations of the enclosing constructors that the element has in scope when it is built on its own.</param>
     /// <param name="attributes">The attributes.</param>
     /// <param name="content">The content, boundary whitespace already dropped.</param>
     /// <param name="location">The location reported for an error.</param>
     public DirectElementNode(
         DirectName name,
         IReadOnlyList<DirectNamespaceDeclaration> declarations,
+        IReadOnlyList<DirectNamespaceDeclaration> inherited,
         IReadOnlyList<DirectAttributeNode> attributes,
         IReadOnlyList<DirectContentPart> content,
         SourceSpan location
@@ -47,6 +50,7 @@ internal sealed class DirectElementNode : ExecutableNode
     {
         _name = name;
         _declarations = declarations;
+        _inherited = inherited;
         _attributes = attributes;
         _content = content;
         _location = location;
@@ -66,7 +70,7 @@ internal sealed class DirectElementNode : ExecutableNode
                 context.WorkBudget,
                 context.Limits.MaxSequenceSize
             );
-            Emit(sink, context);
+            Emit(sink, context, true);
             return XdmSequence.Create(XdmItem.FromNode(new XPathNode(sink.Complete())));
         }
         catch (XQueryConstructionException failure)
@@ -76,9 +80,19 @@ internal sealed class DirectElementNode : ExecutableNode
     }
 
     // Writes this element, and the elements nested in it, to the sink.
-    internal void Emit(XQueryConstructionSink sink, XPathEvaluationContext context)
+    internal void Emit(XQueryConstructionSink sink, XPathEvaluationContext context, bool standalone = false)
     {
         sink.StartElement(ToXmlName(sink, _name));
+
+        // Built on its own, the element has the namespaces of its enclosing constructors in scope; inside its parent it inherits them.
+        if (standalone)
+        {
+            foreach (var declaration in _inherited)
+            {
+                sink.NamespaceDeclaration(declaration.Prefix, declaration.Uri);
+            }
+        }
+
         foreach (var declaration in _declarations)
         {
             sink.NamespaceDeclaration(declaration.Prefix, declaration.Uri);

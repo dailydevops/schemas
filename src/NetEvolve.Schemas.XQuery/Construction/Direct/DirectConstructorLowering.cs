@@ -35,7 +35,14 @@ internal static class DirectConstructorLowering
             var name = ResolveElementName(node.Name, scope);
             var attributes = LowerAttributes(node, context, scope);
             var content = LowerContent(node.Content, context, DirectConstructorSettings.GetBoundarySpace(scope));
-            return new DirectElementNode(name, declarations, attributes, content, node.Location);
+            return new DirectElementNode(
+                name,
+                declarations,
+                InheritedDeclarations(outer, declarations),
+                attributes,
+                content,
+                node.Location
+            );
         }
         finally
         {
@@ -96,6 +103,25 @@ internal static class DirectConstructorLowering
         return declarations;
     }
 
+    // The declarations of the enclosing direct constructors that this element does not override (3.7.4): the element has them in scope when it is
+    // built on its own, as the result of an enclosed expression.
+    private static List<DirectNamespaceDeclaration> InheritedDeclarations(
+        XPathStaticContext outer,
+        List<DirectNamespaceDeclaration> own
+    )
+    {
+        List<DirectNamespaceDeclaration> inherited = [];
+        foreach (var declaration in DirectConstructorSettings.GetEnclosingDeclarations(outer))
+        {
+            if (!own.Exists(d => string.Equals(d.Prefix, declaration.Prefix, StringComparison.Ordinal)))
+            {
+                inherited.Add(declaration);
+            }
+        }
+
+        return inherited;
+    }
+
     private static XPathStaticContext Derive(XPathStaticContext outer, List<DirectNamespaceDeclaration> declarations)
     {
         var builder = outer.ToBuilder();
@@ -108,7 +134,7 @@ internal static class DirectConstructorLowering
         }
 
         var derived = builder.Build();
-        DirectConstructorSettings.Inherit(outer, derived);
+        DirectConstructorSettings.Inherit(outer, derived, declarations);
         return derived;
     }
 
