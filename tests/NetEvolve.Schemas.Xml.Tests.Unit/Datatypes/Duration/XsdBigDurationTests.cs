@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Duration;
 using System;
 using System.Globalization;
 using System.Numerics;
+using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
 
@@ -69,14 +70,18 @@ public class XsdBigDurationTests
     {
         const string Lexical = "P1Y2M3DT4H5M6.7S";
         _ = Big(Lexical);
-        var before = GC.GetAllocatedBytesForCurrentThread();
         var ok = false;
-        for (var i = 0; i < 100; i++)
-        {
-            ok = XsdBigDuration.Parse(Lexical.AsSpan()).Success;
-        }
+        var allocated = AllocationAssert.Measure(
+            () =>
+            {
+                for (var i = 0; i < 100; i++)
+                {
+                    ok = XsdBigDuration.Parse(Lexical.AsSpan()).Success;
+                }
+            },
+            warmups: 20
+        );
 
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         await Assert.That(ok).IsTrue();
         await Assert.That(allocated).IsEqualTo(0L);
     }
