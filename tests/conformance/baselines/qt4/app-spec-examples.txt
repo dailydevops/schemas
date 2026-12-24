@@ -279,8 +279,6 @@ app-spec-examples/fo-test-fn-path-020
 app-spec-examples/fo-test-fn-path-021
 app-spec-examples/fo-test-fn-random-number-generator-003
 app-spec-examples/fo-test-fn-random-number-generator-004
-app-spec-examples/fo-test-fn-regex-001
-app-spec-examples/fo-test-fn-regex-002
 app-spec-examples/fo-test-fn-regex-003
 app-spec-examples/fo-test-fn-regex-004
 app-spec-examples/fo-test-fn-remove-005
