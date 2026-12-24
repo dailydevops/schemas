@@ -322,6 +322,24 @@ internal ref struct XPathLexer
             return Emit(kind, start, length, false);
         }
 
+        if (kind == XPathTokenKind.ButWith)
+        {
+            // XPath 4.0 [ButWithExpr]: "but" is an operator only when "with" follows; both words form one token.
+            var next = SkipTrivia(end, out var unterminated);
+            if (
+                unterminated
+                || NcNameLength(next) != 4
+                || Peek(next + 4) == ':'
+                || !_text.Slice(next, 4).SequenceEqual("with")
+            )
+            {
+                return Emit(XPathTokenKind.Name, start, length, true);
+            }
+
+            _inType = false;
+            return Emit(kind, start, next + 4 - start, false);
+        }
+
         _inType = false;
         _expectOfOrAs =
             kind
@@ -537,6 +555,7 @@ internal ref struct XPathLexer
             "instance" => XPathTokenKind.Instance,
             "treat" => XPathTokenKind.Treat,
             "coerce" when _v40 => XPathTokenKind.Coerce,
+            "but" when _v40 => XPathTokenKind.ButWith,
             "castable" => XPathTokenKind.Castable,
             "cast" => XPathTokenKind.Cast,
             "eq" => XPathTokenKind.Eq,

@@ -32,6 +32,7 @@ internal ref partial struct ExpressionParser
     private const int MultiplicativeLevel = 8;
     private const int UnionLevel = 9;
     private const int IntersectLevel = 10;
+    private const int ButWithLevel = 11;
 
     private readonly ReadOnlySpan<char> _text;
     private readonly bool _v30;
@@ -647,6 +648,7 @@ internal ref partial struct ExpressionParser
                 MultiplicativeLevel,
             XPathTokenKind.Union or XPathTokenKind.Pipe => UnionLevel,
             XPathTokenKind.Intersect or XPathTokenKind.Except => IntersectLevel,
+            XPathTokenKind.ButWith => ButWithLevel,
             _ => 0,
         };
 
@@ -656,6 +658,7 @@ internal ref partial struct ExpressionParser
             XPathTokenKind.Or => new LogicalExpression(span, LogicalOperator.Or, left, right),
             XPathTokenKind.And => new LogicalExpression(span, LogicalOperator.And, left, right),
             XPathTokenKind.Otherwise => new OtherwiseExpression(span, left, right),
+            XPathTokenKind.ButWith => new ButWithExpression(span, left, right),
             XPathTokenKind.Concat => new StringConcatExpression(span, left, right),
             XPathTokenKind.To => new RangeExpression(span, left, right),
             XPathTokenKind.Plus => new ArithmeticExpression(span, ArithmeticOperator.Add, left, right),

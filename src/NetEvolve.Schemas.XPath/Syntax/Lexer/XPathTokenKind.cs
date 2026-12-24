@@ -196,6 +196,9 @@ internal enum XPathTokenKind
     /// <summary>Keyword <c>coerce</c> (XPath 4.0).</summary>
     Coerce,
 
+    /// <summary>The two keywords <c>but with</c> as one operator token (XPath 4.0).</summary>
+    ButWith,
+
     /// <summary>Keyword <c>castable</c>.</summary>
     Castable,
 
