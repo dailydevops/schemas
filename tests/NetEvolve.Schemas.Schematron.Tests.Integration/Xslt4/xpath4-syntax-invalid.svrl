@@ -1,0 +1,13 @@
+<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl">
+  <svrl:active-pattern id="syntax" documents="{dir}/xpath4-syntax-invalid.xml" />
+  <svrl:fired-rule id="inventory" context="inventory" document="{dir}/xpath4-syntax-invalid.xml" />
+  <svrl:failed-assert id="braced-if" location="/*[local-name()='inventory' and namespace-uri()=''][1]" test="empty(if (count(item) gt 2) { 'many' })">
+    <svrl:text>An inventory holds at most two items.</svrl:text>
+  </svrl:failed-assert>
+  <svrl:failed-assert id="pipeline" location="/*[local-name()='inventory' and namespace-uri()=''][1]" test="(item/@id =&gt; string-join(',') -&gt; upper-case(.)) = 'I1,I2'">
+    <svrl:text>The ids must read I1,I2 after the pipeline.</svrl:text>
+  </svrl:failed-assert>
+  <svrl:failed-assert id="mapping-arrow" location="/*[local-name()='inventory' and namespace-uri()=''][1]" test="every $n in (item/@qty =!&gt; number()) satisfies $n gt 0">
+    <svrl:text>Every quantity must be positive.</svrl:text>
+  </svrl:failed-assert>
+</svrl:schematron-output>

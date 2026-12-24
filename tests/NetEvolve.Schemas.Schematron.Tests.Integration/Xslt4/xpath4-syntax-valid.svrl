@@ -1,0 +1,4 @@
+<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl">
+  <svrl:active-pattern id="syntax" documents="{dir}/xpath4-syntax-valid.xml" />
+  <svrl:fired-rule id="inventory" context="inventory" document="{dir}/xpath4-syntax-valid.xml" />
+</svrl:schematron-output>
