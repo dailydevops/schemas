@@ -185,13 +185,71 @@ public class XsltUsePackageWithParamTests
             b.WithParameter("p", "9")
         );
 
+    private const string StaticParam = "<xsl:param name=\"p\" static=\"yes\" select=\"1\"/>" + ReadP;
+
     [Test]
-    public async Task WithParam_ForAStaticParameter_IsRejectedAndNamed() =>
-        await AssertFails(
-            "<xsl:param name=\"p\" static=\"yes\" select=\"1\"/>" + ReadP,
+    public async Task WithParam_ForAStaticParameter_SuppliesTheValue() =>
+        await AssertPasses(StaticParam, Use(With("p", "select=\"5\"")), "f:p() = 5");
+
+    [Test]
+    public async Task StaticParameterWithoutAWithParam_KeepsItsDefault() =>
+        await AssertPasses(StaticParam, Use(string.Empty), "f:p() = 1");
+
+    [Test]
+    public async Task WithParam_ForAStaticParameter_SelectsDeclarationsOfThePackageByUseWhen() =>
+        await AssertPasses(
+            "<xsl:param name=\"p\" static=\"yes\" select=\"1\"/>"
+                + "<xsl:function name=\"f:w\" visibility=\"public\" use-when=\"$p = 5\"><xsl:sequence select=\"'five'\"/></xsl:function>"
+                + "<xsl:function name=\"f:w\" visibility=\"public\" use-when=\"$p != 5\"><xsl:sequence select=\"'other'\"/></xsl:function>",
             Use(With("p", "select=\"5\"")),
-            "static parameter 'p'"
+            "f:w() = 'five'"
         );
+
+    [Test]
+    public async Task WithParam_ForAStaticParameter_ConvertsToTheDeclaredType() =>
+        await AssertPasses(
+            "<xsl:param name=\"p\" static=\"yes\" as=\"xs:integer\" select=\"1\"/>" + ReadP,
+            Use(With("p", "select=\"3\"")),
+            "f:p() instance of xs:integer and f:p() = 3"
+        );
+
+    [Test]
+    public async Task WithParam_ForAStaticParameter_WithAValueOfAnotherType_IsAnError() =>
+        await AssertFails(
+            "<xsl:param name=\"p\" static=\"yes\" as=\"xs:integer\" select=\"1\"/>" + ReadP,
+            Use(With("p", "select=\"'x'\"")),
+            "p"
+        );
+
+    [Test]
+    public async Task WithParam_ForAStaticParameter_ReadsAStaticVariableOfTheUsingModule() =>
+        await AssertPasses(
+            StaticParam,
+            "<xsl:variable name=\"s\" static=\"yes\" select=\"40\"/>" + Use(With("p", "select=\"$s + 2\"")),
+            "f:p() = 42"
+        );
+
+    [Test]
+    public async Task WithParam_ForAStaticParameter_ReadingANonStaticGlobal_IsAnError() =>
+        await AssertFails(
+            StaticParam,
+            "<xsl:variable name=\"v\" select=\"40\"/>" + Use(With("p", "select=\"$v\"")),
+            "not defined in the static context"
+        );
+
+    [Test]
+    public async Task WithParam_ForAStaticParameter_AndAHostValue_RaiseXtse3013() =>
+        await AssertFails(StaticParam, Use(With("p", "select=\"5\"")), "XTSE3013", configure: b =>
+            b.WithParameter("p", "9")
+        );
+
+    [Test]
+    public async Task HostValue_ForAStaticParameter_WithoutAWithParam_StillWins() =>
+        await AssertPasses(StaticParam, Use(string.Empty), "f:p() = '9'", configure: b => b.WithParameter("p", "9"));
+
+    [Test]
+    public async Task WithParam_ForAStaticParameter_WithContent_IsRejectedAndNamed() =>
+        await AssertFails(StaticParam, Use("<xsl:with-param name=\"p\">5</xsl:with-param>"), "xsl:with-param 'p'");
 
     [Test]
     public async Task WithParam_WithContent_IsRejectedAndNamed() =>
