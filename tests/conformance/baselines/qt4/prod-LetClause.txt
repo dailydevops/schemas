@@ -16,7 +16,6 @@ prod-LetClause/let-map-011
 prod-LetClause/let-map-012
 prod-LetClause/let-map-016
 prod-LetClause/let-map-020
-prod-LetClause/let-map-022
 prod-LetClause/let-seq-007
 prod-LetClause/let-seq-011
 prod-LetClause/let-seq-012
