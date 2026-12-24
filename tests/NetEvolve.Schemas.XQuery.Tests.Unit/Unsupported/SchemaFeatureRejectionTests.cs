@@ -53,4 +53,30 @@ public class SchemaFeatureRejectionTests
         await Assert.That(import.Success).IsFalse();
         await Assert.That(import.Diagnostic.Code).IsEqualTo("XQST0009");
     }
+
+    // The declaration is read as the grammar has it first, so a syntax error wins over the missing feature.
+    [Test]
+    [Arguments("import schema namespace p := \"urn:x\"; 1")]
+    [Arguments("import schema namespace p \"urn:x\"; 1")]
+    [Arguments("import schema namespace = \"urn:x\"; 1")]
+    [Arguments("import schema default namespace \"urn:x\"; 1")]
+    [Arguments("import schema default element \"urn:x\"; 1")]
+    [Arguments("import schema \"urn:x\"")]
+    [Arguments("import schema \"urn:x\" at; 1")]
+    [Arguments("import schema \"urn:x\" at \"a.xsd\",; 1")]
+    [Arguments("import schema \"urn:x\" \"a.xsd\"; 1")]
+    [Arguments("import schema 1; 1")]
+    [Arguments("import schema; 1")]
+    public async Task ImportSchema_ThatIsNotValidSyntax_IsXPST0003(string query) =>
+        await Assert.That(Run(query).Code).IsEqualTo("XPST0003");
+
+    // A prefix bound to no namespace (XQST0057) and a redefined xml or xmlns prefix (XQST0070) are errors of the declaration itself.
+    [Test]
+    [Arguments("import schema namespace foo = \"\" at \"http://www.w3.org/\"; 1", "XQST0057")]
+    [Arguments("import schema namespace foo = \"\"; 1", "XQST0057")]
+    [Arguments("import schema namespace xml = \"http://www.example.org/\"; 1 + 2", "XQST0070")]
+    [Arguments("import schema namespace xmlns = \"http://www.example.org/\"; 1", "XQST0070")]
+    [Arguments("import schema namespace p = \"urn:x\"; 1", "XQST0009")]
+    public async Task ImportSchema_WithAnInvalidPrefixBinding_UsesTheSpecificCode(string query, string code) =>
+        await Assert.That(Run(query).Code).IsEqualTo(code);
 }

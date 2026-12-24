@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Unit.Flow.Pragma;
 
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XQuery.Compilation;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
 
 public class PragmaTests
@@ -20,8 +22,6 @@ public class PragmaTests
         await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
-    [Arguments("(# local:a #) { }")]
-    [Arguments("(# local:a #) (# local:b #) { }")]
     [Arguments("(# local:a #)")]
     [Arguments("(# local:a #) 1")]
     [Arguments("(# local:a #) { 1")]
@@ -36,6 +36,41 @@ public class PragmaTests
     [Arguments("( # )")]
     public async Task Pragma_WithoutAnEnclosedExpressionOrNotClosed_IsXPST0003(string query) =>
         await Assert.That(Run(query).Code).IsEqualTo("XPST0003");
+
+    // No pragma is supported and the braces are empty, so there is nothing to evaluate (XQST0079); no braces at all are a syntax error (above).
+    [Test]
+    [Arguments("(# local:a #) { }")]
+    [Arguments("(# local:a content #) {}")]
+    [Arguments("(# local:a #) (# local:b #) { }")]
+    public async Task Pragma_WithEmptyBraces_IsXQST0079(string query) =>
+        await Assert.That(Run(query).Code).IsEqualTo("XQST0079");
+
+    // The name of a pragma is expanded without a default namespace: an unprefixed name has no namespace to resolve (XQuery 1.0, section 3.14).
+    [Test]
+    [Arguments("(#name content #) {1}")]
+    [Arguments("(# name #) { 1 }")]
+    [Arguments("(# local:a #) (# name #) { 1 }")]
+    public async Task Pragma_WithoutAPrefix_IsXPST0081(string query) =>
+        await Assert.That(Run(query).Code).IsEqualTo("XPST0081");
+
+    [Test]
+    public async Task Pragma_WithAPrefixBoundToTheEmptyNamespace_IsXPST0081()
+    {
+        var context = XPathStaticContext.Default.ToBuilder().WithNamespace("empty", string.Empty).Build();
+        var bound = XQueryCompiler.TryCompile("(# empty:a #) { 1 }", context);
+
+        await Assert.That(bound.Success).IsFalse();
+        await Assert.That(bound.Diagnostic.Code).IsEqualTo("XPST0081");
+    }
+
+    [Test]
+    public async Task Pragma_WithAPrefixOfTheStaticContext_IsIgnored()
+    {
+        var context = XPathStaticContext.Default.ToBuilder().WithNamespace("ex", "urn:example").Build();
+        var compiled = XQueryCompiler.TryCompile("(# ex:a content #) { 1 + 1 }", context);
+
+        await Assert.That(compiled.Success).IsTrue();
+    }
 
     [Test]
     [Arguments("(# undeclared:pragma #) { 1 }")]
