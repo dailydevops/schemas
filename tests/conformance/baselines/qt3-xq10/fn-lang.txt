@@ -1,8 +1,5 @@
 fn-lang/K2-NodeLangFunc-1
 fn-lang/K2-NodeLangFunc-2
-fn-lang/K2-NodeLangFunc-3
 fn-lang/K2-NodeLangFunc-4
-fn-lang/K2-NodeLangFunc-5
-fn-lang/K2-NodeLangFunc-6
 fn-lang/cbcl-fn-lang-001
 fn-lang/fn-lang-1

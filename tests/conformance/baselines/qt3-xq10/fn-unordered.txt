@@ -1,3 +1,1 @@
 fn-unordered/cbcl-fn-unordered-002
-fn-unordered/fn-unordered-108
-fn-unordered/fn-unordered-109

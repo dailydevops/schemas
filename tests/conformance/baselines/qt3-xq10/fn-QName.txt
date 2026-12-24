@@ -1,9 +1,2 @@
-fn-QName/ExpandedQNameConstructFunc001
-fn-QName/ExpandedQNameConstructFunc002
-fn-QName/ExpandedQNameConstructFunc003
-fn-QName/ExpandedQNameConstructFunc004
-fn-QName/ExpandedQNameConstructFunc017
-fn-QName/ExpandedQNameConstructFunc018
-fn-QName/ExpandedQNameConstructFunc019
 fn-QName/ExpandedQNameConstructFunc020
 fn-QName/ExpandedQNameConstructFunc021

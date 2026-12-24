@@ -1,10 +1,5 @@
 prod-InstanceofExpr/K2-SeqExprInstanceOf-1
-prod-InstanceofExpr/K2-SeqExprInstanceOf-10
 prod-InstanceofExpr/K2-SeqExprInstanceOf-100
-prod-InstanceofExpr/K2-SeqExprInstanceOf-11
-prod-InstanceofExpr/K2-SeqExprInstanceOf-12
-prod-InstanceofExpr/K2-SeqExprInstanceOf-13
-prod-InstanceofExpr/K2-SeqExprInstanceOf-14
 prod-InstanceofExpr/K2-SeqExprInstanceOf-2
 prod-InstanceofExpr/K2-SeqExprInstanceOf-3
 prod-InstanceofExpr/K2-SeqExprInstanceOf-4
@@ -13,7 +8,4 @@ prod-InstanceofExpr/K2-SeqExprInstanceOf-6
 prod-InstanceofExpr/K2-SeqExprInstanceOf-7
 prod-InstanceofExpr/K2-SeqExprInstanceOf-72
 prod-InstanceofExpr/K2-SeqExprInstanceOf-73
-prod-InstanceofExpr/K2-SeqExprInstanceOf-8
-prod-InstanceofExpr/K2-SeqExprInstanceOf-9
-prod-InstanceofExpr/K2-SeqExprInstanceOf-98
 prod-InstanceofExpr/K2-SeqExprInstanceOf-99

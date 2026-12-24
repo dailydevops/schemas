@@ -33,7 +33,6 @@ prod-DirElemContent/Constr-cont-document-1
 prod-DirElemContent/Constr-cont-document-2
 prod-DirElemContent/Constr-cont-document-3
 prod-DirElemContent/Constr-cont-document-4
-prod-DirElemContent/Constr-cont-document-5
 prod-DirElemContent/Constr-cont-enclexpr-1
 prod-DirElemContent/Constr-cont-enclexpr-2
 prod-DirElemContent/Constr-cont-enclexpr-3
@@ -84,7 +83,6 @@ prod-DirElemContent/K2-DirectConElemContent-17
 prod-DirElemContent/K2-DirectConElemContent-25
 prod-DirElemContent/K2-DirectConElemContent-27
 prod-DirElemContent/K2-DirectConElemContent-28
-prod-DirElemContent/K2-DirectConElemContent-29
 prod-DirElemContent/K2-DirectConElemContent-30
 prod-DirElemContent/K2-DirectConElemContent-31
 prod-DirElemContent/K2-DirectConElemContent-32

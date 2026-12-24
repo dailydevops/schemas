@@ -54,12 +54,6 @@ prod-NameTest/K2-NameTest-90
 prod-NameTest/nametest-1
 prod-NameTest/nametest-10
 prod-NameTest/nametest-11
-prod-NameTest/nametest-12
-prod-NameTest/nametest-13
-prod-NameTest/nametest-14
-prod-NameTest/nametest-15
-prod-NameTest/nametest-16
-prod-NameTest/nametest-17
 prod-NameTest/nametest-18
 prod-NameTest/nametest-2
 prod-NameTest/nametest-3

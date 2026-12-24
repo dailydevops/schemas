@@ -6,4 +6,3 @@ op-boolean-equal/cbcl-boolean-equal-003
 op-boolean-equal/cbcl-boolean-equal-004
 op-boolean-equal/cbcl-boolean-equal-005
 op-boolean-equal/cbcl-boolean-equal-006
-op-boolean-equal/op-boolean-equal-17

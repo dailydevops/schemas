@@ -26,11 +26,6 @@ misc-CombinedErrorCodes/K-CombinedErrorCodes-5
 misc-CombinedErrorCodes/K-CombinedErrorCodes-6
 misc-CombinedErrorCodes/K-CombinedErrorCodes-9
 misc-CombinedErrorCodes/XPDY0002_02
-misc-CombinedErrorCodes/XPTY0004_01
-misc-CombinedErrorCodes/XPTY0004_02
-misc-CombinedErrorCodes/XPTY0004_05
-misc-CombinedErrorCodes/XPTY0004_06
-misc-CombinedErrorCodes/XPTY0004_07
 misc-CombinedErrorCodes/XPTY0004_08
 misc-CombinedErrorCodes/XPTY0004_09
 misc-CombinedErrorCodes/XPTY0004_28
@@ -54,7 +49,6 @@ misc-CombinedErrorCodes/XQDY0025_1
 misc-CombinedErrorCodes/XQDY0025_2
 misc-CombinedErrorCodes/XQDY0025_3
 misc-CombinedErrorCodes/XQDY0025_4
-misc-CombinedErrorCodes/XQDY0026
 misc-CombinedErrorCodes/XQDY0041
 misc-CombinedErrorCodes/XQDY0044_1
 misc-CombinedErrorCodes/XQDY0064
@@ -106,7 +100,6 @@ misc-CombinedErrorCodes/XQST0076
 misc-CombinedErrorCodes/XQST0079
 misc-CombinedErrorCodes/XQST0085
 misc-CombinedErrorCodes/XQST0088_1
-misc-CombinedErrorCodes/XQST0089
 misc-CombinedErrorCodes/XQST0090
 misc-CombinedErrorCodes/XQTY0024_1
 misc-CombinedErrorCodes/XQTY0024_2

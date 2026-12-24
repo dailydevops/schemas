@@ -1,0 +1,221 @@
+namespace NetEvolve.Schemas.XQuery.Construction.Computed;
+
+using System;
+using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Syntax.Lexer;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Registration;
+
+/// <summary>
+/// The feature file of the computed constructors (XQuery 1.0, section 3.7.3): its module initializer stages the primary expression handler that
+/// reads <c>element</c>, <c>attribute</c>, <c>document</c>, <c>text</c>, <c>comment</c>, and <c>processing-instruction</c> constructors, and the lowering.
+/// </summary>
+/// <remarks>
+/// The XPath 2.0 lexer knows neither braces nor these keywords as constructors: <c>{</c> and <c>}</c> are error tokens that the parser reads only when it
+/// consumes them, and the keywords are names. A keyword is a constructor only when a brace, or a name and a brace, follows it, which no XPath expression
+/// allows, so <c>element</c>, <c>text</c>, or <c>document</c> alone stays a name test. The handler decides on a copy of the parser and consumes
+/// nothing when it declines.
+/// </remarks>
+internal static class ComputedConstructorRegistration
+{
+    // The library registers its feature groups through a module initializer, as the XPath package does for its function groups.
+#pragma warning disable CA2255
+    [ModuleInitializer]
+    internal static void Stage()
+    {
+        XQueryExtensions.PrimaryExpressionHandlers.Stage(static builder =>
+            builder.Add(new ComputedConstructorHandler())
+        );
+        XQueryExtensions.Lowerings.Stage(static builder => builder.Add(ComputedConstructorLowering.Register));
+    }
+#pragma warning restore CA2255
+
+    private sealed class ComputedConstructorHandler : IPrimaryExpressionHandler
+    {
+        public bool TryParse(ref ExpressionParser parser, out Expression? expression)
+        {
+            expression = null;
+            if (!TryReadKeyword(ref parser, out var kind, out var keywordEnd))
+            {
+                return false;
+            }
+
+            var named =
+                kind
+                is ComputedConstructorKind.Element
+                    or ComputedConstructorKind.Attribute
+                    or ComputedConstructorKind.ProcessingInstruction;
+
+            // Decide on a copy: after the keyword comes a brace, or, for a named kind, a name and a brace.
+            var probe = parser;
+            probe.ResumeAt(keywordEnd);
+            if (named && !IsBrace(ref probe, '{') && TryReadName(ref probe, out _))
+            {
+                probe.ResumeAt(probe.Current.Span.End);
+            }
+
+            if (!IsBrace(ref probe, '{'))
+            {
+                return false;
+            }
+
+            var start = parser.Current.Span.Offset;
+            parser.ResumeAt(keywordEnd);
+            QualifiedName? literal = null;
+            Expression? nameExpression = null;
+            if (named && !IsBrace(ref parser, '{'))
+            {
+                _ = TryReadName(ref parser, out var token);
+                literal = CreateName(ref parser, token, kind);
+                parser.ResumeAt(token.Span.End);
+            }
+
+            if (named && literal is null)
+            {
+                nameExpression = ParseBraced(ref parser, allowEmpty: false)!;
+            }
+
+            // The enclosed content expression; empty braces are allowed for element, attribute, and processing instruction.
+            var content = ParseBraced(ref parser, allowEmpty: named);
+            expression = new ComputedConstructorExpression(
+                parser.SpanFrom(start),
+                kind,
+                literal,
+                nameExpression,
+                content
+            );
+            return true;
+        }
+
+        // `{` Expr? `}`; leaves the lexer behind the closing brace as after an operand.
+        private static Expression? ParseBraced(ref ExpressionParser parser, bool allowEmpty)
+        {
+            if (!IsBrace(ref parser, '{'))
+            {
+                throw parser.Failure();
+            }
+
+            parser.ResumeAt(parser.Current.Span.Offset + 1);
+            Expression? inner = null;
+            if (!(allowEmpty && IsBrace(ref parser, '}')))
+            {
+                inner = parser.ParseNestedExpr();
+            }
+
+            if (!IsBrace(ref parser, '}'))
+            {
+                throw parser.Failure();
+            }
+
+            parser.ResumeAt(parser.Current.Span.Offset + 1, afterOperand: true);
+            return inner;
+        }
+
+        private static bool IsBrace(ref ExpressionParser parser, char brace)
+        {
+            var offset = parser.Current.Span.Offset;
+            return parser.Current.Span.Length == 1 && offset < parser.Text.Length && parser.Text[offset] == brace;
+        }
+
+        // The current token is a keyword of a constructor when its text is one and no name character follows it.
+        private static bool TryReadKeyword(ref ExpressionParser parser, out ComputedConstructorKind kind, out int end)
+        {
+            kind = default;
+            var token = parser.Current;
+            end = token.Span.End;
+            var text = parser.TextOf(token);
+            if (text.Length == 0 || !char.IsLetter(text[0]))
+            {
+                return false;
+            }
+
+            if (text.SequenceEqual("element".AsSpan()))
+            {
+                kind = ComputedConstructorKind.Element;
+            }
+            else if (text.SequenceEqual("attribute".AsSpan()))
+            {
+                kind = ComputedConstructorKind.Attribute;
+            }
+            else if (text.SequenceEqual("document".AsSpan()))
+            {
+                kind = ComputedConstructorKind.Document;
+            }
+            else if (text.SequenceEqual("text".AsSpan()))
+            {
+                kind = ComputedConstructorKind.Text;
+            }
+            else if (text.SequenceEqual("comment".AsSpan()))
+            {
+                kind = ComputedConstructorKind.Comment;
+            }
+            else if (text.SequenceEqual("processing-instruction".AsSpan()))
+            {
+                kind = ComputedConstructorKind.ProcessingInstruction;
+            }
+            else
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        // A QName or NCName token, whatever keyword the lexer reports it as (`return`, `div`, and `for` are valid names).
+        private static bool TryReadName(ref ExpressionParser parser, out XPathToken token)
+        {
+            token = parser.Current;
+            var text = parser.TextOf(token);
+            if (text.Length == 0)
+            {
+                return false;
+            }
+
+            var colon = text.IndexOf(':');
+            return colon < 0
+                ? IsNcName(text)
+                : colon > 0 && IsNcName(text.Slice(0, colon)) && IsNcName(text.Slice(colon + 1));
+        }
+
+        private static bool IsNcName(ReadOnlySpan<char> text)
+        {
+            if (text.Length == 0 || !(char.IsLetter(text[0]) || text[0] == '_'))
+            {
+                return false;
+            }
+
+            foreach (var c in text)
+            {
+                if (!(char.IsLetterOrDigit(c) || c is '_' or '-' or '.'))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static QualifiedName CreateName(
+            ref ExpressionParser parser,
+            XPathToken token,
+            ComputedConstructorKind kind
+        )
+        {
+            var text = parser.TextOf(token).ToString();
+            var colon = text.AsSpan().IndexOf(':');
+
+            // The target of a processing instruction is an NCName.
+            if (kind == ComputedConstructorKind.ProcessingInstruction && colon >= 0)
+            {
+                throw parser.Failure();
+            }
+
+            return colon < 0
+                ? new QualifiedName(token.Span, null, text)
+                : new QualifiedName(token.Span, text.Substring(0, colon), text.Substring(colon + 1));
+        }
+    }
+}

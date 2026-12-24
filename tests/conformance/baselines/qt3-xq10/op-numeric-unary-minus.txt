@@ -1,3 +1,2 @@
 op-numeric-unary-minus/K2-NumericUnaryMinus-10
-op-numeric-unary-minus/K2-NumericUnaryMinus-8
 op-numeric-unary-minus/cbcl-numeric-unary-minus-001

@@ -105,7 +105,6 @@ prod-DirElemContent.namespace/K2-DirectConElemNamespace-56
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-57
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-58
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-59
-prod-DirElemContent.namespace/K2-DirectConElemNamespace-6
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-65
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-7
 prod-DirElemContent.namespace/K2-DirectConElemNamespace-71

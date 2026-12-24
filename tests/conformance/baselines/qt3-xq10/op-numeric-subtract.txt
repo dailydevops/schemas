@@ -4,7 +4,6 @@ op-numeric-subtract/cbcl-numeric-subtract-005
 op-numeric-subtract/cbcl-numeric-subtract-006
 op-numeric-subtract/cbcl-numeric-subtract-007
 op-numeric-subtract/cbcl-numeric-subtract-008
-op-numeric-subtract/op-numeric-subtract-1
 op-numeric-subtract/op-numeric-subtractmix2args-4
 op-numeric-subtract/op-numeric-subtractmix2args-5
 op-numeric-subtract/op-numeric-subtractmix2args-6

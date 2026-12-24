@@ -1,2 +1,1 @@
-op-numeric-unary-plus/K2-NumericUnaryPlus-1
 op-numeric-unary-plus/cbcl-numeric-unary-plus-001
