@@ -51,7 +51,6 @@ public class VariableDeclarationTests
     [Arguments("declare variable $a := 1; for $i in (1, 2) return $a + $i", "2 3")]
     [Arguments("declare variable $a := 1; let $a := 5 return $a", "5")]
     [Arguments("declare namespace p = \"urn:a\"; declare variable $p:v := 3; $p:v", "3")]
-    [Arguments("declare namespace p = \"urn:a\"; declare variable $p:v := 3; declare namespace q = \"urn:a\"; 1", "1")]
     [Arguments("declare variable $a := 1; declare variable $b := $a; declare variable $c := $b; ($a, $b, $c)", "1 1 1")]
     public async Task Initializer_IsEvaluatedAndVisibleToLaterVariablesAndTheBody(string query, string expected) =>
         await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));

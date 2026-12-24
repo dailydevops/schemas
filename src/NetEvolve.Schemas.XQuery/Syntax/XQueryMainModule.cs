@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Prolog.Setters;
+using NetEvolve.Schemas.XQuery.Prolog.Variables;
 
 /// <summary>A main module (XQuery 1.0, section 4.2): an optional version declaration, the prolog, and the query body.</summary>
 internal sealed class XQueryMainModule
@@ -14,12 +15,14 @@ internal sealed class XQueryMainModule
     /// <param name="body">The query body.</param>
     /// <param name="staticContext">The static context of the body: the context of the caller with the prolog applied.</param>
     /// <param name="settings">The static context components of the prolog that the engine keeps itself.</param>
+    /// <param name="variables">The global variables with their expanded names, in declaration order; <see langword="null"/> for none.</param>
     public XQueryMainModule(
         VersionDeclaration? versionDeclaration,
         IReadOnlyList<PrologDeclaration> prolog,
         Expression body,
         XPathStaticContext staticContext,
-        PrologSettings settings
+        PrologSettings settings,
+        IReadOnlyList<GlobalVariable>? variables = null
     )
     {
         VersionDeclaration = versionDeclaration;
@@ -27,6 +30,7 @@ internal sealed class XQueryMainModule
         Body = body;
         StaticContext = staticContext;
         Settings = settings;
+        Variables = variables ?? [];
     }
 
     /// <summary>Gets the version declaration, <see langword="null"/> when the query has none.</summary>
@@ -43,4 +47,7 @@ internal sealed class XQueryMainModule
 
     /// <summary>Gets the components of the static context that the XPath context has no place for: boundary-space, construction, ordering mode, empty order, copy-namespaces, and the options.</summary>
     public PrologSettings Settings { get; }
+
+    /// <summary>Gets the global variables of the prolog with their expanded names, in declaration order.</summary>
+    public IReadOnlyList<GlobalVariable> Variables { get; }
 }

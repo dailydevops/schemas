@@ -1,0 +1,37 @@
+namespace NetEvolve.Schemas.XQuery.Prolog.Variables;
+
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Types;
+
+/// <summary>A global variable of a module after its declaration was compiled: the expanded name, the host slot that references to it read, and how its value comes about.</summary>
+internal sealed class GlobalVariable
+{
+    /// <summary>Initializes a new instance of the <see cref="GlobalVariable"/> class.</summary>
+    /// <param name="declaration">The declaration.</param>
+    /// <param name="name">The expanded name.</param>
+    /// <param name="index">The position among the global variables of the module, which is the declaration order.</param>
+    public GlobalVariable(VariableDeclaration declaration, XPathQName name, int index)
+    {
+        Declaration = declaration;
+        Name = name;
+        Index = index;
+    }
+
+    /// <summary>Gets the declaration.</summary>
+    public VariableDeclaration Declaration { get; }
+
+    /// <summary>Gets the expanded name.</summary>
+    public XPathQName Name { get; }
+
+    /// <summary>Gets the position among the global variables of the module, which is the declaration order.</summary>
+    public int Index { get; }
+
+    /// <summary>Gets the host slot that a reference to the variable reads.</summary>
+    public int Slot => GlobalVariables.SlotBase + Index;
+
+    /// <summary>Gets the matcher of the declared type, <see langword="null"/> when the declaration has none.</summary>
+    public SequenceTypeMatcher? Type { get; internal set; }
+
+    /// <summary>Gets the compiled initializing expression, <see langword="null"/> for an external variable.</summary>
+    public XPathExpression? Initializer { get; internal set; }
+}

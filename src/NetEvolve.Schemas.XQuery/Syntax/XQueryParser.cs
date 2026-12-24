@@ -9,6 +9,7 @@ using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Prolog.Setters;
+using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Registration;
 
 /// <summary>
@@ -49,6 +50,7 @@ internal static class XQueryParser
 
             // The prolog is checked and applied before the body is read, so that its static errors win over the errors of a body that needs features of other work packages.
             var applied = PrologProcessor.Process(prolog, context ?? XPathStaticContext.Default);
+            var variables = GlobalVariables.Declare(prolog, applied.StaticContext);
             cursor.SkipBlanks();
 
             if (
@@ -73,7 +75,7 @@ internal static class XQueryParser
                 throw cursor.Failure("The query body ends before the end of the query.", end);
             }
 
-            module = new XQueryMainModule(version, prolog, body!, applied.StaticContext, applied.Settings);
+            module = new XQueryMainModule(version, prolog, body!, applied.StaticContext, applied.Settings, variables);
             diagnostic = default;
             return true;
         }
