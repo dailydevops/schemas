@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Xslt.Functions;
+﻿namespace NetEvolve.Schemas.Schematron.Xslt.Functions;
 
 using System;
 using NetEvolve.Schemas.Schematron.Seams;
@@ -41,6 +41,14 @@ internal static class XsltUseWhen
         ArgumentNullException.ThrowIfNull(problems);
 
         excluded = false;
+        if (IsNote(element, binding))
+        {
+            // xsl:note is documentation that is ignored wherever it stands (XSLT 4.0 draft, #2888); under xslt4 it is dropped
+            // with its subtree here, so every site that skips an excluded element skips the note too.
+            excluded = true;
+            return true;
+        }
+
         if (!TryGetStandardAttribute(element, UseWhen, out var text))
         {
             return true;
@@ -86,6 +94,16 @@ internal static class XsltUseWhen
             }
         }
     }
+
+    /// <summary>Tells whether an element is an <c>xsl:note</c> under the <c>xslt4</c> binding.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="binding">The binding, or <see langword="null"/> for none.</param>
+    /// <returns><see langword="true"/> for a note that the binding ignores.</returns>
+    internal static bool IsNote(XPathNode element, IQueryBinding? binding) =>
+        binding is not null
+        && element.Kind == XdmNodeKind.Element
+        && string.Equals(binding.Name, "xslt4", StringComparison.Ordinal)
+        && XsltElementReader.IsXslt(element.Node, "note");
 
     /// <summary>Evaluates the condition of a child of the element that a context compiles.</summary>
     /// <param name="context">The compile context; without a binding no condition is evaluated.</param>

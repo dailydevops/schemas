@@ -33,7 +33,6 @@ public class UnknownElementFallbackTests
     [Arguments("record")]
     [Arguments("record-type")]
     [Arguments("field")]
-    [Arguments("note")]
     [Arguments("package-location")]
     public async Task Xslt4_ElementOfXslt40WithFallback_IsRejectedWithAnErrorThatNamesIt(string name)
     {
