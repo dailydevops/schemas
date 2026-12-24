@@ -228,6 +228,7 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
     {
         grouping = null;
         var location = XsltElementResolver.LocationOf(context.Element, null);
+        var atomicEqual = QueryBindingNames.IsXslt4(binding.Name);
         if (which < 2)
         {
             if (!FlowCompile.TryCompileExpression(context, text, QueryExpressionKind.Value, out var key))
@@ -237,8 +238,8 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
 
             grouping =
                 which == 0
-                    ? new XsltGroupByGrouping(key, location, composite)
-                    : new XsltGroupAdjacentGrouping(key, location, composite);
+                    ? new XsltGroupByGrouping(key, location, composite, atomicEqual)
+                    : new XsltGroupAdjacentGrouping(key, location, composite, atomicEqual);
             return true;
         }
 

@@ -15,8 +15,13 @@ internal sealed class XsltGroupAdjacentGrouping : XsltGrouping
     private readonly QueryExpression _key;
     private readonly bool _composite;
 
-    internal XsltGroupAdjacentGrouping(QueryExpression key, DocumentLocation location, bool composite = false)
-        : base(location)
+    internal XsltGroupAdjacentGrouping(
+        QueryExpression key,
+        DocumentLocation location,
+        bool composite = false,
+        bool atomicEqual = false
+    )
+        : base(location, atomicEqual)
     {
         ArgumentNullException.ThrowIfNull(key);
 
