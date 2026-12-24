@@ -24,10 +24,24 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
     private const int SecondsPerHour = 3600;
     private const int SecondsPerDay = 86400;
 
+    // ulong.MaxValue / 10^scale - 1 for each scale the inline mapping accepts (0 to 18).
+    private static readonly ulong[] MaxSafeWhole = CreateMaxSafeWhole();
+
     internal XsdDuration(long months, XsdDecimal seconds)
     {
         Months = months;
         Seconds = seconds;
+    }
+
+    private static ulong[] CreateMaxSafeWhole()
+    {
+        var limits = new ulong[19];
+        for (var scale = 0; scale < limits.Length; scale++)
+        {
+            limits[scale] = (ulong.MaxValue / XsdDecimal.Pow10[scale]) - 1;
+        }
+
+        return limits;
     }
 
     /// <summary>Gets the signed number of months: twelve per year.</summary>
@@ -52,7 +66,7 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
     internal static XsdDuration Map(ReadOnlySpan<char> lexical, DurationLexical.Parts p)
     {
         var months = (p.Years * 12) + p.Months;
-        if (TryMapInline(lexical, p, out var inline))
+        if (TryMapInline(p, out var inline))
         {
             return new XsdDuration(p.Negative ? -months : months, inline);
         }
@@ -74,7 +88,7 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
     }
 
     // The common case: the second count and its fraction fit 64 bits, so no BigInteger is built.
-    private static bool TryMapInline(ReadOnlySpan<char> lexical, DurationLexical.Parts p, out XsdDecimal seconds)
+    private static bool TryMapInline(DurationLexical.Parts p, out XsdDecimal seconds)
     {
         seconds = default;
         const long Limit = 1_000_000_000_000;
@@ -87,14 +101,11 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
         var whole = (ulong)(
             (p.Days * SecondsPerDay) + (p.Hours * SecondsPerHour) + (p.Minutes * SecondsPerMinute) + p.Seconds
         );
-        ulong fraction = 0;
-        foreach (var c in lexical.Slice(p.FractionStart, scale))
-        {
-            fraction = (fraction * 10) + (ulong)(c - '0');
-        }
-
+        var fraction = p.FractionValue;
         var factor = XsdDecimal.Pow10[scale];
-        if (whole > (ulong.MaxValue - fraction) / factor)
+
+        // fraction < factor, so a whole count up to the per-scale limit cannot overflow; only the rest needs the exact check.
+        if (whole > MaxSafeWhole[scale] && whole > (ulong.MaxValue - fraction) / factor)
         {
             return false;
         }
