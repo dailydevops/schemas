@@ -271,4 +271,22 @@ public class ComputedConstructorTests
         );
         await Assert.That(failure.Diagnostic.Code).IsEqualTo("{urn:netevolve:schemas:xpath}XP0010");
     }
+
+    [Test]
+    [Arguments("for $i in 1 to 100 return text { \"\" }")]
+    [Arguments("for $i in 1 to 100 return text { \"a\" }")]
+    public async Task TextConstructor_ExceedingTheWorkBudget_StopsTheEvaluation(string query)
+    {
+        var compiled = NetEvolve.Schemas.XQuery.Compilation.XQueryCompiler.TryCompile(query);
+        await Assert.That(compiled.Success).IsTrue();
+
+        using var context = new NetEvolve.Schemas.XPath.Context.XPathEvaluationContext
+        {
+            WorkBudget = new NetEvolve.Schemas.XPath.Limits.XPathWorkBudget(20),
+        };
+        var failure = Assert.Throws<NetEvolve.Schemas.XPath.Errors.XPathException>(() =>
+            compiled.Program!.Evaluate(context)
+        );
+        await Assert.That(failure.Diagnostic.Code).IsEqualTo("{urn:netevolve:schemas:xpath}XP0010");
+    }
 }
