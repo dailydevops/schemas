@@ -3,10 +3,12 @@ namespace NetEvolve.Schemas.XQuery.Syntax;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Prolog.Setters;
 using NetEvolve.Schemas.XQuery.Registration;
 
 /// <summary>
@@ -26,13 +28,15 @@ internal static class XQueryParser
     /// <param name="module">The module when the query is valid, otherwise <see langword="null"/>.</param>
     /// <param name="diagnostic">The diagnostic when the query is not valid.</param>
     /// <param name="maxNestingDepth">The deepest nesting of expressions accepted, as the static context configures it.</param>
+    /// <param name="context">The static context of the caller, <see langword="null"/> for <see cref="XPathStaticContext.Default"/>; the prolog is applied on top of it.</param>
     /// <returns><see langword="true"/> when the query is valid.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static bool TryParse(
         string text,
         out XQueryMainModule? module,
         out XPathDiagnostic diagnostic,
-        int maxNestingDepth = XPathParser.MaxNestingDepth
+        int maxNestingDepth = XPathParser.MaxNestingDepth,
+        XPathStaticContext? context = null
     )
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -42,6 +46,9 @@ internal static class XQueryParser
             var cursor = new PrologCursor(text, 0);
             var version = ReadVersionDeclaration(cursor);
             var prolog = ReadPrologDeclarations(cursor);
+
+            // The prolog is checked and applied before the body is read, so that its static errors win over the errors of a body that needs features of other work packages.
+            var applied = PrologProcessor.Process(prolog, context ?? XPathStaticContext.Default);
             cursor.SkipBlanks();
 
             if (
@@ -66,7 +73,7 @@ internal static class XQueryParser
                 throw cursor.Failure("The query body ends before the end of the query.", end);
             }
 
-            module = new XQueryMainModule(version, prolog, body!);
+            module = new XQueryMainModule(version, prolog, body!, applied.StaticContext, applied.Settings);
             diagnostic = default;
             return true;
         }

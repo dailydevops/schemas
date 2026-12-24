@@ -1,6 +1,5 @@
 prod-NodeTest/K2-NodeTest-1
 prod-NodeTest/K2-NodeTest-2
-prod-NodeTest/K2-NodeTest-20
 prod-NodeTest/K2-NodeTest-21
 prod-NodeTest/K2-NodeTest-28
 prod-NodeTest/K2-NodeTest-31

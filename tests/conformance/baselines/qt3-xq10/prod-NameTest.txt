@@ -13,8 +13,6 @@ prod-NameTest/K2-NameTest-23
 prod-NameTest/K2-NameTest-30
 prod-NameTest/K2-NameTest-31
 prod-NameTest/K2-NameTest-32
-prod-NameTest/K2-NameTest-39
-prod-NameTest/K2-NameTest-40
 prod-NameTest/K2-NameTest-47
 prod-NameTest/K2-NameTest-48
 prod-NameTest/K2-NameTest-49

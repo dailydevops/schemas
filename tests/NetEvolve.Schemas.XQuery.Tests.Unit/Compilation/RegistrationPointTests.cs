@@ -36,7 +36,7 @@ public class RegistrationPointTests
     public async Task PrologDeclaration_NotTakenByAnyParser_FallsBackToTheBodyAndFails()
     {
         await Assert.That(Run("declare nothing-registered \"x\"; 1").Code).IsEqualTo("XPST0003");
-        await Assert.That(Run("declare namespace a = \"urn:a\"; 1").Code).IsEqualTo("XPST0003");
+        await Assert.That(Run("declare nothing-registered namespace a = \"urn:a\"; 1").Code).IsEqualTo("XPST0003");
     }
 
     [Test]

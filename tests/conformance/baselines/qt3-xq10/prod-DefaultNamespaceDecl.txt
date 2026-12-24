@@ -1,8 +1,3 @@
-prod-DefaultNamespaceDecl/K-DefaultNamespaceProlog-1
-prod-DefaultNamespaceDecl/K-DefaultNamespaceProlog-2
-prod-DefaultNamespaceDecl/K-DefaultNamespaceProlog-3
-prod-DefaultNamespaceDecl/K-DefaultNamespaceProlog-4
-prod-DefaultNamespaceDecl/K-DefaultNamespaceProlog-5
 prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-1
 prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-10
 prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-11
@@ -35,11 +30,3 @@ prod-DefaultNamespaceDecl/default_namespace-019
 prod-DefaultNamespaceDecl/default_namespace-020
 prod-DefaultNamespaceDecl/default_namespace-021
 prod-DefaultNamespaceDecl/default_namespace-022
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-1
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-2
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-3
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-4
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-5
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-6
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-7
-prod-DefaultNamespaceDecl/defaultnamespacedeclerr-8

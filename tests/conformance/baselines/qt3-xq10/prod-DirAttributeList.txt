@@ -72,7 +72,6 @@ prod-DirAttributeList/K2-DirectConElemAttr-69
 prod-DirAttributeList/K2-DirectConElemAttr-70
 prod-DirAttributeList/K2-DirectConElemAttr-71
 prod-DirAttributeList/K2-DirectConElemAttr-72
-prod-DirAttributeList/K2-DirectConElemAttr-73
 prod-DirAttributeList/K2-DirectConElemAttr-74
 prod-DirAttributeList/K2-DirectConElemAttr-75
 prod-DirAttributeList/K2-DirectConElemAttr-76
