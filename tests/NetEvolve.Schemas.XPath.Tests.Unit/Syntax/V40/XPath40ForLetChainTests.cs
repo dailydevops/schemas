@@ -10,8 +10,8 @@ using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arithmetic;
 using static NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V30.XPath30Dump;
 
 /// <summary>
-/// The XPath 4.0 chaining of for and let clauses without an intermediate <c>return</c>:
-/// <c>ForLetReturn ::= ForExpr | LetExpr | "return" ExprSingle</c>.
+/// The XPath 4.0 chaining of for and let clauses without an intermediate <see langword="return"/>
+/// (production ForLetReturn: another for or let expression, or a return clause).
 /// </summary>
 public class XPath40ForLetChainTests
 {
