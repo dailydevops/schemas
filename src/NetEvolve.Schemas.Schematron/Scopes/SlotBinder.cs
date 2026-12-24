@@ -313,6 +313,12 @@ internal sealed class SlotBinder : ISlotBinder
             }
             else if (state == InProgress)
             {
+                // A read inside an inline function body happens when the function is called, not when the value is computed.
+                if (read == slot && value!.ReadsSlotOnlyInFunctionBody(slot))
+                {
+                    continue;
+                }
+
                 ReportCycle(read);
                 Mark(slot, Failed);
                 break;
@@ -335,7 +341,10 @@ internal sealed class SlotBinder : ISlotBinder
         var reads = declaration.Value is null ? default : declaration.Value.ReferencedSlots;
         for (var i = 0; i < reads.Length; i++)
         {
-            if (StateOf(reads[i]) != Bound)
+            if (
+                StateOf(reads[i]) != Bound
+                && !(reads[i] == slot && declaration.Value!.ReadsSlotOnlyInFunctionBody(slot))
+            )
             {
                 Mark(slot, Failed);
                 return;
@@ -489,6 +498,12 @@ internal sealed class SlotBinder : ISlotBinder
         }
         else if (_cycleReported)
         {
+            Mark(slot, Failed);
+        }
+        else if (_run.GetProblem() is { Constraint: "XTDE0640" })
+        {
+            // The value called a function that read the variable being computed (XSLT 4.0 self-reference that cannot terminate).
+            ReportCycle(slot);
             Mark(slot, Failed);
         }
         else

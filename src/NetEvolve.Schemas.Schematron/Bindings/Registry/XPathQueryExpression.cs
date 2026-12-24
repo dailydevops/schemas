@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Api;
 internal sealed class XPathQueryExpression : QueryExpression
 {
     private readonly int[] _slots;
+    private readonly int[] _deferred;
 
     internal XPathQueryExpression(
         XPathExpression expression,
@@ -18,7 +19,8 @@ internal sealed class XPathQueryExpression : QueryExpression
         int[] slots,
         XPathQName[] names,
         string? declaredType,
-        SequenceTypeCheck? typeCheck = null
+        SequenceTypeCheck? typeCheck = null,
+        int[]? deferredSlots = null
     )
     {
         ArgumentNullException.ThrowIfNull(expression);
@@ -28,6 +30,7 @@ internal sealed class XPathQueryExpression : QueryExpression
         Expression = expression;
         Location = location;
         _slots = slots;
+        _deferred = deferredSlots ?? [];
         Names = names;
         DeclaredType = declaredType;
         TypeCheck = typeCheck;
@@ -48,6 +51,8 @@ internal sealed class XPathQueryExpression : QueryExpression
 
     internal override ReadOnlySpan<int> ReferencedSlots => _slots;
 
+    internal override bool ReadsSlotOnlyInFunctionBody(int slot) => Array.IndexOf(_deferred, slot) >= 0;
+
     internal override QueryExpression At(DocumentLocation location) =>
-        new XPathQueryExpression(Expression, location, _slots, Names, DeclaredType, TypeCheck);
+        new XPathQueryExpression(Expression, location, _slots, Names, DeclaredType, TypeCheck, _deferred);
 }

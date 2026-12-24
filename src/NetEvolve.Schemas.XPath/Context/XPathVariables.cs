@@ -14,6 +14,9 @@ public sealed class XPathVariables
 
     internal XPathVariables() { }
 
+    /// <summary>Gets or sets the number of calls of an inline function whose late-bound host variable had no value at the call; the host reads it to tell a self-reference that cannot terminate from another unbound variable.</summary>
+    internal int LateUnbound { get; set; }
+
     /// <summary>Binds a variable to one item.</summary>
     /// <param name="name">The variable name.</param>
     /// <param name="value">The value.</param>
