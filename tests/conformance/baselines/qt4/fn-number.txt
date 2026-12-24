@@ -1,0 +1,6 @@
+fn-number/fn-numberdec1args-2a
+fn-number/fn-numberintg1args-2a
+fn-number/fn-numberlng1args-2a
+fn-number/fn-numbernint1args-2a
+fn-number/fn-numbernni1args-2a
+fn-number/fn-numberpint1args-2a

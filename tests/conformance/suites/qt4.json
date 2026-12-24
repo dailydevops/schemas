@@ -1,0 +1,7 @@
+{
+  "key": "qt4",
+  "url": "https://github.com/qt4cg/qt4tests/archive/722ef04708942469ad7c2891bc6101e7ee457a39.zip",
+  "sha256": "0c62a1eeb303d3b170ff2219da5bb7a08942e58fbc8c3b3fcb695a656bd17aa2",
+  "archive": "zip",
+  "subPath": "qt4tests-722ef04708942469ad7c2891bc6101e7ee457a39"
+}

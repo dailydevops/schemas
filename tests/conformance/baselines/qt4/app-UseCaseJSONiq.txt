@@ -1,0 +1,3 @@
+app-UseCaseJSONiq/JSONiq-1.1.1-b
+app-UseCaseJSONiq/JSONiq-1.1.4
+app-UseCaseJSONiq/JSONiq-1.1.5

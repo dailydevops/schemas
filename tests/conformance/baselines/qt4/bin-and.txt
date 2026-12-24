@@ -1,0 +1,11 @@
+bin-and/EXPath-binary-bitwise-and-001
+bin-and/EXPath-binary-bitwise-and-002
+bin-and/EXPath-binary-bitwise-and-003
+bin-and/EXPath-binary-bitwise-and-004
+bin-and/EXPath-binary-bitwise-and-005
+bin-and/EXPath-binary-bitwise-and-006
+bin-and/bin-and1
+bin-and/bin-and2
+bin-and/bin-and3
+bin-and/bin-and4
+bin-and/bin-and5

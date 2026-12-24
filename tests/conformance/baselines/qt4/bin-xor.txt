@@ -1,0 +1,12 @@
+bin-xor/EXPath-binary-bitwise-xor-001
+bin-xor/EXPath-binary-bitwise-xor-002
+bin-xor/EXPath-binary-bitwise-xor-003
+bin-xor/EXPath-binary-bitwise-xor-004
+bin-xor/EXPath-binary-bitwise-xor-005
+bin-xor/EXPath-binary-bitwise-xor-006
+bin-xor/bin-xor1
+bin-xor/bin-xor2
+bin-xor/bin-xor3
+bin-xor/bin-xor4
+bin-xor/bin-xor5
+bin-xor/bin-xor6

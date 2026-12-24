@@ -1,0 +1,8 @@
+bin-join/EXPath-binary-join-001
+bin-join/EXPath-binary-join-002
+bin-join/EXPath-binary-join-003
+bin-join/bin-join1
+bin-join/bin-join2
+bin-join/bin-join3
+bin-join/bin-join4
+bin-join/bin-join5

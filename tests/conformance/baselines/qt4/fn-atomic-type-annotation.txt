@@ -1,0 +1,6 @@
+fn-atomic-type-annotation/atomic-type-annotation-001
+fn-atomic-type-annotation/atomic-type-annotation-002
+fn-atomic-type-annotation/atomic-type-annotation-100
+fn-atomic-type-annotation/atomic-type-annotation-101
+fn-atomic-type-annotation/atomic-type-annotation-102
+fn-atomic-type-annotation/atomic-type-annotation-103

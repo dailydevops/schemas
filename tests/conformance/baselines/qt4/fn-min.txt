@@ -1,0 +1,17 @@
+fn-min/K-SeqMINFunc-14a
+fn-min/K-SeqMINFunc-18a
+fn-min/K-SeqMINFunc-19a
+fn-min/K-SeqMINFunc-21a
+fn-min/K-SeqMINFunc-23a
+fn-min/K-SeqMINFunc-38a
+fn-min/K2-SeqMINFunc-10a
+fn-min/K2-SeqMINFunc-9a
+fn-min/fn-min-16a
+fn-min/fn-min-40
+fn-min/fn-min-41
+fn-min/fn-min-42
+fn-min/fn-min-43
+fn-min/fn-min-44
+fn-min/fn-min-45
+fn-min/fn-min-8a
+fn-min/fn-min-9a

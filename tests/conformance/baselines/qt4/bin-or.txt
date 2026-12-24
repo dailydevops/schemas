@@ -1,0 +1,11 @@
+bin-or/EXPath-binary-bitwise-or-001
+bin-or/EXPath-binary-bitwise-or-002
+bin-or/EXPath-binary-bitwise-or-003
+bin-or/EXPath-binary-bitwise-or-004
+bin-or/EXPath-binary-bitwise-or-005
+bin-or/EXPath-binary-bitwise-or-006
+bin-or/bin-or1
+bin-or/bin-or2
+bin-or/bin-or3
+bin-or/bin-or4
+bin-or/bin-or5
