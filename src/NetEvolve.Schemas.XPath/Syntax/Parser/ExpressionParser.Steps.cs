@@ -264,12 +264,46 @@ internal ref partial struct ExpressionParser
             {
                 expression = ParseLookup(start, expression);
             }
+            else if (_v40 && _current.Kind == XPathTokenKind.MethodArrow)
+            {
+                expression = ParseMethodCall(start, expression);
+            }
             else
             {
                 return expression;
             }
         }
     }
+
+    // XPath 4.0 [MethodCall]: PostfixExpr "=?>" NCName MethodArgumentList. E =?> f(args) is
+    // let $m := E return $m?f($m, args): the operand is evaluated once and passed as the first argument. The
+    // variable name is not an NCName, so no variable of the query can clash with it.
+    private LetExpression ParseMethodCall(int start, Expression operand)
+    {
+        _ = Advance();
+        var nameToken = _current;
+        if (nameToken.Kind != XPathTokenKind.Name)
+        {
+            throw Unexpected();
+        }
+
+        _ = Advance();
+        var span = Span(start);
+        var variable = new QualifiedName(span, null, MethodCallVariable);
+        var lookup = new LookupExpression(
+            span,
+            new VariableReference(span, variable),
+            LookupKeyKind.Name,
+            TextOf(nameToken).ToString(),
+            null
+        );
+        var arguments = new List<Expression> { new VariableReference(span, variable) };
+        arguments.AddRange(ParseArguments().Items);
+        var call = new DynamicFunctionCall(Span(start), lookup, arguments);
+        return new LetExpression(Span(start), [new VariableBinding(span, variable, operand)], call);
+    }
+
+    private const string MethodCallVariable = "=?>";
 
     // XPath 3.0 [NamedFunctionRef]: an EQName, "#", and the arity; a reserved function name is not allowed.
     private NamedFunctionReference ParseNamedFunctionReference()
