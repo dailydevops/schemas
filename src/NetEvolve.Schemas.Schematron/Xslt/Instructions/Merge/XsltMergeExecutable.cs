@@ -220,7 +220,7 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
 
         var width = source.Keys.Length;
         var input = new MergeInput(index, items.Count, width);
-        using var key = new ItemBuffer(1);
+        using var key = XsltSorter.NewKeyBuffer(frame, source.Keys);
         for (var i = 0; i < items.Count; i++)
         {
             var item = items.Get(i);
@@ -244,7 +244,13 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
                 }
 
                 input.Values[(i * width) + k] = value;
-                input.Raw[(i * width) + k] = key.Count == 0 ? default : key.Get(0);
+                var raw = new XdmItem[key.Count];
+                for (var n = 0; n < raw.Length; n++)
+                {
+                    raw[n] = key.Get(n);
+                }
+
+                input.Raw[(i * width) + k] = raw;
             }
         }
 
