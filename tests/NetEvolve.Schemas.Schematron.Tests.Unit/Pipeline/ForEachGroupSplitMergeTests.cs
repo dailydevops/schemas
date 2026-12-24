@@ -92,6 +92,38 @@ public class ForEachGroupSplitMergeTests
     }
 
     [Test]
+    [Arguments("split-when=\"error()\"")]
+    [Arguments("merge-when=\"error()\"")]
+    public async Task SplitWhenAndMergeWhen_ErrorInTheCondition_IsReported(string attributes)
+    {
+        var result = Validate(Inline("xslt4", Group("(1, 2)", attributes), "x"), Document);
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Constraint).IsEqualTo("FOER0000");
+    }
+
+    [Test]
+    [Arguments("split-when=\"1 +\"")]
+    [Arguments("merge-when=\"1 +\"")]
+    public async Task SplitWhenAndMergeWhen_ExpressionThatDoesNotParse_IsACompileError(string attributes)
+    {
+        var failure = BuildFailure(
+            Wrap(
+                "<ns prefix=\"f\" uri=\"urn:f\"/><xsl:function name=\"f:run\">"
+                    + Group("(1, 2)", attributes)
+                    + "</xsl:function><pattern><rule context=\"doc\"><assert test=\"true()\">Failed.</assert></rule></pattern>",
+                $" queryBinding=\"xslt4\" schematronEdition=\"2025\" {Xsl} xmlns:f=\"urn:f\""
+            )
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task MergeWhen_ALaterGroup_CanBeTheFirstOfAMergingPair() =>
+        await AssertGroups("(1, 2, 3)", "merge-when=\"$group-a = 2 and $group-b = 3\"", "1|2 3");
+
+    [Test]
     public async Task SplitWhen_NotABooleanValue_IsAnError()
     {
         var result = Validate(Inline("xslt4", Group("(1, 2)", "split-when=\"(1, 2)\""), "x"), Document);
