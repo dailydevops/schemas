@@ -144,14 +144,21 @@ internal sealed class XsltDeclarations
                     schema.Namespaces,
                     out var name,
                     out var arity,
+                    out var minArity,
                     binding,
                     scopes.Scope(declaration.Element),
                     modules.Statics
                 )
-                && seen.Add((name, arity))
             )
             {
-                functions.Add(new XsltUserFunction(name, arity, owner));
+                // One signature per positional arity of the range: a call that omits trailing optional parameters resolves to the function.
+                for (var supplied = minArity; supplied <= arity; supplied++)
+                {
+                    if (seen.Add((name, supplied)))
+                    {
+                        functions.Add(new XsltUserFunction(name, supplied, owner));
+                    }
+                }
             }
         }
 
@@ -168,14 +175,20 @@ internal sealed class XsltDeclarations
                     schema.Namespaces,
                     out _,
                     out var originalArity,
+                    out var originalMin,
                     binding,
                     scopes.Scope(declaration.Element),
                     modules.Statics
                 )
-                && arities.Add(originalArity)
             )
             {
-                functions.Add(new XsltOriginalFunction(originalArity, originals));
+                for (var supplied = originalMin; supplied <= originalArity; supplied++)
+                {
+                    if (arities.Add(supplied))
+                    {
+                        functions.Add(new XsltOriginalFunction(supplied, originals));
+                    }
+                }
             }
         }
 
@@ -184,11 +197,44 @@ internal sealed class XsltDeclarations
             return;
         }
 
+        // The linker reads a function of a package by name and arity; the arity range is read again here, where the binding is known.
+        var minimums = new Dictionary<(string Owner, XPathQName Name, int Arity), int>();
+        foreach (var declaration in modules.Declarations)
+        {
+            if (
+                XsltElementReader.IsXslt(declaration.Element.Node, "function")
+                && XsltFunctionInstruction.TryReadSignature(
+                    declaration.Element,
+                    schema.Namespaces,
+                    out var declared,
+                    out var declaredArity,
+                    out var declaredMin,
+                    binding,
+                    scopes.Scope(declaration.Element),
+                    modules.Statics
+                )
+            )
+            {
+                minimums[(declaration.Owner, declared, declaredArity)] = declaredMin;
+            }
+        }
+
         foreach (var component in packages.ViewOf(owner))
         {
-            if (component.IsFunction && seen.Add((component.Name, component.Arity)))
+            if (!component.IsFunction)
             {
-                functions.Add(new XsltUserFunction(component.Name, component.Arity, component.Owner));
+                continue;
+            }
+
+            var min = minimums.TryGetValue((component.Owner, component.Name, component.Arity), out var found)
+                ? found
+                : component.Arity;
+            for (var supplied = min; supplied <= component.Arity; supplied++)
+            {
+                if (seen.Add((component.Name, supplied)))
+                {
+                    functions.Add(new XsltUserFunction(component.Name, supplied, component.Owner));
+                }
             }
         }
     }

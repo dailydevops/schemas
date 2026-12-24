@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// <c>xsl:param</c> in the head of an <c>xsl:function</c> (XSLT 2.0 section 10.3): a name and an optional <see langword="as"/> type, and no
-/// default value. It is a structural child: it is registered for <see cref="XsltPosition.Child"/>, so it is misplaced everywhere
+/// default value (under <c>xslt4</c>, <c>required="no"</c> allows one). It is a structural child: it is registered for <see cref="XsltPosition.Child"/>, so it is misplaced everywhere
 /// else, and the function reads it directly with <see cref="TryRead"/>. The entry is also the global <c>xsl:param</c> of a
 /// stylesheet (SCH-66, #252), registered for <see cref="XsltPosition.Declaration"/>: a top-level element, which has the schema or a
 /// stylesheet module as its parent, is read by <see cref="XsltGlobalCompile"/> and compiled by the planner of the scopes.
@@ -70,14 +70,55 @@ internal sealed class XsltParamInstruction : IXsltInstruction
         parameter = null!;
         var ok = XsltElementReader.TryReadVariableName(context.Problems, element, "xsl:param", out var name);
         ok &= TryReadType(context, element, name, out var type);
-        ok &= !HasDefaultValue(context, element);
+        var required = true;
+        if (QueryBindingNames.IsXslt4(context.Binding?.Name))
+        {
+            ok &= TryReadRequired(context, element, name, out required);
+        }
+
+        // A default value is allowed on an optional parameter only (XTSE0760); it is compiled by the function, which knows the scope.
+        ok &= required ? !HasDefaultValue(context, element) : true;
         if (!ok)
         {
             return false;
         }
 
-        parameter = new XsltFunctionParameter(name, slot, type, XsltElementResolver.LocationOf(element, null));
+        parameter = new XsltFunctionParameter(
+            name,
+            slot,
+            type,
+            XsltElementResolver.LocationOf(element, null),
+            required,
+            required ? default : element
+        );
         return true;
+    }
+
+    private static bool TryReadRequired(XsltCompileContext context, XPathNode element, string name, out bool required)
+    {
+        required = true;
+        if (!XsltElementReader.TryGetAttribute(element, "required", out var text))
+        {
+            return true;
+        }
+
+        switch (text.Trim())
+        {
+            case "yes" or "true" or "1":
+                return true;
+            case "no" or "false" or "0":
+                required = false;
+                return true;
+            default:
+                XsltProblems.Report(
+                    context.Problems,
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The value '{text}' of the required attribute of the parameter '{name}' is not a boolean (yes or no).",
+                    element,
+                    "XTSE0020"
+                );
+                return false;
+        }
     }
 
     private static bool TryReadType(

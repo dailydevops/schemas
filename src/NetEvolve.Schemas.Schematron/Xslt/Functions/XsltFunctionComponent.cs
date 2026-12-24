@@ -55,6 +55,26 @@ internal sealed class XsltFunctionComponent
     /// <summary>Gets the number of parameters.</summary>
     internal int Arity => Parameters.Count;
 
+    /// <summary>
+    /// Gets the lowest number of arguments a call supplies: the position of the last required parameter, so an optional parameter before
+    /// a required one is always supplied (XSLT 4.0 draft, "Function Name and Arity"; keyword arguments are not supported).
+    /// </summary>
+    internal int MinArity
+    {
+        get
+        {
+            for (var i = Parameters.Count - 1; i >= 0; i--)
+            {
+                if (Parameters[i].Required)
+                {
+                    return i + 1;
+                }
+            }
+
+            return 0;
+        }
+    }
+
     /// <summary>Gets the parameters in order.</summary>
     internal IReadOnlyList<XsltFunctionParameter> Parameters { get; }
 

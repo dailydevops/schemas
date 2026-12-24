@@ -85,18 +85,20 @@ internal sealed class XsltFunctionCaller
 
     /// <summary>Calls a function.</summary>
     /// <param name="function">The function.</param>
-    /// <param name="arguments">The arguments as evaluated, one sequence each; their number is the arity.</param>
+    /// <param name="arguments">The arguments as evaluated, one sequence each; their number is within the arity range of the function, and the parameters after the last argument take their default values.</param>
     /// <param name="result">The result when the status is <see cref="QueryStatus.Ok"/>.</param>
+    /// <param name="callerFocus">The focus of the call, which the default values of the omitted parameters are evaluated with; <see langword="null"/> for the focus of the frame.</param>
     /// <returns><see cref="QueryStatus.Problem"/> when a conversion, the body, or a limit failed; the problem is read with <see cref="GetProblem"/>.</returns>
     /// <exception cref="OperationCanceledException">The token of the caller is canceled.</exception>
     internal QueryStatus TryCall(
         XsltFunctionComponent function,
         ReadOnlySpan<XdmSequence> arguments,
-        out XdmSequence result
+        out XdmSequence result,
+        QueryFocus? callerFocus = null
     )
     {
         var entries = _depth.Entries;
-        var status = TryCallCore(function, arguments, out result);
+        var status = TryCallCore(function, arguments, out result, callerFocus);
         if (status == QueryStatus.Problem && _depth.Entries != entries)
         {
             _depth.NoteFailure();
@@ -108,11 +110,13 @@ internal sealed class XsltFunctionCaller
     private QueryStatus TryCallCore(
         XsltFunctionComponent function,
         ReadOnlySpan<XdmSequence> arguments,
-        out XdmSequence result
+        out XdmSequence result,
+        QueryFocus? callerFocus
     )
     {
         ArgumentNullException.ThrowIfNull(function);
-        ArgumentOutOfRangeException.ThrowIfNotEqual(arguments.Length, function.Arity);
+        ArgumentOutOfRangeException.ThrowIfLessThan(arguments.Length, function.MinArity);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(arguments.Length, function.Arity);
 
         result = XdmSequence.Empty;
         _cancellationToken.ThrowIfCancellationRequested();
@@ -133,7 +137,8 @@ internal sealed class XsltFunctionCaller
 
         // The body of a function has no focus (XSLT 2.0 section 10.3): a call from inside an iteration must not see the focus
         // of the iteration, and the iteration gets its focus back when the call ends.
-        var callerFocus = _frame.Focus;
+        var frameFocus = _frame.Focus;
+        var defaultFocus = callerFocus ?? frameFocus;
         var callerMerge = Merge;
         var callerFunction = Current;
         var callerOwner = _depth.Owner;
@@ -151,7 +156,7 @@ internal sealed class XsltFunctionCaller
 
             _run.EnterFunction();
             entered = true;
-            var status = Bind(function, arguments);
+            var status = Bind(function, arguments, defaultFocus);
             if (status != QueryStatus.Ok)
             {
                 return status;
@@ -167,7 +172,7 @@ internal sealed class XsltFunctionCaller
         }
         finally
         {
-            _frame.Focus = callerFocus;
+            _frame.Focus = frameFocus;
             Merge = callerMerge;
             Current = callerFunction;
             _depth.Owner = callerOwner;
@@ -209,7 +214,11 @@ internal sealed class XsltFunctionCaller
     /// <returns>The problem.</returns>
     internal SchematronProblem GetProblem() => _problem;
 
-    private QueryStatus Bind(XsltFunctionComponent function, ReadOnlySpan<XdmSequence> arguments)
+    private QueryStatus Bind(
+        XsltFunctionComponent function,
+        ReadOnlySpan<XdmSequence> arguments,
+        QueryFocus callerFocus
+    )
     {
         for (var i = 0; i < arguments.Length; i++)
         {
@@ -228,6 +237,55 @@ internal sealed class XsltFunctionCaller
             }
 
             _run.SetValue(parameter.Slot, in value);
+        }
+
+        return arguments.Length == function.Arity
+            ? QueryStatus.Ok
+            : BindDefaults(function, arguments.Length, callerFocus);
+    }
+
+    // The default value of an omitted parameter is evaluated like the initial value of a global variable, with the focus of the caller
+    // (XSLT 4.0 draft, "Parameters"); it is converted to the type of the parameter, which is a type error for an empty value that the type does not allow.
+    private QueryStatus BindDefaults(XsltFunctionComponent function, int supplied, QueryFocus callerFocus)
+    {
+        _frame.Focus = callerFocus;
+        try
+        {
+            for (var i = supplied; i < function.Arity; i++)
+            {
+                var parameter = function.Parameters[i];
+                if (parameter.Default is null)
+                {
+                    _run.SetValue(parameter.Slot, XdmSequence.Empty);
+                }
+                else if (parameter.Default.TryExecute(_frame, SinkForDepth()) == QueryStatus.Problem)
+                {
+                    return FailInRun();
+                }
+
+                if (!_run.TryGetValue(parameter.Slot, out var value))
+                {
+                    value = XdmSequence.Empty;
+                }
+
+                if (parameter.Type is { } type && !type.TryConvert(in value, out value, out var diagnostic))
+                {
+                    return Fail(
+                        new SchematronProblem(
+                            SchematronDiagnosticCodes.EvaluationFailed,
+                            $"The default value of the parameter '{parameter.Name}' of the function '{function.DisplayName}' does not match the required type '{type.Text}' (XTTE0790): {diagnostic.Message}",
+                            function.Location,
+                            diagnostic.Code
+                        )
+                    );
+                }
+
+                _run.SetValue(parameter.Slot, in value);
+            }
+        }
+        finally
+        {
+            _frame.Focus = XsltFunctionFocus.None;
         }
 
         return QueryStatus.Ok;

@@ -1318,7 +1318,9 @@ internal sealed partial class XsltModuleLinker
         component = default;
         if (kind == XsltComponentKind.Function)
         {
-            if (!XsltFunctionInstruction.TryReadSignature(item, _namespaces, out var functionName, out var arity))
+            if (
+                !XsltFunctionInstruction.TryReadSignature(item, _namespaces, out var functionName, out var arity, out _)
+            )
             {
                 return false;
             }

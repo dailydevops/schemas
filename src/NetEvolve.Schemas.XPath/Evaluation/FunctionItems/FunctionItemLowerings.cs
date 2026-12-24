@@ -61,7 +61,12 @@ internal static class FunctionItemLowerings
             throw XPathErrors.Exception(XPathErrorCodes.XQST0070, name.Location.Offset, name.Location.Length);
         }
 
-        var namespaceName = name.NamespaceUri ?? statics.DefaultFunctionNamespace;
+        var namespaceName = name.NamespaceUri
+            ?? (
+                name.Prefix is null
+                    ? statics.UnprefixedFunctionNamespace(name.LocalName, arity)
+                    : statics.DefaultFunctionNamespace
+            );
         if (name.Prefix is not null && !statics.TryResolveNamespace(name.Prefix, out namespaceName))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);

@@ -259,10 +259,31 @@ internal static class XsltModuleCompiler
             case XsltFunctionDeclaration function:
                 var name = function.Component.Name;
                 function.Component.Owner = declaration.Owner;
-                key = $"{declaration.Owner}|f|{name.NamespaceName}|{name.LocalName}|{function.Component.Arity}";
+                // One key per arity of the range, so a conflict names the module of the declaration that holds the same arity.
+                var prefix = $"{declaration.Owner}|f|{name.NamespaceName}|{name.LocalName}|";
+                var range = function.Component;
+                key = prefix + range.MinArity.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                for (var arity = range.MinArity; arity <= range.Arity; arity++)
+                {
+                    var arityKey = prefix + arity.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    if (winners.ContainsKey(arityKey))
+                    {
+                        key = arityKey;
+                        break;
+                    }
+                }
+
                 if (functions.TryAdd(function.Component, declaration.Precedence, out problem))
                 {
-                    Track(winners, key, declaration);
+                    for (var arity = range.MinArity; arity <= range.Arity; arity++)
+                    {
+                        Track(
+                            winners,
+                            prefix + arity.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                            declaration
+                        );
+                    }
+
                     return true;
                 }
 
