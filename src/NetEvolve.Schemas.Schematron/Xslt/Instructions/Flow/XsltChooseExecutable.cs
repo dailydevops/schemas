@@ -51,7 +51,7 @@ internal sealed class XsltChooseExecutable : XsltExecutable, IXsltSlotReader, IX
 
             if (value)
             {
-                return _branches[i].Body.TryExecute(frame, sink);
+                return _branches[i].Run(frame, sink, true);
             }
         }
 
