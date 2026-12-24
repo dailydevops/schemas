@@ -435,6 +435,19 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         foreach (var binding in node.Bindings)
         {
             var source = Infer(binding.Source);
+            if (binding.Kind is not null)
+            {
+                // XPath 4.0: the number of members or entries is not known statically, and the variables hold any value.
+                occurrence = StaticOccurrences.Product(occurrence, StaticOccurrence.ZeroOrMore);
+                _environment.Bind(binding.Name, StaticType.AnyItems);
+                if (binding.ValueName is not null)
+                {
+                    _environment.Bind(binding.ValueName, StaticType.AnyItems);
+                }
+
+                continue;
+            }
+
             occurrence = StaticOccurrences.Product(occurrence, source.Quantifier);
             _environment.Bind(binding.Name, Focus(source));
         }

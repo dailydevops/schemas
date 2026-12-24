@@ -177,10 +177,95 @@ internal ref partial struct ExpressionParser
     private ForExpression ParseFor()
     {
         var start = Advance().Span.Offset;
-        var bindings = ParseBindings(XPathTokenKind.In, true);
+        var bindings = _v40 ? ParseForBindings() : ParseBindings(XPathTokenKind.In, true);
         Expect(XPathTokenKind.Return);
         var result = ParseExprSingle();
         return new ForExpression(Span(start), bindings, result);
+    }
+
+    // XPath 4.0 [ForClause]: each binding is an item binding, "member $m" over an array, or "key $k" and "value $v" over a map.
+    private List<VariableBinding> ParseForBindings()
+    {
+        List<VariableBinding> bindings = [];
+        do
+        {
+            var start = _current.Span.Offset;
+            var kind = BindingKeyword();
+            if (kind is null)
+            {
+                bindings.Add(ParseItemBinding(start));
+                continue;
+            }
+
+            _ = Advance();
+            var (name, type, position) = ParseBoundVariable();
+            QualifiedName? valueName = null;
+            SequenceType? valueType = null;
+            QualifiedName? valuePosition = null;
+            if (kind == ForBindingKind.Key && BindingKeyword() == ForBindingKind.Value)
+            {
+                _ = Advance();
+                (valueName, valueType, valuePosition) = ParseBoundVariable();
+                kind = ForBindingKind.KeyValue;
+            }
+
+            Expect(XPathTokenKind.In);
+            var source = ParseExprSingle();
+            bindings.Add(
+                new VariableBinding(
+                    Span(start),
+                    name,
+                    source,
+                    type,
+                    position,
+                    kind,
+                    valueName,
+                    valueType,
+                    valuePosition
+                )
+            );
+        } while (Accept(XPathTokenKind.Comma));
+
+        return bindings;
+    }
+
+    private VariableBinding ParseItemBinding(int start)
+    {
+        var (name, type, position) = ParseBoundVariable();
+        Expect(XPathTokenKind.In);
+        var source = ParseExprSingle();
+        return new VariableBinding(Span(start), name, source, type, position);
+    }
+
+    // The keyword member, key, or value of a for binding: a name that is followed by a variable.
+    private ForBindingKind? BindingKeyword()
+    {
+        if (_current.Kind != XPathTokenKind.Name || PeekKind() != XPathTokenKind.Dollar)
+        {
+            return null;
+        }
+
+        var text = TextOf(_current);
+        return text.SequenceEqual("member") ? ForBindingKind.Member
+            : text.SequenceEqual("key") ? ForBindingKind.Key
+            : text.SequenceEqual("value") ? ForBindingKind.Value
+            : null;
+    }
+
+    // VarNameAndType PositionalVar?
+    private (QualifiedName Name, SequenceType? Type, QualifiedName? Position) ParseBoundVariable()
+    {
+        Expect(XPathTokenKind.Dollar);
+        var name = ParseVariableName();
+        var type = Accept(XPathTokenKind.As) ? ParseSequenceType() : null;
+        QualifiedName? position = null;
+        if (Accept(XPathTokenKind.AtKeyword))
+        {
+            Expect(XPathTokenKind.Dollar);
+            position = ParseVariableName();
+        }
+
+        return (name, type, position);
     }
 
     // XPath 3.0 [LetExpr]: the bindings use ":=" instead of "in".

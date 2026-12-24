@@ -163,11 +163,30 @@ internal static class FlowLowerings
             ? null
             : (IDisposable)context.DeclareVariable(binding.Position);
         XPathQName? position = binding.Position is null ? null : context.ResolveVariable(binding.Position);
+
+        // XPath 4.0: the value variable of "for key $k value $v" and its position variable follow the key variable.
+        StructuredBinding? structured = null;
+        using var valueScope = binding.ValueName is null
+            ? null
+            : (IDisposable)context.DeclareVariable(binding.ValueName);
+        using var valuePositionScope = binding.ValuePosition is null
+            ? null
+            : (IDisposable)context.DeclareVariable(binding.ValuePosition);
+        if (binding.Kind is { } kind)
+        {
+            structured = new StructuredBinding(
+                kind,
+                binding.ValueName is null ? null : context.ResolveVariable(binding.ValueName),
+                binding.ValueType is null ? null : SequenceTypeMatcher.Create(binding.ValueType, context.StaticContext),
+                binding.ValuePosition is null ? null : context.ResolveVariable(binding.ValuePosition)
+            );
+        }
+
         var body =
             node.Bindings.Count == 1
                 ? context.Lower(node.Return)
                 : context.Lower(new ForExpression(node.Location, Tail(node.Bindings), node.Return));
-        return new ForNode(name, source, body, node.Location, position, itemType, binding.Location);
+        return new ForNode(name, source, body, node.Location, position, itemType, binding.Location, structured);
     }
 
     private static QuantifiedNode LowerQuantified(QuantifiedExpression node, LoweringContext context)
