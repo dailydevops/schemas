@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Loading.XInclude;
+namespace NetEvolve.Schemas.XPath.XInclude;
 
 using System;
 using System.Collections.Generic;

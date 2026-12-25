@@ -3,10 +3,10 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.Suite;
 using NetEvolve.Schemas.Conformance.Results;
 using NetEvolve.Schemas.Resources.FileSystem;
 using NetEvolve.Schemas.Schematron.Loading;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.XPath.XInclude;
 
 /// <summary>
 /// Runs the cases of the W3C XInclude test suite through the XInclude resolver of the Schematron loader and compares the merged tree
@@ -107,11 +107,11 @@ internal static class XIncludeRunner
         {
             var tree = XmlDocumentLoader.Load(
                 File.ReadAllBytes(path),
-                IncludeFetcher.EntityOptions(ValidationLimits.Default),
+                XIncludeFetcher.EntityOptions(ValidationLimits.Default),
                 new Uri(systemId)
             );
             var problems = new FakeProblemSink();
-            var inclusion = new XIncludeResolver(resolver, ValidationLimits.Default);
+            var inclusion = new XIncludeResolver(resolver, ValidationLimits.Default, IncludeProblems.Codes);
             if (!inclusion.TryResolve(tree.Document, systemId, problems, cancellationToken, out merged))
             {
                 return xcase.Type == XIncludeCaseType.Error
@@ -139,7 +139,7 @@ internal static class XIncludeRunner
         {
             var reference = XmlDocumentLoader.Load(
                 File.ReadAllBytes(Path.Combine(root, outputPath)),
-                IncludeFetcher.EntityOptions(ValidationLimits.Default)
+                XIncludeFetcher.EntityOptions(ValidationLimits.Default)
             );
             expected = XIncludeCanonicalForm.Of(reference.Document);
         }

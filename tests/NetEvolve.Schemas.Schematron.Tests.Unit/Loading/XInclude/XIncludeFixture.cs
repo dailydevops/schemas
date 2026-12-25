@@ -5,11 +5,12 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
+using NetEvolve.Schemas.Schematron.Loading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.XInclude;
 
 /// <summary>The documents, the resolve call, and the tree dump of the XInclude tests.</summary>
 internal static class XIncludeFixture
@@ -34,8 +35,14 @@ internal static class XIncludeFixture
     )
     {
         var problems = new FakeProblemSink();
-        var resolver = new XIncludeResolver(resources, limits ?? ValidationLimits.Default);
-        var ok = resolver.TryResolve(Load(xml), systemId, problems, CancellationToken.None, out var result);
+        var resolver = new XIncludeResolver(resources, limits ?? ValidationLimits.Default, IncludeProblems.Codes);
+        var ok = resolver.TryResolve(
+            Load(xml),
+            systemId,
+            IncludeProblems.Sink(problems),
+            CancellationToken.None,
+            out var result
+        );
         return new Outcome(ok, result, problems.Problems);
     }
 

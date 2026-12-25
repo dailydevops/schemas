@@ -2,9 +2,10 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 
 using System.Globalization;
 using NetEvolve.Schemas.Resources;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
+using NetEvolve.Schemas.Schematron.Loading;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
+using NetEvolve.Schemas.XPath.XInclude;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.XIncludeFixture;
 
 public class XIncludeErrorTests
@@ -356,7 +357,7 @@ public class XIncludeErrorTests
 #else
         source.Cancel();
 #endif
-        var resolver = new XIncludeResolver(files, ValidationLimits.Default);
+        var resolver = new XIncludeResolver(files, ValidationLimits.Default, IncludeProblems.Codes);
         var document = Load(Doc(Inc("p.xml")));
         var problems = new FakeProblemSink();
 
@@ -421,7 +422,7 @@ public class XIncludeErrorTests
         cancellationToken.ThrowIfCancellationRequested();
         using var source = new CancellationTokenSource();
         await source.CancelAsync();
-        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default);
+        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default, IncludeProblems.Codes);
         var document = Load(DoubledChain(3));
         var problems = new FakeProblemSink();
 

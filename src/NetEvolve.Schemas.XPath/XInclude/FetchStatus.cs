@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Loading;
+namespace NetEvolve.Schemas.XPath.XInclude;
 
 /// <summary>The outcome of fetching the resource of one include.</summary>
 internal enum FetchStatus : byte
