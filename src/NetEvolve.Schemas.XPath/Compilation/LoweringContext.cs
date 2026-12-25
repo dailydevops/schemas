@@ -120,6 +120,19 @@ internal sealed class LoweringContext
     /// <summary>Gets the static context.</summary>
     public XPathStaticContext StaticContext { get; private set; }
 
+    /// <summary>Replaces the static context for the lowering of a nested scope, such as the content of a direct element constructor with namespace declarations.</summary>
+    /// <param name="staticContext">The static context of the scope.</param>
+    /// <returns>The static context to restore when the scope ends.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="staticContext"/> is <see langword="null"/>.</exception>
+    internal XPathStaticContext EnterStaticContext(XPathStaticContext staticContext)
+    {
+        ArgumentNullException.ThrowIfNull(staticContext);
+
+        var previous = StaticContext;
+        StaticContext = staticContext;
+        return previous;
+    }
+
     /// <summary>Lowers a node through the lowering registered for its kind.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The executable node.</returns>

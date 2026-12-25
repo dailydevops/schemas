@@ -1,6 +1,1 @@
-prod-CompPIConstructor/Constr-comppi-compname-13
-prod-CompPIConstructor/Constr-comppi-compname-16
-prod-CompPIConstructor/Constr-comppi-enclexpr-2
-prod-CompPIConstructor/Constr-comppi-enclexpr-4
-prod-CompPIConstructor/cbcl-constr-comppi-001
 prod-CompPIConstructor/cbcl-constr-comppi-002

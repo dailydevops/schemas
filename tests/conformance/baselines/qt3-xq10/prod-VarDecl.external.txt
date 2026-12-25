@@ -1,11 +1,3 @@
-prod-VarDecl.external/K2-ExternalVariablesWith-23
-prod-VarDecl.external/K2-ExternalVariablesWithout-10
-prod-VarDecl.external/K2-ExternalVariablesWithout-12
-prod-VarDecl.external/K2-ExternalVariablesWithout-13
-prod-VarDecl.external/K2-ExternalVariablesWithout-19
-prod-VarDecl.external/K2-ExternalVariablesWithout-20
-prod-VarDecl.external/K2-ExternalVariablesWithout-21
-prod-VarDecl.external/K2-ExternalVariablesWithout-22
 prod-VarDecl.external/extvardeclwithouttype-24
 prod-VarDecl.external/extvardeclwithtype-23
 prod-VarDecl.external/extvardeclwithtype-24

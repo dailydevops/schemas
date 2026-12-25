@@ -127,6 +127,11 @@ internal static partial class Qt3Xq10Selector
                     "xml-version",
                     "1.1"
                 ),
+                // XML 1.0 up to the fourth edition has narrower name characters; the names of the engine follow the fifth edition.
+                "xml-version" when Array.TrueForAll(tokens, static t => t == "1.0:4-") => Qt3Xq10Exclusions.Find(
+                    "xml-version",
+                    "1.0:4-"
+                ),
                 // Only XSD 1.0 is supported; an XSD 1.1 only case is not applicable.
                 "xsd-version" when Array.IndexOf(tokens, "1.0") < 0 => Qt3Xq10Exclusions.Find("xsd-version", "1.1"),
                 // NFC, NFD, NFKC, NFKD and FULLY-NORMALIZED are supported (DEF-75, #87); a case for another form is not applicable.

@@ -1,3 +1,2 @@
-fn-not/cbcl-not-001
 fn-not/cbcl-not-004
 fn-not/cbcl-not-005

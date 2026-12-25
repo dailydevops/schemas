@@ -1,4 +1,3 @@
-op-numeric-divide/K2-NumericDivide-17
 op-numeric-divide/cbcl-numeric-divide-001
 op-numeric-divide/cbcl-numeric-divide-002
 op-numeric-divide/cbcl-numeric-divide-003
@@ -13,9 +12,3 @@ op-numeric-divide/cbcl-numeric-divide-011
 op-numeric-divide/cbcl-numeric-divide-012
 op-numeric-divide/cbcl-numeric-divide-013
 op-numeric-divide/cbcl-numeric-divide-014
-op-numeric-divide/op-numeric-dividemix2args-4
-op-numeric-divide/op-numeric-dividemix2args-5
-op-numeric-divide/op-numeric-dividemix2args-6
-op-numeric-divide/op-numeric-dividemix2args-7
-op-numeric-divide/op-numeric-dividemix2args-8
-op-numeric-divide/op-numeric-dividemix2args-9

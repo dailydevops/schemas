@@ -1,7 +1,0 @@
-prod-AxisStep.preceding-sibling/K2-preceding-siblingAxis-1
-prod-AxisStep.preceding-sibling/K2-preceding-siblingAxis-2
-prod-AxisStep.preceding-sibling/K2-preceding-siblingAxis-3
-prod-AxisStep.preceding-sibling/K2-preceding-siblingAxis-4
-prod-AxisStep.preceding-sibling/K2-preceding-siblingAxis-5
-prod-AxisStep.preceding-sibling/preceding-sibling-21
-prod-AxisStep.preceding-sibling/preceding-sibling-attr

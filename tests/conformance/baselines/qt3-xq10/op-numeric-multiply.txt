@@ -25,9 +25,3 @@ op-numeric-multiply/cbcl-numeric-multiply-024
 op-numeric-multiply/cbcl-numeric-multiply-025
 op-numeric-multiply/cbcl-numeric-multiply-026
 op-numeric-multiply/cbcl-numeric-multiply-027
-op-numeric-multiply/op-numeric-multiplymix2args-4
-op-numeric-multiply/op-numeric-multiplymix2args-5
-op-numeric-multiply/op-numeric-multiplymix2args-6
-op-numeric-multiply/op-numeric-multiplymix2args-7
-op-numeric-multiply/op-numeric-multiplymix2args-8
-op-numeric-multiply/op-numeric-multiplymix2args-9

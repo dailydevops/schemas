@@ -20,7 +20,10 @@ internal ref partial struct ExpressionParser
             case XPathTokenKind.Slash:
                 _ = Advance();
                 var rootedStart = Mark();
-                if (StartsStep(_current.Kind))
+
+                // A host that reads `<` as the start of a constructor (XQuery 1.0, A.3.1, the leading lone slash): behind the slash it starts a step,
+                // and the host handler or the parser rejects what is no constructor, so `/ < 5` is XPST0003.
+                if (StartsStep(_current.Kind) || (_extension is not null && _current.Kind == XPathTokenKind.Less))
                 {
                     ParseRelativeSteps();
                 }

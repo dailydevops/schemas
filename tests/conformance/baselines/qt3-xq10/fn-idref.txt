@@ -1,5 +1,2 @@
 fn-idref/cbcl-idref-001
-fn-idref/cbcl-idref-002
 fn-idref/cbcl-idref-003
-fn-idref/fn-idref-dtd-24
-fn-idref/fn-idref-dtd-8

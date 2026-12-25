@@ -68,8 +68,12 @@ public class Qt3Xq10LinkTests
         await Assert.That(Qt3Xq10Links.IssueFor($"{testSet}/case-1", "")).IsEqualTo(issue);
 
     [Test]
-    public async Task IssueFor_QueryWithAConstructor_IsTheIssueOfTheConstructorSliceWhateverTheSet() =>
-        await Assert.That(Qt3Xq10Links.IssueFor("fn-id/id-1", "<a>{1}</a>")).IsEqualTo(2799);
+    public async Task IssueFor_QueryWithADirectComment_IsTheIssueOfTheDirectCommentSliceWhateverTheSet() =>
+        await Assert.That(Qt3Xq10Links.IssueFor("fn-id/id-1", "<a>{1}<!-- c --></a>")).IsEqualTo(2800);
+
+    [Test]
+    public async Task IssueFor_DirectElementQuery_HasNoSliceThatOwnsIt() =>
+        await Assert.That(Qt3Xq10Links.IssueFor("fn-id/id-1", "<a>{1}</a>")).IsNull();
 
     [Test]
     public async Task IssueFor_PrologSetterQuery_IsOwnedByNoSliceBecauseTheSetterSliceIsDone() =>

@@ -1,16 +1,4 @@
-prod-CompTextConstructor/Constr-text-adjtext-1
-prod-CompTextConstructor/Constr-text-count-5
-prod-CompTextConstructor/Constr-text-count-6
-prod-CompTextConstructor/Constr-text-enclexpr-2
-prod-CompTextConstructor/Constr-text-enclexpr-4
-prod-CompTextConstructor/Constr-text-nested-2
-prod-CompTextConstructor/Constr-text-nested-3
 prod-CompTextConstructor/K2-ConText-10
-prod-CompTextConstructor/K2-ConText-14
-prod-CompTextConstructor/K2-ConText-15
-prod-CompTextConstructor/K2-ConText-16
-prod-CompTextConstructor/K2-ConText-17
-prod-CompTextConstructor/K2-ConText-4
 prod-CompTextConstructor/K2-ConText-7
 prod-CompTextConstructor/K2-ConText-8
 prod-CompTextConstructor/K2-ConText-9
