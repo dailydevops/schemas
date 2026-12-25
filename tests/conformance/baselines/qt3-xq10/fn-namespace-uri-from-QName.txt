@@ -1,3 +1,0 @@
-fn-namespace-uri-from-QName/K2-NamespaceURIFromQNameFunc-1
-fn-namespace-uri-from-QName/K2-NamespaceURIFromQNameFunc-3
-fn-namespace-uri-from-QName/K2-NamespaceURIFromQNameFunc-4

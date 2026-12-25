@@ -1,14 +1,6 @@
 prod-DirElemContent/Constr-cont-baseuri-3
 prod-DirElemContent/Constr-cont-cdata-1
-prod-DirElemContent/Constr-cont-constrmod-1
 prod-DirElemContent/Constr-cont-constrmod-10
-prod-DirElemContent/Constr-cont-constrmod-2
-prod-DirElemContent/Constr-cont-constrmod-3
-prod-DirElemContent/Constr-cont-constrmod-4
-prod-DirElemContent/Constr-cont-constrmod-5
-prod-DirElemContent/Constr-cont-constrmod-6
-prod-DirElemContent/Constr-cont-constrmod-7
-prod-DirElemContent/Constr-cont-constrmod-8
 prod-DirElemContent/Constr-cont-constrmod-9
 prod-DirElemContent/Constr-cont-document-3
 prod-DirElemContent/Constr-cont-nested-2
@@ -16,7 +8,6 @@ prod-DirElemContent/Constr-cont-nested-3
 prod-DirElemContent/Constr-cont-nested-4
 prod-DirElemContent/Constr-cont-nodeid-3
 prod-DirElemContent/Constr-cont-nodeid-4
-prod-DirElemContent/Constr-cont-nsmode-1
 prod-DirElemContent/Constr-cont-nsmode-10
 prod-DirElemContent/Constr-cont-nsmode-2
 prod-DirElemContent/Constr-cont-nsmode-3
@@ -25,7 +16,6 @@ prod-DirElemContent/Constr-cont-nsmode-5
 prod-DirElemContent/Constr-cont-nsmode-6
 prod-DirElemContent/Constr-cont-nsmode-7
 prod-DirElemContent/Constr-cont-nsmode-8
-prod-DirElemContent/Constr-cont-nsmode-9
 prod-DirElemContent/Constr-cont-text-2
 prod-DirElemContent/K2-DirectConElemContent-10
 prod-DirElemContent/K2-DirectConElemContent-11
@@ -38,7 +28,5 @@ prod-DirElemContent/K2-DirectConElemContent-17
 prod-DirElemContent/K2-DirectConElemContent-27
 prod-DirElemContent/K2-DirectConElemContent-28
 prod-DirElemContent/K2-DirectConElemContent-35
-prod-DirElemContent/K2-DirectConElemContent-36
-prod-DirElemContent/K2-DirectConElemContent-38
 prod-DirElemContent/K2-DirectConElemContent-43
 prod-DirElemContent/K2-DirectConElemContent-9
