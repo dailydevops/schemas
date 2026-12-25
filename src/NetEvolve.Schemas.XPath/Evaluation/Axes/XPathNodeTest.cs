@@ -163,23 +163,39 @@ internal readonly struct XPathNodeTest
     /// <summary>Binds the test to a name table, resolving the names to integer handles once.</summary>
     /// <param name="names">The name table of the tree to search; a name the table does not contain cannot match any node of it.</param>
     /// <returns>The matcher.</returns>
-    public XPathNodeMatcher Bind(XmlNameTable names)
+    public XPathNodeMatcher Bind(XmlNameTable names) =>
+        Bind(_kind, _local, _namespaceUri, _requireDocumentElement, names);
+
+    /// <summary>Binds a test given as its parts, see <see cref="Deconstruct"/>; the same as <see cref="Bind(XmlNameTable)"/> without the struct.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <param name="local">The local name, or the target of a processing instruction test; <see langword="null"/> for any.</param>
+    /// <param name="namespaceUri">The namespace URI, <see langword="null"/> for any.</param>
+    /// <param name="requireDocumentElement">Whether a document test names the element of the document.</param>
+    /// <param name="names">The name table of the tree to search.</param>
+    /// <returns>The matcher.</returns>
+    internal static XPathNodeMatcher Bind(
+        XPathNodeTestKind kind,
+        string? local,
+        string? namespaceUri,
+        bool requireDocumentElement,
+        XmlNameTable names
+    )
     {
         ArgumentNullException.ThrowIfNull(names);
 
-        var local = default(XmlSymbol);
-        var namespaceUri = default(XmlSymbol);
+        var localSymbol = default(XmlSymbol);
+        var namespaceSymbol = default(XmlSymbol);
         var missing =
-            (_local is not null && !TryGet(names, _local, out local))
-            || (_namespaceUri is not null && !TryGet(names, _namespaceUri, out namespaceUri));
+            (local is not null && !TryGet(names, local, out localSymbol))
+            || (namespaceUri is not null && !TryGet(names, namespaceUri, out namespaceSymbol));
 
         return new XPathNodeMatcher(
-            _kind,
-            local,
-            namespaceUri,
-            _local is null,
-            _namespaceUri is null,
-            _requireDocumentElement,
+            kind,
+            localSymbol,
+            namespaceSymbol,
+            local is null,
+            namespaceUri is null,
+            requireDocumentElement,
             missing
         );
     }

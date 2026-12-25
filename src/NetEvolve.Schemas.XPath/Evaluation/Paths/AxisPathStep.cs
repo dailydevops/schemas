@@ -167,6 +167,18 @@ internal class AxisPathStep : PathStep
     /// <summary>Gets the axis.</summary>
     public Axis Axis => (Axis)_axis;
 
+    /// <summary>Binds the node test of the step to the name table of a tree, resolving its names to handles.</summary>
+    /// <param name="names">The name table of the tree.</param>
+    /// <returns>The matcher.</returns>
+    internal XPathNodeMatcher BindTest(XmlNameTable names) =>
+        XPathNodeTest.Bind(
+            (XPathNodeTestKind)_testKind,
+            _testLocal,
+            _testNamespace,
+            _testRequiresDocumentElement,
+            names
+        );
+
     // The matcher of the type name of the step, null for a step without one.
     private ItemTypeMatcher? GetTyped() => (_special as StrongBox<ItemTypeMatcher>)?.Value;
 

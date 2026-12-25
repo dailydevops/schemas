@@ -374,7 +374,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var offset = 0;
         for (var i = 0; i < steps.Length; i++)
         {
-            matchers[i] = steps[i].Test.Bind(names);
+            matchers[i] = steps[i].BindTest(names);
             starts[i] = offset;
             if (steps[i].Compiled is { } compiled)
             {
