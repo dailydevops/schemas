@@ -2347,10 +2347,8 @@ prod-AxisStep/cbcl-selfAxis-001	#2799	The direct element and attribute construct
 prod-AxisStep/cbcl-wild-001	#2799	The direct element and attribute constructors are not implemented yet.
 prod-AxisStep/cbcl-wild-002	#2799	The direct element and attribute constructors are not implemented yet.
 prod-BaseURIDecl/K2-BaseURIProlog-4	#2802	The user-defined functions are not implemented yet.
-prod-BaseURIDecl/K2-BaseURIProlog-5	#2931	The case needs a static base URI that the runner does not pass for a case without one.
 prod-BaseURIDecl/K2-BaseURIProlog-6	#2799	The direct element and attribute constructors are not implemented yet.
 prod-BaseURIDecl/base-URI-8	#2802	The user-defined functions are not implemented yet.
-prod-BaseURIDecl/base-uri-26	#2931	The case needs a static base URI that the runner does not pass for a case without one.
 prod-BaseURIDecl/base-uri-27	#2799	The direct element and attribute constructors are not implemented yet.
 prod-BaseURIDecl/base-uri-28	#2799	The direct element and attribute constructors are not implemented yet.
 prod-BaseURIDecl/base-uri-29	#2799	The direct element and attribute constructors are not implemented yet.
