@@ -31,7 +31,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>version</c> and <c>standalone</c> are written in the XML declaration (xml and xhtml), and <c>doctype-system</c> with <c>doctype-public</c> is written as a document type declaration when the xml method serializes one element (the public identifier alone is ignored); the
 /// other parameters are read and ignored. The html and xhtml methods write the doctype parameters (<c>doctype-public</c>, <c>doctype-system</c>), <c>&lt;!DOCTYPE html&gt;</c> for an <c>html</c> root of HTML 5 (<c>html-version</c>), the content-type <c>meta</c> element (<c>include-content-type</c>, <c>media-type</c>), and the escaped URI attributes (<c>escape-uri-attributes</c>). The <c>encoding</c> is written in the XML declaration, and a character it cannot represent is written as a character
 /// reference in the text and the attribute values of the xml, xhtml, and html methods (in a CDATA section the section is closed around it); in a comment, a processing instruction, a name, or the text method it is an error (SERE0008), and an unknown encoding is SESU0007. The
-/// <c>normalization-form</c> (NFC, NFD, NFKC, NFKD, or none; any other form is SESU0011) is applied to the result of every method. The result is a string, so <c>byte-order-mark</c> is checked but has no observable effect. The html method is not
+/// <c>normalization-form</c> (NFC, NFD, NFKC, NFKD, or none; any other form is SESU0011) is applied to the result of every method. The result is a string, so <c>byte-order-mark</c> is checked but has no observable effect. Under <see cref="SerializationProfile.V40"/> the <c>line-ending</c> replaces every line feed of the xml, xhtml, html, text, and json results (not a character reference such as <c>&amp;#xA;</c>). The html method is not
 /// indented, and the json and adaptive methods ignore the <c>encoding</c>, so a JSON string is never escaped for a narrow encoding. The xhtml method writes the empty-element
 /// forms of the XHTML namespace like the html method; the html method follows HTML 5 (no XML declaration, void elements without end tag, raw <c>script</c> and <c>style</c> text, minimized boolean attributes). The QT3 cases of
 /// fn-serialize stay excluded: they are written in XPath 3.1 syntax, which the QT3 runner does not compile.
@@ -69,6 +69,19 @@ internal sealed class SerializeFunction : Delta3Function
     /// <returns>The serialized text.</returns>
     /// <exception cref="Errors.XPathException">An item cannot be serialized with the method.</exception>
     internal static string SerializeItems(in XdmSequence items, SerializationParameters parameters, XPathLimits limits)
+    {
+        var serialized = SerializeCore(in items, parameters, limits);
+        // Serialization 4.0 line-ending: every U+000A written is replaced, after character mapping and normalization. A
+        // character reference such as &#xA; is text at this point and therefore not touched. The adaptive method has no such parameter.
+        return
+            parameters.LineEnding is { } lineEnding
+            && lineEnding != "\n"
+            && parameters.Method != SerializationMethod.Adaptive
+            ? new StringBuilder(serialized).Replace("\n", lineEnding).ToString()
+            : serialized;
+    }
+
+    private static string SerializeCore(in XdmSequence items, SerializationParameters parameters, XPathLimits limits)
     {
         switch (parameters.Method)
         {
