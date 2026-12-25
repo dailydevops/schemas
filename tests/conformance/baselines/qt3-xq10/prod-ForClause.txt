@@ -6,9 +6,6 @@ prod-ForClause/ForExpr010
 prod-ForClause/ForExpr011
 prod-ForClause/ForExpr028
 prod-ForClause/ForExprType009
-prod-ForClause/K-ForExprWithout-52
-prod-ForClause/K-ForExprWithout-53
-prod-ForClause/K-ForExprWithout-54
 prod-ForClause/K2-ForExprWithout-13
 prod-ForClause/K2-ForExprWithout-14
 prod-ForClause/K2-ForExprWithout-15

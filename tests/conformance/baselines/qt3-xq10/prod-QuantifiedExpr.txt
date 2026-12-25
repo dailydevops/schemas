@@ -18,10 +18,6 @@ prod-QuantifiedExpr/K-QuantExprWith-4
 prod-QuantifiedExpr/K-QuantExprWith-5
 prod-QuantifiedExpr/K-QuantExprWith-6
 prod-QuantifiedExpr/K-QuantExprWith-9
-prod-QuantifiedExpr/K-QuantExprWithout-42
-prod-QuantifiedExpr/K-QuantExprWithout-43
-prod-QuantifiedExpr/K-QuantExprWithout-44
-prod-QuantifiedExpr/K-QuantExprWithout-45
 prod-QuantifiedExpr/K2-QuantExprWithout-3
 prod-QuantifiedExpr/K2-QuantExprWithout-5
 prod-QuantifiedExpr/K2-QuantExprWithout-6

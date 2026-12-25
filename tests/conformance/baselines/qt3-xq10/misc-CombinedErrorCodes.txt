@@ -4,7 +4,6 @@ misc-CombinedErrorCodes/FOCA0002_9
 misc-CombinedErrorCodes/FODC0001_1
 misc-CombinedErrorCodes/FODC0001_2
 misc-CombinedErrorCodes/FONS0004-1
-misc-CombinedErrorCodes/XPDY0002_02
 misc-CombinedErrorCodes/XPTY0004_08
 misc-CombinedErrorCodes/XPTY0004_28
 misc-CombinedErrorCodes/XPTY0004_29
@@ -46,7 +45,6 @@ misc-CombinedErrorCodes/XQST0045-2
 misc-CombinedErrorCodes/XQST0045-3
 misc-CombinedErrorCodes/XQST0045-4
 misc-CombinedErrorCodes/XQST0046_01
-misc-CombinedErrorCodes/XQST0049
 misc-CombinedErrorCodes/XQST0054
 misc-CombinedErrorCodes/XQST0059_4
 misc-CombinedErrorCodes/XQST0060
