@@ -1,6 +1,5 @@
 misc-CombinedErrorCodes/FODC0001_1
 misc-CombinedErrorCodes/FODC0001_2
-misc-CombinedErrorCodes/XPDY0002_02
 misc-CombinedErrorCodes/XPTY0004_08
 misc-CombinedErrorCodes/XPTY0004_28
 misc-CombinedErrorCodes/XPTY0004_29
@@ -12,7 +11,6 @@ misc-CombinedErrorCodes/XPTY0004_34
 misc-CombinedErrorCodes/XPTY0004_35
 misc-CombinedErrorCodes/XPTY0004_38
 misc-CombinedErrorCodes/XPTY0004_39
-misc-CombinedErrorCodes/XPTY0004_47
 misc-CombinedErrorCodes/XPTY0019_2
 misc-CombinedErrorCodes/XPTY0019_3
 misc-CombinedErrorCodes/XQST0034
@@ -22,7 +20,6 @@ misc-CombinedErrorCodes/XQST0045-2
 misc-CombinedErrorCodes/XQST0045-3
 misc-CombinedErrorCodes/XQST0045-4
 misc-CombinedErrorCodes/XQST0046_01
-misc-CombinedErrorCodes/XQST0049
 misc-CombinedErrorCodes/XQST0054
 misc-CombinedErrorCodes/XQST0059_4
 misc-CombinedErrorCodes/XQST0060

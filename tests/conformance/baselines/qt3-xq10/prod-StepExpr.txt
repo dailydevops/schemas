@@ -1,6 +1,4 @@
 prod-StepExpr/K2-Steps-1
-prod-StepExpr/K2-Steps-10
-prod-StepExpr/K2-Steps-12
 prod-StepExpr/K2-Steps-2
 prod-StepExpr/K2-Steps-21
 prod-StepExpr/K2-Steps-22
@@ -18,17 +16,3 @@ prod-StepExpr/K2-Steps-32
 prod-StepExpr/K2-Steps-33
 prod-StepExpr/K2-Steps-4
 prod-StepExpr/K2-Steps-7
-prod-StepExpr/Steps-leading-lone-slash-10
-prod-StepExpr/Steps-leading-lone-slash-11
-prod-StepExpr/Steps-leading-lone-slash-12
-prod-StepExpr/Steps-leading-lone-slash-13
-prod-StepExpr/Steps-leading-lone-slash-14
-prod-StepExpr/Steps-leading-lone-slash-15
-prod-StepExpr/Steps-leading-lone-slash-16
-prod-StepExpr/Steps-leading-lone-slash-17
-prod-StepExpr/Steps-leading-lone-slash-1a
-prod-StepExpr/Steps-leading-lone-slash-2a
-prod-StepExpr/Steps-leading-lone-slash-3a
-prod-StepExpr/Steps-leading-lone-slash-5a
-prod-StepExpr/Steps-leading-lone-slash-7a
-prod-StepExpr/Steps-leading-lone-slash-8a

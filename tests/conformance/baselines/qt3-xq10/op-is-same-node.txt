@@ -1,5 +1,1 @@
-op-is-same-node/K2-NodeSame-1
-op-is-same-node/K2-NodeSame-2
-op-is-same-node/K2-NodeSame-3
-op-is-same-node/K2-NodeSame-4
 op-is-same-node/cbcl-is-same-node-001

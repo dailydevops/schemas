@@ -54,7 +54,7 @@ internal static class PatternProfile
     private static bool IsSupported(NodeTest test) =>
         test switch
         {
-            NameTest or AnyKindTest or TextTest or CommentTest or ProcessingInstructionTest => true,
+            NameTest or AnyKindTest or AnyXNodeTest or TextTest or CommentTest or ProcessingInstructionTest => true,
             ElementTest { TypeName: null, NameUnion: null } or AttributeTest { TypeName: null, NameUnion: null } =>
                 true,
             DocumentTest { Element: null } => true,

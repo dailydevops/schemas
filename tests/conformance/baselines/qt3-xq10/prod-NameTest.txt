@@ -1,5 +1,3 @@
-prod-NameTest/K2-NameTest-12
-prod-NameTest/K2-NameTest-13
 prod-NameTest/K2-NameTest-14
 prod-NameTest/K2-NameTest-15
 prod-NameTest/K2-NameTest-16
@@ -12,16 +10,9 @@ prod-NameTest/K2-NameTest-22
 prod-NameTest/K2-NameTest-23
 prod-NameTest/K2-NameTest-30
 prod-NameTest/K2-NameTest-31
-prod-NameTest/K2-NameTest-47
-prod-NameTest/K2-NameTest-48
 prod-NameTest/K2-NameTest-5
 prod-NameTest/K2-NameTest-53
 prod-NameTest/K2-NameTest-55
-prod-NameTest/K2-NameTest-56
-prod-NameTest/K2-NameTest-57
-prod-NameTest/K2-NameTest-58
-prod-NameTest/K2-NameTest-59
-prod-NameTest/K2-NameTest-60
 prod-NameTest/K2-NameTest-69
 prod-NameTest/K2-NameTest-70
 prod-NameTest/K2-NameTest-74

@@ -29,9 +29,35 @@ internal sealed class XsltMapInstruction : IXsltInstruction
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        executable = null!;
         problem = default;
-        var xslt4 = string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal);
+        return TryCompileMap(
+            context,
+            string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal),
+            "xsl:map",
+            null,
+            out executable
+        );
+    }
+
+    /// <summary>
+    /// Compiles the shared content of <c>xsl:map</c> and <c>xsl:record</c>: <see langword="select"/> or a sequence constructor, and the
+    /// handling of duplicate keys. A problem is reported through the context.
+    /// </summary>
+    /// <param name="context">The compile context.</param>
+    /// <param name="xslt4">Whether the binding is <c>xslt4</c>.</param>
+    /// <param name="instruction">The element name for messages.</param>
+    /// <param name="recordType">The type that the map is coerced to, or <see langword="null"/>.</param>
+    /// <param name="executable">The executable when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the element compiled.</returns>
+    internal static bool TryCompileMap(
+        XsltCompileContext context,
+        bool xslt4,
+        string instruction,
+        XsltSequenceType? recordType,
+        out XsltExecutable executable
+    )
+    {
+        executable = null!;
         var element = context.Element;
         QueryExpression? onDuplicates = null;
         var keywords = false;
@@ -42,7 +68,7 @@ internal sealed class XsltMapInstruction : IXsltInstruction
             FlowCompile.Report(
                 context,
                 SchematronDiagnosticCodes.ElementMisplaced,
-                "The xsl:map element has both a duplicates attribute and an on-duplicates attribute.",
+                $"The {instruction} element has both a duplicates attribute and an on-duplicates attribute.",
                 element,
                 FlowCompile.MisplacedConstraint
             );
@@ -79,7 +105,7 @@ internal sealed class XsltMapInstruction : IXsltInstruction
                 FlowCompile.Report(
                     context,
                     SchematronDiagnosticCodes.ElementMisplaced,
-                    "The xsl:map element has either a select attribute or a sequence constructor, not both.",
+                    $"The {instruction} element has either a select attribute or a sequence constructor, not both.",
                     element,
                     "XTSE3185"
                 );
@@ -102,7 +128,9 @@ internal sealed class XsltMapInstruction : IXsltInstruction
             onDuplicates,
             keywords,
             slotEnd,
-            XsltElementResolver.LocationOf(element, null)
+            XsltElementResolver.LocationOf(element, null),
+            recordType,
+            instruction
         );
         return true;
     }

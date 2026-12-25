@@ -231,6 +231,17 @@ internal sealed class TreeFactory
             )),
             Make(s => new InstanceOfExpression(s, Var("x"), SeqType(Make(p => new EnumerationType(p, ["a", "b"]))))),
             Make(s => new InstanceOfExpression(s, Var("x"), SeqType(Make(p => new AnyRecordTest(p))))),
+            Make(s => new InstanceOfExpression(s, Var("x"), SeqType(KindItem(Make(p => new AnyXNodeTest(p)))))),
+            Make(s => new InstanceOfExpression(
+                s,
+                Var("x"),
+                SeqType(Make(p => new JNodeType(p, JNodeKeySelector.None, null, null)))
+            )),
+            Make(s => new InstanceOfExpression(
+                s,
+                Var("x"),
+                SeqType(Make(p => new JNodeType(p, JNodeKeySelector.Constant, Str("k"), SeqType(Item()))))
+            )),
             Make(s => new InstanceOfExpression(
                 s,
                 Var("x"),

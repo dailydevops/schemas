@@ -18,9 +18,6 @@ prod-SequenceType/built-in-record-type-303
 prod-SequenceType/built-in-record-type-304
 prod-SequenceType/built-in-record-type-305
 prod-SequenceType/built-in-record-type-306
-prod-SequenceType/sequence-type-40
-prod-SequenceType/sequence-type-41
-prod-SequenceType/sequence-type-42
 prod-SequenceType/sequence-type-44
 prod-SequenceType/sequence-type-45
 prod-SequenceType/sequence-type-46

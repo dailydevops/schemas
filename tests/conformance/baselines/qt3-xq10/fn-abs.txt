@@ -1,5 +1,0 @@
-fn-abs/fn-abs-more-args-004-dyn
-fn-abs/fn-absdbl1args-1-dyn
-fn-abs/fn-absdec1args-1-dyn
-fn-abs/fn-absflt1args-1-dyn
-fn-abs/fn-absint1args-1-dyn

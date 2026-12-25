@@ -100,6 +100,8 @@ internal readonly struct ItemTypeMatcher
                 return BindKindTest(kind.Test, context);
             case ParenthesizedItemType parenthesized:
                 return Bind(parenthesized.Inner, context);
+            case JNodeType jnode:
+                return new(ItemTypeKind.JNode, default, default, JNodeTypeMatcher.Create(jnode, context));
             case AnyArrayTest:
                 return new(ItemTypeKind.Array, default, default);
             case TypedArrayTest typedArray:
@@ -191,6 +193,10 @@ internal readonly struct ItemTypeMatcher
                         || XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsFloat)
                         || XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsDouble)
                     );
+            case ItemTypeKind.AnyGNode:
+                return item.IsGNode;
+            case ItemTypeKind.JNode:
+                return item.TryGetJNode(out var jnode) && ((JNodeTypeMatcher)_detail!).Matches(jnode, annotations);
             case ItemTypeKind.Array:
                 return XdmArray.TryGet(item, out var array) && MembersMatch(array!, annotations);
             case ItemTypeKind.Function:
@@ -378,6 +384,9 @@ internal readonly struct ItemTypeMatcher
                 var (named, annotation, rejectNilled, leaves) = BindNamedTest(test, context);
                 return new(ItemTypeKind.Node, named, annotation, leaves, rejectNilled);
             case AnyKindTest:
+                // node() is the generic node: an XNode or a JNode (XPath 4.0, JNode Types).
+                return new(ItemTypeKind.AnyGNode, default, default);
+            case AnyXNodeTest:
                 return new(ItemTypeKind.AnyNode, default, default);
             default:
                 // text(), comment(), processing-instruction(), and document-node() carry no name or type.
@@ -708,5 +717,7 @@ internal readonly struct ItemTypeMatcher
         LabeledRecord = 15,
         Choice = 13,
         Enumeration = 14,
+        AnyGNode = 16,
+        JNode = 17,
     }
 }

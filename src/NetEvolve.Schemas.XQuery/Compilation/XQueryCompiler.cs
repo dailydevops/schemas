@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -33,9 +34,20 @@ internal static class XQueryCompiler
             return new XQueryCompileResult(null, diagnostic);
         }
 
-        var compiled = HostCompilation.TryCompile(module!.Body, query, module.StaticContext, Registry());
+        var registry = Registry();
+        GlobalVariables globals;
+        try
+        {
+            globals = GlobalVariables.Compile(module!.Variables, query, module.StaticContext, registry);
+        }
+        catch (XPathException exception)
+        {
+            return new XQueryCompileResult(null, exception.Diagnostic);
+        }
+
+        var compiled = HostCompilation.TryCompile(module.Body, query, globals.BodyContext, registry);
         return compiled.Success
-            ? new XQueryCompileResult(new XQueryProgram(module, query, compiled.Expression!), default)
+            ? new XQueryCompileResult(new XQueryProgram(module, query, compiled.Expression!, globals), default)
             : new XQueryCompileResult(null, compiled.Diagnostic);
     }
 

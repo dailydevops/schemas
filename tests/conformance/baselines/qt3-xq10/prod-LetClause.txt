@@ -1,5 +1,3 @@
-prod-LetClause/K-LetExprWithout-4
-prod-LetClause/K2-LetExprWithout-16
 prod-LetClause/K2-LetExprWithout-17
 prod-LetClause/K2-LetExprWithout-18
 prod-LetClause/K2-LetExprWithout-24

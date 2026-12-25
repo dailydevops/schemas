@@ -3,7 +3,6 @@ prod-WhereClause/cbcl-hash-join-005
 prod-WhereClause/cbcl-hash-join-006
 prod-WhereClause/cbcl-hash-join-007
 prod-WhereClause/cbcl-hash-join-008
-prod-WhereClause/cbcl-hash-join-012
 prod-WhereClause/cbcl-map-concat-001
 prod-WhereClause/cbcl-map-concat-002
 prod-WhereClause/cbcl-map-concat-003

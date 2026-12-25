@@ -1,3 +1,0 @@
-prod-OrderByClause/K2-OrderbyExprWithout-14
-prod-OrderByClause/K2-OrderbyExprWithout-15
-prod-OrderByClause/orderBy68

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -113,7 +114,8 @@ internal readonly struct XPathParameterType
         {
             case AnyItemType:
                 return new(XPathItemType.Item, occurrence, default, null);
-            case KindItemType { Test: AnyKindTest }:
+            // Under V40 node() also matches a JNode, which the item type Node (an XNode) does not cover.
+            case KindItemType { Test: AnyKindTest } when context.Version < XPathVersion.V40:
                 return new(XPathItemType.Node, occurrence, default, null);
             case AtomicType:
                 var bound = ItemTypeMatcher.Bind(item, context);

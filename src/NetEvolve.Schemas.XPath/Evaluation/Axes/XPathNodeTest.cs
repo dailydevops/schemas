@@ -95,7 +95,7 @@ internal readonly struct XPathNodeTest
             case NameTest name:
                 result = FromNameTest(name, axis, context);
                 return true;
-            case AnyKindTest:
+            case AnyKindTest or AnyXNodeTest:
                 result = AnyNode;
                 return true;
             case TextTest:

@@ -1,3 +1,1 @@
-fn-doc/K2-SeqDocFunc-12
-fn-doc/K2-SeqDocFunc-13
 fn-doc/fn-doc-33

@@ -27,12 +27,20 @@ public sealed class XPathVariables
     /// <param name="value">The value.</param>
     public void Set(XPathQName name, XdmSequence value) => _values[name] = value;
 
+    /// <summary>Gets or sets the resolver of the host slots that have no value; a host language that computes variables on first use (XQuery global variables) sets it for the span of one evaluation.</summary>
+    internal IHostSlotResolver? SlotResolver { get; set; }
+
     internal bool TryGetSlot(int slot, out XdmSequence value)
     {
         if ((uint)slot < (uint)_slotBound.Length && _slotBound[slot])
         {
             value = _slots[slot];
             return true;
+        }
+
+        if (SlotResolver is { } resolver)
+        {
+            return resolver.TryResolve(slot, out value);
         }
 
         value = default;
@@ -68,7 +76,7 @@ public sealed class XPathVariables
     /// <returns>The value.</returns>
     /// <exception cref="XPathException">The slot has no value (XPDY0002).</exception>
     internal XdmSequence GetSlot(int slot) =>
-        (uint)slot < (uint)_slotBound.Length && _slotBound[slot]
-            ? _slots[slot]
-            : throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
+        (uint)slot < (uint)_slotBound.Length && _slotBound[slot] ? _slots[slot]
+        : SlotResolver is { } resolver && resolver.TryResolve(slot, out var resolved) ? resolved
+        : throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
 }

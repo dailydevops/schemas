@@ -1,7 +1,4 @@
 prod-ForClause/ForExprType009
-prod-ForClause/K-ForExprWithout-52
-prod-ForClause/K-ForExprWithout-53
-prod-ForClause/K-ForExprWithout-54
 prod-ForClause/K2-ForExprWithout-15
 prod-ForClause/K2-ForExprWithout-16
 prod-ForClause/K2-ForExprWithout-17

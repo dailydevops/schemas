@@ -2,7 +2,6 @@ prod-DirElemContent/Constr-cont-baseuri-3
 prod-DirElemContent/Constr-cont-cdata-1
 prod-DirElemContent/Constr-cont-constrmod-10
 prod-DirElemContent/Constr-cont-constrmod-9
-prod-DirElemContent/Constr-cont-document-3
 prod-DirElemContent/Constr-cont-nested-2
 prod-DirElemContent/Constr-cont-nested-3
 prod-DirElemContent/Constr-cont-nested-4

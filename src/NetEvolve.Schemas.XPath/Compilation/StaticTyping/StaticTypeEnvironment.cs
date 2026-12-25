@@ -105,7 +105,7 @@ internal sealed class StaticTypeEnvironment
                         : StaticItemType.Element(expanded);
                 case NameTest:
                     return principal;
-                case AnyKindTest:
+                case AnyKindTest or AnyXNodeTest:
                     return axis is Axis.Attribute or Axis.Namespace ? principal : StaticItemType.AnyNode;
                 case KindTest kind:
                     return ConvertKind(kind);
