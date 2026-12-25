@@ -4,7 +4,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
+using NetEvolve.Schemas.Schematron.Loading;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
@@ -17,6 +17,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XPath.XInclude;
 
 /// <summary>
 /// A system identifier beyond the length limit of <see cref="Uri"/> (net9 and .NET Framework) survives the internal tree builds (#1985).
@@ -35,9 +36,15 @@ public class LongSystemIdentifierTests
 
     private static XmlNode Include(string xml)
     {
-        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default);
+        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default, IncludeProblems.Codes);
         var document = XmlDocumentLoader.Load(xml.AsSpan()).Document;
-        var ok = resolver.TryResolve(document, LongId, new FakeProblemSink(), CancellationToken.None, out var result);
+        var ok = resolver.TryResolve(
+            document,
+            LongId,
+            IncludeProblems.Sink(new FakeProblemSink()),
+            CancellationToken.None,
+            out var result
+        );
         return ok ? result : throw new InvalidOperationException("The resolution must succeed.");
     }
 

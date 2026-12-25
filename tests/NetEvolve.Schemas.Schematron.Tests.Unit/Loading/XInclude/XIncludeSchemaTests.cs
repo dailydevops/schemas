@@ -3,12 +3,12 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Loading;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Parsing.Core;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.XInclude;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.XIncludeFixture;
 
 public class XIncludeSchemaTests
@@ -38,7 +38,7 @@ public class XIncludeSchemaTests
         cancellationToken.ThrowIfCancellationRequested();
         var files = new FakeResources().Add("file:///s/lib/functions.xml", Functions);
         var problems = new FakeProblemSink();
-        var resolver = new XIncludeResolver(files, ValidationLimits.Default);
+        var resolver = new XIncludeResolver(files, ValidationLimits.Default, IncludeProblems.Codes);
 
         var resolved = resolver.TryResolve(
             InclusionFixture.Document(Schema),
@@ -66,7 +66,11 @@ public class XIncludeSchemaTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var problems = new FakeProblemSink();
-        var resolver = new XIncludeResolver(DenyAllResourceResolver.Instance, ValidationLimits.Default);
+        var resolver = new XIncludeResolver(
+            DenyAllResourceResolver.Instance,
+            ValidationLimits.Default,
+            IncludeProblems.Codes
+        );
 
         var resolved = resolver.TryResolve(
             InclusionFixture.Document(Schema),
@@ -88,7 +92,11 @@ public class XIncludeSchemaTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var files = new FakeResources().Add("file:///a/p.xml", "<p/>");
-        var resolver = new XIncludeResolver(files, ValidationLimits.Default.WithMaxExternalResources(1));
+        var resolver = new XIncludeResolver(
+            files,
+            ValidationLimits.Default.WithMaxExternalResources(1),
+            IncludeProblems.Codes
+        );
         var first = new FakeProblemSink();
         var second = new FakeProblemSink();
 
@@ -105,10 +113,14 @@ public class XIncludeSchemaTests
     {
         var document = Load("<root/>");
         var problems = new FakeProblemSink();
-        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default);
+        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default, IncludeProblems.Codes);
 
-        await Assert.That(() => new XIncludeResolver(null!, ValidationLimits.Default)).Throws<ArgumentNullException>();
-        await Assert.That(() => new XIncludeResolver(new FakeResources(), null!)).Throws<ArgumentNullException>();
+        await Assert
+            .That(() => new XIncludeResolver(null!, ValidationLimits.Default, IncludeProblems.Codes))
+            .Throws<ArgumentNullException>();
+        await Assert
+            .That(() => new XIncludeResolver(new FakeResources(), null!, IncludeProblems.Codes))
+            .Throws<ArgumentNullException>();
         await Assert
             .That(() => resolver.TryResolve(default, RootUri, problems, CancellationToken.None, out _))
             .Throws<ArgumentNullException>();
@@ -125,7 +137,11 @@ public class XIncludeSchemaTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var files = new FakeResources().Add("file:///a/p.xml", "<p/>");
-        var resolver = new XIncludeResolver(files, ValidationLimits.Default.WithMaxExternalResources(1));
+        var resolver = new XIncludeResolver(
+            files,
+            ValidationLimits.Default.WithMaxExternalResources(1),
+            IncludeProblems.Codes
+        );
 
         await Assert
             .That(() => resolver.TryFetch(null!, RootUri, default, cancellationToken, out _, out _, out _))

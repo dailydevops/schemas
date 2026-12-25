@@ -3,10 +3,10 @@ namespace NetEvolve.Schemas.Schematron.Loading.Inclusion;
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Parsing.Core;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.XInclude;
 
 /// <summary>
 /// The state of one resolution. Phase one discovers the documents in a worklist, one entry per reference and without recursion,

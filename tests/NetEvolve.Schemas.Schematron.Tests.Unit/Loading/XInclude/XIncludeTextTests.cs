@@ -2,7 +2,8 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 
 using System;
 using System.Text;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
+using NetEvolve.Schemas.Schematron.Loading;
+using NetEvolve.Schemas.XPath.XInclude;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.XIncludeFixture;
 
 public class XIncludeTextTests
@@ -352,10 +353,10 @@ public class XIncludeTextTests
         var bytes = new byte[Length];
         Array.Fill(bytes, (byte)'a');
         var content = new ReadOnlyMemory<byte>(bytes);
-        _ = XIncludeText.TryDecode(content, null, out _, out _);
+        _ = XIncludeText.TryDecode(content, null, IncludeProblems.Codes, out _, out _);
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        var ok = XIncludeText.TryDecode(content, null, out var text, out _);
+        var ok = XIncludeText.TryDecode(content, null, IncludeProblems.Codes, out var text, out _);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         await Assert.That(ok).IsTrue();
@@ -370,7 +371,7 @@ public class XIncludeTextTests
         var bytes = Encoding.UTF8.GetBytes("xx-héllo-yy");
         var content = new ReadOnlyMemory<byte>(bytes, 3, bytes.Length - 6);
 
-        var ok = XIncludeText.TryDecode(content, null, out var text, out _);
+        var ok = XIncludeText.TryDecode(content, null, IncludeProblems.Codes, out var text, out _);
 
         await Assert.That(ok).IsTrue();
         await Assert.That(text).IsEqualTo("héllo");
@@ -381,7 +382,7 @@ public class XIncludeTextTests
     {
         using var manager = new NativeBytes(Encoding.UTF8.GetBytes("héllo"));
 
-        var ok = XIncludeText.TryDecode(manager.Memory, null, out var text, out _);
+        var ok = XIncludeText.TryDecode(manager.Memory, null, IncludeProblems.Codes, out var text, out _);
 
         await Assert.That(ok).IsTrue();
         await Assert.That(text).IsEqualTo("héllo");
@@ -393,7 +394,13 @@ public class XIncludeTextTests
     [Arguments("bogus", false)]
     public async Task TryDecode_EmptyContent_DecodesToAnEmptyTextOrReportsTheEncoding(string? encoding, bool decoded)
     {
-        var ok = XIncludeText.TryDecode(ReadOnlyMemory<byte>.Empty, encoding, out var text, out var code);
+        var ok = XIncludeText.TryDecode(
+            ReadOnlyMemory<byte>.Empty,
+            encoding,
+            IncludeProblems.Codes,
+            out var text,
+            out var code
+        );
 
         await Assert.That(ok).IsEqualTo(decoded);
         await Assert.That(text).IsEqualTo(string.Empty);

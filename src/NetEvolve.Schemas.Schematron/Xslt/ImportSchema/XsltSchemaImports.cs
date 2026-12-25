@@ -10,6 +10,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.XInclude;
 
 /// <summary>
 /// Imports the schemas that the <c>xsl:import-schema</c> declarations of a build name (#23, slice 1): each <see langword="schema-location"/> is
