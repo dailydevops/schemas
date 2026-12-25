@@ -3,6 +3,8 @@ namespace NetEvolve.Schemas.XPath.Functions.Nodes;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
 /// The registration file of the node and context group: its module initializer stages <see cref="Register"/> into the default catalog
@@ -51,7 +53,8 @@ internal static class Registration
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("name", "xs:string");
-        builder.DeclareParameter("name", 0, "node()?");
+        // No function of this group accepts a JNode yet (#3011), so the parameter is node() and xnode() at once.
+        builder.DeclareParameter("name", 0, SequenceTypeInfo.BuiltInNodes(Occurrence.ZeroOrOne));
         builder.Declare("local-name", "xs:string");
         builder.Declare("namespace-uri", "xs:anyURI");
         builder.Declare("node-name", "xs:QName?");

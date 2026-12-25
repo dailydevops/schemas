@@ -14,13 +14,13 @@ using static NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V30.XPath30Dump;
 public class XPath40XNodeTests
 {
     [Test]
-    [Arguments("xnode()", "AnyKindTest")]
-    [Arguments("child::xnode()", "AnyKindTest")]
-    [Arguments("a/xnode()", "AnyKindTest")]
-    [Arguments("$x instance of xnode()", "KindItemType(AnyKindTest)")]
-    [Arguments("$x instance of xnode()*", "KindItemType(AnyKindTest)")]
-    [Arguments("$x treat as xnode()?", "KindItemType(AnyKindTest)")]
-    public async Task Parse_XNode_InVersion40_YieldsTheAnyNodeTest(string text, string fragment) =>
+    [Arguments("xnode()", "AnyXNodeTest")]
+    [Arguments("child::xnode()", "AnyXNodeTest")]
+    [Arguments("a/xnode()", "AnyXNodeTest")]
+    [Arguments("$x instance of xnode()", "KindItemType(AnyXNodeTest)")]
+    [Arguments("$x instance of xnode()*", "KindItemType(AnyXNodeTest)")]
+    [Arguments("$x treat as xnode()?", "KindItemType(AnyXNodeTest)")]
+    public async Task Parse_XNode_InVersion40_YieldsTheAnyXNodeTest(string text, string fragment) =>
         await Assert.That(Tree(text, XPathVersion.V40)).Contains(fragment);
 
     [Test]

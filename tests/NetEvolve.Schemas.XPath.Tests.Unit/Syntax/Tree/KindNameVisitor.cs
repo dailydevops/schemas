@@ -75,6 +75,10 @@ internal sealed class KindNameVisitor : SyntaxVisitor<string>
 
     public override string? VisitAnyKindTest(AnyKindTest node) => nameof(AnyKindTest);
 
+    public override string? VisitAnyXNodeTest(AnyXNodeTest node) => nameof(AnyXNodeTest);
+
+    public override string? VisitJNodeType(JNodeType node) => nameof(JNodeType);
+
     public override string? VisitDocumentTest(DocumentTest node) => nameof(DocumentTest);
 
     public override string? VisitTextTest(TextTest node) => nameof(TextTest);

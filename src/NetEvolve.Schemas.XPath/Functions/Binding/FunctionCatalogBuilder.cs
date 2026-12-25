@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>What a registration file receives: it adds the functions of its group, and nothing else.</summary>
 internal sealed class FunctionCatalogBuilder
@@ -75,7 +76,22 @@ internal sealed class FunctionCatalogBuilder
     {
         ArgumentException.ThrowIfNullOrEmpty(localName);
 
-        var bound = DeclaredResultTypes.Bind(type);
+        DeclareParameter(localName, index, DeclaredResultTypes.Bind(type), versions);
+    }
+
+    /// <summary>Declares the static type of one parameter, as bound by the caller.</summary>
+    /// <param name="localName">The local name of the function.</param>
+    /// <param name="index">The zero-based position of the parameter.</param>
+    /// <param name="bound">The parameter type.</param>
+    /// <param name="versions">The language versions of the functions that the declaration covers.</param>
+    /// <exception cref="System.InvalidOperationException">No function of the group has this name.</exception>
+    public void DeclareParameter(
+        string localName,
+        int index,
+        SequenceTypeInfo bound,
+        XPathVersionMask versions = XPathVersionMask.All
+    )
+    {
         var matched = false;
         for (var i = _groupStart; i < _functions.Count; i++)
         {

@@ -125,6 +125,14 @@ internal ref partial struct ExpressionParser
                     return ParseEnumerationType();
                 }
 
+                if (_v40 && IsName(token, "jnode"))
+                {
+                    Enter();
+                    var test = ParseJNodeType();
+                    _depth--;
+                    return test;
+                }
+
                 if (IsKindTestName(token))
                 {
                     var test = ParseKindTest();
@@ -187,6 +195,83 @@ internal ref partial struct ExpressionParser
         var value = ParseSequenceType();
         Expect(XPathTokenKind.RightParen);
         return new TypedMapTest(Span(start), key, value);
+    }
+
+    // XPath 4.0 [JNodeType]: jnode(), or jnode(selector) and jnode(selector, sequence type), where the selector is "*",
+    // "()" (a root), an NCName (the string of the same characters), or a string or numeric constant.
+    private JNodeType ParseJNodeType()
+    {
+        var start = Advance().Span.Offset;
+        Expect(XPathTokenKind.LeftParen);
+        if (Accept(XPathTokenKind.RightParen))
+        {
+            return new JNodeType(Span(start), JNodeKeySelector.None, null, null);
+        }
+
+        var selector = JNodeKeySelector.Constant;
+        Expression? key = null;
+        var token = _current;
+        switch (token.Kind)
+        {
+            case XPathTokenKind.Wildcard:
+                _ = Advance();
+                selector = JNodeKeySelector.Any;
+                break;
+            case XPathTokenKind.LeftParen:
+                _ = Advance();
+                Expect(XPathTokenKind.RightParen);
+                selector = JNodeKeySelector.Root;
+                break;
+            case XPathTokenKind.Name:
+                _ = Advance();
+                key = new StringLiteral(token.Span, TextOf(token).ToString());
+                break;
+            case XPathTokenKind.StringLiteral:
+                _ = Advance();
+                key = new StringLiteral(token.Span, UnquoteString(token));
+                break;
+            default:
+                key = ParseJNodeNumericKey();
+                break;
+        }
+
+        SequenceType? valueType = null;
+        if (Accept(XPathTokenKind.Comma))
+        {
+            valueType = ParseSequenceType();
+        }
+
+        Expect(XPathTokenKind.RightParen);
+        return new JNodeType(Span(start), selector, key, valueType);
+    }
+
+    // A numeric constant with an optional minus sign; the sign is part of the lexeme of the literal.
+    private Expression ParseJNodeNumericKey()
+    {
+        var sign = _current;
+        var negative = sign.Kind == XPathTokenKind.Minus;
+        if (negative)
+        {
+            _ = Advance();
+        }
+
+        var token = _current;
+        var prefix = negative ? "-" : string.Empty;
+        var span = new SourceSpan(sign.Span.Offset, token.Span.Offset + token.Span.Length - sign.Span.Offset);
+        switch (token.Kind)
+        {
+            case XPathTokenKind.IntegerLiteral:
+                _ = Advance();
+                return new IntegerLiteral(span, prefix + NumericLiteralText.Integer(TextOf(token)));
+            case XPathTokenKind.DecimalLiteral:
+                _ = Advance();
+                return new DecimalLiteral(span, prefix + NumericLiteralText.Plain(TextOf(token)));
+            case XPathTokenKind.DoubleLiteral:
+                _ = Advance();
+                return new DoubleLiteral(span, prefix + NumericLiteralText.Plain(TextOf(token)));
+            default:
+                throw Unexpected();
+        }
     }
 
     // XPath 4.0 [EnumerationType]: enum("a", "b"), one or more string literals.
@@ -388,7 +473,8 @@ internal ref partial struct ExpressionParser
                     "text" => new TextTest(Span(start)),
                     "comment" => new CommentTest(Span(start)),
                     "namespace-node" => new NamespaceNodeTest(Span(start)),
-                    _ => new AnyKindTest(Span(start)), // node() and, under V40, xnode()
+                    "xnode" => new AnyXNodeTest(Span(start)),
+                    _ => new AnyKindTest(Span(start)), // node()
                 };
         }
     }
