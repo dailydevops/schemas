@@ -130,7 +130,11 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             }
         }
 
-        var parameters = SerializationParameters.Read(merged.ToSequence());
+        var profile = ProfileOf(compiled.Binding);
+        var parameters = SerializationParameters.Read(
+            XsltSerializationDefaults.Apply(merged, in output, profile).ToSequence(),
+            profile
+        );
         // With base-output-uri the principal result is keyed by that URI, otherwise by "output" (F&O 3.1, 16.6).
         // An empty principal result is left out when the stylesheet delivers through xsl:result-document (F&O 3.1, 16.6; QT3 bug 30209).
         var result =
@@ -145,8 +149,16 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             var documentParameters = parameters;
             if (request.Delivery == DeliveryFormat.Serialized)
             {
+                var raw = XdmSequence.Create(document);
                 documentParameters = SerializationParameters.Read(
-                    DocumentParameters(compiled, request, serialization, format, characterMaps, owner).ToSequence()
+                    XsltSerializationDefaults
+                        .Apply(
+                            DocumentParameters(compiled, request, serialization, format, characterMaps, owner),
+                            in raw,
+                            profile
+                        )
+                        .ToSequence(),
+                    profile
                 );
             }
 
@@ -164,6 +176,12 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         return result.ToSequence();
     }
+
+    // The edition of the serialization parameters follows the binding of the stylesheet; the runner compiles with xslt3, so this is V31 today.
+    private static SerializationProfile ProfileOf(IQueryBinding binding) =>
+        string.Equals(binding.Name, "xslt4", StringComparison.Ordinal)
+            ? SerializationProfile.V40
+            : SerializationProfile.V31;
 
     // package-name: the highest candidate of the resolver that matches package-version (default '*'); the document is then loaded like package-location.
     private string SelectPackage(Request request, CancellationToken cancellationToken)
