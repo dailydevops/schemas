@@ -8,14 +8,7 @@ prod-SequenceType/built-in-record-type-103
 prod-SequenceType/built-in-record-type-104
 prod-SequenceType/built-in-record-type-105
 prod-SequenceType/built-in-record-type-106
-prod-SequenceType/built-in-record-type-202
-prod-SequenceType/built-in-record-type-203
-prod-SequenceType/built-in-record-type-204
 prod-SequenceType/built-in-record-type-205
-prod-SequenceType/built-in-record-type-206
-prod-SequenceType/built-in-record-type-302
-prod-SequenceType/built-in-record-type-303
-prod-SequenceType/built-in-record-type-304
 prod-SequenceType/built-in-record-type-305
 prod-SequenceType/built-in-record-type-306
 prod-SequenceType/sequence-type-49
