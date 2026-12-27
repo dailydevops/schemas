@@ -48,7 +48,7 @@ fn-base-uri/K2-BaseURIFunc-9	#2800	The direct comment, processing instruction, a
 fn-base-uri/fn-base-uri-15	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-base-uri/fn-base-uri-21	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-base-uri/fn-base-uri-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-count/cbcl-count-002	#2802	The user-defined functions are not implemented yet.
+fn-count/cbcl-count-002	#3055	The evaluation stops at an engine limit.
 fn-deep-equal/K2-SeqDeepEqualFunc-14	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-deep-equal/K2-SeqDeepEqualFunc-15	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-deep-equal/K2-SeqDeepEqualFunc-16	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -65,8 +65,8 @@ fn-document-uri/K2-DocumentURIFunc-1	#2800	The direct comment, processing instru
 fn-document-uri/K2-DocumentURIFunc-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-document-uri/fn-document-uri-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-document-uri/fn-document-uri-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-empty/cbcl-empty-func-001	#2802	The user-defined functions are not implemented yet.
-fn-exists/cbcl-exists-001	#2802	The user-defined functions are not implemented yet.
+fn-empty/cbcl-empty-func-001	#3055	The evaluation stops at an engine limit.
+fn-exists/cbcl-exists-001	#3055	The evaluation stops at an engine limit.
 fn-id/K2-SeqIDFunc-9	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-id/fn-id-24	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -100,7 +100,6 @@ misc-CombinedErrorCodes/XQST0088_1	#2803	The library modules and import module a
 misc-CombinedErrorCodes/XQTY0086_1	#3059	The case needs a schema type (XQTY0086), or an unusable xml:base to be answered as the URI or as empty.
 misc-CombinedErrorCodes/XQTY0086_2	#3059	The case needs a schema type (XQTY0086), or an unusable xml:base to be answered as the URI or as empty.
 misc-CombinedErrorCodes/XQTY0086_3	#3059	The case needs a schema type (XQTY0086), or an unusable xml:base to be answered as the URI or as empty.
-misc-StaticContext/static-context-1	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 misc-XMLEdition/XML10-3ed-Mixed-content	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 op-numeric-equal/K2-NumericEqual-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 op-numeric-equal/K2-NumericEqual-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -195,7 +194,7 @@ prod-DirElemContent/K2-DirectConElemContent-16	#2800	The direct comment, process
 prod-DirElemContent/K2-DirectConElemContent-17	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirElemContent/K2-DirectConElemContent-27	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirElemContent/K2-DirectConElemContent-28	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-35	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
+prod-DirElemContent/K2-DirectConElemContent-35	#2933	Documented deviation (decision of #2933): the default construction mode is implementation-defined and stays strip; the case expects preserve.
 prod-DirElemContent/K2-DirectConElemContent-43	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirElemContent/K2-DirectConElemContent-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirectConstructor/Constr-comment-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -260,14 +259,6 @@ prod-NameTest/K2-NameTest-31	#2800	The direct comment, processing instruction, a
 prod-NameTest/K2-NameTest-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-NameTest/K2-NameTest-53	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-NameTest/K2-NameTest-55	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-69	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-prod-NameTest/K2-NameTest-70	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-prod-NameTest/K2-NameTest-74	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-prod-NameTest/K2-NameTest-75	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-prod-NameTest/K2-NameTest-87	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-prod-NameTest/K2-NameTest-88	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-prod-NameTest/K2-NameTest-89	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-prod-NameTest/K2-NameTest-90	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 prod-NodeTest/NodeTest013-2	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 prod-Predicate/K2-FilterExpr-7	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-Predicate/K2-FilterExpr-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
