@@ -49,6 +49,19 @@ internal sealed class MapConstructorNode : ExecutableNode
         return new MapConstructorNode(keys, values, locations);
     }
 
+    private static bool HasJNode(in XdmSequence value)
+    {
+        for (var i = 0; i < value.Count; i++)
+        {
+            if (value[i].IsJNode)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <inheritdoc />
     public override XdmSequence Evaluate(XPathEvaluationContext context)
     {
@@ -57,8 +70,15 @@ internal sealed class MapConstructorNode : ExecutableNode
         var map = XdmMap.Empty;
         for (var i = 0; i < _keys.Length; i++)
         {
-            var key = XPathAtomization.Atomize(_keys[i].Evaluate(context), context.Annotations);
+            var keyValue = _keys[i].Evaluate(context);
             var location = _locations[i];
+            if (HasJNode(keyValue))
+            {
+                // Decision 4 of #3011: a JNode is no map key.
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
+            }
+
+            var key = XPathAtomization.Atomize(keyValue, context.Annotations);
             if (key.Count != 1)
             {
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);

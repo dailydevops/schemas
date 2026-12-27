@@ -57,8 +57,16 @@ internal sealed class StringFunction : NodeFunction
 
         if (item.IsJNode)
         {
-            // Limitation: the string value of a JNode is slice 4 of #3011.
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            // The string value of a JNode is string(jvalue(.)): the empty sequence gives the empty string, one item its string value
+            // (FOTY0014 for a map or an array), and two or more items are XPTY0004.
+            _ = item.TryGetJNode(out var jnode);
+            var value = jnode.Value;
+            return value.Count switch
+            {
+                0 => string.Empty,
+                1 => Of(value[0]),
+                _ => throw XPathErrors.Exception(XPathErrorCodes.XPTY0004),
+            };
         }
 
         var status = CastingCatalog.Default.Table.TryCast(in item, XdmTypeId.XsString, out var result);

@@ -94,8 +94,30 @@ internal static class XPathAtomization
     /// <returns>The atomic value.</returns>
     internal static XdmItem AtomizeUntyped(in XdmItem item) =>
         item.IsNode ? AtomizeNode(item, UntypedAnnotationSource.Instance)[0]
-        : item.IsJNode ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
+        : item.IsJNode ? AtomizeJNodeUntyped(in item)
         : item;
+
+    /// <summary>Raises an error when the sequence holds a JNode: a JNode is no map key (decision 4 of #3011).</summary>
+    /// <param name="sequence">The sequence.</param>
+    /// <exception cref="XPathException">The sequence holds a JNode (XPTY0004).</exception>
+    internal static void ThrowIfJNode(in XdmSequence sequence)
+    {
+        for (var i = 0; i < sequence.Count; i++)
+        {
+            if (sequence[i].IsJNode)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+        }
+    }
+
+    // A JNode that stands for exactly one atomic value; the aggregates read one item per item, so any other length is an error.
+    private static XdmItem AtomizeJNodeUntyped(in XdmItem item)
+    {
+        _ = item.TryGetJNode(out var jnode);
+        var atomic = Atomize(jnode.Value, UntypedAnnotationSource.Instance);
+        return atomic.Count == 1 ? atomic[0] : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
 
     /// <summary>Computes the effective boolean value of items in a span; the same rules as for a sequence.</summary>
     /// <param name="items">The items.</param>
@@ -212,8 +234,10 @@ internal static class XPathAtomization
             var item = sequence[i];
             if (item.IsJNode)
             {
-                // Limitation: the typed value of a JNode is slice 4 of #3011; until then a JNode has none.
-                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                // The atomized value of a JNode is the atomized value of its jvalue (XPath 4.0, Atomization).
+                _ = item.TryGetJNode(out var jnode);
+                AppendAtomized(jnode.Value, source, items, limits, depth + 1);
+                continue;
             }
 
             if (item.Kind != XdmItemKind.Function)

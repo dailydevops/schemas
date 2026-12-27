@@ -49,9 +49,11 @@ internal readonly struct XPathParameterType
         Occurrence occurrence,
         XdmTypeId atomicType,
         SequenceTypeMatcher? matcher,
-        UserAtomicCast? userCast = null
+        UserAtomicCast? userCast = null,
+        bool rejectsJNode = false
     )
     {
+        RejectsJNode = rejectsJNode;
         ItemType = itemType;
         Occurrence = occurrence;
         AtomicTypeId = atomicType;
@@ -73,6 +75,15 @@ internal readonly struct XPathParameterType
 
     /// <summary>Gets the cast to the user-defined atomic type of a schema provider that the parameter names; <see langword="null"/> for every other type.</summary>
     internal UserAtomicCast? UserCast { get; }
+
+    /// <summary>Gets a value indicating whether an argument that is a JNode is an error instead of being atomized: the key of a map (decision 4 of #3011).</summary>
+    internal bool RejectsJNode { get; }
+
+    /// <summary>Creates the type of a map key: <c>xs:anyAtomicType</c> with the given occurrence, for which a JNode is not atomized.</summary>
+    /// <param name="occurrence">The occurrence indicator.</param>
+    /// <returns>The parameter type.</returns>
+    internal static XPathParameterType MapKey(Occurrence occurrence) =>
+        new(XPathItemType.AnyAtomic, occurrence, AtomicTypeOf(XPathItemType.AnyAtomic), null, null, rejectsJNode: true);
 
     /// <summary>Binds a sequence type as the type of a parameter.</summary>
     /// <param name="syntax">The syntax of the sequence type; no item type stands for <c>empty-sequence()</c>.</param>
