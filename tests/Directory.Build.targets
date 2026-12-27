@@ -11,4 +11,11 @@
       HintPath="$([MSBuild]::EnsureTrailingSlash($(NuGetPackageRoot)))netevolve.arguments/@(PackageVersion->WithMetadataValue('Identity','NetEvolve.Arguments')->'%(Version)')/lib/netstandard2.0/NetEvolve.Arguments.dll"
     />
   </ItemGroup>
+  <!--
+    TUnit marks every referencing project as a test project. The helpers are no test applications, and `dotnet test`
+    rejects a test project that is none.
+  -->
+  <PropertyGroup Condition="'$(IsTestingPlatformApplication)' == 'false'">
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
 </Project>
