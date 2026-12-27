@@ -160,9 +160,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         return result.Status == XPathEvaluationStatus.Ok ? Value(result.Value) : Failure(result.Diagnostic);
     }
 
-    // The three cases that check the catalog itself (#2934).
+    // The cases that check the catalog itself by loading every test-set file with doc() (#2934, #3056).
     private static bool IsCatalogCheck(Qt3Case testCase) =>
-        testCase.TestSet == "app-CatalogCheck" && testCase.Name is "Catalog001" or "Catalog003" or "Catalog013";
+        testCase.TestSet == "app-CatalogCheck"
+        && testCase.Name is "Catalog001" or "Catalog003" or "Catalog005" or "Catalog006" or "Catalog013";
 
     private static XPathStaticContext Statics(Qt3Environment environment, bool isAssertion)
     {

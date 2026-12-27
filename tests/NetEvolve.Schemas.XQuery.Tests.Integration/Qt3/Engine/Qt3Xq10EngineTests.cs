@@ -122,6 +122,8 @@ public class Qt3Xq10EngineTests
     [Test]
     [Arguments("Catalog001")]
     [Arguments("Catalog003")]
+    [Arguments("Catalog005")]
+    [Arguments("Catalog006")]
     [Arguments("Catalog013")]
     public async Task Evaluate_CatalogCheckCase_LoadsTheSuiteFilesBeyondTheDefaultLimit(string caseName) =>
         await Assert.That(RunSuiteWalk("app-CatalogCheck", caseName)).IsEqualTo(CaseOutcome.Pass);
