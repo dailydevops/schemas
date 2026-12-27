@@ -87,6 +87,150 @@ internal static class KeywordCalls
             : new FunctionCall(node.Location, node.Name, positional);
     }
 
+    /// <summary>
+    /// Binds the keyword call of a function that knows its parameter names (a stylesheet function): the arguments become the positional
+    /// ones of the supplied parameters, in parameter order, and the function that the call reaches takes the default value of each
+    /// optional parameter that the call skips. A function of the same name and another arity that the names do not fit is passed over.
+    /// </summary>
+    /// <param name="node">The call.</param>
+    /// <param name="context">The lowering context.</param>
+    /// <param name="activeHost">The host slots and flags that the host provides.</param>
+    /// <param name="call">The call with the arguments of the supplied parameters.</param>
+    /// <param name="function">The function that the call reaches.</param>
+    /// <returns><see langword="true"/> when a function that knows its parameter names fits the call; <see langword="false"/> for any other name.</returns>
+    /// <exception cref="XPathException">A function of that name knows its parameter names, but none of them fits the call (XPST0017).</exception>
+    public static bool TryBindNamed(
+        FunctionCall node,
+        LoweringContext context,
+        XPathHostRequirements activeHost,
+        out FunctionCall call,
+        out XPathFunction function
+    )
+    {
+        call = node;
+        function = null!;
+        var statics = context.StaticContext;
+        var namespaceName = node.Name.NamespaceUri
+            ?? (
+                node.Name.Prefix is null
+                    ? statics.UnprefixedFunctionNamespace(node.Name.LocalName, node.Arguments.Count)
+                    : statics.DefaultFunctionNamespace
+            );
+        if (node.Name.Prefix is not null && !statics.TryResolveNamespace(node.Name.Prefix, out namespaceName))
+        {
+            return false;
+        }
+
+        var qualified = new XPathQName(namespaceName!, node.Name.LocalName);
+        var named = false;
+
+        // A function can be reached with every number of arguments from the count of the call up to the arity of its signature.
+        for (var arity = node.Arguments.Count; arity <= node.Arguments.Count + MaxSkippedLookahead; arity++)
+        {
+            if (
+                !FunctionCatalog.Default.Registry.TryResolve(statics, qualified, arity, activeHost, out var candidate)
+                || candidate!.KeywordParameters is not { } parameters
+            )
+            {
+                continue;
+            }
+
+            named = true;
+            if (TryBind(node, parameters, out var positional, out var arityReached, out var skipped))
+            {
+                call = positional;
+                function = candidate.BindKeywordCall(arityReached, skipped);
+                return true;
+            }
+        }
+
+        return named ? throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location) : false;
+    }
+
+    // The most parameters that a call can skip and still reach the function; a stylesheet function has far fewer parameters.
+    private const int MaxSkippedLookahead = 63;
+
+    private static bool TryBind(
+        FunctionCall node,
+        IReadOnlyList<KeywordParameter> parameters,
+        out FunctionCall call,
+        out int arity,
+        out ulong skipped
+    )
+    {
+        call = node;
+        arity = 0;
+        skipped = 0;
+        if (parameters.Count > MaxSkippedLookahead + 1)
+        {
+            return false;
+        }
+
+        var values = new Expression?[parameters.Count];
+        var position = 0;
+        foreach (var argument in node.Arguments)
+        {
+            var index = position;
+            var value = argument;
+            if (argument is KeywordArgument keyword)
+            {
+                index = -1;
+                for (var i = 0; keyword.Name.Prefix is null && i < parameters.Count; i++)
+                {
+                    if (string.Equals(parameters[i].Name, keyword.Name.LocalName, StringComparison.Ordinal))
+                    {
+                        index = i;
+                        break;
+                    }
+                }
+
+                value = keyword.Value;
+            }
+            else
+            {
+                position++;
+            }
+
+            // An unknown name, a name given twice, a parameter that a positional argument supplies, and too many arguments.
+            if (index < 0 || index >= values.Length || values[index] is not null || value is ArgumentPlaceholder)
+            {
+                return false;
+            }
+
+            values[index] = value;
+            arity = Math.Max(arity, index + 1);
+        }
+
+        var arguments = new List<Expression>(node.Arguments.Count);
+        for (var i = 0; i < arity; i++)
+        {
+            if (values[i] is { } supplied)
+            {
+                arguments.Add(supplied);
+            }
+            else if (parameters[i].Required)
+            {
+                return false;
+            }
+            else
+            {
+                skipped |= 1UL << i;
+            }
+        }
+
+        // A required parameter after the last named one is missing as well.
+        for (var i = arity; i < parameters.Count; i++)
+        {
+            if (parameters[i].Required)
+            {
+                return false;
+            }
+        }
+
+        call = new FunctionCall(node.Location, node.Name, arguments);
+        return true;
+    }
+
     // A function of the fn namespace is keyed by its local name, one of the map, array, and math namespaces by its prefix and local name.
     private static string KeyOf(string? namespaceName, string localName) =>
         namespaceName switch

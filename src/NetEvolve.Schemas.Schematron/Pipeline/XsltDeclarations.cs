@@ -21,6 +21,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -138,6 +139,7 @@ internal sealed class XsltDeclarations
         var seen = new HashSet<(XPathQName Name, int Arity)>();
         foreach (var declaration in modules.Declarations)
         {
+            var parameters = new List<KeywordParameter>();
             if (
                 string.Equals(declaration.Owner, owner, StringComparison.Ordinal)
                 && !XsltPackageViews.IsOriginal(owner)
@@ -150,7 +152,8 @@ internal sealed class XsltDeclarations
                     out var minArity,
                     binding,
                     scopes.Scope(declaration.Element),
-                    modules.Statics
+                    modules.Statics,
+                    parameters
                 )
             )
             {
@@ -159,7 +162,7 @@ internal sealed class XsltDeclarations
                 {
                     if (seen.Add((name, supplied)))
                     {
-                        functions.Add(new XsltUserFunction(name, supplied, owner));
+                        functions.Add(new XsltUserFunction(name, supplied, owner, parameters));
                     }
                 }
             }
