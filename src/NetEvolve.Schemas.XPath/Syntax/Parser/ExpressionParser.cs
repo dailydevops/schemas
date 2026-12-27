@@ -606,11 +606,11 @@ internal ref partial struct ExpressionParser
             or XPathTokenKind.QName
             or XPathTokenKind.BracedName when _v40 && PeekKind() == XPathTokenKind.Hash:
                 return ParseNamedFunctionReference();
-            case XPathTokenKind.Function when _v40:
-            case XPathTokenKind.Map when _v40:
-            case XPathTokenKind.Array when _v40:
-            case XPathTokenKind.LeftBrace when _v40:
-            case XPathTokenKind.LeftBracket when _v40:
+            case XPathTokenKind.Function
+            or XPathTokenKind.Map
+            or XPathTokenKind.Array
+            or XPathTokenKind.LeftBrace
+            or XPathTokenKind.LeftBracket when _v40:
                 return ParsePrimary();
             case XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName:
                 if (token.Kind == XPathTokenKind.Name && IsReservedFunctionName(TextOf(token)))
