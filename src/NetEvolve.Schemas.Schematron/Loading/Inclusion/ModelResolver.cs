@@ -55,17 +55,21 @@ internal sealed class ModelResolver : IModelResolver
 
     private readonly Func<SchematronSchema, XsltReferenceCondition?>? _referenceCondition;
     private readonly IXsltPackageResolver? _packageResolver;
+    private readonly Func<SchematronSchema, XsltRootShadow?>? _rootShadow;
 
     /// <summary>Initializes a new instance of the <see cref="ModelResolver"/> class.</summary>
     /// <param name="referenceCondition">
     /// Supplies the <c>use-when</c> condition of an <c>xsl:include</c> or <c>xsl:import</c> for a schema; <see langword="null"/> keeps every reference.
     /// </param>
     /// <param name="packageResolver">The locator of the packages of <c>xsl:use-package</c>; <see langword="null"/> resolves none.</param>
+    /// <param name="rootShadow">Supplies the evaluation of the shadow attributes of a module root for a schema; <see langword="null"/> reads none.</param>
     internal ModelResolver(
         Func<SchematronSchema, XsltReferenceCondition?>? referenceCondition = null,
-        IXsltPackageResolver? packageResolver = null
+        IXsltPackageResolver? packageResolver = null,
+        Func<SchematronSchema, XsltRootShadow?>? rootShadow = null
     )
     {
+        _rootShadow = rootShadow;
         _referenceCondition = referenceCondition;
         _packageResolver = packageResolver;
     }
@@ -168,7 +172,8 @@ internal sealed class ModelResolver : IModelResolver
             _packageResolver,
             schema.Namespaces,
             string.Equals(schema.QueryBinding, "xslt4", StringComparison.OrdinalIgnoreCase),
-            string.Equals(schema.QueryBinding, "xslt4", StringComparison.OrdinalIgnoreCase)
+            string.Equals(schema.QueryBinding, "xslt4", StringComparison.OrdinalIgnoreCase),
+            _rootShadow?.Invoke(schema)
         ).TryLink(top, schema.Location.Source, out modules);
     }
 }

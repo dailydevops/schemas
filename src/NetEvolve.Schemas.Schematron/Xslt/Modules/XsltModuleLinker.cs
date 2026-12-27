@@ -61,6 +61,7 @@ internal sealed partial class XsltModuleLinker
     private readonly IProblemSink _problems;
     private readonly CancellationToken _cancellationToken;
     private readonly XsltReferenceCondition? _condition;
+    private readonly XsltRootShadow? _rootShadow;
     private readonly Dictionary<string, Module?> _byUri = new(StringComparer.Ordinal);
     private readonly HashSet<string> _active = new(StringComparer.Ordinal);
     private readonly List<Placement> _placements = [];
@@ -83,6 +84,7 @@ internal sealed partial class XsltModuleLinker
     /// <see langword="true"/> under <c>xslt4</c>: a duplicate <c>xsl:include</c> of one level is ignored, a module may be a simplified
     /// stylesheet, and the <c>fixed-namespaces</c> attribute of a module root is read (#2908).
     /// </param>
+    /// <param name="rootShadow">Evaluates the shadow attributes of a module root, such as <c>_fixed-namespaces</c> (#3035); <see langword="null"/> reads none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="loader"/> or <paramref name="problems"/> is <see langword="null"/>.</exception>
     internal XsltModuleLinker(
         IModuleLoader loader,
@@ -92,7 +94,8 @@ internal sealed partial class XsltModuleLinker
         IXsltPackageResolver? packageResolver = null,
         IReadOnlyList<SchematronNamespace>? namespaces = null,
         bool packageLocations = false,
-        bool xslt4 = false
+        bool xslt4 = false,
+        XsltRootShadow? rootShadow = null
     )
     {
         ArgumentNullException.ThrowIfNull(loader);
@@ -106,6 +109,7 @@ internal sealed partial class XsltModuleLinker
         _namespaces = namespaces ?? [];
         _packageLocations = packageLocations;
         _xslt4 = xslt4;
+        _rootShadow = rootShadow;
     }
 
     /// <summary>Links the principal module with the modules it includes and imports.</summary>
@@ -384,7 +388,10 @@ internal sealed partial class XsltModuleLinker
     // The fixed-namespaces attribute of the root of a module (XSLT 4.0) is read before any expression of the module is compiled.
     private bool CheckRootAttributes(XPathNode root, string? systemId)
     {
-        if (XsltFixedNamespaces.TryRegister(root, systemId, _loader, _problems, _cancellationToken))
+        if (
+            (_rootShadow is null || _rootShadow(root, systemId, _problems))
+            && XsltFixedNamespaces.TryRegister(root, systemId, _loader, _problems, _cancellationToken)
+        )
         {
             return true;
         }

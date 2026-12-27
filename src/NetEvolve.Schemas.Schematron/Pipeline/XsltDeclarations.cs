@@ -1197,6 +1197,20 @@ internal sealed class XsltDeclarations
                 )
             : null;
 
+    // The shadow attributes of a module root (#3035) are evaluated on the binding the schema names, before the module is linked. The
+    // root has no preceding declaration, so no static parameter or variable is in scope; the bindings in scope at the root apply.
+    internal static XsltRootShadow? RootShadow(SchematronSchema schema) =>
+        PipelineBindings.Registry.TryResolve(schema, out var binding, out _)
+            ? (XPathNode root, string? systemId, IProblemSink sink) =>
+                XsltShadowAttributes.TryApply(
+                    root,
+                    binding,
+                    Scope(schema, root, []),
+                    new XsltModuleProblemSink(sink, systemId),
+                    null
+                )
+            : null;
+
     // The prefixes of the schema, overridden by the bindings in scope at the declaration, which a module declares for itself.
     private QueryStaticScope Scope(XPathNode element) => Scope(_schema, element, _variableNames);
 
