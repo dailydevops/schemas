@@ -192,6 +192,75 @@ public class ModuleDeclarationTests
     }
 
     [Test]
+    public async Task ModuleDeclaration_ThatImportsItsOwnNamespaceUnderItsOwnPrefix_IsAccepted() =>
+        await Assert
+            .That(
+                Run(
+                    Import + "l:f()",
+                    new InMemoryModuleResolver().Add(
+                        Lib,
+                        "lib.xq",
+                        Library(
+                            "l",
+                            Lib,
+                            $"import module namespace l = \"{Lib}\" at \"lib.xq\"; declare function l:f() {{ 1 }};"
+                        )
+                    )
+                )
+            )
+            .IsEqualTo(("1", string.Empty));
+
+    [Test]
+    public async Task ModuleDeclaration_ThatImportsAnotherNamespaceUnderItsOwnPrefix_IsXQST0033() =>
+        await Assert
+            .That(
+                RunLibrary(
+                    $"module namespace l = \"{Lib}\"; import module namespace l = \"{Other}\" at \"other.xq\"; declare variable $l:v := 1;"
+                )
+            )
+            .IsEqualTo((string.Empty, "XQST0033"));
+
+    [Test]
+    public async Task ModuleDeclaration_ThatDeclaresItsOwnNamespaceUnderItsOwnPrefix_IsXQST0033() =>
+        await Assert
+            .That(RunLibrary($"module namespace l = \"{Lib}\"; declare namespace l = \"{Lib}\";"))
+            .IsEqualTo((string.Empty, "XQST0033"));
+
+    [Test]
+    public async Task Import_OfTheSamePrefixAndNamespaceAsADeclaredNamespace_IsXQST0033() =>
+        await Assert
+            .That(
+                Run(
+                    $"declare namespace l = \"{Lib}\"; import module namespace l = \"{Lib}\" at \"lib.xq\"; 1",
+                    new InMemoryModuleResolver().Add(Lib, "lib.xq", Library("l", Lib, "declare variable $l:v := 1;"))
+                )
+            )
+            .IsEqualTo((string.Empty, "XQST0033"));
+
+    [Test]
+    public async Task Cycle_OfTwoModulesOfOneNamespace_ThatImportTheirOwnNamespace_IsXQST0093()
+    {
+        // Both modules serve the namespace; each imports it under its own prefix, so each sees the other: the first reads a variable of the second, the second calls a function of the first.
+        var resolver = new InMemoryModuleResolver()
+            .Add(
+                Lib,
+                "a.xq",
+                Library("l", Lib, $"import module namespace b = \"{Lib}\"; declare function l:f() {{ $l:w }};"),
+                byHint: false
+            )
+            .Add(
+                Lib,
+                "b.xq",
+                Library("l", Lib, $"import module namespace l = \"{Lib}\"; declare variable $l:w := l:f();"),
+                byHint: false
+            );
+
+        await Assert
+            .That(Run($"import module namespace l = \"{Lib}\"; 1", resolver))
+            .IsEqualTo((string.Empty, "XQST0093"));
+    }
+
+    [Test]
     public async Task Cycle_OfAModuleThatImportsItself_WithoutDependencies_Compiles() =>
         await Assert
             .That(
