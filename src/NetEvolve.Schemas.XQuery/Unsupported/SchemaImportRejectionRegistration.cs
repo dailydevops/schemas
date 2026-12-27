@@ -4,6 +4,7 @@ using System;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -13,7 +14,7 @@ using NetEvolve.Schemas.XQuery.Syntax;
 /// </summary>
 /// <remarks>
 /// The declaration is read as the grammar has it, <c>import schema (namespace NCName = | default element namespace)? URILiteral (at URILiteral (, URILiteral)*)? ;</c>,
-/// so that a syntax error (XPST0003) wins over the missing feature, as the QT3 cases expect. Two errors of the declaration itself come first: a prefix bound to
+/// so that a syntax error (XPST0003) wins over the missing feature, as the QT3 cases expect. The target namespace and the location hints are URI literals, so a value outside the lexical space of <c>xs:anyURI</c> is XQST0046. Two errors of the declaration itself come first: a prefix bound to
 /// the empty namespace (XQST0057) and a prefix of <c>xml</c> or <c>xmlns</c> (XQST0070).
 /// </remarks>
 internal static class SchemaImportRejectionRegistration
@@ -37,13 +38,13 @@ internal static class SchemaImportRejectionRegistration
             }
 
             var prefix = ReadPrefix(cursor);
-            var target = cursor.ReadStringLiteral(out var targetSpan);
+            var target = PrologReader.ReadUriLiteral(cursor, out var targetSpan);
             if (cursor.TryReadWord("at"))
             {
-                _ = cursor.ReadStringLiteral();
+                _ = PrologReader.ReadUriLiteral(cursor, out _);
                 while (IsComma(cursor))
                 {
-                    _ = cursor.ReadStringLiteral();
+                    _ = PrologReader.ReadUriLiteral(cursor, out _);
                 }
             }
 
