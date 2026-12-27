@@ -240,9 +240,9 @@ public class XPath40ComputedConstructorTests
     [Arguments("text { 'a' }")]
     public async Task Evaluate_Constructor_WithACanceledToken_Throws(string item, CancellationToken cancellationToken)
     {
-        var compiled = Compile("(" + string.Join(", ", Enumerable.Repeat(item, 2_000)) + ")");
         cancellationToken.ThrowIfCancellationRequested();
 
+        var compiled = Compile("(" + string.Join(", ", Enumerable.Repeat(item, 2_000)) + ")");
         using var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         await source.CancelAsync();
         using var context = new XPathEvaluationContext { CancellationToken = source.Token };

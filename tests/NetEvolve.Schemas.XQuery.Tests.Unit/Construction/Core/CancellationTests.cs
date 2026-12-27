@@ -17,6 +17,8 @@ public class CancellationTests
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var items = string.Join(
             separator,
             Enumerable.Repeat(string.Format(System.Globalization.CultureInfo.InvariantCulture, item), 5_000)
@@ -25,8 +27,6 @@ public class CancellationTests
             string.Format(System.Globalization.CultureInfo.InvariantCulture, query, items)
         );
         await Assert.That(compiled.Success).IsTrue();
-
-        cancellationToken.ThrowIfCancellationRequested();
 
         using var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         await source.CancelAsync();
