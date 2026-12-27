@@ -1,5 +1,3 @@
-misc-CombinedErrorCodes/FODC0001_1
-misc-CombinedErrorCodes/FODC0001_2
 misc-CombinedErrorCodes/XQST0046_01
 misc-CombinedErrorCodes/XQST0059_4
 misc-CombinedErrorCodes/XQST0070_2

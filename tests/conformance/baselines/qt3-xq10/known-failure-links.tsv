@@ -67,7 +67,6 @@ fn-document-uri/fn-document-uri-8	#2800	The direct comment, processing instructi
 fn-document-uri/fn-document-uri-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-empty/cbcl-empty-func-001	#2802	The user-defined functions are not implemented yet.
 fn-exists/cbcl-exists-001	#2802	The user-defined functions are not implemented yet.
-fn-id/K2-SeqIDFunc-8	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-id/K2-SeqIDFunc-9	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-id/fn-id-24	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -94,8 +93,6 @@ fn-root/fn-root-5	#2800	The direct comment, processing instruction, and CDATA se
 fn-root/fn-root-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-root/fn-root-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-subsequence/fn-subsequence-mix-args-025	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-misc-CombinedErrorCodes/FODC0001_1	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-misc-CombinedErrorCodes/FODC0001_2	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 misc-CombinedErrorCodes/XQST0046_01	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 misc-CombinedErrorCodes/XQST0059_4	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0070_2	#2803	The library modules and import module are not implemented yet.

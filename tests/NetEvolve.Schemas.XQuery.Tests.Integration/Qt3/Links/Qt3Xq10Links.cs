@@ -166,9 +166,7 @@ internal static class Qt3Xq10Links
             "prod-DirElemContent/Constr-cont-attr-7"
             or "prod-DirElemContent/Constr-cont-attr-8"
             or "fn-idref/fn-idref-dtd-8" => 2917,
-            "misc-CombinedErrorCodes/FODC0001_1"
-            or "misc-CombinedErrorCodes/FODC0001_2"
-            or "misc-CombinedErrorCodes/XQST0046_01"
+            "misc-CombinedErrorCodes/XQST0046_01"
             or "prod-NodeTest/NodeTest013-2"
             or "fn-subsequence/fn-subsequence-mix-args-025"
             or "prod-DirElemContent/K2-DirectConElemContent-35"
