@@ -57,7 +57,7 @@ internal static class XsltRecordConstructors
         var required = 0;
         for (var i = 0; i < parameters.Count; i++)
         {
-            if (parameters[i].Select is null)
+            if (!parameters[i].HasInitialValue)
             {
                 required = i + 1;
             }

@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Functions;
 
 using System;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -92,14 +93,25 @@ internal sealed class XsltSequenceType
     /// <param name="value">The value.</param>
     /// <param name="converted">The converted value when the result is <see langword="true"/>.</param>
     /// <param name="diagnostic">The dynamic error when the result is <see langword="false"/>: XPTY0004, or FORG0001 for an <c>xs:untypedAtomic</c> value that cannot be cast.</param>
+    /// <param name="run">The run, whose stylesheet calls the initial values and constraints of a labeled record type use.</param>
     /// <returns><see langword="true"/> when the value matches the type after the conversion.</returns>
-    internal bool TryConvert(in XdmSequence value, out XdmSequence converted, out XPathDiagnostic diagnostic)
+    internal bool TryConvert(
+        in XdmSequence value,
+        out XdmSequence converted,
+        out XPathDiagnostic diagnostic,
+        IQueryRun run
+    )
     {
         converted = value;
         diagnostic = default;
         try
         {
-            converted = FunctionConversion.Convert(in value, _conversion, UntypedAnnotationSource.Instance);
+            converted = FunctionConversion.Convert(
+                in value,
+                _conversion,
+                UntypedAnnotationSource.Instance,
+                context: ((run as IXsltFunctionRun)?.FunctionCalls as XsltFunctionHost)?.CoercionContext
+            );
         }
         catch (XPathException exception)
         {

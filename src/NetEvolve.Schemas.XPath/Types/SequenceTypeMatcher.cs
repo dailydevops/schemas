@@ -59,13 +59,15 @@ internal sealed class SequenceTypeMatcher
     /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
     /// <param name="limits">The limits that bound the nesting of arrays to atomize.</param>
     /// <param name="coerced">The converted value; <see langword="default"/> when this is no labeled record type or the value is not a sequence of maps of an allowed length.</param>
+    /// <param name="context">The evaluation context of the initial values and constraints, <see langword="null"/> for none.</param>
     /// <returns><see langword="true"/> when the matcher is a labeled record type and the value could be converted.</returns>
     /// <exception cref="XPathException">A map cannot be coerced to the record type (XPTY0004), or its integrity constraint fails (XPDY0157).</exception>
     public bool TryCoerceRecord(
         in XdmSequence value,
         IXdmTypeAnnotationSource annotations,
         XPathLimits? limits,
-        out XdmSequence coerced
+        out XdmSequence coerced,
+        XPathEvaluationContext? context = null
     )
     {
         coerced = default;
@@ -84,7 +86,7 @@ internal sealed class SequenceTypeMatcher
                 return false;
             }
 
-            items[i] = XdmItem.FromFunction(type.Coerce(map, annotations, limits));
+            items[i] = XdmItem.FromFunction(type.Coerce(map, annotations, limits, context));
         }
 
         coerced = XdmSequence.FromOwnedArray(items);

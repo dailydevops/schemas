@@ -74,7 +74,7 @@ internal sealed class XsltBoundValue : IXsltSlotReader
             );
         }
 
-        if (_type is { } type && !type.TryConvert(in value, out value, out var diagnostic))
+        if (_type is { } type && !type.TryConvert(in value, out value, out var diagnostic, run))
         {
             return frame.Fail(
                 new SchematronProblem(

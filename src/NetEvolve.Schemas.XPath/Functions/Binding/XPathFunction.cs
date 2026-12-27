@@ -210,7 +210,8 @@ internal abstract class XPathFunction : XPathHostFunction
                     arguments[i],
                     ParameterTypeAt(i),
                     context.Annotations,
-                    context.Limits
+                    context.Limits,
+                    context
                 );
             }
 
@@ -239,7 +240,8 @@ internal abstract class XPathFunction : XPathHostFunction
                 arguments[i],
                 ParameterTypeAt(i),
                 context.Annotations,
-                context.Limits
+                context.Limits,
+                context
             );
         }
 

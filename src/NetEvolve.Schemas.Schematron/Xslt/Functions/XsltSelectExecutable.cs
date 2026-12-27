@@ -51,7 +51,7 @@ internal sealed class XsltSelectExecutable : XsltExecutable, IXsltSlotReader
         }
 
         var value = items.Result;
-        if (!_type.TryConvert(in value, out value, out var diagnostic))
+        if (!_type.TryConvert(in value, out value, out var diagnostic, frame.Run))
         {
             return frame.Fail(
                 new SchematronProblem(
