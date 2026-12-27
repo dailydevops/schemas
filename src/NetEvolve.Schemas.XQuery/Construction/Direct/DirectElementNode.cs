@@ -79,7 +79,7 @@ internal sealed class DirectElementNode : ExecutableNode
                 context.Limits.MaxSequenceSize,
                 _baseUri
             );
-            Emit(sink, context, true);
+            Emit(sink, context);
             return XdmSequence.Create(XdmItem.FromNode(new XPathNode(sink.Complete())));
         }
         catch (XQueryConstructionException failure)
@@ -89,17 +89,14 @@ internal sealed class DirectElementNode : ExecutableNode
     }
 
     // Writes this element, and the elements nested in it, to the sink.
-    internal void Emit(XQueryConstructionSink sink, XPathEvaluationContext context, bool standalone = false)
+    internal void Emit(XQueryConstructionSink sink, XPathEvaluationContext context)
     {
-        sink.StartElement(ToXmlName(sink, _name));
-
-        // Built on its own, the element has the namespaces of its enclosing constructors in scope; inside its parent it inherits them.
-        if (standalone)
+        // The in-scope namespaces of a direct element are the declarations of the enclosing constructors, its own declarations, and the namespaces that its
+        // name and attribute names need (3.7.1.3); the prefixes that only the name or attributes of the parent use are not in scope for a nested element.
+        sink.StartIsolatedElement(ToXmlName(sink, _name));
+        foreach (var declaration in _inherited)
         {
-            foreach (var declaration in _inherited)
-            {
-                sink.NamespaceDeclaration(declaration.Prefix, declaration.Uri);
-            }
+            sink.NamespaceDeclaration(declaration.Prefix, declaration.Uri);
         }
 
         foreach (var declaration in _declarations)

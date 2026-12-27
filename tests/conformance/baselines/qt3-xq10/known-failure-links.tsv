@@ -73,7 +73,6 @@ fn-exists/cbcl-exists-001	#2802	The user-defined functions are not implemented y
 fn-id/K2-SeqIDFunc-8	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-id/K2-SeqIDFunc-9	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-id/fn-id-24	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-25	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-local-name/fn-local-name-15	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-local-name/fn-local-name-7	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -169,8 +168,6 @@ prod-DirAttributeList/K2-DirectConElemAttr-42	#2800	The direct comment, processi
 prod-DirAttributeList/K2-DirectConElemAttr-43	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirElemConstructor/K2-DirectConElem-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirElemConstructor/K2-DirectConElem-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemConstructor/cbcl-directconelem-001	#2802	The user-defined functions are not implemented yet.
-prod-DirElemConstructor/cbcl-directconelem-002	#2802	The user-defined functions are not implemented yet.
 prod-DirElemContent.whitespace/Constr-ws-adjcdata-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirElemContent.whitespace/Constr-ws-adjcdata-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirElemContent.whitespace/Constr-ws-adjcdata-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
