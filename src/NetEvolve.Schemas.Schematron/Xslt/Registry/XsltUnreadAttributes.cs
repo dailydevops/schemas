@@ -32,7 +32,6 @@ internal static class XsltUnreadAttributes
         ["merge-source"] = ["dtd-validation", "retain-location", "strip-space", "trust-external"],
         ["when"] = ["select"],
         ["otherwise"] = ["select"],
-        ["sequence"] = ["as"],
         // The serialization parameters of XSLT 4.0 (#2906); the shared serializer does not know them yet.
         ["output"] =
         [
