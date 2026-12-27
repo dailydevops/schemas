@@ -15,7 +15,7 @@ internal sealed class PositionFunction : NodeFunction
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var context = invocation.Context;
-        if (!context.HasContextValue)
+        if (context.Position == 0)
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
         }

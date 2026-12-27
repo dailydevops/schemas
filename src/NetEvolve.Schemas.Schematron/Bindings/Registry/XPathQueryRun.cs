@@ -612,6 +612,11 @@ internal sealed class XPathQueryRun
             // focus; the variables are set after it, and the host slots are set again.
             context.Reset();
             Prepare(context);
+            if (focus.Position > 0)
+            {
+                context.SetPositionWithoutItem(focus.Position, focus.Size);
+            }
+
             return;
         }
 
