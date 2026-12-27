@@ -196,4 +196,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// as literal characters (a value that does not contain them does not match by default).
     /// </summary>
     AcceptPatternAnchors = 8388608,
+
+    /// <summary>
+    /// Deviation from the standard: rejects an instance value of a list type with an enumeration when the value has more than one
+    /// item, or when the items are of a union type, as <c>System.Xml.Schema</c> does, even where the value is one of the enumerated
+    /// values (Datatypes 1.0, 4.3.5.4; the instance is valid by default).
+    /// </summary>
+    RejectListValueInEnumeration = 16777216,
 }

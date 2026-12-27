@@ -59,6 +59,10 @@ public class DifferentialCorpusTests
         await Assert.That(report.Failures).IsEmpty();
     }
 
+    private static XsdSystemXmlSchemaDeviations AllSwitches =>
+        Enum.GetValues<XsdSystemXmlSchemaDeviations>().Aggregate((all, next) => all | next);
+
+    // Every switch at once. A switch that covers part of an entry only contributes the cases it covers.
     [Test]
     public async Task SwitchedCases_WithTheCompatibilitySwitches_HaveNoDifferenceToSystemXmlSchema(
         CancellationToken cancellationToken
@@ -160,6 +164,27 @@ public class DifferentialCorpusTests
             "msMeta-Schema_w3c/1.0/schZ004/schZ004",
             "msMeta-Schema_w3c/1.0/schZ005/schZ005",
             "msMeta-DataTypes_w3c/1.0/anyURI_a001_1336/anyURI_a001_1336",
+            "saxonMeta-XmlVersions/1.0/xv001/xv001.xsd",
+            "msMeta-SimpleType_w3c/1.0/ste110/ste110.i",
+            "msMeta-DataTypes_w3c/1.0/QName009_2092/QName009_2092.v",
+            "msMeta-DataTypes_w3c/1.0/QName_length001_1357/QName_length001_1357.i",
+            "msMeta-DataTypes_w3c/1.0/QName_maxLength001_1364/QName_maxLength001_1364.i",
+            "msMeta-DataTypes_w3c/1.0/QName_minLength003_1362/QName_minLength003_1362.i",
+            "msMeta-Additional_w3c/1.0/addB003/addB003.i",
+            "sunMeta-ElemDecl/1.0/targetns00401m/targetNS00401m1_n",
+            "msMeta-Additional_w3c/1.0/addB063/addB063.i",
+            "msMeta-Additional_w3c/1.0/addB124/addB124.i",
+            "nistMeta-NISTXMLSchemaDatatypes/1.0/atomic-QName-enumeration/NISTXML-SV-IV-atomic-QName-enumeration-1-1",
+            "msMeta-IdentityConstraint_w3c/1.0/idL100/idL100.v",
+            "msMeta-Regex_w3c/1.0/reZ001/reZ001.v",
+            "nistMeta-NISTXMLSchemaDatatypes/1.0/list-ID-enumeration-1/NISTXML-SV-IV-list-ID-enumeration-2-1",
+            "nistMeta-NISTXMLSchemaDatatypes/1.0/list-NCName-enumeration-1/NISTXML-SV-IV-list-NCName-enumeration-2-1",
+            "nistMeta-NISTXMLSchemaDatatypes/1.0/list-NMTOKEN-enumeration-1/NISTXML-SV-IV-list-NMTOKEN-enumeration-2-1",
+            "nistMeta-NISTXMLSchemaDatatypes/1.0/list-NMTOKENS-enumeration-1/NISTXML-SV-IV-list-NMTOKENS-enumeration-2-1",
+            "nistMeta-NISTXMLSchemaDatatypes/1.0/list-Name-enumeration-1/NISTXML-SV-IV-list-Name-enumeration-2-1",
+            "nistMeta-NISTXMLSchemaDatatypes/1.0/list-QName-enumeration-1/NISTXML-SV-IV-list-QName-enumeration-2-1",
+            "nistMeta-NISTXMLSchemaDatatypes/1.0/list-anyURI-enumeration-1/NISTXML-SV-IV-list-anyURI-enumeration-2-1",
+            "nistMeta-NISTXMLSchemaDatatypes/1.0/list-base64Binary-enumeration-1/NISTXML-SV-IV-list-base64Binary-enumeration-2-1",
         ];
         var cases = (await DifferentialCorpus.LoadAsync(cancellationToken))
             .Where(c => ids.Contains(c.Id, StringComparer.Ordinal))
@@ -167,24 +192,7 @@ public class DifferentialCorpusTests
 
         var report = await DifferentialRunner.RunAsync(
             cases,
-            new OursEngine(
-                await XstsSuite.LoadRootAsync(cancellationToken),
-                deviations: XsdSystemXmlSchemaDeviations.AllowExtensionInSimpleTypeFinal
-                    | XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength
-                    | XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration
-                    | XsdSystemXmlSchemaDeviations.AcceptFacetValueOutsideBaseValueSpace
-                    | XsdSystemXmlSchemaDeviations.AcceptListLengthBelowBuiltInMinimum
-                    | XsdSystemXmlSchemaDeviations.RejectLocalAttributeInXsiNamespaceSchema
-                    | XsdSystemXmlSchemaDeviations.RejectUnprefixedNotationEnumeration
-                    | XsdSystemXmlSchemaDeviations.AcceptReferenceToNamespaceNotImported
-                    | XsdSystemXmlSchemaDeviations.RejectBlockEscapeOutsideBasicMultilingualPlane
-                    | XsdSystemXmlSchemaDeviations.RejectAbsentTypeBelowSimpleContent
-                    | XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation
-                    | XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument
-                    | XsdSystemXmlSchemaDeviations.AcceptProhibitedReferenceToAbsentElement
-                    | XsdSystemXmlSchemaDeviations.AcceptCircularRedefinition
-                    | XsdSystemXmlSchemaDeviations.AcceptSubstitutionGroupAmbiguity
-            ),
+            new OursEngine(await XstsSuite.LoadRootAsync(cancellationToken), deviations: AllSwitches),
             new SystemXmlSchemaEngine(),
             new DeviationList(DeviationList.Load(DeviationData.ListPath).BaselineRuntime, []),
             DifferentialLeg.Current(typeof(DifferentialCorpusTests).Assembly),

@@ -1372,6 +1372,93 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(BaselineInstanceErrors(schema, instance)).IsNotEmpty();
     }
 
+    [Test]
+    [Arguments("xs:string", "<e>a b</e>")]
+    [Arguments("u", "<e>a</e>")]
+    [Arguments("u", "<e>a b</e>")]
+    public async Task ListValueInEnumeration_DefaultAccepts_SwitchAndBaselineReject(
+        string itemType,
+        string instance,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = ListValueEnumeration(itemType, "e");
+
+        await Assert.That(IsValid(schema, instance, XsdSystemXmlSchemaDeviations.None, cancellationToken)).IsTrue();
+        await Assert
+            .That(
+                IsValid(schema, instance, XsdSystemXmlSchemaDeviations.RejectListValueInEnumeration, cancellationToken)
+            )
+            .IsFalse();
+        await Assert.That(BaselineInstanceErrors(schema, instance)).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task ListValueInEnumeration_Attribute_SwitchAndBaselineReject(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = ListValueEnumeration("xs:string", "attribute");
+        const string Instance = "<e v=\"a b\"/>";
+
+        await Assert.That(IsValid(schema, Instance, XsdSystemXmlSchemaDeviations.None, cancellationToken)).IsTrue();
+        await Assert
+            .That(
+                IsValid(schema, Instance, XsdSystemXmlSchemaDeviations.RejectListValueInEnumeration, cancellationToken)
+            )
+            .IsFalse();
+        await Assert.That(BaselineInstanceErrors(schema, Instance)).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task ListValueInEnumeration_OneItem_SwitchAndBaselineAccept(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = ListValueEnumeration("xs:string", "e");
+        const string Instance = "<e> c </e>";
+
+        await Assert
+            .That(
+                IsValid(schema, Instance, XsdSystemXmlSchemaDeviations.RejectListValueInEnumeration, cancellationToken)
+            )
+            .IsTrue();
+        await Assert.That(BaselineInstanceErrors(schema, Instance)).IsEmpty();
+    }
+
+    private static string ListValueEnumeration(string itemType, string kind)
+    {
+        var value = itemType == "u" ? "a" : "c";
+        var declaration =
+            kind == "attribute"
+                ? "<xs:element name=\"e\"><xs:complexType><xs:attribute name=\"v\" type=\"t\"/></xs:complexType></xs:element>"
+                : "<xs:element name=\"e\" type=\"t\"/>";
+        return $"""
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:simpleType name="u"><xs:union memberTypes="xs:int xs:string"/></xs:simpleType>
+              <xs:simpleType name="l"><xs:list itemType="{itemType}"/></xs:simpleType>
+              <xs:simpleType name="t">
+                <xs:restriction base="l"><xs:enumeration value="a b"/><xs:enumeration value="{value}"/></xs:restriction>
+              </xs:simpleType>
+              {declaration}
+            </xs:schema>
+            """;
+    }
+
+    private static bool IsValid(
+        string schema,
+        string instance,
+        XsdSystemXmlSchemaDeviations deviations,
+        CancellationToken cancellationToken
+    ) =>
+        SchemaValidator
+            .ForXsd()
+            .WithVersion(XsdVersion.V10)
+            .WithSystemXmlSchemaCompatibility(deviations)
+            .AddSchema(schema.AsMemory())
+            .Build()
+            .Validate(instance.AsSpan(), "urn:test:i.xml", cancellationToken)
+            .IsValid;
+
     private static List<string> BaselineInstanceErrors(string schema, string instance)
     {
         var errors = new List<string>();
