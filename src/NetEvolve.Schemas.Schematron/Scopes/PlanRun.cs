@@ -264,7 +264,8 @@ internal sealed class PlanRun
                     global.DeclaredType,
                     global.BaseUri,
                     null,
-                    global.View
+                    global.View,
+                    global.SchemaRole
                 );
             if (global.Value is null || value is not null)
             {
@@ -364,10 +365,11 @@ internal sealed class PlanRun
         string? declaredType,
         string? baseUri = null,
         IReadOnlyList<SchematronNamespace>? namespaces = null,
-        IReadOnlyDictionary<string, string>? view = null
+        IReadOnlyDictionary<string, string>? view = null,
+        string? schemaRole = null
     )
     {
-        var scope = Snapshot(slot, declaredType, baseUri, namespaces, view);
+        var scope = Snapshot(slot, declaredType, baseUri, namespaces, view).WithSchemaRole(schemaRole);
         if (_binding.TryCompile(text, QueryExpressionKind.Value, scope, out var expression, out var problem))
         {
             return expression.At(location);

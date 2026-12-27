@@ -102,6 +102,7 @@ internal static class FlowCompile
         ArgumentNullException.ThrowIfNull(elementName);
 
         branch = null!;
+        context = context.InRoleOf(element);
         QueryExpression? test = null;
         bool ok;
         if (XsltElementReader.TryGetAttribute(element, "test", out var text))
