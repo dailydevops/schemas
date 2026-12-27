@@ -57,7 +57,11 @@ internal sealed class CallNode : ExecutableNode
             _spanFunction = span;
         }
 
-        if (arguments is [SequenceNode sequence] && function is CountFunction or ExistsFunction or EmptyFunction)
+        if (
+            arguments.Length == 1
+            && arguments[0] is SequenceNode sequence
+            && function is CountFunction or ExistsFunction or EmptyFunction
+        )
         {
             _sequence = sequence;
         }
