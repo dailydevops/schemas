@@ -3,7 +3,6 @@ namespace NetEvolve.Schemas.XPath.Collations.Uca;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
-using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
 /// A collation of the Unicode Collation Algorithm family (<c>http://www.w3.org/2013/collation/UCA</c>, Functions and Operators 3.1, 5.3.3) at
@@ -13,8 +12,8 @@ using NetEvolve.Schemas.XPath.Errors;
 /// </summary>
 /// <remarks>
 /// Limitations of this slice: normalization is applied only with <c>normalization=yes</c> (otherwise a precomposed letter has its own entry; a decomposed sequence of a base
-/// letter and a combining mark of a contraction is not combined), the Han ideographs share the weights of the unassigned range, and the
-/// substring operations need collation units and raise FOCH0004. Only <c>normalization=yes</c> and <c>backwards=yes</c> allocate.
+/// letter and a combining mark of a contraction is not combined). The substring operations (<see cref="UcaSearch"/>),
+/// <c>normalization=yes</c>, and <c>backwards=yes</c> allocate.
 /// </remarks>
 internal sealed class UcaCollation : XPathCollation
 {
@@ -226,17 +225,40 @@ internal sealed class UcaCollation : XPathCollation
     }
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">Always: the collation does not support collation units yet (FOCH0004).</exception>
-    public override bool StartsWith(ReadOnlySpan<char> text, ReadOnlySpan<char> value) =>
-        throw XPathErrors.Exception(XPathErrorCodes.FOCH0004);
+    public override bool StartsWith(ReadOnlySpan<char> text, ReadOnlySpan<char> value)
+    {
+        var wanted = Search(value);
+        return wanted.IsIgnorable || Search(text).StartsWith(wanted);
+    }
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">Always: the collation does not support collation units yet (FOCH0004).</exception>
-    public override bool EndsWith(ReadOnlySpan<char> text, ReadOnlySpan<char> value) =>
-        throw XPathErrors.Exception(XPathErrorCodes.FOCH0004);
+    public override bool EndsWith(ReadOnlySpan<char> text, ReadOnlySpan<char> value)
+    {
+        var wanted = Search(value);
+        return wanted.IsIgnorable || Search(text).EndsWith(wanted);
+    }
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">Always: the collation does not support collation units yet (FOCH0004).</exception>
-    public override bool TryFind(ReadOnlySpan<char> text, ReadOnlySpan<char> value, out int index, out int length) =>
-        throw XPathErrors.Exception(XPathErrorCodes.FOCH0004);
+    public override bool TryFind(ReadOnlySpan<char> text, ReadOnlySpan<char> value, out int index, out int length)
+    {
+        var wanted = Search(value);
+        if (wanted.IsIgnorable)
+        {
+            index = 0;
+            length = 0;
+            return true;
+        }
+
+        return Search(text).TryFind(wanted, out index, out length);
+    }
+
+    private UcaSearch Search(ReadOnlySpan<char> value) =>
+        UcaSearch.Create(
+            value.ToString(),
+            _table,
+            _levels,
+            _options,
+            _normalization,
+            _strength == UcaStrength.Identical
+        );
 }

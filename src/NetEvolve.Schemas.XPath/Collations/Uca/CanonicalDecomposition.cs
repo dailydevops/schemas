@@ -68,6 +68,11 @@ internal static class CanonicalDecomposition
         return builder.ToString();
     }
 
+    /// <summary>Tells whether a code point has the combining class zero, so that canonical reordering does not move across it.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns><see langword="true"/> for a starter.</returns>
+    internal static bool IsStarter(int codePoint) => codePoint < FirstChange || Shared.Value.Class(codePoint) == 0;
+
     /// <summary>Reads the code point at an index, a lone surrogate as itself, and moves the index behind it.</summary>
     /// <param name="value">The string.</param>
     /// <param name="index">The index of the first UTF-16 unit; moved past the code point.</param>
