@@ -499,6 +499,14 @@ internal ref partial struct ExpressionParser
     // [55] DocumentTest: an optional element test or schema-element test.
     private KindTest? ParseDocumentElementTest()
     {
+        // XPath 4.0: a bare name test union stands for the element test of the same names, document-node(a|b) is document-node(element(a|b)).
+        if (_v40 && _current.Kind != XPathTokenKind.RightParen && !IsKindTestStart())
+        {
+            var start = _current.Span.Offset;
+            var (name, union) = ParseNameOrUnion();
+            return new ElementTest(Span(start), name, null, false, union);
+        }
+
         if (_current.Kind != XPathTokenKind.Name || PeekKind() != XPathTokenKind.LeftParen)
         {
             return null;
@@ -511,6 +519,8 @@ internal ref partial struct ExpressionParser
 
         return ParseKindTest();
     }
+
+    private bool IsKindTestStart() => _current.Kind == XPathTokenKind.Name && PeekKind() == XPathTokenKind.LeftParen;
 
     // [64] ElementTest, [65] ElementNameOrWildcard
     private ElementTest ParseElementTest(int start)
