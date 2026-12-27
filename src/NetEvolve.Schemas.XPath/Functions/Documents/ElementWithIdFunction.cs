@@ -14,7 +14,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// Errors: XPDY0002 when there is no context item and XPTY0004 when it is no node. The ID typing of element content comes from the annotation
 /// source of the evaluation context; without one only the ID attributes of the document type declaration are known. Limitations: see
-/// <see cref="ElementIdIndex"/>; FODC0001 is never raised because every tree is rooted in a document node.
+/// <see cref="ElementIdIndex"/>; FODC0001 is raised when the root of the node is not a document node.
 /// </remarks>
 internal sealed class ElementWithIdFunction : IdentifierFunction
 {
@@ -29,7 +29,7 @@ internal sealed class ElementWithIdFunction : IdentifierFunction
     /// <exception cref="XPathException">The call has no second argument and the context item is absent (XPDY0002) or not a node (XPTY0004).</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        _ = TryGetNode(ref invocation, 1, out var node);
+        var node = GetRootedNode(ref invocation);
         var index = ElementIdIndex.For(node.Tree!, invocation.Context.Annotations);
         var found = NewList(invocation.Context);
         try
