@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Seams;
 
 using System;
-using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>What an XSLT instruction sees while it compiles.</summary>
@@ -40,27 +39,13 @@ internal sealed class XsltCompileContext
         Owner = owner;
     }
 
-    /// <summary>
-    /// Gets this context with the schema role of a child that its parent compiles itself (XSLT 4.0 section 3.12.1, #3079): such a child
-    /// does not pass through the registry, so its <c>[xsl:]schema-role</c> is applied here. Under another binding than <c>xslt4</c>
-    /// the context is returned as it is.
-    /// </summary>
-    /// <param name="element">The child element.</param>
-    /// <returns>The context of the expressions of the child.</returns>
-    internal XsltCompileContext InRoleOf(XPathNode element)
-    {
-        if (
-            !string.Equals(Binding?.Name, "xslt4", StringComparison.Ordinal)
-            || XsltStandardScope.SchemaRoleOf(element) is not { } role
-            || string.Equals(role, Scope.SchemaRole, StringComparison.Ordinal)
-        )
-        {
-            return this;
-        }
-
-        return new XsltCompileContext(
+    /// <summary>Gets this context with another static scope.</summary>
+    /// <param name="scope">The scope of the expressions.</param>
+    /// <returns>The context.</returns>
+    internal XsltCompileContext WithScope(QueryStaticScope scope) =>
+        new(
             Element,
-            Scope.WithSchemaRole(role),
+            scope,
             CompileChild,
             Problems,
             Binding,
@@ -71,7 +56,6 @@ internal sealed class XsltCompileContext
             Statics,
             Owner
         );
-    }
 
     /// <summary>
     /// Gets the owner of the declaration that holds the element: the empty string for the principal module and the modules it includes or
