@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -25,6 +26,7 @@ internal static class PrologValidation
         var prefixes = new HashSet<string>(StringComparer.Ordinal);
         var setters = new HashSet<SetterKind>();
         var defaults = new HashSet<DefaultNamespaceKind>();
+        var imports = new HashSet<string>(StringComparer.Ordinal);
         var secondPart = false;
         foreach (var declaration in prolog)
         {
@@ -60,6 +62,41 @@ internal static class PrologValidation
                             $"The prefix '{binding.Prefix}' is declared twice.",
                             declaration
                         );
+                    }
+
+                    break;
+                case ModuleImportDeclaration import:
+                    if (!imports.Add(import.TargetNamespace))
+                    {
+                        throw Failure(
+                            ModuleErrorCodes.DuplicateImport,
+                            $"The namespace '{import.TargetNamespace}' is imported twice.",
+                            declaration
+                        );
+                    }
+
+                    if (import.Prefix is { } importPrefix)
+                    {
+                        if (
+                            importPrefix is "xml" or "xmlns"
+                            || import.TargetNamespace is XmlNamespace or XmlnsNamespace
+                        )
+                        {
+                            throw Failure(
+                                PrologErrorCodes.ReservedNamespace,
+                                $"The prefix '{importPrefix}' and the namespaces of 'xml' and 'xmlns' cannot be bound by a module import.",
+                                declaration
+                            );
+                        }
+
+                        if (!prefixes.Add(importPrefix))
+                        {
+                            throw Failure(
+                                PrologErrorCodes.DuplicatePrefix,
+                                $"The prefix '{importPrefix}' is declared twice.",
+                                declaration
+                            );
+                        }
                     }
 
                     break;

@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
+using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -34,8 +35,6 @@ internal static class XQueryCompiler
         XQueryModuleOptions? options = null
     )
     {
-        _ = resolver;
-        _ = options;
         ArgumentNullException.ThrowIfNull(query);
 
         context ??= XPathStaticContext.Default;
@@ -46,10 +45,28 @@ internal static class XQueryCompiler
 
         var registry = Registry();
         GlobalVariables globals;
+        UserFunctions? hostScope;
         try
         {
-            globals = GlobalVariables.Compile(module!.Variables, query, module.StaticContext, registry);
-            module.Functions?.CompileBodies(module.Variables, query, module.StaticContext, registry);
+            if (module!.Imports.Count > 0)
+            {
+                var linked = ModuleLinker.Link(
+                    module,
+                    query,
+                    context,
+                    registry,
+                    resolver,
+                    options ?? XQueryModuleOptions.Default
+                );
+                globals = linked.Globals;
+                hostScope = linked.HostScope;
+            }
+            else
+            {
+                globals = GlobalVariables.Compile(module.Variables, query, module.StaticContext, registry);
+                module.Functions?.CompileBodies(module.Variables, query, module.StaticContext, registry);
+                hostScope = module.Functions;
+            }
         }
         catch (XPathException exception)
         {
@@ -58,7 +75,10 @@ internal static class XQueryCompiler
 
         var compiled = HostCompilation.TryCompile(module.Body, query, globals.BodyContext, registry);
         return compiled.Success
-            ? new XQueryCompileResult(new XQueryProgram(module, query, compiled.Expression!, globals), default)
+            ? new XQueryCompileResult(
+                new XQueryProgram(module, query, compiled.Expression!, globals, hostScope),
+                default
+            )
             : new XQueryCompileResult(null, compiled.Diagnostic);
     }
 

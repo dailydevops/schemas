@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Construction.Core;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -59,6 +60,9 @@ internal static class PrologProcessor
                         _ = builder.WithNamespace(binding.Prefix, binding.NamespaceName);
                     }
 
+                    break;
+                case ModuleImportDeclaration { Prefix: { } importPrefix } import:
+                    _ = builder.WithNamespace(importPrefix, import.TargetNamespace);
                     break;
                 case DefaultNamespaceDeclaration { Kind: DefaultNamespaceKind.Element } element:
                     _ = builder.WithDefaultElementNamespace(

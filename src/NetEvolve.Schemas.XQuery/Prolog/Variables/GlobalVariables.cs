@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
@@ -42,11 +43,15 @@ internal sealed class GlobalVariables
     /// <summary>Expands the names of the variable declarations of a prolog.</summary>
     /// <param name="prolog">The declarations in source order.</param>
     /// <param name="context">The static context of the module with the namespaces of the prolog.</param>
+    /// <param name="targetNamespace">The target namespace of a library module, <see langword="null"/> for a main module.</param>
     /// <returns>The variables in declaration order, empty when there is none.</returns>
-    /// <exception cref="XPathException">A prefix is not bound (XPST0081) or a name is declared twice (XQST0049).</exception>
+    /// <exception cref="XPathException">
+    /// A prefix is not bound (XPST0081), a variable of a library module is outside its target namespace (XQST0048), or a name is declared twice (XQST0049).
+    /// </exception>
     public static IReadOnlyList<GlobalVariable> Declare(
         IReadOnlyList<PrologDeclaration> prolog,
-        XPathStaticContext context
+        XPathStaticContext context,
+        string? targetNamespace = null
     )
     {
         List<GlobalVariable>? variables = null;
@@ -59,6 +64,19 @@ internal sealed class GlobalVariables
             }
 
             var name = Expand(variable, context);
+            if (
+                targetNamespace is not null
+                && !string.Equals(name.NamespaceName, targetNamespace, StringComparison.Ordinal)
+            )
+            {
+                throw XQueryErrors.CreateException(
+                    ModuleErrorCodes.OutsideTargetNamespace,
+                    $"The variable '{variable.Name.LocalName}' is not in the target namespace '{targetNamespace}' of its library module.",
+                    variable.Name.Location.Offset,
+                    variable.Name.Location.Length
+                );
+            }
+
             if (!seen.Add(name))
             {
                 throw XQueryErrors.CreateException(
@@ -80,22 +98,40 @@ internal sealed class GlobalVariables
     /// <param name="source">The query text.</param>
     /// <param name="context">The static context of the module.</param>
     /// <param name="registry">The lowerings.</param>
+    /// <param name="imported">The variables of the modules that this module imports, which every initializer and the body see.</param>
     /// <returns>The global variables with the static context of the body.</returns>
     /// <exception cref="XPathException">An initializing expression or a type does not compile (XPST0008, XQST0054, and the errors of the expression).</exception>
     public static GlobalVariables Compile(
         IReadOnlyList<GlobalVariable> variables,
         string source,
         XPathStaticContext context,
-        LoweringRegistry registry
+        LoweringRegistry registry,
+        IReadOnlyList<GlobalVariable>? imported = null
     )
     {
-        if (variables.Count == 0)
+        if (variables.Count == 0 && (imported is null || imported.Count == 0))
         {
             return new GlobalVariables(variables, context);
         }
 
         var builder = context.ToBuilder();
         var current = context;
+        if (imported is not null && imported.Count > 0)
+        {
+            foreach (var variable in imported)
+            {
+                _ = builder.WithVariable(variable.Name, variable.Slot);
+            }
+
+            current = builder.Build();
+            DirectConstructorSettings.Copy(context, current);
+        }
+
+        if (variables.Count == 0)
+        {
+            return new GlobalVariables(variables, current);
+        }
+
         foreach (var variable in variables)
         {
             var declaration = variable.Declaration;
@@ -127,6 +163,21 @@ internal sealed class GlobalVariables
     }
 
     // A variable that is not in scope is XPST0008, unless the declaration it names is the variable itself or depends on it: that is a cycle (XQST0054).
+    /// <summary>Joins the variables of the modules of a program: the run of an evaluation computes them all from one table.</summary>
+    /// <param name="parts">The variables of each module in slot order, the main module first.</param>
+    /// <param name="bodyContext">The static context of the body of the main module.</param>
+    /// <returns>The variables of the whole program.</returns>
+    public static GlobalVariables Combine(IReadOnlyList<GlobalVariables> parts, XPathStaticContext bodyContext)
+    {
+        var all = new List<GlobalVariable>();
+        foreach (var part in parts)
+        {
+            all.AddRange(part.Variables);
+        }
+
+        return new GlobalVariables(all, bodyContext);
+    }
+
     private static XPathDiagnostic Classify(
         XPathDiagnostic diagnostic,
         GlobalVariable variable,
