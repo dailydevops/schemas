@@ -16,7 +16,8 @@ using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 /// </summary>
 /// <remarks>
 /// The datatype descriptors check the lexical form only. Limitation: a NOTATION value is not checked against the declared
-/// notations here, and the <c>enumeration</c> facet is evaluated on the resolved value by <see cref="InEnumeration"/>, and no other facet is.
+/// notations here. The <c>enumeration</c> facet is evaluated on the resolved value by <see cref="FailedFacet"/>, which also evaluates
+/// the length facets under the switch <c>EnforceLengthFacetsOnQName</c>; no other facet is.
 /// </remarks>
 internal static class QNameResolution
 {
