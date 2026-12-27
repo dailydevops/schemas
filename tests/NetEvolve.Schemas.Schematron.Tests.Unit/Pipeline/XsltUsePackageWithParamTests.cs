@@ -277,7 +277,7 @@ public class XsltUsePackageWithParamTests
 
     [Test]
     public async Task WithParam_OnAPackageUsedTwice_IsAnError() =>
-        await AssertFails(Param(), Use(With("p", "select=\"5\"")) + Use(string.Empty), "exactly one xsl:use-package");
+        await AssertFails(Param(), Use(With("p", "select=\"5\"")) + Use(string.Empty), "accepted from two packages");
 
     [Test]
     public async Task Override_OfAParameter_IsAnErrorUnderXslt4() =>

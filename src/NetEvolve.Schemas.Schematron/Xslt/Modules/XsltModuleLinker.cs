@@ -200,7 +200,7 @@ internal sealed partial class XsltModuleLinker
     {
         if (XsltElementReader.IsXslt(element.Node, "use-package"))
         {
-            UsePackage(element, XsltPackageViews.Principal, systemId, null, 0);
+            UsePackage(element, XsltPackageViews.Principal, systemId, null, 0, false);
         }
         else if (_placements.Count >= MaxPlacements)
         {
