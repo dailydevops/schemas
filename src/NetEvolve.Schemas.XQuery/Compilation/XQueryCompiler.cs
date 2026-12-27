@@ -39,6 +39,7 @@ internal static class XQueryCompiler
         try
         {
             globals = GlobalVariables.Compile(module!.Variables, query, module.StaticContext, registry);
+            module.Functions?.CompileBodies(module.Variables, query, module.StaticContext, registry);
         }
         catch (XPathException exception)
         {

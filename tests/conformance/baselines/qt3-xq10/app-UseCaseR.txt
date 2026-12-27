@@ -1,1 +1,0 @@
-app-UseCaseR/rdb-queries-results-q12

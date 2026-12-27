@@ -8,6 +8,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Setters;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Registration;
@@ -51,6 +52,12 @@ internal static class XQueryParser
             // The prolog is checked and applied before the body is read, so that its static errors win over the errors of a body that needs features of other work packages.
             var applied = PrologProcessor.Process(prolog, context ?? XPathStaticContext.Default);
             var variables = GlobalVariables.Declare(prolog, applied.StaticContext);
+
+            // The functions are declared before the body is read, so that their static errors win, and the calls of the module resolve them through the context.
+            var functions = UserFunctions.Declare(prolog, applied.StaticContext);
+            var moduleContext = functions is null
+                ? applied.StaticContext
+                : applied.StaticContext.ToBuilder().WithFunctionResolver(functions).Build();
             cursor.SkipBlanks();
 
             if (
@@ -75,7 +82,15 @@ internal static class XQueryParser
                 throw cursor.Failure("The query body ends before the end of the query.", end);
             }
 
-            module = new XQueryMainModule(version, prolog, body!, applied.StaticContext, applied.Settings, variables);
+            module = new XQueryMainModule(
+                version,
+                prolog,
+                body!,
+                moduleContext,
+                applied.Settings,
+                variables,
+                functions
+            );
             diagnostic = default;
             return true;
         }

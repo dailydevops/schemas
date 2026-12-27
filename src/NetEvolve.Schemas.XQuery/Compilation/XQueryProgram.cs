@@ -4,6 +4,7 @@ using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -37,16 +38,26 @@ internal sealed class XQueryProgram
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (_globals.IsEmpty)
+        if (_globals.IsEmpty && Module.Functions is null)
         {
             return _expression.Evaluate(context);
         }
 
         context.ThrowIfDisposed();
+        using var hosts = EnterHostVariables(context);
+        if (_globals.IsEmpty)
+        {
+            return _expression.Evaluate(context);
+        }
+
         var run = new GlobalVariableRun(_globals, context);
         using var scope = run.Enter();
         return _expression.Evaluate(context);
     }
+
+    // The functions of the module read the variables of the host as they were when the evaluation started.
+    private HostVariableSnapshot.Scope EnterHostVariables(XPathEvaluationContext context) =>
+        Module.Functions is { } functions ? functions.EnterHostVariables(context) : default;
 
     /// <summary>Evaluates the query; never throws for dynamic errors.</summary>
     /// <param name="context">The evaluation context.</param>
@@ -57,12 +68,18 @@ internal sealed class XQueryProgram
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (_globals.IsEmpty)
+        if (_globals.IsEmpty && Module.Functions is null)
         {
             return _expression.TryEvaluate(context);
         }
 
         context.ThrowIfDisposed();
+        using var hosts = EnterHostVariables(context);
+        if (_globals.IsEmpty)
+        {
+            return _expression.TryEvaluate(context);
+        }
+
         var run = new GlobalVariableRun(_globals, context);
         using var scope = run.Enter();
         return _expression.TryEvaluate(context);

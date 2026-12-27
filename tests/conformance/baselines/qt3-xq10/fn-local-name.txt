@@ -1,4 +1,2 @@
-fn-local-name/fn-local-name-1
 fn-local-name/fn-local-name-15
-fn-local-name/fn-local-name-23
 fn-local-name/fn-local-name-7

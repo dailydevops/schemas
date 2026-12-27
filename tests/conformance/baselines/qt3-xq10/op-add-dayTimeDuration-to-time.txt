@@ -1,2 +1,0 @@
-op-add-dayTimeDuration-to-time/cbcl-add-dayTimeDuration-to-time-001
-op-add-dayTimeDuration-to-time/cbcl-add-dayTimeDuration-to-time-002

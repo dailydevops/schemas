@@ -1,0 +1,132 @@
+namespace NetEvolve.Schemas.XQuery.Prolog.Functions;
+
+using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Syntax.Lexer;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
+using NetEvolve.Schemas.XQuery.Registration;
+using NetEvolve.Schemas.XQuery.Syntax;
+
+/// <summary>
+/// Parses <c>declare function</c>: <c>QName "(" ParamList? ")" ("as" SequenceType)? (EnclosedExpr | "external") Separator</c>. The prolog cursor reads
+/// the keywords, the name, and the separator, so that a reserved word is a valid function name; the XPath parser reads the parameters, the types, and the
+/// body, which holds the nodes of the registered features.
+/// </summary>
+/// <remarks>
+/// The XPath 2.0 lexer does not know the braces or <c>external</c>: a brace arrives as an error token and <c>external</c> as a name, so the parser matches
+/// them by their text and restarts the lexer behind them, as the computed constructors and <c>declare variable</c> do.
+/// </remarks>
+internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
+{
+    /// <inheritdoc/>
+    public bool TryParse(PrologCursor cursor, out PrologDeclaration? declaration)
+    {
+        declaration = null;
+        cursor.SkipBlanks();
+        var start = cursor.Position;
+        if (!cursor.TryReadWord("declare") || !cursor.TryReadWord("function"))
+        {
+            return false;
+        }
+
+        var localName = PrologReader.ReadQName(cursor, out var nameSpan, out var prefix);
+        cursor.SkipBlanks();
+        var parser = new ExpressionParser(
+            cursor.Text.AsSpan(),
+            XPathVersion.V20,
+            XPathParser.MaxNestingDepth,
+            new XQueryParserExtension(),
+            cursor.Position
+        );
+        parser.Expect(XPathTokenKind.LeftParen);
+        var parameters = new List<FunctionParameter>();
+        if (parser.Current.Kind != XPathTokenKind.RightParen)
+        {
+            while (true)
+            {
+                parser.Expect(XPathTokenKind.Dollar);
+                var name = parser.ParseVariableNameHost();
+                SequenceType? type = null;
+                if (TakeWord(ref parser, "as"))
+                {
+                    type = parser.ParseSequenceTypeHost();
+                }
+
+                parameters.Add(new FunctionParameter(name, type));
+                if (parser.Current.Kind != XPathTokenKind.Comma)
+                {
+                    break;
+                }
+
+                parser.Expect(XPathTokenKind.Comma);
+            }
+        }
+
+        parser.Expect(XPathTokenKind.RightParen);
+        SequenceType? returnType = null;
+        if (TakeWord(ref parser, "as"))
+        {
+            returnType = parser.ParseSequenceTypeHost();
+        }
+
+        Expression? body = null;
+        int end;
+        if (TakeWord(ref parser, "external"))
+        {
+            end = parser.Current.Span.Offset;
+        }
+        else
+        {
+            if (!IsBrace(ref parser, '{'))
+            {
+                throw parser.Failure();
+            }
+
+            parser.ResumeAt(parser.Current.Span.Offset + 1);
+            body = parser.ParseNestedExpr();
+            if (!IsBrace(ref parser, '}'))
+            {
+                throw parser.Failure();
+            }
+
+            end = parser.Current.Span.Offset + 1;
+        }
+
+        // The parser stops at the first token that cannot continue the expression; the separator is the prolog's to read.
+        cursor.Reset(end);
+        cursor.ExpectSeparator();
+        declaration = new FunctionDeclaration(
+            new SourceSpan(start, cursor.Position - start),
+            prefix.Length == 0 ? null : prefix,
+            localName,
+            nameSpan,
+            parameters,
+            returnType,
+            body
+        );
+        return true;
+    }
+
+    private static bool IsBrace(ref ExpressionParser parser, char brace)
+    {
+        var offset = parser.Current.Span.Offset;
+        return parser.Current.Span.Length == 1 && offset < parser.Text.Length && parser.Text[offset] == brace;
+    }
+
+    private static bool TakeWord(ref ExpressionParser parser, string word)
+    {
+        if (
+            parser.Current.Kind
+                is not (XPathTokenKind.Name or XPathTokenKind.For or XPathTokenKind.Return or XPathTokenKind.In)
+            || !parser.TextOf(parser.Current).SequenceEqual(word.AsSpan())
+        )
+        {
+            return false;
+        }
+
+        parser.ResumeAt(parser.Current.Span.End);
+        return true;
+    }
+}

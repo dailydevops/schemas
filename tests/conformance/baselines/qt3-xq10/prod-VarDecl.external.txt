@@ -1,3 +1,2 @@
 prod-VarDecl.external/extvardeclwithouttype-24
-prod-VarDecl.external/extvardeclwithtype-23
 prod-VarDecl.external/extvardeclwithtype-24

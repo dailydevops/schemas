@@ -23,5 +23,3 @@ prod-QuantifiedExpr/quantexpr-62
 prod-QuantifiedExpr/quantexpr-63
 prod-QuantifiedExpr/quantexpr-64
 prod-QuantifiedExpr/quantexpr-65
-prod-QuantifiedExpr/quantexpr-67
-prod-QuantifiedExpr/quantexpr-68

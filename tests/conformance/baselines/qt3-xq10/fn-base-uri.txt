@@ -13,11 +13,9 @@ fn-base-uri/K2-BaseURIFunc-3
 fn-base-uri/K2-BaseURIFunc-31
 fn-base-uri/K2-BaseURIFunc-32
 fn-base-uri/K2-BaseURIFunc-9
-fn-base-uri/fn-base-uri-1
 fn-base-uri/fn-base-uri-12
 fn-base-uri/fn-base-uri-13
 fn-base-uri/fn-base-uri-15
 fn-base-uri/fn-base-uri-18
 fn-base-uri/fn-base-uri-21
-fn-base-uri/fn-base-uri-22
 fn-base-uri/fn-base-uri-4
