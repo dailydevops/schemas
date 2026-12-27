@@ -15,8 +15,14 @@ internal sealed class SchemaBoundFunction : XPathFunction
     private readonly XPathFunction _inner;
     private readonly string? _schemaBase;
 
-    internal SchemaBoundFunction(string localName, int minArity, int maxArity, StaticBase schemaBaseUri)
-        : this(SchemaBase.Catalog(localName, minArity), minArity, maxArity, schemaBaseUri) { }
+    internal SchemaBoundFunction(
+        string localName,
+        int minArity,
+        int maxArity,
+        StaticBase schemaBaseUri,
+        XPathVersion version = XPathVersion.V20
+    )
+        : this(SchemaBase.Catalog(localName, minArity, version), minArity, maxArity, schemaBaseUri) { }
 
     private SchemaBoundFunction(XPathFunction inner, int minArity, int maxArity, StaticBase schemaBaseUri)
         : base(inner.Name, minArity, maxArity, Types(inner, maxArity))
@@ -24,6 +30,9 @@ internal sealed class SchemaBoundFunction : XPathFunction
         _inner = inner;
         _schemaBase = schemaBaseUri.Text;
     }
+
+    /// <inheritdoc />
+    public override XPathVersionMask Versions => _inner.Versions;
 
     /// <inheritdoc />
     public override XPathHostRequirements HostRequirements => _inner.HostRequirements;

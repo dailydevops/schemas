@@ -5,11 +5,14 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>fn:doc($uri as xs:string?) as document-node()?</c> (Functions and Operators 1.0, 15.5.4): the document that the reference names,
+/// <c>fn:doc($uri as xs:string?[, $options as map(*)?]) as document-node()?</c> (Functions and Operators 1.0, 15.5.4): the document that the reference names,
 /// loaded through the resolver of the evaluation context and pooled, so the same absolute URI gives the identical node. The empty
 /// sequence gives the empty sequence.
 /// </summary>
@@ -28,11 +31,35 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class DocFunction : DocumentFunction
 {
+    private readonly bool _withOptions;
+
     /// <summary>Initializes a new instance of the <see cref="DocFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
     /// <param name="options">The reader options, <see langword="null"/> for the secure defaults.</param>
     public DocFunction(StaticBase staticBaseUri = default, XmlReaderOptions? options = null)
-        : base("doc", 1, 1, [OptionalString], staticBaseUri, options) { }
+        : this(false, staticBaseUri, options) { }
+
+    /// <summary>Initializes a new instance of the <see cref="DocFunction"/> class.</summary>
+    /// <param name="withOptions"><see langword="true"/> for the two-argument form with the option map, which exists from XPath 4.0 on.</param>
+    /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
+    /// <param name="options">The reader options, <see langword="null"/> for the secure defaults.</param>
+    public DocFunction(bool withOptions, StaticBase staticBaseUri = default, XmlReaderOptions? options = null)
+        : base(
+            "doc",
+            withOptions ? 2 : 1,
+            withOptions ? 2 : 1,
+            withOptions
+                ? [OptionalString, new XPathParameterType(XPathItemType.Item, Occurrence.ZeroOrOne)]
+                : [OptionalString],
+            staticBaseUri,
+            options
+        ) => _withOptions = withOptions;
+
+    /// <summary>Gets a value indicating whether this is the two-argument form with the option map.</summary>
+    internal bool TakesOptions => _withOptions;
+
+    /// <inheritdoc />
+    public override XPathVersionMask Versions => _withOptions ? XPathVersionMask.V40 : XPathVersionMask.All;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The reference is no URI (FODC0005) or the resource cannot be retrieved (FODC0002).</exception>
@@ -41,10 +68,26 @@ internal sealed class DocFunction : DocumentFunction
         var argument = invocation.Arguments[0];
         if (argument.IsEmpty)
         {
+            if (_withOptions && !invocation.Arguments[1].IsEmpty && !XdmMap.TryRead(invocation.Arguments[1], out _))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+
             return XPathEvaluationStatus.Ok;
         }
 
-        var status = TryLoad(invocation.Context, Text(argument), out var tree);
+        var loadOptions = XPathDocumentLoadOptions.Default;
+        if (_withOptions && !invocation.Arguments[1].IsEmpty)
+        {
+            if (!XdmMap.TryRead(invocation.Arguments[1], out var map))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+
+            loadOptions = DocumentLoadOptionReader.Read(map!, false, out _);
+        }
+
+        var status = TryLoad(invocation.Context, Text(argument), loadOptions, out var tree);
         if (status != DocumentStatus.Loaded)
         {
             throw XPathErrors.Exception(

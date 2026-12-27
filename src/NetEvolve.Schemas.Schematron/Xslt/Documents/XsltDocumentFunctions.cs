@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Documents;
 
+using System;
 using NetEvolve.Schemas.XPath.Abstractions;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -13,11 +15,15 @@ internal static class XsltDocumentFunctions
 {
     /// <summary>Creates the functions.</summary>
     /// <param name="schemaBaseUri">The schema base URI, <see langword="null"/> for none; a relative reference then cannot be resolved.</param>
+    /// <param name="xpath40"><see langword="true"/> under <c>xslt4</c>: <c>document</c> takes an option map and <c>doc</c> has the two-argument form.</param>
     /// <returns>The functions.</returns>
-    internal static XPathFunction[] Create(StaticBase schemaBaseUri) =>
+    internal static XPathFunction[] Create(StaticBase schemaBaseUri, bool xpath40 = false) =>
         [
-            new XsltDocumentFunction(schemaBaseUri),
+            new XsltDocumentFunction(schemaBaseUri, xpath40),
             new SchemaBoundFunction("doc", 1, 1, schemaBaseUri),
+            .. xpath40
+                ? [new SchemaBoundFunction("doc", 2, 2, schemaBaseUri, XPathVersion.V40)]
+                : Array.Empty<XPathFunction>(),
             new SchemaBoundFunction("doc-available", 1, 1, schemaBaseUri),
             new SchemaBoundFunction("unparsed-text", 1, 2, schemaBaseUri),
             new SchemaBoundFunction("unparsed-text-available", 1, 2, schemaBaseUri),
