@@ -431,7 +431,9 @@ internal sealed partial class SequenceTypeInfo
     }
 
     private static string Name(QualifiedName? name) =>
-        name is null ? "*" : (name.Prefix is null ? string.Empty : $"{name.Prefix}:") + name.LocalName;
+        name is null ? "*"
+        : name.NamespaceUri is { } uri ? $"Q{{{uri}}}{name.LocalName}"
+        : (name.Prefix is null ? string.Empty : $"{name.Prefix}:") + name.LocalName;
 
     private enum ItemKind
     {
