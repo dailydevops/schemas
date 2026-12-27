@@ -33,8 +33,8 @@ public class MapOnDuplicatesTests
     private static bool Raised(ValidationResult result, string constraint) =>
         result.Issues.Any(issue => issue.Constraint == constraint);
 
-    // The xslt3 binding reads XPath 2.0 outside on-duplicates, so a result cannot be looked up with map:get: the function checks its
-    // own arguments and raises an error when they are not the expected pair, so a clean run proves the calls and their order.
+    // The function checks its own arguments and raises an error when they are not the expected pair, so a clean run proves the calls
+    // and their order.
     [Test]
     public async Task OnDuplicates_InlineFunction_IsCalledWithExistingAndNew()
     {
@@ -133,13 +133,13 @@ public class MapOnDuplicatesTests
         await Assert.That(() => Run("function(", Entry("'k'", "1"), "exists($m)")).Throws<SchemaCompilationException>();
 
     [Test]
-    public async Task OtherExpressions_StayXPath20()
+    public async Task OtherExpressions_AreReadAsXPath31()
     {
         var schema = Wrap(
             "<pattern id=\"p\"><rule context=\"a\"><assert test=\"function($x) { $x }(1) = 1\">Failed.</assert></rule></pattern>",
             Attributes
         );
 
-        await Assert.That(() => Build(schema)).Throws<SchemaCompilationException>();
+        await Assert.That(Validate(Build(schema), "<a/>").Issues).IsEmpty();
     }
 }
