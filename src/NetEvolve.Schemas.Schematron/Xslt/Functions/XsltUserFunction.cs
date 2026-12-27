@@ -28,8 +28,16 @@ internal sealed class XsltUserFunction : XPathFunction
     /// <param name="name">The expanded name.</param>
     /// <param name="arity">The number of arguments.</param>
     /// <param name="owner">The owner that declared the function, which a call finds it by (DEF-13); empty for the principal module.</param>
-    internal XsltUserFunction(XPathQName name, int arity, string owner = "")
-        : base(name, arity, arity, []) => _owner = owner;
+    /// <param name="isRecordConstructor">Whether the function is the constructor of a record type, which a call may give keyword arguments.</param>
+    internal XsltUserFunction(XPathQName name, int arity, string owner = "", bool isRecordConstructor = false)
+        : base(name, arity, arity, [])
+    {
+        _owner = owner;
+        IsRecordConstructor = isRecordConstructor;
+    }
+
+    /// <inheritdoc />
+    internal override bool IsRecordConstructor { get; }
 
     // The runs of one validator share one table, so the last resolution serves them; a run of another table replaces it (a benign race).
     private bool TryResolve(XsltFunctionHost host, out XsltFunctionComponent function)

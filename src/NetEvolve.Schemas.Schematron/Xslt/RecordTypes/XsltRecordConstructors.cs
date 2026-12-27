@@ -15,7 +15,8 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 /// the values of the fixed fields, and the integrity constraints (XPDY0157), as it does for any other map that is coerced to the type.
 /// </summary>
 /// <remarks>
-/// Limitation: a field is skipped only at the end of the arguments, because the function call has no keyword arguments.
+/// A positional call leaves fields out only at the end; a call with keyword arguments is rewritten by the XPath package to a coercion of the
+/// map of the supplied fields, so it can skip any field that has an initial value and does not call these functions.
 /// </remarks>
 internal static class XsltRecordConstructors
 {

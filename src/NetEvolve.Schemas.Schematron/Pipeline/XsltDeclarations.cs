@@ -181,7 +181,9 @@ internal sealed class XsltDeclarations
                 {
                     if (seen.Add((record.Declaration.Name, arity)))
                     {
-                        functions.Add(new XsltUserFunction(record.Declaration.Name, arity, owner));
+                        functions.Add(
+                            new XsltUserFunction(record.Declaration.Name, arity, owner, isRecordConstructor: true)
+                        );
                     }
                 }
             }

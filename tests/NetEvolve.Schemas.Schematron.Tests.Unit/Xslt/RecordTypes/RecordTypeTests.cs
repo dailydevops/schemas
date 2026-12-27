@@ -46,6 +46,34 @@ public class RecordTypeTests
         await Assert.That(IsValid(Complex, "f:complex(3e0)?i = 0e0 and f:complex(3e0)?r = 3e0")).IsTrue();
 
     [Test]
+    public async Task Xslt4_ConstructorCall_AcceptsKeywordArguments()
+    {
+        await Assert.That(IsValid(Complex, "f:complex(i := 2e0, r := 1e0)?i = 2e0")).IsTrue();
+        await Assert.That(IsValid(Complex, "f:complex(1e0, i := 2e0)?r = 1e0")).IsTrue();
+        await Assert.That(IsValid(Complex, "f:complex(r := 3e0) instance of f:complex")).IsTrue();
+        await Assert.That(IsValid(Complex, "f:complex(r := 3e0)?i = 0e0")).IsTrue();
+        await Assert.That(IsValid(Complex, "f:complex(r := 'x')?r = 1e0")).IsFalse();
+    }
+
+    [Test]
+    public async Task Xslt4_KeywordArguments_SkipAnOptionalFieldBeforeARequiredOne()
+    {
+        const string declarations =
+            "<xsl:record-type name=\"f:a\"><xsl:field name=\"x\" as=\"xs:integer?\" select=\"7\"/>"
+            + "<xsl:field name=\"y\" as=\"xs:integer\"/></xsl:record-type>";
+
+        await Assert.That(IsValid(declarations, "f:a(y := 1)?x = 7 and f:a(y := 1)?y = 1")).IsTrue();
+        await Assert.That(IsValid(declarations, "empty(f:a(x := (), y := 1)?x)")).IsTrue();
+    }
+
+    [Test]
+    [Arguments("f:complex(z := 1e0, r := 1e0)")]
+    [Arguments("f:complex(i := 1e0)")]
+    [Arguments("f:complex(1e0, r := 2e0)")]
+    public async Task Xslt4_InvalidKeywordArguments_AreAStaticError(string call) =>
+        await Assert.That(Messages(Complex, $"exists({call})")).Contains("No function matches");
+
+    [Test]
     public async Task Xslt4_ConstructorArgument_IsCheckedAgainstTheFieldType() =>
         await Assert.That(IsValid(Complex, "f:complex('x')?r = 1e0")).IsFalse();
 

@@ -203,7 +203,13 @@ internal static class XPathEngine
         var statics = context.StaticContext;
         if (FunctionItemLowerings.HasKeyword(node.Arguments))
         {
-            node = KeywordCalls.ToPositional(node, context, activeHost);
+            var rewritten = KeywordCalls.ToPositional(node, context, activeHost);
+            if (rewritten is not FunctionCall positional)
+            {
+                return context.Lower(rewritten);
+            }
+
+            node = positional;
         }
 
         var arity = node.Arguments.Count;
