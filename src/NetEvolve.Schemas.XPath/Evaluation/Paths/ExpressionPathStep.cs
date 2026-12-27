@@ -74,7 +74,7 @@ internal sealed class ExpressionPathStep : PathStep
                         evaluated = true;
                     }
 
-                    SelectChildren(jnode.Node, keys, ref results);
+                    SelectChildren(context, jnode.Node, keys, ref results);
                     continue;
                 }
 
@@ -103,7 +103,12 @@ internal sealed class ExpressionPathStep : PathStep
     }
 
     // The children whose key is equal to an item of the keys, in document order; keys that select nothing are ignored.
-    private static void SelectChildren(XdmJNode origin, in XdmSequence keys, ref XdmItemList results)
+    private static void SelectChildren(
+        XPathEvaluationContext context,
+        XdmJNode origin,
+        in XdmSequence keys,
+        ref XdmItemList results
+    )
     {
         if (keys.Count == 0)
         {
@@ -112,6 +117,8 @@ internal sealed class ExpressionPathStep : PathStep
 
         foreach (var child in origin.Children())
         {
+            // Each child is compared with every key; the work budget and the cancellation token see it.
+            context.Charge(1 + keys.Count);
             for (var k = 0; k < keys.Count; k++)
             {
                 if (MapKeys.SameKey(child.Key!.Value, keys[k]))

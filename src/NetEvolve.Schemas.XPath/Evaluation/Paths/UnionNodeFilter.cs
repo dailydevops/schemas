@@ -38,6 +38,29 @@ internal sealed class UnionNodeFilter : StepNodeFilter
 
         public override bool Matches(XPathEvaluationContext context, in XdmItem candidate)
         {
+            // A JNode passes when the key selector or the type of an operand accepts it.
+            if (candidate.TryGetJNode(out var jnode))
+            {
+                for (var i = 0; i < tests.Length; i++)
+                {
+                    if (
+                        typed[i] is { } jnodeMatcher
+                            ? jnodeMatcher.Matches(
+                                candidate,
+                                context.Annotations,
+                                ref _typedTrees[i],
+                                ref _typedMatchers[i]
+                            )
+                            : JNodeStepTest.Matches(in tests[i], jnode.Node)
+                    )
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
             if (!candidate.TryGetNode(out var node))
             {
                 return false;

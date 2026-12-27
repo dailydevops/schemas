@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Delta3;
 
@@ -325,16 +326,142 @@ public class JNodePathTests
     }
 
     [Test]
-    // Before XPath 4.0 a map or an array is no node, and the path keeps the error it had; jnode() is no node test.
-    [Arguments("map { 'a': 1 }/a")]
-    [Arguments("[ 1 ]/a")]
-    [Arguments("[ 1 ]/*")]
-    public async Task Path_InXPath31_KeepsItsError(string query, CancellationToken cancellationToken)
+    // Before XPath 4.0 a map or an array is no node, and the path keeps the error it had.
+    [Arguments("map { 'a': 1 }/a", "XPTY0019")]
+    [Arguments("[ 1 ]/a", "XPTY0019")]
+    [Arguments("[ 1 ]/*", "XPTY0019")]
+    [Arguments("map { 'a': 1 } ! a", "XPTY0020")]
+    [Arguments("[ 1 ] ! (a/b)", "XPTY0020")]
+    [Arguments("map { 'a': 1 } ! (/)", "XPTY0020")]
+    public async Task Path_InXPath31_KeepsItsError(string query, string code, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var v31 = Code(query, XPathVersion.V31);
-        await Assert.That(v31).IsNotEqualTo(string.Empty);
+        await Assert.That(Code(query, XPathVersion.V31)).IsEqualTo(code);
         await Assert.That(Code(query, XPathVersion.V40)).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    // element() and element(N) are kind tests of XNodes: they select no JNode, though * selects every one.
+    [Arguments("count(" + M + "/element())", "0")]
+    [Arguments("count(" + M + "//element())", "0")]
+    [Arguments("count(" + M + "/element(a))", "0")]
+    [Arguments("count(" + M + "/element(*))", "0")]
+    [Arguments("count(jtree(map { QName('urn:p', 'k'): 1 })/element(p:k))", "0")]
+    [Arguments("count(" + M + "/text())", "0")]
+    [Arguments("count(" + M + "/comment())", "0")]
+    [Arguments("count(" + M + "/*)", "3")]
+    // A union node test: any operand that accepts the key.
+    [Arguments(M + "/child::(a | b) ! jkey()", "a|b")]
+    [Arguments(M + "/child::(jnode('a') | b) ! jkey()", "a|b")]
+    [Arguments(M + "/child::(a | text()) ! jkey()", "a")]
+    [Arguments(M + "/child::(a | xnode()) ! jkey()", "a")]
+    [Arguments(M + "/child::(element() | text()) ! jkey()", "")]
+    [Arguments("jtree(map { QName('urn:p', 'k'): 1, 'k': 2 })/child::(p:k) ! jvalue()", "1")]
+    public async Task KindTests_OfXNodes_SelectNoJNode_AndUnionTestsSelectByKey(
+        string query,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    // An axis step converts a map or an array that is an item of its context value to a root JNode, as by fn:jtree.
+    [Arguments(M + " ! a ! jvalue()", "1")]
+    [Arguments(M + " ! (b/c) ! jvalue()", "2")]
+    [Arguments(M + " ! child::* ! jkey()", "a|b|e")]
+    [Arguments("[ 5, 6 ] ! * ! jvalue()", "5|6")]
+    [Arguments("count((" + M + ", " + M + ")[a])", "2")]
+    [Arguments("count((" + M + ", map { 'z': 1 })[a])", "1")]
+    [Arguments("count(" + M + " ! self::node())", "1")]
+    public async Task AxisStep_ConvertsAMapOrAnArrayInTheContextValue(
+        string query,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    // The static type of a step over JNodes is not an element.
+    [Arguments("jkey(jtree(" + M + ")/b) ! string(.)", "b")]
+    [Arguments("jtree(" + M + ")/a instance of jnode()", "true")]
+    [Arguments("jtree(" + M + ")/a instance of jnode(a, xs:integer)", "true")]
+    [Arguments("jtree(" + M + ")/a instance of element()", "false")]
+    [Arguments("jtree(" + M + ")/a instance of node()", "true")]
+    [Arguments("jtree(" + M + ")/a instance of xnode()", "false")]
+    [Arguments("((jtree(" + M + ")/a) treat as jnode()) ! jkey()", "a")]
+    [Arguments(
+        "let $f := function($n as jnode()) as xs:string { string(jkey($n)) } return $f(jtree(" + M + ")/a)",
+        "a"
+    )]
+    [Arguments("let $f := function($n as node()*) as xs:integer { count($n) } return $f(jtree(" + M + ")/*)", "3")]
+    public async Task StaticType_OfAStepOverJNodes_IsNotAnElement(
+        string query,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    // XNodes and JNodes in one operand: the XNodes come first, and a union works across the two.
+    [Arguments("count((parse-xml('<x><y/></x>')/x, jtree(map { 'y': 1 }))/y)", "2")]
+    [Arguments(
+        "(parse-xml('<x><y/></x>')/x, jtree(map { 'y': 1 }))/y ! (if (. instance of jnode()) then 'j' else 'x')",
+        "x|j"
+    )]
+    [Arguments("count(parse-xml('<x/>') | jtree(1))", "2")]
+    [Arguments("count(parse-xml('<x/>') intersect jtree(1))", "0")]
+    [Arguments("count(jtree(1) except parse-xml('<x/>'))", "1")]
+    [Arguments("parse-xml('<x/>') << jtree(1)", "true")]
+    [Arguments("parse-xml('<x/>') is jtree(1)", "false")]
+    public async Task MixedXNodesAndJNodes(string query, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("jtree(" + M + ")//@a", "XPTY0004")]
+    [Arguments("jtree(" + M + ")/descendant-or-self::node()/@a", "XPTY0004")]
+    [Arguments("jtree(" + M + ")/b/@*", "XPTY0004")]
+    public async Task AttributeAxis_OnJNodes_IsATypeError(
+        string query,
+        string code,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Code(query)).IsEqualTo(code);
+    }
+
+    [Test]
+    [Arguments("jtree(array { 1 to 2000 })/(1 to 2000)")]
+    [Arguments("jtree(array { 1 to 2000 })/child::{ 1 to 2000 }")]
+    public async Task Selector_ChargesTheWorkBudget(string query, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var (compiled, _) = Compile(query, XPathVersion.V40);
+        await Assert.That(compiled).IsNotNull();
+        using var context = new XPathEvaluationContext();
+        context.WorkBudget = new XPathWorkBudget(10_000);
+
+        var raised = Assert.Throws<XPathException>(() => compiled!.Evaluate(context));
+
+        await Assert.That(raised!.Diagnostic.Code).IsEqualTo(XPathLimitErrors.WorkBudgetExceeded.ToString());
     }
 }

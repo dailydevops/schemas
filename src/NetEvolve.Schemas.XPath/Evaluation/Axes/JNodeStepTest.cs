@@ -19,18 +19,25 @@ internal static class JNodeStepTest
     /// <returns><see langword="true"/> when the node passes.</returns>
     public static bool Matches(in XPathNodeTest test, XdmJNode node)
     {
-        test.Deconstruct(out var kind, out var local, out var namespaceUri, out _, out var unprefixed);
+        test.Deconstruct(out var kind, out var local, out var namespaceUri, out _, out var nameForm);
         switch (kind)
         {
             case XPathNodeTestKind.AnyNode:
                 return true;
             case XPathNodeTestKind.Element:
+                // element() and element(N) are kind tests of XNodes; only a name test or wildcard of a step selects by key.
+                if (nameForm == XPathNameForm.None)
+                {
+                    return false;
+                }
+
                 if (local is null && namespaceUri is null)
                 {
                     return true;
                 }
 
-                return node.Key is { } key && MatchesKey(in key, local, namespaceUri, unprefixed);
+                return node.Key is { } key
+                    && MatchesKey(in key, local, namespaceUri, nameForm == XPathNameForm.Unprefixed);
             default:
                 return false;
         }

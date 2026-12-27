@@ -67,6 +67,12 @@ internal sealed class DescendantAttributeStep : PathStep
     {
         if (!input.TryGetNode(out var node))
         {
+            // The attribute axis is defined for XNodes only: a JNode is a type error.
+            if (input.IsJNode)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0020);
         }
 

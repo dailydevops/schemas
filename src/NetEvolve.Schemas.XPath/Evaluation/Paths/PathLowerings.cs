@@ -277,13 +277,19 @@ internal static class PathLowerings
             && PositionalCutoffRewrite.TryRecognize(lowered[0], out var cutoff)
         )
         {
-            return new CutoffAxisPathStep(axis, test, typed, PositionalCutoffRewrite.Skip(lowered), cutoff)
+            var cut = new CutoffAxisPathStep(axis, test, typed, PositionalCutoffRewrite.Skip(lowered), cutoff)
             {
                 NodeFilter = filter,
             };
+            return IsV40(context) ? cut.WithImplicitJTree() : cut;
         }
 
         var step = AxisPathStep.Create(axis, test, typed, lowered);
+        if (IsV40(context))
+        {
+            _ = step.WithImplicitJTree();
+        }
+
         step.NodeFilter = filter;
         step.NonPositional =
             predicates.Count > 0

@@ -101,6 +101,7 @@ internal sealed class DynamicNodeFilter : StepNodeFilter
                     return false;
                 }
 
+                context.Charge(_keys.Count);
                 for (var i = 0; i < _keys.Count; i++)
                 {
                     if (MapKeys.SameKey(in key, _keys[i]))
