@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using NetEvolve.Schemas;
@@ -131,6 +132,30 @@ public class MapOnDuplicatesTests
     [Test]
     public async Task OnDuplicates_NotCompilable_IsACompileError() =>
         await Assert.That(() => Run("function(", Entry("'k'", "1"), "exists($m)")).Throws<SchemaCompilationException>();
+
+    // xslt2 keeps XPath 2.0, but reads this one expression as 3.1; the XPath 1.0 compatibility mode of xslt does not.
+    [Test]
+    [Arguments("xslt2", true)]
+    [Arguments("xslt", false)]
+    public async Task OnDuplicates_UnderAnEarlierBinding_CompilesOutsideCompatibilityMode(string binding, bool compiles)
+    {
+        var schema = Wrap(
+            "<xsl:variable name=\"m\"><xsl:map on-duplicates=\"function($a, $b) { $b }\">"
+                + Entry("'k'", "1")
+                + "</xsl:map></xsl:variable>"
+                + "<pattern id=\"p\"><rule context=\"a\"><assert test=\"true()\">Failed.</assert></rule></pattern>",
+            Attributes.Replace("xslt3", binding, StringComparison.Ordinal)
+        );
+
+        if (compiles)
+        {
+            await Assert.That(Validate(Build(schema), "<a/>").Issues).IsEmpty();
+        }
+        else
+        {
+            await Assert.That(() => Build(schema)).Throws<SchemaCompilationException>();
+        }
+    }
 
     [Test]
     public async Task OtherExpressions_AreReadAsXPath31()
