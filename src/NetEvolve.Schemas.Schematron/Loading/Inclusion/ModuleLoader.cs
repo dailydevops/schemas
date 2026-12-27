@@ -180,9 +180,9 @@ internal sealed class ModuleLoader : IModuleLoader
         if (
             reference.AsSpan().IndexOfAny('\\', '\0') >= 0
             || reference.Contains("!/", StringComparison.Ordinal)
-            || reference.StartsWith('/')
+            || (reference.Length > 0 && reference[0] == '/')
             || reference.Contains("//", StringComparison.Ordinal)
-            || reference.EndsWith('/')
+            || (reference.Length > 0 && reference[reference.Length - 1] == '/')
         )
         {
             return Fail(
