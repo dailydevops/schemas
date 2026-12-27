@@ -149,6 +149,13 @@ internal static class Qt3Xq10Links
         return null;
     }
 
+    // Cases that stay failing on purpose; the reason replaces the one of the linked issue.
+    private static readonly Dictionary<string, string> Deviations = new(StringComparer.Ordinal)
+    {
+        ["prod-DirElemContent/K2-DirectConElemContent-35"] =
+            "Documented deviation (decision of #2933): the default construction mode is implementation-defined and stays strip; the case expects preserve.",
+    };
+
     // Cases that fail for a named defect, whatever construct their query uses.
     private static int? DefectOf(string caseId) =>
         caseId switch
@@ -196,7 +203,7 @@ internal static class Qt3Xq10Links
                     : testCase.Query;
             if (IssueFor(testCase.Id, query) is { } issue)
             {
-                lines.Add((testCase.Id, issue, Reasons[issue]));
+                lines.Add((testCase.Id, issue, Deviations.GetValueOrDefault(testCase.Id) ?? Reasons[issue]));
             }
             else if (XPathLinks().TryGetValue(testCase.Id, out var link))
             {
