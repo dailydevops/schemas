@@ -6,10 +6,13 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// Merges the fields of the record types of a stylesheet along <c>extends</c> and creates the nominal <see cref="LabeledRecordType"/> of every
@@ -49,7 +52,7 @@ internal static class XsltRecordResolver
         return ok;
     }
 
-    /// <summary>Compiles every initial value and constraint, now that the names of the stylesheet resolve, and checks the redeclared fields.</summary>
+    /// <summary>Checks the redeclared fields, now that the names of the stylesheet resolve.</summary>
     /// <param name="records">The resolved records.</param>
     /// <param name="problems">The sink of the problems.</param>
     /// <returns><see langword="true"/> when there is no static error.</returns>
@@ -61,23 +64,6 @@ internal static class XsltRecordResolver
         var ok = true;
         foreach (var info in records.Values)
         {
-            foreach (var expression in info.Expressions)
-            {
-                if (!expression.TryCompile(out var diagnostic))
-                {
-                    problems.Add(
-                        new SchematronProblem(
-                            SchematronDiagnosticCodes.ExpressionInvalid,
-                            $"The {expression.Description} of the record type '{info.Declaration.Name}' is not valid: {diagnostic.Message} ({diagnostic.QName.LocalName}). "
-                                + "It sees the XPath 4.0 core functions and the types of the stylesheet; stylesheet variables, parameters, and functions are not available there yet.",
-                            XsltElementResolver.LocationOf(expression.Element, null),
-                            diagnostic.QName.LocalName
-                        )
-                    );
-                    ok = false;
-                }
-            }
-
             foreach (var (own, inherited) in info.Redeclarations)
             {
                 if (own.TypeText is not null && !IsSubtype(own, inherited, out var message))
@@ -179,7 +165,7 @@ internal static class XsltRecordResolver
             }
         }
 
-        var expressions = new List<XsltRecordExpression>();
+        var expressions = new List<(XsltRecordExpression Expression, bool Constraint)>();
         if (error is null)
         {
             error = Merge(record, fields, typed, redeclared, expressions);
@@ -200,11 +186,11 @@ internal static class XsltRecordResolver
             return null;
         }
 
-        Func<NetEvolve.Schemas.XPath.Xdm.Maps.XdmMap, bool>? constraint = null;
+        Func<XdmMap, XPathEvaluationContext?, bool>? constraint = null;
         if (record.Where is { } where)
         {
             var expression = new XsltRecordExpression(element, where, "where constraint");
-            expressions.Add(expression);
+            expressions.Add((expression, true));
             constraint = expression.Holds;
         }
 
@@ -225,7 +211,7 @@ internal static class XsltRecordResolver
         List<XsltRecordField> fields,
         List<LabeledRecordField> typed,
         List<(XsltRecordField Own, XsltRecordField Base)> redeclared,
-        List<XsltRecordExpression> expressions
+        List<(XsltRecordExpression Expression, bool Constraint)> expressions
     )
     {
         foreach (var own in record.Fields)
@@ -251,7 +237,8 @@ internal static class XsltRecordResolver
                 true,
                 own.Select,
                 own.Element,
-                own.TypeText is null ? inherited.TypeElement : own.Element
+                own.TypeText is null ? inherited.TypeElement : own.Element,
+                own.HasContent
             );
             fields[index] = merged;
             typed[index] = ToLabeled(merged, expressions);
@@ -274,18 +261,21 @@ internal static class XsltRecordResolver
         return -1;
     }
 
-    private static LabeledRecordField ToLabeled(XsltRecordField field, List<XsltRecordExpression> expressions)
+    private static LabeledRecordField ToLabeled(
+        XsltRecordField field,
+        List<(XsltRecordExpression Expression, bool Constraint)> expressions
+    )
     {
         _ = XsltRecordTypeInstruction.TryParseType(field.TypeText, out var syntax, out _);
-        Func<NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence>? initializer = null;
-        if (field.Select is { } select)
+        Func<XPathEvaluationContext?, XdmSequence>? initializer = null;
+        if (field.HasInitialValue)
         {
             var expression = new XsltRecordExpression(
                 field.Element,
-                select,
+                field.Select,
                 $"initial value of the field '{field.Name}'"
             );
-            expressions.Add(expression);
+            expressions.Add((expression, false));
             initializer = expression.Evaluate;
         }
 

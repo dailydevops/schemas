@@ -138,9 +138,15 @@ internal sealed class CoercionPlan
     /// <param name="value">The supplied value.</param>
     /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
     /// <param name="limits">The limits that bound the nesting of arrays to atomize.</param>
+    /// <param name="context">The evaluation context of the initial values and constraints of a labeled record type, <see langword="null"/> for none.</param>
     /// <returns>The value itself when it is an instance of the required type, else the converted value.</returns>
     /// <exception cref="XPathException">The value cannot be converted (XPTY0004, or the casting error of an untyped value).</exception>
-    public XdmSequence Coerce(in XdmSequence value, IXdmTypeAnnotationSource annotations, XPathLimits? limits)
+    public XdmSequence Coerce(
+        in XdmSequence value,
+        IXdmTypeAnnotationSource annotations,
+        XPathLimits? limits,
+        XPathEvaluationContext? context = null
+    )
     {
         // Coercion is idempotent: an instance of the required type is returned unchanged.
         if (_matcher.Matches(value, annotations))
@@ -150,7 +156,7 @@ internal sealed class CoercionPlan
 
         if (_shape == Shape.Plain)
         {
-            return FunctionConversion.Convert(value, _conversion, annotations, limits);
+            return FunctionConversion.Convert(value, _conversion, annotations, limits, context);
         }
 
         var count = value.Count;
@@ -170,20 +176,25 @@ internal sealed class CoercionPlan
         var items = new XdmItem[count];
         for (var i = 0; i < count; i++)
         {
-            items[i] = CoerceItem(value[i], annotations, limits);
+            items[i] = CoerceItem(value[i], annotations, limits, context);
         }
 
         return XdmSequence.FromOwnedArray(items);
     }
 
-    private XdmItem CoerceItem(in XdmItem item, IXdmTypeAnnotationSource annotations, XPathLimits? limits)
+    private XdmItem CoerceItem(
+        in XdmItem item,
+        IXdmTypeAnnotationSource annotations,
+        XPathLimits? limits,
+        XPathEvaluationContext? context
+    )
     {
         if (_shape == Shape.Array && XdmArray.TryGet(in item, out var array))
         {
             var members = new XdmSequence[array!.Size];
             for (var i = 0; i < members.Length; i++)
             {
-                members[i] = _member!.Coerce(array[i], annotations, limits);
+                members[i] = _member!.Coerce(array[i], annotations, limits, context);
             }
 
             return XdmArray.Create(members).ToItem();
@@ -193,17 +204,17 @@ internal sealed class CoercionPlan
         {
             if (_shape == Shape.Map)
             {
-                return CoerceMap(map, annotations, limits).ToSequence()[0];
+                return CoerceMap(map, annotations, limits, context).ToSequence()[0];
             }
 
             if (_shape == Shape.Labeled)
             {
-                return _labeled!.Coerce(map, annotations, limits).ToSequence()[0];
+                return _labeled!.Coerce(map, annotations, limits, context).ToSequence()[0];
             }
 
             if (_shape == Shape.Record)
             {
-                return CoerceRecord(map, annotations, limits).ToSequence()[0];
+                return CoerceRecord(map, annotations, limits, context).ToSequence()[0];
             }
         }
 
@@ -211,7 +222,12 @@ internal sealed class CoercionPlan
     }
 
     // Each key is converted to the key type, each value to the value type, the order is kept; two keys that become equal are an error.
-    private XdmMap CoerceMap(XdmMap map, IXdmTypeAnnotationSource annotations, XPathLimits? limits)
+    private XdmMap CoerceMap(
+        XdmMap map,
+        IXdmTypeAnnotationSource annotations,
+        XPathLimits? limits,
+        XPathEvaluationContext? context
+    )
     {
         var result = XdmMap.Empty;
         foreach (var entry in map.Entries())
@@ -223,14 +239,19 @@ internal sealed class CoercionPlan
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
             }
 
-            result = result.Put(in key, _member!.Coerce(entry.Value, annotations, limits));
+            result = result.Put(in key, _member!.Coerce(entry.Value, annotations, limits, context));
         }
 
         return result;
     }
 
     // An entry that names no field is an error; the entries keep their order, followed by an empty value for each missing field.
-    private XdmMap CoerceRecord(XdmMap map, IXdmTypeAnnotationSource annotations, XPathLimits? limits)
+    private XdmMap CoerceRecord(
+        XdmMap map,
+        IXdmTypeAnnotationSource annotations,
+        XPathLimits? limits,
+        XPathEvaluationContext? context
+    )
     {
         var fields = _fields!;
         var result = XdmMap.Empty;
@@ -242,7 +263,7 @@ internal sealed class CoercionPlan
             var key = field.Key;
             result = result.Put(
                 in key,
-                field.Value is null ? entry.Value : field.Value.Coerce(entry.Value, annotations, limits)
+                field.Value is null ? entry.Value : field.Value.Coerce(entry.Value, annotations, limits, context)
             );
         }
 
@@ -258,7 +279,9 @@ internal sealed class CoercionPlan
 
                 result = result.Put(
                     in key,
-                    field.Value is null ? XdmSequence.Empty : field.Value.Coerce(XdmSequence.Empty, annotations, limits)
+                    field.Value is null
+                        ? XdmSequence.Empty
+                        : field.Value.Coerce(XdmSequence.Empty, annotations, limits, context)
                 );
             }
         }

@@ -100,7 +100,7 @@ internal sealed class UserFunction : XPathFunction
             context.RestoreFocus(default);
             var value = expression.Evaluate(context);
             return _result is { } result
-                ? FunctionConversion.Convert(value, result, context.Annotations, context.Limits)
+                ? FunctionConversion.Convert(value, result, context.Annotations, context.Limits, context)
                 : value;
         }
         finally

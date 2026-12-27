@@ -154,14 +154,61 @@ public class RecordTypeTests
         await Assert.That(Messages(constraint)).Contains("where constraint");
     }
 
+    private const string Scoped =
+        "<xsl:variable name=\"ten\" as=\"xs:integer\" select=\"10\"/>"
+        + "<xsl:param name=\"max\" as=\"xs:integer\" select=\"20\"/>"
+        + "<xsl:function name=\"f:double\" as=\"xs:integer\"><xsl:param name=\"n\" as=\"xs:integer\"/>"
+        + "<xsl:sequence select=\"$n * 2\"/></xsl:function>"
+        + "<xsl:record-type name=\"f:a\" where=\"?x le $max and f:double(?x) ge $ten\">"
+        + "<xsl:field name=\"x\" as=\"xs:integer\" select=\"f:double($ten) - $ten\"/></xsl:record-type>";
+
     [Test]
-    public async Task Xslt4_InitialValueThatReadsAStylesheetFunction_IsRejectedWithAnErrorThatNamesIt()
+    [Arguments("f:a()?x = 10")]
+    [Arguments("f:a(7)?x = 7")]
+    [Arguments("(map{} coerce as f:a)?x = 10")]
+    [Arguments("(map{} cast as f:a)?x = 10")]
+    [Arguments("map{'x': 20} castable as f:a")]
+    [Arguments("not(map{'x': 21} castable as f:a)")]
+    [Arguments("not(map{'x': 1} castable as f:a)")]
+    [Arguments("(function($r as f:a) { $r?x })(map{}) = 10")]
+    public async Task Xslt4_InitialValueAndWhere_SeeStylesheetVariablesParametersAndFunctions(string test) =>
+        await Assert.That(IsValid(Scoped, test)).IsTrue();
+
+    [Test]
+    public async Task Xslt4_InitialValue_IsEvaluatedForVariableParameterAndResultTypes()
     {
         const string declarations =
-            "<xsl:function name=\"f:one\" as=\"xs:integer\"><xsl:sequence select=\"1\"/></xsl:function>"
-            + "<xsl:record-type name=\"f:a\"><xsl:field name=\"x\" as=\"xs:integer\" select=\"f:one()\"/></xsl:record-type>";
+            Scoped
+            + "<xsl:variable name=\"v\" as=\"f:a\" select=\"map{}\"/>"
+            + "<xsl:function name=\"f:x\" as=\"xs:integer\"><xsl:param name=\"r\" as=\"f:a\"/><xsl:sequence select=\"$r?x\"/></xsl:function>"
+            + "<xsl:function name=\"f:make\" as=\"f:a\"><xsl:sequence select=\"map{}\"/></xsl:function>"
+            + "<xsl:function name=\"f:record\" as=\"f:a\"><xsl:record name=\"f:a\" select=\"map{}\"/></xsl:function>";
 
-        await Assert.That(Messages(declarations)).Contains("initial value of the field 'x'");
+        await Assert
+            .That(IsValid(declarations, "$v?x = 10 and f:x(map{}) = 10 and f:make()?x = 10 and f:record()?x = 10"))
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task Xslt4_FieldWithASequenceConstructor_HasTheValueOfTheConstructor()
+    {
+        const string declarations =
+            "<xsl:variable name=\"ten\" as=\"xs:integer\" select=\"10\"/>"
+            + "<xsl:record-type name=\"f:a\"><xsl:field name=\"x\" as=\"xs:integer\">"
+            + "<xsl:variable name=\"one\" select=\"1\"/><xsl:sequence select=\"$ten + $one\"/></xsl:field></xsl:record-type>";
+
+        await Assert
+            .That(IsValid(declarations, "f:a()?x = 11 and f:a(2)?x = 2 and (map{} coerce as f:a)?x = 11"))
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task Xslt4_SequenceConstructorThatConstructsItsOwnRecord_StopsAtTheCallLimit()
+    {
+        const string declarations =
+            "<xsl:record-type name=\"f:a\"><xsl:field name=\"x\"><xsl:sequence select=\"f:a()\"/></xsl:field></xsl:record-type>";
+
+        await Assert.That(IsValid(declarations, "exists(f:a())")).IsFalse();
     }
 
     [Test]
@@ -393,15 +440,6 @@ public class RecordTypeTests
         await Assert.That(IsValid(declarations, "f:node(1, f:node(2))?next?value = 2")).IsTrue();
         await Assert.That(IsValid(declarations, "f:node(1, map{'value': 2})?next?value = 2")).IsTrue();
         await Assert.That(IsValid(declarations, "f:node(1, 'x')?value = 1")).IsFalse();
-    }
-
-    [Test]
-    public async Task Xslt4_FieldWithASequenceConstructor_IsRejectedWithAnErrorThatNamesIt()
-    {
-        const string declarations =
-            "<xsl:record-type name=\"f:a\"><xsl:field name=\"x\"><xsl:sequence select=\"1\"/></xsl:field></xsl:record-type>";
-
-        await Assert.That(Messages(declarations)).Contains("xsl:field");
     }
 
     [Test]

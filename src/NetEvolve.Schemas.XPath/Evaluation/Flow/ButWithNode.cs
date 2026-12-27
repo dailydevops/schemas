@@ -60,7 +60,9 @@ internal sealed class ButWithNode : ExecutableNode
             target = target.Put(entry.Key, entry.Value);
         }
 
-        return (label is null ? target : label.Coerce(target, context.Annotations, context.Limits)).ToSequence();
+        return (
+            label is null ? target : label.Coerce(target, context.Annotations, context.Limits, context)
+        ).ToSequence();
     }
 
     private static XdmMap ReadMap(in XdmSequence value) =>

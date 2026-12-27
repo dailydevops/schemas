@@ -238,7 +238,7 @@ internal sealed class TypedCastPlan
         {
             try
             {
-                result = plan.Coerce(operand, context.Annotations, context.Limits);
+                result = plan.Coerce(operand, context.Annotations, context.Limits, context);
                 return CastStatus.Ok;
             }
             catch (XPathException exception) when (exception.Diagnostic.QName.LocalName == "XPTY0004")
