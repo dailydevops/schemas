@@ -146,8 +146,10 @@ public class UnreadAttributeTests
     }
 
     [Test]
-    public async Task Xslt3_OutputMethodCsv_IsXtse1570()
+    public async Task Xslt3_OutputMethodCsv_IsXtse1570(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var failure = BuildOutputFailure("xslt3", "method=\"csv\"");
 
         await Assert.That(failure.Issues[0].Constraint).IsEqualTo("XTSE1570");

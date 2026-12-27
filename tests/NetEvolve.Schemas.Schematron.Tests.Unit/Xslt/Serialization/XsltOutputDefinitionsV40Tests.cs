@@ -51,8 +51,10 @@ public class XsltOutputDefinitionsV40Tests
     }
 
     [Test]
-    public async Task Json_Parameters_ReachTheSerializationParameters()
+    public async Task Json_Parameters_ReachTheSerializationParameters(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var parameters = Parameters(
             Read(
                 Declaration(
@@ -69,8 +71,10 @@ public class XsltOutputDefinitionsV40Tests
     }
 
     [Test]
-    public async Task Xml_Parameters_ReachTheSerializationParameters()
+    public async Task Xml_Parameters_ReachTheSerializationParameters(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var parameters = Parameters(
             Read(Declaration("indent-attributes=\"true\" line-ending=\"\\r\\n\"")),
             SerializationProfile.V40
@@ -81,8 +85,10 @@ public class XsltOutputDefinitionsV40Tests
     }
 
     [Test]
-    public async Task Csv_Parameters_ReachTheSerializationParameters()
+    public async Task Csv_Parameters_ReachTheSerializationParameters(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var parameters = Parameters(
             Read(Declaration("method=\"csv\" csv-separator=\";\" csv-quote-character=\"'\" csv-header=\"1\"")),
             SerializationProfile.V40
@@ -95,16 +101,20 @@ public class XsltOutputDefinitionsV40Tests
     }
 
     [Test]
-    public async Task Csv_SeparatorThatIsASpace_IsNotTrimmed()
+    public async Task Csv_SeparatorThatIsASpace_IsNotTrimmed(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var parameters = Parameters(Read(Declaration("method=\"csv\" csv-separator=\" \"")), SerializationProfile.V40);
 
         await Assert.That(parameters.CsvSeparator).IsEqualTo(' ');
     }
 
     [Test]
-    public async Task Parameters_UnderTheV31Profile_AreIgnored()
+    public async Task Parameters_UnderTheV31Profile_AreIgnored(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var parameters = Parameters(
             Read(
                 Declaration(
@@ -122,8 +132,10 @@ public class XsltOutputDefinitionsV40Tests
     }
 
     [Test]
-    public async Task Parameters_Absent_KeepTheDefaults()
+    public async Task Parameters_Absent_KeepTheDefaults(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var parameters = Parameters(Read(Declaration("method=\"xml\"")), SerializationProfile.V40);
 
         await Assert.That(parameters.EscapeSolidus).IsTrue();
@@ -133,8 +145,10 @@ public class XsltOutputDefinitionsV40Tests
     }
 
     [Test]
-    public async Task Parameters_OfTwoPrecedences_TheHigherWins()
+    public async Task Parameters_OfTwoPrecedences_TheHigherWins(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var parameters = Parameters(
             Read(Declaration("json-lines=\"no\"", 1), Declaration("json-lines=\"yes\"", 2)),
             SerializationProfile.V40
@@ -144,8 +158,10 @@ public class XsltOutputDefinitionsV40Tests
     }
 
     [Test]
-    public async Task Parameters_OfOnePrecedenceThatDiffer_AreXtse1560()
+    public async Task Parameters_OfOnePrecedenceThatDiffer_AreXtse1560(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var problems = new Problems();
         var ok = XsltOutputDefinitions.TryRead(
             [Declaration("line-ending=\"\\n\""), Declaration("line-ending=\"\\r\\n\"")],
@@ -160,8 +176,10 @@ public class XsltOutputDefinitionsV40Tests
     }
 
     [Test]
-    public async Task Canonical_IsNotMapped()
+    public async Task Canonical_IsNotMapped(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var definitions = Read(Declaration("canonical=\"yes\""));
 
         await Assert.That(definitions.Unnamed.TryGet(XdmItem.FromString("canonical"), out _)).IsFalse();
