@@ -40,10 +40,16 @@ internal sealed class TypeAlternativeBuilder : IComponentBuilder
     private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
 
     private readonly SchemaNamespaceScope _scope;
+    private readonly bool _unboundedTemporal;
 
     /// <summary>Initializes a new instance of the <see cref="TypeAlternativeBuilder"/> class.</summary>
     /// <param name="scope">The namespace the schema document contributes to.</param>
-    internal TypeAlternativeBuilder(SchemaNamespaceScope scope) => _scope = scope;
+    /// <param name="unboundedTemporal">Whether the tests keep date, time, and duration values beyond the cap.</param>
+    internal TypeAlternativeBuilder(SchemaNamespaceScope scope, bool unboundedTemporal = false)
+    {
+        _scope = scope;
+        _unboundedTemporal = unboundedTemporal;
+    }
 
     /// <inheritdoc />
     public XsdComponentKind Kind => XsdComponentKind.TypeAlternative;
@@ -103,6 +109,7 @@ internal sealed class TypeAlternativeBuilder : IComponentBuilder
     {
         var statics = XPathStaticContext
             .Default.ToBuilder()
+            .WithUnboundedTemporal(_unboundedTemporal)
             .WithNamespace("xs", SchemaGrammar.Namespace)
             .WithNamespace("xsi", XmlSchemaInstance)
             .WithNamespace("fn", FunctionNamespace);

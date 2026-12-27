@@ -353,7 +353,7 @@ internal sealed class CompilationRun
                     )
                 )
                 {
-                    units.Add(new UnitScope(unit, _version));
+                    units.Add(new UnitScope(unit, _version, _registry.UnboundedTemporal));
                 }
             }
         }

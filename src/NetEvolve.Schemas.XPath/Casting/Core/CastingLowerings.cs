@@ -41,6 +41,7 @@ internal static class CastingLowerings
         registry.Register<CastExpression>(
             (node, context) =>
             {
+                var casts = Select(table, context.StaticContext);
                 if (LabeledRecordTypes.TryResolve(node.Type.Name, context.StaticContext, out var record))
                 {
                     return new LabeledRecordCastNode(
@@ -58,7 +59,7 @@ internal static class CastingLowerings
                         context.Lower(node.Operand),
                         XdmTypeId.XsDouble,
                         node.Type.AllowsEmpty,
-                        table,
+                        casts,
                         node.Location,
                         numeric: true
                     );
@@ -69,7 +70,7 @@ internal static class CastingLowerings
                     context.Lower(node.Operand),
                     target,
                     node.Type.AllowsEmpty,
-                    table,
+                    casts,
                     node.Location,
                     NamespacesFor(node.Operand, context.StaticContext, table, target, user),
                     user
@@ -79,6 +80,7 @@ internal static class CastingLowerings
         registry.Register<CastableExpression>(
             (node, context) =>
             {
+                var casts = Select(table, context.StaticContext);
                 if (LabeledRecordTypes.TryResolve(node.Type.Name, context.StaticContext, out var record))
                 {
                     return new LabeledRecordCastNode(
@@ -96,7 +98,7 @@ internal static class CastingLowerings
                         context.Lower(node.Operand),
                         XdmTypeId.XsDouble,
                         node.Type.AllowsEmpty,
-                        table,
+                        casts,
                         numeric: true
                     );
                 }
@@ -106,7 +108,7 @@ internal static class CastingLowerings
                     context.Lower(node.Operand),
                     target,
                     node.Type.AllowsEmpty,
-                    table,
+                    casts,
                     NamespacesFor(node.Operand, context.StaticContext, table, target, user),
                     user
                 );
@@ -121,7 +123,12 @@ internal static class CastingLowerings
             (node, context) =>
                 new TypedCastNode(
                     context.Lower(node.Operand),
-                    TypedCastPlan.Create(node.Target, node.Operand, context.StaticContext, table),
+                    TypedCastPlan.Create(
+                        node.Target,
+                        node.Operand,
+                        context.StaticContext,
+                        Select(table, context.StaticContext)
+                    ),
                     node.AllowsEmpty,
                     castable: false,
                     node.Location
@@ -131,13 +138,21 @@ internal static class CastingLowerings
             (node, context) =>
                 new TypedCastNode(
                     context.Lower(node.Operand),
-                    TypedCastPlan.Create(node.Target, node.Operand, context.StaticContext, table),
+                    TypedCastPlan.Create(
+                        node.Target,
+                        node.Operand,
+                        context.StaticContext,
+                        Select(table, context.StaticContext)
+                    ),
                     node.AllowsEmpty,
                     castable: true,
                     node.Location
                 )
         );
     }
+
+    private static CastingTable Select(CastingTable table, XPathStaticContext statics) =>
+        statics.UnboundedTemporal ? table.Unbounded : table;
 
     /// <summary>Gets the namespaces for the cast of an operand to a target type.</summary>
     /// <param name="operand">The operand of the cast.</param>

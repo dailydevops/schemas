@@ -56,12 +56,14 @@ internal sealed class FacetAssertion
     /// <param name="scope">The namespace the schema document contributes to.</param>
     /// <param name="version">The configured XSD version.</param>
     /// <param name="reporter">The reporter of schema errors.</param>
+    /// <param name="unboundedTemporal">Whether the schema compilation opted into the unbounded temporal types.</param>
     /// <returns>The assertions in document order; one that does not compile is reported and left out.</returns>
     internal static IReadOnlyList<FacetAssertion> Collect(
         SchemaSyntaxNode restriction,
         SchemaNamespaceScope scope,
         XsdVersion version,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        bool unboundedTemporal = false
     )
     {
         ArgumentNullException.ThrowIfNull(restriction);
@@ -81,7 +83,8 @@ internal sealed class FacetAssertion
             var context = AssertionStaticContext.Create(
                 child,
                 test,
-                XPathDefaultNamespace.Resolve(child, scope, version)
+                XPathDefaultNamespace.Resolve(child, scope, version),
+                unboundedTemporal
             );
             if (TryCreate(test, context, child.Location, reporter) is { } assertion)
             {
