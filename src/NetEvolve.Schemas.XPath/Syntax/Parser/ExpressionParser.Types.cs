@@ -198,7 +198,7 @@ internal ref partial struct ExpressionParser
     }
 
     // XPath 4.0 [JNodeType]: jnode(), or jnode(selector) and jnode(selector, sequence type), where the selector is "*",
-    // "()" (a root), an NCName (the string of the same characters), or a string or numeric constant.
+    // "()" (a root), an NCName (the string of the same characters), or a string, numeric, boolean, or QName constant.
     private JNodeType ParseJNodeType()
     {
         var start = Advance().Span.Offset;
@@ -222,9 +222,15 @@ internal ref partial struct ExpressionParser
                 Expect(XPathTokenKind.RightParen);
                 selector = JNodeKeySelector.Root;
                 break;
+            case XPathTokenKind.Name when PeekKind() == XPathTokenKind.LeftParen:
+                key = ParseJNodeBooleanKey();
+                break;
             case XPathTokenKind.Name:
                 _ = Advance();
                 key = new StringLiteral(token.Span, TextOf(token).ToString());
+                break;
+            case XPathTokenKind.Hash:
+                key = ParseQNameLiteral();
                 break;
             case XPathTokenKind.StringLiteral:
                 _ = Advance();
@@ -243,6 +249,21 @@ internal ref partial struct ExpressionParser
 
         Expect(XPathTokenKind.RightParen);
         return new JNodeType(Span(start), selector, key, valueType);
+    }
+
+    // The constants true() and false(): the call of the function of that name without arguments.
+    private FunctionCall ParseJNodeBooleanKey()
+    {
+        var token = Advance();
+        var name = TextOf(token);
+        if (name is not ("true" or "false"))
+        {
+            throw Unexpected();
+        }
+
+        Expect(XPathTokenKind.LeftParen);
+        Expect(XPathTokenKind.RightParen);
+        return new FunctionCall(Span(token.Span.Offset), CreateName(token), Array.Empty<Expression>());
     }
 
     // A numeric constant with an optional minus sign; the sign is part of the lexeme of the literal.
