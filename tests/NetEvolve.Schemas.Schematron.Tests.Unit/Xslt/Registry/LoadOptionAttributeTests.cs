@@ -3,13 +3,11 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Registry;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using NetEvolve.Schemas.Schematron;
-using NetEvolve.Schemas.Schematron.Diagnostics;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
-/// The document load options of <c>xsl:source-document</c> and <c>xsl:merge-source</c> are rejected under <c>xslt4</c> with an
-/// error that names the attribute and the instruction, and are ignored as before under <c>xslt3</c> (#2903).
+/// The document load options of <c>xsl:source-document</c> and <c>xsl:merge-source</c> are ignored under <c>xslt3</c> as before and
+/// compile under <c>xslt4</c>, where <c>SourceDocumentLoadOptionTests</c> pins what they do (#2903, #2986).
 /// </summary>
 public class LoadOptionAttributeTests
 {
@@ -31,40 +29,6 @@ public class LoadOptionAttributeTests
     private static string MergeSource(string attributes) =>
         $"<xsl:merge><xsl:merge-source select=\"(1, 2)\" {attributes}><xsl:merge-key select=\".\"/></xsl:merge-source>"
         + "<xsl:merge-action><xsl:sequence select=\".\"/></xsl:merge-action></xsl:merge>";
-
-    private static SchemaCompilationException Fail(string binding, string body) =>
-        Capture(() => _ = Builder(Schema(binding, body)).Build());
-
-    [Test]
-    [Arguments("source-document", "dtd-validation")]
-    [Arguments("source-document", "retain-location")]
-    [Arguments("source-document", "strip-space")]
-    [Arguments("source-document", "trust-external")]
-    [Arguments("source-document", "use-xsi-schema-location")]
-    [Arguments("source-document", "xinclude")]
-    [Arguments("merge-source", "dtd-validation")]
-    [Arguments("merge-source", "retain-location")]
-    [Arguments("merge-source", "strip-space")]
-    [Arguments("merge-source", "trust-external")]
-    public async Task Xslt4_LoadOption_IsRejectedWithAnErrorThatNamesIt(string instruction, string attribute)
-    {
-        ArgumentNullException.ThrowIfNull(instruction);
-        ArgumentNullException.ThrowIfNull(attribute);
-
-        var attributes = $"{attribute}=\"yes\"";
-        var failure = Fail(
-            "xslt4",
-            string.Equals(instruction, "source-document", StringComparison.Ordinal)
-                ? SourceDocument(attributes)
-                : MergeSource(attributes)
-        );
-
-        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert
-            .That(failure.Issues[0].Message)
-            .IsEqualTo($"The XSLT 4.0 attribute '{attribute}' of 'xsl:{instruction}' is not supported.");
-        await Assert.That(failure.Issues[0].Location.ToString()).StartsWith(SchemaSystemId);
-    }
 
     [Test]
     [Arguments("dtd-validation=\"no\"")]
@@ -104,9 +68,7 @@ public class LoadOptionAttributeTests
     }
 
     [Test]
-    public async Task Xslt4_SourceDocumentAndMergeSourceWithoutLoadOptions_StillCompile(
-        CancellationToken cancellationToken
-    )
+    public async Task Xslt4_SourceDocumentAndMergeSourceWithoutLoadOptions_Compile(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
