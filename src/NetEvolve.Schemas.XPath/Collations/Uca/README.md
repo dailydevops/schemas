@@ -68,6 +68,7 @@ factory resolves a URI only when this slice honors all parameters exactly; every
 | `strength` | `primary` or `1`, `secondary` or `2`, `tertiary` or `3`, `quaternary` or `4` (the same as tertiary while `alternate=non-ignorable`), `identical` or `5` (a tie-break on the NFD code points); without it, tertiary (the default of the specification) |
 | `caseLevel=yes` | A case-only level after the secondary level (after the primary level at primary strength); at tertiary strength the tertiary level then drops the case |
 | `caseFirst=upper` | Uppercase before lowercase: at the case level with `caseLevel=yes`, otherwise at the tertiary level; no effect below tertiary strength without a case level. `lower` and `off` coincide for this table |
+| `normalization=yes` | Both strings are put in canonical decomposition (`CanonicalDecomposition`, Hangul included) before the levels are read, so equivalent sequences are equal on every level |
 | `caseFirst=off`, `caseLevel=no`, `maxVariable`, `numeric=no`, `backwards=no`, `alternate=non-ignorable`, `normalization=no` | accepted; no effect |
 | `fallback` | `yes` or `no`; `yes` lets only a parameter of unknown name be ignored, `no` refuses it |
 | `lang`, `reorder`, `version`, other values of the parameters above | refused (need later slices or CLDR tailoring) |
@@ -84,8 +85,8 @@ first. A code point without an entry has the implicit primary weights, the secon
 After all other levels are equal, the NFD forms of the two strings (`CanonicalDecomposition`) compare by code point order, not UTF-16
 order, so `é` and `e` + U+0301 are equal and a completely ignorable code point (U+200B) still tells strings apart. `GetHashCode` adds
 the NFD code points. The levels themselves still read the string as it is (`normalization=no`): a string whose combining marks are not
-in canonical order, or Hangul jamo against a precomposed syllable, differs on the levels before the tie-break until
-`normalization=yes` lands.
+in canonical order, or Hangul jamo against a precomposed syllable, differs on the levels before the tie-break unless
+`normalization=yes` is given.
 
 ## Case classes
 
@@ -97,8 +98,8 @@ moves the case above the variant, so the variant keeps its order inside each cas
 ## Remaining slices
 
 1. Done: secondary, tertiary, and quaternary strength, `caseFirst`, `caseLevel`.
-2. Partly done: `strength=identical` and the embedded canonical decomposition table. Open: contractions and discontiguous
-   contractions (the section is already in the table) and `normalization=yes` (NFD of the input before the levels).
+2. Partly done: `strength=identical`, the embedded canonical decomposition table, and `normalization=yes`. Open: contractions and
+   discontiguous contractions (the section is already in the table).
 3. Han implicit weights (core Han and the extension blocks), the other `@implicitweights` bases of newer versions.
 4. `alternate=shifted` and `blanked`, `maxVariable`, `numeric`, `backwards`.
 5. Substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units; until then

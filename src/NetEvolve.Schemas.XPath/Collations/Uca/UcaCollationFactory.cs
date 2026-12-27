@@ -38,13 +38,13 @@ internal static class UcaCollationFactory
             return true;
         }
 
-        if (!TryParse(uri, out var strength, out var caseLevel, out var caseFirst))
+        if (!TryParse(uri, out var strength, out var caseLevel, out var caseFirst, out var normalization))
         {
             collation = null;
             return false;
         }
 
-        collation = new UcaCollation(uri, DucetTable.Shared, strength, caseLevel, caseFirst);
+        collation = new UcaCollation(uri, DucetTable.Shared, strength, caseLevel, caseFirst, normalization);
         if (Cache.Count < CacheLimit)
         {
             collation = Cache.GetOrAdd(uri, collation);
@@ -56,8 +56,15 @@ internal static class UcaCollationFactory
     /// <summary>Empties the cache, so a test that depends on its content does not depend on the tests that ran before.</summary>
     internal static void ClearCache() => Cache.Clear();
 
-    private static bool TryParse(string uri, out UcaStrength strength, out bool caseLevel, out UcaCaseFirst caseFirst)
+    private static bool TryParse(
+        string uri,
+        out UcaStrength strength,
+        out bool caseLevel,
+        out UcaCaseFirst caseFirst,
+        out bool normalization
+    )
     {
+        normalization = false;
         strength = UcaStrength.Tertiary;
         caseLevel = false;
         caseFirst = UcaCaseFirst.Off;
@@ -107,6 +114,7 @@ internal static class UcaCollationFactory
                     ref strength,
                     ref caseLevel,
                     ref caseFirst,
+                    ref normalization,
                     ref fallbackNo,
                     ref unknown
                 )
@@ -127,6 +135,7 @@ internal static class UcaCollationFactory
         ref UcaStrength strength,
         ref bool caseLevel,
         ref UcaCaseFirst caseFirst,
+        ref bool normalization,
         ref bool fallbackNo,
         ref bool unknown
     )
@@ -194,7 +203,8 @@ internal static class UcaCollationFactory
 
         if (Is(name, "normalization"))
         {
-            return Mark(ref seen, ParameterSet.Normalization) && Is(value, "no");
+            normalization = Is(value, "yes");
+            return Mark(ref seen, ParameterSet.Normalization) && (normalization || Is(value, "no"));
         }
 
         if (Is(name, "caseLevel"))

@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Errors;
 /// </summary>
 /// <remarks>
 /// Limitations of this slice: the quaternary level has no weights (the variable
-/// elements are non-ignorable), no normalization is applied (a precomposed letter has its own entry; a decomposed sequence of a base
+/// elements are non-ignorable), normalization is applied only with <c>normalization=yes</c> (otherwise a precomposed letter has its own entry; a decomposed sequence of a base
 /// letter and a combining mark of a contraction is not combined), the Han ideographs share the weights of the unassigned range, and the
 /// substring operations need collation units and raise FOCH0004. Nothing here allocates.
 /// </remarks>
@@ -22,6 +22,7 @@ internal sealed class UcaCollation : XPathCollation
     private readonly DucetTable _table;
     private readonly UcaStrength _strength;
     private readonly UcaLevel[] _levels;
+    private readonly bool _normalization;
 
     /// <summary>Initializes a new instance of the <see cref="UcaCollation"/> class.</summary>
     /// <param name="uri">The absolute URI that names the collation, with its parameters.</param>
@@ -29,6 +30,7 @@ internal sealed class UcaCollation : XPathCollation
     /// <param name="strength">The highest level that is compared; primary when omitted.</param>
     /// <param name="caseLevel">Whether a case-only level is compared after the secondary level (primary strength: after the primary level).</param>
     /// <param name="caseFirst">Which case sorts first: at the case level with <paramref name="caseLevel"/>, otherwise at the tertiary level.</param>
+    /// <param name="normalization">Whether the strings are put in canonical decomposition before the collation elements are read (<c>normalization=yes</c>).</param>
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> or <paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="strength"/> is not a defined strength.</exception>
     public UcaCollation(
@@ -36,7 +38,8 @@ internal sealed class UcaCollation : XPathCollation
         DucetTable table,
         UcaStrength strength = UcaStrength.Primary,
         bool caseLevel = false,
-        UcaCaseFirst caseFirst = UcaCaseFirst.Off
+        UcaCaseFirst caseFirst = UcaCaseFirst.Off,
+        bool normalization = false
     )
         : base(uri)
     {
@@ -48,6 +51,7 @@ internal sealed class UcaCollation : XPathCollation
 
         _table = table;
         _strength = strength;
+        _normalization = normalization;
         _levels = Levels(strength, caseLevel, caseFirst);
     }
 
@@ -84,6 +88,12 @@ internal sealed class UcaCollation : XPathCollation
     {
         ArgumentNullException.ThrowIfNull(first);
         ArgumentNullException.ThrowIfNull(second);
+
+        if (_normalization)
+        {
+            first = CanonicalDecomposition.Decompose(first);
+            second = CanonicalDecomposition.Decompose(second);
+        }
 
         foreach (var level in _levels)
         {
@@ -142,6 +152,11 @@ internal sealed class UcaCollation : XPathCollation
     public override int GetHashCode(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
+
+        if (_normalization)
+        {
+            value = CanonicalDecomposition.Decompose(value);
+        }
 
         var hash = 17;
         foreach (var level in _levels)
