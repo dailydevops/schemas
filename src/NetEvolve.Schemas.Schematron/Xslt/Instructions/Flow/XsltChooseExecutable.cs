@@ -11,10 +11,10 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 internal sealed class XsltChooseExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
     private readonly XsltIfExecutable[] _branches;
-    private readonly XsltBodyExecutable? _otherwise;
+    private readonly XsltExecutable? _otherwise;
     private readonly int[] _slots;
 
-    internal XsltChooseExecutable(XsltIfExecutable[] branches, XsltBodyExecutable? otherwise, int slotEnd)
+    internal XsltChooseExecutable(XsltIfExecutable[] branches, XsltExecutable? otherwise, int slotEnd)
     {
         ArgumentNullException.ThrowIfNull(branches);
 

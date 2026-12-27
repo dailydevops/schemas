@@ -47,6 +47,9 @@ public class XPath40NameTestUnionTests
     [Arguments("self::element(a|b)")]
     [Arguments("self::attribute(a|b)")]
     [Arguments("self::document-node(element(a|b))")]
+    [Arguments("self::document-node(a)")]
+    [Arguments("self::document-node(*)")]
+    [Arguments("self::document-node(a|b)")]
     [Arguments("self::element(*:a)")]
     [Arguments("self::element(p:*)")]
     [Arguments("self::attribute(p:*)")]
@@ -60,9 +63,44 @@ public class XPath40NameTestUnionTests
     [Arguments("self::element(a|text())")]
     [Arguments("self::element((a|b))")]
     [Arguments("self::schema-element(a|b)")]
-    [Arguments("self::document-node(a|b)")]
+    [Arguments("self::document-node(a|)")]
+    [Arguments("self::document-node(text())")]
+    [Arguments("self::document-node(a, b)")]
     public async Task Parse_AnInvalidNameTestUnion_InVersion40_FailsWithXPST0003(string text) =>
         await Assert.That(Diagnose(text, XPathVersion.V40).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+
+    [Test]
+    [Arguments("document-node(a)", "document-node(element(a))")]
+    [Arguments("document-node(*)", "document-node(element(*))")]
+    [Arguments("document-node(a|b)", "document-node(element(a|b))")]
+    [Arguments("document-node(p:*|*:a)", "document-node(element(p:*|*:a))")]
+    public async Task Parse_ABareNameTestInDocumentNode_InVersion40_EqualsTheElementForm(string bare, string wrapped) =>
+        await Assert
+            .That(Tree($"self::{bare}", XPathVersion.V40))
+            .IsEqualTo(Tree($"self::{wrapped}", XPathVersion.V40));
+
+    [Test]
+    [Arguments("self::document-node(a)", "doc", "doc")]
+    [Arguments("self::document-node(*)", "doc", "doc")]
+    [Arguments("self::document-node(a|b)", "doc", "doc")]
+    [Arguments("self::document-node(b|c)", "doc", "()")]
+    [Arguments("self::document-node(b)", "doc", "()")]
+    [Arguments("self::document-node(*:a|zz)", "doc", "doc")]
+    [Arguments("self::document-node(p:*|zz)", "doc", "()")]
+    [Arguments("self::document-node(a|b)", "a", "()")]
+    public async Task Evaluate_ABareNameTestInDocumentNode_RequiresTheDocumentElementToMatch(
+        string expression,
+        string context,
+        string expected
+    ) => await Assert.That(Run(expression, context)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("self::document-node(a)", "doc")]
+    [Arguments("self::document-node(a|b)", "doc")]
+    public async Task Evaluate_ABareNameTestInDocumentNode_InVersion31_FailsWithXPST0003(
+        string expression,
+        string context
+    ) => await Assert.That(Outcome(expression, context, XPathVersion.V31)).IsEqualTo("XPST0003");
 
     [Test]
     [Arguments("element(a)")]

@@ -68,7 +68,7 @@ internal sealed class XsltIfExecutable : XsltExecutable, IXsltSlotReader, IXsltL
         return Run(frame, sink, value);
     }
 
-    /// <summary>Runs the chosen part once the test is evaluated: the then expression or the body, or the else expression.</summary>
+    /// <summary>Runs the chosen part once the test is evaluated: the then expression (the select of a when) or the body, or the else expression.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="sink">The sink.</param>
     /// <param name="value">The effective boolean value of the test.</param>

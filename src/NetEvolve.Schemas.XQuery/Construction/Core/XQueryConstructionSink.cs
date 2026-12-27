@@ -125,6 +125,18 @@ internal sealed class XQueryConstructionSink : IDisposable
         StartElementCore(name, true);
     }
 
+    /// <summary>
+    /// Starts an element that does not inherit the namespaces of its parent: its in-scope namespaces are the ones that it declares and the ones that its name and
+    /// attribute names need. A direct constructor nested in another one uses this, because the prefixes that only the parent's name or attributes use are not in scope for it.
+    /// </summary>
+    /// <param name="name">The name of the element.</param>
+    /// <exception cref="XQueryConstructionException"><c>XQDY0096</c>: the name uses the <c>xmlns</c> prefix or a reserved namespace wrongly.</exception>
+    internal void StartIsolatedElement(XmlName name)
+    {
+        CheckName(name, "XQDY0096");
+        StartElementCore(name, false);
+    }
+
     /// <summary>Ends the open element.</summary>
     internal void EndElement()
     {
