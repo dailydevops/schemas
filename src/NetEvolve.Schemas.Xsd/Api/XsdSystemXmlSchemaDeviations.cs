@@ -203,4 +203,15 @@ public enum XsdSystemXmlSchemaDeviations
     /// values (Datatypes 1.0, 4.3.5.4; the instance is valid by default).
     /// </summary>
     RejectListValueInEnumeration = 16777216,
+
+    /// <summary>
+    /// Deviation from the standard: reads the <c>pattern</c> facets of a restriction step as one .NET regular expression, translated
+    /// as <c>System.Xml.Schema</c> translates them, where Datatypes 1.0, appendix F defines another grammar (a pattern outside that
+    /// grammar is a schema error by default).
+    /// </summary>
+    /// <remarks>
+    /// The .NET engine backtracks and has no step limit, so a match ends after one second of wall-clock time and the value is then
+    /// invalid. Back references and nested quantifiers can reach that limit for every value: use the switch for trusted schemas only.
+    /// </remarks>
+    UseDotNetPatternDialect = 33554432,
 }

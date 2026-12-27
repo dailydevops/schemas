@@ -197,7 +197,7 @@ internal sealed partial class StreamingValidator
                 Report(
                     ValidationRules.ForFacet(FacetKind.Enumeration),
                     location,
-                    $"The value '{Shorten(value)}' of {(isAttribute ? "attribute " : "element ")}{Display(name)} is not valid: System.Xml.Schema finds no list value in the enumeration of its type.",
+                    $"The value '{Shorten(value)}' of {(isAttribute ? "attribute " : "element ")}{Display(name)} is not valid: the compatibility baseline finds no list value in the enumeration of its type.",
                     null
                 );
                 memberIndex = -1;

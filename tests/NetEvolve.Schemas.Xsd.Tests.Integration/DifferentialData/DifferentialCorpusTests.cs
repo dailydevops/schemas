@@ -185,6 +185,15 @@ public class DifferentialCorpusTests
             "nistMeta-NISTXMLSchemaDatatypes/1.0/list-QName-enumeration-1/NISTXML-SV-IV-list-QName-enumeration-2-1",
             "nistMeta-NISTXMLSchemaDatatypes/1.0/list-anyURI-enumeration-1/NISTXML-SV-IV-list-anyURI-enumeration-2-1",
             "nistMeta-NISTXMLSchemaDatatypes/1.0/list-base64Binary-enumeration-1/NISTXML-SV-IV-list-base64Binary-enumeration-2-1",
+            "msMeta-Regex_w3c/1.0/RegexTest_1139/RegexTest_1139",
+            "msMeta-Regex_w3c/1.0/RegexTest_1378/RegexTest_1378",
+            "msMeta-Regex_w3c/1.0/RegexTest_1180/RegexTest_1180",
+            "msMeta-Regex_w3c/1.0/RegexTest_1132/RegexTest_1132",
+            "msMeta-Regex_w3c/1.0/RegexTest_1000/RegexTest_1000",
+            "msMeta-Regex_w3c/1.0/RegexTest_1078/RegexTest_1078",
+            "msMeta-Regex_w3c/1.0/RegexTest_1454/RegexTest_1454",
+            "msMeta-Regex_w3c/1.0/RegexTest_1472/RegexTest_1472",
+            "msMeta-Regex_w3c/1.0/RegexTest_1323/RegexTest_1323",
         ];
         var cases = (await DifferentialCorpus.LoadAsync(cancellationToken))
             .Where(c => ids.Contains(c.Id, StringComparer.Ordinal))

@@ -384,7 +384,7 @@ The summary file then also holds the row `NetEvolve.Schemas.Xsd`, which counts t
 
 The differences to `System.Xml.Schema` that the differential run finds over the XSTS cases of XSD 1.0 are listed in the [deviation list](https://github.com/dailydevops/schemas/blob/main/docs/xsd/system-xml-schema-deviations.md): each is classified as a place where this library follows the specification, an equivalent difference in issue positions, or a defect that a bug issue tracks.
 
-`XsdValidatorBuilder.WithSystemXmlSchemaCompatibility` turns on the compatibility mode: a `[Flags]` value of the enum `XsdSystemXmlSchemaDeviations` selects, per switch, one documented deviation for which the validator then reproduces the behavior of `System.Xml.Schema` instead of following the specification. Every switch is off by default, a call replaces the earlier selection, and the property `SystemXmlSchemaDeviations` reads the current selection. A difference that the deviation list marks as a position difference or a defect has no switch.
+`XsdValidatorBuilder.WithSystemXmlSchemaCompatibility` turns on the compatibility mode: a `[Flags]` value of the enum `XsdSystemXmlSchemaDeviations` selects, per switch, one documented deviation for which the validator then reproduces the behavior of `System.Xml.Schema` instead of following the specification. Every switch is off by default, a call replaces the earlier selection, and the property `SystemXmlSchemaDeviations` reads the current selection. A difference that the deviation list marks as a position difference or a defect has no switch. `UseDotNetPatternDialect` runs patterns on the backtracking .NET regular expression engine, bounded only by one second per match, so use it for trusted schemas only.
 
 ## Contributing
 

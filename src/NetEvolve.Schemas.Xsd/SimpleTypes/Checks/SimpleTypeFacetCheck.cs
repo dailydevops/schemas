@@ -226,6 +226,8 @@ internal static class SimpleTypeFacetCheck
 
         private bool IsValid { get; set; } = true;
 
+        private DotNetPatternFacet? DotNetPattern { get; set; }
+
         private PatternFacet? CompiledPattern { get; set; }
 
         internal FacetCheckResult Execute(FacetKindSet baseFixed)
@@ -239,7 +241,12 @@ internal static class SimpleTypeFacetCheck
             CheckLengthAndWhiteSpace(fixedFacets);
             CheckBoundsAndDigits(fixedFacets);
 
-            return new FacetCheckResult(IsValid, StepFixed(fixedFacets, _step, _skipped), CompiledPattern);
+            return new FacetCheckResult(
+                IsValid,
+                StepFixed(fixedFacets, _step, _skipped),
+                CompiledPattern,
+                DotNetPattern
+            );
         }
 
         // Datatypes 4.1.3 (src-single-facet-value): every facet but pattern and enumeration is stated once.
@@ -299,6 +306,12 @@ internal static class SimpleTypeFacetCheck
         // Datatypes 4.3.4.3 (src-pattern-value): the value is a regular expression.
         private void CheckPatterns()
         {
+            if (Deviates(XsdSystemXmlSchemaDeviations.UseDotNetPatternDialect))
+            {
+                CheckDotNetPatterns();
+                return;
+            }
+
             var count = 0;
             for (var i = 0; i < _step.Count; i++)
             {
@@ -351,6 +364,36 @@ internal static class SimpleTypeFacetCheck
                     // One pattern per step is the common case; the facet factory reuses the facet instead of compiling it again.
                     CompiledPattern = facet;
                 }
+            }
+        }
+
+        // Deviation from the standard (UseDotNetPatternDialect): the patterns of the step are one .NET regular expression.
+        private void CheckDotNetPatterns()
+        {
+            var patterns = new List<string>();
+            var first = -1;
+            for (var i = 0; i < _step.Count; i++)
+            {
+                if (!_skipped[i] && _step[i].Kind == FacetKind.Pattern)
+                {
+                    first = first < 0 ? i : first;
+                    patterns.Add(_step[i].Value);
+                }
+            }
+
+            if (first < 0)
+            {
+                return;
+            }
+
+            DotNetPattern = DotNetPatternFacet.TryCreate(patterns);
+            if (DotNetPattern is null)
+            {
+                Report(
+                    XsdRuleCodes.SrcPatternValue,
+                    _step[first].Location,
+                    "The pattern is not a valid regular expression of the compatibility baseline."
+                );
             }
         }
 

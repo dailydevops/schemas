@@ -93,6 +93,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
                 | XsdSystemXmlSchemaDeviations.IgnoreXsiAttributesInIdentityFields
                 | XsdSystemXmlSchemaDeviations.AcceptPatternAnchors
                 | XsdSystemXmlSchemaDeviations.RejectListValueInEnumeration
+                | XsdSystemXmlSchemaDeviations.UseDotNetPatternDialect
             )
         );
 

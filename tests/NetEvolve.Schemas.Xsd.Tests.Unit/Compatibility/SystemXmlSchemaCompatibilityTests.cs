@@ -1459,6 +1459,87 @@ public class SystemXmlSchemaCompatibilityTests
             .Validate(instance.AsSpan(), "urn:test:i.xml", cancellationToken)
             .IsValid;
 
+    [Test]
+    [Arguments("<xs:pattern value='(a)\\2'/>", "aa")]
+    [Arguments("<xs:pattern value='a\\Z'/>", "a")]
+    [Arguments("<xs:pattern value='(?i)a'/>", "A")]
+    [Arguments("<xs:pattern value='a+?(?=b)b'/>", "aab")]
+    [Arguments("<xs:pattern value=')('/>", "")]
+    public async Task DotNetPattern_DefaultIsASchemaError_SwitchAndBaselineAccept(
+        string patterns,
+        string value,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = PatternElement(patterns);
+        var instance = $"<e>{value}</e>";
+
+        await Assert.That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert
+            .That(IsValid(schema, instance, XsdSystemXmlSchemaDeviations.UseDotNetPatternDialect, cancellationToken))
+            .IsTrue();
+        await Assert.That(BaselineInstanceErrors(schema, instance)).IsEmpty();
+    }
+
+    // System.Xml.Schema wraps the patterns of a step in groups, which shifts the numbers of back references and binds anchors.
+    [Test]
+    [Arguments("<xs:pattern value='a'/><xs:pattern value='b'/>", "b")]
+    [Arguments("<xs:pattern value='a'/><xs:pattern value='b'/>", "ab")]
+    [Arguments("<xs:pattern value='(x)\\1'/><xs:pattern value='y'/>", "xx")]
+    [Arguments("<xs:pattern value='a|(b)\\1'/>", "bb")]
+    [Arguments("<xs:pattern value='a|b'/>", "ax")]
+    [Arguments("<xs:pattern value='(a)\\1'/>", "aa")]
+    [Arguments("<xs:pattern value='\\i\\c*\\d\\w'/>", "n:1x")]
+    [Arguments("<xs:pattern value='a\\\\d'/>", "a\\d")]
+    public async Task DotNetPattern_Switch_GivesTheBaselineVerdict(
+        string patterns,
+        string value,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = PatternElement(patterns);
+        var instance = $"<e>{value}</e>";
+
+        await Assert
+            .That(IsValid(schema, instance, XsdSystemXmlSchemaDeviations.UseDotNetPatternDialect, cancellationToken))
+            .IsEqualTo(BaselineInstanceErrors(schema, instance).Count == 0);
+    }
+
+    [Test]
+    public async Task DotNetPattern_Switch_RejectsWhatTheRegexEngineRejects() =>
+        await Assert
+            .That(
+                Builds(
+                    PatternElement("<xs:pattern value='a{2,1}'/>"),
+                    XsdVersion.V10,
+                    XsdSystemXmlSchemaDeviations.UseDotNetPatternDialect
+                )
+            )
+            .IsFalse();
+
+    [Test]
+    [Timeout(60_000)]
+    public async Task DotNetPattern_CatastrophicBacktracking_EndsAsInvalid(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = PatternElement("<xs:pattern value='(a+)+b'/>");
+        var instance = $"<e>{new string('a', 64)}</e>";
+
+        await Assert
+            .That(IsValid(schema, instance, XsdSystemXmlSchemaDeviations.UseDotNetPatternDialect, cancellationToken))
+            .IsFalse();
+    }
+
+    private static string PatternElement(string patterns) => $"""
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:element name="e">
+            <xs:simpleType><xs:restriction base="xs:string">{patterns}</xs:restriction></xs:simpleType>
+          </xs:element>
+        </xs:schema>
+        """;
+
     private static List<string> BaselineInstanceErrors(string schema, string instance)
     {
         var errors = new List<string>();
