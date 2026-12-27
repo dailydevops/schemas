@@ -23,6 +23,7 @@ public static class ConformanceFigures
         new("src/NetEvolve.Schemas.XPath/README.md", "xpath20", XPath20),
         new("src/NetEvolve.Schemas.XPath/README.md", "xpath3-tiers", XPath3Tiers),
         new("src/NetEvolve.Schemas.XPath/README.md", "xpath40-qt4", XPath40Qt4),
+        new("src/NetEvolve.Schemas.XQuery/README.md", "xquery10", XQuery10),
         new("src/NetEvolve.Schemas.Xsd/README.md", "xsd10", (results, _) => XsdTable(results, "1.0")),
         new("src/NetEvolve.Schemas.Xsd/README.md", "xsd11", (results, _) => XsdTable(results, "1.1")),
         new("src/NetEvolve.Schemas.Xml/README.md", "xml-suite", (results, _) => XmlSuiteText(results)),
@@ -398,6 +399,16 @@ public static class ConformanceFigures
             + $"on `{results.TargetFramework}`, the leg that runs the suites by default. The other {Number(counts.Failed)} are known failures, "
             + $"and {Number(counts.Skipped)} skipped cases do not count. The {Number(entries)} baseline entries are the files of "
             + $"`tests/conformance/baselines/qt3`, one file per test set ({Number(files.Length)} test sets), "
+            + "and the run fails on a regression and on a listed case that passes.";
+    }
+
+    private static string XQuery10(FigureResults results, string root)
+    {
+        var counts = results.Get("NetEvolve.Schemas.XQuery XQuery 1.0");
+        var (entries, files) = Baseline(root, "qt3-xq10");
+        return $"{Statement(counts)} on `{results.TargetFramework}`. The other {Number(counts.Failed)} are known failures, "
+            + $"and {Number(counts.Skipped)} skipped cases do not count. The {Number(entries)} baseline entries are the files of "
+            + $"`tests/conformance/baselines/qt3-xq10`, one file per test set that has a known failure ({Number(files)} test sets), "
             + "and the run fails on a regression and on a listed case that passes.";
     }
 

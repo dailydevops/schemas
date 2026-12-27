@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Modules;
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
@@ -23,7 +24,7 @@ internal sealed class ModuleLinker
     private readonly IXQueryModuleResolver? _resolver;
     private readonly XQueryModuleOptions _options;
     private readonly XPathStaticContext _host;
-    private readonly Dictionary<string, ModuleUnit> _cache = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string Namespace, string Location), ModuleUnit> _cache = [];
     private readonly List<ModuleUnit> _libraries = [];
 
     private ModuleLinker(IXQueryModuleResolver? resolver, XQueryModuleOptions options, XPathStaticContext host)
@@ -156,17 +157,10 @@ internal sealed class ModuleLinker
                 var sources = Resolve(importer, import);
                 foreach (var source in sources)
                 {
-                    if (!_cache.TryGetValue(source.Location, out var unit))
+                    if (!_cache.TryGetValue((import.TargetNamespace, source.Location), out var unit))
                     {
                         unit = Create(importer, import, source);
                         queue.Enqueue(unit);
-                    }
-                    else if (!string.Equals(unit.TargetNamespace, import.TargetNamespace, StringComparison.Ordinal))
-                    {
-                        throw NotFound(
-                            import,
-                            $"The module '{source.Location}' is not in the namespace '{import.TargetNamespace}'."
-                        );
                     }
 
                     // A module that imports itself sees its own declarations already.
@@ -228,6 +222,15 @@ internal sealed class ModuleLinker
             );
         }
 
+        if (Encoding.UTF8.GetByteCount(source.Text) > ValidationLimits.Default.MaxResourceSize)
+        {
+            throw Engine(
+                ModuleErrorCodes.ModuleSizeExceeded,
+                $"The module is larger than the limit of {ValidationLimits.Default.MaxResourceSize} bytes (MaxResourceSize).",
+                import
+            );
+        }
+
         if (!XQueryParser.TryParseLibrary(source.Text, source.Location, _host, out var library, out var diagnostic))
         {
             throw diagnostic.Message.Length == 0
@@ -253,7 +256,7 @@ internal sealed class ModuleLinker
             library.Functions,
             depth
         );
-        _cache.Add(source.Location, unit);
+        _cache.Add((import.TargetNamespace, source.Location), unit);
         _libraries.Add(unit);
         return unit;
     }

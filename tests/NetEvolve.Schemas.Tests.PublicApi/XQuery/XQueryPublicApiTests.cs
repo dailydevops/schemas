@@ -3,7 +3,7 @@ namespace NetEvolve.Schemas.Tests.PublicApi.XQuery;
 using System.Reflection;
 using NetEvolve.Schemas.Tests.PublicApi.Shared;
 
-/// <summary>Pins the public API of the XQuery assembly per library target framework; the skeleton exposes no type.</summary>
+/// <summary>Pins the public API of the XQuery assembly per library target framework.</summary>
 public class XQueryPublicApiTests
 {
     private const string AssemblyName = "NetEvolve.Schemas.XQuery";

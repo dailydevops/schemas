@@ -4,16 +4,158 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/NetEvolve.Schemas.XQuery.svg)](https://www.nuget.org/packages/NetEvolve.Schemas.XQuery/)
 [![License](https://img.shields.io/github/license/dailydevops/schemas.svg)](https://github.com/dailydevops/schemas/blob/main/LICENSE)
 
-An XQuery engine for .NET, built on `NetEvolve.Schemas.XPath` and the data model of `NetEvolve.Schemas.Xml`. It is the planned front end for the `xquery` query binding of `NetEvolve.Schemas.Schematron`. This package is a skeleton: it contains no language feature yet.
+An XQuery 1.0 engine for .NET that compiles a query once and evaluates it against documents of `NetEvolve.Schemas.Xml`. It is built on `NetEvolve.Schemas.XPath`, denies modules and external resources by default, and is the front end for the `xquery` query binding of `NetEvolve.Schemas.Schematron`.
+
+## Installation
+
+```bash
+dotnet add package NetEvolve.Schemas.XQuery
+```
 
 ## Status
 
 | Feature | Status |
 | --- | --- |
-| XQuery 1.0 | Not implemented |
+| XQuery 1.0 | Implemented, see [Conformance](#conformance) |
 | XQuery 3.0 | Not implemented |
 | XQuery 3.1 | Not implemented |
-| Public API | Not implemented |
+| Public API | Provisional |
+
+## Quick Start
+
+The samples need these namespaces:
+
+```csharp
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Api;
+```
+
+`XQueryExpression.Compile` throws `XQueryException` for a static error, `Evaluate` for a dynamic one. A compiled query is immutable and safe to share between threads; each evaluation needs its own `XQueryEvaluationContext`.
+
+```csharp
+var query = XQueryExpression.Compile("for $i in 1 to 3 return $i * 2");
+
+using var context = new XQueryEvaluationContext();
+var result = query.Evaluate(context);
+```
+
+Here `result` holds the integers 2, 4, and 6.
+
+`TryCompile` and `TryEvaluate` report errors of the query or its input as a diagnostic instead of throwing. Null arguments, a disposed context, and cancellation still throw.
+
+```csharp
+var compiled = XQueryExpression.TryCompile("1 +");
+```
+
+Here `compiled.Success` is `false` and `compiled.Diagnostic.Code` is `XPST0003`. `XQueryException.Code` and `Diagnostic.Code` are the local name for a W3C code and `{namespace}local` for every other code. `XQueryException.ErrorObject` holds the third argument of `fn:error`.
+
+### External variables
+
+```csharp
+var query = XQueryExpression.Compile("declare variable $limit external; (1 to 10)[. > $limit]");
+
+using var context = new XQueryEvaluationContext();
+context.Variables.Set(new XPathQName(string.Empty, "limit"), XdmItem.FromInteger(8));
+var result = query.TryEvaluate(context);
+```
+
+Here `result.Value` holds the integers 9 and 10. `XQueryEvaluationContext.SetContextItem` sets the context item.
+
+### Host functions
+
+A host function derives from `XPathHostFunction` of `NetEvolve.Schemas.XPath` and is registered with `WithFunction` or `WithLibrary`. It wins over a function of the same name and arity that the query declares.
+
+```csharp
+internal sealed class AnswerFunction() : XPathHostFunction(new XPathQName("urn:example:app", "answer"), 0, 0)
+{
+    public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
+    {
+        invocation.Result = XdmSequence.Create(XdmItem.FromInteger(42));
+        return XPathEvaluationStatus.Ok;
+    }
+}
+```
+
+```csharp
+var statics = XQueryStaticContext
+    .Default.ToBuilder()
+    .WithNamespace("app", "urn:example:app")
+    .WithFunction(new AnswerFunction())
+    .Build();
+var query = XQueryExpression.Compile("app:answer()", statics);
+```
+
+### Modules
+
+`import module` is resolved at compile time through an `IXQueryModuleResolver`, which returns the module text. The engine never reads a file or a network resource itself.
+
+```csharp
+internal sealed class InMemoryModules : IXQueryModuleResolver
+{
+    public bool TryResolve(
+        string targetNamespace,
+        string? locationHint,
+        CancellationToken cancellationToken,
+        out string? moduleSource
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        moduleSource =
+            targetNamespace == "urn:example:math"
+                ? "module namespace m = 'urn:example:math'; declare function m:twice($x) { 2 * $x };"
+                : null;
+        return moduleSource is not null;
+    }
+}
+```
+
+```csharp
+var statics = XQueryStaticContext.Default.ToBuilder().WithModuleResolver(new InMemoryModules()).Build();
+var query = XQueryExpression.Compile("import module namespace m = 'urn:example:math'; m:twice(21)", statics);
+```
+
+An import with several location hints asks once per hint until one is found. Equal text of one target namespace is one module. The base URI of a module is its location hint when that is an absolute URI, otherwise the base URI of the static context.
+
+## Security defaults
+
+- A static context without a module resolver denies every import with `XQST0059`.
+- An evaluation context without a resource resolver reaches no external resource, and external entities are off.
+- There is **no default work budget** and no default time limit. For queries from untrusted sources, set `WorkBudget` and `CancellationToken` on the evaluation context, and pass a token to `Compile`.
+- The construction of nodes is charged to the work budget but does not itself observe the cancellation token, so a query that mostly builds nodes can react late to cancellation.
+
+## Limits
+
+| Limit | Default | Set on | Error |
+| --- | --- | --- | --- |
+| Nesting of the query text | 100 (max 200) | static context | `XPST0003` |
+| Depth of function calls and variable initialization | 200 (max 200) | evaluation context | `{urn:netevolve:schemas:xpath}XP0003` |
+| Library modules per compilation | 16 | static context | `{urn:netevolve:schemas:xquery}XQ0001` |
+| Chain of imports | 16, fixed | - | `{urn:netevolve:schemas:xquery}XQ0002` |
+| Size of one module | 16 MiB, fixed | - | `{urn:netevolve:schemas:xquery}XQ0003` |
+| Sequence size, range, string length | 10,000,000, fixed | - | `XP0004`, `XPDY0130`, `XP0006` |
+| External resources | 16 | evaluation context | as XPath |
+| Work budget | none | evaluation context | `{urn:netevolve:schemas:xpath}XP0010` |
+
+## Supported features
+
+XQuery 1.0: the prolog (version declaration, namespaces, setters, options, global and external variables, user-defined functions), library modules and `import module`, FLWOR expressions with `order by`, quantified, `typeswitch`, `ordered` and `unordered` expressions, pragmas, direct and computed constructors, and the expressions and functions of XPath 2.0.
+
+Not supported:
+
+- The XQuery Update Facility, Scripting, and Full Text.
+- Schema-aware features: `validate` is rejected with `XQST0075`, `import schema` with `XQST0009`.
+- Static typing.
+- Serialization. The options of the `output` namespace are ignored without a warning.
+- `fn:collection` behaves as in `NetEvolve.Schemas.XPath`: only the collections the host registers on the evaluation context.
+
+## Conformance
+
+The engine is measured against the XQuery 1.0 selection of the W3C QT3 test suite.
+
+<!-- conformance:xquery10:begin -->
+**6,301 of 6,596 cases pass, a rate of 95.5%** on `net10.0`. The other 295 are known failures, and 527 skipped cases do not count. The 295 baseline entries are the files of `tests/conformance/baselines/qt3-xq10`, one file per test set that has a known failure (216 test sets), and the run fails on a regression and on a listed case that passes.
+<!-- conformance:xquery10:end -->
 
 ## Package graph
 
@@ -21,7 +163,9 @@ An XQuery engine for .NET, built on `NetEvolve.Schemas.XPath` and the data model
 NetEvolve.Schemas.Xml  <-  NetEvolve.Schemas.XPath  <-  NetEvolve.Schemas.XQuery  <-  NetEvolve.Schemas.Schematron
 ```
 
-XQuery references XPath and never the reverse. The package has no public API yet.
+## Requirements
+
+.NET Standard 2.0, .NET 10, or .NET 11.
 
 ## License
 

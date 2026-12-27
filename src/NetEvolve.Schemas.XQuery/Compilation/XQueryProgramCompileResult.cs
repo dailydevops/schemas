@@ -5,12 +5,12 @@ using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>The result of compiling a query: the program, or the diagnostic of the static error.</summary>
 [StructLayout(LayoutKind.Auto)]
-internal readonly struct XQueryCompileResult
+internal readonly struct XQueryProgramCompileResult
 {
-    /// <summary>Initializes a new instance of the <see cref="XQueryCompileResult"/> struct.</summary>
+    /// <summary>Initializes a new instance of the <see cref="XQueryProgramCompileResult"/> struct.</summary>
     /// <param name="program">The program, <see langword="null"/> when compiling failed.</param>
     /// <param name="diagnostic">The diagnostic when compiling failed.</param>
-    public XQueryCompileResult(XQueryProgram? program, XPathDiagnostic diagnostic)
+    public XQueryProgramCompileResult(XQueryProgram? program, XPathDiagnostic diagnostic)
     {
         Program = program;
         Diagnostic = diagnostic;

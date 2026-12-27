@@ -28,7 +28,7 @@ internal static class XQueryCompiler
     /// <param name="options">The limits of the module graph, <see langword="null"/> for the defaults.</param>
     /// <returns>The program, or the diagnostic.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
-    public static XQueryCompileResult TryCompile(
+    public static XQueryProgramCompileResult TryCompile(
         string query,
         XPathStaticContext? context = null,
         IXQueryModuleResolver? resolver = null,
@@ -40,7 +40,7 @@ internal static class XQueryCompiler
         context ??= XPathStaticContext.Default;
         if (!XQueryParser.TryParse(query, out var module, out var diagnostic, context.MaxRecursionDepth, context))
         {
-            return new XQueryCompileResult(null, diagnostic);
+            return new XQueryProgramCompileResult(null, diagnostic);
         }
 
         var registry = Registry();
@@ -70,16 +70,16 @@ internal static class XQueryCompiler
         }
         catch (XPathException exception)
         {
-            return new XQueryCompileResult(null, exception.Diagnostic);
+            return new XQueryProgramCompileResult(null, exception.Diagnostic);
         }
 
         var compiled = HostCompilation.TryCompile(module.Body, query, globals.BodyContext, registry);
         return compiled.Success
-            ? new XQueryCompileResult(
+            ? new XQueryProgramCompileResult(
                 new XQueryProgram(module, query, compiled.Expression!, globals, hostScope),
                 default
             )
-            : new XQueryCompileResult(null, compiled.Diagnostic);
+            : new XQueryProgramCompileResult(null, compiled.Diagnostic);
     }
 
     /// <summary>Compiles a main module.</summary>
