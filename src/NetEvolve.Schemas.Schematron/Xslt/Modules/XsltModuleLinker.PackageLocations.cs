@@ -7,7 +7,9 @@ using NetEvolve.Schemas;
 using NetEvolve.Schemas.Schematron.Loading.Inclusion;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -256,22 +258,89 @@ internal sealed partial class XsltModuleLinker
             return true;
         }
 
-        var preceding = new List<XsltModuleDeclaration>();
-        foreach (var placement in _placements)
-        {
-            if (string.Equals(placement.Owner, owner, StringComparison.Ordinal))
-            {
-                preceding.Add(new XsltModuleDeclaration(placement.Element, placement.SystemId, 1, 1, owner));
-            }
-        }
-
-        if (_locationShadow(location, preceding, systemId, _problems))
+        if (_locationShadow(location, PrecedingDeclarations(owner), systemId, _problems))
         {
             return true;
         }
 
         _failed = true;
         return false;
+    }
+
+    // The declarations of a package placed so far. A static parameter that gets its value from an xsl:with-param of the using
+    // xsl:use-package (#2900) carries it, and then the declarations of the using package come first: the select attribute reads them.
+    private List<XsltModuleDeclaration> PrecedingDeclarations(string owner)
+    {
+        var preceding = new List<XsltModuleDeclaration>();
+        var supplied = false;
+        _ = _suppliers.TryGetValue(owner, out var supplier);
+        foreach (var placement in _placements)
+        {
+            if (!string.Equals(placement.Owner, owner, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var supply = supplier.Supplies is null ? null : SupplyOf(placement.Element, supplier.Supplies);
+            supplied |= supply is not null;
+            preceding.Add(
+                new XsltModuleDeclaration(
+                    placement.Element,
+                    placement.SystemId,
+                    1,
+                    1,
+                    owner,
+                    supply,
+                    supply is null ? XsltPackageViews.Principal : supplier.Owner
+                )
+            );
+        }
+
+        if (supplied)
+        {
+            preceding.InsertRange(0, PrecedingDeclarations(supplier.Owner));
+        }
+
+        return preceding;
+    }
+
+    // The xsl:with-param that gives a static xsl:param its value, or null.
+    private XPathNode? SupplyOf(XPathNode declaration, List<XPathNode> supplies)
+    {
+        if (
+            !XsltElementReader.IsXslt(declaration.Node, "param")
+            || !XsltGlobalCompile.IsStaticGlobal(declaration)
+            || !TryExpandName(declaration, out var name)
+        )
+        {
+            return null;
+        }
+
+        foreach (var with in supplies)
+        {
+            if (TryExpandName(with, out var other) && string.Equals(name, other, StringComparison.Ordinal))
+            {
+                return with;
+            }
+        }
+
+        return null;
+    }
+
+    // The key of the name attribute; a bad name is reported where the declaration or the xsl:with-param is read.
+    private bool TryExpandName(XPathNode element, out string key)
+    {
+        key = string.Empty;
+        if (
+            !XsltElementReader.TryGetAttribute(element, "name", out var written)
+            || !XsltTemplateNames.TryExpand(element, written, _namespaces, out var name, out _, out _)
+        )
+        {
+            return false;
+        }
+
+        key = XsltPackageComponent.KeyOf(XsltComponentKind.Variable, name, 0);
+        return true;
     }
 
     private void ReportLocationUnsupported(XPathNode element, string? systemId, string detail) =>
