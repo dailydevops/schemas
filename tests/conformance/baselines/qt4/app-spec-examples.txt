@@ -326,7 +326,6 @@ app-spec-examples/fo-test-fn-update-011
 app-spec-examples/fo-test-fn-update-012
 app-spec-examples/fo-test-fn-year-from-dateTime-006
 app-spec-examples/fo-test-fn-year-from-dateTime-007
-app-spec-examples/fo-test-map-build-013
 app-spec-examples/fo-test-map-merge-008
 app-spec-examples/fo-test-math-cosh-001
 app-spec-examples/fo-test-math-cosh-002
