@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -168,6 +169,9 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <summary>Gets or sets the number of evaluation levels that the calls of function items in progress have taken: one per call plus the depth of its body. The call depth and the depth of the bodies multiply, so this sum is bounded as well.</summary>
     internal long FrameDepth { get; set; }
 
+    /// <summary>Gets or sets the call in tail position that the running function body left behind, with its converted arguments; the caller of the body runs it.</summary>
+    internal (XPathFunction Function, XdmSequence[] Arguments)? TailCall { get; set; }
+
     /// <summary>Gets the context item; <see langword="null"/> when the focus is absent.</summary>
     /// <exception cref="XPathException">The context value is a sequence that is not a single item (XPTY0004).</exception>
     internal XdmItem? ContextItem =>
@@ -289,6 +293,7 @@ public sealed class XPathEvaluationContext : IDisposable
         Focus = default;
         CallDepth = 0;
         FrameDepth = 0;
+        TailCall = null;
         _currentDateTime = null;
         Variables.Clear();
         Host.Clear();

@@ -1,8 +1,10 @@
 namespace NetEvolve.Schemas.XPath.Compilation;
 
+using System;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -23,4 +25,11 @@ internal abstract class ExecutableNode
     /// <exception cref="XPathException">The evaluation fails, or the value has no effective boolean value (FORG0006).</exception>
     public virtual bool EvaluateBoolean(XPathEvaluationContext context) =>
         XPathAtomization.EffectiveBooleanValue(Evaluate(context));
+
+    /// <summary>
+    /// Marks the function calls whose value is the value of this node, so that they run after the calling body has returned. Only a node that hands the
+    /// value of an operand on unchanged overrides it. Called once at compile time, on the root of a function body.
+    /// </summary>
+    /// <param name="canDefer">Whether a call of the function may be deferred.</param>
+    public virtual void MarkTailCalls(Predicate<XPathFunction> canDefer) { }
 }

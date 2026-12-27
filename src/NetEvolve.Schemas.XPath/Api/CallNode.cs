@@ -24,6 +24,9 @@ internal sealed class CallNode : ExecutableNode
     private readonly IItemListProducer? _producer;
     private readonly IItemSpanFunction? _spanFunction;
 
+    // Set at compile time for a call in tail position of a function body: the node only hands the call over to the loop that runs the body.
+    private bool _isTailCall;
+
     /// <summary>Initializes a new instance of the <see cref="CallNode"/> class.</summary>
     /// <param name="function">The function.</param>
     /// <param name="arguments">The argument expressions, one per argument; the node takes ownership of the array, so the caller must not change it afterwards.</param>
@@ -60,12 +63,20 @@ internal sealed class CallNode : ExecutableNode
     internal ExecutableNode[] ArgumentArray => _arguments;
 
     /// <inheritdoc />
+    public override void MarkTailCalls(Predicate<XPathFunction> canDefer) => _isTailCall = canDefer(_function);
+
+    /// <inheritdoc />
     /// <exception cref="XPathException">An argument does not match its type (XPTY0004) or cannot be cast (FORG0001), or the function reports an error.</exception>
     public override XdmSequence Evaluate(XPathEvaluationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         context.Charge(1);
+        if (_isTailCall)
+        {
+            return Defer(context);
+        }
+
         if (_producer is not null && ReferenceEquals(context.Annotations, UntypedAnnotationSource.Instance))
         {
             return EvaluateOverList(context);
@@ -107,6 +118,29 @@ internal sealed class CallNode : ExecutableNode
         {
             SmallArrayCache<XdmSequence>.Return(values, count);
         }
+    }
+
+    // Evaluates and converts the arguments, then leaves the call on the context; the empty result is replaced by the value of the call.
+    private XdmSequence Defer(XPathEvaluationContext context)
+    {
+        var values = new XdmSequence[_arguments.Length];
+        for (var i = 0; i < values.Length; i++)
+        {
+            values[i] = _arguments[i].Evaluate(context);
+        }
+
+        for (var i = 0; i < values.Length; i++)
+        {
+            values[i] = FunctionConversion.Convert(
+                values[i],
+                _function.ParameterTypeAt(i),
+                context.Annotations,
+                context.Limits
+            );
+        }
+
+        context.TailCall = (_function, values);
+        return XdmSequence.Empty;
     }
 
     // The same result as the generic call without the item array of the path result, for nodes with the untyped default. A function item
