@@ -33,7 +33,7 @@ using NetEvolve.Schemas.XPath.Types;
 /// an extension the binding has the functions of XPath 2.0 only.
 /// </para>
 /// </remarks>
-internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBinding
+internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBinding, IStaticContextBinding
 {
     // The public code type, not the internal table of the XPath package, which the seam rule keeps out of reach.
     private static readonly XPathErrorCode UndeclaredVariable = new("XPST0008");
@@ -265,6 +265,13 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         return scope.DefaultCollation is null
             ? null
             : QueryCollations.FirstSupported(StaticContextOf(scope, out _), scope.DefaultCollation);
+    }
+
+    /// <inheritdoc />
+    public bool TryGetStaticContext(QueryStaticScope scope, out XPathStaticContext context)
+    {
+        context = StaticContextOf(scope, out _);
+        return true;
     }
 
     /// <summary>Gets the static context of the expressions in <paramref name="scope"/>, with the host functions of this binding.</summary>

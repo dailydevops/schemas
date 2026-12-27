@@ -16,9 +16,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// as XPath expressions that run with the item as the context item, and nested patterns are compiled by the pattern matcher itself.
 /// </summary>
 /// <remarks>
-/// Limitation: the form <c>record(N)</c> needs a labeled record type in the static context. The XPath engine can hold labeled record
-/// types (#2985), but the XSLT host declares none (<c>xsl:record-type</c> is not supported), so the form is rejected naming it;
-/// <c>jnode(...)</c> needs JNodes, which the engine does not have. An atomic pattern that names an <c>xsl:item-type</c>, or a list or
+/// Limitation: <c>jnode(...)</c> patterns are not supported and are rejected naming the form. The name in <c>record(N)</c> must be a
+/// labeled record type of the static context (<c>xsl:record-type</c>). An atomic pattern that names an <c>xsl:item-type</c>, or a list or
 /// union type of an imported schema, gets the priority 0, because only the depth of a built-in atomic type is known to the host.
 /// </remarks>
 internal sealed class ItemPatternBuilder(
@@ -43,15 +42,15 @@ internal sealed class ItemPatternBuilder(
         switch (syntax.Kind)
         {
             case ItemPatternKind.Record:
-                problem = Unsupported(
-                    $"The record pattern 'record({syntax.Name})' needs a labeled record type, and the XSLT host has none: xsl:record-type is not supported yet.",
-                    syntax.Offset,
-                    "record"
-                );
-                return false;
+                if (!TryBuildRecord(syntax, out alternative, out problem))
+                {
+                    return false;
+                }
+
+                break;
             case ItemPatternKind.JNode:
                 problem = Unsupported(
-                    "The jnode pattern is not supported: the engine has no JNodes.",
+                    "The jnode pattern is not supported in template rules yet.",
                     syntax.Offset,
                     "jnode"
                 );
@@ -168,6 +167,76 @@ internal sealed class ItemPatternBuilder(
         }
 
         alternative = new AtomicPatternAlternative(predicates.Length > 0 ? 0.5m : priority, types, predicates);
+        return true;
+    }
+
+    private bool TryBuildRecord(
+        ItemPatternSyntax syntax,
+        out PatternAlternative? alternative,
+        out SchematronProblem problem
+    )
+    {
+        alternative = null;
+        var name = (syntax.Name ?? string.Empty).Trim();
+        var colon = name.AsSpan().IndexOf(':');
+        var qualified = new NetEvolve.Schemas.XPath.Syntax.Tree.QualifiedName(
+            default,
+            colon < 0 ? null : name.Substring(0, colon),
+            colon < 0 ? name : name.Substring(colon + 1)
+        );
+        LabeledRecordType type;
+        var resolved = false;
+        try
+        {
+            // The labeled record types of xsl:record-type live in the static context of the binding, not in the bare one of the matcher.
+            var statics =
+                binding is IStaticContextBinding host && host.TryGetStaticContext(scope, out var own) ? own : context;
+            resolved = LabeledRecordTypes.TryResolve(qualified, statics, out type);
+        }
+        catch (NetEvolve.Schemas.XPath.Errors.XPathException)
+        {
+            type = null!;
+        }
+
+        if (!resolved)
+        {
+            problem = Unsupported(
+                $"The record pattern names '{name}', which is not a labeled record type in scope (xsl:record-type).",
+                syntax.Offset,
+                "record"
+            );
+            return false;
+        }
+
+        if (
+            !binding.TryCompile(
+                ". instance of " + name,
+                QueryExpressionKind.Boolean,
+                scope,
+                out var test,
+                out var found
+            )
+        )
+        {
+            problem = found.At(locator.Locate(syntax.Offset));
+            return false;
+        }
+
+        _ = _slots.Add(test);
+        if (!TryCompilePredicates(syntax, out var predicates, out problem))
+        {
+            return false;
+        }
+
+        // Draft, "Default Priority for Record Patterns": 0.5 - 2^-(N+1) for N levels of extension, so 0 for a root type.
+        var levels = 0;
+        for (var baseType = type.BaseType; baseType is not null; baseType = baseType.BaseType)
+        {
+            levels++;
+        }
+
+        var priority = predicates.Length > 0 ? 0.5m : 0.5m - (1m / (1L << Math.Min(levels + 1, 60)));
+        alternative = new RecordPatternAlternative(priority, test, predicates);
         return true;
     }
 

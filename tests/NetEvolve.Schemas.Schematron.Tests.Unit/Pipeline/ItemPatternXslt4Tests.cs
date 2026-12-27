@@ -587,8 +587,73 @@ public class ItemPatternXslt4Tests
     public async Task NodePatterns_StillMatchNodesAlongsideItemPatterns() =>
         await AssertLabels(Tpl("b", "B") + Tpl("atomic(xs:integer)", "I") + Other, "(b, 1)", "BI");
 
+    private const string Point =
+        "<xsl:record-type name=\"f:point\"><xsl:field name=\"x\" as=\"xs:integer\"/></xsl:record-type>";
+
+    private const string Point3 =
+        "<xsl:record-type name=\"f:point3\" extends=\"f:point\"><xsl:field name=\"z\" as=\"xs:integer\"/></xsl:record-type>";
+
+    private const string Other2 =
+        "<xsl:record-type name=\"f:other\"><xsl:field name=\"x\" as=\"xs:integer\"/></xsl:record-type>";
+
     [Test]
-    public async Task Record_IsRejectedNamingIt() => await AssertRejected("record(f:point)", "record");
+    public async Task Record_MatchesLabeledRecordsOfTheTypeOnly() =>
+        await AssertLabels(
+            Point + Other2 + Tpl("record(f:point)", "P") + Other,
+            "(f:point(1), f:other(1), map{'x': 1}, 1)",
+            "Pooo"
+        );
+
+    [Test]
+    public async Task Record_MatchesSubtypes() =>
+        await AssertLabels(Point + Point3 + Tpl("record(f:point)", "P") + Other, "(f:point3(1, 2))", "P");
+
+    [Test]
+    public async Task Record_DoesNotMatchNodes() =>
+        await AssertLabels(Point + Tpl("record(f:point)", "P") + Other, "(b)", "o");
+
+    [Test]
+    public async Task Record_WithAPredicate_Filters() =>
+        await AssertLabels(
+            Point + Tpl("record(f:point)[?x gt 1]", "big") + Tpl("record(f:point)", "P"),
+            "(f:point(1), f:point(2))",
+            "Pbig"
+        );
+
+    [Test]
+    public async Task Record_Priority_PrefersTheMoreDerivedType() =>
+        await AssertLabels(
+            Point + Point3 + Tpl("record(f:point3)", "3") + Tpl("record(f:point)", "P") + Other,
+            "(f:point3(1, 2), f:point(1))",
+            "3P"
+        );
+
+    [Test]
+    public async Task Record_Priority_IsZeroForARootTypeAndQuarterForItsSubtype() =>
+        await AssertLabels(
+            Point
+                + Point3
+                + Tpl("record(f:point)", "P")
+                + Tpl("record(f:point3)", "3")
+                + Tpl("{*}", "M", " priority=\"0.1\""),
+            "(f:point3(1, 2), f:point(1))",
+            "3M"
+        );
+
+    [Test]
+    public async Task Record_InAMapEntry_Nests() =>
+        await AssertLabels(
+            Point + Tpl("{'p': record(f:point)}", "N") + Other,
+            "(map{'p': f:point(1)}, map{'p': map{'x': 1}})",
+            "No"
+        );
+
+    [Test]
+    public async Task Record_UnknownType_IsRejectedNamingIt() => await AssertRejected("record(f:nothing)", "f:nothing");
+
+    [Test]
+    public async Task Record_OfAnItemTypeThatIsNotARecord_IsRejected() =>
+        await AssertRejected("record(xs:integer)", "record");
 
     [Test]
     public async Task JNode_IsRejectedNamingIt() => await AssertRejected("jnode(*, .)", "jnode");
