@@ -22,7 +22,6 @@ app-spec-examples/fo-test-fn-atomic-type-annotation-003
 app-spec-examples/fo-test-fn-base-uri-001
 app-spec-examples/fo-test-fn-base-uri-002
 app-spec-examples/fo-test-fn-base-uri-003
-app-spec-examples/fo-test-fn-boolean-010
 app-spec-examples/fo-test-fn-build-dateTime-001
 app-spec-examples/fo-test-fn-build-dateTime-002
 app-spec-examples/fo-test-fn-build-dateTime-003
@@ -145,20 +144,12 @@ app-spec-examples/fo-test-fn-is-NaN-001
 app-spec-examples/fo-test-fn-is-NaN-002
 app-spec-examples/fo-test-fn-is-NaN-003
 app-spec-examples/fo-test-fn-is-NaN-004
-app-spec-examples/fo-test-fn-jkey-001
-app-spec-examples/fo-test-fn-jkey-002
 app-spec-examples/fo-test-fn-jkey-003
 app-spec-examples/fo-test-fn-json-to-xml-004
-app-spec-examples/fo-test-fn-jtree-001
-app-spec-examples/fo-test-fn-jtree-002
 app-spec-examples/fo-test-fn-jtree-003
-app-spec-examples/fo-test-fn-jtree-004
 app-spec-examples/fo-test-fn-jtree-005
 app-spec-examples/fo-test-fn-jtree-006
-app-spec-examples/fo-test-fn-jvalue-001
-app-spec-examples/fo-test-fn-jvalue-002
 app-spec-examples/fo-test-fn-jvalue-003
-app-spec-examples/fo-test-fn-jvalue-004
 app-spec-examples/fo-test-fn-load-xquery-module-001
 app-spec-examples/fo-test-fn-location-001
 app-spec-examples/fo-test-fn-location-002
@@ -186,7 +177,6 @@ app-spec-examples/fo-test-fn-node-type-annotation-001
 app-spec-examples/fo-test-fn-node-type-annotation-002
 app-spec-examples/fo-test-fn-node-type-annotation-003
 app-spec-examples/fo-test-fn-node-type-annotation-004
-app-spec-examples/fo-test-fn-not-007
 app-spec-examples/fo-test-fn-outermost-002
 app-spec-examples/fo-test-fn-parse-QName-001
 app-spec-examples/fo-test-fn-parse-QName-002
