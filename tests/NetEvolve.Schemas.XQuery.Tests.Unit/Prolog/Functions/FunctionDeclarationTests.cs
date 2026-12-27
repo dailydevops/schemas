@@ -440,12 +440,12 @@ public class FunctionDeclarationTests
     }
 
     [Test]
-    public async Task Recursion_WithACancelledToken_IsCancelledInsideTheCalls()
+    public async Task Recursion_WithACancelledToken_IsCancelledInsideTheCalls(CancellationToken testToken)
     {
         var program = XQueryCompiler.Compile(
             "declare function local:g($n as xs:integer) as xs:integer { if ($n = 0) then 1 else local:g($n - 1) + local:g($n - 1) }; local:g(12)"
         );
-        using var cancellation = new CancellationTokenSource();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(testToken);
         await cancellation.CancelAsync();
         using var context = new XPathEvaluationContext { CancellationToken = cancellation.Token };
         _ = Assert.Throws<OperationCanceledException>(() => program.Evaluate(context));
