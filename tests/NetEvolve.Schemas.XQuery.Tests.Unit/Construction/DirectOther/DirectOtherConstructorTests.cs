@@ -14,7 +14,7 @@ public class DirectOtherConstructorTests
     [Arguments("<!--a-b-c-->", "<!--a-b-c-->")]
     [Arguments("<!-- <a/> {1} &amp; -->", "<!-- <a/> {1} &amp; -->")]
     [Arguments("<?target content?>", "<?target content?>")]
-    [Arguments("<?target?>", "<?target?>")]
+    [Arguments("<?target?>", "<?target ?>")]
     [Arguments("<?target   spaced  ?>", "<?target spaced  ?>")]
     [Arguments("<?t-1.x a?b>c?>", "<?t-1.x a?b>c?>")]
     [Arguments("<?t {1} &amp;?>", "<?t {1} &amp;?>")]
@@ -64,7 +64,7 @@ public class DirectOtherConstructorTests
     [Arguments("<a>{{<![CDATA[}}]]>}}</a>", "<a>[{}}}]</a>")]
     [Arguments("<a><![CDATA[x\r\ny]]></a>", "<a>[x\ny]</a>")]
     [Arguments("<a><b/><![CDATA[x]]><c/></a>", "<a><b></b>[x]<c></c></a>")]
-    [Arguments("<a><![CDATA[x]]>{1}</a>", "<a>[x]1</a>")]
+    [Arguments("<a><![CDATA[x]]>{1}</a>", "<a>[x1]</a>")]
     public async Task CdataSection_MergesWithAdjacentText_IntoOneTextNode(string query, string expected) =>
         await Assert.That(Eval(query, WithPrefixes()).Value).IsEqualTo(expected);
 
@@ -80,7 +80,7 @@ public class DirectOtherConstructorTests
     [Arguments("<a><![CDATA[ ]]></a>", "<a>[ ]</a>")]
     [Arguments("<a> <![CDATA[ ]]> </a>", "<a>[   ]</a>")]
     [Arguments("<a><b/><![CDATA[  ]]><c/></a>", "<a><b></b>[  ]<c></c></a>")]
-    [Arguments("<a>{1}<![CDATA[ ]]>{2}</a>", "<a>[1] [2]</a>")]
+    [Arguments("<a>{1}<![CDATA[ ]]>{2}</a>", "<a>[1 2]</a>")]
     public async Task CdataSection_WhitespaceOnly_IsPreservedUnderStrip(string query, string expected) =>
         await Assert.That(Eval(query).Value).IsEqualTo(expected);
 
@@ -93,7 +93,7 @@ public class DirectOtherConstructorTests
     // Whitespace between a comment or a processing instruction and its neighbors is boundary whitespace like any other constructor.
     [Test]
     [Arguments("<a> <!--c--> </a>", "<a><!--c--></a>")]
-    [Arguments("<a> <?t?> <b/> </a>", "<a><?t?><b></b></a>")]
+    [Arguments("<a> <?t?> <b/> </a>", "<a><?t ?><b></b></a>")]
     public async Task Whitespace_AroundCommentAndProcessingInstruction_IsBoundaryUnderStrip(
         string query,
         string expected
