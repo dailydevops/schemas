@@ -15,7 +15,7 @@ internal sealed class FocusSizeNode : ExecutableNode
     {
         System.ArgumentNullException.ThrowIfNull(context);
 
-        return !context.HasContextValue
+        return context.Position == 0
             ? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002)
             : XdmSequence.Create(XdmItem.FromInteger(context.Size));
     }

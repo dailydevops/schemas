@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -89,6 +90,7 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
     /// <param name="binding">The binding that evaluates the conditions of the parameters, or <see langword="null"/> to count them all.</param>
     /// <param name="scope">The scope of the element for the conditions.</param>
     /// <param name="statics">The static values the conditions read, or <see langword="null"/> for none.</param>
+    /// <param name="parameters">Receives the name and the requirement of every parameter in order, for a keyword argument of a call; <see langword="null"/> to skip them.</param>
     /// <returns><see langword="false"/> when the name is missing or invalid; the compile of the element reports it.</returns>
     internal static bool TryReadSignature(
         XPathNode element,
@@ -98,7 +100,8 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
         out int minArity,
         IQueryBinding? binding = null,
         QueryStaticScope? scope = null,
-        XsltStaticValues? statics = null
+        XsltStaticValues? statics = null,
+        List<KeywordParameter>? parameters = null
     )
     {
         name = default;
@@ -133,10 +136,20 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
                 )
                 {
                     arity++;
-                    if (!xslt4 || IsRequired(new XPathNode(child)))
+                    var required = !xslt4 || IsRequired(new XPathNode(child));
+                    if (required)
                     {
                         minArity = arity;
                     }
+
+                    parameters?.Add(
+                        new KeywordParameter(
+                            XsltElementReader.TryGetAttribute(new XPathNode(child), "name", out var parameterName)
+                                ? parameterName.Trim()
+                                : string.Empty,
+                            required
+                        )
+                    );
                 }
             }
             else if (

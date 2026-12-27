@@ -64,6 +64,8 @@ internal static class Qt3Xq10Links
         [2918] = "A text constructor with an empty string does not yield a zero-length text node.",
         [3028] =
             "Left after the prolog settings reach constructed nodes: the case needs a schema type (XQTY0086, XPST0008), or an unusable xml:base to be answered as the URI or as empty.",
+        [3059] =
+            "The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.",
         [2933] = "The case uses a direct constructor and fails for a gap of the engine outside the constructors.",
         [2873] = "The case calls fn:string-join with one argument, which XQuery 1.0 does not have.",
         [2790] = "The main module body, the version declaration, or a string literal is not handled yet.",
@@ -180,11 +182,10 @@ internal static class Qt3Xq10Links
             or "prod-NameTest/K2-NameTest-30"
             or "prod-NameTest/K2-NameTest-31"
             or "app-CatalogCheck/Catalog012" => 2933,
-            "fn-base-uri/K2-BaseURIFunc-29"
-            or "misc-CombinedErrorCodes/XQTY0086_1"
+            "misc-CombinedErrorCodes/XQTY0086_1"
             or "misc-CombinedErrorCodes/XQTY0086_2"
-            or "misc-CombinedErrorCodes/XQTY0086_3"
-            or "misc-StaticContext/static-context-1" => 3028,
+            or "misc-CombinedErrorCodes/XQTY0086_3" => 3059,
+            "misc-StaticContext/static-context-1" => 3028,
             _ => null,
         };
 

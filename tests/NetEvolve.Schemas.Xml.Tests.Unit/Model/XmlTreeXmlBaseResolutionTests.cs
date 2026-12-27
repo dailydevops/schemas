@@ -30,6 +30,18 @@ public class XmlTreeXmlBaseResolutionTests
 
     [Test]
     [Arguments("http://[")]
+    [Arguments("http:\\\\h\\p")]
+    public async Task BaseUri_AbsoluteXmlBaseUnusableAsUri_HasNoUri(string xmlBase, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var tree = XmlDocumentLoader.Load($"<e xml:base=\"{xmlBase}\"/>".AsSpan(), null, new Uri("http://h/a/b"));
+
+        // The Uri view cannot hold the value; it is not replaced by the base of the parent (the string form keeps it as written).
+        await Assert.That(tree.Document.FirstChild.BaseUri).IsNull();
+    }
+
+    [Test]
     [Arguments("%zz:")]
     public async Task BaseUri_UnusableXmlBase_KeepsTheDocumentBase(string xmlBase, CancellationToken cancellationToken)
     {

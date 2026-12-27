@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Types;
 
 using System;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -23,6 +24,7 @@ public class JNodeTypeTests
         .Default.ToBuilder()
         .WithVersion(XPathVersion.V40)
         .WithNamespace("xs", TypeFixture.Xs)
+        .WithNamespace("p", "urn:p")
         .Build();
 
     private static SequenceType ParseType(string type)
@@ -274,6 +276,70 @@ public class JNodeTypeTests
 
         await Assert.That(exception.Diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0051);
     }
+
+    // A map with a boolean key, a QName key in no namespace, a QName key in a namespace, and a string key.
+    private static XPathJNode KeyedRoot() =>
+        XPathJNode.Create(
+            XdmSequence.Create(
+                XdmItem.FromFunction(
+                    XdmMap
+                        .Empty.Put(XdmItem.FromBoolean(true), XdmSequence.Create(XdmItem.FromInteger(1)))
+                        .Put(
+                            XdmItem.FromQName(new XdmQName(new XsdQName(null, "a"), null)),
+                            XdmSequence.Create(XdmItem.FromInteger(2))
+                        )
+                        .Put(
+                            XdmItem.FromQName(new XdmQName(new XsdQName("urn:p", "b"), "q")),
+                            XdmSequence.Create(XdmItem.FromInteger(3))
+                        )
+                        .Put(Text("a"), XdmSequence.Create(XdmItem.FromInteger(4)))
+                )
+            )
+        );
+
+    [Test]
+    [Arguments("jnode(true())", 1, true)]
+    [Arguments("jnode(false())", 1, false)]
+    [Arguments("jnode(#a)", 2, true)]
+    [Arguments("jnode(#a)", 4, false)]
+    [Arguments("jnode(a)", 4, true)]
+    [Arguments("jnode(#p:b)", 3, true)]
+    [Arguments("jnode(#Q{urn:p}b)", 3, true)]
+    [Arguments("jnode(#Q{urn:other}b)", 3, false)]
+    [Arguments("jnode(true(), xs:integer)", 1, true)]
+    [Arguments("jnode(#a, xs:string)", 2, false)]
+    public async Task Matches_ChildOfAMapRoot_ByBooleanAndQNameKey(string type, int value, bool expected)
+    {
+        var matcher = Matcher(type);
+        var matched = false;
+        foreach (var child in KeyedRoot().Children())
+        {
+            if (child.Value.Count == 1 && child.Value[0].TryGetInteger(out var number) && number == value)
+            {
+                matched = matcher.Matches(Seq(child));
+            }
+        }
+
+        await Assert.That(matched).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Bind_QNameConstantWithAnUnboundPrefix_FailsWithXPST0081()
+    {
+        var exception = Assert.Throws<XPathException>(() => Matcher("jnode(#zz:nope)"));
+
+        await Assert.That(exception.Diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0081);
+    }
+
+    [Test]
+    [Arguments("jnode(true())", "jnode(true())", true)]
+    [Arguments("jnode(true())", "jnode(false())", false)]
+    [Arguments("jnode(#a)", "jnode(#a)", true)]
+    [Arguments("jnode(#a)", "jnode(#b)", false)]
+    [Arguments("jnode(#a)", "jnode(a)", false)]
+    [Arguments("jnode(true())", "jnode()", true)]
+    public async Task IsSubtype_BooleanAndQNameConstants(string sub, string super, bool expected) =>
+        await Assert.That(Subtype(sub, super)).IsEqualTo(expected);
 
     [Test]
     public async Task Bind_JNodeTypeWithAnUnboundPrefix_FailsWithXPST0081()
