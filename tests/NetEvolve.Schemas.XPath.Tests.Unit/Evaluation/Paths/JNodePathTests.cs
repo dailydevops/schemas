@@ -464,4 +464,79 @@ public class JNodePathTests
 
         await Assert.That(raised!.Diagnostic.Code).IsEqualTo(XPathLimitErrors.WorkBudgetExceeded.ToString());
     }
+
+    [Test]
+    // Expressions that are navigational keep the navigational interpretation for a JNode; the others select by key.
+    [Arguments(M + "/b/(if (true()) then c else d) ! jkey()", "c")]
+    [Arguments(M + "/b/(let $x := 1 return c) ! jkey()", "c")]
+    [Arguments(M + "/b/(for $x in 1 return c) ! jkey()", "c")]
+    [Arguments(M + "/b/(c otherwise d) ! jkey()", "c")]
+    [Arguments(M + "/b/(c, d) ! jkey()", "c|d")]
+    [Arguments(M + "/b/(c | d) ! jkey()", "c|d")]
+    [Arguments(M + "/b/(*)[1] ! jkey()", "c")]
+    [Arguments(M + "/b/(()) ! jkey()", "")]
+    [Arguments(M + "/b/(c/..) ! jkey()", "b")]
+    [Arguments(M + "/b/(/a) ! jkey()", "a")]
+    [Arguments(M + "/b/(. , c) ! jkey()", "b|c")]
+    [Arguments(M + "/b/(if (true()) then 'c' else 'd') ! jkey()", "c")]
+    public async Task NavigationalExpressions_KeepTheNavigationalInterpretation(
+        string query,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("let $r := jtree(" + M + ") return $r/b/d/2/following-or-self::* ! jkey()", "2|e|1|2")]
+    [Arguments("let $r := jtree(" + M + ") return $r/b/d/2/preceding-or-self::* ! jkey()", "a|c|1|2")]
+    [Arguments("let $r := jtree(" + M + ") return $r/b/d/preceding-or-self::* ! jkey()", "a|c|d")]
+    [Arguments("let $r := jtree([ 5, 6 ]) return $r/item::*/* ! jkey()", "1|2")]
+    [Arguments("let $r := jtree([ 5, 6 ]) return count($r/item::*/preceding::*)", "0")]
+    [Arguments("let $r := jtree([ 5, 6 ]) return count($r/*[1]/preceding-sibling::*)", "0")]
+    [Arguments("let $r := jtree([ 5, 6 ]) return count($r/item::*/following-sibling::*)", "0")]
+    [Arguments("let $r := jtree([ 5, 6 ]) return count($r/item::*/preceding-sibling-or-self::*)", "1")]
+    [Arguments("let $r := jtree([ 5, 6 ]) return count($r/item::*/following-sibling-or-self::*)", "1")]
+    [Arguments("let $r := jtree([ 5, 6 ]) return count($r/item::*/parent::*)", "1")]
+    [Arguments("count(jtree(1)/parent::*)", "0")]
+    [Arguments("count(jtree(1)/ancestor::*)", "0")]
+    [Arguments("count(jtree(1)/self::*)", "1")]
+    [Arguments("let $r := jtree([ 5, 6 ]) return count($r/*[2]/preceding::*)", "1")]
+    public async Task RemainingAxes_OnJNodes(string query, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("let $r := jtree(" + M + ") return $r/a precedes $r/b", "true")]
+    [Arguments("let $r := jtree(" + M + ") return $r/a precedes $r/a", "false")]
+    [Arguments("let $r := jtree(" + M + ") return $r/a follows $r/a", "false")]
+    [Arguments("let $r := jtree(" + M + ") return $r/b follows $r/a", "true")]
+    [Arguments("let $r := jtree(" + M + ") return empty($r/a << $r/zzz)", "true")]
+    [Arguments("let $r := jtree(" + M + ") return $r/a >> parse-xml('<x/>')", "true")]
+    [Arguments("parse-xml('<x/>') >> jtree(1)", "false")]
+    public async Task NodeComparison_OverJNodes(string query, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("jtree(1) is 5", "XPTY0004")]
+    [Arguments("5 << jtree(1)", "XPTY0004")]
+    [Arguments("(jtree(1), jtree(2)) is jtree(1)", "XPTY0004")]
+    [Arguments("jtree(1) union 5", "XPTY0004")]
+    [Arguments("(5, jtree(1)) except jtree(1)", "XPTY0004")]
+    public async Task GNodeOperators_RejectOtherItems(string query, string code, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Code(query)).IsEqualTo(code);
+    }
 }
