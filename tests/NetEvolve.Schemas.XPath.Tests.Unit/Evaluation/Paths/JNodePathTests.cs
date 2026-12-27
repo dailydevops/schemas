@@ -568,4 +568,26 @@ public class JNodePathTests
         await Assert.That(diagnostic.QName.LocalName).IsNullOrEmpty();
         await Assert.That(compiled).IsNotNull();
     }
+
+    // A path step turns a map or an array into the root of a tree of JNodes, so static typing must accept it as a step source.
+    [Test]
+    [Arguments("[ 1 ]/child::* ! jvalue()", "1")]
+    [Arguments("map { 'a': 1 }/a ! jvalue()", "1")]
+    [Arguments("map { 'a': 1 } ! a ! jvalue()", "1")]
+    [Arguments("[ 1 ] ! child::* ! jvalue()", "1")]
+    [Arguments("map { 'a': map { 'b': 2 } }/a/b ! jvalue()", "2")]
+    [Arguments("map { 'a': 1 }/(/a) ! jvalue()", "1")]
+    [Arguments("(map { 'a': 1 }, [ 2 ])/child::* ! jvalue()", "1|2")]
+    [Arguments("count([ 1 ] ! (/))", "1")]
+    public async Task Evaluate_StepFromAMapOrAnArray_IsTheSameWithStaticTyping(string query, string expected)
+    {
+        foreach (var staticTyping in new[] { false, true })
+        {
+            var (compiled, diagnostic) = Compile(query, XPathVersion.V40, staticTyping: staticTyping);
+            await Assert.That(diagnostic.QName.LocalName).IsNullOrEmpty();
+
+            using var context = new XPathEvaluationContext();
+            await Assert.That(Delta3Harness.Show(compiled!.Evaluate(context))).IsEqualTo(expected);
+        }
+    }
 }
