@@ -6,7 +6,6 @@ app-CatalogCheck/Catalog010	#2793	The FLWOR clauses for, let, where, return, and
 app-CatalogCheck/Catalog011	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog012	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 app-Demos/currencysvg	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-Demos/sudoku	#2802	The user-defined functions are not implemented yet.
 app-FunctxFn/functx-fn-deep-equal-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 app-FunctxFn/functx-fn-deep-equal-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 app-FunctxFn/functx-fn-deep-equal-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -120,7 +119,6 @@ prod-AxisStep.ancestor/K2-ancestorAxis-1	#2800	The direct comment, processing in
 prod-AxisStep.ancestor/K2-ancestorAxis-14	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep.ancestor/K2-ancestorAxis-16	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep.ancestor/K2-ancestorAxis-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/Axes089	#2802	The user-defined functions are not implemented yet.
 prod-AxisStep/Axes103	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep/Axes104	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep/Axes105	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
