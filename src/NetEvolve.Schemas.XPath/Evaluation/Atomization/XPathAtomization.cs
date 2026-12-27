@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
@@ -192,15 +193,22 @@ internal static class XPathAtomization
         XPathLimits? limits
     )
     {
-        var items = new List<XdmItem>();
-        AppendAtomized(sequence, source, items, limits ?? XPathLimits.Default, 1);
-        return items.Count == 0 ? XdmSequence.Empty : XdmSequence.Create(items.ToArray());
+        var items = default(XdmItemList);
+        try
+        {
+            AppendAtomized(sequence, source, ref items, limits ?? XPathLimits.Default, 1);
+            return items.Count == 0 ? XdmSequence.Empty : XdmSequence.FromOwnedArray(items.Items.ToArray());
+        }
+        finally
+        {
+            items.Dispose();
+        }
     }
 
     private static void AppendAtomized(
         in XdmSequence sequence,
         IXdmTypeAnnotationSource source,
-        List<XdmItem> items,
+        ref XdmItemList items,
         XPathLimits limits,
         int depth
     )
@@ -235,7 +243,7 @@ internal static class XPathAtomization
             {
                 for (var member = 0; member < array!.Size; member++)
                 {
-                    AppendAtomized(array[member], source, items, limits, depth + 1);
+                    AppendAtomized(array[member], source, ref items, limits, depth + 1);
                 }
             }
             else
