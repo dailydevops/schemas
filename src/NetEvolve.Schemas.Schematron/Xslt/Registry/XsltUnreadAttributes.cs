@@ -32,28 +32,11 @@ internal static class XsltUnreadAttributes
         ["merge-source"] = ["dtd-validation", "retain-location", "strip-space", "trust-external"],
         ["when"] = ["select"],
         ["otherwise"] = ["select"],
-        // The serialization parameters of XSLT 4.0 (#2906); the shared serializer does not know them yet.
-        ["output"] =
-        [
-            "canonical",
-            "escape-solidus",
-            "json-lines",
-            "indent-unit",
-            "indent-attributes",
-            "line-ending",
-            "csv-header",
-            "csv-quote-character",
-            "csv-separator",
-        ],
+        // canonical (#2989) is deferred by decision: the shared serializer has no canonical form, so the attribute must not be silently ignored.
+        ["output"] = ["canonical"],
         // Variadic functions are not in the pinned XSLT 4.0 draft; the attribute is named so that its use is not silently ignored.
         ["function"] = ["variadic"],
     };
-
-    // The values of an attribute that XSLT 4.0 adds and that no instruction supports yet: element, attribute, value.
-    private static readonly (string Element, string Attribute, string Value)[] UnreadValues =
-    [
-        ("output", "method", "csv"),
-    ];
 
     // The elements that the compiler of their parent reads without passing them through the registry.
     private static readonly Dictionary<string, string[]> ChildrenOf = new(StringComparer.Ordinal)
@@ -186,29 +169,6 @@ internal static class XsltUnreadAttributes
     private static bool CheckOne(XPathNode element, string local, string? systemId, IProblemSink problems)
     {
         var names = element.Tree!.Names;
-        foreach (var (valueElement, attribute, value) in UnreadValues)
-        {
-            if (!string.Equals(valueElement, local, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            if (
-                XsltElementReader.TryGetAttribute(element, attribute, out var text)
-                && string.Equals(text.Trim(), value, StringComparison.Ordinal)
-            )
-            {
-                problems.Add(
-                    new SchematronProblem(
-                        SchematronDiagnosticCodes.XsltUnsupported,
-                        $"The XSLT 4.0 {attribute} '{value}' of 'xsl:{local}' is not supported.",
-                        XsltElementResolver.LocationOf(element, systemId)
-                    )
-                );
-                return false;
-            }
-        }
-
         if (!ByElement.TryGetValue(local, out var attributes))
         {
             return true;

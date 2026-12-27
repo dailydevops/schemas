@@ -92,15 +92,7 @@ public class UnreadAttributeTests
 
     [Test]
     [Arguments("canonical")]
-    [Arguments("escape-solidus")]
-    [Arguments("json-lines")]
-    [Arguments("indent-unit")]
-    [Arguments("indent-attributes")]
-    [Arguments("line-ending")]
-    [Arguments("csv-header")]
-    [Arguments("csv-quote-character")]
-    [Arguments("csv-separator")]
-    public async Task Xslt4_OutputSerializationParameterNotRead_IsRejectedWithAnErrorThatNamesIt(string attribute)
+    public async Task Xslt4_OutputCanonical_IsRejectedWithAnErrorThatNamesIt(string attribute)
     {
         ArgumentNullException.ThrowIfNull(attribute);
 
@@ -114,14 +106,51 @@ public class UnreadAttributeTests
     }
 
     [Test]
-    public async Task Xslt4_OutputMethodCsv_IsRejectedWithAnErrorThatNamesIt()
+    [Arguments("escape-solidus=\"no\"")]
+    [Arguments("json-lines=\"yes\"")]
+    [Arguments("indent-unit=\"\\t\"")]
+    [Arguments("indent-attributes=\"true\"")]
+    [Arguments("line-ending=\"\\r\\n\"")]
+    [Arguments("csv-header=\"1\"")]
+    [Arguments("csv-quote-character=\"'\"")]
+    [Arguments("csv-separator=\";\"")]
+    [Arguments("method=\"csv\" csv-separator=\";\"")]
+    public async Task Xslt4_OutputSerializationParameter_Compiles(
+        string attributes,
+        CancellationToken cancellationToken
+    )
     {
-        var failure = BuildOutputFailure("xslt4", "method=\"csv\"");
+        ArgumentNullException.ThrowIfNull(attributes);
 
-        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert
-            .That(failure.Issues[0].Message)
-            .IsEqualTo("The XSLT 4.0 method 'csv' of 'xsl:output' is not supported.");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var validator = await SchemaValidator
+            .ForSchematron(OutputSchema("xslt4", attributes).AsSpan(), SchemaSystemId)
+            .BuildAsync(cancellationToken);
+
+        await Assert.That(validator).IsNotNull();
+    }
+
+    [Test]
+    [Arguments("escape-solidus")]
+    [Arguments("json-lines")]
+    [Arguments("indent-attributes")]
+    [Arguments("csv-header")]
+    public async Task Xslt4_OutputBooleanParameterThatIsNotABoolean_IsXtse0020(string attribute)
+    {
+        ArgumentNullException.ThrowIfNull(attribute);
+
+        var failure = BuildOutputFailure("xslt4", $"{attribute}=\"maybe\"");
+
+        await Assert.That(failure.Issues[0].Constraint).IsEqualTo("XTSE0020");
+    }
+
+    [Test]
+    public async Task Xslt3_OutputMethodCsv_IsXtse1570()
+    {
+        var failure = BuildOutputFailure("xslt3", "method=\"csv\"");
+
+        await Assert.That(failure.Issues[0].Constraint).IsEqualTo("XTSE1570");
     }
 
     [Test]
