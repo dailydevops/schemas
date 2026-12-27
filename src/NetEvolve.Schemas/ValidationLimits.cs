@@ -1,7 +1,7 @@
 namespace NetEvolve.Schemas;
 
 /// <summary>Immutable validation limits. Every limit is finite; only <see cref="MaxDepth"/>, <see cref="MaxEntityDepth"/>, <see cref="MaxInputSize"/>, and <see cref="MaxResourceSize"/> are bounded by a ceiling.</summary>
-/// <remarks>The other four limits (<see cref="MaxIssues"/>, <see cref="MaxAttributesPerElement"/>, <see cref="MaxEntityExpansion"/>, <see cref="MaxExternalResources"/>) accept any value from one up to the maximum of their type. The defaults are the approved moderate values; they are provisional until benchmarked (see the validation limits design).</remarks>
+/// <remarks>The other six limits (<see cref="MaxIssues"/>, <see cref="MaxAttributesPerElement"/>, <see cref="MaxEntityExpansion"/>, <see cref="MaxExternalResources"/>, <see cref="MaxArchiveCompressionRatio"/>, <see cref="MaxArchiveEntries"/>) accept any value from one up to the maximum of their type. The defaults are the approved moderate values; they are provisional until benchmarked (see the validation limits design).</remarks>
 public sealed class ValidationLimits
 {
     /// <summary>The highest allowed <see cref="MaxDepth"/>.</summary>
@@ -28,7 +28,9 @@ public sealed class ValidationLimits
         int maxEntityDepth,
         int maxExternalResources,
         long maxResourceSize,
-        int maxPatternLength
+        int maxPatternLength,
+        int maxArchiveCompressionRatio,
+        int maxArchiveEntries
     )
     {
         MaxIssues = maxIssues;
@@ -40,11 +42,13 @@ public sealed class ValidationLimits
         MaxExternalResources = maxExternalResources;
         MaxResourceSize = maxResourceSize;
         MaxPatternLength = maxPatternLength;
+        MaxArchiveCompressionRatio = maxArchiveCompressionRatio;
+        MaxArchiveEntries = maxArchiveEntries;
     }
 
     /// <summary>Gets the default limits.</summary>
     public static ValidationLimits Default { get; } =
-        new(1_000, 64L * 1024 * 1024, 256, 1_024, 10_000_000, 16, 16, 16L * 1024 * 1024, 4_096);
+        new(1_000, 64L * 1024 * 1024, 256, 1_024, 10_000_000, 16, 16, 16L * 1024 * 1024, 4_096, 100, 10_000);
 
     /// <summary>Gets the maximum number of issues kept in a result.</summary>
     public int MaxIssues { get; }
@@ -73,6 +77,12 @@ public sealed class ValidationLimits
     /// <summary>Gets the maximum length of one <c>pattern</c> facet value in UTF-16 code units; the default is 4,096.</summary>
     public int MaxPatternLength { get; }
 
+    /// <summary>Gets the maximum ratio of inflated to compressed size of an archive entry above 1 MiB; the default is 100.</summary>
+    public int MaxArchiveCompressionRatio { get; }
+
+    /// <summary>Gets the maximum number of entries of an archive; the default is 10,000.</summary>
+    public int MaxArchiveEntries { get; }
+
     /// <summary>Returns a copy with another <see cref="MaxIssues"/>.</summary>
     /// <param name="value">The new value.</param>
     /// <returns>The new limits.</returns>
@@ -89,7 +99,9 @@ public sealed class ValidationLimits
             MaxEntityDepth,
             MaxExternalResources,
             MaxResourceSize,
-            MaxPatternLength
+            MaxPatternLength,
+            MaxArchiveCompressionRatio,
+            MaxArchiveEntries
         );
     }
 
@@ -110,7 +122,9 @@ public sealed class ValidationLimits
             MaxEntityDepth,
             MaxExternalResources,
             MaxResourceSize,
-            MaxPatternLength
+            MaxPatternLength,
+            MaxArchiveCompressionRatio,
+            MaxArchiveEntries
         );
     }
 
@@ -131,7 +145,9 @@ public sealed class ValidationLimits
             MaxEntityDepth,
             MaxExternalResources,
             MaxResourceSize,
-            MaxPatternLength
+            MaxPatternLength,
+            MaxArchiveCompressionRatio,
+            MaxArchiveEntries
         );
     }
 
@@ -151,7 +167,9 @@ public sealed class ValidationLimits
             MaxEntityDepth,
             MaxExternalResources,
             MaxResourceSize,
-            MaxPatternLength
+            MaxPatternLength,
+            MaxArchiveCompressionRatio,
+            MaxArchiveEntries
         );
     }
 
@@ -171,7 +189,9 @@ public sealed class ValidationLimits
             MaxEntityDepth,
             MaxExternalResources,
             MaxResourceSize,
-            MaxPatternLength
+            MaxPatternLength,
+            MaxArchiveCompressionRatio,
+            MaxArchiveEntries
         );
     }
 
@@ -192,7 +212,9 @@ public sealed class ValidationLimits
             value,
             MaxExternalResources,
             MaxResourceSize,
-            MaxPatternLength
+            MaxPatternLength,
+            MaxArchiveCompressionRatio,
+            MaxArchiveEntries
         );
     }
 
@@ -212,7 +234,9 @@ public sealed class ValidationLimits
             MaxEntityDepth,
             value,
             MaxResourceSize,
-            MaxPatternLength
+            MaxPatternLength,
+            MaxArchiveCompressionRatio,
+            MaxArchiveEntries
         );
     }
 
@@ -233,7 +257,9 @@ public sealed class ValidationLimits
             MaxEntityDepth,
             MaxExternalResources,
             value,
-            MaxPatternLength
+            MaxPatternLength,
+            MaxArchiveCompressionRatio,
+            MaxArchiveEntries
         );
     }
 
@@ -254,6 +280,52 @@ public sealed class ValidationLimits
             MaxEntityDepth,
             MaxExternalResources,
             MaxResourceSize,
+            value,
+            MaxArchiveCompressionRatio,
+            MaxArchiveEntries
+        );
+    }
+
+    /// <summary>Returns a copy with another <see cref="MaxArchiveCompressionRatio"/>.</summary>
+    /// <param name="value">The new value.</param>
+    /// <returns>The new limits.</returns>
+    public ValidationLimits WithMaxArchiveCompressionRatio(int value)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+
+        return new(
+            MaxIssues,
+            MaxInputSize,
+            MaxDepth,
+            MaxAttributesPerElement,
+            MaxEntityExpansion,
+            MaxEntityDepth,
+            MaxExternalResources,
+            MaxResourceSize,
+            MaxPatternLength,
+            value,
+            MaxArchiveEntries
+        );
+    }
+
+    /// <summary>Returns a copy with another <see cref="MaxArchiveEntries"/>.</summary>
+    /// <param name="value">The new value.</param>
+    /// <returns>The new limits.</returns>
+    public ValidationLimits WithMaxArchiveEntries(int value)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+
+        return new(
+            MaxIssues,
+            MaxInputSize,
+            MaxDepth,
+            MaxAttributesPerElement,
+            MaxEntityExpansion,
+            MaxEntityDepth,
+            MaxExternalResources,
+            MaxResourceSize,
+            MaxPatternLength,
+            MaxArchiveCompressionRatio,
             value
         );
     }

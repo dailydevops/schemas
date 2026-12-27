@@ -51,7 +51,11 @@ public class LimitsShapeTests
                     "ValidationLimits WithMaxEntityExpansion(Int64)",
                     "ValidationLimits WithMaxEntityDepth(Int32)",
                     "ValidationLimits WithMaxExternalResources(Int32)",
-                    "ValidationLimits WithMaxResourceSize(Int64)"
+                    "ValidationLimits WithMaxResourceSize(Int64)",
+                    "Int32 MaxArchiveCompressionRatio { get }",
+                    "Int32 MaxArchiveEntries { get }",
+                    "ValidationLimits WithMaxArchiveCompressionRatio(Int32)",
+                    "ValidationLimits WithMaxArchiveEntries(Int32)"
                 )
             );
     }
