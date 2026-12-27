@@ -18,6 +18,8 @@ public class XPath40RestrictedDynamicCallArrowTests
     [Arguments("1 => {1: 2}()")]
     [Arguments("1 => [1]()")]
     [Arguments("1 => array { 1 }()")]
+    [Arguments("1 => fn:abs#1()")]
+    [Arguments("1 => Q{http://www.w3.org/2005/xpath-functions}abs#1()")]
     [Arguments("1 =!> fn($a) { $a }()")]
     [Arguments("1 =!> function($a) { $a }()")]
     [Arguments("1 =!> abs#1()")]
@@ -35,6 +37,10 @@ public class XPath40RestrictedDynamicCallArrowTests
     [Arguments("1 => [1]()")]
     [Arguments("1 =!> abs#1()")]
     [Arguments("1 =!> array { 1 }()")]
+    [Arguments("1 => function($a) { $a }()")]
+    [Arguments("1 => {1: 2}()")]
+    [Arguments("1 => fn:abs#1()")]
+    [Arguments("1 => Q{http://www.w3.org/2005/xpath-functions}abs#1()")]
     public async Task Parse_RestrictedDynamicCallTarget_InVersion31_FailsWithXPST0003(string text)
     {
         var diagnostic = Diagnose(text, XPathVersion.V31);
