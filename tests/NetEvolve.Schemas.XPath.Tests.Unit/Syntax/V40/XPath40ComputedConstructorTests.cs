@@ -235,6 +235,21 @@ public class XPath40ComputedConstructorTests
         .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
         .Build();
 
+    [Test]
+    [Arguments("element a {}")]
+    [Arguments("text { 'a' }")]
+    public async Task Evaluate_Constructor_WithACanceledToken_Throws(string item, CancellationToken cancellationToken)
+    {
+        var compiled = Compile("(" + string.Join(", ", Enumerable.Repeat(item, 2_000)) + ")");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        await source.CancelAsync();
+        using var context = new XPathEvaluationContext { CancellationToken = source.Token };
+
+        _ = await Assert.That(() => compiled.Evaluate(context)).Throws<OperationCanceledException>();
+    }
+
     private static string Run(string expression)
     {
         var compiled = Compile(expression);
