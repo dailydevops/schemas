@@ -54,7 +54,7 @@ internal static class Registration
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("name", "xs:string");
-        // No function of this group accepts a JNode yet (#3011), so the parameter is node() and xnode() at once.
+        // fn:name takes XNodes only, so the parameter is node() and xnode() at once; fn:root has an XPath 4.0 form for JNodes (slice 5 of #3011).
         builder.DeclareParameter("name", 0, SequenceTypeInfo.BuiltInNodes(Occurrence.ZeroOrOne));
         builder.Declare("local-name", "xs:string");
         builder.Declare("namespace-uri", "xs:anyURI");

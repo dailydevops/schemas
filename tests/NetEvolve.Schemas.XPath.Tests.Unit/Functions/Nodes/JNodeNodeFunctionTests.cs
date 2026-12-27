@@ -269,11 +269,91 @@ public class JNodeNodeFunctionTests
     }
 
     [Test]
+    // Each child of the parent, in document order, the node itself among them; the root and the node of the item axis have no siblings.
+    [Arguments("let $t := jtree([ 'p', 'q', 'r' ]) return siblings($t/*[2]) ! jvalue(.)", "p|q|r")]
+    [Arguments("let $t := jtree(map { 'a': 1, 'b': 2 }) return siblings($t/b) ! jkey(.)", "a|b")]
+    [Arguments("let $t := jtree(map { 'a': 1, 'b': 2 }) return $t/b ! count(siblings())", "2")]
+    [Arguments("let $t := jtree([ 'p', 'q', 'r' ]) return siblings($t/*[3]) ! jkey(.)", "1|2|3")]
+    [Arguments("count(siblings(jtree([ 1 ])))", "1")]
+    [Arguments("let $t := jtree([ 1, 2 ]) return count(siblings($t/item::*))", "1")]
+    [Arguments("let $t := jtree([ 1, 2 ]) return siblings($t/*[1]) ! (. is $t/*[1] or . is $t/*[2])", "true|true")]
+    [Arguments("count(siblings(()))", "0")]
+    // XNodes: the children of the parent; an attribute and a document node stand alone.
+    [Arguments("siblings(parse-xml('<p><a/><b/><c/></p>')/p/b) ! name()", "a|b|c")]
+    [Arguments("count(siblings(parse-xml('<p x=\"1\"><a/></p>')/p/@x))", "1")]
+    [Arguments("count(siblings(parse-xml('<p/>')))", "1")]
+    [Arguments("count(siblings(parse-xml('<p/>')/p))", "1")]
+    [Arguments("parse-xml('<p><a/><b/></p>')/p/a ! count(siblings())", "2")]
+    public async Task Siblings_OnGenericNodes(string query, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("siblings(1)", "XPTY0004")]
+    [Arguments("1 ! siblings()", "XPTY0004")]
+    [Arguments("siblings()", "XPDY0002")]
+    [Arguments("siblings((jtree([ 1 ]), jtree([ 2 ])))", "XPTY0004")]
+    [Arguments("siblings(map { })", "XPTY0004")]
+    public async Task Siblings_Errors(string query, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Code(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    // Document order without duplicates; the XNodes come before the JNodes, and two roots are two nodes.
+    [Arguments("count(distinct-ordered-nodes(()))", "0")]
+    [Arguments(
+        "let $t := jtree([ 1, 2, 3 ]) return distinct-ordered-nodes(($t/*[3], $t/*[1], $t/*[3])) ! jvalue(.)",
+        "1|3"
+    )]
+    [Arguments(
+        "let $d := parse-xml('<p><a/><b/></p>') return distinct-ordered-nodes(($d/p/b, $d/p/a, $d/p/b)) ! name()",
+        "a|b"
+    )]
+    [Arguments(
+        "distinct-ordered-nodes((jtree([ 1 ])/*, parse-xml('<r/>')/r)) ! (if (. instance of xnode()) then 'x' else 'j')",
+        "x|j"
+    )]
+    [Arguments("count(distinct-ordered-nodes((jtree([ 1 ]), jtree([ 1 ]))))", "2")]
+    [Arguments(
+        "let $t := jtree([ 1, 2 ]) return distinct-ordered-nodes(($t/*[2], $t, $t/item::*)) ! (. is $t)",
+        "true|false|false"
+    )]
+    public async Task DistinctOrderedNodes_OnGenericNodes(
+        string query,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("distinct-ordered-nodes(42)", "XPTY0004")]
+    [Arguments("distinct-ordered-nodes((jtree([ 1 ]), 42))", "XPTY0004")]
+    [Arguments("distinct-ordered-nodes(map { })", "XPTY0004")]
+    public async Task DistinctOrderedNodes_Errors(string query, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Code(query)).IsEqualTo(expected);
+    }
+
+    [Test]
     // The functions are XPath 4.0 only; the node functions keep their XPath 3.1 behavior.
     [Arguments("array:members([ 1 ])", XPathVersion.V31, "XPST0017")]
     [Arguments("array:of-members(())", XPathVersion.V31, "XPST0017")]
     [Arguments("root(1)", XPathVersion.V31, "XPTY0004")]
     [Arguments("innermost(1)", XPathVersion.V31, "XPTY0004")]
+    [Arguments("siblings(())", XPathVersion.V31, "XPST0017")]
+    [Arguments("distinct-ordered-nodes(())", XPathVersion.V31, "XPST0017")]
     public async Task Versions_AreGated(
         string query,
         XPathVersion version,

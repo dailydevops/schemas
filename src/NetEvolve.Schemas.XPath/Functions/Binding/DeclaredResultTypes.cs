@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Types;
 /// Binds the result types that a registration file declares as sequence type text in the notation of the Functions and Operators
 /// signatures, for example <c>xs:string?</c>, <c>xs:integer*</c>, or <c>xs:numeric?</c>. The text is parsed and bound once and cached.
 /// </summary>
-/// <remarks>The text binds in an XPath 3.1 static context with the <c>xs</c> prefix, so that <c>xs:numeric</c> resolves; a type that is not an atomic or item type of the library raises the static error of the binding.</remarks>
+/// <remarks>The text binds in an XPath 3.1 static context with the <c>xs</c> prefix, so that <c>xs:numeric</c> resolves; a text that only the XPath 4.0 grammar reads (<c>jnode()*</c>) binds in an XPath 4.0 static context. A type that is not an atomic or item type of the library raises the static error of the binding.</remarks>
 internal static class DeclaredResultTypes
 {
     private const string XsNamespace = "http://www.w3.org/2001/XMLSchema";
@@ -20,6 +20,12 @@ internal static class DeclaredResultTypes
     private static readonly XPathStaticContext Context = XPathStaticContext
         .Default.ToBuilder()
         .WithVersion(XPathVersion.V31)
+        .WithNamespace("xs", XsNamespace)
+        .Build();
+
+    private static readonly XPathStaticContext Context40 = XPathStaticContext
+        .Default.ToBuilder()
+        .WithVersion(XPathVersion.V40)
         .WithNamespace("xs", XsNamespace)
         .Build();
 
@@ -40,13 +46,22 @@ internal static class DeclaredResultTypes
     private static SequenceTypeInfo Parse(string text)
     {
         if (
-            !XPathParser.TryParse($"() instance of {text}".AsSpan(), XPathVersion.V31, out var expression, out _)
-            || expression is not InstanceOfExpression instance
+            XPathParser.TryParse($"() instance of {text}".AsSpan(), XPathVersion.V31, out var expression, out _)
+            && expression is InstanceOfExpression instance
         )
         {
-            throw new InvalidOperationException($"The declared result type '{text}' is not a sequence type.");
+            return SequenceTypeInfo.Bind(instance.Type, Context);
         }
 
-        return SequenceTypeInfo.Bind(instance.Type, Context);
+        // Only the XPath 4.0 grammar reads jnode(...).
+        if (
+            XPathParser.TryParse($"() instance of {text}".AsSpan(), XPathVersion.V40, out var expression40, out _)
+            && expression40 is InstanceOfExpression instance40
+        )
+        {
+            return SequenceTypeInfo.Bind(instance40.Type, Context40);
+        }
+
+        throw new InvalidOperationException($"The declared result type '{text}' is not a sequence type.");
     }
 }

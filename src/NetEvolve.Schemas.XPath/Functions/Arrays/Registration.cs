@@ -116,8 +116,10 @@ internal static class Registration
         builder.Declare("sort-by", "array(*)");
         builder.Declare("sort-with", "array(*)");
         builder.Declare("items", "item()*");
-        builder.Declare("members", "item()*");
+        builder.Declare("members", "jnode()*");
         builder.Declare("of-members", "array(*)");
+        builder.DeclareParameter("members", 0, "array(*)", V40);
+        builder.DeclareParameter("of-members", 0, "jnode()*", V40);
 
         // The callback signatures of the XPath 4.0 draft (qt4cg/qtspecs f0c99407) for the V40 overloads; a callback may declare fewer parameters (#2973).
         builder.DeclareParameter("for-each", 1, "function(item()*, xs:integer) as item()*", V40);

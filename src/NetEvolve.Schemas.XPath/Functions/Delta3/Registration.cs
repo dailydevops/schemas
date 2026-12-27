@@ -57,11 +57,17 @@ internal static class Registration
         builder.Add(new JTreeFunction());
         builder.Add(new JValueFunction());
         builder.Add(new JKeyFunction());
+        builder.Add(new DistinctOrderedNodesFunction());
+        builder.Add(new SiblingsFunction());
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         // Limitation: the result of jtree is jnode(()) and the parameter of jkey is jnode()?; the item type arrives with slice 2 of #3011.
         builder.Declare("jtree", "item()");
         builder.Declare("jkey", "xs:anyAtomicType?");
+        builder.Declare("distinct-ordered-nodes", "node()*");
+        builder.Declare("siblings", "node()*");
+        builder.DeclareParameter("distinct-ordered-nodes", 0, "node()*");
+        builder.DeclareParameter("siblings", 0, "node()?");
         builder.Declare("jvalue", "item()*");
         builder.Declare("head", "item()?");
         builder.Declare("tail", "item()*");
