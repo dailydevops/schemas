@@ -648,6 +648,52 @@ public class ItemPatternXslt4Tests
             "No"
         );
 
+    private const string Point4 =
+        "<xsl:record-type name=\"f:point4\" extends=\"f:point3\"><xsl:field name=\"w\" as=\"xs:integer\"/></xsl:record-type>";
+
+    [Test]
+    public async Task Record_Priority_GrowsWithEachLevelOfExtension() =>
+        await AssertLabels(
+            Point
+                + Point3
+                + Point4
+                + Tpl("record(f:point4)", "4")
+                + Tpl("record(f:point3)", "3")
+                + Tpl("{*}", "M", " priority=\"0.3\""),
+            "(f:point4(1, 2, 3), f:point3(1, 2))",
+            "4M"
+        );
+
+    [Test]
+    public async Task Record_NameWithoutAPrefix_IsRejectedWhenNotInScope() =>
+        await AssertRejected("record(point)", "point");
+
+    [Test]
+    public async Task Record_NameWithAnUnboundPrefix_IsRejectedNamingIt() =>
+        await AssertRejected("record(zz:point)", "zz:point");
+
+    [Test]
+    public async Task Record_WithAnInvalidPredicate_IsRejected()
+    {
+        var failure = BuildFailure(Principal("xslt4", Point + Tpl("record(f:point)[?x gt ]", "x"), "1", "x"));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task Record_InAKey_IsRejectedNamingIt()
+    {
+        var schema = Wrap(
+            Ns
+                + Point
+                + "<xsl:key name=\"k\" match=\"record(f:point)\" use=\"1\"/><pattern id=\"p\"><rule context=\"a\"><assert test=\"true()\">t</assert></rule></pattern>",
+            " queryBinding=\"xslt4\" schematronEdition=\"2025\" " + Xsl + " xmlns:f=\"urn:f\""
+        );
+        var text = string.Join("|", BuildFailure(schema).Issues.Select(i => i.Message));
+
+        await Assert.That(text.Contains("record", StringComparison.Ordinal)).IsTrue().Because(text);
+    }
+
     [Test]
     public async Task Record_UnknownType_IsRejectedNamingIt() => await AssertRejected("record(f:nothing)", "f:nothing");
 
