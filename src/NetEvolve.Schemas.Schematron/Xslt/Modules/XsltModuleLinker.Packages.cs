@@ -1225,7 +1225,6 @@ internal sealed partial class XsltModuleLinker
 
         if (TryReadComponent(item, kind, out var component))
         {
-            var key = XsltPackageComponent.KeyOf(kind, component.Name, component.Arity);
             if (isVariable)
             {
                 GlobalViewOf(package.Id)[XsltPackageViews.GlobalKey(package.Id, component.Name)] = VariableKey.Of(
