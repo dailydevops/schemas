@@ -105,7 +105,7 @@ op-numeric-equal/K2-NumericEqual-1	#2800	The direct comment, processing instruct
 op-numeric-equal/K2-NumericEqual-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 op-numeric-equal/K2-NumericEqual-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 op-numeric-equal/K2-NumericEqual-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002	#2802	The user-defined functions are not implemented yet.
+op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002	#2736	The case expects FODT0001 for a year within the documented 17-digit year limit (decision of #889).
 prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep.ancestor/K2-ancestorAxis-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
@@ -125,7 +125,7 @@ prod-AxisStep/K2-Axes-28	#2800	The direct comment, processing instruction, and C
 prod-AxisStep/K2-Axes-48	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep/K2-Axes-49	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-AxisStep/K2-Axes-66	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-CastExpr/CastAs675	#2802	The user-defined functions are not implemented yet.
+prod-CastExpr/CastAs675	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 prod-Comment/K2-XQueryComment-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-Comment/K2-XQueryComment-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-CompAttrConstructor/Constr-compattr-id-2	#2798	The computed constructors are not implemented yet.
@@ -240,8 +240,8 @@ prod-EmptyOrderDecl/emptyorderdecl-3	#2793	The FLWOR clauses for, let, where, re
 prod-EmptyOrderDecl/emptyorderdecl-4	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-EmptyOrderDecl/emptyorderdecl-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/ForExprType009	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-FunctionDecl/K2-FunctionProlog-20	#2802	The user-defined functions are not implemented yet.
-prod-FunctionDecl/K2-FunctionProlog-21	#2802	The user-defined functions are not implemented yet.
+prod-FunctionDecl/K2-FunctionProlog-20	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
+prod-FunctionDecl/K2-FunctionProlog-21	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-ModuleImport/K-ModuleImport-1	#2803	The library modules and import module are not implemented yet.
 prod-ModuleImport/K-ModuleImport-2	#2803	The library modules and import module are not implemented yet.
 prod-NameTest/K2-NameTest-14	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.

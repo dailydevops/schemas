@@ -68,6 +68,7 @@ internal static class Qt3Xq10Links
             "Left after the prolog settings reach constructed nodes: the case needs a schema type (XQTY0086, XPST0008), or an unusable xml:base to be answered as the URI or as empty.",
         [2933] = "The case uses a direct constructor and fails for a gap of the engine outside the constructors.",
         [2873] = "The case calls fn:string-join with one argument, which XQuery 1.0 does not have.",
+        [2736] = "The case expects FODT0001 for a year within the documented 17-digit year limit (decision of #889).",
         [2790] = "The main module body, the version declaration, or a string literal is not handled yet.",
         [2793] = "The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.",
         [2794] = "The FLWOR order by clause is not implemented yet.",
@@ -160,6 +161,8 @@ internal static class Qt3Xq10Links
     private static int? DefectOf(string caseId) =>
         caseId switch
         {
+            "prod-FunctionDecl/K2-FunctionProlog-20" or "prod-FunctionDecl/K2-FunctionProlog-21" => 2800,
+            "op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002" => 2736,
             "prod-BaseURIDecl/base-uri-26" or "prod-BaseURIDecl/K2-BaseURIProlog-5" => 2931,
             "prod-TreatExpr/treat-as-26" or "prod-TreatExpr/treat-as-27" => 2873,
             "prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-6" or "prod-StepExpr/K2-Steps-35" => 2918,
@@ -167,6 +170,7 @@ internal static class Qt3Xq10Links
             or "prod-DirElemContent/Constr-cont-attr-8"
             or "fn-idref/fn-idref-dtd-8" => 2917,
             "misc-CombinedErrorCodes/XQST0046_01"
+            or "prod-CastExpr/CastAs675"
             or "prod-NodeTest/NodeTest013-2"
             or "fn-subsequence/fn-subsequence-mix-args-025"
             or "prod-DirElemContent/K2-DirectConElemContent-35"

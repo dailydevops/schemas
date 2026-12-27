@@ -83,6 +83,9 @@ public class Qt3Xq10LinkTests
 
     [Test]
     [Arguments("prod-BaseURIDecl/base-uri-26", 2931)]
+    [Arguments("prod-FunctionDecl/K2-FunctionProlog-20", 2800)]
+    [Arguments("prod-CastExpr/CastAs675", 2933)]
+    [Arguments("op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002", 2736)]
     public async Task IssueFor_CaseWithABugIssueOfItsOwn_IsThatIssueWhateverItsQueryUses(string caseId, int issue) =>
         await Assert
             .That(Qt3Xq10Links.IssueFor(caseId, "for $x in (1, 2) return declare namespace a = \"b\"; $x"))
