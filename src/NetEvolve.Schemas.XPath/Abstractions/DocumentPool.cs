@@ -131,7 +131,7 @@ internal sealed class DocumentPool
             return null;
         }
 
-        var loaded = Load(resolver, reference, baseUri, absolute, options, loadOptions);
+        var loaded = Load(resolver, reference, baseUri, absolute, options, loadOptions, TryReserveRequest);
         if (loaded is not null)
         {
             // Conditional leaves the whitespace to the host; none keeps it; all strips it whatever the host says.
@@ -222,7 +222,8 @@ internal sealed class DocumentPool
         string? baseUri,
         string absolute,
         XmlReaderOptions options,
-        XPathDocumentLoadOptions loadOptions
+        XPathDocumentLoadOptions loadOptions,
+        Func<bool> reserveRequest
     )
     {
         var request = new ResourceRequest(ResourceKind.XPathDocument, reference, baseUri, absolute);
@@ -240,7 +241,7 @@ internal sealed class DocumentPool
         var documentUri = UriReference.AbsoluteOrNull(result.SystemId ?? absolute);
         try
         {
-            // A validating load reads the internal subset only: no external subset or entity is requested (trust-external is #2986 slice 4).
+            // A validating load reads the internal subset only: no external subset or entity is requested (trust-external widens nothing here).
             var readerOptions = loadOptions.DtdValidation
                 ? options.WithDtdProcessing(true).WithExternalAccess(null)
                 : options;
@@ -249,7 +250,15 @@ internal sealed class DocumentPool
                 XmlDocumentLoader.WithSystemId(readerOptions, documentUri),
                 documentUri
             );
-            return loadOptions.DtdValidation && !IsValid(content.Span, readerOptions, documentUri) ? null : tree;
+            if (loadOptions.DtdValidation && !IsValid(content.Span, readerOptions, documentUri))
+            {
+                return null;
+            }
+
+            // xinclude: the targets go through the resolver, and only under trust-external (it never overrides a refusal).
+            return loadOptions.XInclude
+                ? DocumentInclusion.Expand(tree, documentUri, resolver, loadOptions, reserveRequest)
+                : tree;
         }
         catch (XmlParseException)
         {
