@@ -2,6 +2,8 @@ namespace NetEvolve.Schemas.XPath.Compilation.StaticTyping;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -348,9 +350,9 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
 
             // "/" is fn:root(self::node()) treat as document-node(); "//" adds the step descendant-or-self::node().
             current =
-                node.Root == PathRoot.Root
-                    ? StaticType.Of(StaticItemType.Document(), StaticOccurrence.ExactlyOne)
-                    : StaticType.Of(StaticItemType.AnyNode, StaticOccurrence.OneOrMore);
+                node.Root != PathRoot.Root ? StaticType.Of(StaticItemType.AnyNode, StaticOccurrence.OneOrMore)
+                : MayBeJNode(outer) ? StaticType.Of(StaticItemType.Item, StaticOccurrence.ExactlyOne)
+                : StaticType.Of(StaticItemType.Document(), StaticOccurrence.ExactlyOne);
         }
 
         foreach (var step in node.Steps)
@@ -417,6 +419,16 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
             default:
                 type = StaticType.Of(item, StaticOccurrence.ZeroOrMore);
                 break;
+        }
+
+        // The attribute and namespace axes are XNode only, and a kind test of XNodes matches no JNode.
+        if (
+            node.Axis is not (Axis.Attribute or Axis.Namespace)
+            && node.Test is not KindTest or AnyKindTest or JNodeKindTest
+            && MayBeJNode(_context)
+        )
+        {
+            type = StaticType.Of(StaticItemType.Item, type.Quantifier);
         }
 
         return Filter(type, node.Predicates);
@@ -767,6 +779,25 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         foreach (var alternative in type.Alternatives)
         {
             if (IsNode(alternative))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // XPath 4.0: item() and node() include JNodes, which the static type algebra does not name; a step from one gives item().
+    private bool MayBeJNode(StaticType type)
+    {
+        if (_environment.Context.Version < XPathVersion.V40)
+        {
+            return false;
+        }
+
+        foreach (var alternative in type.Alternatives)
+        {
+            if (alternative.Kind is StaticItemKind.Item or StaticItemKind.AnyNode)
             {
                 return true;
             }

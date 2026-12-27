@@ -25,7 +25,8 @@ public class JNodePathTests
     private static (CompiledExpression? Compiled, XPathDiagnostic Diagnostic) Compile(
         string query,
         XPathVersion version,
-        string? defaultElementNamespace = null
+        string? defaultElementNamespace = null,
+        bool staticTyping = false
     )
     {
         if (!XPathParser.TryParse(query.AsSpan(), version, out var syntax, out var diagnostic))
@@ -36,6 +37,7 @@ public class JNodePathTests
         var builder = XPathStaticContext
             .Default.ToBuilder()
             .WithVersion(version)
+            .WithStaticTyping(staticTyping)
             .WithNamespace("fn", FnNamespace)
             .WithNamespace("map", "http://www.w3.org/2005/xpath-functions/map")
             .WithNamespace("array", "http://www.w3.org/2005/xpath-functions/array")
@@ -544,5 +546,26 @@ public class JNodePathTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(Code(query)).IsEqualTo(code);
+    }
+
+    // Static typing must not infer XNodes for a step that may start at a JNode (#3159). Only compiled: the lookup operator on a
+    // JNode is evaluated by #3147.
+    [Test]
+    [Arguments("(jtree([ map { 'a': 1 } ])/child::*)?a")]
+    [Arguments("(jtree([ map { 'a': 1 } ])/*)?a")]
+    [Arguments("(jtree(map { 'a': map { 'b': 1 } })/a)?b")]
+    [Arguments("(jtree([ map { 'a': 1 } ])/descendant::node())?a")]
+    [Arguments("(jtree([ map { 'a': 1 } ])//*[?a])?a")]
+    [Arguments("(jtree([ map { 'a': 1 } ])/child::*/self::node())?a")]
+    [Arguments("(jtree([ map { 'a': 1 } ])/child::*/a/parent::*)?a")]
+    [Arguments("(jtree([ map { 'a': 1 } ])/child::*/a/ancestor::node())?a")]
+    [Arguments("jtree([ map { 'a': 1 } ])/child::* ! (/)?a")]
+    [Arguments("jtree([ map { 'a': 1 } ])/child::* ! (/child::*)?a")]
+    public async Task Compile_StaticTyping_StepFromJNode_IsNotTypedAsXNodes(string query)
+    {
+        var (compiled, diagnostic) = Compile(query, XPathVersion.V40, staticTyping: true);
+
+        await Assert.That(diagnostic.QName.LocalName).IsNullOrEmpty();
+        await Assert.That(compiled).IsNotNull();
     }
 }
