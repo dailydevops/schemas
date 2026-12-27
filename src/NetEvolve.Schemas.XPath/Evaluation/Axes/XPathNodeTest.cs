@@ -20,9 +20,17 @@ internal readonly struct XPathNodeTest
     private readonly string? _local;
     private readonly string? _namespaceUri;
     private readonly bool _requireDocumentElement;
+    private readonly XPathNameForm _nameForm;
 
-    private XPathNodeTest(XPathNodeTestKind kind, string? local, string? namespaceUri, bool requireDocumentElement)
+    private XPathNodeTest(
+        XPathNodeTestKind kind,
+        string? local,
+        string? namespaceUri,
+        bool requireDocumentElement,
+        XPathNameForm nameForm = XPathNameForm.None
+    )
     {
+        _nameForm = nameForm;
         _kind = kind;
         _local = local;
         _namespaceUri = namespaceUri;
@@ -32,18 +40,25 @@ internal readonly struct XPathNodeTest
     /// <summary>Gets the kind of the test.</summary>
     public XPathNodeTestKind Kind => _kind;
 
+    /// <summary>Gets how the test came about: a name test or wildcard of a step (which selects JNodes by key), an unprefixed one of them (which selects the string key whatever the default element namespace is), or a kind test such as <c>element()</c> (which selects no JNode) (XPath 4.0, "Selectors for JNodes").</summary>
+    /// <returns>The form.</returns>
+    public XPathNameForm NameForm() => _nameForm;
+
     /// <summary>Returns the parts of the test, for a holder that keeps them in fields of its own and rebuilds the test with <see cref="FromParts"/>.</summary>
     /// <param name="kind">The kind.</param>
     /// <param name="local">The local name, or the target of a processing instruction test; <see langword="null"/> for any.</param>
     /// <param name="namespaceUri">The namespace URI, <see langword="null"/> for any.</param>
     /// <param name="requireDocumentElement">Whether a document test names the element of the document.</param>
+    /// <param name="nameForm">How a name test came about.</param>
     internal void Deconstruct(
         out XPathNodeTestKind kind,
         out string? local,
         out string? namespaceUri,
-        out bool requireDocumentElement
+        out bool requireDocumentElement,
+        out XPathNameForm nameForm
     )
     {
+        nameForm = _nameForm;
         kind = _kind;
         local = _local;
         namespaceUri = _namespaceUri;
@@ -55,13 +70,15 @@ internal readonly struct XPathNodeTest
     /// <param name="local">The local name.</param>
     /// <param name="namespaceUri">The namespace URI.</param>
     /// <param name="requireDocumentElement">Whether a document test names the element of the document.</param>
+    /// <param name="nameForm">How a name test came about.</param>
     /// <returns>The test.</returns>
     internal static XPathNodeTest FromParts(
         XPathNodeTestKind kind,
         string? local,
         string? namespaceUri,
-        bool requireDocumentElement
-    ) => new(kind, local, namespaceUri, requireDocumentElement);
+        bool requireDocumentElement,
+        XPathNameForm nameForm = XPathNameForm.None
+    ) => new(kind, local, namespaceUri, requireDocumentElement, nameForm);
 
     /// <summary>Gets <c>node()</c>.</summary>
     public static XPathNodeTest AnyNode => new(XPathNodeTestKind.AnyNode, null, null, false);
@@ -310,7 +327,15 @@ internal readonly struct XPathNodeTest
         };
         return isNamespace ? Namespace(local, namespaceUri)
             : isAttribute ? Attribute(local, namespaceUri)
-            : Element(local, namespaceUri);
+            : new XPathNodeTest(
+                XPathNodeTestKind.Element,
+                local,
+                namespaceUri,
+                false,
+                name.Kind == NameTestKind.QualifiedName && name.Prefix is null && name.NamespaceUri is null
+                    ? XPathNameForm.Unprefixed
+                    : XPathNameForm.Name
+            );
     }
 
     // element(*), element(), attribute(*) and attribute() carry no name.

@@ -616,7 +616,7 @@ internal ref partial struct ExpressionParser
         token.Kind == XPathTokenKind.Name
         && (
             (_v30 && TextOf(token) is "namespace-node")
-            || (_v40 && TextOf(token) is "xnode")
+            || (_v40 && TextOf(token) is "xnode" or "jnode")
             || TextOf(token)
                 is "node"
                     or "text"

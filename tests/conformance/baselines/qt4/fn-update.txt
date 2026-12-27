@@ -204,7 +204,6 @@ fn-update/fn-update-map-072
 fn-update/fn-update-map-080
 fn-update/fn-update-map-081
 fn-update/fn-update-map-082
-fn-update/fn-update-mixed-001
 fn-update/fn-update-mixed-002
 fn-update/fn-update-mixed-003
 fn-update/fn-update-mixed-004

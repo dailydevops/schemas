@@ -256,6 +256,12 @@ internal ref partial struct ExpressionParser
                     NormalizeBracedUri(braced.Slice(2, braced.Length - 4))
                 );
             case XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName:
+                if (_v40 && PeekKind() == XPathTokenKind.LeftParen && IsName(token, "jnode"))
+                {
+                    var jnode = ParseJNodeType();
+                    return new JNodeKindTest(jnode.Location, jnode);
+                }
+
                 if (PeekKind() == XPathTokenKind.LeftParen && IsKindTestName(token))
                 {
                     return ParseKindTest();

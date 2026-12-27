@@ -388,6 +388,8 @@ internal readonly struct ItemTypeMatcher
                 return new(ItemTypeKind.AnyGNode, default, default);
             case AnyXNodeTest:
                 return new(ItemTypeKind.AnyNode, default, default);
+            case JNodeKindTest jnodeTest:
+                return Bind(jnodeTest.Type, context);
             default:
                 // text(), comment(), processing-instruction(), and document-node() carry no name or type.
                 return new(ItemTypeKind.Node, ToNodeTest(test, context), default);

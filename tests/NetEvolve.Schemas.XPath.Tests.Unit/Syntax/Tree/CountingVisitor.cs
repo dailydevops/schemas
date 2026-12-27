@@ -90,6 +90,8 @@ internal sealed class CountingVisitor : SyntaxVisitor
 
     public override void VisitJNodeType(JNodeType node) => Count(node);
 
+    public override void VisitJNodeKindTest(JNodeKindTest node) => Count(node);
+
     public override void VisitDocumentTest(DocumentTest node) => Count(node);
 
     public override void VisitTextTest(TextTest node) => Count(node);

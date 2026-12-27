@@ -33,6 +33,8 @@ internal class AxisPathStep : PathStep
     private readonly byte _axis;
     private readonly byte _testKind;
     private readonly bool _testRequiresDocumentElement;
+    private readonly XPathNameForm _testNameForm;
+    private bool _implicitJTree;
 
     // Either the 40-byte matcher of element(N, T), attribute(N, T), and schema tests behind a reference (a StrongBox), or the filter of an
     // XPath 4.0 union or dynamic node test (a StepNodeFilter), or null: a step has at most one of them, and name and kind tests have none.
@@ -55,7 +57,13 @@ internal class AxisPathStep : PathStep
         ArgumentNullException.ThrowIfNull(predicates);
 
         _axis = (byte)axis;
-        test.Deconstruct(out var kind, out _testLocal, out _testNamespace, out _testRequiresDocumentElement);
+        test.Deconstruct(
+            out var kind,
+            out _testLocal,
+            out _testNamespace,
+            out _testRequiresDocumentElement,
+            out _testNameForm
+        );
         _testKind = (byte)kind;
         _special = typed.HasValue ? new StrongBox<ItemTypeMatcher>(typed.GetValueOrDefault()) : null;
         _predicates = predicates;
@@ -84,6 +92,15 @@ internal class AxisPathStep : PathStep
     /// <summary>Gets the compiled form of the only predicate of the step, <see langword="null"/> for a step without one.</summary>
     /// <remarks>Only <see cref="CompiledAxisPathStep"/> and <see cref="LogicalAxisPathStep"/> have one, so a step without it pays nothing.</remarks>
     public virtual CompiledNodePredicate? Compiled => null;
+
+    /// <summary>Lets a map or an array that the step finds as an item of its context value become the root of a new tree of JNodes, as by <c>fn:jtree</c> (XPath 4.0, axis steps); the lowering calls it under V40.</summary>
+    /// <returns>The step.</returns>
+    /// <remarks>A method and not a property: the characterization of the lowered trees renders the properties of the nodes, and this is not part of what a step means before XPath 4.0.</remarks>
+    public AxisPathStep WithImplicitJTree()
+    {
+        _implicitJTree = true;
+        return this;
+    }
 
     /// <summary>Gets a value indicating whether no predicate can select by position, see <see cref="NonPositionalPredicates"/>; set by the lowering.</summary>
     /// <remarks>Such a predicate decides for each node alone, so a truth test may evaluate it node by node and stop at the first node that passes.</remarks>
@@ -161,6 +178,7 @@ internal class AxisPathStep : PathStep
             ? new CutoffAxisPathStep(Axis, Test, GetTyped(), predicates, value)
             : Create(Axis, Test, GetTyped(), predicates);
         step.NodeFilter = NodeFilter;
+        step._implicitJTree = _implicitJTree;
         return step;
     }
 
@@ -184,7 +202,13 @@ internal class AxisPathStep : PathStep
 
     /// <summary>Gets the node test.</summary>
     public XPathNodeTest Test =>
-        XPathNodeTest.FromParts((XPathNodeTestKind)_testKind, _testLocal, _testNamespace, _testRequiresDocumentElement);
+        XPathNodeTest.FromParts(
+            (XPathNodeTestKind)_testKind,
+            _testLocal,
+            _testNamespace,
+            _testRequiresDocumentElement,
+            _testNameForm
+        );
 
     /// <summary>Gets a value indicating whether the step is a plain axis and node test: no predicate, no cutoff, and no type name to check.</summary>
     public bool IsPlain => _predicates.Length == 0 && _special is null && Cutoff is null;
@@ -267,6 +291,12 @@ internal class AxisPathStep : PathStep
     {
         if (!input.TryGetNode(out var node))
         {
+            if (JNodePaths.TryGetOrigin(input, _implicitJTree, out var origin))
+            {
+                ProcessJNode(context, origin, ref state, ref delivered, ref results, limit);
+                return;
+            }
+
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0020);
         }
 
@@ -323,6 +353,71 @@ internal class AxisPathStep : PathStep
         }
 
         context.Charge(visited - charged);
+        if (direct)
+        {
+            return;
+        }
+
+        cutoff?.Apply(ref delivered);
+        if (_predicates.Length > 0)
+        {
+            PredicateFilter.Apply(context, _predicates, ref delivered);
+        }
+
+        results.AddRange(delivered.Items);
+    }
+
+    // The walk of the axis from a JNode: the node test is the key selector, the filter and the type name decide as for XNodes, and the
+    // cutoff and the predicates count positions in the order of the axis.
+    private void ProcessJNode(
+        XPathEvaluationContext context,
+        XdmJNode origin,
+        ref BindingState state,
+        ref XdmItemList delivered,
+        ref XdmItemList results,
+        int limit
+    )
+    {
+        var test = Test;
+        var cutoff = Cutoff;
+        var direct = cutoff is null && _predicates.Length == 0;
+        ref var target = ref direct ? ref results : ref delivered;
+        var stop =
+            cutoff is { } budgeted ? budgeted.Budget
+            : limit <= 0 ? 0
+            : direct ? limit
+            : limit - results.Count;
+        if (!direct)
+        {
+            delivered.Clear();
+        }
+
+        var typed = _special as StrongBox<ItemTypeMatcher>;
+        context.Charge(1);
+        foreach (var candidate in JNodeAxisWalker.Walk(origin, Axis))
+        {
+            context.Charge(1);
+            if (!JNodeStepTest.Matches(in test, candidate))
+            {
+                continue;
+            }
+
+            var current = XdmItem.FromJNode(new XPathJNode(candidate));
+            if (
+                (
+                    typed is null
+                    || typed.Value.Matches(current, context.Annotations, ref state.TypedTree, ref state.TypedMatcher)
+                ) && (state.Run is null || state.Run.Matches(context, current))
+            )
+            {
+                target.Add(current);
+                if (stop > 0 && target.Count >= stop)
+                {
+                    break;
+                }
+            }
+        }
+
         if (direct)
         {
             return;

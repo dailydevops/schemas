@@ -40,6 +40,9 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
     private int _limit;
 
+    // Under V40 a map or an array as the start of a path, or as the result of a step, becomes the root of a new tree of JNodes.
+    private bool _implicitJTree;
+
     // The steps of a path whose truth is all that is asked, in any order: axis steps without a type name or cutoff whose predicates cannot select by position.
     // Null when a step is of another kind. When _isDirect is set the path needs no list pipeline either (plain axis steps whose results need no ordering),
     // and these are the steps of its direct walk.
@@ -94,7 +97,17 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     /// <summary>Creates the same path over other steps.</summary>
     /// <param name="steps">The steps.</param>
     /// <returns>The path.</returns>
-    public PathNode WithSteps(PathStep[] steps) => new(Root, steps, _location) { _limit = _limit };
+    public PathNode WithSteps(PathStep[] steps) =>
+        new(Root, steps, _location) { _limit = _limit, _implicitJTree = _implicitJTree };
+
+    /// <summary>Lets a map or an array at the start of the path, or as the result of a step, become the root of a tree of JNodes, as by <c>fn:jtree</c>; the lowering calls it under V40.</summary>
+    /// <returns>The path.</returns>
+    /// <remarks>A method and not a property: the characterization of the lowered trees renders the properties of the nodes, and this is not part of what a path means before XPath 4.0.</remarks>
+    public PathNode WithImplicitJTree()
+    {
+        _implicitJTree = true;
+        return this;
+    }
 
     /// <summary>Lets the path stop reading once it has delivered a prefix of its result.</summary>
     /// <param name="limit">The number of result nodes that is needed, at least one.</param>
@@ -146,7 +159,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
         var limit = context.Limits.MaxSequenceSize;
         var current = new XdmItemList(limit, _location);
-        if (_isDirect)
+        if (_isDirect && StartsAtXNode(context))
         {
             var outer = _filtered ? context.Focus : default;
             try
@@ -191,7 +204,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         // Whether a node exists does not depend on order or duplicates, so a path that needs a sort for its nodes still stops at the first one.
         // A predicate that cannot select by position decides for each node alone, so the walk evaluates it per node and stops at the first node
         // that passes every predicate; the focus of a predicate is its node, at position one of one, which such a predicate never reads.
-        if (_existence is not null)
+        if (_existence is not null && StartsAtXNode(context))
         {
             var found = default(XdmItemList);
             var outer = context.Focus;
@@ -232,7 +245,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (_isDirect)
+        if (_isDirect && StartsAtXNode(context))
         {
             var outer = _filtered ? context.Focus : default;
             try
@@ -277,7 +290,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         }
         else
         {
-            current.Add(XdmItem.FromNode(GetRoot(context)));
+            current.Add(GetRootItem(context));
         }
 
         for (; index < _steps.Length; index++)
@@ -522,6 +535,26 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
             );
     }
 
+    // The direct walk and the walk for a truth test read the rows of an XML tree: they start at an XNode. A context item that is no XNode takes the list pipeline,
+    // which knows JNodes; an absent context item raises its error in either.
+    private static bool StartsAtXNode(XPathEvaluationContext context) =>
+        context.ContextItem is not { } item || item.IsNode;
+
+    // The start of an absolute path: the root of the tree of an XNode, which has to be a document node; of a JNode, the root of its tree; of a map or an array,
+    // a new root (XPath 4.0: fn:root(.) treat as (document-node() | jnode()), where a map or an array is first converted by fn:jtree).
+    private XdmItem GetRootItem(XPathEvaluationContext context)
+    {
+        var item = context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
+        if (item.IsNode)
+        {
+            return XdmItem.FromNode(GetRoot(context));
+        }
+
+        return JNodePaths.TryGetOrigin(item, _implicitJTree, out var origin)
+            ? JNodePaths.ToItem(JNodeAxisWalker.Root(origin))
+            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0020);
+    }
+
     // fn:root(.) treat as document-node() (XPath 2.0, 3.2, leading slash).
     private static XPathNode GetRoot(XPathEvaluationContext context)
     {
@@ -548,11 +581,16 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
             return;
         }
 
+        if (_implicitJTree && index != _steps.Length - 1)
+        {
+            ConvertMapsAndArrays(ref results);
+        }
+
         var items = results.Items;
         var nodes = 0;
         for (var i = 0; i < items.Length; i++)
         {
-            if (items[i].IsNode)
+            if (items[i].IsGNode)
             {
                 nodes++;
             }
@@ -572,10 +610,36 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         }
     }
 
+    // The maps and arrays of a step before the last are converted to roots, as by fn:jtree; a root has its own identity each time.
+    private static void ConvertMapsAndArrays(ref XdmItemList results)
+    {
+        var span = results.AsSpan();
+        for (var i = 0; i < span.Length; i++)
+        {
+            if (!span[i].IsGNode && JNodePaths.TryGetOrigin(span[i], true, out var root))
+            {
+                span[i] = JNodePaths.ToItem(root);
+            }
+        }
+    }
+
     private static void Normalize(ref XdmItemList results, XPathOrderRequirement requirement)
     {
         if (requirement == XPathOrderRequirement.None || results.Count < 2)
         {
+            return;
+        }
+
+        // JNodes order by their own rules, and a list of both kinds puts the XNodes first.
+        if (GNodeOrder.HasJNode(results.Items))
+        {
+            var sorted = GNodeOrder.SortDistinct(results.Items);
+            results.Clear();
+            for (var i = 0; i < sorted.Count; i++)
+            {
+                results.Add(sorted[i]);
+            }
+
             return;
         }
 

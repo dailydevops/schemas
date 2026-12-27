@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -64,10 +65,12 @@ internal sealed class DynamicNodeFilter : StepNodeFilter
         private readonly XdmNodeKind _principal;
         private readonly List<string> _locals = [];
         private readonly List<XsdQName> _qualified = [];
+        private readonly XdmSequence _keys;
 
         public Run(XdmNodeKind principal, XdmSequence names)
         {
             _principal = principal;
+            _keys = names;
             for (var i = 0; i < names.Count; i++)
             {
                 var item = names[i];
@@ -90,6 +93,26 @@ internal sealed class DynamicNodeFilter : StepNodeFilter
 
         public override bool Matches(XPathEvaluationContext context, in XdmItem candidate)
         {
+            // A JNode passes when its key is equal to one of the items under fn:atomic-equal (XPath 4.0, "Selectors for JNodes").
+            if (candidate.TryGetJNode(out var jnode))
+            {
+                if (jnode.Key is not { } key)
+                {
+                    return false;
+                }
+
+                context.Charge(_keys.Count);
+                for (var i = 0; i < _keys.Count; i++)
+                {
+                    if (MapKeys.SameKey(in key, _keys[i]))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
             if (
                 (_locals.Count == 0 && _qualified.Count == 0)
                 || !candidate.TryGetNode(out var node)

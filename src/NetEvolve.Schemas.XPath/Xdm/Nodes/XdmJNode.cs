@@ -24,13 +24,27 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// children and every descendant of a child before the next sibling. Trees order by the identity of the tree and never interleave
 /// (decision 4 of #3011).
 /// </para>
-/// Limitation: a JNode reached by the <c>item</c> axis, which is not a child of its parent, needs its own position slot; the axis is slice 3 of #3011.
+/// <para>
+/// A JNode reached by the <c>item</c> axis is not a child of its parent: it takes the position slot zero, after the parent and before
+/// the first child, and it is never the same node as a child with the same key (the child has the member as its value, the item
+/// node the value of the parent). Limitation: the draft says that a non-root JNode is identical to another when the parents are
+/// identical and the keys are equal; applied literally that makes the item node of an array JNode the same node as its first
+/// member, which contradicts the ordering rule, so the ordering rule wins here.
+/// </para>
 /// </remarks>
 internal sealed class XdmJNode
 {
     private static long s_nextTreeId;
 
-    private XdmJNode(XdmJNode? parent, XdmItem? key, XdmSequence value, long treeId, int position, int depth)
+    private XdmJNode(
+        XdmJNode? parent,
+        XdmItem? key,
+        XdmSequence value,
+        long treeId,
+        int position,
+        int depth,
+        bool isItemAxisChild = false
+    )
     {
         Parent = parent;
         Key = key;
@@ -38,6 +52,7 @@ internal sealed class XdmJNode
         TreeId = treeId;
         Position = position;
         Depth = depth;
+        IsItemAxisChild = isItemAxisChild;
     }
 
     /// <summary>Gets the parent (<c>jparent</c>), <see langword="null"/> for a root.</summary>
@@ -54,6 +69,9 @@ internal sealed class XdmJNode
 
     /// <summary>Gets the one-based position among the children of the parent, zero for a root.</summary>
     internal int Position { get; }
+
+    /// <summary>Gets a value indicating whether the node was reached by the <c>item</c> axis: its parent is the origin, but it is not a child of it.</summary>
+    internal bool IsItemAxisChild { get; }
 
     /// <summary>Gets the number of ancestors, zero for a root.</summary>
     internal int Depth { get; }
@@ -128,6 +146,29 @@ internal sealed class XdmJNode
         }
     }
 
+    /// <summary>Produces the nodes of the <c>item</c> axis: for a sequence of two or more items the children; for an empty value none; otherwise one node with the key one, the value of this node, and this node as parent, which is not a child.</summary>
+    /// <returns>The nodes in document order.</returns>
+    internal IEnumerable<XdmJNode> ItemAxis()
+    {
+        var count = Value.Count;
+        if (count == 0)
+        {
+            yield break;
+        }
+
+        if (count > 1)
+        {
+            foreach (var child in Children())
+            {
+                yield return child;
+            }
+
+            yield break;
+        }
+
+        yield return new XdmJNode(this, XdmItem.FromInteger(1), Value, TreeId, 0, Depth + 1, isItemAxisChild: true);
+    }
+
     /// <summary>Determines whether another node is the same node (the <see langword="is"/> operator).</summary>
     /// <param name="other">The other node.</param>
     /// <returns><see langword="true"/> when both are the same node.</returns>
@@ -153,7 +194,7 @@ internal sealed class XdmJNode
                 return true;
             }
 
-            if (!MapKeys.SameKey(left.Key!.Value, right.Key!.Value))
+            if (left.IsItemAxisChild != right.IsItemAxisChild || !MapKeys.SameKey(left.Key!.Value, right.Key!.Value))
             {
                 return false;
             }
@@ -172,7 +213,7 @@ internal sealed class XdmJNode
         var hash = TreeId.GetHashCode();
         for (var node = this; node.Parent is not null; node = node.Parent)
         {
-            hash = unchecked((hash * 31) + MapKeys.Hash(node.Key!.Value));
+            hash = unchecked((hash * 31) + MapKeys.Hash(node.Key!.Value) + (node.IsItemAxisChild ? 1 : 0));
         }
 
         return hash;
@@ -196,25 +237,25 @@ internal sealed class XdmJNode
         // Bring the deeper node up to the depth of the other; the nodes meet at their closest common ancestor.
         var left = this;
         var right = other;
-        var leftBelow = 0;
-        var rightBelow = 0;
+        var leftClimbed = false;
+        var rightClimbed = false;
         while (left.Depth > right.Depth)
         {
-            leftBelow = left.Position;
+            leftClimbed = true;
             left = left.Parent!;
         }
 
         while (right.Depth > left.Depth)
         {
-            rightBelow = right.Position;
+            rightClimbed = true;
             right = right.Parent!;
         }
 
         if (left.IsSameNode(right))
         {
             // One node is an ancestor-or-self of the other: the ancestor comes first.
-            return leftBelow == 0 && rightBelow == 0 ? 0
-                : leftBelow == 0 ? -1
+            return !leftClimbed && !rightClimbed ? 0
+                : !leftClimbed ? -1
                 : 1;
         }
 
@@ -224,6 +265,7 @@ internal sealed class XdmJNode
             right = right.Parent!;
         }
 
+        // Siblings: the item node has the position zero, before the first child.
         return left.Position.CompareTo(right.Position);
     }
 
