@@ -3,7 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 using System;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
+using NetEvolve.Schemas.Schematron.Loading;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.Xml.Model.Traversal;
+using NetEvolve.Schemas.XPath.XInclude;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.XIncludeFixture;
 
 /// <summary>The declaration facts of the attributes of the including document survive the resolution (#880).</summary>
@@ -23,7 +24,7 @@ public class XIncludeAttributeFactsTests
     private static XmlNode Resolve(string xml, FakeResources resources)
     {
         var problems = new FakeProblemSink();
-        var resolver = new XIncludeResolver(resources, ValidationLimits.Default);
+        var resolver = new XIncludeResolver(resources, ValidationLimits.Default, IncludeProblems.Codes);
         var ok = resolver.TryResolve(LoadWithDtd(xml), RootUri, problems, CancellationToken.None, out var result);
         return ok ? result : throw new InvalidOperationException("The resolution must succeed.");
     }
@@ -75,7 +76,7 @@ public class XIncludeAttributeFactsTests
         // The tag of f is flushed with its held attribute; the reader then reports facts for the declaration on g.
         const string xml =
             $"<!DOCTYPE r [<!ATTLIST f i ID #IMPLIED>]><r xmlns:xi=\"{Xi}\"><xi:include href=\"missing.xml\" xmlns:p=\"urn:p\"><xi:fallback><f i=\"n1\"><g xmlns:q=\"urn:q\"/></f></xi:fallback></xi:include></r>";
-        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default);
+        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default, IncludeProblems.Codes);
         using var run = new XIncludeRun(resolver, new FakeProblemSink(), RootUri, null, cancellationToken);
         var sink = new DeclarationInfoSink(run);
 

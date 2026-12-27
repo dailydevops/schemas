@@ -1,7 +1,6 @@
-namespace NetEvolve.Schemas.Schematron.Loading.XInclude;
+namespace NetEvolve.Schemas.XPath.XInclude;
 
 using System.Collections.Generic;
-using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 
@@ -46,9 +45,9 @@ internal sealed class IncludeState
     internal bool Failed { get; private set; }
 
     /// <summary>Gets the resource error, meaningful when <see cref="Failed"/> is <see langword="true"/>.</summary>
-    internal SchematronProblem Problem { get; private set; }
+    internal XIncludeProblem Problem { get; private set; }
 
-    internal void Fail(in SchematronProblem problem)
+    internal void Fail(in XIncludeProblem problem)
     {
         Failed = true;
         Problem = problem;

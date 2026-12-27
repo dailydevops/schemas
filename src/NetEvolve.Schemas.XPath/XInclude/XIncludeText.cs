@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Loading.XInclude;
+namespace NetEvolve.Schemas.XPath.XInclude;
 
 using System;
 using System.Runtime.InteropServices;
@@ -327,12 +327,14 @@ internal static class XIncludeText
     /// <summary>Decodes the content.</summary>
     /// <param name="content">The bytes of the resource.</param>
     /// <param name="encoding">The value of the <c>encoding</c> attribute, or <see langword="null"/> to detect it.</param>
+    /// <param name="codes">The codes of the host.</param>
     /// <param name="text">The text.</param>
     /// <param name="code">The failure code when the result is <see langword="false"/>.</param>
     /// <returns><see langword="true"/> when the content is decoded and holds only characters XML allows.</returns>
     internal static bool TryDecode(
         ReadOnlyMemory<byte> content,
         string? encoding,
+        XIncludeCodes codes,
         out string text,
         out DiagnosticCode code
     )
@@ -346,7 +348,7 @@ internal static class XIncludeText
         code = default;
         if (!TrySelect(content.Span, encoding, out var selected, out var skip, out var kind))
         {
-            code = SchematronDiagnosticCodes.Unsupported;
+            code = codes.Unsupported;
             return false;
         }
 
@@ -362,7 +364,7 @@ internal static class XIncludeText
         }
         catch (DecoderFallbackException)
         {
-            code = SchematronDiagnosticCodes.ModuleInvalid;
+            code = codes.ModuleInvalid;
             return false;
         }
 
@@ -371,7 +373,7 @@ internal static class XIncludeText
             if (c < 0x20 && c != '\t' && c != '\n' && c != '\r' || c == 0xFFFE || c == 0xFFFF)
             {
                 text = string.Empty;
-                code = SchematronDiagnosticCodes.ModuleInvalid;
+                code = codes.ModuleInvalid;
                 return false;
             }
         }

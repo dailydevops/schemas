@@ -1,9 +1,9 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 
 using NetEvolve.Schemas.Resources;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
+using NetEvolve.Schemas.XPath.XInclude;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.XIncludeFixture;
 
 public class XIncludeXPointerTests

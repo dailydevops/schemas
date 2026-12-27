@@ -1,10 +1,11 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 
 using System.Threading;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
+using NetEvolve.Schemas.Schematron.Loading;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using NetEvolve.Schemas.Testing.Allocations;
+using NetEvolve.Schemas.XPath.XInclude;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.XIncludeFixture;
 
 /// <summary>A document without an <c>xi:include</c> element and without a system identifier resolves to the content it already has.</summary>
@@ -33,7 +34,7 @@ public class XIncludeNoIncludeTests
     [Test]
     public async Task Run_WithoutSystemId_AndNoIncludeElement_AllocatesLittle()
     {
-        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default);
+        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default, IncludeProblems.Codes);
         var document = Load(Plain);
         var problems = new FakeProblemSink();
 

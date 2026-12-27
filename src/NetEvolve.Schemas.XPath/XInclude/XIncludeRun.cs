@@ -1,10 +1,9 @@
-namespace NetEvolve.Schemas.Schematron.Loading.XInclude;
+namespace NetEvolve.Schemas.XPath.XInclude;
 
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Resources.Default;
-using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
@@ -28,7 +27,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
     private const int MinElementLength = 4;
 
     private readonly XIncludeResolver _owner;
-    private readonly IProblemSink _problems;
+    private readonly IXIncludeProblemSink _problems;
     private readonly CancellationToken _cancellationToken;
     private readonly XmlTreeBuilder _builder;
     private readonly List<Frame> _stack = [];
@@ -69,7 +68,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
 
     internal XIncludeRun(
         XIncludeResolver owner,
-        IProblemSink problems,
+        IXIncludeProblemSink problems,
         string? systemId,
         string? documentUri,
         CancellationToken cancellationToken
@@ -440,9 +439,9 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         new(_base, position.Line, position.Column, position.CharOffset);
 
     private void Fail(DiagnosticCode code, string message, XmlPosition position) =>
-        Fail(new SchematronProblem(code, message, At(position)));
+        Fail(new XIncludeProblem(code, message, At(position)));
 
-    private void Fail(in SchematronProblem problem)
+    private void Fail(in XIncludeProblem problem)
     {
         _failed = true;
         _problems.Add(in problem);
@@ -492,7 +491,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
             if (_stack.Count > 0 && Top.Kind == FrameKind.Include)
             {
                 Fail(
-                    SchematronDiagnosticCodes.ElementMisplaced,
+                    _owner.Codes.ElementMisplaced,
                     "An xi:include element is only allowed in the xi:fallback child of an xi:include element.",
                     position
                 );
@@ -524,7 +523,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
             else if (include is null || include.HasFallback)
             {
                 Fail(
-                    SchematronDiagnosticCodes.ElementMisplaced,
+                    _owner.Codes.ElementMisplaced,
                     "An xi:fallback element must be the only xi:fallback child of an xi:include element.",
                     position
                 );
@@ -538,7 +537,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         else
         {
             Fail(
-                SchematronDiagnosticCodes.ElementUnknown,
+                _owner.Codes.ElementUnknown,
                 "The element is in the XInclude namespace, which has only xi:include and xi:fallback.",
                 position
             );
@@ -587,7 +586,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         if (include.XPointer is not null && text)
         {
             Fail(
-                SchematronDiagnosticCodes.AttributeInvalid,
+                _owner.Codes.AttributeInvalid,
                 "The xpointer attribute of xi:include must not be used with parse='text'.",
                 include.Position
             );
@@ -595,7 +594,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         else if (!text && !string.Equals(parse, "xml", StringComparison.Ordinal))
         {
             Fail(
-                SchematronDiagnosticCodes.AttributeInvalid,
+                _owner.Codes.AttributeInvalid,
                 $"The parse attribute of xi:include must be 'xml' or 'text', not '{parse}'.",
                 include.Position
             );
@@ -603,7 +602,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         else if (include.Accept is not null && !IsPrintableAscii(include.Accept))
         {
             Fail(
-                SchematronDiagnosticCodes.AttributeInvalid,
+                _owner.Codes.AttributeInvalid,
                 "The accept attribute of xi:include must only hold the characters #x20 through #x7E.",
                 include.Position
             );
@@ -611,18 +610,14 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         else if (include.AcceptLanguage is not null && !IsPrintableAscii(include.AcceptLanguage))
         {
             Fail(
-                SchematronDiagnosticCodes.AttributeInvalid,
+                _owner.Codes.AttributeInvalid,
                 "The accept-language attribute of xi:include must only hold the characters #x20 through #x7E.",
                 include.Position
             );
         }
         else if (include.Href is null && include.XPointer is null)
         {
-            Fail(
-                SchematronDiagnosticCodes.AttributeMissing,
-                "The xi:include element has no href attribute.",
-                include.Position
-            );
+            Fail(_owner.Codes.AttributeMissing, "The xi:include element has no href attribute.", include.Position);
         }
         else if (include.XPointer is not null && string.IsNullOrEmpty(include.Href))
         {
@@ -643,7 +638,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         else if (include.Href.AsSpan().IndexOf('#') >= 0)
         {
             Fail(
-                SchematronDiagnosticCodes.Unsupported,
+                _owner.Codes.Unsupported,
                 $"The reference '{include.Href}' has a fragment identifier, which is not supported yet.",
                 include.Position
             );
@@ -668,13 +663,13 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
     }
 
     /// <summary>Parses the pointer before the load: a syntax error is a resource error.</summary>
-    private static bool PreparePointer(IncludeState include, DocumentLocation at)
+    private bool PreparePointer(IncludeState include, DocumentLocation at)
     {
         if (!XPointerExpression.TryParse(include.XPointer!, out var pointer, out var error))
         {
             include.Fail(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.ModuleInvalid,
+                new XIncludeProblem(
+                    _owner.Codes.ModuleInvalid,
                     $"The xpointer '{include.XPointer}' is not valid: {error}",
                     at
                 )
@@ -722,16 +717,16 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
 
     private void IncludeText(IncludeState include, ReadOnlyMemory<byte> content, DocumentLocation at)
     {
-        if (XIncludeText.TryDecode(content, include.Encoding, out var text, out var code))
+        if (XIncludeText.TryDecode(content, include.Encoding, _owner.Codes, out var text, out var code))
         {
             _builder.Text(text.AsSpan(), XmlTextKind.Text);
         }
         else
         {
             include.Fail(
-                new SchematronProblem(
+                new XIncludeProblem(
                     code,
-                    code == SchematronDiagnosticCodes.Unsupported
+                    code == _owner.Codes.Unsupported
                         ? $"The encoding '{include.Encoding}' is not supported."
                         : "The text resource of xi:include cannot be decoded or holds a character XML does not allow.",
                     at
@@ -745,8 +740,8 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         if (IsOnPath(systemId))
         {
             Fail(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.IncludeCycle,
+                new XIncludeProblem(
+                    _owner.Codes.IncludeCycle,
                     $"The reference closes a cycle through the document '{systemId}'.",
                     at
                 )
@@ -761,14 +756,15 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
             );
         }
         else if (
-            !IncludeFetcher.TryParse(
+            !XIncludeFetcher.TryParse(
                 content.Span,
                 "document",
                 systemId,
                 at,
                 out var document,
                 out var problem,
-                IncludeFetcher.EntityOptions(_owner.Limits)
+                _owner.Codes.ModuleInvalid,
+                XIncludeFetcher.EntityOptions(_owner.Limits)
             )
         )
         {
@@ -790,8 +786,8 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         else
         {
             include.Fail(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.ModuleInvalid,
+                new XIncludeProblem(
+                    _owner.Codes.ModuleInvalid,
                     $"The xpointer '{include.XPointer}' addresses no node in the document '{systemId}'.",
                     at
                 )
@@ -812,8 +808,8 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         if (!include.Pointer!.TryEvaluate(_source, _cancellationToken, out var selected))
         {
             include.Fail(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.ModuleInvalid,
+                new XIncludeProblem(
+                    _owner.Codes.ModuleInvalid,
                     $"The xpointer '{include.XPointer}' addresses no node in the including document.",
                     at
                 )
@@ -822,8 +818,8 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         else if (selected.Exists(_active.Contains))
         {
             Fail(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.IncludeCycle,
+                new XIncludeProblem(
+                    _owner.Codes.IncludeCycle,
                     $"The xpointer '{include.XPointer}' includes a node that is being included already.",
                     at
                 )

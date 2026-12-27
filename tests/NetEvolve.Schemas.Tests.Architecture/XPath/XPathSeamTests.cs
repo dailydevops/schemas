@@ -49,6 +49,8 @@ public class XPathSeamTests
         "NetEvolve.Schemas.XPath.Functions.Delta3",
         // The fn:transform runner passes the limits of the evaluation context on to the serializer when it wraps a simplified stylesheet (#2347).
         "NetEvolve.Schemas.XPath.Limits",
+        // The Schematron schema parser resolves xi:include with the XInclude engine, instead of a second engine; the engine reports through its own problem type and codes (#2986).
+        "NetEvolve.Schemas.XPath.XInclude",
     ];
 
     private static readonly string[] AllowedFriends =

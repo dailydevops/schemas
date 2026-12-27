@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Loading.XInclude;
+namespace NetEvolve.Schemas.XPath.XInclude;
 
 using System;
 using System.Globalization;
@@ -6,7 +6,6 @@ using System.Threading;
 using NetEvolve.Schemas;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.Default;
-using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 
@@ -25,11 +24,11 @@ using NetEvolve.Schemas.Xml.Model;
 /// <para>
 /// Codes: a resource that is missing, refused, not well formed, not decodable, or whose reference is invalid is a resource
 /// error, and an <c>xi:fallback</c> child recovers from it; without one the code of the cause is reported at the
-/// <c>xi:include</c> element. A breached limit, an inclusion cycle (<see cref="SchematronDiagnosticCodes.IncludeCycle"/>), a
+/// <c>xi:include</c> element. A breached limit, an inclusion cycle (<see cref="XIncludeCodes.IncludeCycle"/>), a
 /// misplaced or unknown element of the XInclude namespace, and a wrong <c>parse</c> or missing <c>href</c> are fatal: the first
-/// one ends the run. A fragment identifier in <c>href</c> is <see cref="SchematronDiagnosticCodes.Unsupported"/>; <c>xpointer</c> with
+/// one ends the run. A fragment identifier in <c>href</c> is <see cref="XIncludeCodes.Unsupported"/>; <c>xpointer</c> with
 /// <c>parse="text"</c> is an invalid attribute. An <c>xpointer</c> that is malformed, or addresses no node of the resource,
-/// is a resource error with <see cref="SchematronDiagnosticCodes.ModuleInvalid"/>, which includes a pointer of unknown schemes only. An
+/// is a resource error with <see cref="XIncludeCodes.ModuleInvalid"/>, which includes a pointer of unknown schemes only. An
 /// <c>xpointer</c> without <c>href</c>, or with an empty one, addresses the document that holds the <c>xi:include</c> element (the
 /// source infoset); an element that would include itself is an inclusion cycle.
 /// </para>
@@ -58,16 +57,21 @@ internal sealed class XIncludeResolver
 {
     private const string XIncludeNamespace = "http://www.w3.org/2001/XInclude";
 
-    private readonly IncludeFetcher _fetcher;
+    private readonly XIncludeFetcher _fetcher;
     private long _loadedBytes;
 
-    internal XIncludeResolver(IResourceResolver resolver, ValidationLimits limits)
+    internal XIncludeResolver(IResourceResolver resolver, ValidationLimits limits, XIncludeCodes codes)
     {
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(limits);
+        ArgumentNullException.ThrowIfNull(codes);
 
-        _fetcher = new IncludeFetcher(resolver, limits);
+        _fetcher = new XIncludeFetcher(resolver, limits);
+        Codes = codes;
     }
+
+    /// <summary>Gets the codes the host assigns to the problems of this resolver.</summary>
+    internal XIncludeCodes Codes { get; }
 
     internal ValidationLimits Limits => _fetcher.Limits;
 
@@ -81,7 +85,7 @@ internal sealed class XIncludeResolver
     internal bool TryResolve(
         XmlNode document,
         string? systemId,
-        IProblemSink problems,
+        IXIncludeProblemSink problems,
         CancellationToken cancellationToken,
         out XmlNode result
     )
@@ -121,8 +125,8 @@ internal sealed class XIncludeResolver
         }
 
         problems.Add(
-            new SchematronProblem(
-                SchematronDiagnosticCodes.ModuleInvalid,
+            new XIncludeProblem(
+                Codes.ModuleInvalid,
                 "The inclusion leaves "
                     + elements.ToString(CultureInfo.InvariantCulture)
                     + " elements at the top level of the document; exactly one is required.",
@@ -141,7 +145,7 @@ internal sealed class XIncludeResolver
         CancellationToken cancellationToken,
         out ReadOnlyMemory<byte> content,
         out string systemId,
-        out SchematronProblem problem,
+        out XIncludeProblem problem,
         string? accept = null,
         string? acceptLanguage = null
     )
@@ -173,7 +177,7 @@ internal sealed class XIncludeResolver
             return status;
         }
 
-        problem = new SchematronProblem(
+        problem = new XIncludeProblem(
             CoreDiagnosticCodes.ResourceSizeLimitExceeded,
             $"The resources included by xi:include exceed {budget} bytes in total (a quarter of MaxResourceSize).",
             at

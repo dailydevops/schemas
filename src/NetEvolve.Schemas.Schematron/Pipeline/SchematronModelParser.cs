@@ -3,12 +3,12 @@ namespace NetEvolve.Schemas.Schematron.Pipeline;
 using System.Threading;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Schematron.Loading;
-using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Parsing.Core;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.XPath.XInclude;
 
 /// <summary>
 /// The stage Parse (design #137 AP-26): the source is read through the readers of the Xml package into a tree, the
@@ -44,8 +44,16 @@ internal sealed class SchematronModelParser : IModelParser
             return false;
         }
 
-        var inclusion = new XIncludeResolver(_settings.Resolver, _settings.Limits);
-        if (!inclusion.TryResolve(tree.Document, source.SystemId, problems, _cancellationToken, out var document))
+        var inclusion = new XIncludeResolver(_settings.Resolver, _settings.Limits, IncludeProblems.Codes);
+        if (
+            !inclusion.TryResolve(
+                tree.Document,
+                source.SystemId,
+                IncludeProblems.Sink(problems),
+                _cancellationToken,
+                out var document
+            )
+        )
         {
             return false;
         }
