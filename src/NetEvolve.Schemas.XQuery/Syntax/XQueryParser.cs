@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Setters;
@@ -55,9 +56,13 @@ internal static class XQueryParser
 
             // The functions are declared before the body is read, so that their static errors win, and the calls of the module resolve them through the context.
             var functions = UserFunctions.Declare(prolog, applied.StaticContext);
-            var moduleContext = functions is null
-                ? applied.StaticContext
-                : applied.StaticContext.ToBuilder().WithFunctionResolver(functions).Build();
+            var moduleContext = applied.StaticContext;
+            if (functions is not null)
+            {
+                moduleContext = moduleContext.ToBuilder().WithFunctionResolver(functions).Build();
+                DirectConstructorSettings.Copy(applied.StaticContext, moduleContext);
+            }
+
             cursor.SkipBlanks();
 
             if (

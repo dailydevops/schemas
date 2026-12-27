@@ -16,6 +16,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Construction.Core;
+using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 
 /// <summary>
@@ -85,14 +86,25 @@ internal sealed class ComputedConstructorNode : ExecutableNode
 
         using var sink = new XQueryConstructionSink(
             names,
-            XQueryConstructionOptions.Default,
+            DirectConstructorSettings.GetCopyNamespaces(_staticContext),
             context.WorkBudget,
-            context.Limits.MaxSequenceSize
+            context.Limits.MaxSequenceSize,
+            // Only an element and a document node take the static base URI; a parentless attribute, comment, or processing instruction has none.
+            _kind is ComputedConstructorKind.Element or ComputedConstructorKind.Document
+                ? _staticContext.StaticBase.Text
+                : null
         );
         switch (_kind)
         {
             case ComputedConstructorKind.Element:
                 sink.StartElement(ToXmlName(sink, name!.Value));
+
+                // Built on its own, the element has the namespaces of the direct constructors around it in scope, as a direct element has (3.7.4).
+                foreach (var declaration in DirectConstructorSettings.GetEnclosingDeclarations(_staticContext))
+                {
+                    sink.NamespaceDeclaration(declaration.Prefix, declaration.Uri);
+                }
+
                 PushContent(sink, content);
                 sink.EndElement();
                 break;

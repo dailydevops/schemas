@@ -41,7 +41,9 @@ internal static class DirectConstructorLowering
                 InheritedDeclarations(outer, declarations),
                 attributes,
                 content,
-                node.Location
+                node.Location,
+                DirectConstructorSettings.GetCopyNamespaces(scope),
+                scope.StaticBase.Text
             );
         }
         finally

@@ -1,3 +1,2 @@
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-18
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-25
 fn-in-scope-prefixes/K2-InScopePrefixesFunc-5

@@ -32,4 +32,3 @@ prod-DirectConstructor/K2-DirectConOther-50
 prod-DirectConstructor/K2-DirectConOther-51
 prod-DirectConstructor/K2-DirectConOther-53
 prod-DirectConstructor/K2-DirectConOther-54
-prod-DirectConstructor/K2-DirectConOther-66

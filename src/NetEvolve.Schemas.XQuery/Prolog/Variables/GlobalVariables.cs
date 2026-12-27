@@ -8,6 +8,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -119,6 +120,7 @@ internal sealed class GlobalVariables
             // The type is known to the matcher; the static context takes none, because the engine does no static typing of variables.
             _ = builder.WithVariable(variable.Name, variable.Slot);
             current = builder.Build();
+            DirectConstructorSettings.Copy(context, current);
         }
 
         return new GlobalVariables(variables, current);
