@@ -2,7 +2,6 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Functions;
 
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
@@ -50,12 +49,23 @@ internal sealed class XsltUserFunction : XPathFunction
 
     // A keyword call: it takes the arguments of the parameters that are not skipped and finds the function by the arity that it reaches.
     private XsltUserFunction(XsltUserFunction origin, int arity, ulong skipped)
-        : base(origin.Name, arity - BitOperations.PopCount(skipped), arity - BitOperations.PopCount(skipped), [])
+        : base(origin.Name, arity - Count(skipped), arity - Count(skipped), [])
     {
         _owner = origin._owner;
         _parameters = origin._parameters;
         _tableArity = arity;
         _skipped = skipped;
+    }
+
+    private static int Count(ulong bits)
+    {
+        var count = 0;
+        for (; bits != 0; bits &= bits - 1)
+        {
+            count++;
+        }
+
+        return count;
     }
 
     /// <inheritdoc />

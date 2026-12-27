@@ -70,6 +70,20 @@ public class FunctionXslt4PackageTests
         await AssertValid(Build("f:add(1) = 11 and f:add(1, 2) = 3", Use, PublicAdd));
 
     [Test]
+    public async Task PublicFunction_IsCalledWithKeywordArguments() =>
+        await AssertValid(Build("f:add(b := 2, a := 1) = 3 and f:add(a := 1) = 11", Use, PublicAdd));
+
+    [Test]
+    public async Task PublicFunction_WithTheOptionalParameterBeforeARequiredOne_IsCalledWithKeywordArguments() =>
+        await AssertValid(
+            Build(
+                "f:cat(b := 'B') = 'dB'",
+                Use,
+                "<xsl:function name=\"f:cat\" visibility=\"public\"><xsl:param name=\"a\" required=\"no\" select=\"'d'\"/><xsl:param name=\"b\"/><xsl:sequence select=\"concat($a, $b)\"/></xsl:function>"
+            )
+        );
+
+    [Test]
     public async Task Original_OfAnOptionalParameter_CanOmitIt() =>
         await AssertValid(
             Build(

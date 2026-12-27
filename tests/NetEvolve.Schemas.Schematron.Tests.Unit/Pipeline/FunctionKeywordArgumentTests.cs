@@ -82,6 +82,34 @@ public class FunctionKeywordArgumentTests
         );
 
     [Test]
+    public async Task Keywords_OnAPrivateFunctionInNoNamespace_SkipTheOptionalOne() =>
+        await AssertValid(
+            "g(b := 1) = 'x1' and g(b := 1, a := 'y') = 'y1'",
+            "<xsl:function name=\"g\"><xsl:param name=\"a\" required=\"no\" select=\"'x'\"/><xsl:param name=\"b\"/>"
+                + "<xsl:sequence select=\"concat($a, $b)\"/></xsl:function>"
+        );
+
+    [Test]
+    public async Task Keywords_NamingTheRequiredParameterAfterAnOptionalOne_TakeTheDefault() =>
+        await AssertValid(
+            "f:pair(b := 'B') = 'dB' and f:pair(b := 'B', a := 'A') = 'AB'",
+            "<xsl:function name=\"f:pair\"><xsl:param name=\"a\" required=\"no\" select=\"'d'\"/><xsl:param name=\"b\"/>"
+                + "<xsl:sequence select=\"concat($a, $b)\"/></xsl:function>"
+        );
+
+    [Test]
+    public async Task Keywords_InAnArrowCall_BindByName() =>
+        await AssertValid("(1 => f:box(d := 3)) = 1010003 and (2 => f:box(h := 5)) = 2005100");
+
+    [Test]
+    public async Task Keywords_OfFunctionsWithOverlappingNamesAndArities_ReachTheOneThatBinds() =>
+        await AssertValid(
+            "f:r(x := 'a') = 'one' and f:r(y := 'a', p := 'b') = 'two' and f:r('a') = 'one'",
+            "<xsl:function name=\"f:r\"><xsl:param name=\"x\"/><xsl:sequence select=\"'one'\"/></xsl:function>"
+                + "<xsl:function name=\"f:r\"><xsl:param name=\"p\"/><xsl:param name=\"y\"/><xsl:sequence select=\"'two'\"/></xsl:function>"
+        );
+
+    [Test]
     [Arguments("f:box(w := 1, x := 2)")] // unknown name
     [Arguments("f:box(1, w := 2)")] // a positional argument already supplies it
     [Arguments("f:box(h := 2)")] // the required parameter is missing

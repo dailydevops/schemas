@@ -10,7 +10,8 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <summary>
 /// Keyword arguments of a static call (XPath 4.0): the call is rewritten to the positional call of the same function. Every built-in
 /// function of the fn, math, map, and array namespaces is known by the parameter names of Functions and Operators 4.0
-/// (<see cref="FunctionParameterNames"/>); every other function, host functions included, raises XPST0017. The names stay internal, and a
+/// (<see cref="FunctionParameterNames"/>); a function that states its own parameter names (<see cref="XPathFunction.KeywordParameters"/>, a
+/// stylesheet function) is bound by <see cref="TryBindNamed"/>; every other function raises XPST0017. The names stay internal, and a
 /// skipped parameter takes the literal default of the draft where it gives one.
 /// </summary>
 internal static class KeywordCalls
@@ -110,23 +111,24 @@ internal static class KeywordCalls
         call = node;
         function = null!;
         var statics = context.StaticContext;
-        var namespaceName = node.Name.NamespaceUri
-            ?? (
-                node.Name.Prefix is null
-                    ? statics.UnprefixedFunctionNamespace(node.Name.LocalName, node.Arguments.Count)
-                    : statics.DefaultFunctionNamespace
-            );
-        if (node.Name.Prefix is not null && !statics.TryResolveNamespace(node.Name.Prefix, out namespaceName))
-        {
-            return false;
-        }
-
-        var qualified = new XPathQName(namespaceName!, node.Name.LocalName);
         var named = false;
 
         // A function can be reached with every number of arguments from the count of the call up to the arity of its signature.
         for (var arity = node.Arguments.Count; arity <= node.Arguments.Count + MaxSkippedLookahead; arity++)
         {
+            // The namespace of an unprefixed name depends on the arity: a function in no namespace precedes the fn function of the same arity.
+            var namespaceName = node.Name.NamespaceUri
+                ?? (
+                    node.Name.Prefix is null
+                        ? statics.UnprefixedFunctionNamespace(node.Name.LocalName, arity)
+                        : statics.DefaultFunctionNamespace
+                );
+            if (node.Name.Prefix is not null && !statics.TryResolveNamespace(node.Name.Prefix, out namespaceName))
+            {
+                return false;
+            }
+
+            var qualified = new XPathQName(namespaceName!, node.Name.LocalName);
             if (
                 !FunctionCatalog.Default.Registry.TryResolve(statics, qualified, arity, activeHost, out var candidate)
                 || candidate!.KeywordParameters is not { } parameters
@@ -136,7 +138,11 @@ internal static class KeywordCalls
             }
 
             named = true;
-            if (TryBind(node, parameters, out var positional, out var arityReached, out var skipped))
+            // The function that the runtime finds for the arity reached must be this one, not another of the same name.
+            if (
+                TryBind(node, parameters, out var positional, out var arityReached, out var skipped)
+                && arityReached == arity
+            )
             {
                 call = positional;
                 function = candidate.BindKeywordCall(arityReached, skipped);
