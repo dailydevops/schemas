@@ -173,7 +173,7 @@ internal sealed class XPathQueryRun
         XPathDiagnostic diagnostic;
         try
         {
-            status = query.Expression.TryEvaluateBoolean(context, out value, out diagnostic);
+            status = query.TryEvaluateBoolean(context, out value, out diagnostic);
         }
         finally
         {
@@ -516,7 +516,7 @@ internal sealed class XPathQueryRun
         context.Variables.LateUnbound = 0;
         try
         {
-            result = query.Expression.TryEvaluate(context);
+            result = query.TryEvaluate(context);
         }
         finally
         {
