@@ -184,15 +184,7 @@ internal sealed class ItemPatternBuilder(
             colon < 0 ? null : name.Substring(0, colon),
             colon < 0 ? name : name.Substring(colon + 1)
         );
-        // The labeled record types of xsl:record-type live in the static context of the binding, not in the bare one of the matcher.
-        LabeledRecordType type = null!;
-        QueryExpression test = null!;
-        if (
-            binding is not IStaticContextBinding host
-            || !host.TryGetStaticContext(scope, out var statics)
-            || !LabeledRecordTypes.TryResolve(qualified, statics, out type)
-            || !binding.TryCompile(". instance of " + name, QueryExpressionKind.Boolean, scope, out test, out _)
-        )
+        if (!TryResolveRecord(name, qualified, out var type, out var test))
         {
             problem = Unsupported(
                 $"The record pattern names '{name}', which is not a labeled record type in scope (xsl:record-type).",
@@ -218,6 +210,22 @@ internal sealed class ItemPatternBuilder(
         var priority = predicates.Length > 0 ? 0.5m : 0.5m - (1m / (1L << Math.Min(levels + 1, 60)));
         alternative = new RecordPatternAlternative(priority, test, predicates);
         return true;
+    }
+
+    // The labeled record types of xsl:record-type live in the static context of the binding, not in the bare one of the matcher.
+    private bool TryResolveRecord(
+        string name,
+        NetEvolve.Schemas.XPath.Syntax.Tree.QualifiedName qualified,
+        out LabeledRecordType type,
+        out QueryExpression test
+    )
+    {
+        type = null!;
+        test = null!;
+        return binding is IStaticContextBinding host
+            && host.TryGetStaticContext(scope, out var statics)
+            && LabeledRecordTypes.TryResolve(qualified, statics, out type)
+            && binding.TryCompile(". instance of " + name, QueryExpressionKind.Boolean, scope, out test, out _);
     }
 
     private bool TryBuildMap(
