@@ -27,6 +27,7 @@ internal static class PrologValidation
         var setters = new HashSet<SetterKind>();
         var defaults = new HashSet<DefaultNamespaceKind>();
         var imports = new HashSet<string>(StringComparer.Ordinal);
+        NamespaceDeclaration? moduleDeclaration = null;
         var secondPart = false;
         foreach (var declaration in prolog)
         {
@@ -53,6 +54,11 @@ internal static class PrologValidation
                             $"The prefix '{binding.Prefix}' and the namespaces of 'xml' and 'xmlns' cannot be declared.",
                             declaration
                         );
+                    }
+
+                    if (binding.IsModuleDeclaration)
+                    {
+                        moduleDeclaration = binding;
                     }
 
                     if (!prefixes.Add(binding.Prefix))
@@ -89,7 +95,19 @@ internal static class PrologValidation
                             );
                         }
 
-                        if (!prefixes.Add(importPrefix))
+                        // An import of the module's own namespace under the prefix of the module declaration repeats that binding, which is no second one.
+                        if (
+                            !prefixes.Add(importPrefix)
+                            && !(
+                                moduleDeclaration is not null
+                                && string.Equals(moduleDeclaration.Prefix, importPrefix, StringComparison.Ordinal)
+                                && string.Equals(
+                                    moduleDeclaration.NamespaceName,
+                                    import.TargetNamespace,
+                                    StringComparison.Ordinal
+                                )
+                            )
+                        )
                         {
                             throw Failure(
                                 PrologErrorCodes.DuplicatePrefix,

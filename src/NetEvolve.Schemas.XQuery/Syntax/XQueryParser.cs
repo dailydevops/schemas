@@ -167,7 +167,7 @@ internal static class XQueryParser
             // The module declaration binds its prefix like a namespace declaration, so that the checks of the prolog see it.
             var prolog = new List<PrologDeclaration>
             {
-                new Prolog.Namespaces.NamespaceDeclaration(header, prefix, target),
+                new Prolog.Namespaces.NamespaceDeclaration(header, prefix, target, isModuleDeclaration: true),
             };
             prolog.AddRange(ReadPrologDeclarations(cursor));
             if (!cursor.AtEnd)
@@ -203,7 +203,7 @@ internal static class XQueryParser
     // The base URI of a module is its location when that is an absolute URI.
     private static XPathStaticContext ModuleContext(XPathStaticContext context, string location)
     {
-        if (!Uri.TryCreate(location, UriKind.Absolute, out _))
+        if (!PrologProcessor.HasScheme(location))
         {
             return context;
         }
