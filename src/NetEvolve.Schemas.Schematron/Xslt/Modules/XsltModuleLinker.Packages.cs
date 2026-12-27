@@ -53,9 +53,7 @@ internal sealed partial class XsltModuleLinker
     private readonly IXsltPackageResolver? _packageResolver;
     private readonly IReadOnlyList<Model.SchematronNamespace> _namespaces;
     private readonly Dictionary<string, Package?> _packages = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, int> _uses = new(StringComparer.Ordinal);
     private readonly HashSet<string> _overridden = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _supplied = new(StringComparer.Ordinal);
 
     // The number of the last package instance that a specialized use got, and whether the next package that is loaded is such an instance (#2597).
     private int _instances;
@@ -178,17 +176,9 @@ internal sealed partial class XsltModuleLinker
         var accepted = Accept(package, accepts, systemId);
         var overridden =
             overrides.Count > 0 || supplied || accepted?.Exists(c => c.Visibility == XsltVisibility.Abstract) == true;
-        if (accepted is null || !TrackUses(accepted, overridden, package.Id, element, systemId))
+        if (accepted is null)
         {
             return;
-        }
-
-        if (supplied)
-        {
-            foreach (var parameter in package.Parameters.Values)
-            {
-                _ = _supplied.Add(parameter.Owner);
-            }
         }
 
         if (overridden && !ApplyOverrides(overrides, element, accepted, systemId, into is not null))
@@ -317,43 +307,6 @@ internal sealed partial class XsltModuleLinker
         }
 
         return ok;
-    }
-
-    // A package that is used without xsl:override and xsl:with-param has one instance per build, so it must not be reached through an instance that another use overrides or supplies.
-    private bool TrackUses(
-        List<AcceptedComponent> accepted,
-        bool overrides,
-        string direct,
-        XPathNode element,
-        string? systemId
-    )
-    {
-        var owners = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var component in accepted)
-        {
-            _ = owners.Add(component.Owner);
-        }
-
-        foreach (var owner in owners)
-        {
-            // An owner that reaches this use through a re-export of the used package is the same instance, not a further use.
-            _ = _uses.TryGetValue(owner, out var count);
-            if (string.Equals(owner, direct, StringComparison.Ordinal))
-            {
-                _uses[owner] = ++count;
-            }
-
-            if (_overridden.Contains(owner) || _supplied.Contains(owner) || (overrides && count > 1))
-            {
-                return ReportUnsupported(
-                    element,
-                    systemId,
-                    "A package that is overridden by an xsl:override or given a value by an xsl:with-param must be used by exactly one xsl:use-package: a second use of the package is not supported."
-                );
-            }
-        }
-
-        return true;
     }
 
     // Each override is placed under the owner of the component it replaces, one import level above the package, so the tables and the views find it.
