@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Pipeline;
+﻿namespace NetEvolve.Schemas.Schematron.Pipeline;
 
 using System;
 using System.Collections.Generic;
@@ -651,8 +651,18 @@ internal sealed class XsltDeclarations
         var next = Math.Max(plan.SlotCount, Math.Max(tables.Functions.SlotEnd, tables.Templates.SlotEnd));
         var ok = true;
         var aliases = AliasesOf(modules);
-        foreach (var declaration in modules.Declarations)
+        foreach (var written in modules.Declarations)
         {
+            // The content of an xsl:with-param of an xsl:use-package is the body of the parameter it supplies (#2900).
+            var declaration = written.Supply is { } supplied
+                ? new XsltModuleDeclaration(
+                    supplied,
+                    written.SystemId,
+                    written.Precedence,
+                    written.FirstImported,
+                    written.SupplyOwner
+                )
+                : written;
             if (!TryFindContentGlobal(declaration, tables, plan, out var slot))
             {
                 continue;
@@ -813,8 +823,11 @@ internal sealed class XsltDeclarations
         slot = -1;
         var element = declaration.Element;
         if (
-            !(XsltElementReader.IsXslt(element.Node, "variable") || XsltElementReader.IsXslt(element.Node, "param"))
-            || !XsltGlobalCompile.IsTopLevel(element)
+            !(
+                XsltElementReader.IsXslt(element.Node, "variable")
+                || XsltElementReader.IsXslt(element.Node, "param")
+                || XsltElementReader.IsXslt(element.Node, "with-param")
+            ) || !XsltGlobalCompile.IsTopLevel(element)
         )
         {
             return false;

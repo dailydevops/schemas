@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Xslt.Modules;
+﻿namespace NetEvolve.Schemas.Schematron.Xslt.Modules;
 
 using System;
 using System.Collections.Generic;
@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
@@ -211,7 +212,7 @@ internal sealed partial class XsltModuleLinker
     }
 
     // XSLT 4.0 draft, "Supplying Package Parameters": the xsl:with-param children give the value of the stylesheet parameters of the used package.
-    // A name that the package does not declare as a parameter is ignored. The value of a static parameter is evaluated with the static values of the build (XsltDeclarations.TryFilter); a sequence constructor is not supported yet (#2900).
+    // A name that the package does not declare as a parameter is ignored. The value of a static parameter is evaluated with the static values of the build (XsltDeclarations.TryFilter), and so is the value of a sequence constructor.
     private bool SupplyParameters(
         List<XPathNode> supplies,
         Package package,
@@ -267,12 +268,13 @@ internal sealed partial class XsltModuleLinker
                 continue;
             }
 
-            if (HasBody(with))
+            // A static parameter is settled before any body compiles, so its value comes from the select attribute.
+            if (HasBody(with) && XsltGlobalCompile.IsStaticGlobal(parameter.Element))
             {
                 ok = ReportUnsupported(
                     with,
                     systemId,
-                    $"The xsl:with-param '{written}' of xsl:use-package with a sequence constructor is not supported: use the select attribute (#2900)."
+                    $"The xsl:with-param '{written}' of xsl:use-package with a sequence constructor is not supported for a static parameter: use the select attribute (#2900)."
                 );
                 continue;
             }
