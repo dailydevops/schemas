@@ -237,6 +237,10 @@ internal sealed class TreeFactory
                 Var("x"),
                 SeqType(Make(p => new JNodeType(p, JNodeKeySelector.None, null, null)))
             )),
+            Step(
+                Axis.Child,
+                Make(p => new JNodeKindTest(p, Make(q => new JNodeType(q, JNodeKeySelector.Any, null, null))))
+            ),
             Make(s => new InstanceOfExpression(
                 s,
                 Var("x"),

@@ -3,7 +3,10 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Paths;
 using System;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.Ordering;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -15,12 +18,15 @@ internal sealed class ExpressionPathStep : PathStep
     private readonly ExecutableNode _expression;
     private readonly bool _isContextItem;
     private readonly bool _isOrdered;
+    private readonly bool _selectsJNodes;
 
     /// <summary>Initializes a new instance of the <see cref="ExpressionPathStep"/> class.</summary>
     /// <param name="expression">The expression.</param>
     /// <param name="isContextItem">Whether the expression is <c>.</c>, which hands every item on and keeps what is known about the sequence.</param>
-    public ExpressionPathStep(ExecutableNode expression, bool isContextItem)
+    /// <param name="selectsJNodes">Whether the step selects among the children of a JNode by key instead of evaluating the expression with the node as the focus (XPath 4.0, selector interpretation); the lowering sets it under V40 for an expression that is not navigational.</param>
+    public ExpressionPathStep(ExecutableNode expression, bool isContextItem, bool selectsJNodes = false)
     {
+        _selectsJNodes = selectsJNodes;
         ArgumentNullException.ThrowIfNull(expression);
 
         _expression = expression;
@@ -53,10 +59,25 @@ internal sealed class ExpressionPathStep : PathStep
         }
 
         var outer = context.Focus;
+        XdmSequence keys = default;
+        var evaluated = false;
         try
         {
             for (var i = 0; i < inputs.Length; i++)
             {
+                if (_selectsJNodes && inputs[i].TryGetJNode(out var jnode))
+                {
+                    // The selector interpretation: the expression runs with an absent focus, once, because nothing in it can depend on the node.
+                    if (!evaluated)
+                    {
+                        keys = EvaluateKeys(context, outer);
+                        evaluated = true;
+                    }
+
+                    SelectChildren(jnode.Node, keys, ref results);
+                    continue;
+                }
+
                 _ = context.EnterFocus(inputs[i], i + 1, inputs.Length);
                 Append(context, ref results);
             }
@@ -64,6 +85,41 @@ internal sealed class ExpressionPathStep : PathStep
         finally
         {
             context.RestoreFocus(outer);
+        }
+    }
+
+    // The same rules as child::{ E }: E is evaluated with an absent focus and atomized.
+    private XdmSequence EvaluateKeys(XPathEvaluationContext context, in XPathFocus outer)
+    {
+        context.RestoreFocus(default);
+        try
+        {
+            return XPathAtomization.Atomize(_expression.Evaluate(context), context.Annotations);
+        }
+        finally
+        {
+            context.RestoreFocus(outer);
+        }
+    }
+
+    // The children whose key is equal to an item of the keys, in document order; keys that select nothing are ignored.
+    private static void SelectChildren(XdmJNode origin, in XdmSequence keys, ref XdmItemList results)
+    {
+        if (keys.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var child in origin.Children())
+        {
+            for (var k = 0; k < keys.Count; k++)
+            {
+                if (MapKeys.SameKey(child.Key!.Value, keys[k]))
+                {
+                    results.Add(JNodePaths.ToItem(child));
+                    break;
+                }
+            }
         }
     }
 

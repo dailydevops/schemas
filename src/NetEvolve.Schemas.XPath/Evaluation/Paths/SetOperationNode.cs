@@ -78,7 +78,14 @@ internal sealed class SetOperationNode : ExecutableNode, IOrderedNodeSequence, I
             var right = Operand(_right, RightRequirement, context);
             try
             {
-                Merge(left.Nodes, right.Nodes, ref results);
+                if (left.Generic is not null || right.Generic is not null)
+                {
+                    // A JNode in either operand: both are ordered by the rules for generic nodes (XNodes first), and merged the same way.
+                    MergeGeneric(left.AsItems(), right.AsItems(), ref results);
+                    return;
+                }
+
+                Merge(left.Buffer.Nodes, right.Buffer.Nodes, ref results);
             }
             finally
             {
@@ -92,7 +99,7 @@ internal sealed class SetOperationNode : ExecutableNode, IOrderedNodeSequence, I
     }
 
     // An operand that is a path or a set operation hands over its items in a pooled list; the copy into a sequence is skipped.
-    private static XPathNodeBuffer Operand(
+    private static OperandNodes Operand(
         ExecutableNode operand,
         XPathOrderRequirement requirement,
         XPathEvaluationContext context
@@ -105,6 +112,11 @@ internal sealed class SetOperationNode : ExecutableNode, IOrderedNodeSequence, I
             {
                 producer.EvaluateInto(context, ref items);
                 var span = items.Items;
+                if (GNodeOrder.HasJNode(span))
+                {
+                    return OperandNodes.OfGeneric(span);
+                }
+
                 for (var i = 0; i < span.Length; i++)
                 {
                     if (!span[i].IsNode)
@@ -114,7 +126,7 @@ internal sealed class SetOperationNode : ExecutableNode, IOrderedNodeSequence, I
                 }
 
                 var listSource = items.GetNodeSource();
-                return XPathDocumentOrder.Normalize(ref listSource, requirement, null);
+                return new OperandNodes(XPathDocumentOrder.Normalize(ref listSource, requirement, null));
             }
             finally
             {
@@ -122,8 +134,74 @@ internal sealed class SetOperationNode : ExecutableNode, IOrderedNodeSequence, I
             }
         }
 
-        var source = new XdmSequenceNodeSource(operand.Evaluate(context));
-        return XPathDocumentOrder.Normalize(ref source, requirement, null);
+        var value = operand.Evaluate(context);
+        for (var i = 0; i < value.Count; i++)
+        {
+            if (value[i].IsJNode)
+            {
+                var all = new XdmItem[value.Count];
+                for (var j = 0; j < all.Length; j++)
+                {
+                    all[j] = value[j];
+                }
+
+                return OperandNodes.OfGeneric(all);
+            }
+        }
+
+        var source = new XdmSequenceNodeSource(value);
+        return new OperandNodes(XPathDocumentOrder.Normalize(ref source, requirement, null));
+    }
+
+    // The operand of a set operation: the nodes of XML trees in a buffer, or, when a JNode is present, all generic nodes sorted and deduplicated.
+    private readonly struct OperandNodes : IDisposable
+    {
+        public OperandNodes(XPathNodeBuffer buffer)
+        {
+            Buffer = buffer;
+            Generic = null;
+        }
+
+        private OperandNodes(System.Collections.Generic.List<XdmItem> generic)
+        {
+            Buffer = default;
+            Generic = generic;
+        }
+
+        public XPathNodeBuffer Buffer { get; }
+
+        public System.Collections.Generic.List<XdmItem>? Generic { get; }
+
+        public static OperandNodes OfGeneric(ReadOnlySpan<XdmItem> items)
+        {
+            for (var i = 0; i < items.Length; i++)
+            {
+                if (!items[i].IsGNode)
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                }
+            }
+
+            return new OperandNodes(GNodeOrder.SortDistinct(items));
+        }
+
+        public System.Collections.Generic.List<XdmItem> AsItems()
+        {
+            if (Generic is not null)
+            {
+                return Generic;
+            }
+
+            var items = new System.Collections.Generic.List<XdmItem>(Buffer.Length);
+            foreach (var node in Buffer.Nodes)
+            {
+                items.Add(XdmItem.FromNode(node));
+            }
+
+            return items;
+        }
+
+        public void Dispose() => Buffer.Dispose();
     }
 
     private static XPathOrderRequirement RequirementOf(ExecutableNode operand) =>
@@ -162,6 +240,52 @@ internal sealed class SetOperationNode : ExecutableNode, IOrderedNodeSequence, I
         for (; r < right.Length; r++)
         {
             AddIf(ref result, right[r], _operator == SetOperator.Union);
+        }
+    }
+
+    // The same merge over generic nodes; both lists are in document order without duplicates.
+    private void MergeGeneric(
+        System.Collections.Generic.List<XdmItem> left,
+        System.Collections.Generic.List<XdmItem> right,
+        ref XdmItemList result
+    )
+    {
+        int l = 0,
+            r = 0;
+        while (l < left.Count && r < right.Count)
+        {
+            var order = GNodeOrder.Compare(left[l], right[r]);
+            if (order < 0)
+            {
+                AddIf(ref result, left[l++], _operator != SetOperator.Intersect);
+            }
+            else if (order > 0)
+            {
+                AddIf(ref result, right[r++], _operator == SetOperator.Union);
+            }
+            else
+            {
+                AddIf(ref result, left[l++], _operator != SetOperator.Except);
+                r++;
+            }
+        }
+
+        for (; l < left.Count; l++)
+        {
+            AddIf(ref result, left[l], _operator != SetOperator.Intersect);
+        }
+
+        for (; r < right.Count; r++)
+        {
+            AddIf(ref result, right[r], _operator == SetOperator.Union);
+        }
+    }
+
+    private static void AddIf(ref XdmItemList result, in XdmItem node, bool condition)
+    {
+        if (condition)
+        {
+            result.Add(node);
         }
     }
 

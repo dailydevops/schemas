@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Paths;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Compilation.Optimization;
 using NetEvolve.Schemas.XPath.Context;
@@ -92,8 +93,12 @@ internal static class PathLowerings
             steps = shrunk;
         }
 
-        return new PathNode(node.Root, steps, node.Location);
+        var path = new PathNode(node.Root, steps, node.Location);
+        return IsV40(context) ? path.WithImplicitJTree() : path;
     }
+
+    // JNodes, and the conversion of maps and arrays by the path operator, exist in XPath 4.0 only.
+    private static bool IsV40(LoweringContext context) => context.StaticContext.Version == XPathVersion.V40;
 
     // Stores a step; the first step that is not an axis step turns the array of axis steps into an array of steps.
     private static void Store(ref PathStep[] steps, int index, PathStep step)
@@ -227,7 +232,11 @@ internal static class PathLowerings
         step switch
         {
             AxisStep axisStep => LowerAxisStep(axisStep.Axis, axisStep.Test, axisStep.Predicates, context),
-            _ => new ExpressionPathStep(context.Lower(step), step is ContextItemExpression),
+            _ => new ExpressionPathStep(
+                context.Lower(step),
+                step is ContextItemExpression,
+                IsV40(context) && step is not ContextItemExpression && !Navigational.Is(step)
+            ),
         };
 
     private static AxisPathStep LowerAxisStep(
@@ -248,7 +257,10 @@ internal static class PathLowerings
             test = XPathNodeTest.AnyNode;
             filter = LowerNodeFilter(axis, nodeTest, context);
         }
-        else if (!XPathNodeTest.TryFromSyntax(nodeTest, axis, context.StaticContext, out test))
+        else if (
+            nodeTest is AnyXNodeTest
+            || !XPathNodeTest.TryFromSyntax(nodeTest, axis, context.StaticContext, out test)
+        )
         {
             // A kind test that carries a type name, or names a schema declaration: the item type matcher knows both.
             test = XPathNodeTest.AnyNode;
@@ -298,7 +310,10 @@ internal static class PathLowerings
         for (var i = 0; i < tests.Length; i++)
         {
             var alternative = union.Alternatives[i];
-            if (!XPathNodeTest.TryFromSyntax(alternative, axis, context.StaticContext, out tests[i]))
+            if (
+                alternative is AnyXNodeTest
+                || !XPathNodeTest.TryFromSyntax(alternative, axis, context.StaticContext, out tests[i])
+            )
             {
                 // A kind test that carries a type name, or names a schema declaration: the item type matcher knows both.
                 typed[i] = ItemTypeMatcher.Bind(

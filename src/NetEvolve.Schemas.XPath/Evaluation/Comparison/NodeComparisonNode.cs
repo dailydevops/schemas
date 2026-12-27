@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Ordering;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -54,6 +55,11 @@ internal sealed class NodeComparisonNode : ExecutableNode
             return XdmSequence.Empty;
         }
 
+        if (left.Count == 1 && right.Count == 1 && (left[0].IsJNode || right[0].IsJNode))
+        {
+            return CompareGNodes(left[0], right[0]);
+        }
+
         var first = SingleNode(left);
         var second = SingleNode(right);
         var result = _operator switch
@@ -64,6 +70,27 @@ internal sealed class NodeComparisonNode : ExecutableNode
             ComparisonOperator.NodePrecedesOrIs => first.CompareDocumentOrder(second) <= 0,
             ComparisonOperator.NodeFollowsOrIs => first.CompareDocumentOrder(second) >= 0,
             _ => first.CompareDocumentOrder(second) > 0,
+        };
+        return XdmSequence.Create(XdmItem.FromBoolean(result));
+    }
+
+    // A JNode is compared with a JNode (identity and order of the tree) or with an XNode (never the same, XNodes first).
+    private XdmSequence CompareGNodes(in XdmItem first, in XdmItem second)
+    {
+        if (!first.IsGNode || !second.IsGNode)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        var order = GNodeOrder.Compare(in first, in second);
+        var result = _operator switch
+        {
+            ComparisonOperator.NodeIs => order == 0,
+            ComparisonOperator.NodeIsNot => order != 0,
+            ComparisonOperator.NodePrecedes => order < 0,
+            ComparisonOperator.NodePrecedesOrIs => order <= 0,
+            ComparisonOperator.NodeFollowsOrIs => order >= 0,
+            _ => order > 0,
         };
         return XdmSequence.Create(XdmItem.FromBoolean(result));
     }

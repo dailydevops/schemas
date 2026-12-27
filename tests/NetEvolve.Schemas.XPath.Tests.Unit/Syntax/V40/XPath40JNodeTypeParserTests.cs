@@ -60,9 +60,13 @@ public class XPath40JNodeTypeParserTests
     public async Task Parse_JNodeCall_InVersion31_IsAnOrdinaryFunctionCall() =>
         await Assert.That(Tree("jnode()", XPathVersion.V31)).Contains("FunctionCall");
 
+    // Under V40 jnode(...) is the node test of a step (slice 3 of #3011), never a function call.
     [Test]
-    public async Task Parse_JNodeCall_InVersion40_IsReserved() =>
-        await Assert.That(Diagnose("jnode()", XPathVersion.V40).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+    [Arguments("jnode()")]
+    [Arguments("child::jnode('a')")]
+    [Arguments("a/jnode(*, xs:integer)")]
+    public async Task Parse_JNodeCall_InVersion40_IsANodeTest(string expression) =>
+        await Assert.That(Tree(expression, XPathVersion.V40)).Contains("JNodeKindTest");
 
     [Test]
     [Arguments("$x instance of jnode(k,)")]

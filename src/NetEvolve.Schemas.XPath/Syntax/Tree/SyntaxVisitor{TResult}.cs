@@ -194,6 +194,11 @@ internal abstract class SyntaxVisitor<TResult>
     /// <returns>The result.</returns>
     public virtual TResult? VisitJNodeType(JNodeType node) => default;
 
+    /// <summary>Visits a <see cref="JNodeKindTest"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitJNodeKindTest(JNodeKindTest node) => default;
+
     /// <summary>Visits a <see cref="DocumentTest"/>.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The result.</returns>
