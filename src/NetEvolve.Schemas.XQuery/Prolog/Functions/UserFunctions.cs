@@ -8,6 +8,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -206,7 +207,9 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 _ = builder.WithVariable(parameter);
             }
 
-            var compiled = HostCompilation.TryCompile(body, source, builder.Build(), registry);
+            var bodyContext = builder.Build();
+            DirectConstructorSettings.Copy(context, bodyContext);
+            var compiled = HostCompilation.TryCompile(body, source, bodyContext, registry);
             if (!compiled.Success)
             {
                 throw new XPathException(compiled.Diagnostic);

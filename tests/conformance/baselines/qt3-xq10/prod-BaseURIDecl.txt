@@ -1,3 +1,0 @@
-prod-BaseURIDecl/base-uri-27
-prod-BaseURIDecl/base-uri-28
-prod-BaseURIDecl/base-uri-29

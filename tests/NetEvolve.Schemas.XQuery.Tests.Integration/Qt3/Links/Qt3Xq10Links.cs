@@ -64,7 +64,8 @@ internal static class Qt3Xq10Links
         [2931] = "The case needs a static base URI that the runner does not pass for a case without one.",
         [2917] = "Two attribute nodes with the same name that are copied into an element do not raise XQDY0025.",
         [2918] = "A text constructor with an empty string does not yield a zero-length text node.",
-        [3028] = "The prolog base URI, copy-namespaces, or construction setting is not applied to constructed nodes.",
+        [3028] =
+            "Left after the prolog settings reach constructed nodes: the case needs a schema type (XQTY0086, XPST0008), or an unusable xml:base to be answered as the URI or as empty.",
         [2933] = "The case uses a direct constructor and fails for a gap of the engine outside the constructors.",
         [2873] = "The case calls fn:string-join with one argument, which XQuery 1.0 does not have.",
         [2790] = "The main module body, the version declaration, or a string literal is not handled yet.",
@@ -172,15 +173,7 @@ internal static class Qt3Xq10Links
             or "prod-NameTest/K2-NameTest-88"
             or "prod-NameTest/K2-NameTest-89"
             or "prod-NameTest/K2-NameTest-90" => 2933,
-            "fn-base-uri/fn-base-uri-12"
-            or "fn-base-uri/fn-base-uri-13"
-            or "fn-base-uri/K2-BaseURIFunc-27"
-            or "fn-in-scope-prefixes/K2-InScopePrefixesFunc-18"
-            or "prod-BaseURIDecl/base-uri-27"
-            or "prod-BaseURIDecl/base-uri-28"
-            or "prod-BaseURIDecl/base-uri-29"
-            or "prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-1"
-            or "prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-7"
+            "fn-base-uri/K2-BaseURIFunc-29"
             or "misc-CombinedErrorCodes/XQTY0086_1"
             or "misc-CombinedErrorCodes/XQTY0086_2"
             or "misc-CombinedErrorCodes/XQTY0086_3"

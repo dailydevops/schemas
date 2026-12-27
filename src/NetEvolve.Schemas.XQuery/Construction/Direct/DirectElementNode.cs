@@ -31,6 +31,8 @@ internal sealed class DirectElementNode : ExecutableNode
     private readonly IReadOnlyList<DirectAttributeNode> _attributes;
     private readonly IReadOnlyList<DirectContentPart> _content;
     private readonly SourceSpan _location;
+    private readonly XQueryConstructionOptions _options;
+    private readonly string? _baseUri;
 
     /// <summary>Initializes a new instance of the <see cref="DirectElementNode"/> class.</summary>
     /// <param name="name">The resolved element name.</param>
@@ -39,15 +41,21 @@ internal sealed class DirectElementNode : ExecutableNode
     /// <param name="attributes">The attributes.</param>
     /// <param name="content">The content, boundary whitespace already dropped.</param>
     /// <param name="location">The location reported for an error.</param>
+    /// <param name="options">The <c>copy-namespaces</c> modes of the prolog.</param>
+    /// <param name="baseUri">The static base URI that the constructed tree takes, or <see langword="null"/> for none.</param>
     public DirectElementNode(
         DirectName name,
         IReadOnlyList<DirectNamespaceDeclaration> declarations,
         IReadOnlyList<DirectNamespaceDeclaration> inherited,
         IReadOnlyList<DirectAttributeNode> attributes,
         IReadOnlyList<DirectContentPart> content,
-        SourceSpan location
+        SourceSpan location,
+        XQueryConstructionOptions options,
+        string? baseUri = null
     )
     {
+        _options = options;
+        _baseUri = baseUri;
         _name = name;
         _declarations = declarations;
         _inherited = inherited;
@@ -66,9 +74,10 @@ internal sealed class DirectElementNode : ExecutableNode
         {
             using var sink = new XQueryConstructionSink(
                 names,
-                XQueryConstructionOptions.Default,
+                _options,
                 context.WorkBudget,
-                context.Limits.MaxSequenceSize
+                context.Limits.MaxSequenceSize,
+                _baseUri
             );
             Emit(sink, context, true);
             return XdmSequence.Create(XdmItem.FromNode(new XPathNode(sink.Complete())));

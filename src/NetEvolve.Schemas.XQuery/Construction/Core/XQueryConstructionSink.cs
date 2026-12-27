@@ -69,16 +69,18 @@ internal sealed class XQueryConstructionSink : IDisposable
     /// <param name="options">The <c>copy-namespaces</c> modes.</param>
     /// <param name="budget">The work budget of the run, charged one unit per node, or <see langword="null"/> for none.</param>
     /// <param name="maxNodeCount">The most nodes the tree may hold (an attribute and a namespace declaration count).</param>
+    /// <param name="baseUri">The base URI of the new tree (the static base URI of the query), or <see langword="null"/> for none.</param>
     internal XQueryConstructionSink(
         XmlNameTable names,
         XQueryConstructionOptions options,
         XPathWorkBudget? budget = null,
-        int maxNodeCount = int.MaxValue
+        int maxNodeCount = int.MaxValue,
+        string? baseUri = null
     )
     {
         ArgumentNullException.ThrowIfNull(names);
 
-        _builder = new XmlTreeBuilder(names, null, false);
+        _builder = new XmlTreeBuilder(names, null, false) { BaseUriString = baseUri };
         _options = options;
         _budget = budget;
         _maxNodeCount = maxNodeCount;

@@ -1,12 +1,2 @@
-prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-1
-prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-7
 prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-9
-prod-CopyNamespacesDecl/copynamespace-16
-prod-CopyNamespacesDecl/copynamespace-17
 prod-CopyNamespacesDecl/copynamespace-18
-prod-CopyNamespacesDecl/copynamespace-20
-prod-CopyNamespacesDecl/copynamespace-21
-prod-CopyNamespacesDecl/copynamespace-22
-prod-CopyNamespacesDecl/copynamespace-3
-prod-CopyNamespacesDecl/copynamespace-7
-prod-CopyNamespacesDecl/copynamespace-9
