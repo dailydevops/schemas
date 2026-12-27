@@ -58,7 +58,7 @@ internal sealed class XdmJNode
     /// <summary>Gets the parent (<c>jparent</c>), <see langword="null"/> for a root.</summary>
     internal XdmJNode? Parent { get; }
 
-    /// <summary>Gets the key (<c>jkey</c>), <see langword="null"/> for a root.</summary>
+    /// <summary>Gets the key (<c>jkey</c>), <see langword="null"/> for a root other than a copy of a child.</summary>
     internal XdmItem? Key { get; }
 
     /// <summary>Gets the value (<c>jvalue</c>).</summary>
@@ -104,9 +104,10 @@ internal sealed class XdmJNode
 
     /// <summary>Creates a root: a node with a new identity.</summary>
     /// <param name="value">The value.</param>
+    /// <param name="key">The key, which only the copy that <c>xsl:copy</c> makes of a child keeps (XSLT 4.0 draft, "Shallow Copy: JNodes").</param>
     /// <returns>The root.</returns>
-    internal static XdmJNode CreateRoot(in XdmSequence value) =>
-        new(null, null, value.Materialize(), Interlocked.Increment(ref s_nextTreeId), 0, 0);
+    internal static XdmJNode CreateRoot(in XdmSequence value, XdmItem? key = null) =>
+        new(null, key, value.Materialize(), Interlocked.Increment(ref s_nextTreeId), 0, 0);
 
     /// <summary>Produces the children (<c>j-children</c>): one for each member of an array (key: the position), for each entry of a map in map order (key: the key), and for each item of a sequence of two or more items (key: the position); none for a leaf.</summary>
     /// <returns>The children in document order.</returns>

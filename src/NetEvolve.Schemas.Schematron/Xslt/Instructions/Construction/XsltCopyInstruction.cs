@@ -13,6 +13,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// instruction node is copied as it is, and an atomic value is returned, without running the content.
 /// </summary>
 /// <remarks>
+/// Under <c>xslt4</c> a JNode is copied too (#2916): the content builds the array or the map of the copy, and a leaf is copied with its
+/// value. Limitation: a JNode whose value is a sequence of two or more items is the unsupported construct error.
 /// <c>copy-namespaces="no"</c> leaves the namespace nodes of the source out (only the namespaces that the names need are declared), and
 /// <c>inherit-namespaces="no"</c> keeps the element children of the copy from inheriting its namespace nodes. Limitations: <c>type</c>
 /// and <c>validation</c> (#23) are the unsupported construct error. The attribute sets of <c>use-attribute-sets</c> (#34) apply to a copied element only.
