@@ -269,7 +269,7 @@ internal static class JsonSerialization
                 return;
             }
 
-            _ = _output.Append('\n').Append(' ', 2 * depth);
+            _ = _output.Append(IndentationText.Create(_parameters.IndentUnit, depth));
         }
     }
 }

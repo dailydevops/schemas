@@ -62,15 +62,18 @@ internal sealed class IndentingXmlSink : IXmlSink
 
     private readonly IXmlSink _inner;
     private readonly HashSet<string>? _suppressed;
+    private readonly string _unit;
     private readonly List<Event> _events = [];
 
     /// <summary>Initializes a new instance of the <see cref="IndentingXmlSink"/> class.</summary>
     /// <param name="inner">The sink that receives the indented markup.</param>
     /// <param name="suppressed">The <c>Q{uri}local</c> keys of the elements that are not indented, nor their descendants; or <see langword="null"/>.</param>
-    public IndentingXmlSink(IXmlSink inner, HashSet<string>? suppressed = null)
+    /// <param name="unit">The string of one indentation level (<c>indent-unit</c>); <see langword="null"/> for two spaces.</param>
+    public IndentingXmlSink(IXmlSink inner, HashSet<string>? suppressed = null, string? unit = null)
     {
         _inner = inner;
         _suppressed = suppressed;
+        _unit = unit ?? "  ";
     }
 
     /// <inheritdoc />
@@ -234,5 +237,5 @@ internal sealed class IndentingXmlSink : IXmlSink
         }
     }
 
-    private void Indent(int depth) => _inner.Text(("\n" + new string(' ', 2 * depth)).AsSpan(), XmlTextKind.Text);
+    private void Indent(int depth) => _inner.Text(IndentationText.Create(_unit, depth).AsSpan(), XmlTextKind.Text);
 }
