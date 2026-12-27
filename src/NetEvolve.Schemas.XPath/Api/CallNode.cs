@@ -5,8 +5,10 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Functions.Sequences;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -26,6 +28,9 @@ internal sealed class CallNode : ExecutableNode
 
     // Set at compile time for a call in tail position of a function body: the node only hands the call over to the loop that runs the body.
     private bool _isTailCall;
+
+    // Set for fn:count, fn:exists and fn:empty over the comma operator: the operands answer one by one, so the concatenation is never built.
+    private readonly SequenceNode? _sequence;
 
     /// <summary>Initializes a new instance of the <see cref="CallNode"/> class.</summary>
     /// <param name="function">The function.</param>
@@ -50,6 +55,11 @@ internal sealed class CallNode : ExecutableNode
         {
             _producer = producer;
             _spanFunction = span;
+        }
+
+        if (arguments is [SequenceNode sequence] && function is CountFunction or ExistsFunction or EmptyFunction)
+        {
+            _sequence = sequence;
         }
     }
 
@@ -80,6 +90,11 @@ internal sealed class CallNode : ExecutableNode
         if (_producer is not null && ReferenceEquals(context.Annotations, UntypedAnnotationSource.Instance))
         {
             return EvaluateOverList(context);
+        }
+
+        if (_sequence is not null)
+        {
+            return EvaluateOverOperands(context);
         }
 
         var count = _arguments.Length;
@@ -141,6 +156,25 @@ internal sealed class CallNode : ExecutableNode
 
         context.TailCall = (_function, values);
         return XdmSequence.Empty;
+    }
+
+    // Every operand is evaluated, so its errors are raised as the concatenation raises them.
+    private XdmSequence EvaluateOverOperands(XPathEvaluationContext context)
+    {
+        var counting = _function is CountFunction;
+        var total = 0L;
+        foreach (var operand in _sequence!.OperandArray)
+        {
+            var value = operand.Evaluate(context);
+            total +=
+                counting ? value.CountItems()
+                : value.HasItems() ? 1
+                : 0;
+        }
+
+        return XdmSequence.Create(
+            counting ? XdmItem.FromInteger(total) : XdmItem.FromBoolean(total != 0 == _function is ExistsFunction)
+        );
     }
 
     // The same result as the generic call without the item array of the path result, for nodes with the untyped default. A function item
