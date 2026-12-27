@@ -1,3 +1,0 @@
-op-numeric-mod/cbcl-numeric-mod-001
-op-numeric-mod/cbcl-numeric-mod-002
-op-numeric-mod/cbcl-numeric-mod-003

@@ -1,6 +1,0 @@
-op-time-less-than/cbcl-time-less-than-001
-op-time-less-than/cbcl-time-less-than-006
-op-time-less-than/cbcl-time-less-than-011
-op-time-less-than/cbcl-time-less-than-012
-op-time-less-than/cbcl-time-less-than-013
-op-time-less-than/cbcl-time-less-than-014

@@ -1,4 +1,0 @@
-fn-codepoints-to-string/cbcl-codepoints-to-string-001
-fn-codepoints-to-string/cbcl-codepoints-to-string-002
-fn-codepoints-to-string/cbcl-codepoints-to-string-003
-fn-codepoints-to-string/cbcl-codepoints-to-string-004

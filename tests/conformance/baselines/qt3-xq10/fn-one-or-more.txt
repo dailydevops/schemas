@@ -1,2 +1,0 @@
-fn-one-or-more/cbcl-one-or-more-001
-fn-one-or-more/cbcl-one-or-more-002

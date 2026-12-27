@@ -1,16 +1,2 @@
 prod-Predicate/K2-FilterExpr-7
 prod-Predicate/K2-FilterExpr-8
-prod-Predicate/K2-Predicates-8
-prod-Predicate/K2-Predicates-9
-prod-Predicate/cbcl-filterexpr-001
-prod-Predicate/cbcl-first-in-sequence-001
-prod-Predicate/cbcl-first-in-sequence-002
-prod-Predicate/cbcl-first-in-sequence-003
-prod-Predicate/cbcl-first-in-sequence-004
-prod-Predicate/cbcl-first-in-sequence-005
-prod-Predicate/cbcl-first-in-sequence-006
-prod-Predicate/cbcl-first-in-sequence-007
-prod-Predicate/cbcl-first-in-sequence-009
-prod-Predicate/cbcl-first-in-sequence-010
-prod-Predicate/cbcl-first-in-sequence-011
-prod-Predicate/cbcl-first-in-sequence-012

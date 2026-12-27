@@ -1,3 +1,0 @@
-fn-error/cbcl-error-001
-fn-error/cbcl-error-028
-fn-error/cbcl-error-029

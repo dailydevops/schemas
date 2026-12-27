@@ -1,5 +1,3 @@
-prod-BaseURIDecl/K2-BaseURIProlog-4
-prod-BaseURIDecl/base-URI-8
 prod-BaseURIDecl/base-uri-27
 prod-BaseURIDecl/base-uri-28
 prod-BaseURIDecl/base-uri-29

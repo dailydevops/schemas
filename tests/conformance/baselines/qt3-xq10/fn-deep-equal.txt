@@ -10,5 +10,3 @@ fn-deep-equal/cbcl-deep-equal-001
 fn-deep-equal/cbcl-deep-equal-002
 fn-deep-equal/cbcl-deep-equal-003
 fn-deep-equal/cbcl-deep-equal-004
-fn-deep-equal/cbcl-deep-equal-005
-fn-deep-equal/cbcl-deep-equal-006

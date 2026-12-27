@@ -1,6 +1,0 @@
-op-boolean-equal/cbcl-boolean-equal-001
-op-boolean-equal/cbcl-boolean-equal-002
-op-boolean-equal/cbcl-boolean-equal-003
-op-boolean-equal/cbcl-boolean-equal-004
-op-boolean-equal/cbcl-boolean-equal-005
-op-boolean-equal/cbcl-boolean-equal-006

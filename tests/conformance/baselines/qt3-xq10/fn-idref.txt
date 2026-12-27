@@ -1,2 +1,0 @@
-fn-idref/cbcl-idref-001
-fn-idref/cbcl-idref-003

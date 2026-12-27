@@ -1,5 +1,0 @@
-op-numeric-integer-divide/cbcl-numeric-idivide-001
-op-numeric-integer-divide/cbcl-numeric-idivide-002
-op-numeric-integer-divide/cbcl-numeric-idivide-003
-op-numeric-integer-divide/cbcl-numeric-idivide-004
-op-numeric-integer-divide/cbcl-numeric-idivide-009
