@@ -73,6 +73,20 @@ public class LimitsContractTests
             4_096,
             ValidationLimits.MaxPatternLengthCeiling
         ),
+        ["MaxArchiveCompressionRatio"] = new(
+            "MaxArchiveCompressionRatio",
+            l => l.MaxArchiveCompressionRatio,
+            (l, v) => l.WithMaxArchiveCompressionRatio((int)v),
+            100,
+            int.MaxValue
+        ),
+        ["MaxArchiveEntries"] = new(
+            "MaxArchiveEntries",
+            l => l.MaxArchiveEntries,
+            (l, v) => l.WithMaxArchiveEntries((int)v),
+            10_000,
+            int.MaxValue
+        ),
     };
 
     [Test]
@@ -85,6 +99,8 @@ public class LimitsContractTests
     [Arguments("MaxExternalResources")]
     [Arguments("MaxResourceSize")]
     [Arguments("MaxPatternLength")]
+    [Arguments("MaxArchiveCompressionRatio")]
+    [Arguments("MaxArchiveEntries")]
     public async Task Default_ReturnsApprovedModerateValue(string name)
     {
         var limitCase = Cases[name];
@@ -123,6 +139,8 @@ public class LimitsContractTests
     [Arguments("MaxResourceSize", long.MinValue)]
     [Arguments("MaxPatternLength", 0L)]
     [Arguments("MaxPatternLength", -1L)]
+    [Arguments("MaxArchiveCompressionRatio", 0L)]
+    [Arguments("MaxArchiveEntries", 0L)]
     public async Task With_ValueBelowOne_ThrowsArgumentOutOfRangeException(string name, long value)
     {
         var limitCase = Cases[name];
@@ -155,6 +173,8 @@ public class LimitsContractTests
     [Arguments("MaxExternalResources")]
     [Arguments("MaxResourceSize")]
     [Arguments("MaxPatternLength")]
+    [Arguments("MaxArchiveCompressionRatio")]
+    [Arguments("MaxArchiveEntries")]
     public async Task With_BoundaryValues_AreAccepted(string name)
     {
         var limitCase = Cases[name];

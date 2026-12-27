@@ -107,6 +107,8 @@
         public const long MaxInputSizeCeiling = 1099511627776;
         public const int MaxPatternLengthCeiling = 16384;
         public const long MaxResourceSizeCeiling = 2000000000;
+        public int MaxArchiveCompressionRatio { get; }
+        public int MaxArchiveEntries { get; }
         public int MaxAttributesPerElement { get; }
         public int MaxDepth { get; }
         public int MaxEntityDepth { get; }
@@ -117,6 +119,8 @@
         public int MaxPatternLength { get; }
         public long MaxResourceSize { get; }
         public static NetEvolve.Schemas.ValidationLimits Default { get; }
+        public NetEvolve.Schemas.ValidationLimits WithMaxArchiveCompressionRatio(int value) { }
+        public NetEvolve.Schemas.ValidationLimits WithMaxArchiveEntries(int value) { }
         public NetEvolve.Schemas.ValidationLimits WithMaxAttributesPerElement(int value) { }
         public NetEvolve.Schemas.ValidationLimits WithMaxDepth(int value) { }
         public NetEvolve.Schemas.ValidationLimits WithMaxEntityDepth(int value) { }

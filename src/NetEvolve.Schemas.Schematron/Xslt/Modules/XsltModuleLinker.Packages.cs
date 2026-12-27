@@ -845,13 +845,16 @@ internal sealed partial class XsltModuleLinker
         List<SchematronProblem>? skipped,
         XsltPackageVersionPattern? pattern,
         string? versionText,
-        out Package package
+        out Package package,
+        string? archiveEntry = null
     )
     {
         package = null!;
         var location = XsltElementResolver.LocationOf(element, systemId);
-        var reference = new ModuleReference(ModuleKind.XsltPackage, href, systemId, location);
-        var key = UriReference.Resolve(reference.Href, reference.BaseUri).Uri;
+        var reference = new ModuleReference(ModuleKind.XsltPackage, href, systemId, location, archiveEntry);
+
+        // The cache is keyed by the system identifier; an entry of an archive has its own, known only after the load.
+        var key = archiveEntry is null ? UriReference.Resolve(reference.Href, reference.BaseUri).Uri : null;
         if (pattern is null && key is not null && _packages.TryGetValue(key, out var cached))
         {
             package = cached!;
