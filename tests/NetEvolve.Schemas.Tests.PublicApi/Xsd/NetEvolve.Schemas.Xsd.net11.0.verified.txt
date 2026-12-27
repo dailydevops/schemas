@@ -41,6 +41,7 @@ namespace NetEvolve.Schemas
         public NetEvolve.Schemas.XsdValidatorBuilder WithPsviLevel(NetEvolve.Schemas.Xsd.XsdPsviLevel level) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithSchemaLocationHints(bool enabled) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithSystemXmlSchemaCompatibility(NetEvolve.Schemas.Xsd.XsdSystemXmlSchemaDeviations deviations) { }
+        public NetEvolve.Schemas.XsdValidatorBuilder WithUnboundedTemporal(bool enabled) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithVersion(NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithXml11Processing(bool enabled) { }
     }

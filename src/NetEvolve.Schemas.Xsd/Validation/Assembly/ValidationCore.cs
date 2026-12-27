@@ -100,7 +100,7 @@ internal sealed class ValidationCore : IValidationCore
 
         _model = compilation.Model;
         _constraints = compilation.IdentityConstraints;
-        _assessor = new DescriptorValueAssessor(version);
+        _assessor = new DescriptorValueAssessor(version, compilation.Model.Schema.UnboundedTemporal);
         _version = version;
         _assertions = compilation.Assertions;
         _facetAssertions = compilation.FacetAssertions;

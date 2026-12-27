@@ -544,6 +544,12 @@ internal static class SimpleTypeFacetCheck
                 case IDatatypeDescriptor<XsdDateTime> type:
                     CheckOrdered(type, fixedFacets);
                     break;
+                case IDatatypeDescriptor<XsdBigDuration> type:
+                    CheckOrdered(type, fixedFacets);
+                    break;
+                case IDatatypeDescriptor<XsdBigDateTime> type:
+                    CheckOrdered(type, fixedFacets);
+                    break;
             }
         }
 
