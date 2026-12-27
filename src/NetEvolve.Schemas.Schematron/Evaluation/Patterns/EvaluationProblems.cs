@@ -35,9 +35,14 @@ internal sealed class EvaluationProblems : IProblemSink
     /// <summary>Gets a value indicating whether the collector dropped an issue of this sink; every problem is an error.</summary>
     internal bool HasDroppedError { get; private set; }
 
+    /// <summary>Gets a value indicating whether any problem arrived, kept or dropped.</summary>
+    internal bool HasProblems { get; private set; }
+
     /// <inheritdoc />
     public void Add(in SchematronProblem problem)
     {
+        HasProblems = true;
+
         var issue = new ValidationIssue(
             problem.Code,
             IssueSeverity.Error,

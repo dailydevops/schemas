@@ -104,6 +104,12 @@ public static class SchematronDiagnosticCodes
     public static readonly DiagnosticCode NoActivePattern = new(3501);
 
     /// <summary>
+    /// The result document writer of the host failed; one error issue, and the remaining documents are not written.
+    /// <c>SCH-RESULT-DOCUMENT-WRITE-FAILED</c>, stage evaluate.
+    /// </summary>
+    public static readonly DiagnosticCode ResultDocumentWriteFailed = new(3504);
+
+    /// <summary>
     /// Evaluation stopped at the first dropped error after <c>MaxIssues</c>; reported only in the run summary and as an SVRL
     /// comment, never as an issue. <c>SCH-ISSUE-LIMIT-STOP</c>, stage evaluate.
     /// </summary>

@@ -330,7 +330,7 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | --- | --- |
 | `xsl:import-schema` with its inline-schema and namespace-only forms (with a `schema-location` it is supported when an importer is registered, see [Importing schema types](#importing-schema-types); without a registered importer every form is `NES3204`) | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
 | `xsl:override` of an `xsl:accumulator` (not allowed by XSLT 3.0, 18.2.8), an abstract `xsl:mode`, a second `xsl:use-package` of an overridden package, and a public unnamed mode of a package | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25), follow-up [#2344](https://github.com/dailydevops/schemas/issues/2344), on hold: [#2597](https://github.com/dailydevops/schemas/issues/2597), [#2617](https://github.com/dailydevops/schemas/issues/2617)); `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override`, and `xsl:original` are supported, see above |
-| `xsl:result-document` outside `fn:transform` (inside `fn:transform` it is supported, see above; writing the results to the host through a write-side resolver is not part of it) | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32), follow-up [#2717](https://github.com/dailydevops/schemas/issues/2717), on hold) |
+| `xsl:result-document` outside `fn:transform` without `WithResultDocumentWriter` (see [Writing result documents](#writing-result-documents)) | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32), [#2717](https://github.com/dailydevops/schemas/issues/2717)) |
 | `xsl:context-item` | DEF-29 ([#1546](https://github.com/dailydevops/schemas/issues/1546)) |
 
 An XSLT element that neither XSLT 2.0 nor 3.0 defines, and an extension instruction (an element in a namespace that `extension-element-prefixes` designates; the engine implements no extension namespace, [#1576](https://github.com/dailydevops/schemas/issues/1576)), run their `xsl:fallback` children in their place ([#39](https://github.com/dailydevops/schemas/issues/39)); without a fallback it raises `NES3204`, and a defined but deferred element above raises `NES3204` even with a fallback child.
@@ -368,6 +368,18 @@ The builder that `ForSchematron` returns takes the options of a build:
 | `WithResolver` | Sets the `IResourceResolver` for external resources; the default is `DenyAllResourceResolver`. |
 
 `WithReportSink` is a method of the built validator, not of the builder: it returns the view that delivers the events of a validation to an `ISchematronReportSink`, see [SVRL](#svrl).
+
+### Writing result documents
+
+`xsl:result-document` in a validation run is off by default and fails the build (`NES3204`). `WithResultDocumentWriter(writer, limits)` enables it in the content of a `property` ([#2717](https://github.com/dailydevops/schemas/issues/2717)). Properties are built when a finding that references them is reported, so a document is produced only when an assertion or report fires. The resolver of `WithResolver` never grants write access.
+
+The package ships `SandboxedFileSystemResultDocumentWriter(outputDirectory)`; any other target implements `ISchematronResultDocumentWriter`.
+
+- The library serializes with `xsl:output`, `format`, and `use-character-maps` as `fn:transform` does; the writer only stores bytes.
+- `href` must be a plain relative path: no scheme, authority, leading slash, backslash, colon, percent sign, query, fragment, control character, or `.`, `..`, or empty segment. It is rejected, never normalized.
+- The same path twice in one run (ignoring case) is `XTDE1490`; `xsl:result-document` in temporary output state (variables, functions, keys, accumulators, attribute, comment, or message content) is `XTDE1480`. `SchematronResultDocumentLimits` bounds the count (64) and the total size (16 MiB) of one run.
+- The documents are handed to the writer only after the run completed without a dynamic error, a limit, or cancellation. A writer failure is the error issue `NES3504`; the remaining documents are not written and written ones stay. A read of a written path in the same run sees the previous state (`XTDE1500` is not detected).
+- `SandboxedFileSystemResultDocumentWriter` writes only below its root, refuses every symbolic link or junction below it and names that Windows would change, writes through a temporary file, and does not overwrite unless `allowOverwrite` is set.
 
 ### Compile options and `xsl:evaluate`
 

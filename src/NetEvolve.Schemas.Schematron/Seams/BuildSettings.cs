@@ -22,6 +22,8 @@ internal sealed class BuildSettings
         SchematronCompileOptions? compileOptions = null,
         IXsltPackageResolver? packageResolver = null,
         ISchematronSchemaImporter? schemaImporter = null,
+        ISchematronResultDocumentWriter? resultDocumentWriter = null,
+        SchematronResultDocumentLimits? resultDocumentLimits = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -43,7 +45,15 @@ internal sealed class BuildSettings
         CancellationToken = cancellationToken;
         PackageResolver = packageResolver;
         SchemaImporter = schemaImporter;
+        ResultDocumentWriter = resultDocumentWriter;
+        ResultDocumentLimits = resultDocumentLimits ?? SchematronResultDocumentLimits.Default;
     }
+
+    /// <summary>Gets the writer of <c>xsl:result-document</c>, or <see langword="null"/> when the instruction is unsupported (#2717).</summary>
+    internal ISchematronResultDocumentWriter? ResultDocumentWriter { get; }
+
+    /// <summary>Gets the bounds of the result documents of one run.</summary>
+    internal SchematronResultDocumentLimits ResultDocumentLimits { get; }
 
     internal string Phase { get; }
 

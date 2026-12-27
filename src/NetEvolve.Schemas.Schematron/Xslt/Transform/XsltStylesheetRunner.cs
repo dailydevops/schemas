@@ -153,7 +153,14 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 documentParameters = SerializationParameters.Read(
                     XsltSerializationDefaults
                         .Apply(
-                            DocumentParameters(compiled, request, serialization, format, characterMaps, owner),
+                            DocumentParameters(
+                                compiled.Definitions,
+                                serialization,
+                                format,
+                                characterMaps,
+                                owner,
+                                request.SerializationParams
+                            ),
                             in raw,
                             profile
                         )
@@ -250,17 +257,17 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
     // XSLT 3.0, 19.1 and 26: the selected output definition, overridden by the serialization attributes of the instruction, the
     // character maps of the instruction supplementing and winning over those of the definition, and all of that overridden by the
     // serialization-params option.
-    private static XdmMap DocumentParameters(
-        Compiled compiled,
-        Request request,
+    internal static XdmMap DocumentParameters(
+        XsltOutputDefinitions outputs,
         XdmMap? serialization,
         string? format,
         string[]? characterMaps,
-        string owner
+        string owner,
+        XdmMap? serializationParams
     )
     {
         // Inside a template of a used package the definitions of that package apply (XSLT 3.0, 3.5 and 26; #2767).
-        var definitions = compiled.Definitions.ForOwner(owner);
+        var definitions = outputs.ForOwner(owner);
         if (!definitions.TryGet(format, out var own))
         {
             throw TransformErrors.Failed(
@@ -291,7 +298,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             own = own.Put(key, MergeParameter(own, key, characters.ToSequence()));
         }
 
-        if (request.SerializationParams is { } extra)
+        if (serializationParams is { } extra)
         {
             foreach (var entry in extra.Entries())
             {
@@ -1205,14 +1212,21 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             string Owner
         )> Items { get; } = [];
 
-        public void Add(
+        public bool TryAdd(
             string href,
             XdmItem document,
-            XdmMap? serialization = null,
-            string? format = null,
-            string[]? characterMaps = null,
-            string owner = ""
-        ) => Items.Add((href, document, serialization, format, characterMaps, owner));
+            XdmMap? serialization,
+            string? format,
+            string[]? characterMaps,
+            string owner,
+            DocumentLocation location,
+            out SchematronProblem problem
+        )
+        {
+            problem = default;
+            Items.Add((href, document, serialization, format, characterMaps, owner));
+            return true;
+        }
     }
 
     private enum DeliveryFormat

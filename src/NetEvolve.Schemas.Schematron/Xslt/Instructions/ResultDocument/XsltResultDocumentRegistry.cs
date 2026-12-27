@@ -5,7 +5,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
 
-/// <summary>Adds <c>xsl:result-document</c> to the registry of one <c>fn:transform</c> run; every other build leaves it unsupported (#32).</summary>
+/// <summary>Adds <c>xsl:result-document</c> to the registry of one <c>fn:transform</c> run or one build with a writer (#2717).</summary>
 internal sealed class XsltResultDocumentRegistry : IXsltInstructionRegistry
 {
     private readonly IXsltInstructionRegistry _inner;

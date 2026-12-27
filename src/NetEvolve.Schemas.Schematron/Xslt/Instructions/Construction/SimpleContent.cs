@@ -37,9 +37,13 @@ internal static class SimpleContent
         value = string.Empty;
         using var text = new TextSink(frame.MaxMessageLength);
         using var join = new JoinSink(text, separator);
+        // Temporary output state: no result document from inside the value (XTDE1480).
+        var documents = frame.ResultDocuments;
+        frame.ResultDocuments = null;
         var status = select is not null
             ? frame.Run.TryEvaluate(select, frame.Focus, join)
             : body!.TryExecute(frame, join);
+        frame.ResultDocuments = documents;
         if (status == QueryStatus.Problem)
         {
             return QueryStatus.Problem;

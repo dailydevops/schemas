@@ -31,6 +31,8 @@ internal sealed partial class CoreParseRun
         "for-each",
         "sequence",
         "variable",
+        // Unregistered, so NES3204, unless the build has a result document writer (#2717).
+        "result-document",
     ];
 
     private readonly XmlNameTable _names;
