@@ -4,7 +4,6 @@ fn-base-uri/K2-BaseURIFunc-14
 fn-base-uri/K2-BaseURIFunc-16
 fn-base-uri/K2-BaseURIFunc-22
 fn-base-uri/K2-BaseURIFunc-24
-fn-base-uri/K2-BaseURIFunc-29
 fn-base-uri/K2-BaseURIFunc-3
 fn-base-uri/K2-BaseURIFunc-31
 fn-base-uri/K2-BaseURIFunc-32
