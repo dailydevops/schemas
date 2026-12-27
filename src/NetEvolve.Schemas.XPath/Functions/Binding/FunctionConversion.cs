@@ -52,6 +52,12 @@ internal static class FunctionConversion
         if (type.Matcher is { } matcher)
         {
             // A function item that is no instance of a function test is coerced to it when the arity agrees (XPath 3.0, 3.1.5.2).
+            // A JNode that is not an instance is replaced by the items of its value first (XPath 4.0, Coercion Rules).
+            if (!matcher.Matches(argument, source) && matcher.TryReplaceJNodes(argument, source, out var replaced))
+            {
+                return Convert(replaced, type, source, limits);
+            }
+
             return matcher.Matches(argument) ? argument
                 : matcher.TryCoerce(argument, out var coerced) ? coerced
                 : matcher.TryCoerceRecord(argument, source, limits, out var record) ? record
@@ -61,6 +67,11 @@ internal static class FunctionConversion
         // An atomic type is checked after the atomization, which flattens an array into the values of its members (XPath 3.1, 3.1.5.2).
         if (type.ItemType is not (XPathItemType.Item or XPathItemType.Node))
         {
+            if (type.RejectsJNode)
+            {
+                XPathAtomization.ThrowIfJNode(in argument);
+            }
+
             var atomic = XPathAtomization.Atomize(argument, source, limits);
             return !MatchesOccurrence(atomic.Count, type.Occurrence)
                     ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)

@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Documents;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -30,6 +31,7 @@ internal static class Registration
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.Add(new DocFunction());
+        builder.Add(new DocFunction(true));
         builder.Add(new DocAvailableFunction());
         builder.Add(new CollectionFunction());
         builder.Add(new UriCollectionFunction());
@@ -46,6 +48,7 @@ internal static class Registration
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("doc", "document-node()?");
+        builder.DeclareParameter("doc", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("doc-available", "xs:boolean");
         builder.Declare("collection", "item()*");
         builder.Declare("uri-collection", "xs:anyURI*");

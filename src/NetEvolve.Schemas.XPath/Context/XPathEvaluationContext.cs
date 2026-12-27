@@ -284,6 +284,21 @@ public sealed class XPathEvaluationContext : IDisposable
         Focus = new XPathFocus(item, position, position, _lazySize);
     }
 
+    /// <summary>
+    /// Sets a focus with a position and a size but without a context item (XSLT 4.0, the condition of <c>merge-when</c>): the context
+    /// item stays absent, <c>fn:position</c> and <c>fn:last</c> answer.
+    /// </summary>
+    /// <param name="position">The one-based position.</param>
+    /// <param name="size">The size, at least <paramref name="position"/>.</param>
+    internal void SetPositionWithoutItem(int position, int size)
+    {
+        ThrowIfDisposed();
+        ArgumentOutOfRangeException.ThrowIfLessThan(position, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(size, position);
+
+        Focus = new XPathFocus(null, position, size);
+    }
+
     /// <summary>Clears the focus, the variables, and the host slots; the resource resolver and the limits stay.</summary>
     /// <exception cref="ObjectDisposedException">The context is disposed.</exception>
     public void Reset()

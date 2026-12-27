@@ -476,15 +476,14 @@ public sealed class XmlTreeBuilder
 
         var kinds = _rows.Kinds.AsSpan(0, count).ToArray();
         var parents = _rows.Parents.AsSpan(0, count).ToArray();
-        var (ends, firstChildren, firstAttributes) = Link(kinds, parents);
+        var ends = Link(kinds, parents, out var lateAttributes);
 
         var tree = new XmlDocumentTree(
             _nameTable,
             kinds,
             parents,
             ends,
-            firstChildren,
-            firstAttributes,
+            lateAttributes,
             _rows.Names.AsSpan(0, count).ToArray(),
             WithSentinel(_rows.TextStarts.AsSpan(0, count), _text.Length),
             WithSentinel(_rows.OtherStarts.AsSpan(0, count), _other.Length),
@@ -531,61 +530,75 @@ public sealed class XmlTreeBuilder
         _scope.Dispose();
     }
 
-    // Derives the subtree ends and the first child and attribute rows; rows follow document order, so every descendant
-    // has a larger index than its ancestors.
-    private static (int[] Ends, int[] FirstChildren, int[] FirstAttributes) Link(byte[] kinds, int[] parents)
+    // Derives the subtree ends in one backward pass: rows follow document order, so every descendant has a larger index than
+    // its ancestors. The first child and first attribute rows are not stored: the tree reads them from the rows, where the
+    // namespace and attribute rows of an element directly follow it. An attribute that the builder accepted after other content
+    // of its element breaks that layout; such a tree keeps a first-attribute column so that it reports what it always did.
+    private static int[] Link(byte[] kinds, int[] parents, out int[]? lateAttributes)
     {
         var count = kinds.Length;
         var ends = new int[count];
-        var firstChildren = new int[count];
-        var firstAttributes = new int[count];
-        for (var i = 0; i < count; i++)
-        {
-            ends[i] = i + 1;
-            firstChildren[i] = XmlTree.NoNode;
-            firstAttributes[i] = XmlTree.NoNode;
-        }
-
-        // Rows follow document order, so every descendant has a larger index than its ancestors.
+        var late = false;
         for (var i = count - 1; i >= 0; i--)
         {
-            var parent = parents[i];
-            if (parent >= 0 && ends[i] > ends[parent])
+            var end = ends[i];
+            if (end == 0)
             {
-                ends[parent] = ends[i];
+                end = ends[i] = i + 1;
             }
-        }
 
-        for (var i = 0; i < count; i++)
-        {
             var parent = parents[i];
             if (parent < 0)
             {
                 continue;
             }
 
-            switch ((XmlNodeKind)(kinds[i] & XmlDocumentTree.KindMask))
+            if (end > ends[parent])
             {
-                case XmlNodeKind.Namespace:
-                    break;
-                case XmlNodeKind.Attribute:
-                    if (firstAttributes[parent] == XmlTree.NoNode)
-                    {
-                        firstAttributes[parent] = i;
-                    }
+                ends[parent] = end;
+            }
 
-                    break;
-                default:
-                    if (firstChildren[parent] == XmlTree.NoNode)
-                    {
-                        firstChildren[parent] = i;
-                    }
-
-                    break;
+            if ((kinds[i] & XmlDocumentTree.KindMask) == (byte)XmlNodeKind.Attribute && !late)
+            {
+                late = !IsLeading(kinds, parents, i, parent);
             }
         }
 
-        return (ends, firstChildren, firstAttributes);
+        lateAttributes = late ? FirstAttributes(kinds, parents) : null;
+        return ends;
+    }
+
+    // True when the row before an attribute row is its element or one of the namespace or attribute rows of that element.
+    private static bool IsLeading(byte[] kinds, int[] parents, int row, int parent)
+    {
+        var before = row - 1;
+        if (before == parent)
+        {
+            return true;
+        }
+
+        var kind = (XmlNodeKind)(kinds[before] & XmlDocumentTree.KindMask);
+        return kind is XmlNodeKind.Namespace or XmlNodeKind.Attribute && parents[before] == parent;
+    }
+
+    private static int[] FirstAttributes(byte[] kinds, int[] parents)
+    {
+        var first = new int[kinds.Length];
+        first.AsSpan().Fill(XmlTree.NoNode);
+        for (var i = 0; i < kinds.Length; i++)
+        {
+            var parent = parents[i];
+            if (
+                parent >= 0
+                && (kinds[i] & XmlDocumentTree.KindMask) == (byte)XmlNodeKind.Attribute
+                && first[parent] == XmlTree.NoNode
+            )
+            {
+                first[parent] = i;
+            }
+        }
+
+        return first;
     }
 
     // One byte per row, written for the attribute rows that carry facts; null when no row does.

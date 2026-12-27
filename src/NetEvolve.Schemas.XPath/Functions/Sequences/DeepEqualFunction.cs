@@ -87,8 +87,11 @@ internal sealed class DeepEqualFunction : SequenceFunction, ICollationAware
     {
         if (first.IsJNode || second.IsJNode)
         {
-            // Limitation: the comparison of the values of two JNodes is slice 4 of #3011.
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            // Two JNodes are deep-equal when their values are; jparent and jkey take no part (XPath 4.0, fn:deep-equal). A JNode is
+            // never equal to an item of another kind.
+            return first.TryGetJNode(out var leftJNode)
+                && second.TryGetJNode(out var rightJNode)
+                && SequencesEqual(leftJNode.Value, rightJNode.Value, context, collation, depth + 1);
         }
 
         if (first.TryGetNode(out var a))

@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Tests.Unit.Fakes;
+using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -179,6 +180,46 @@ public class AtomizationTests
 
         await Assert.That(ebv).IsTrue();
         await Assert.That(atomized[0]).IsEqualTo(XdmItem.FromString("x"));
+    }
+
+    [Test]
+    public async Task Atomize_ManyItemsWithNestedArray_KeepsOrderAndCount()
+    {
+        var items = new XdmItem[40];
+        for (var i = 0; i < items.Length; i++)
+        {
+            items[i] = i % 7 == 3 ? Attribute : XdmItem.FromInteger(i);
+        }
+
+        items[10] = XdmArray.Create([Seq(XdmItem.FromInteger(100), XdmItem.FromInteger(101)), Seq(Text)]).ToItem();
+
+        var result = XPathAtomization.Atomize(Seq(items));
+
+        await Assert.That(result.Count).IsEqualTo(42);
+        await Assert.That(result[9]).IsEqualTo(XdmItem.FromInteger(9));
+        await Assert.That(result[10]).IsEqualTo(XdmItem.FromInteger(100));
+        await Assert.That(result[11]).IsEqualTo(XdmItem.FromInteger(101));
+        await Assert.That(result[12].Kind).IsEqualTo(XdmItemKind.UntypedAtomic);
+        await Assert.That(result[13]).IsEqualTo(XdmItem.FromInteger(11));
+        await Assert.That(result[41]).IsEqualTo(XdmItem.FromInteger(39));
+    }
+
+    [Test]
+    public async Task Atomize_ArrayOfManyMembers_AllocatesNoMoreThanTheResultArrayPlusTheCollector()
+    {
+        var members = new XdmSequence[64];
+        for (var i = 0; i < members.Length; i++)
+        {
+            members[i] = XdmSequence.Create(XdmItem.FromInteger(i));
+        }
+
+        var input = XdmSequence.Create(XdmArray.Create(members).ToItem());
+        XdmSequence result = default;
+
+        AllocationAssert.AtMost(1600, () => result = XPathAtomization.Atomize(input));
+
+        await Assert.That(result.Count).IsEqualTo(64);
+        await Assert.That(result[63]).IsEqualTo(XdmItem.FromInteger(63));
     }
 
     private sealed class FakeAnnotations(XPathNode annotated, XdmItem value) : IXdmTypeAnnotationSource

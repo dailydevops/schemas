@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Syntax.Parser;
+﻿namespace NetEvolve.Schemas.XPath.Syntax.Parser;
 
 using System;
 using System.Collections.Generic;
@@ -625,20 +625,23 @@ internal ref partial struct ExpressionParser
         {
             var nameToken = Advance();
             _ = Advance();
-            return new KeywordArgument(Span(nameToken.Span.Offset), CreateName(nameToken), ParseExprSingle());
+            // The value of a keyword argument is an Argument, so it may be the placeholder as well.
+            return new KeywordArgument(
+                Span(nameToken.Span.Offset),
+                CreateName(nameToken),
+                TryParsePlaceholder() ?? ParseExprSingle()
+            );
         }
 
-        if (
-            _v30
-            && _current.Kind == XPathTokenKind.Question
-            && PeekKind() is XPathTokenKind.Comma or XPathTokenKind.RightParen
-        )
-        {
-            return new ArgumentPlaceholder(Advance().Span);
-        }
-
-        return ParseExprSingle();
+        return TryParsePlaceholder() ?? ParseExprSingle();
     }
+
+    private ArgumentPlaceholder? TryParsePlaceholder() =>
+        _v30
+        && _current.Kind == XPathTokenKind.Question
+        && PeekKind() is XPathTokenKind.Comma or XPathTokenKind.RightParen
+            ? new ArgumentPlaceholder(Advance().Span)
+            : null;
 
     // [40] PrimaryExpr
     private Expression ParsePrimary() =>

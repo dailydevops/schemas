@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using NetEvolve.Schemas;
+using NetEvolve.Schemas.Schematron.Loading.Inclusion;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -24,10 +25,14 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// found every one of those problems is reported.
 /// </para>
 /// <para>
-/// Limitations, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> naming the attribute: <c>path-in-archive</c> and
-/// <c>archive-type</c> (the package resolver has no archive concept), a <c>format</c> other than <c>xslt</c>, and a shadow attribute
-/// (<c>_href</c>), because the static parameters are not known while the modules are linked. <c>use-when</c> is evaluated without
-/// static parameters, like the one of <c>xsl:include</c>.
+/// With <c>path-in-archive</c> the resource is a ZIP archive and the package is that one entry (see <see cref="ArchiveEntryReader"/>);
+/// a missing entry counts as not found.
+/// </para>
+/// <para>
+/// Limitations: relative references inside an archived package fail; a <c>format</c> other than <c>xslt</c> and a shadow attribute
+/// (<c>_href</c>) are reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> naming the attribute, because the static
+/// parameters are not known while the modules are linked. <c>use-when</c> is evaluated without static parameters, like the one of
+/// <c>xsl:include</c>.
 /// </para>
 /// </remarks>
 internal sealed partial class XsltModuleLinker
@@ -35,13 +40,15 @@ internal sealed partial class XsltModuleLinker
     private const string LocationElement = "xsl:package-location";
 
     // One xsl:package-location that is not excluded and that passed the attribute checks.
-    private sealed class PackageLocation(XPathNode element, string href, bool isPriority)
+    private sealed class PackageLocation(XPathNode element, string href, bool isPriority, string? archiveEntry)
     {
         internal XPathNode Element { get; } = element;
 
         internal string Href { get; } = href;
 
         internal bool IsPriority { get; } = isPriority;
+
+        internal string? ArchiveEntry { get; } = archiveEntry;
     }
 
     private bool TryReadLocation(XPathNode child, string? systemId, out PackageLocation? location)
@@ -55,6 +62,8 @@ internal sealed partial class XsltModuleLinker
 
         var names = child.Tree!.Names;
         string? href = null;
+        string? path = null;
+        string? archiveType = null;
         var priority = true;
         var ok = true;
         for (var attribute = child.Node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
@@ -102,13 +111,10 @@ internal sealed partial class XsltModuleLinker
 
                     break;
                 case "path-in-archive":
+                    path = value;
+                    break;
                 case "archive-type":
-                    ok = false;
-                    ReportLocationUnsupported(
-                        child,
-                        systemId,
-                        $"the attribute {local} of {LocationElement} is not supported: a package in an archive is not read, the package resolver has no archive concept."
-                    );
+                    archiveType = value;
                     break;
                 case "use-when":
                     break;
@@ -148,6 +154,38 @@ internal sealed partial class XsltModuleLinker
             );
         }
 
+        if (
+            archiveType is not null
+            && (path is null || !string.Equals(archiveType.Trim(), "zip", StringComparison.Ordinal))
+        )
+        {
+            ok = false;
+            Report(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                $"XTSE3004: the archive-type of {LocationElement} needs path-in-archive and only 'zip' is supported, not '{archiveType}'.",
+                child,
+                systemId
+            );
+        }
+
+        if (path is not null && ok)
+        {
+            // replace(., "^(!/)?(.+)", "!/$2") of the draft, without the leading "!/".
+            path = path.Length > 2 && path.StartsWith("!/", StringComparison.Ordinal) ? path.Substring(2) : path;
+            if (!ArchiveEntryReader.IsSafeName(path))
+            {
+                ok = false;
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The path-in-archive '{path}' of {LocationElement} is not a safe entry name.",
+                    child,
+                    systemId
+                );
+            }
+
+            href = href is null ? null : ArchiveHref(href);
+        }
+
         for (var content = child.Node.FirstChild; ok && !content.IsEmpty; content = content.NextSibling)
         {
             if (
@@ -168,10 +206,22 @@ internal sealed partial class XsltModuleLinker
 
         if (ok)
         {
-            location = new PackageLocation(child, href!, priority);
+            location = new PackageLocation(child, href!, priority, path);
         }
 
         return ok;
+    }
+
+    // The href of an archive without a leading "zip:" or "jar:" and without everything from "!/" on.
+    private static string ArchiveHref(string href)
+    {
+        if (href.StartsWith("zip:", StringComparison.Ordinal) || href.StartsWith("jar:", StringComparison.Ordinal))
+        {
+            href = href.Substring(4);
+        }
+
+        var separator = href.IndexOf("!/", StringComparison.Ordinal);
+        return separator < 0 ? href : href.Substring(0, separator);
     }
 
     private void ReportLocationUnsupported(XPathNode element, string? systemId, string detail) =>
@@ -220,7 +270,8 @@ internal sealed partial class XsltModuleLinker
                     skipped,
                     pattern,
                     versionText,
-                    out package
+                    out package,
+                    location.ArchiveEntry
                 );
                 if (result != Fetch.NotFound)
                 {
@@ -265,7 +316,8 @@ internal sealed partial class XsltModuleLinker
                     skipped,
                     pattern,
                     versionText,
-                    out package
+                    out package,
+                    location.ArchiveEntry
                 );
                 if (result != Fetch.NotFound)
                 {
@@ -275,7 +327,10 @@ internal sealed partial class XsltModuleLinker
         }
 
         _failed = true;
-        var places = string.Join(", ", locations.ConvertAll(l => $"'{l.Href}'"));
+        var places = string.Join(
+            ", ",
+            locations.ConvertAll(l => l.ArchiveEntry is null ? $"'{l.Href}'" : $"'{l.Href}!/{l.ArchiveEntry}'")
+        );
         var summary = new SchematronProblem(
             CoreDiagnosticCodes.ResourceNotFound,
             $"No package '{name}' with a version that matches '{versionText}' was found at the {LocationElement} elements ({places}) or through the package resolver.",

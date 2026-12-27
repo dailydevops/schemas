@@ -9,12 +9,13 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>document($uri-sequence as item()*, $base-node as node()) as node()*</c> (XSLT 2.0, 16.1): the document of every reference, loaded
-/// by <c>fn:doc</c> of the XPath package, so the load goes through the resolver of the evaluation context and the document pool that
+/// by the loader of <c>fn:doc</c> in the XPath package, so the load goes through the resolver of the evaluation context and the document pool that
 /// <c>fn:doc</c> shares, and the same absolute URI is the same node. A relative reference is resolved against the base URI of
 /// <c>$base-node</c> when that argument is given, otherwise against the base URI of the node it came from, otherwise against the schema
 /// base URI that the function holds, never against the instance.
@@ -27,6 +28,12 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// (<c>MaxExternalResources</c>) is enforced by the shared pool and surfaces as the same error.
 /// </para>
 /// <para>
+/// Under <c>xslt4</c> the second argument is <c>(map(*) | node())?</c> (XSLT 4.0): the option map is read like the one of <c>fn:doc</c> plus
+/// <c>base-uri</c> (<c>DocumentLoadOptionReader</c>) and applies to every reference; an invalid option is XPTY0004, and a load that the
+/// options make impossible (for example <c>xinclude</c> without <c>trust-external</c>) is XTRE1160 like any other failed load. Under the other
+/// bindings the second argument stays a node.
+/// </para>
+/// <para>
 /// Limitations: XSLT 2.0 makes XTRE1160 recoverable (the reference then yields nothing); this function raises it, as the work package
 /// requires a coded error. A fragment identifier is refused and not resolved against the document. The documents are loaded with the
 /// secure reader defaults, so a document type declaration is refused. The result is in order of first occurrence; nodes of different
@@ -37,19 +44,25 @@ internal sealed class XsltDocumentFunction : XPathFunction
 {
     private static readonly XPathErrorCode Xtre1160 = new("XTRE1160");
 
-    private readonly XPathFunction _doc = SchemaBase.Catalog("doc", 1);
     private readonly string? _schemaBase;
+    private readonly bool _withOptions;
 
-    internal XsltDocumentFunction(StaticBase schemaBaseUri)
+    internal XsltDocumentFunction(StaticBase schemaBaseUri, bool withOptions = false)
         : base(
             new XPathQName(XPathStaticContext.Default.DefaultFunctionNamespace, "document"),
             1,
             2,
             [
                 new XPathParameterType(XPathItemType.Item, Occurrence.ZeroOrMore),
-                new XPathParameterType(XPathItemType.Node, Occurrence.ExactlyOne),
+                withOptions
+                    ? new XPathParameterType(XPathItemType.Item, Occurrence.ZeroOrOne)
+                    : new XPathParameterType(XPathItemType.Node, Occurrence.ExactlyOne),
             ]
-        ) => _schemaBase = schemaBaseUri.Text;
+        )
+    {
+        _schemaBase = schemaBaseUri.Text;
+        _withOptions = withOptions;
+    }
 
     /// <inheritdoc />
     /// <exception cref="XPathException">A reference cannot be turned into a document (XTRE1160).</exception>
@@ -57,12 +70,30 @@ internal sealed class XsltDocumentFunction : XPathFunction
     {
         var arguments = invocation.Arguments;
         var uris = arguments[0];
-        var hasBase = arguments.Length > 1;
+        var hasBase = arguments.Length > 1 && !arguments[1].IsEmpty;
         string? explicitBase = null;
+        var loadOptions = XPathDocumentLoadOptions.Default;
         if (hasBase)
         {
-            _ = arguments[1][0].TryGetNode(out var baseNode);
-            explicitBase = UriReference.AbsoluteOrNull(baseNode.Node.BaseUriString);
+            if (arguments[1].Count == 1 && arguments[1][0].TryGetNode(out var baseNode))
+            {
+                explicitBase = UriReference.AbsoluteOrNull(baseNode.Node.BaseUriString);
+            }
+            else if (_withOptions && XdmMap.TryRead(arguments[1], out var map))
+            {
+                // The legacy node form equals the base-uri option (XSLT 4.0); a map without that option keeps the rules of the one-argument form.
+                loadOptions = DocumentLoadOptionReader.Read(map!, true, out var optionBase);
+                hasBase = optionBase is not null;
+                explicitBase = optionBase is null ? null : UriReference.AbsoluteOrNull(optionBase);
+            }
+            else
+            {
+                throw Error(
+                    new XPathErrorCode("XPTY0004"),
+                    XPathErrorKind.Type,
+                    "The second argument of document() is a node or an option map."
+                );
+            }
         }
 
         var found = new List<XPathNode>(uris.Count);
@@ -88,7 +119,7 @@ internal sealed class XsltDocumentFunction : XPathFunction
                 );
             }
 
-            Add(invocation.Context, SchemaBase.Resolve(reference, baseUri), found);
+            Add(invocation.Context, SchemaBase.Resolve(reference, baseUri), loadOptions, found);
         }
 
         var items = new XdmItem[found.Count];
@@ -104,19 +135,19 @@ internal sealed class XsltDocumentFunction : XPathFunction
     private static XPathException Error(XPathErrorCode code, XPathErrorKind kind, string message) =>
         new(new XPathDiagnostic(code, kind, message, -1, 0));
 
-    private void Add(XPathEvaluationContext context, string uri, List<XPathNode> found)
+    private static void Add(
+        XPathEvaluationContext context,
+        string uri,
+        XPathDocumentLoadOptions loadOptions,
+        List<XPathNode> found
+    )
     {
-        XdmSequence loaded;
-        try
-        {
-            loaded = _doc.Call(context, [XdmSequence.Create(XdmItem.FromString(uri))]);
-        }
-        catch (XPathException)
+        if (!DocumentLoading.TryLoad(context, uri, loadOptions, out var tree))
         {
             throw Error(Xtre1160, XPathErrorKind.Dynamic, $"The document '{uri}' cannot be retrieved.");
         }
 
-        _ = loaded[0].TryGetNode(out var node);
+        var node = new XPathNode(tree!.Document);
         for (var i = 0; i < found.Count; i++)
         {
             if (found[i].IsSameNode(in node))

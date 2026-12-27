@@ -17,10 +17,12 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 /// </remarks>
 internal static class SchemaBase
 {
-    private static readonly XPathStaticContext Statics = XPathStaticContext
-        .Default.ToBuilder()
-        .WithVersion(XPathVersion.V20)
-        .Build();
+    private static readonly XPathStaticContext Statics = ForVersion(XPathVersion.V20);
+
+    private static readonly XPathStaticContext Statics40 = ForVersion(XPathVersion.V40);
+
+    private static XPathStaticContext ForVersion(XPathVersion version) =>
+        XPathStaticContext.Default.ToBuilder().WithVersion(version).Build();
 
     /// <summary>Resolves a reference.</summary>
     /// <param name="reference">The reference as written.</param>
@@ -39,16 +41,20 @@ internal static class SchemaBase
     /// <param name="arity">The number of arguments.</param>
     /// <returns>The function.</returns>
     /// <exception cref="InvalidOperationException">The catalog holds no such function.</exception>
-    internal static XPathFunction Catalog(string localName, int arity) =>
-        FunctionCatalog.Default.Registry.TryResolve(
-            Statics,
-            new XPathQName(Statics.DefaultFunctionNamespace, localName),
+    /// <param name="version">The language version of the lookup; the two-argument <c>doc</c> exists for <see cref="XPathVersion.V40"/> only.</param>
+    internal static XPathFunction Catalog(string localName, int arity, XPathVersion version = XPathVersion.V20)
+    {
+        var statics = version == XPathVersion.V40 ? Statics40 : Statics;
+        return FunctionCatalog.Default.Registry.TryResolve(
+            statics,
+            new XPathQName(statics.DefaultFunctionNamespace, localName),
             arity,
             XPathHostRequirements.Xslt20Host,
             out var function
         )
             ? function!
             : throw new InvalidOperationException($"The catalog holds no function {localName}#{arity}.");
+    }
 
     private static bool HasForbiddenCharacter(string text)
     {

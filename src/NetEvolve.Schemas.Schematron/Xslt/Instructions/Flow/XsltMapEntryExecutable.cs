@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary><c>xsl:map-entry</c>: evaluates the key to one atomic item and the value to a sequence, and pushes a map of that one entry.</summary>
 internal sealed class XsltMapEntryExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
+    private readonly QueryExpression _rawKey;
     private readonly QueryExpression _key;
     private readonly QueryExpression? _select;
     private readonly XsltBodyExecutable? _body;
@@ -18,6 +19,7 @@ internal sealed class XsltMapEntryExecutable : XsltExecutable, IXsltSlotReader, 
     private readonly int[] _slots;
 
     internal XsltMapEntryExecutable(
+        QueryExpression rawKey,
         QueryExpression key,
         QueryExpression? select,
         XsltBodyExecutable? body,
@@ -25,14 +27,16 @@ internal sealed class XsltMapEntryExecutable : XsltExecutable, IXsltSlotReader, 
         DocumentLocation location
     )
     {
+        ArgumentNullException.ThrowIfNull(rawKey);
         ArgumentNullException.ThrowIfNull(key);
 
+        _rawKey = rawKey;
         _key = key;
         _select = select;
         _body = body;
         SlotEnd = slotEnd;
         _location = location;
-        var slots = new SlotSet().Add(key);
+        var slots = new SlotSet().Add(key).Add(rawKey);
         if (select is not null)
         {
             _ = slots.Add(select);
@@ -57,6 +61,25 @@ internal sealed class XsltMapEntryExecutable : XsltExecutable, IXsltSlotReader, 
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
+
+        using var raw = new ItemBuffer(2);
+        if (frame.Run.TryEvaluate(_rawKey, frame.Focus, raw) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        for (var i = 0; i < raw.Count; i++)
+        {
+            if (raw.Get(i).Kind == XdmItemKind.JNode)
+            {
+                return ConstructionOutput.Error(
+                    frame,
+                    _location,
+                    "XPTY0004",
+                    "The key of xsl:map-entry must be one atomic item."
+                );
+            }
+        }
 
         using var keys = new ItemBuffer(2);
         if (frame.Run.TryEvaluate(_key, frame.Focus, keys) == QueryStatus.Problem)

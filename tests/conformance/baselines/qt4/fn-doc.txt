@@ -1,11 +1,5 @@
-fn-doc/fn-doc-2a
-fn-doc/fn-doc-40-001
-fn-doc/fn-doc-40-002
-fn-doc/fn-doc-40-003
 fn-doc/fn-doc-40-010
-fn-doc/fn-doc-40-011
 fn-doc/fn-doc-40-012
-fn-doc/fn-doc-40-012a
 fn-doc/fn-doc-40-013
 fn-doc/fn-doc-40-014
 fn-doc/fn-doc-40-030
@@ -31,7 +25,3 @@ fn-doc/fn-doc-40-067
 fn-doc/fn-doc-40-070
 fn-doc/fn-doc-40-071
 fn-doc/fn-doc-40-072
-fn-doc/fn-doc-40-073
-fn-doc/fn-doc-40-080
-fn-doc/fn-doc-40-081
-fn-doc/fn-doc-40-082

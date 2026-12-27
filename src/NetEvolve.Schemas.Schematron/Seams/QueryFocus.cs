@@ -4,8 +4,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// The focus of an evaluation: context item, position, and size. The item is a node or an atomic value; <see cref="Node"/> is
-/// the node of a node item and the default node otherwise. The default focus has no item.
+/// The focus of an evaluation: context item, position, and size. The item is a node or an atomic value, or absent; <see cref="Node"/> is
+/// the node of a node item and the default node otherwise. The default focus has no item, no position, and no size.
 /// </summary>
 internal readonly struct QueryFocus
 {
@@ -41,6 +41,12 @@ internal readonly struct QueryFocus
     /// <returns>The focus.</returns>
     internal static QueryFocus ForItem(in XdmItem item, int position, int size, IFocusSizeSource? sizeSource = null) =>
         new(item, item.TryGetNode(out var node) ? node : default, position, size, sizeSource);
+
+    /// <summary>Creates a focus with a position and a size but no context item (XSLT 4.0, the condition of <c>merge-when</c>).</summary>
+    /// <param name="position">The one-based context position.</param>
+    /// <param name="size">The context size.</param>
+    /// <returns>The focus.</returns>
+    internal static QueryFocus WithoutItem(int position, int size) => new(default, default, position, size, null);
 
     /// <summary>Gets the source that answers the size on demand, or <see langword="null"/> when the size is known or has no source.</summary>
     internal IFocusSizeSource? SizeSource => Size >= 0 ? null : _sizeSource;

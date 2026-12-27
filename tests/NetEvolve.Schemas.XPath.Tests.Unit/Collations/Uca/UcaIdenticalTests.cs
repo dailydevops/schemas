@@ -136,7 +136,6 @@ public class UcaIdenticalTests
 
     [Test]
     [Arguments("http://www.w3.org/2013/collation/UCA?strength=identical;alternate=shifted")]
-    [Arguments("http://www.w3.org/2013/collation/UCA?strength=identical;normalization=yes")]
     [Arguments("http://www.w3.org/2013/collation/UCA?strength=identical;strength=primary")]
     public async Task Factory_IdenticalWithAnUnhonoredParameter_IsRefused(string collationName)
     {

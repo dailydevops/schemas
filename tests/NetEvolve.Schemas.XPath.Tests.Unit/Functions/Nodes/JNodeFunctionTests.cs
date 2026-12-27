@@ -143,17 +143,6 @@ public class JNodeFunctionTests
     }
 
     [Test]
-    // Until the atomization of a JNode lands (slice 4 of #3011), a JNode has no typed value: every place that atomizes raises XPTY0004.
-    [Arguments("jtree(1) + 1")]
-    [Arguments("-jtree(1)")]
-    [Arguments("jtree(1) = 1")]
-    [Arguments("jtree(1) eq 1")]
-    [Arguments("data(jtree(1))")]
-    [Arguments("abs(jtree(1))")]
-    [Arguments("upper-case(jtree('a'))")]
-    [Arguments("string(jtree(1))")]
-    [Arguments("deep-equal(jtree(1), jtree(1))")]
-    [Arguments("jtree(1) cast as xs:string")]
     // Decision 4 of #3011: a JNode is no map key without wrapping, so a key that is a JNode is an error for now.
     [Arguments("map { jtree(1): 'v' }")]
     [Arguments("map:entry(jtree(1), 'v')")]
@@ -161,10 +150,7 @@ public class JNodeFunctionTests
     [Arguments("map:get(map { 1: 'v' }, jtree(1))")]
     [Arguments("map:contains(map { 1: 'v' }, jtree(1))")]
     [Arguments("map:remove(map { 1: 'v' }, jtree(1))")]
-    public async Task Atomization_OfAJNode_RaisesXpty0004UntilSliceFour(
-        string query,
-        CancellationToken cancellationToken
-    )
+    public async Task MapKey_OfAJNode_RaisesXpty0004(string query, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 

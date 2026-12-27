@@ -229,13 +229,6 @@ fn-deep-equal/deep-equal-40-whitespace-035
 fn-deep-equal/deep-equal-binary-01
 fn-deep-equal/deep-equal-binary-02
 fn-deep-equal/deep-equal-binary-03
-fn-deep-equal/deep-equal-jnode-01
-fn-deep-equal/deep-equal-jnode-02
-fn-deep-equal/deep-equal-jnode-03
-fn-deep-equal/deep-equal-jnode-04
-fn-deep-equal/deep-equal-jnode-05
-fn-deep-equal/deep-equal-jnode-06
-fn-deep-equal/deep-equal-jnode-07
 fn-deep-equal/fn-deep-equal-empty
 fn-deep-equal/fn-deep-equal-mix-args-017a
 fn-deep-equal/fn-deep-equal-mix-args-018a

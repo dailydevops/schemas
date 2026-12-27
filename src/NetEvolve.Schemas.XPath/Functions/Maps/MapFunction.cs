@@ -37,10 +37,10 @@ internal abstract class MapFunction : XPathFunction
     protected static XPathParameterType OneItem => new(XPathItemType.Item, Occurrence.ExactlyOne);
 
     /// <summary>Gets <c>xs:anyAtomicType</c> exactly once: a key.</summary>
-    protected static XPathParameterType OneKey => new(XPathItemType.AnyAtomic, Occurrence.ExactlyOne);
+    protected static XPathParameterType OneKey => XPathParameterType.MapKey(Occurrence.ExactlyOne);
 
     /// <summary>Gets <c>xs:anyAtomicType*</c>: a list of keys.</summary>
-    protected static XPathParameterType Keys => new(XPathItemType.AnyAtomic, Occurrence.ZeroOrMore);
+    protected static XPathParameterType Keys => XPathParameterType.MapKey(Occurrence.ZeroOrMore);
 
     /// <summary>Gets <c>item()*</c>: a value.</summary>
     protected static XPathParameterType AnyItems => new(XPathItemType.Item, Occurrence.ZeroOrMore);
@@ -49,6 +49,14 @@ internal abstract class MapFunction : XPathFunction
     /// <param name="argument">The argument.</param>
     /// <returns>The map.</returns>
     /// <exception cref="XPathException">The argument is not exactly one map (XPTY0004).</exception>
-    protected static XdmMap RequireMap(in XdmSequence argument) =>
-        XdmMap.TryRead(in argument, out var map) ? map! : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    protected static XdmMap RequireMap(in XdmSequence argument)
+    {
+        // A JNode is replaced by its value before the type check (XPath 4.0, Coercion Rules).
+        if (argument.Count == 1 && argument[0].TryGetJNode(out var jnode))
+        {
+            return RequireMap(jnode.Value);
+        }
+
+        return XdmMap.TryRead(in argument, out var map) ? map! : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
 }

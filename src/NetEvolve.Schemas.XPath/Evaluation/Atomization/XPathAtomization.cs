@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
@@ -94,8 +95,30 @@ internal static class XPathAtomization
     /// <returns>The atomic value.</returns>
     internal static XdmItem AtomizeUntyped(in XdmItem item) =>
         item.IsNode ? AtomizeNode(item, UntypedAnnotationSource.Instance)[0]
-        : item.IsJNode ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
+        : item.IsJNode ? AtomizeJNodeUntyped(in item)
         : item;
+
+    /// <summary>Raises an error when the sequence holds a JNode: a JNode is no map key (decision 4 of #3011).</summary>
+    /// <param name="sequence">The sequence.</param>
+    /// <exception cref="XPathException">The sequence holds a JNode (XPTY0004).</exception>
+    internal static void ThrowIfJNode(in XdmSequence sequence)
+    {
+        for (var i = 0; i < sequence.Count; i++)
+        {
+            if (sequence[i].IsJNode)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+        }
+    }
+
+    // A JNode that stands for exactly one atomic value; the aggregates read one item per item, so any other length is an error.
+    private static XdmItem AtomizeJNodeUntyped(in XdmItem item)
+    {
+        _ = item.TryGetJNode(out var jnode);
+        var atomic = Atomize(jnode.Value, UntypedAnnotationSource.Instance);
+        return atomic.Count == 1 ? atomic[0] : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
 
     /// <summary>Computes the effective boolean value of items in a span; the same rules as for a sequence.</summary>
     /// <param name="items">The items.</param>
@@ -192,15 +215,22 @@ internal static class XPathAtomization
         XPathLimits? limits
     )
     {
-        var items = new List<XdmItem>();
-        AppendAtomized(sequence, source, items, limits ?? XPathLimits.Default, 1);
-        return items.Count == 0 ? XdmSequence.Empty : XdmSequence.Create(items.ToArray());
+        var items = default(XdmItemList);
+        try
+        {
+            AppendAtomized(sequence, source, ref items, limits ?? XPathLimits.Default, 1);
+            return items.Count == 0 ? XdmSequence.Empty : XdmSequence.FromOwnedArray(items.Items.ToArray());
+        }
+        finally
+        {
+            items.Dispose();
+        }
     }
 
     private static void AppendAtomized(
         in XdmSequence sequence,
         IXdmTypeAnnotationSource source,
-        List<XdmItem> items,
+        ref XdmItemList items,
         XPathLimits limits,
         int depth
     )
@@ -212,8 +242,10 @@ internal static class XPathAtomization
             var item = sequence[i];
             if (item.IsJNode)
             {
-                // Limitation: the typed value of a JNode is slice 4 of #3011; until then a JNode has none.
-                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                // The atomized value of a JNode is the atomized value of its jvalue (XPath 4.0, Atomization).
+                _ = item.TryGetJNode(out var jnode);
+                AppendAtomized(jnode.Value, source, ref items, limits, depth + 1);
+                continue;
             }
 
             if (item.Kind != XdmItemKind.Function)
@@ -235,7 +267,7 @@ internal static class XPathAtomization
             {
                 for (var member = 0; member < array!.Size; member++)
                 {
-                    AppendAtomized(array[member], source, items, limits, depth + 1);
+                    AppendAtomized(array[member], source, ref items, limits, depth + 1);
                 }
             }
             else
