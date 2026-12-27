@@ -5,7 +5,6 @@ fn-last/cbcl-last-in-sequence-004
 fn-last/cbcl-last-in-sequence-005
 fn-last/cbcl-last-in-sequence-006
 fn-last/cbcl-last-in-sequence-007
-fn-last/cbcl-last-in-sequence-008
 fn-last/cbcl-last-in-sequence-009
 fn-last/cbcl-last-in-sequence-010
 fn-last/cbcl-last-in-sequence-011

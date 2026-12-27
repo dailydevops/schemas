@@ -165,6 +165,7 @@ public class Qt3Xq10SelectionTests
 
     [Test]
     [Arguments("xml-version", "1.1", "XML 1.1")]
+    [Arguments("xml-version", "1.0:4-", "XML 1.0 fourth edition")]
     [Arguments("xsd-version", "1.1", "XSD 1.1")]
     [Arguments("feature", "non_unicode_codepoint_collation", "collation")]
     public async Task Select_HostLimitOfTheXPathRunner_IsExcludedWithTheSameReason(

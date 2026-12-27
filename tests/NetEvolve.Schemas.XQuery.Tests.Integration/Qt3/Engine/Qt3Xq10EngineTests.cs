@@ -58,9 +58,17 @@ public class Qt3Xq10EngineTests
 
     [Test]
     public async Task Evaluate_UnsupportedSyntax_IsNeverAWildcardErrorPass() =>
-        // The constructor syntax is not implemented yet: the parse error is XPST0003, a specific code, so error code="*" would pass,
-        // but an assertion of another value fails.
-        await Assert.That(Run("<a/>", "<assert-xml><![CDATA[<a/>]]></assert-xml>")).IsEqualTo(CaseOutcome.Fail);
+        // A direct comment constructor is not implemented yet (#2800): the parse error is XPST0003, a specific code, so error code="*"
+        // would pass, but an assertion of another value fails.
+        await Assert
+            .That(Run("<!-- c -->", "<assert-xml><![CDATA[<!-- c -->]]></assert-xml>"))
+            .IsEqualTo(CaseOutcome.Fail);
+
+    [Test]
+    public async Task Evaluate_DirectElementConstructor_IsEvaluated() =>
+        await Assert
+            .That(Run("<a b=\"{1 + 1}\">x</a>", "<assert-xml><![CDATA[<a b=\"2\">x</a>]]></assert-xml>"))
+            .IsEqualTo(CaseOutcome.Pass);
 
     [Test]
     public async Task Evaluate_AssertionExpression_SeesTheResultVariable() =>

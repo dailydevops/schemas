@@ -1,4 +1,3 @@
-fn-exactly-one/cbcl-exactly-one-001
 fn-exactly-one/cbcl-exactly-one-002
 fn-exactly-one/cbcl-exactly-one-003
 fn-exactly-one/cbcl-exactly-one-004

@@ -1,2 +1,0 @@
-prod-OrderingModeDecl/orderDecl-2
-prod-OrderingModeDecl/orderdecl-3

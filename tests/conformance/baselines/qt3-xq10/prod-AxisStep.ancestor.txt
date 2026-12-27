@@ -1,17 +1,4 @@
 prod-AxisStep.ancestor/K2-ancestorAxis-1
-prod-AxisStep.ancestor/K2-ancestorAxis-10
-prod-AxisStep.ancestor/K2-ancestorAxis-11
-prod-AxisStep.ancestor/K2-ancestorAxis-12
-prod-AxisStep.ancestor/K2-ancestorAxis-13
 prod-AxisStep.ancestor/K2-ancestorAxis-14
 prod-AxisStep.ancestor/K2-ancestorAxis-16
-prod-AxisStep.ancestor/K2-ancestorAxis-19
 prod-AxisStep.ancestor/K2-ancestorAxis-2
-prod-AxisStep.ancestor/K2-ancestorAxis-20
-prod-AxisStep.ancestor/K2-ancestorAxis-21
-prod-AxisStep.ancestor/K2-ancestorAxis-3
-prod-AxisStep.ancestor/K2-ancestorAxis-6
-prod-AxisStep.ancestor/K2-ancestorAxis-7
-prod-AxisStep.ancestor/K2-ancestorAxis-8
-prod-AxisStep.ancestor/K2-ancestorAxis-9
-prod-AxisStep.ancestor/ancestor-21

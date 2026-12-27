@@ -156,6 +156,31 @@ internal sealed class XQueryConstructionSink : IDisposable
         AddAttribute(name, value.AsSpan());
     }
 
+    /// <summary>Declares a namespace on the open element, as a namespace declaration attribute of a direct constructor does.</summary>
+    /// <param name="prefix">The prefix, empty for the default namespace.</param>
+    /// <param name="uri">The namespace URI, empty to undeclare the default namespace.</param>
+    /// <exception cref="XQueryConstructionException"><c>XPTY0004</c> or <c>XQTY0024</c>: no element is open, or it has content already.</exception>
+    internal void NamespaceDeclaration(string prefix, string uri)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(uri);
+
+        if (_frames.Count == 0 || _frames[_frames.Count - 1].IsDocument)
+        {
+            throw new XQueryConstructionException("XPTY0004", "A namespace declaration can only belong to an element.");
+        }
+
+        if (_frames[_frames.Count - 1].HasContent)
+        {
+            throw new XQueryConstructionException(
+                "XQTY0024",
+                "A namespace declaration cannot follow other content of an element."
+            );
+        }
+
+        _explicit.Add((_builder.Names.Intern(prefix.AsSpan()), _builder.Names.Intern(uri.AsSpan())));
+    }
+
     /// <summary>Adds text; an empty text adds nothing but ends the adjacency of atomic values.</summary>
     /// <param name="text">The text.</param>
     internal void Text(string text)

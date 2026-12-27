@@ -1,5 +1,3 @@
-op-boolean-equal/K2-BooleanEqual-2
-op-boolean-equal/K2-BooleanEqual-3
 op-boolean-equal/cbcl-boolean-equal-001
 op-boolean-equal/cbcl-boolean-equal-002
 op-boolean-equal/cbcl-boolean-equal-003

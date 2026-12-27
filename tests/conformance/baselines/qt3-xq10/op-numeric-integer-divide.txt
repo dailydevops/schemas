@@ -3,9 +3,3 @@ op-numeric-integer-divide/cbcl-numeric-idivide-002
 op-numeric-integer-divide/cbcl-numeric-idivide-003
 op-numeric-integer-divide/cbcl-numeric-idivide-004
 op-numeric-integer-divide/cbcl-numeric-idivide-009
-op-numeric-integer-divide/op-numeric-integer-dividemix2args-4
-op-numeric-integer-divide/op-numeric-integer-dividemix2args-5
-op-numeric-integer-divide/op-numeric-integer-dividemix2args-6
-op-numeric-integer-divide/op-numeric-integer-dividemix2args-7
-op-numeric-integer-divide/op-numeric-integer-dividemix2args-8
-op-numeric-integer-divide/op-numeric-integer-dividemix2args-9

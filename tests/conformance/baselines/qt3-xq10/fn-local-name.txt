@@ -1,11 +1,4 @@
 fn-local-name/fn-local-name-1
-fn-local-name/fn-local-name-10
-fn-local-name/fn-local-name-11
 fn-local-name/fn-local-name-15
-fn-local-name/fn-local-name-16
-fn-local-name/fn-local-name-17
-fn-local-name/fn-local-name-19
-fn-local-name/fn-local-name-20
 fn-local-name/fn-local-name-23
 fn-local-name/fn-local-name-7
-fn-local-name/fn-local-name-8
