@@ -154,9 +154,10 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             extensions = Xslt.Instructions.ResultDocument.Registration.Wrap(extensions);
         }
 
-        if (settings.CompileOptions.Streaming == SchematronStreamingMode.Strict)
+        if (settings.CompileOptions.Streaming != SchematronStreamingMode.Off)
         {
-            extensions = new XsltStrictStreamingRegistry(extensions);
+            var strict = settings.CompileOptions.Streaming == SchematronStreamingMode.Strict;
+            extensions = new XsltStreamingRegistry(extensions, strict);
         }
 
         var binding = new CompilingBinding(

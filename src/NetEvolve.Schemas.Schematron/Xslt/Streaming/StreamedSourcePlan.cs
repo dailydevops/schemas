@@ -1,0 +1,133 @@
+namespace NetEvolve.Schemas.Schematron.Xslt.Streaming;
+
+using System;
+using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+
+/// <summary>
+/// Decides at compile time whether an <c>xsl:source-document</c> is streamed: its constructor is guaranteed streamable and consists of
+/// one <c>xsl:for-each</c>, <c>xsl:iterate</c>, or <c>xsl:copy-of</c> whose select walks child elements by name. Everything else
+/// keeps the tree evaluation.
+/// </summary>
+internal static class StreamedSourcePlan
+{
+    /// <summary>Replaces the tree executable of the instruction by a streamed one where that is possible.</summary>
+    /// <param name="context">The compile context of the <c>xsl:source-document</c> element.</param>
+    /// <param name="tree">The compiled tree evaluation.</param>
+    /// <param name="isInstruction">Whether an element outside the XSLT namespace is an instruction.</param>
+    /// <returns>The executable to run.</returns>
+    internal static XsltExecutable Apply(
+        XsltCompileContext context,
+        XsltExecutable tree,
+        Func<XPathQName, bool> isInstruction
+    )
+    {
+        var element = context.Element;
+        if (
+            tree is not XsltForEachExecutable { Body.Single: { } single }
+            || !TryGetOnlyChild(element, out var child)
+            || UsesLast(element)
+            // The streamed reader does not apply the XSLT 4.0 load options; the tree loads through document().
+            || !XsltLoadOptions.TryRead(context, element, "xsl:source-document", out var options)
+            || options is not null
+            || !new StreamabilityInstructionAnalyzer(isInstruction)
+                .AnalyzeBody(element, StreamPosture.Striding)
+                .IsStreamable
+        )
+        {
+            return tree;
+        }
+
+        var isExpected = single switch
+        {
+            XsltForEachExecutable => XsltElementReader.IsXslt(child.Node, "for-each"),
+            XsltIterateExecutable => XsltElementReader.IsXslt(child.Node, "iterate") && HasContextFreeParameters(child),
+            XsltCopyOfExecutable => XsltElementReader.IsXslt(child.Node, "copy-of"),
+            _ => false,
+        };
+
+        return
+            isExpected
+            && XsltElementReader.TryGetAttribute(child, "select", out var select)
+            && StreamabilityAnalyzer.TryGetBurstDepth(select, out var depth)
+            && XsltElementReader.TryGetAttribute(element, "href", out var href)
+            && AttributeValueTemplate.TryToXPath(context, element, "href", href, out var xpath)
+            && FlowCompile.TryCompileExpression(
+                context,
+                $"string(resolve-uri({xpath}))",
+                QueryExpressionKind.Value,
+                out var uri
+            )
+            ? new XsltStreamedSourceExecutable(tree, single, uri, depth, XsltElementResolver.LocationOf(element, null))
+            : tree;
+    }
+
+    private static bool TryGetOnlyChild(XPathNode element, out XPathNode only)
+    {
+        only = default;
+        var found = false;
+        for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Element && !found)
+            {
+                only = new XPathNode(child);
+                found = true;
+            }
+            else if (
+                child.Kind == XmlNodeKind.Element
+                || (child.Kind == XmlNodeKind.Text && !XsltElementReader.IsWhitespace(child.StringValue))
+            )
+            {
+                return false;
+            }
+        }
+
+        return found;
+    }
+
+    // The initial values are evaluated with the document node as the focus, which a stream has not read: literals and variables only.
+    private static bool HasContextFreeParameters(XPathNode iterate)
+    {
+        for (var child = iterate.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (
+                XsltElementReader.IsXslt(child, "param")
+                && XsltElementReader.TryGetAttribute(new XPathNode(child), "select", out var select)
+                && !StreamabilityAnalyzer.IsContextFree(select)
+            )
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // last() needs the size of the selection, which a stream does not know. The text test is deliberately broad.
+    private static bool UsesLast(XPathNode element)
+    {
+        for (var attribute = element.Node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
+        {
+            if (attribute.StringValue.AsSpan().IndexOf("last".AsSpan()) >= 0)
+            {
+                return true;
+            }
+        }
+
+        for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Element && UsesLast(new XPathNode(child)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

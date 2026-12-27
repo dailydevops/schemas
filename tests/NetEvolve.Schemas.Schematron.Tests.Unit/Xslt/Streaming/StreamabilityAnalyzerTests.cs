@@ -5,6 +5,26 @@ using NetEvolve.Schemas.Schematron.Xslt.Streaming;
 public class StreamabilityAnalyzerTests
 {
     [Test]
+    [Arguments("snapshot(item)")]
+    [Arguments("copy-of(item/part)")]
+    public async Task Expression_Copies_AreGroundedAndConsuming(string text)
+    {
+        var result = StreamabilityAnalyzer.AnalyzeExpression(text, StreamPosture.Striding);
+
+        await Assert.That(result.IsStreamable).IsTrue();
+        await Assert.That(result.Posture).IsEqualTo(StreamPosture.Grounded);
+        await Assert.That(result.Sweep).IsEqualTo(StreamSweep.Consuming);
+    }
+
+    [Test]
+    public async Task Expression_CopyOfCrawlingElements_IsNotStreamable()
+    {
+        var result = StreamabilityAnalyzer.AnalyzeExpression("snapshot(.//item)", StreamPosture.Striding);
+
+        await Assert.That(result.IsStreamable).IsFalse();
+    }
+
+    [Test]
     [Arguments("1")]
     [Arguments("'text'")]
     [Arguments("1.5e0")]

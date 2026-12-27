@@ -38,6 +38,8 @@ internal sealed class XsltCopyOfExecutable : XsltExecutable, IXsltSlotReader, IX
     /// <inheritdoc />
     public int SlotEnd { get; }
 
+    internal QueryExpression Select => _select;
+
     /// <inheritdoc />
     internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)
     {

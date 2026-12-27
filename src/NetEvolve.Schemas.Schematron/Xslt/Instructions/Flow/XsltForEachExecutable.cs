@@ -4,6 +4,8 @@ using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming.Interop;
 
 /// <summary>
 /// <c>xsl:for-each</c>: evaluates <see langword="select"/> with the focus of the frame into a bounded buffer, sorts it when sort keys
@@ -11,7 +13,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 /// and answered by the buffer when <c>last()</c> asks for it (design #150 RD-7). Every iteration is a cancellation point
 /// (design #150 EP-16), and the focus of the caller is restored when the loop ends, also when it fails.
 /// </summary>
-internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
+internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots, IXsltStreamedLoop
 {
     private readonly QueryExpression _select;
     private readonly XsltSortKey[] _keys;
@@ -62,6 +64,45 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
 
     /// <inheritdoc />
     public int SlotEnd { get; }
+
+    internal QueryExpression Select => _select;
+
+    internal XsltBodyExecutable Body => _body;
+
+    // The analysis allows no sort keys, no separator, and no last() in a streamed loop.
+    /// <inheritdoc />
+    public QueryStatus TryExecuteStreamed(XsltFrame frame, ISequenceSink sink, StreamedDocumentReader document)
+    {
+        var outer = frame.Focus;
+        try
+        {
+            var position = 0;
+            while (document.MoveNext(out var burst))
+            {
+                using var items = new ItemBuffer(frame.MaxSequenceLength);
+                if (frame.Run.TryEvaluate(_select, burst, items) == QueryStatus.Problem)
+                {
+                    return QueryStatus.Problem;
+                }
+
+                for (var i = 0; i < items.Count; i++)
+                {
+                    var item = items.Get(i);
+                    frame.Focus = QueryFocus.ForItem(in item, ++position, -1, items);
+                    if (_body.TryExecute(frame, sink) == QueryStatus.Problem)
+                    {
+                        return QueryStatus.Problem;
+                    }
+                }
+            }
+
+            return document.Failed ? QueryStatus.Problem : QueryStatus.Ok;
+        }
+        finally
+        {
+            frame.Focus = outer;
+        }
+    }
 
     /// <inheritdoc />
     internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)

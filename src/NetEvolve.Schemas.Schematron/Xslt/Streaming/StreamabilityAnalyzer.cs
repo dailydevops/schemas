@@ -138,6 +138,54 @@ internal static class StreamabilityAnalyzer
         return TryParse(text, out var tree, out var failure) ? new Walker(true).AnalyzePattern(tree!) : failure;
     }
 
+    // Whether the select of a loop or copy can be evaluated burst by burst: child steps with name tests and the predicates of a
+    // streamable pattern, possibly inside snapshot() or copy-of(). The depth is the number of steps.
+    internal static bool TryGetBurstDepth(string text, out int depth)
+    {
+        depth = 0;
+        if (!TryParse(text, out var tree, out _))
+        {
+            return false;
+        }
+
+        if (
+            tree is FunctionCall { Arguments.Count: 1 } call
+            && call.Name is { Prefix: null, NamespaceUri: null, LocalName: "snapshot" or "copy-of" }
+        )
+        {
+            tree = call.Arguments[0];
+        }
+
+        var path = tree as PathExpression;
+        if (path is { Root: not PathRoot.Relative })
+        {
+            return false;
+        }
+
+        var count = path?.Steps.Count ?? 1;
+        for (var i = 0; i < count; i++)
+        {
+            if ((path?.Steps[i] ?? tree) is not AxisStep { Axis: Axis.Child, Test: NameTest })
+            {
+                return false;
+            }
+        }
+
+        depth = count;
+        return new Walker(true).AnalyzePattern(tree!).IsStreamable;
+    }
+
+    // A literal, a variable, or the empty sequence: an expression that never reads the focus.
+    internal static bool IsContextFree(string text) =>
+        TryParse(text, out var tree, out _)
+        && tree
+            is StringLiteral
+                or IntegerLiteral
+                or DecimalLiteral
+                or DoubleLiteral
+                or VariableReference
+                or ParenthesizedExpression { Inner: null };
+
     // A streamed node is atomized: its value is known at the start tag only for an attribute. The elements of a crawling sequence can
     // nest, so their string values overlap and cannot be read in one pass.
     internal static StreamAnalysis Atomize(StreamAnalysis analysis)
@@ -457,6 +505,16 @@ internal static class StreamabilityAnalyzer
 
             var name = call.Name.LocalName;
             var arguments = call.Arguments;
+            // A grounded copy of each node that the argument selects.
+            if (name is "snapshot" or "copy-of" && arguments.Count == 1)
+            {
+                var copied = Analyze(arguments[0], focus);
+                return !copied.IsStreamable ? copied
+                    : copied.Posture == StreamPosture.Crawling && !copied.IsLeaf
+                        ? StreamAnalysis.NotStreamable($"the subtrees of crawling elements overlap in {name}")
+                    : Grounded(copied.Sweep);
+            }
+
             if (Folds.Contains(name))
             {
                 return AnalyzeFold(name, arguments, focus);

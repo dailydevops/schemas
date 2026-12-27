@@ -44,6 +44,18 @@ public sealed class ResourceLoader
     /// <summary>Gets the number of requests counted so far, refused and missing ones included.</summary>
     public int RequestCount { get; private set; }
 
+    // For a caller that reads the stream of the resource itself (a streamed document).
+    internal bool TryReserveRequest()
+    {
+        if (RequestCount >= _limits.MaxExternalResources)
+        {
+            return false;
+        }
+
+        RequestCount++;
+        return true;
+    }
+
     /// <summary>Resolves a reference against the base and reads the resource under the size cap.</summary>
     /// <param name="kind">The kind of resource.</param>
     /// <param name="reference">The reference as written.</param>

@@ -10,10 +10,12 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
-/// The registry of a build with <see cref="SchematronStreamingMode.Strict"/>: it checks the streamability of the elements that declare
+/// The registry of a build whose streaming mode is not <see cref="SchematronStreamingMode.Off"/>: it streams an
+/// <c>xsl:source-document</c> that declares <c>streamable="yes"</c> when <see cref="StreamedSourcePlan"/> can. Under
+/// <see cref="SchematronStreamingMode.Strict"/> it also checks the streamability of the elements that declare
 /// <c>streamable="yes"</c> before their instruction compiles them, and reports XTSE3430.
 /// </summary>
-internal sealed class XsltStrictStreamingRegistry(IXsltInstructionRegistry inner) : IXsltInstructionRegistry
+internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool strict) : IXsltInstructionRegistry
 {
     public XsltElementClass Classify(in XPathQName name, XsltPosition where, out IXsltInstruction instruction)
     {
@@ -42,16 +44,21 @@ internal sealed class XsltStrictStreamingRegistry(IXsltInstructionRegistry inner
 
     public bool IsAvailable(in XPathQName name) => inner.IsAvailable(in name);
 
+    private bool Strict => strict;
+
     private IXsltInstruction Wrap(IXsltInstruction instruction) =>
         string.Equals(instruction.Name.NamespaceName, XsltInstructionRegistry.Namespace, StringComparison.Ordinal)
-        && instruction.Name.LocalName is "source-document" or "accumulator" or "merge"
+        && (
+            instruction.Name.LocalName is "source-document"
+            || (strict && instruction.Name.LocalName is "accumulator" or "merge")
+        )
             ? new Checked(instruction, this)
             : instruction;
 
     private bool IsInstruction(XPathQName name) =>
         inner.Classify(in name, XsltPosition.Instruction, out _) != XsltElementClass.NotXslt;
 
-    private sealed class Checked(IXsltInstruction instruction, XsltStrictStreamingRegistry registry) : IXsltInstruction
+    private sealed class Checked(IXsltInstruction instruction, XsltStreamingRegistry registry) : IXsltInstruction
     {
         public XPathQName Name => instruction.Name;
 
@@ -60,10 +67,16 @@ internal sealed class XsltStrictStreamingRegistry(IXsltInstructionRegistry inner
         public bool TryCompile(XsltCompileContext context, out XsltExecutable executable, out SchematronProblem problem)
         {
             var streamable = context.Binding is { } binding && QueryBindingNames.IsXslt3OrLater(binding.Name);
-            var ok = !streamable || Check(context);
+            var ok = !streamable || !registry.Strict || Check(context);
 
             // The instruction compiles also after a failed check, so its own problems are reported too.
-            return instruction.TryCompile(context, out executable, out problem) && ok;
+            ok = instruction.TryCompile(context, out executable, out problem) && ok;
+            if (ok && streamable && instruction.Name.LocalName is "source-document" && IsStreamable(context.Element))
+            {
+                executable = StreamedSourcePlan.Apply(context, executable, registry.IsInstruction);
+            }
+
+            return ok;
         }
 
         private bool Check(XsltCompileContext context)

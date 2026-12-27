@@ -43,6 +43,7 @@ internal sealed class XPathQueryRun
         IWorkBudgetRun,
         IXsltRegexRun,
         IExternalAccessRun,
+        IXsltStreamingRun,
         IXPathResourceResolver
 {
     // The public code type, not the internal table of the XPath package, which the seam rule keeps out of reach.
@@ -463,6 +464,57 @@ internal sealed class XPathQueryRun
                 loading.Denied = true;
                 return ResourceResult.Denied(loaded.Message);
         }
+    }
+
+    /// <inheritdoc />
+    public ValidationLimits Limits => _resources.Limits;
+
+    /// <inheritdoc />
+    public bool TryOpenDocument(
+        string uri,
+        DocumentLocation location,
+        out ResourceResult result,
+        out SchematronProblem problem
+    )
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+        result = default;
+        problem = default;
+        var loading = _loading ??= new RunLoading(new ResourceLoader(_resources.Resolver, _resources.Limits));
+        if (!DeniesExternalResources && !loading.Loader.TryReserveRequest())
+        {
+            problem = new SchematronProblem(
+                CoreDiagnosticCodes.ExternalResourceLimitExceeded,
+                $"More than {_resources.Limits.MaxExternalResources} external resources are referenced.",
+                location,
+                uncatchable: true
+            );
+            return false;
+        }
+
+        if (!DeniesExternalResources)
+        {
+            var request = new ResourceRequest(ResourceKind.XPathDocument, uri, null, uri);
+            result = _resources.Resolver.Resolve(in request, _cancellationToken);
+            if (result.Status == ResourceStatus.Found)
+            {
+                return true;
+            }
+        }
+
+        var denied = DeniesExternalResources || result.Status != ResourceStatus.NotFound;
+        problem = new SchematronProblem(
+            SchematronDiagnosticCodes.EvaluationFailed,
+            result.Message ?? $"The resource '{uri}{(denied ? "' was denied." : "' was not found.")}",
+            location,
+            "FODC0002",
+            "http://www.w3.org/2005/xqt-errors",
+            // A denied resource is a policy decision of the host, not a dynamic error the stylesheet may recover from.
+            uncatchable: denied
+        );
+        result.Dispose();
+        result = default;
+        return false;
     }
 
     public void Dispose()
