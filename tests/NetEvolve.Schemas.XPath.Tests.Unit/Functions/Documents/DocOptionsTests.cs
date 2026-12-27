@@ -217,4 +217,58 @@ public class DocOptionsTests
 
         await Assert.That(result).IsEqualTo("1");
     }
+
+    [Test]
+    [Arguments("dtd-validation")]
+    [Arguments("use-xsi-schema-location")]
+    [Arguments("retain-location")]
+    [Arguments("trust-external")]
+    [Arguments("stable")]
+    public async Task Doc_WithABooleanOption_ReadsBothValues(string key)
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(Root, "<r/>");
+
+        var on = Run($"count(doc('{Root}', map{{'{key}': true()}}))", resolver);
+        var off = Run($"count(doc('{Root}', map{{'{key}': false()}}))", resolver);
+
+        await Assert.That(off).IsEqualTo("1");
+        await Assert.That(on).IsNotEqualTo("error:XPTY0004");
+    }
+
+    [Test]
+    public async Task Doc_WithStripSpaceConditional_Loads()
+    {
+        var result = Run($"count(doc('{Root}', map{{'strip-space': 'conditional'}}))", Resolver());
+
+        await Assert.That(result).IsEqualTo("1");
+    }
+
+    [Test]
+    [Arguments("map{'base-uri': 'http://example.test/'}")]
+    [Arguments("map{'schema': ''}")]
+    [Arguments("map{QName('', 'x'): 1}")]
+    [Arguments("map{'xsd-validation': 1}")]
+    [Arguments("map{'stable': 'yes'}")]
+    public async Task Doc_WithAnOptionThatDocumentOnlyKnowsOrAWrongType_RaisesXPTY0004(string options)
+    {
+        var result = Run($"doc('{Root}', {options})", Resolver());
+
+        await Assert.That(result).IsEqualTo("error:XPTY0004");
+    }
+
+    [Test]
+    public async Task Doc_WithAnEmptyFirstArgumentAndANonMapOption_RaisesXPTY0004()
+    {
+        var result = Run("doc((), 'x')", Resolver());
+
+        await Assert.That(result).IsEqualTo("error:XPTY0004");
+    }
+
+    [Test]
+    public async Task Doc_WithAnInvalidReference_RaisesFODC0005()
+    {
+        var result = Run("doc('a b#c', map{})", Resolver());
+
+        await Assert.That(result).IsEqualTo("error:FODC0005");
+    }
 }
