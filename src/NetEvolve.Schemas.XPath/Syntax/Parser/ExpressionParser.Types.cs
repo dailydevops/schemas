@@ -178,8 +178,8 @@ internal ref partial struct ExpressionParser
         throw Unexpected();
     }
 
-    // XPath 3.1 [AnyMapTest] and [TypedMapTest]: map(*), or map(atomic type, sequence type); XPath 4.0 also takes a choice
-    // item type of atomic types as the key type.
+    // XPath 3.1 [AnyMapTest] and [TypedMapTest]: map(*), or map(atomic type, sequence type); XPath 4.0 takes any item type
+    // as the key type.
     private ItemType ParseMapTest()
     {
         var start = Advance().Span.Offset;
@@ -190,46 +190,12 @@ internal ref partial struct ExpressionParser
             return new AnyMapTest(Span(start));
         }
 
-        var key = ParseMapKeyType();
+        var keyToken = _current;
+        var key = _v40 ? ParseItemType() : new AtomicType(keyToken.Span, ParseTypeName());
         Expect(XPathTokenKind.Comma);
         var value = ParseSequenceType();
         Expect(XPathTokenKind.RightParen);
         return new TypedMapTest(Span(start), key, value);
-    }
-
-    private ItemType ParseMapKeyType()
-    {
-        if (!_v40 || _current.Kind != XPathTokenKind.LeftParen)
-        {
-            var keyToken = _current;
-            return new AtomicType(keyToken.Span, ParseTypeName());
-        }
-
-        var key = ParseItemType();
-        if (key is ChoiceItemType choice && IsAtomicChoice(choice))
-        {
-            return key;
-        }
-
-        throw XPathErrors.Exception(XPathErrorCodes.XPST0003, key.Location.Offset, key.Location.Length);
-    }
-
-    private static bool IsAtomicChoice(ChoiceItemType choice)
-    {
-        foreach (var alternative in choice.Alternatives)
-        {
-            if (alternative is AtomicType)
-            {
-                continue;
-            }
-
-            if (alternative is not ChoiceItemType nested || !IsAtomicChoice(nested))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     // XPath 4.0 [JNodeType]: jnode(), or jnode(selector) and jnode(selector, sequence type), where the selector is "*",
