@@ -12,4 +12,7 @@ internal sealed class YearsFromDurationFunction : DurationComponentFunction
 
     /// <inheritdoc />
     protected override XdmItem Extract(in XsdDuration value) => XdmItem.FromInteger(value.Months / 12);
+
+    /// <inheritdoc />
+    protected override XdmItem ExtractBig(in XsdBigDuration value) => XdmItem.FromBigInteger(value.Months / 12);
 }

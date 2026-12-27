@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -76,6 +77,16 @@ internal static class TemporalArithmetic
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        if (left.IsBeyondCap || right.IsBeyondCap)
+        {
+            return BigTemporalArithmetic.Apply(
+                ArithmeticOperator.Subtract,
+                in left,
+                in right,
+                context.ImplicitTimezoneMinutes
+            );
+        }
+
         if (!left.TryGetTemporal(out var a) || !right.TryGetTemporal(out var b))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -115,8 +126,11 @@ internal static class TemporalArithmetic
     /// <exception cref="XPathException">The divisor is zero (FOAR0001), or the quotient overflows (FOAR0002), or an operand is no duration (XPTY0004).</exception>
     public static XdmItem DivideDurations(in XdmItem left, in XdmItem right)
     {
-        left.ThrowIfBeyondCap();
-        right.ThrowIfBeyondCap();
+        if (left.IsBeyondCap || right.IsBeyondCap)
+        {
+            return BigTemporalArithmetic.Apply(ArithmeticOperator.Divide, in left, in right);
+        }
+
         if (!left.TryGetDuration(out var a) || !right.TryGetDuration(out var b))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -138,8 +152,12 @@ internal static class TemporalArithmetic
 
     private static XdmItem Combine(in XdmItem left, in XdmItem right, bool subtract)
     {
-        left.ThrowIfBeyondCap();
-        right.ThrowIfBeyondCap();
+        if (left.IsBeyondCap || right.IsBeyondCap)
+        {
+            var @operator = subtract ? ArithmeticOperator.Subtract : ArithmeticOperator.Add;
+            return BigTemporalArithmetic.Apply(@operator, in left, in right);
+        }
+
         if (!left.TryGetDuration(out var a) || !right.TryGetDuration(out var b))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -165,8 +183,12 @@ internal static class TemporalArithmetic
 
     private static XdmItem MoveMoment(in XdmItem moment, in XdmItem duration, bool subtract)
     {
-        moment.ThrowIfBeyondCap();
-        duration.ThrowIfBeyondCap();
+        if (moment.IsBeyondCap || duration.IsBeyondCap)
+        {
+            var @operator = subtract ? ArithmeticOperator.Subtract : ArithmeticOperator.Add;
+            return BigTemporalArithmetic.Apply(@operator, in moment, in duration);
+        }
+
         if (!moment.TryGetDateTime(out var value) || !duration.TryGetDuration(out var span))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -186,7 +208,12 @@ internal static class TemporalArithmetic
 
     private static XdmItem Scale(in XdmItem duration, in XdmItem number, bool divide)
     {
-        duration.ThrowIfBeyondCap();
+        if (duration.IsBeyondCap)
+        {
+            var @operator = divide ? ArithmeticOperator.Divide : ArithmeticOperator.Multiply;
+            return BigTemporalArithmetic.Apply(@operator, in duration, in number);
+        }
+
         if (!duration.TryGetDuration(out var span) || !NumericPromotion.TryToDouble(in number, out var factor))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);

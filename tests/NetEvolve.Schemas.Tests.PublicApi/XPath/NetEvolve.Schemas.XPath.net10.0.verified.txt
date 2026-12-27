@@ -485,6 +485,8 @@ namespace NetEvolve.Schemas.XPath.Xdm.Values
         public bool Equals(NetEvolve.Schemas.XPath.Xdm.Values.XdmItem other) { }
         public override bool Equals(object? obj) { }
         public override int GetHashCode() { }
+        public bool TryGetBigDateTime(out NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime value) { }
+        public bool TryGetBigDuration(out NetEvolve.Schemas.Xml.Datatypes.Duration.XsdBigDuration value) { }
         public bool TryGetBoolean(out bool value) { }
         public bool TryGetDateTime(out NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime value) { }
         public bool TryGetDecimal(out NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal value) { }

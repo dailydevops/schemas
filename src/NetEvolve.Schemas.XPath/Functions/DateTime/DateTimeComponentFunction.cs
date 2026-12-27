@@ -26,9 +26,18 @@ internal abstract class DateTimeComponentFunction : DateTimeFunction
         var argument = invocation.Arguments[0];
         if (!argument.IsEmpty)
         {
-            argument[0].ThrowIfBeyondCap();
-            _ = argument[0].TryGetDateTime(out var value);
-            var component = Extract(in value);
+            XdmItem component;
+            if (argument[0].IsBeyondCap)
+            {
+                _ = argument[0].TryGetBigTemporal(out var big);
+                component = ExtractBig(in big);
+            }
+            else
+            {
+                _ = argument[0].TryGetDateTime(out var value);
+                component = Extract(in value);
+            }
+
             if (component.Kind != XdmItemKind.None)
             {
                 invocation.Result = XdmSequence.Create(component);
@@ -42,4 +51,11 @@ internal abstract class DateTimeComponentFunction : DateTimeFunction
     /// <param name="value">The value.</param>
     /// <returns>The component; <see langword="default"/> for no component, which is the empty sequence.</returns>
     protected abstract XdmItem Extract(in XsdDateTime value);
+
+    /// <summary>Reads the component of a value beyond the cap: all but the year are those of the year reduced into the 400-year cycle.</summary>
+    protected virtual XdmItem ExtractBig(in XsdBigDateTime value)
+    {
+        var reduced = value.Reduced;
+        return Extract(in reduced);
+    }
 }

@@ -1,0 +1,220 @@
+namespace NetEvolve.Schemas.XPath.Evaluation.Temporal;
+
+using System;
+using System.Numerics;
+using NetEvolve.Schemas.Xml.Datatypes.DateTime;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
+using NetEvolve.Schemas.Xml.Datatypes.Duration;
+using NetEvolve.Schemas.Xml.Datatypes.Ordering;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+
+/// <summary>
+/// The operators of <see cref="TemporalArithmetic"/> on the unbounded types (#2434): used when an operand is beyond the cap, and, for a
+/// static context that opted in, when the capped operator overflows. A result within the cap gets the capped representation again.
+/// </summary>
+/// <remarks>Limitation: the digit cap of <see cref="XsdDecimal"/> still applies to seconds, products, and quotients (FODT0002).</remarks>
+internal static class BigTemporalArithmetic
+{
+    // 400 years of the Gregorian calendar are 146097 days.
+    private static readonly XsdDecimal CycleSeconds = new(146097L * 86400L, 0);
+
+    /// <summary>Applies a table entry, and repeats it on the unbounded types when it ends at a temporal cap.</summary>
+    public static XdmItem Retry(
+        ContextBinaryOperatorImplementation implementation,
+        ArithmeticOperator @operator,
+        in XdmItem left,
+        in XdmItem right,
+        XPathEvaluationContext context
+    )
+    {
+        try
+        {
+            return implementation(left, right, context);
+        }
+        catch (XPathException exception) when (exception.Diagnostic.QName.LocalName is "FODT0001" or "FODT0002")
+        {
+            return Apply(@operator, in left, in right, context.ImplicitTimezoneMinutes);
+        }
+    }
+
+    /// <summary>Applies an operator to operands of types that have an entry for it.</summary>
+    public static XdmItem Apply(
+        ArithmeticOperator @operator,
+        in XdmItem left,
+        in XdmItem right,
+        int implicitTimezoneMinutes = 0
+    )
+    {
+        try
+        {
+            var subtract = @operator == ArithmeticOperator.Subtract;
+            if (IsMoment(in left))
+            {
+                return IsMoment(in right)
+                    ? Difference(in left, in right, implicitTimezoneMinutes)
+                    : Move(in left, in right, subtract);
+            }
+
+            if (IsMoment(in right))
+            {
+                return Move(in right, in left, false);
+            }
+
+            if (!left.TryGetBigDuration(out var a))
+            {
+                return Scale(in right, in left, false);
+            }
+
+            if (!right.TryGetBigDuration(out var b))
+            {
+                return Scale(in left, in right, @operator == ArithmeticOperator.Divide);
+            }
+
+            var yearMonth = left.Kind == XdmItemKind.YearMonthDuration;
+            if (@operator == ArithmeticOperator.Divide)
+            {
+                var divisor = yearMonth ? new XsdDecimal(b.Months, 0) : b.Seconds;
+                if (divisor.Sign == 0)
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.FOAR0001);
+                }
+
+                var quotient = DecimalArithmetic.Divide(yearMonth ? new XsdDecimal(a.Months, 0) : a.Seconds, divisor);
+                return quotient.Success
+                    ? XdmItem.FromDecimal(quotient.Value)
+                    : throw XPathErrors.Exception(XPathErrorCodes.FOAR0002);
+            }
+
+            return yearMonth
+                ? YearMonth(subtract ? a.Months - b.Months : a.Months + b.Months)
+                : DayTime(subtract ? a.Seconds.Subtract(b.Seconds) : a.Seconds.Add(b.Seconds));
+        }
+        catch (OverflowException)
+        {
+            throw XPathErrors.Exception(
+                IsMoment(in left) || IsMoment(in right) ? XPathErrorCodes.FODT0001 : XPathErrorCodes.FODT0002
+            );
+        }
+    }
+
+    private static bool IsMoment(in XdmItem item) =>
+        item.Kind is XdmItemKind.DateTime or XdmItemKind.Date or XdmItemKind.Time;
+
+    private static XdmItem Difference(in XdmItem left, in XdmItem right, int timezone)
+    {
+        _ = left.TryGetBigTemporal(out var a);
+        _ = right.TryGetBigTemporal(out var b);
+        return DayTime(TemporalValues.Instant(in a, timezone).Subtract(TemporalValues.Instant(in b, timezone)));
+    }
+
+    // As TemporalValues.AddDuration: months first with the day pinned, then the seconds; a date starts at its first moment.
+    private static XdmItem Move(in XdmItem moment, in XdmItem duration, bool subtract)
+    {
+        _ = moment.TryGetBigTemporal(out var value);
+        _ = duration.TryGetBigDuration(out var span);
+
+        // Whole 400-year cycles are split off, so the addition of the rest cannot leave the 64-bit years of the timeline.
+        var months = subtract ? -span.Months : span.Months;
+        var seconds = subtract ? span.Seconds.Negate() : span.Seconds;
+        var rest = DecimalArithmetic.Remainder(seconds, CycleSeconds).Value;
+        var cycles = DecimalArithmetic.IntegerDivide(seconds, CycleSeconds).Value;
+
+        var kind = value.Kind;
+        var isTime = kind == XsdDateTimeKind.Time;
+        var isDate = kind == XsdDateTimeKind.Date;
+        var source = value.Reduced;
+        var year =
+            isTime ? 1972
+            : value.Year.Sign < 0 ? value.Year + 1
+            : value.Year;
+        var start = XsdBigDateTime.Normalize(
+            XsdDateTime.Create(
+                XsdDateTimeKind.DateTime,
+                1972,
+                isTime ? 12 : source.Month,
+                isTime ? 31 : source.Day,
+                isDate ? 0 : source.Hour,
+                isDate ? 0 : source.Minute,
+                isDate ? XsdDecimal.Zero : source.Second,
+                source.TimezoneOffsetMinutes
+            ),
+            year
+        );
+        var sum = BigDateTimeTimeline.Add(XsdBigDuration.From(months, rest), in start);
+        var moved = sum.Reduced;
+        var result = sum.Year + (cycles * 400);
+        return XdmItem.FromBigTemporal(
+            XsdBigDateTime.Normalize(
+                XsdDateTime.Create(
+                    kind,
+                    isTime ? 0 : moved.Year,
+                    isTime ? 0 : moved.Month,
+                    isTime ? 0 : moved.Day,
+                    isDate ? 0 : moved.Hour,
+                    isDate ? 0 : moved.Minute,
+                    isDate ? XsdDecimal.Zero : moved.Second,
+                    moved.TimezoneOffsetMinutes
+                ),
+                isTime ? BigInteger.Zero
+                    : result.Sign <= 0 ? result - 1
+                    : result
+            )
+        );
+    }
+
+    private static XdmItem Scale(in XdmItem duration, in XdmItem number, bool divide)
+    {
+        _ = duration.TryGetBigDuration(out var span);
+        _ = NumericPromotion.TryToDouble(in number, out var factor);
+        if (double.IsNaN(factor))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FOCA0005);
+        }
+
+        var yearMonth = duration.Kind == XdmItemKind.YearMonthDuration;
+        if (double.IsInfinity(factor) && divide)
+        {
+            return yearMonth ? YearMonth(BigInteger.Zero) : DayTime(XsdDecimal.Zero);
+        }
+
+        if (double.IsInfinity(factor) || (divide && factor == 0))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
+        }
+
+        var exact = TemporalValues.ToDecimal(factor);
+        var value = yearMonth ? new XsdDecimal(span.Months, 0) : span.Seconds;
+        XsdDecimal scaled;
+        if (divide)
+        {
+            var quotient = DecimalArithmetic.Divide(value, exact);
+            scaled = quotient.Success ? quotient.Value : throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
+        }
+        else
+        {
+            scaled = value.Multiply(exact);
+            scaled = yearMonth
+                ? scaled
+                : DecimalArithmetic.RoundHalfToEven(scaled, DecimalArithmetic.DefaultFractionDigits);
+        }
+
+        if (!yearMonth)
+        {
+            return DayTime(scaled);
+        }
+
+        var whole = DecimalArithmetic.ToBigInteger(DecimalArithmetic.Round(scaled));
+        return whole.Success ? YearMonth(whole.Value) : throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
+    }
+
+    private static XdmItem YearMonth(BigInteger months) =>
+        XdmItem.FromBigDuration(XsdBigDuration.From(months, XsdDecimal.Zero), DurationKind.YearMonth);
+
+    private static XdmItem DayTime(XsdDecimal seconds) =>
+        XdmItem.FromBigDuration(XsdBigDuration.From(BigInteger.Zero, seconds), DurationKind.DayTime);
+}

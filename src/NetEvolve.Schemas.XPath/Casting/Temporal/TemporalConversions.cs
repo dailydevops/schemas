@@ -335,14 +335,14 @@ internal static class TemporalConversions
 
         if (source.IsBeyondCap)
         {
-            if (!source.TryGetBigDuration(out var bigMonths, out var bigSeconds))
+            if (!source.TryGetBigDuration(out var big))
             {
                 return CastStatus.NotAllowed;
             }
 
             var exact = XsdBigDuration.From(
-                target == DurationKind.DayTime ? 0 : bigMonths,
-                target == DurationKind.YearMonth ? XsdDecimal.Zero : bigSeconds
+                target == DurationKind.DayTime ? 0 : big.Months,
+                target == DurationKind.YearMonth ? XsdDecimal.Zero : big.Seconds
             );
             result = XdmItem.FromBigDuration(exact, target);
             return CastStatus.Ok;
