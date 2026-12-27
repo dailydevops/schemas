@@ -520,8 +520,7 @@ internal ref partial struct ExpressionParser
         return ParseKindTest();
     }
 
-    private readonly bool IsKindTestStart() =>
-        _current.Kind == XPathTokenKind.Name && PeekKind() == XPathTokenKind.LeftParen;
+    private bool IsKindTestStart() => _current.Kind == XPathTokenKind.Name && PeekKind() == XPathTokenKind.LeftParen;
 
     // [64] ElementTest, [65] ElementNameOrWildcard
     private ElementTest ParseElementTest(int start)
