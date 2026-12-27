@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XQuery.Syntax;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Setters;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 
@@ -16,13 +17,15 @@ internal sealed class XQueryMainModule
     /// <param name="staticContext">The static context of the body: the context of the caller with the prolog applied.</param>
     /// <param name="settings">The static context components of the prolog that the engine keeps itself.</param>
     /// <param name="variables">The global variables with their expanded names, in declaration order; <see langword="null"/> for none.</param>
+    /// <param name="functions">The user-defined functions with their expanded names, in declaration order; <see langword="null"/> for none.</param>
     public XQueryMainModule(
         VersionDeclaration? versionDeclaration,
         IReadOnlyList<PrologDeclaration> prolog,
         Expression body,
         XPathStaticContext staticContext,
         PrologSettings settings,
-        IReadOnlyList<GlobalVariable>? variables = null
+        IReadOnlyList<GlobalVariable>? variables = null,
+        UserFunctions? functions = null
     )
     {
         VersionDeclaration = versionDeclaration;
@@ -31,6 +34,7 @@ internal sealed class XQueryMainModule
         StaticContext = staticContext;
         Settings = settings;
         Variables = variables ?? [];
+        Functions = functions;
     }
 
     /// <summary>Gets the version declaration, <see langword="null"/> when the query has none.</summary>
@@ -50,4 +54,7 @@ internal sealed class XQueryMainModule
 
     /// <summary>Gets the global variables of the prolog with their expanded names, in declaration order.</summary>
     public IReadOnlyList<GlobalVariable> Variables { get; }
+
+    /// <summary>Gets the user-defined functions of the prolog with their expanded names, in declaration order; <see langword="null"/> when the module declares none.</summary>
+    public UserFunctions? Functions { get; }
 }
