@@ -63,7 +63,7 @@ internal static class Registration
         builder.Add(new ArrayFunction("flatten", 1, [Items], ArrayBodies.Flatten));
 
         // The functions that Functions and Operators 4.0 adds; each one is visible in XPath 4.0 only (#50, #2775). array:members and
-        // array:of-members are not among them: they are defined on JNodes, whose axes and selectors are not implemented yet (slices 3 to 5 of #3011).
+        // array:of-members are defined on JNodes (slice 5 of #3011).
         builder.Add(new ArrayFunction("empty", 1, [One], Xpath4ArrayBodies.Empty, V40));
         builder.Add(new ArrayFunction("index-of", 2, [One, Items, Collation], Xpath4ArrayBodies.IndexOf, V40));
         builder.Add(new ArrayFunction("index-where", 2, [One, One], Xpath4ArrayBodies.IndexWhere, V40));
@@ -83,6 +83,8 @@ internal static class Registration
         builder.Add(new ArrayFunction("sort-by", 2, [One, Items], Xpath4ArrayBodies.SortBy, V40));
         builder.Add(new ArrayFunction("sort-with", 2, [One, Items], Xpath4ArrayBodies.SortWith, V40));
         builder.Add(new ArrayFunction("items", 1, [One], Xpath4ArrayBodies.Items, V40));
+        builder.Add(new ArrayFunction("members", 1, [One], Xpath4ArrayBodies.Members, V40));
+        builder.Add(new ArrayFunction("of-members", 1, [Items], Xpath4ArrayBodies.OfMembers, V40));
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("append", "array(*)");
@@ -114,6 +116,8 @@ internal static class Registration
         builder.Declare("sort-by", "array(*)");
         builder.Declare("sort-with", "array(*)");
         builder.Declare("items", "item()*");
+        builder.Declare("members", "item()*");
+        builder.Declare("of-members", "array(*)");
 
         // The callback signatures of the XPath 4.0 draft (qt4cg/qtspecs f0c99407) for the V40 overloads; a callback may declare fewer parameters (#2973).
         builder.DeclareParameter("for-each", 1, "function(item()*, xs:integer) as item()*", V40);

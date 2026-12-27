@@ -19,7 +19,6 @@ internal static class Registration
     private static readonly XPathParameterType Items = new(XPathItemType.Item, Occurrence.ZeroOrMore);
     private static readonly XPathParameterType Collation = new(XPathItemType.String, Occurrence.ZeroOrOne);
     private static readonly XPathParameterType OptionalItem = new(XPathItemType.Item, Occurrence.ZeroOrOne);
-    private static readonly XPathParameterType OptionalNode = new(XPathItemType.Node, Occurrence.ZeroOrOne);
     private static readonly XPathParameterType Text = new(XPathItemType.String, Occurrence.ExactlyOne);
 
     // Decision (#123, AP8, option B): a library registers its function groups through a module initializer, so CA2255 is suppressed in this file, once, and not in any other.
@@ -82,7 +81,7 @@ internal static class Registration
             new HigherOrderFunction(
                 "transitive-closure",
                 2,
-                [OptionalNode, One],
+                [OptionalItem, One],
                 V40,
                 Xpath4HigherOrderBodies.TransitiveClosure
             )

@@ -27,6 +27,8 @@ internal static class Registration
 
         builder.Add(new HeadFunction());
         builder.Add(new TailFunction());
+        builder.Add(new NodeSelectionFunction(outermost: false, generic: true));
+        builder.Add(new NodeSelectionFunction(outermost: true, generic: true));
         builder.Add(new NodeSelectionFunction(outermost: false));
         builder.Add(new NodeSelectionFunction(outermost: true));
         builder.Add(new PathFunction());
