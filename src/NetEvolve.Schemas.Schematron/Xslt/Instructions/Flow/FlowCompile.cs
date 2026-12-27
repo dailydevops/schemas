@@ -88,7 +88,7 @@ internal static class FlowCompile
     /// <param name="element">The element.</param>
     /// <param name="elementName">The element as written in a message, such as <c>xsl:when</c>.</param>
     /// <param name="branch">The compiled branch when the result is <see langword="true"/>.</param>
-    /// <param name="thenElse"><see langword="true"/> to read then and else under the <c>xslt4</c> binding (XSLT 4.0, <c>xsl:if</c>).</param>
+    /// <param name="thenElse"><see langword="true"/> to read then and else (<c>xsl:if</c>) instead of select (<c>xsl:when</c>) under <c>xslt4</c>.</param>
     /// <returns><see langword="true"/> when the element compiled.</returns>
     internal static bool TryReadBranch(
         XsltCompileContext context,
@@ -121,9 +121,16 @@ internal static class FlowCompile
 
         QueryExpression? then = null;
         QueryExpression? otherwise = null;
-        if (thenElse && string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal))
+        if (string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal))
         {
-            ok &= TryReadThenElse(context, element, out then, out otherwise);
+            if (thenElse)
+            {
+                ok &= TryReadThenElse(context, element, out then, out otherwise);
+            }
+            else
+            {
+                ok &= TryReadValue(context, element, elementName, "select", "XTSE3185", out then);
+            }
         }
 
         ok &= TryCompileBody(context, element.Node.FirstChild, out var body, out var slotEnd);
@@ -136,6 +143,45 @@ internal static class FlowCompile
         return true;
     }
 
+    /// <summary>Reads an attribute that replaces the sequence constructor of an element (XSLT 4.0), so both together are an error.</summary>
+    /// <param name="context">The compile context; it receives the problem.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="elementName">The element as written in a message, such as <c>xsl:when</c>.</param>
+    /// <param name="name">The attribute name.</param>
+    /// <param name="constraint">The error code of the attribute together with a sequence constructor.</param>
+    /// <param name="value">The expression, or <see langword="null"/> when the attribute is absent.</param>
+    /// <returns><see langword="false"/> when a problem was reported.</returns>
+    internal static bool TryReadValue(
+        XsltCompileContext context,
+        XPathNode element,
+        string elementName,
+        string name,
+        string constraint,
+        out QueryExpression? value
+    )
+    {
+        value = null;
+        if (!XsltElementReader.TryGetAttribute(element, name, out var text))
+        {
+            return true;
+        }
+
+        var ok = true;
+        if (HasContent(element))
+        {
+            Report(
+                context,
+                SchematronDiagnosticCodes.ElementMisplaced,
+                $"The {elementName} element has both a {name} attribute and a sequence constructor.",
+                element,
+                constraint
+            );
+            ok = false;
+        }
+
+        return TryCompileExpression(context, text, QueryExpressionKind.Value, out value) && ok;
+    }
+
     // The then and else attributes of xsl:if (XSLT 4.0): then excludes a sequence constructor.
     private static bool TryReadThenElse(
         XsltCompileContext context,
@@ -144,25 +190,8 @@ internal static class FlowCompile
         out QueryExpression? otherwise
     )
     {
-        then = null;
         otherwise = null;
-        var ok = true;
-        if (XsltElementReader.TryGetAttribute(element, "then", out var thenText))
-        {
-            if (HasContent(element))
-            {
-                Report(
-                    context,
-                    SchematronDiagnosticCodes.ElementMisplaced,
-                    "The xsl:if element has both a then attribute and a sequence constructor.",
-                    element,
-                    MisplacedConstraint
-                );
-                ok = false;
-            }
-
-            ok &= TryCompileExpression(context, thenText, QueryExpressionKind.Value, out then);
-        }
+        var ok = TryReadValue(context, element, "xsl:if", "then", MisplacedConstraint, out then);
 
         if (XsltElementReader.TryGetAttribute(element, "else", out var elseText))
         {

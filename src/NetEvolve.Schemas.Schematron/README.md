@@ -227,8 +227,8 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:text` | instruction | 1 | |
 | `xsl:if` | instruction | 1 | |
 | `xsl:choose` | instruction | 1 | |
-| `xsl:when` | child of `xsl:choose` | 1 | |
-| `xsl:otherwise` | child of `xsl:choose` | 1 | |
+| `xsl:when` | child of `xsl:choose` | 1 | Under `xslt4`, `select` in place of a sequence constructor; both together are `XTSE3185` ([#3076](https://github.com/dailydevops/schemas/issues/3076)). |
+| `xsl:otherwise` | child of `xsl:choose` | 1 | Under `xslt4`, `select` as for `xsl:when`. |
 | `xsl:for-each` | instruction | 1 | |
 | `xsl:sort` | child of `xsl:for-each` and `xsl:for-each-group` | 1 | `data-type` is `text` or `number` (a QName value is not supported); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
 | `xsl:message` | instruction | 1 | The output does not reach the validation result ([#683](https://github.com/dailydevops/schemas/issues/683)). |

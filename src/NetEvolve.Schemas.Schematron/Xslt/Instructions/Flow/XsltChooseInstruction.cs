@@ -32,7 +32,7 @@ internal sealed class XsltChooseInstruction : IXsltInstruction
         problem = default;
         var element = context.Element;
         var branches = new List<XsltIfExecutable>();
-        XsltBodyExecutable? otherwise = null;
+        XsltExecutable? otherwise = null;
         var slotEnd = context.Scope.VariableNames.Count;
         var ok = true;
         for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
@@ -79,7 +79,7 @@ internal sealed class XsltChooseInstruction : IXsltInstruction
         XsltCompileContext context,
         XPathNode child,
         List<XsltIfExecutable> branches,
-        ref XsltBodyExecutable? otherwise,
+        ref XsltExecutable? otherwise,
         ref int slotEnd
     )
     {

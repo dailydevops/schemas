@@ -26,39 +26,6 @@ public class UnreadAttributeTests
         );
 
     [Test]
-    [Arguments("when", "select", "<xsl:choose><xsl:when test=\"true()\" select=\"1\"/></xsl:choose>")]
-    [Arguments(
-        "otherwise",
-        "select",
-        "<xsl:choose><xsl:when test=\"false()\"/><xsl:otherwise select=\"1\"/></xsl:choose>"
-    )]
-    public async Task Xslt4_AttributeNotRead_IsRejectedWithAnErrorThatNamesIt(
-        string instruction,
-        string attribute,
-        string body
-    )
-    {
-        ArgumentNullException.ThrowIfNull(instruction);
-        ArgumentNullException.ThrowIfNull(attribute);
-
-        var failure = Capture(() =>
-            _ = SchemaValidator
-                .ForSchematron(
-                    Schema("xslt4", body).AsSpan(),
-                    SchemaSystemId,
-                    new SchematronCompileOptions(allowDynamicEvaluation: true)
-                )
-                .Build()
-        );
-
-        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert
-            .That(failure.Issues[0].Message)
-            .IsEqualTo($"The XSLT 4.0 attribute '{attribute}' of 'xsl:{instruction}' is not supported.");
-        await Assert.That(failure.Issues[0].Location.ToString()).StartsWith(SchemaSystemId);
-    }
-
-    [Test]
     public async Task Xslt4_DefaultNamespaceAny_Compiles(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
