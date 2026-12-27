@@ -19,12 +19,12 @@ using NetEvolve.Schemas.XPath.Functions.Documents;
 /// absolute URI yields the identical document node, so <c>fn:doc</c> is stable and the resolver is asked once per URI. A load that fails
 /// is remembered too, so <c>fn:doc-available</c> and <c>fn:doc</c> agree. The decoded texts of the text functions are pooled the same
 /// way, by URI and encoding, so <c>fn:unparsed-text-available</c> and <c>fn:unparsed-text</c> agree. The pool also counts every resolver
-/// request of the context (documents and texts) against <see cref="ValidationLimits.MaxExternalResources"/>.
+/// request of the context (documents and texts) against <see cref="XPathEvaluationContext.MaxExternalResources"/>.
 /// </summary>
 /// <remarks>
 /// Limitations: the pool is kept beside the context, not in it, because the context is outside the work package; it lives exactly as
-/// long as the context and survives <see cref="XPathEvaluationContext.Reset"/>. The size of a resource and the number of requests
-/// follow <see cref="ValidationLimits.Default"/> because the evaluation limits carry neither. The documents are loaded with the reader
+/// long as the context and survives <see cref="XPathEvaluationContext.Reset"/>. The size of a resource follows
+/// <see cref="ValidationLimits.Default"/> because the evaluation limits carry none; the number of requests is set on the context. The documents are loaded with the reader
 /// options of the function that asks first, and are pooled per set of load options. Not thread-safe, like the context.
 /// </remarks>
 internal sealed class DocumentPool
@@ -35,6 +35,7 @@ internal sealed class DocumentPool
     private readonly Dictionary<string, (string? Text, XPathErrorCode Error)> _texts = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ReadOnlyMemory<byte>?> _contents = new(StringComparer.Ordinal);
     private int _requests;
+    private int _limit = ValidationLimits.Default.MaxExternalResources;
 
     internal DocumentPool() { }
 
@@ -58,14 +59,18 @@ internal sealed class DocumentPool
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return context.Host.Documents ?? Pools.GetValue(context, static _ => new DocumentPool());
+        var pool = context.Host.Documents ?? Pools.GetValue(context, static _ => new DocumentPool());
+
+        // The limit is read from the context at every request, so a pool that several contexts share counts against the context that asks.
+        pool._limit = context.MaxExternalResources;
+        return pool;
     }
 
     /// <summary>Counts one resolver request against the limit of external resources.</summary>
     /// <returns><see langword="false"/> when the limit is reached; the request must then not be made.</returns>
     internal bool TryReserveRequest()
     {
-        if (_requests >= ValidationLimits.Default.MaxExternalResources)
+        if (_requests >= _limit)
         {
             return false;
         }
@@ -131,7 +136,7 @@ internal sealed class DocumentPool
             return null;
         }
 
-        var loaded = Load(resolver, reference, baseUri, absolute, options, loadOptions, TryReserveRequest);
+        var loaded = Load(resolver, reference, baseUri, absolute, options, loadOptions, _limit, TryReserveRequest);
         if (loaded is not null)
         {
             // Conditional leaves the whitespace to the host; none keeps it; all strips it whatever the host says.
@@ -223,6 +228,7 @@ internal sealed class DocumentPool
         string absolute,
         XmlReaderOptions options,
         XPathDocumentLoadOptions loadOptions,
+        int limit,
         Func<bool> reserveRequest
     )
     {
@@ -257,7 +263,7 @@ internal sealed class DocumentPool
 
             // xinclude: the targets go through the resolver, and only under trust-external (it never overrides a refusal).
             return loadOptions.XInclude
-                ? DocumentInclusion.Expand(tree, documentUri, resolver, loadOptions, reserveRequest)
+                ? DocumentInclusion.Expand(tree, documentUri, resolver, loadOptions, limit, reserveRequest)
                 : tree;
         }
         catch (XmlParseException)

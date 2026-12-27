@@ -96,4 +96,41 @@ public class Qt3Xq10EngineTests
         await Assert
             .That(Run("declare base-uri \"\"; ends-with(static-base-uri(), '/set.xml')", "<assert-true/>"))
             .IsEqualTo(CaseOutcome.Pass);
+
+    // The catalog check loads every test-set file with doc(), far more than the default limit of 16 resolver requests; here 20 synthetic
+    // test-set files stand in for the catalog.
+    private static CaseOutcome RunSuiteWalk(string testSet, string caseName)
+    {
+        using var directory = new TempDirectory();
+        var documents = Enumerable.Range(0, 20).Select(i => $"doc{i}").ToArray();
+        var query = $"count({string.Join(" | ", documents.Select(d => $"doc('{d}.xml')"))})";
+        var sets = documents
+            .Select(d => (d, string.Empty))
+            .Append(
+                (
+                    testSet,
+                    $"<test-case name=\"{caseName}\"><test><![CDATA[{query}]]></test><result><assert-eq>20</assert-eq></result></test-case>"
+                )
+            )
+            .ToArray();
+        var root = WriteSuite(directory, sets);
+
+        var testCase = Qt3CatalogReader.Read(root).Single(set => set.Name == testSet).Cases[0];
+        return Qt3Runner.Run(testCase, new Qt3Xq10Engine(root)).Outcome;
+    }
+
+    [Test]
+    [Arguments("Catalog001")]
+    [Arguments("Catalog003")]
+    [Arguments("Catalog013")]
+    public async Task Evaluate_CatalogCheckCase_LoadsTheSuiteFilesBeyondTheDefaultLimit(string caseName) =>
+        await Assert.That(RunSuiteWalk("app-CatalogCheck", caseName)).IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_OtherCatalogCheckCase_KeepsTheDefaultLimitAndServesNoSuiteFile() =>
+        await Assert.That(RunSuiteWalk("app-CatalogCheck", "Catalog004")).IsNotEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_CaseOfAnotherTestSet_KeepsTheDefaultLimitAndServesNoSuiteFile() =>
+        await Assert.That(RunSuiteWalk("fn-doc", "Catalog001")).IsNotEqualTo(CaseOutcome.Pass);
 }

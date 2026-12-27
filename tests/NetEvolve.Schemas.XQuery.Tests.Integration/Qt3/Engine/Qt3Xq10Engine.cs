@@ -41,16 +41,24 @@ using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QN
 /// </remarks>
 internal sealed class Qt3Xq10Engine : IQt3Engine
 {
+    // The QT3 catalog lists 428 test sets; the limit leaves room above that.
+    private const int CatalogCheckResourceLimit = 1024;
+
     private static readonly XPathQName Result = new(string.Empty, "result");
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static Qt3Xq10Engine? s_shared;
 
     private readonly Qt3EnvironmentCatalog _environments;
+    private readonly string _suiteRoot;
     private readonly ConcurrentDictionary<string, Lazy<XmlDocumentTree>> _documents = new(StringComparer.Ordinal);
 
     /// <summary>Initializes a new instance of the <see cref="Qt3Xq10Engine"/> class.</summary>
     /// <param name="suiteRoot">The directory of the QT3 suite, <c>catalog.xml</c> inside.</param>
-    public Qt3Xq10Engine(string suiteRoot) => _environments = new Qt3EnvironmentCatalog(suiteRoot);
+    public Qt3Xq10Engine(string suiteRoot)
+    {
+        _suiteRoot = suiteRoot;
+        _environments = new Qt3EnvironmentCatalog(suiteRoot);
+    }
 
     /// <summary>Gets the engine for the pinned suite, shared by all tests so that a source document loads once.</summary>
     /// <param name="cancellationToken">A token to cancel the fetch.</param>
@@ -113,6 +121,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
 
         var program = compiled.Program!;
 
+        // The catalog check loads every test-set file of the suite with doc(): it is served the files below the suite root, and its
+        // number of resolver requests is raised. Every other case is served the sources and resources of its environment only, under
+        // the default limit.
+        var walksSuite = IsCatalogCheck(testCase);
         using var context = new XPathEvaluationContext
         {
             // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
@@ -120,9 +132,15 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             ResourceResolver = new Qt3SourceResolver(
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
-                environment.StaticBaseUri
+                environment.StaticBaseUri,
+                walksSuite ? _suiteRoot : null,
+                serveFiles: walksSuite
             ),
         };
+        if (walksSuite)
+        {
+            context.MaxExternalResources = CatalogCheckResourceLimit;
+        }
         var variables = Bind(environment, context);
         if (testCase.ResultVariable is { } items)
         {
@@ -141,6 +159,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         var result = program.TryEvaluate(context);
         return result.Status == XPathEvaluationStatus.Ok ? Value(result.Value) : Failure(result.Diagnostic);
     }
+
+    // The three cases that check the catalog itself (#2934).
+    private static bool IsCatalogCheck(Qt3Case testCase) =>
+        testCase.TestSet == "app-CatalogCheck" && testCase.Name is "Catalog001" or "Catalog003" or "Catalog013";
 
     private static XPathStaticContext Statics(Qt3Environment environment, bool isAssertion)
     {

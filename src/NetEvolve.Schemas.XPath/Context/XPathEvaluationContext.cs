@@ -20,6 +20,7 @@ public sealed class XPathEvaluationContext : IDisposable
     private DateTimeOffset? _currentDateTime;
     private int _unitsSinceCheck;
     private XPathLimits _limits = XPathLimits.Default;
+    private int _maxExternalResources = ValidationLimits.Default.MaxExternalResources;
     private IXdmTypeAnnotationSource _annotations = UntypedAnnotationSource.Instance;
     private IXPathTypedDocument? _typedDocument;
     private TypedDocumentAnnotationSource? _typedSource;
@@ -62,6 +63,25 @@ public sealed class XPathEvaluationContext : IDisposable
     /// an argument; <see langword="null"/> for none (FODC0002). Stays through <see cref="Reset"/>.
     /// </summary>
     public string? DefaultCollection { get; set; }
+
+    /// <summary>
+    /// Gets or sets the number of resolver requests that this context may make through <see cref="ResourceResolver"/>: documents, texts,
+    /// and collections count alike, and a refused or missing resource counts too. The default is 16 and stays through <see cref="Reset"/>.
+    /// </summary>
+    /// <remarks>
+    /// Raising the number loads nothing by itself: the resolver is still <see langword="null"/>, and so denies every resource, until the
+    /// host sets one. The size limit of a single resource is not affected.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
+    public int MaxExternalResources
+    {
+        get => _maxExternalResources;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+            _maxExternalResources = value;
+        }
+    }
 
     /// <summary>
     /// Gets or sets the evaluation limits: the recursion depth, the size of a sequence and of a range, and the length of a string. They
