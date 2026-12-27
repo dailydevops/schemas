@@ -146,11 +146,21 @@ internal readonly struct ItemTypeMatcher
                 }
 
                 return new(ItemTypeKind.Record, default, default, fields);
-            case TypedMapTest map:
+            case TypedMapTest { KeyType: ChoiceItemType keyChoice } choiceMap:
+                // Each key has to derive from one of the atomic types of the choice.
+                var keyTypes = new List<XdmTypeId>();
+                CollectKeyTypes(keyChoice, context, keyTypes);
                 return new(
                     ItemTypeKind.Map,
                     default,
-                    ResolveAtomic(map.KeyType.Name, context),
+                    default,
+                    new MapChoiceKeys([.. keyTypes], SequenceTypeMatcher.Create(choiceMap.ValueType, context))
+                );
+            case TypedMapTest { KeyType: AtomicType keyAtomic } map:
+                return new(
+                    ItemTypeKind.Map,
+                    default,
+                    ResolveAtomic(keyAtomic.Name, context),
                     SequenceTypeMatcher.Create(map.ValueType, context)
                 );
             default:
@@ -207,7 +217,11 @@ internal readonly struct ItemTypeMatcher
             case ItemTypeKind.Map:
                 return item.TryGetFunction(out var candidate)
                     && candidate is XdmMap map
-                    && (_detail is not SequenceTypeMatcher value || map.AllMatch(_type, value, annotations));
+                    && (
+                        _detail is MapChoiceKeys choiceKeys
+                            ? map.AllMatch(choiceKeys.Keys, choiceKeys.Value, annotations)
+                            : _detail is not SequenceTypeMatcher value || map.AllMatch(_type, value, annotations)
+                    );
             case ItemTypeKind.Record:
                 return item.TryGetFunction(out var record)
                     && record is XdmMap recordMap
@@ -499,6 +513,37 @@ internal readonly struct ItemTypeMatcher
             : throw XPathErrors.Exception(XPathErrorCodes.XPST0003, test.Location.Offset, test.Location.Length);
 
     // The name of an atomic type must be an atomic built-in type.
+    private static void CollectKeyTypes(ChoiceItemType choice, XPathStaticContext context, List<XdmTypeId> types)
+    {
+        foreach (var alternative in choice.Alternatives)
+        {
+            if (alternative is ChoiceItemType nested)
+            {
+                CollectKeyTypes(nested, context, types);
+            }
+            else
+            {
+                types.Add(ResolveAtomic(((AtomicType)alternative).Name, context));
+            }
+        }
+    }
+
+    /// <summary>The key types of a map test whose key type is a choice of atomic types, and the matcher of its values.</summary>
+    private sealed class MapChoiceKeys
+    {
+        public MapChoiceKeys(XdmTypeId[] keys, SequenceTypeMatcher value)
+        {
+            Keys = keys;
+            Value = value;
+        }
+
+        /// <summary>Gets the atomic types, of which each key derives from at least one.</summary>
+        public XdmTypeId[] Keys { get; }
+
+        /// <summary>Gets the matcher of the values.</summary>
+        public SequenceTypeMatcher Value { get; }
+    }
+
     private static XdmTypeId ResolveAtomic(QualifiedName name, XPathStaticContext context)
     {
         var id = ResolveAny(name, context);
