@@ -1,9 +1,11 @@
 namespace NetEvolve.Schemas.XQuery.Flwor.Core;
 
+using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -41,6 +43,9 @@ internal sealed class LetStage : FlworStage
         _next = next;
         _binding = binding;
     }
+
+    /// <inheritdoc />
+    public override void MarkTailCalls(Predicate<XPathFunction> canDefer) => _next.MarkTailCalls(canDefer);
 
     /// <inheritdoc />
     internal override void Run(XPathEvaluationContext context, FlworRun run)
