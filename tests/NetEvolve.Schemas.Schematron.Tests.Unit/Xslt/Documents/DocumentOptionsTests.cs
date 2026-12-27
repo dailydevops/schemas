@@ -71,10 +71,8 @@ public class DocumentOptionsTests
     }
 
     [Test]
-    public async Task Document_WithAnEmptyOptionArgument_LoadsLikeTheOneArgumentForm()
-    {
+    public async Task Document_WithAnEmptyOptionArgument_LoadsLikeTheOneArgumentForm() =>
         await Assert.That(RunWith(Sequence(Codes), XdmSequence.Empty)).IsEqualTo("nodes:1");
-    }
 
     [Test]
     public async Task Document_WithABaseUriOption_AsStringOrAnyUri_ResolvesAgainstIt()
@@ -93,12 +91,10 @@ public class DocumentOptionsTests
     }
 
     [Test]
-    public async Task Document_WithASchemaOption_IsAccepted()
-    {
+    public async Task Document_WithASchemaOption_IsAccepted() =>
         await Assert
             .That(RunWith(Sequence(Codes), Map(("schema", XdmItem.FromString(string.Empty)))))
             .IsEqualTo("nodes:1");
-    }
 
     [Test]
     public async Task Document_WithAnInvalidBaseUriType_IsXPTY0004()
@@ -109,10 +105,8 @@ public class DocumentOptionsTests
     }
 
     [Test]
-    public async Task Document_WithASecondArgumentThatIsNoMapAndNoNode_IsXPTY0004()
-    {
+    public async Task Document_WithASecondArgumentThatIsNoMapAndNoNode_IsXPTY0004() =>
         await Assert.That(RunWith(Sequence(Codes), Sequence("text"))).IsEqualTo("error:XPTY0004");
-    }
 
     [Test]
     public async Task Document_WithAUriItemThatIsNoStringAndNoNode_IsXPTY0004()
