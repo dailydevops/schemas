@@ -8,8 +8,10 @@ public sealed class XQueryModuleResolverTests
     private const string Module = "module namespace m = 'urn:example:m'; declare function m:one() { 1 };";
 
     [Test]
-    public async Task Import_AsksEveryHintInOrderAndPassesTheToken()
+    public async Task Import_AsksEveryHintInOrderAndPassesTheToken(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         using var source = new CancellationTokenSource();
         var resolver = new Resolver(("m.xq", Module));
 
@@ -21,16 +23,20 @@ public sealed class XQueryModuleResolverTests
     }
 
     [Test]
-    public async Task Import_WithoutAResolver_IsDenied()
+    public async Task Import_WithoutAResolver_IsDenied(CancellationToken cancellationToken)
     {
-        var result = XQueryExpression.TryCompile(Query);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = XQueryExpression.TryCompile(Query, cancellationToken: cancellationToken);
 
         await Assert.That(result.Diagnostic.Code).IsEqualTo("XQST0059");
     }
 
     [Test]
-    public async Task Import_OfOneTextThroughTwoRoutes_LoadsOneModule()
+    public async Task Import_OfOneTextThroughTwoRoutes_LoadsOneModule(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = new Resolver(
             (
                 "a.xq",
@@ -39,36 +45,50 @@ public sealed class XQueryModuleResolverTests
             ("m.xq", Module),
             ("other.xq", Module)
         );
-        var statics = XQueryStaticContext.Default.ToBuilder().WithModuleResolver(resolver).WithMaxModuleCount(2).Build();
+        var statics = XQueryStaticContext
+            .Default.ToBuilder()
+            .WithModuleResolver(resolver)
+            .WithMaxModuleCount(2)
+            .Build();
 
         var result = XQueryExpression.TryCompile(
             "import module namespace a = 'urn:example:a' at 'a.xq'; import module namespace m = 'urn:example:m' at 'm.xq'; a:two() + m:one()",
-            statics
+            statics,
+            cancellationToken: cancellationToken
         );
 
         await Assert.That(result.Success).IsTrue();
     }
 
     [Test]
-    public async Task Import_AboveTheModuleCount_IsAnEngineError()
+    public async Task Import_AboveTheModuleCount_IsAnEngineError(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = new Resolver(("m.xq", Module), ("n.xq", "module namespace n = 'urn:example:n';"));
-        var statics = XQueryStaticContext.Default.ToBuilder().WithModuleResolver(resolver).WithMaxModuleCount(1).Build();
+        var statics = XQueryStaticContext
+            .Default.ToBuilder()
+            .WithModuleResolver(resolver)
+            .WithMaxModuleCount(1)
+            .Build();
 
         var result = XQueryExpression.TryCompile(
             "import module namespace m = 'urn:example:m' at 'm.xq'; import module namespace n = 'urn:example:n' at 'n.xq'; 1",
-            statics
+            statics,
+            cancellationToken: cancellationToken
         );
 
         await Assert.That(result.Diagnostic.Code).IsEqualTo("{urn:netevolve:schemas:xquery}XQ0001");
     }
 
     [Test]
-    public async Task Import_OfAModuleAboveTheSizeLimit_IsAnEngineError()
+    public async Task Import_OfAModuleAboveTheSizeLimit_IsAnEngineError(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = new Resolver(("m.xq", Module + new string(' ', 16 * 1024 * 1024)));
 
-        var result = XQueryExpression.TryCompile(Query, With(resolver));
+        var result = XQueryExpression.TryCompile(Query, With(resolver), cancellationToken: cancellationToken);
 
         await Assert.That(result.Diagnostic.Code).IsEqualTo("{urn:netevolve:schemas:xquery}XQ0003");
     }
@@ -99,6 +119,7 @@ public sealed class XQueryModuleResolverTests
             out string? moduleSource
         )
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Requests.Add($"{targetNamespace} {locationHint}");
             Token = cancellationToken;
             return _modules.TryGetValue(locationHint ?? string.Empty, out moduleSource);

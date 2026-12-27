@@ -110,6 +110,7 @@ public class ConformanceFiguresTests
             ["NetEvolve.Schemas.XPath XPath 3.0 tier"] = new(1, 2, 1),
             ["NetEvolve.Schemas.XPath XPath 3.1 tier"] = new(3, 1, 0),
             ["NetEvolve.Schemas.XPath XPath 4.0 QT4 selection"] = new(5, 2, 0),
+            ["NetEvolve.Schemas.XQuery XQuery 1.0"] = new(9, 3, 4),
         };
         foreach (var version in new[] { "1.0", "1.1" })
         {
@@ -145,6 +146,9 @@ public class ConformanceFiguresTests
         var tiers = ConformanceFigures.FindBlock(texts["src/NetEvolve.Schemas.XPath/README.md"], "xpath3-tiers")!;
         await Assert.That(tiers).Contains("| XPath 3.0 | 4 | 1 | 2 | 1 | 33.3% |");
         await Assert.That(tiers).Contains("| XPath 3.1 | 4 | 3 | 1 | 0 | 75.0% |");
+        await Assert
+            .That(ConformanceFigures.FindBlock(texts["src/NetEvolve.Schemas.XQuery/README.md"], "xquery10")!)
+            .Contains("**9 of 12 cases pass, a rate of 75.0%**");
     }
 
     [Test]
@@ -188,6 +192,7 @@ public class ConformanceFiguresTests
             ["NetEvolve.Schemas.XPath XPath 3.0 tier"] = new(1, 2, 1),
             ["NetEvolve.Schemas.XPath XPath 3.1 tier"] = new(3, 1, 0),
             ["NetEvolve.Schemas.XPath XPath 4.0 QT4 selection"] = new(5, 2, 0),
+            ["NetEvolve.Schemas.XQuery XQuery 1.0"] = new(9, 3, 4),
             ["NetEvolve.Schemas.Xml"] = new(9, 1, 5),
             ["NetEvolve.Schemas.Xml (editions one to four)"] = new(4, 0, 0),
             ["NetEvolve.Schemas.Xml (DTD validation)"] = new(7, 1, 2),

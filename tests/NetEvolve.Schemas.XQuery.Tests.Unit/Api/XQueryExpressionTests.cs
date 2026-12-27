@@ -9,9 +9,11 @@ using NetEvolve.Schemas.XQuery.Api;
 public sealed class XQueryExpressionTests
 {
     [Test]
-    public async Task Compile_AndEvaluate_ReturnsTheValue()
+    public async Task Compile_AndEvaluate_ReturnsTheValue(CancellationToken cancellationToken)
     {
-        var expression = XQueryExpression.Compile("1 + 2");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expression = XQueryExpression.Compile("1 + 2", cancellationToken: cancellationToken);
         using var context = new XQueryEvaluationContext();
 
         var result = expression.Evaluate(context);
@@ -22,9 +24,11 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task TryCompile_OfASyntaxError_ReturnsTheDiagnostic()
+    public async Task TryCompile_OfASyntaxError_ReturnsTheDiagnostic(CancellationToken cancellationToken)
     {
-        var result = XQueryExpression.TryCompile("1 +");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = XQueryExpression.TryCompile("1 +", cancellationToken: cancellationToken);
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Expression).IsNull();
@@ -32,17 +36,25 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task Compile_OfASyntaxError_ThrowsXQueryException()
+    public async Task Compile_OfASyntaxError_ThrowsXQueryException(CancellationToken cancellationToken)
     {
-        var exception = await Assert.That(() => XQueryExpression.Compile("1 +")).Throws<XQueryException>();
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var exception = await Assert
+            .That(() => XQueryExpression.Compile("1 +", cancellationToken: cancellationToken))
+            .Throws<XQueryException>();
 
         await Assert.That(exception!.Code).IsEqualTo("XPST0003");
     }
 
     [Test]
-    public async Task Evaluate_OfFnError_ThrowsWithDiagnosticErrorObjectAndInnerException()
+    public async Task Evaluate_OfFnError_ThrowsWithDiagnosticErrorObjectAndInnerException(
+        CancellationToken cancellationToken
+    )
     {
-        var expression = XQueryExpression.Compile("error((), 'boom', 42)");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expression = XQueryExpression.Compile("error((), 'boom', 42)", cancellationToken: cancellationToken);
         using var context = new XQueryEvaluationContext();
 
         var exception = await Assert.That(() => _ = expression.Evaluate(context)).Throws<XQueryException>();
@@ -54,9 +66,14 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task TryEvaluate_OfADynamicError_ReturnsTheStatusAndAnEmptyValue()
+    public async Task TryEvaluate_OfADynamicError_ReturnsTheStatusAndAnEmptyValue(CancellationToken cancellationToken)
     {
-        var expression = XQueryExpression.Compile("declare variable $v external; $v");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expression = XQueryExpression.Compile(
+            "declare variable $v external; $v",
+            cancellationToken: cancellationToken
+        );
         using var context = new XQueryEvaluationContext();
 
         var result = expression.TryEvaluate(context);
@@ -67,11 +84,13 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task Evaluate_OfAnExternalVariable_ReadsTheContext()
+    public async Task Evaluate_OfAnExternalVariable_ReadsTheContext(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var name = new XPathQName(string.Empty, "v");
         var statics = XQueryStaticContext.Default.ToBuilder().WithVariable(name).Build();
-        var expression = XQueryExpression.Compile("$v * 2", statics);
+        var expression = XQueryExpression.Compile("$v * 2", statics, cancellationToken: cancellationToken);
         using var context = new XQueryEvaluationContext();
         context.Variables.Set(name, XdmItem.FromInteger(21));
 
@@ -81,9 +100,11 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task Evaluate_OfAContextItem_ReadsTheContext()
+    public async Task Evaluate_OfAContextItem_ReadsTheContext(CancellationToken cancellationToken)
     {
-        var expression = XQueryExpression.Compile(". + position() + last()");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expression = XQueryExpression.Compile(". + position() + last()", cancellationToken: cancellationToken);
         using var context = new XQueryEvaluationContext();
         context.SetContextItem(XdmItem.FromInteger(1), 2, 3);
 
@@ -91,39 +112,49 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task Evaluate_WithAHostFunction_CallsIt()
+    public async Task Evaluate_WithAHostFunction_CallsIt(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var statics = XQueryStaticContext
             .Default.ToBuilder()
             .WithNamespace("app", "urn:example:app")
             .WithFunction(new AnswerFunction("urn:example:app"))
             .Build();
-        var expression = XQueryExpression.Compile("app:answer()", statics);
+        var expression = XQueryExpression.Compile("app:answer()", statics, cancellationToken: cancellationToken);
         using var context = new XQueryEvaluationContext();
 
         await Assert.That(Integer(expression.Evaluate(context))).IsEqualTo(42);
     }
 
     [Test]
-    public async Task HostFunction_WinsOverAQueryFunctionOfTheSameName()
+    public async Task HostFunction_WinsOverAQueryFunctionOfTheSameName(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var statics = XQueryStaticContext
             .Default.ToBuilder()
             .WithFunction(new AnswerFunction("http://www.w3.org/2005/xquery-local-functions"))
             .Build();
-        var expression = XQueryExpression.Compile("declare function local:answer() { 1 }; local:answer()", statics);
+        var expression = XQueryExpression.Compile(
+            "declare function local:answer() { 1 }; local:answer()",
+            statics,
+            cancellationToken: cancellationToken
+        );
         using var context = new XQueryEvaluationContext();
 
         await Assert.That(Integer(expression.Evaluate(context))).IsEqualTo(42);
     }
 
     [Test]
-    public async Task StaticContext_Settings_AreAppliedAndReadBack()
+    public async Task StaticContext_Settings_AreAppliedAndReadBack(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var statics = XQueryStaticContext
             .Default.ToBuilder()
             .WithVersion(XQueryVersion.V10)
-            .WithBaseUri("urn:example:base")
+            .WithBaseUri(new Uri("urn:example:base"))
             .WithDefaultElementNamespace("urn:example:ns")
             .WithMaxRecursionDepth(5)
             .WithMaxModuleCount(3)
@@ -134,13 +165,19 @@ public sealed class XQueryExpressionTests
         await Assert.That(statics.MaxRecursionDepth).IsEqualTo(5);
         await Assert.That(statics.MaxModuleCount).IsEqualTo(3);
         await Assert
-            .That(XQueryExpression.TryCompile("((((((((1))))))))", statics).Diagnostic.Code)
+            .That(
+                XQueryExpression
+                    .TryCompile("((((((((1))))))))", statics, cancellationToken: cancellationToken)
+                    .Diagnostic.Code
+            )
             .IsEqualTo("XPST0003");
     }
 
     [Test]
-    public async Task StaticContext_Defaults_AreTheDocumentedOnes()
+    public async Task StaticContext_Defaults_AreTheDocumentedOnes(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var statics = XQueryStaticContext.Default;
 
         await Assert.That(statics.MaxRecursionDepth).IsEqualTo(100);
@@ -150,8 +187,10 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task StaticContext_InvalidArguments_Throw()
+    public async Task StaticContext_InvalidArguments_Throw(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var builder = XQueryStaticContext.Default.ToBuilder();
 
         await Assert.That(() => builder.WithMaxModuleCount(0)).Throws<ArgumentOutOfRangeException>();
@@ -160,8 +199,10 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task StaticContext_UnknownDefaultCollation_ThrowsXQueryException()
+    public async Task StaticContext_UnknownDefaultCollation_ThrowsXQueryException(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var builder = XQueryStaticContext.Default.ToBuilder().WithDefaultCollation("urn:example:none");
 
         var exception = await Assert.That(() => builder.Build()).Throws<XQueryException>();
@@ -170,8 +211,10 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task EvaluationContext_Defaults_DenyAndBound()
+    public async Task EvaluationContext_Defaults_DenyAndBound(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         using var context = new XQueryEvaluationContext();
 
         await Assert.That(context.ResourceResolver).IsNull();
@@ -184,10 +227,13 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task EvaluationContext_MaxRecursionDepth_BoundsFunctionCalls()
+    public async Task EvaluationContext_MaxRecursionDepth_BoundsFunctionCalls(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var expression = XQueryExpression.Compile(
-            "declare function local:f($n) { if ($n = 0) then 0 else local:f($n - 1) }; local:f(20) + 0"
+            "declare function local:f($n) { if ($n = 0) then 0 else local:f($n - 1) }; local:f(20) + 0",
+            cancellationToken: cancellationToken
         );
         using var context = new XQueryEvaluationContext { MaxRecursionDepth = 2 };
 
@@ -197,9 +243,14 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task EvaluationContext_WorkBudget_EndsTheEvaluation()
+    public async Task EvaluationContext_WorkBudget_EndsTheEvaluation(CancellationToken cancellationToken)
     {
-        var expression = XQueryExpression.Compile("count(for $i in 1 to 100000 return $i)");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expression = XQueryExpression.Compile(
+            "count(for $i in 1 to 100000 return $i)",
+            cancellationToken: cancellationToken
+        );
         using var context = new XQueryEvaluationContext { WorkBudget = new XPathWorkBudget(10) };
 
         var result = expression.TryEvaluate(context);
@@ -208,9 +259,14 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task CanceledToken_IsNeverTranslated()
+    public async Task CanceledToken_IsNeverTranslated(CancellationToken cancellationToken)
     {
-        var expression = XQueryExpression.Compile("count(for $i in 1 to 100000 return $i)");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expression = XQueryExpression.Compile(
+            "count(for $i in 1 to 100000 return $i)",
+            cancellationToken: cancellationToken
+        );
         using var source = new CancellationTokenSource();
         await source.CancelAsync();
         using var context = new XQueryEvaluationContext { CancellationToken = source.Token };
@@ -222,9 +278,11 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task DisposedContextAndNulls_Throw()
+    public async Task DisposedContextAndNulls_Throw(CancellationToken cancellationToken)
     {
-        var expression = XQueryExpression.Compile("1");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expression = XQueryExpression.Compile("1", cancellationToken: cancellationToken);
         var context = new XQueryEvaluationContext();
         context.Dispose();
 
@@ -234,9 +292,11 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task Reset_ClearsVariablesAndContextItem()
+    public async Task Reset_ClearsVariablesAndContextItem(CancellationToken cancellationToken)
     {
-        var expression = XQueryExpression.Compile(".");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expression = XQueryExpression.Compile(".", cancellationToken: cancellationToken);
         using var context = new XQueryEvaluationContext();
         context.SetContextItem(XdmItem.FromInteger(1));
 
@@ -246,12 +306,14 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
-    public async Task Results_CompareByValue()
+    public async Task Results_CompareByValue(CancellationToken cancellationToken)
     {
-        var first = XQueryExpression.TryCompile("1 +");
-        var second = XQueryExpression.TryCompile("1 +");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var first = XQueryExpression.TryCompile("1 +", cancellationToken: cancellationToken);
+        var second = XQueryExpression.TryCompile("1 +", cancellationToken: cancellationToken);
         using var context = new XQueryEvaluationContext();
-        var expression = XQueryExpression.Compile("()");
+        var expression = XQueryExpression.Compile("()", cancellationToken: cancellationToken);
 
         await Assert.That(first == second).IsTrue();
         await Assert.That(first != second).IsFalse();

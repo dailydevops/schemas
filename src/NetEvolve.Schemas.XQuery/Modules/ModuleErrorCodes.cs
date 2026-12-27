@@ -28,4 +28,7 @@ internal static class ModuleErrorCodes
 
     /// <summary>The engine code for a chain of imports longer than <see cref="XQueryModuleOptions.MaxImportDepth"/> allows.</summary>
     public static readonly XPathErrorCode ImportDepthExceeded = new(EngineNamespace, "XQ0002");
+
+    /// <summary>The engine code for a library module that is larger than the resource size limit.</summary>
+    public static readonly XPathErrorCode ModuleSizeExceeded = new(EngineNamespace, "XQ0003");
 }
