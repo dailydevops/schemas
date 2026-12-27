@@ -81,6 +81,7 @@ internal static class XsltRunWiring
             host.Templates = new XsltTemplateCaller(tables.Templates, functionRun, binder, depth: callDepth)
             {
                 Warn = warn,
+                Xslt4 = QueryBindingNames.IsXslt4(binding.Name),
             };
             host.Dynamic = dynamic;
             functionRun.FunctionCalls = host;

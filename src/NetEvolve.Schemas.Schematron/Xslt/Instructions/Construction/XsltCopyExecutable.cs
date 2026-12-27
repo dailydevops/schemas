@@ -13,8 +13,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>xsl:copy</c>: copies the context item (XSLT 2.0 section 11.9.1). The context item of the frame is the item to copy; without one
-/// it is the dynamic error XPDY0002. A JNode, which only <c>xslt4</c> has, is copied as the XSLT 4.0 draft says (#2916).
+/// <c>xsl:copy</c>: copies the context item (XSLT 2.0 section 11.9.1), or the item of the <c>select</c> expression (XSLT 3.0). Without
+/// <c>select</c> and without a context item it is the dynamic error XPDY0002. A JNode, which only <c>xslt4</c> has, is copied as the XSLT 4.0 draft says (#2916).
 /// </summary>
 internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
@@ -24,6 +24,7 @@ internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsl
     private readonly bool _copyNamespaces;
     private readonly bool _inheritNamespaces;
     private readonly int[] _slots;
+    private readonly QueryExpression? _select;
 
     internal XsltCopyExecutable(
         XsltBodyExecutable body,
@@ -31,7 +32,8 @@ internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsl
         int slotEnd,
         XsltExecutable? attributeSets = null,
         bool copyNamespaces = true,
-        bool inheritNamespaces = true
+        bool inheritNamespaces = true,
+        QueryExpression? select = null
     )
     {
         ArgumentNullException.ThrowIfNull(body);
@@ -42,7 +44,14 @@ internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsl
         _copyNamespaces = copyNamespaces;
         _inheritNamespaces = inheritNamespaces;
         SlotEnd = slotEnd;
-        _slots = new SlotSet().Add(body).Add(attributeSets).ToArray();
+        _select = select;
+        var slots = new SlotSet().Add(body).Add(attributeSets);
+        if (select is not null)
+        {
+            _ = slots.Add(select);
+        }
+
+        _slots = slots.ToArray();
     }
 
     /// <inheritdoc />
@@ -57,6 +66,48 @@ internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsl
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
 
+        return _select is null ? CopyContextItem(frame, sink) : CopySelected(frame, sink, _select);
+    }
+
+    // The selected item is the singleton focus of the copy; the empty sequence is copied to nothing without running the content.
+    private QueryStatus CopySelected(XsltFrame frame, ISequenceSink sink, QueryExpression select)
+    {
+        using var items = new ItemBuffer(frame.MaxSequenceLength);
+        if (frame.Run.TryEvaluate(select, frame.Focus, items) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        if (items.Count > 1 || items.Overflow)
+        {
+            return ConstructionOutput.Error(
+                frame,
+                _location,
+                "XTTE3180",
+                "The select of xsl:copy gave more than one item."
+            );
+        }
+
+        if (items.Count == 0)
+        {
+            return QueryStatus.Ok;
+        }
+
+        var outer = frame.Focus;
+        var item = items.Get(0);
+        frame.Focus = QueryFocus.ForItem(in item, 1, 1, items);
+        try
+        {
+            return CopyContextItem(frame, sink);
+        }
+        finally
+        {
+            frame.Focus = outer;
+        }
+    }
+
+    private QueryStatus CopyContextItem(XsltFrame frame, ISequenceSink sink)
+    {
         var item = frame.Focus.Item;
         if (item.Kind == XdmItemKind.None)
         {

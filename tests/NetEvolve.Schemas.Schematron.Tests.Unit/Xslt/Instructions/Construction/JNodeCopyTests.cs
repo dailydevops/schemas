@@ -16,7 +16,7 @@ public class JNodeCopyTests
     {
         var validator = Build(
             Wrap(
-                "<ns prefix=\"map\" uri=\"http://www.w3.org/2005/xpath-functions/map\"/>"
+                "<ns prefix=\"xs\" uri=\"http://www.w3.org/2001/XMLSchema\"/><ns prefix=\"map\" uri=\"http://www.w3.org/2005/xpath-functions/map\"/>"
                     + rules
                     + $"<xsl:variable name=\"v\" as=\"item()*\">{body}</xsl:variable>"
                     + $"<pattern id=\"p\"><rule context=\"doc\"><assert test=\"{test}\">Failed.</assert></rule></pattern>",
@@ -157,6 +157,83 @@ public class JNodeCopyTests
             Apply("jtree(map{'a': 1, 'b': 2})"),
             "deep-equal($v, 'hit')"
         );
+
+    // ---- maps, arrays, and atomic items that are not wrapped in a JNode
+
+    [Test]
+    [Arguments("shallow-copy")]
+    [Arguments("deep-copy")]
+    public async Task CopyingModes_KeepAMapAndAnArray(string onNoMatch) =>
+        await AssertValid(
+            Mode(onNoMatch),
+            Apply("map{'a': 1}, [2, 3], 4"),
+            "count($v) = 3 and $v[1] instance of map(*) and deep-equal($v[2], [2, 3]) and $v[3] = 4"
+        );
+
+    [Test]
+    [Arguments("text-only-copy")]
+    [Arguments("shallow-skip")]
+    public async Task SkippingModes_ApplyTheTemplatesToTheMembersOfAnArray(string onNoMatch) =>
+        await AssertValid(
+            Mode(onNoMatch)
+                + "<xsl:template match=\".[. instance of xs:integer]\" mode=\"m\"><xsl:sequence select=\". + 1\"/></xsl:template>",
+            Apply("[1, (2, 3), [4]], map{'a': 5}"),
+            "deep-equal($v, (2, 3, 4, 5))"
+        );
+
+    [Test]
+    public async Task DeepSkip_GivesNothingForAMapAndAnArray() =>
+        await AssertValid(Mode("deep-skip"), Apply("map{'a': 1}, [2], 3"), "empty($v)");
+
+    [Test]
+    public async Task TextOnlyCopy_CopiesTheTextOfAnAtomicItem() =>
+        await AssertValid(Mode("text-only-copy"), Apply("[1]"), "string($v) = '1' and $v instance of text()");
+
+    [Test]
+    [Arguments("map{'a': 1}")]
+    [Arguments("[1]")]
+    public async Task Fail_IsXtde0555ForAMapAndAnArray(string select) =>
+        await AssertError(Mode("fail"), Apply(select), "XTDE0555");
+
+    [Test]
+    public async Task NextMatch_ReachesTheBuiltInRuleForAMap() =>
+        await AssertValid(
+            Mode("shallow-copy")
+                + "<xsl:template match=\".[. instance of map(*)]\" mode=\"m\"><xsl:next-match/></xsl:template>",
+            Apply("map{'a': 1}"),
+            "deep-equal($v, map{'a': 1})"
+        );
+
+    [Test]
+    [Arguments("map{'a': 1, 'b': 2}")]
+    [Arguments("[1, 2]")]
+    public async Task ApplyTemplatesWithoutSelect_OnAMapOrArray_TakesTheChildrenOfItsJTree(string select) =>
+        await AssertValid(
+            "<xsl:mode name=\"m\"/>"
+                + "<xsl:template match=\".[. instance of map(*) or . instance of array(*)]\" mode=\"m\">"
+                + "<xsl:apply-templates mode=\"m\"/></xsl:template>"
+                + "<xsl:template match=\".[. instance of jnode()]\" mode=\"m\"><xsl:sequence select=\"jvalue(.)\"/></xsl:template>",
+            Apply(select),
+            "deep-equal($v, (1, 2))"
+        );
+
+    // ---- xsl:copy select
+
+    [Test]
+    public async Task CopySelect_CopiesTheSelectedItemAsTheFocusOfTheContent() =>
+        await AssertValid(
+            "",
+            "<xsl:copy select=\"jtree(map{'x': 1})\"><xsl:map-entry key=\"'X'\" select=\"jvalue(.)?x + 5, position(), last()\"/></xsl:copy>",
+            "deep-equal(jvalue($v), map{'X': (6, 1, 1)})"
+        );
+
+    [Test]
+    public async Task CopySelect_OfTheEmptySequence_IsEmptyAndSkipsTheContent() =>
+        await AssertValid("", "<xsl:copy select=\"()\"><xsl:sequence select=\"1\"/></xsl:copy>", "empty($v)");
+
+    [Test]
+    public async Task CopySelect_OfTwoItems_IsXtte3180() =>
+        await AssertError("", "<xsl:copy select=\"1, 2\"/>", "XTTE3180");
 
     [Test]
     public async Task Fail_IsXtde0555() => await AssertError(Mode("fail"), Apply("jtree(1)"), "XTDE0555");
