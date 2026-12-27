@@ -81,18 +81,6 @@ internal sealed class XsltFixedNamespaces
         cancellationToken.ThrowIfCancellationRequested();
 
         var location = XsltElementResolver.LocationOf(root, systemId);
-        if (XsltStandardScope.Read(root.Node, root.Tree.Names, "_" + AttributeName) is not null)
-        {
-            problems.Add(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.XsltUnsupported,
-                    "The shadow attribute '_fixed-namespaces' is not supported: write the attribute 'fixed-namespaces'.",
-                    location
-                )
-            );
-            return false;
-        }
-
         if (!XsltElementReader.TryGetAttribute(root, AttributeName, out var value))
         {
             return true;
