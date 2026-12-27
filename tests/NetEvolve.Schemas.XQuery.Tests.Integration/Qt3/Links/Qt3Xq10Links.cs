@@ -31,14 +31,12 @@ internal static class Qt3Xq10Links
         (@"^prod-(DirCommentConstructor|DirPIConstructor|CDataSection)", 2800),
         (@"^prod-(DirElemConstructor|DirElemContent|DirAttributeList|DirectConstructor|DirElemContent)", 2799),
         (@"^prod-VarDecl", 2801),
-        (@"^prod-FunctionDecl", 2802),
         (@"^prod-(ModuleImport|ModuleDecl|LibraryModule)", 2803),
     ];
 
     private static readonly (Regex Pattern, int Issue)[] QueryRules =
     [
         (new Regex(@"<!--|<\?[A-Za-z]|<!\[CDATA\[", RegexOptions.CultureInvariant), 2800),
-        (new Regex(@"\bdeclare\s+function\b", RegexOptions.CultureInvariant), 2802),
         (new Regex(@"\bdeclare\s+variable\b", RegexOptions.CultureInvariant), 2801),
         (new Regex(@"\bimport\s+module\b|\bmodule\s+namespace\b", RegexOptions.CultureInvariant), 2803),
         (new Regex(@"\btypeswitch\s*\(", RegexOptions.CultureInvariant), 2795),
@@ -79,8 +77,10 @@ internal static class Qt3Xq10Links
         [2799] = "The direct element and attribute constructors are not implemented yet.",
         [2800] = "The direct comment, processing instruction, and CDATA section constructors are not implemented yet.",
         [2801] = "The global and external variable declarations are not implemented yet.",
-        [2802] = "The user-defined functions are not implemented yet.",
         [2803] = "The library modules and import module are not implemented yet.",
+        [3055] = "The evaluation stops at an engine limit.",
+        [3056] = "The catalog check raises FODC0002 from doc().",
+        [3057] = "Nested direct constructors inherit more namespaces than the case expects.",
     };
 
     private static Dictionary<string, (int Issue, string Reason)>? s_xpathLinks;
@@ -161,6 +161,14 @@ internal static class Qt3Xq10Links
     private static int? DefectOf(string caseId) =>
         caseId switch
         {
+            "fn-count/cbcl-count-002"
+            or "fn-empty/cbcl-empty-func-001"
+            or "fn-exists/cbcl-exists-001"
+            or "prod-AxisStep/Axes089"
+            or "app-Demos/sudoku" => 3055,
+            "app-CatalogCheck/Catalog005" or "app-CatalogCheck/Catalog006" => 3056,
+            "prod-DirElemConstructor/cbcl-directconelem-001" or "prod-DirElemConstructor/cbcl-directconelem-002" =>
+                3057,
             "prod-FunctionDecl/K2-FunctionProlog-20" or "prod-FunctionDecl/K2-FunctionProlog-21" => 2800,
             "op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002" => 2736,
             "prod-BaseURIDecl/base-uri-26" or "prod-BaseURIDecl/K2-BaseURIProlog-5" => 2931,

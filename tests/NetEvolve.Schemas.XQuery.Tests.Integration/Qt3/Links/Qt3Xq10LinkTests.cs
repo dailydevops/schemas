@@ -62,7 +62,6 @@ public class Qt3Xq10LinkTests
     [Arguments("prod-DirElemConstructor", 2799)]
     [Arguments("prod-DirCommentConstructor", 2800)]
     [Arguments("prod-VarDecl", 2801)]
-    [Arguments("prod-FunctionDecl", 2802)]
     [Arguments("prod-ModuleImport", 2803)]
     public async Task IssueFor_TestSetOfASlice_IsTheIssueOfThatSlice(string testSet, int issue) =>
         await Assert.That(Qt3Xq10Links.IssueFor($"{testSet}/case-1", "")).IsEqualTo(issue);
@@ -85,6 +84,9 @@ public class Qt3Xq10LinkTests
     [Arguments("prod-BaseURIDecl/base-uri-26", 2931)]
     [Arguments("prod-FunctionDecl/K2-FunctionProlog-20", 2800)]
     [Arguments("prod-CastExpr/CastAs675", 2933)]
+    [Arguments("fn-count/cbcl-count-002", 3055)]
+    [Arguments("app-CatalogCheck/Catalog005", 3056)]
+    [Arguments("prod-DirElemConstructor/cbcl-directconelem-001", 3057)]
     [Arguments("op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002", 2736)]
     public async Task IssueFor_CaseWithABugIssueOfItsOwn_IsThatIssueWhateverItsQueryUses(string caseId, int issue) =>
         await Assert
