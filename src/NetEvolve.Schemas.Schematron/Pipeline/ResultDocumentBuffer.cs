@@ -78,9 +78,12 @@ internal sealed class ResultDocumentBuffer : IXsltResultDocuments
                 owner,
                 null
             );
-            var parameters = SerializationParameters.Read(map.ToSequence());
-            method = NameOf(parameters.Method);
             var sequence = XdmSequence.Create(document);
+            var parameters = SerializationParameters.Read(
+                XsltSerializationDefaults.Apply(map, in sequence, _settings.Profile).ToSequence(),
+                _settings.Profile
+            );
+            method = NameOf(parameters.Method);
             var text = SerializeFunction.SerializeItems(in sequence, parameters, XPathLimits.Default);
             content = Encode(text, parameters.Encoding ?? new UTF8Encoding(false), map);
         }
@@ -165,7 +168,8 @@ internal sealed class ResultDocumentBuffer : IXsltResultDocuments
 internal sealed class ResultDocumentSettings(
     ISchematronResultDocumentWriter writer,
     SchematronResultDocumentLimits limits,
-    XsltOutputDefinitions definitions
+    XsltOutputDefinitions definitions,
+    SerializationProfile profile
 )
 {
     internal ISchematronResultDocumentWriter Writer { get; } = writer;
@@ -173,4 +177,6 @@ internal sealed class ResultDocumentSettings(
     internal SchematronResultDocumentLimits Limits { get; } = limits;
 
     internal XsltOutputDefinitions Definitions { get; } = definitions;
+
+    internal SerializationProfile Profile { get; } = profile;
 }

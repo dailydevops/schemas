@@ -184,8 +184,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         return result.ToSequence();
     }
 
-    // The edition of the serialization parameters follows the binding of the stylesheet; the runner compiles with xslt3, so this is V31 today.
-    private static SerializationProfile ProfileOf(IQueryBinding binding) =>
+    // The edition of the serialization parameters follows the binding; the runner compiles with xslt3, so its runs are V31 today.
+    internal static SerializationProfile ProfileOf(IQueryBinding binding) =>
         string.Equals(binding.Name, "xslt4", StringComparison.Ordinal)
             ? SerializationProfile.V40
             : SerializationProfile.V31;

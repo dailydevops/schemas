@@ -19,6 +19,7 @@ using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Serialization;
+using NetEvolve.Schemas.Schematron.Xslt.Transform;
 
 /// <summary>
 /// The stage Compile (design #137 AP-26): the binding is resolved, the phase selected, the parameters checked, the variables planned,
@@ -278,7 +279,12 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
                 out var definitions
             );
             resultDocuments = ok
-                ? new ResultDocumentSettings(writer, settings.ResultDocumentLimits, definitions)
+                ? new ResultDocumentSettings(
+                    writer,
+                    settings.ResultDocumentLimits,
+                    definitions,
+                    XsltStylesheetRunner.ProfileOf(resolved)
+                )
                 : null;
         }
 

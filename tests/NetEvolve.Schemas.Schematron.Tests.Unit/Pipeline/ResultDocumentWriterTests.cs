@@ -213,6 +213,22 @@ public class ResultDocumentWriterTests
     }
 
     [Test]
+    [Arguments("xslt3", false)]
+    [Arguments("xslt4", true)]
+    public async Task Validate_WithTheXhtmlMethod_IndentsByDefaultOnlyUnderXslt4(string binding, bool indented)
+    {
+        var schema = Schema(
+                "<xsl:result-document href=\"out.html\" method=\"xhtml\"><div xmlns=\"\"><div><div/></div></div></xsl:result-document>"
+            )
+            .Replace("xslt3", binding, StringComparison.Ordinal);
+
+        var (_, writer) = Run(schema);
+
+        _ = await Assert.That(writer.Documents.Count).IsEqualTo(1);
+        _ = await Assert.That(writer.Documents[0].Text.Contains('\n', StringComparison.Ordinal)).IsEqualTo(indented);
+    }
+
+    [Test]
     public async Task Constructor_WithAnUnsafePath_Throws()
     {
         _ = await Assert
