@@ -38,9 +38,6 @@ internal sealed class HostFunctionAdapter : XPathFunction
     public override XPathVersionMask Versions => _host.Versions;
 
     /// <inheritdoc />
-    internal override bool IsRecordConstructor => _host is XPathFunction { IsRecordConstructor: true };
-
-    /// <inheritdoc />
     public override XPathHostRequirements HostRequirements => _host.HostRequirements;
 
     /// <inheritdoc />

@@ -78,9 +78,6 @@ internal sealed class XsltUserFunction : XPathFunction
     internal override XPathFunction BindKeywordCall(int arity, ulong skipped) =>
         new XsltUserFunction(this, arity, skipped);
 
-    /// <inheritdoc />
-    internal override bool IsRecordConstructor { get; }
-
     // The runs of one validator share one table, so the last resolution serves them; a run of another table replaces it (a benign race).
     private bool TryResolve(XsltFunctionHost host, out XsltFunctionComponent function)
     {

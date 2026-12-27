@@ -70,8 +70,29 @@ public class RecordTypeTests
     [Arguments("f:complex(z := 1e0, r := 1e0)")]
     [Arguments("f:complex(i := 1e0)")]
     [Arguments("f:complex(1e0, r := 2e0)")]
+    [Arguments("f:complex(?, i := 1e0)")]
     public async Task Xslt4_InvalidKeywordArguments_AreAStaticError(string call) =>
         await Assert.That(Messages(Complex, $"exists({call})")).Contains("No function matches");
+
+    [Test]
+    [Arguments("")]
+    [Arguments(Complex)]
+    public async Task Xslt4_KeywordArguments_OfABuiltInFunctionAreAccepted(string declarations) =>
+        await Assert.That(IsValid(declarations, "string-join(('a', 'b'), separator := '-') = 'a-b'")).IsTrue();
+
+    [Test]
+    public async Task Xslt4_KeywordArguments_WithAnUndeclaredPrefix_AreAStaticError() =>
+        await Assert.That(Messages(Complex, "exists(zz:complex(r := 1e0))")).Contains("namespace prefix");
+
+    [Test]
+    public async Task Xslt4_KeywordArguments_OfAFunctionThatShadowsTheConstructor_AreAStaticError()
+    {
+        const string declarations =
+            "<xsl:record-type name=\"f:a\" constructor=\"no\"><xsl:field name=\"x\"/></xsl:record-type>"
+            + "<xsl:function name=\"f:a\"><xsl:param name=\"x\"/><xsl:sequence select=\"$x\"/></xsl:function>";
+
+        await Assert.That(Messages(declarations, "exists(f:a(x := 1))")).Contains("No function matches");
+    }
 
     [Test]
     public async Task Xslt4_ConstructorArgument_IsCheckedAgainstTheFieldType() =>

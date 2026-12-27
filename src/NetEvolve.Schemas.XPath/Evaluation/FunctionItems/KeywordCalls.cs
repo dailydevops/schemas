@@ -282,11 +282,10 @@ internal static class KeywordCalls
             var index = i;
             if (argument is KeywordArgument keyword)
             {
-                index = keyword.Name.Prefix is null
-                    ? parameters.FindIndex(field =>
-                        string.Equals(field.Name, keyword.Name.LocalName, StringComparison.Ordinal)
-                    )
-                    : -1;
+                // The grammar gives a keyword an NCName, so it has no prefix.
+                index = parameters.FindIndex(field =>
+                    string.Equals(field.Name, keyword.Name.LocalName, StringComparison.Ordinal)
+                );
                 argument = keyword.Value;
             }
 
