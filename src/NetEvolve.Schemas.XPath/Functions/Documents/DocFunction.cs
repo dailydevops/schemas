@@ -20,8 +20,11 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Errors: FODC0005 for a reference that is no URI reference or has a fragment identifier; FODC0002 when the resource cannot be
 /// retrieved: the context has no resolver, the resolver denies or does not know the resource, the reference is relative and the
-/// function holds no absolute static base URI, the resource exceeds the size limit, or it is not well formed. The default resolver
-/// denies every URI, so nothing is accessed.
+/// function holds no absolute static base URI, the resource exceeds the size limit, it is not well formed, or the options of the load
+/// cannot be met (an <c>xi:include</c> target needs <c>trust-external</c>). The default resolver denies every URI, so nothing is accessed.
+/// The two-argument form (XPath 4.0 only) reads the option map into <see cref="XPathDocumentLoadOptions"/>
+/// (<see cref="DocumentLoadOptionReader"/>): XPTY0004 for an invalid key or value, FODC0008 for an <c>xsd-validation</c> value that is no
+/// mode, and FODC0009 for a mode that asks for validation.
 /// </para>
 /// <para>
 /// Limitations: the document is loaded with the reader options the function holds, which are the secure defaults for the one in the
@@ -62,7 +65,7 @@ internal sealed class DocFunction : DocumentFunction
     public override XPathVersionMask Versions => _withOptions ? XPathVersionMask.V40 : XPathVersionMask.All;
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">The reference is no URI (FODC0005) or the resource cannot be retrieved (FODC0002).</exception>
+    /// <exception cref="XPathException">The reference is no URI (FODC0005), the resource cannot be retrieved (FODC0002), or an option is invalid (XPTY0004, FODC0008) or unsupported (FODC0009).</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var argument = invocation.Arguments[0];

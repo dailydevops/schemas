@@ -140,6 +140,33 @@ public class DocumentOptionsRunTests
     }
 
     [Test]
+    [Arguments("xslt3")]
+    [Arguments("xslt4")]
+    public async Task UnparsedText_ResolvesAgainstTheSchemaBase_UnderXslt3AndXslt4(string binding)
+    {
+        var files = Files().Add("file:///schemas/note.txt", "hello");
+
+        var result = Run(
+            "unparsed-text('note.txt') = 'hello' and unparsed-text-available('note.txt')"
+                + " and not(unparsed-text-available('missing.txt'))",
+            files,
+            binding
+        );
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    [Arguments("xslt3")]
+    [Arguments("xslt4")]
+    public async Task UnparsedText_OfAMissingResource_RaisesTheSameErrorUnderXslt3AndXslt4(string binding)
+    {
+        var result = Run("unparsed-text('missing.txt') = 'x'", Files(), binding);
+
+        await Assert.That(result.Issues.Single().Constraint).IsEqualTo("FOUT1170");
+    }
+
+    [Test]
     public async Task Doc_TwoArguments_AreNotAvailableUnderXslt3()
     {
         var failure = Assert.Throws<SchemaCompilationException>(() =>

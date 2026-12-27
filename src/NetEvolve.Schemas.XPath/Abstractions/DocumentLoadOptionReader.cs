@@ -13,7 +13,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Errors: XPTY0004 for a key without a namespace that the function does not know, for a key that is no string or <c>xs:QName</c>, and for
 /// a value of the wrong type, including a <c>strip-space</c> value outside <c>all</c>, <c>none</c>, and <c>conditional</c>. FODC0009 for an
-/// <c>xsd-validation</c> mode other than <c>skip</c>.
+/// <c>xsd-validation</c> mode that asks for validation (<c>strict</c>, <c>lax</c>, <c>type …</c>), which the loader does not support, and
+/// FODC0008 for a value that is no mode.
 /// </para>
 /// <para>
 /// Limitations: a key that is an <c>xs:QName</c> in a namespace is ignored, as the option conventions allow. <c>stable</c> is accepted with
@@ -79,11 +80,7 @@ internal static class DocumentLoadOptionReader
                     _ = Flag(value);
                     break;
                 case "xsd-validation":
-                    if (!string.Equals(Text(value), "skip", StringComparison.Ordinal))
-                    {
-                        throw XPathErrors.Exception(XPathErrorCodes.FODC0009);
-                    }
-
+                    XsdValidation(Text(value));
                     break;
                 case "base-uri" when forDocument:
                     baseUri = Text(value, allowAnyUri: true);
@@ -97,6 +94,21 @@ internal static class DocumentLoadOptionReader
         }
 
         return options;
+    }
+
+    private static void XsdValidation(string mode)
+    {
+        if (string.Equals(mode, "skip", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        // strict, lax, and type Q{uri}local are valid values that the loader cannot honor yet; anything else is invalid.
+        var known =
+            string.Equals(mode, "strict", StringComparison.Ordinal)
+            || string.Equals(mode, "lax", StringComparison.Ordinal)
+            || (mode.StartsWith("type ", StringComparison.Ordinal) && mode.Length > 5);
+        throw XPathErrors.Exception(known ? XPathErrorCodes.FODC0009 : XPathErrorCodes.FODC0008);
     }
 
     private static bool Flag(in XdmSequence value)

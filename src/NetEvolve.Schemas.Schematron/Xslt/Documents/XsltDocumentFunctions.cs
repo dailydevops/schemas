@@ -1,6 +1,5 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Documents;
 
-using System;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -28,4 +27,7 @@ internal static class XsltDocumentFunctions
             new SchemaBoundFunction("unparsed-text", 1, 2, schemaBaseUri),
             new SchemaBoundFunction("unparsed-text-available", 1, 2, schemaBaseUri),
         ];
+
+    private static XPathFunction[] TwoArgumentDoc(StaticBase schemaBaseUri, bool xpath40) =>
+        xpath40 ? [new SchemaBoundFunction("doc", 2, 2, schemaBaseUri, XPathVersion.V40)] : [];
 }

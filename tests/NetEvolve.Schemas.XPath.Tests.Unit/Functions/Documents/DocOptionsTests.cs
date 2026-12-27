@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
 
+using System;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 
 /// <summary>Pins the options arity of <c>fn:doc</c> under the XPath 4.0 profile (#2986, slice 5).</summary>
 public class DocOptionsTests
@@ -139,13 +141,54 @@ public class DocOptionsTests
     }
 
     [Test]
-    public async Task Doc_WithXsdValidationSkip_LoadsAndAnyOtherModeIsUnsupported()
+    public async Task Doc_WithXsdValidationSkip_Loads()
     {
         var skip = Run($"count(doc('{Root}', map{{'xsd-validation': 'skip'}}))", Resolver());
-        var strict = Run($"doc('{Root}', map{{'xsd-validation': 'strict'}})", Resolver());
 
         await Assert.That(skip).IsEqualTo("1");
-        await Assert.That(strict).IsEqualTo("error:FODC0009");
+    }
+
+    [Test]
+    [Arguments("strict")]
+    [Arguments("lax")]
+    [Arguments("type Q{urn:x}t")]
+    public async Task Doc_WithAnXsdValidationMode_IsUnsupportedFODC0009(string mode)
+    {
+        var result = Run($"doc('{Root}', map{{'xsd-validation': '{mode}'}})", Resolver());
+
+        await Assert.That(result).IsEqualTo("error:FODC0009");
+    }
+
+    [Test]
+    public async Task Doc_WithAnXsdValidationValueThatIsNoMode_IsFODC0008()
+    {
+        var result = Run($"doc('{Root}', map{{'xsd-validation': 'bogus'}})", Resolver());
+
+        await Assert.That(result).IsEqualTo("error:FODC0008");
+    }
+
+    [Test]
+    public async Task Doc_WithAStaticBaseUri_ResolvesARelativeReferenceAndKeepsTheOptionsArity()
+    {
+        var resolver = Resolver();
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithVersion(XPathVersion.V40)
+            .WithBaseUri(new Uri("http://example.test/dir/here.xml"))
+            .Build();
+        var compiled = XPathExpression.TryCompile(
+            "doc('../root.xml', map{'strip-space': 'all'}) is doc('../root.xml', map{'strip-space': 'all'})".AsSpan(),
+            statics,
+            XPathHostRequirements.None
+        );
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+
+        await Assert.That(compiled.Success).IsTrue().Because(compiled.Diagnostic.Code + compiled.Diagnostic.Message);
+        var outcome = compiled.Expression!.TryEvaluate(context);
+
+        await Assert.That(outcome.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        await Assert.That(DocumentsHarness.Render(outcome.Value)).IsEqualTo("true");
+        await Assert.That(resolver.Requests[0].ResolvedUri).IsEqualTo(Root);
     }
 
     [Test]

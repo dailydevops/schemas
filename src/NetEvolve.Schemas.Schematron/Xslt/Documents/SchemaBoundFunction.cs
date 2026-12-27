@@ -32,9 +32,6 @@ internal sealed class SchemaBoundFunction : XPathFunction
     }
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => _inner.Versions;
-
-    /// <inheritdoc />
     public override XPathHostRequirements HostRequirements => _inner.HostRequirements;
 
     /// <inheritdoc />
