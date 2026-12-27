@@ -194,4 +194,99 @@ public class StreamedSourceTests
         await Assert.That(messages).Contains("list.xml");
         await Assert.That(messages).DoesNotStartWith("[");
     }
+
+    private const string Xml11 = "<?xml version=\"1.1\" encoding=\"UTF-8\"?><list><i n=\"1\"/><i n=\"2\"/></list>";
+
+    [Test]
+    [Arguments(SchematronStreamingMode.Off)]
+    [Arguments(SchematronStreamingMode.Fallback)]
+    [Arguments(SchematronStreamingMode.Strict)]
+    public async Task Xml11Document_IsReadOnce(SchematronStreamingMode mode)
+    {
+        var result = Run(Each, mode, Xml11, b => b.WithLimits(ValidationLimits.Default.WithMaxExternalResources(1)));
+
+        await Assert.That(result).IsEqualTo("[1|2]");
+    }
+
+    [Test]
+    public async Task Xml11Document_Utf16_IsRead()
+    {
+        var content = Encoding
+            .Unicode.GetPreamble()
+            .Concat(Encoding.Unicode.GetBytes(Xml11.Replace("UTF-8", "UTF-16", StringComparison.Ordinal)));
+        var validator = Builder(
+                Each,
+                "false()",
+                SchematronStreamingMode.Fallback,
+                new InMemoryResourceResolver().Add("file:///list.xml", content.ToArray())
+            )
+            .BuildNow();
+
+        var messages = string.Join("\n", Validate(validator, "<doc/>").Issues.Select(i => i.Message));
+
+        await Assert.That(messages).IsEqualTo("[1|2]");
+    }
+
+    [Test]
+    [Arguments("doc('list.xml')")]
+    [Arguments("document('list.xml')")]
+    public async Task Xml11Document_IsReadByTheDocumentFunctions(string call)
+    {
+        var validator = SchemaValidator
+            .ForSchematron(
+                Wrap(
+                        $"<pattern id=\"p\"><rule context=\"doc\"><assert test=\"count({call}/list/i) = 2\">no</assert></rule></pattern>",
+                        $" queryBinding=\"xslt3\" schematronEdition=\"2025\" {Xsl}"
+                    )
+                    .AsSpan(),
+                SchemaSystemId
+            )
+            .WithResolver(Resolver(Xml11))
+            .BuildNow();
+
+        await Assert.That(Validate(validator, "<doc/>").Issues).IsEmpty();
+    }
+
+    [Test]
+    [Arguments(
+        "<list><i><a><a><a><a><a><a><a><a><a><a><a/></a></a></a></a></a></a></a></a></a></a></i></list>",
+        "exceeds the maximum depth"
+    )]
+    [Arguments("<list><i a=\"\" b=\"\" c=\"\" d=\"\" e=\"\"/></list>", "maximum number of attributes")]
+    [Arguments("<list><i></list>", "is not available")]
+    public async Task Xml11Document_OutsideTheRules_Fails(string content, string message)
+    {
+        var result = Run(Each, SchematronStreamingMode.Fallback, "<?xml version='1.1'?>" + content, b =>
+            b.WithLimits(ValidationLimits.Default.WithMaxDepth(12).WithMaxAttributesPerElement(4))
+        );
+
+        await Assert.That(result).Contains(message);
+    }
+
+    [Test]
+    public async Task Xml11Document_OverTheSizeLimit_Fails()
+    {
+        var content = "<?xml version=\"1.1\"?><list>" + new string(' ', 2_000) + "</list>";
+
+        var result = Run(Each, SchematronStreamingMode.Fallback, content, b =>
+            b.WithLimits(ValidationLimits.Default.WithMaxResourceSize(1_000))
+        );
+
+        await Assert.That(result).Contains("larger than 1000 bytes");
+    }
+
+    [Test]
+    [Arguments(SchematronStreamingMode.Off, null)]
+    [Arguments(SchematronStreamingMode.Fallback, null)]
+    [Arguments(SchematronStreamingMode.Off, "<list><i></list>")]
+    [Arguments(SchematronStreamingMode.Fallback, "<list><i></list>")]
+    public async Task LoadFailure_ReportsXtre1160(SchematronStreamingMode mode, string? content)
+    {
+        var resolver = content is null ? new InMemoryResourceResolver() : Resolver(content);
+        var validator = Builder(Each, "false()", mode, resolver).BuildNow();
+
+        var issues = Validate(validator, "<doc/>").Issues;
+
+        await Assert.That(issues.Select(i => i.Constraint)).Contains("XTRE1160");
+    }
 }

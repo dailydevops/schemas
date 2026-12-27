@@ -50,7 +50,7 @@ internal sealed class XPathQueryRun
     private static readonly XPathErrorCode UnsetContext = new("XPDY0002");
 
     private readonly List<XPathEvaluationContext> _contexts = [];
-    private readonly DocumentPool _documents = new();
+    private readonly DocumentPool _documents = new() { Xml11Processing = true };
     private readonly QueryResources _resources;
     private readonly CancellationToken _cancellationToken;
     private XPathWorkBudget? _workBudget;
@@ -507,7 +507,8 @@ internal sealed class XPathQueryRun
             SchematronDiagnosticCodes.EvaluationFailed,
             result.Message ?? $"The resource '{uri}{(denied ? "' was denied." : "' was not found.")}",
             location,
-            "FODC0002",
+            // The code of a load that failed on the tree path (document()).
+            "XTRE1160",
             "http://www.w3.org/2005/xqt-errors",
             // A denied resource is a policy decision of the host, not a dynamic error the stylesheet may recover from.
             uncatchable: denied

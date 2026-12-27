@@ -53,6 +53,9 @@ internal sealed class DocumentPool
     /// </summary>
     internal Func<string>? Scope { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the documents of the pool may be XML 1.1; a Schematron run sets it.</summary>
+    internal bool Xml11Processing { get; set; }
+
     /// <summary>Gets the pool of a context, creating it on first use.</summary>
     /// <param name="context">The evaluation context.</param>
     /// <returns>The pool.</returns>
@@ -163,6 +166,11 @@ internal sealed class DocumentPool
         if (!TryReserveRequest())
         {
             return null;
+        }
+
+        if (Xml11Processing)
+        {
+            options = options.WithXml11Processing(true);
         }
 
         var loaded = Load(resolver, reference, baseUri, absolute, options, loadOptions, _limit, TryReserveRequest);

@@ -3,12 +3,15 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Streaming.Interop;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Xml;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -17,7 +20,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// the ancestors with their attributes and namespaces and the whole element. The burst is released when the next one is read.
 /// </summary>
 /// <remarks>
-/// Limitations: the reader is <see cref="XmlReader"/>, so an XML 1.1 document is not well-formed here. Every element at the depth is
+/// <see cref="XmlReader"/> reads XML 1.0 only, so a resource that declares version 1.1 is loaded from the same stream as a whole tree,
+/// which is then the only burst. Limitations: such a document is held in memory as a whole. Every element at the depth is
 /// materialized, also one that the selection does not name, so memory follows the largest of them.
 /// </remarks>
 internal sealed class StreamedDocumentReader : IDisposable
@@ -32,6 +36,8 @@ internal sealed class StreamedDocumentReader : IDisposable
     private ResourceResult _resource;
     private LimitedReadStream? _limited;
     private XmlReader? _reader;
+    private XmlDocumentTree? _whole;
+    private bool _opened;
 
     /// <summary>Initializes a new instance of the <see cref="StreamedDocumentReader"/> class; nothing is read yet.</summary>
     /// <param name="frame">The frame, which receives the problem of a failure.</param>
@@ -64,7 +70,20 @@ internal sealed class StreamedDocumentReader : IDisposable
     internal bool MoveNext(out QueryFocus burst)
     {
         burst = default;
-        if (Failed || (_reader is null && !Open()))
+        if (!_opened)
+        {
+            _opened = true;
+            _ = Open();
+        }
+
+        if (_whole is { } whole)
+        {
+            _whole = null;
+            burst = Focus(whole);
+            return true;
+        }
+
+        if (Failed || _reader is null)
         {
             return false;
         }
@@ -92,12 +111,7 @@ internal sealed class StreamedDocumentReader : IDisposable
                     return false;
                 }
 
-                if (_run.DocumentFilter is { } filter)
-                {
-                    tree = filter(tree);
-                }
-
-                burst = new QueryFocus(new XPathNode(new Xml.Contracts.XmlNode(tree, 0)), 1, 1);
+                burst = Focus(tree);
                 return true;
             }
         }
@@ -119,6 +133,16 @@ internal sealed class StreamedDocumentReader : IDisposable
         _builder.Dispose();
     }
 
+    private QueryFocus Focus(XmlDocumentTree tree)
+    {
+        if (_run.DocumentFilter is { } filter)
+        {
+            tree = filter(tree);
+        }
+
+        return new QueryFocus(new XPathNode(new Xml.Contracts.XmlNode(tree, 0)), 1, 1);
+    }
+
     private bool Open()
     {
         if (!_run.TryOpenDocument(_uri, _location, out _resource, out var problem))
@@ -134,9 +158,91 @@ internal sealed class StreamedDocumentReader : IDisposable
         }
 
         _limited = new LimitedReadStream(stream ?? new MemoryStream(_resource.Content.ToArray(), false), limit);
+        // ponytail: the declaration is looked for in the first 1024 bytes; one padded beyond that is not available.
+        var head = new byte[1024];
+        var length = 0;
+        int read;
+        while (
+            length < head.Length
+            && Array.IndexOf(head, (byte)'>', 0, length) < 0
+            && (read = _limited.Read(head, length, head.Length - length)) > 0
+        )
+        {
+            length += read;
+        }
+
+        if (DeclaresXml11(head.AsSpan(0, length)))
+        {
+            return LoadWhole(head, length);
+        }
+
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
-        _reader = XmlReader.Create(_limited, settings);
+        _reader = XmlReader.Create(new ReplayStream(head, length, _limited), settings);
         return true;
+    }
+
+    // Zero bytes and byte order marks are skipped, which reads the declaration of UTF-8, UTF-16, and UTF-32 alike.
+    private static bool DeclaresXml11(ReadOnlySpan<byte> head)
+    {
+        var text = new StringBuilder(head.Length);
+        foreach (var value in head)
+        {
+            if (value is not (0 or 0xEF or 0xBB or 0xBF or 0xFE or 0xFF))
+            {
+                _ = text.Append((char)value);
+            }
+        }
+
+        var rest = text.ToString();
+        return Skip(ref rest, "<?xml")
+            && Skip(ref rest, "version")
+            && Skip(ref rest, "=")
+            && (Skip(ref rest, "\"1.1\"") || Skip(ref rest, "'1.1'"));
+
+        static bool Skip(ref string rest, string token)
+        {
+            if (!rest.StartsWith(token, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            rest = rest.Substring(token.Length).TrimStart();
+            return true;
+        }
+    }
+
+    // The tree evaluation of an XML 1.1 document, on the resource that is open already: no second request.
+    private bool LoadWhole(byte[] head, int length)
+    {
+        _frame.CancellationToken.ThrowIfCancellationRequested();
+        using var content = new MemoryStream();
+        content.Write(head, 0, length);
+        _limited!.CopyTo(content);
+        if (_limited.IsExceeded)
+        {
+            return TooLarge();
+        }
+
+        var limits = _run.Limits;
+        var documentUri = UriReference.AbsoluteOrNull(_resource.SystemId ?? _uri);
+        var options = XmlReaderOptions
+            .Default.WithXml11Processing(true)
+            .WithLimits(
+                XmlReaderLimits
+                    .Default.WithMaxElementDepth(limits.MaxDepth)
+                    .WithMaxAttributesPerElement(limits.MaxAttributesPerElement)
+            );
+        try
+        {
+            _whole = XmlDocumentLoader.LoadFromMemoryWithSystemId(content.ToArray().AsMemory(), options, documentUri);
+            return true;
+        }
+        catch (XmlParseException error)
+        {
+            return error.Diagnostic is { } diagnostic && diagnostic.Code.CoreCode != default
+                ? Breach(diagnostic.Code.CoreCode, diagnostic.Message)
+                : NotAvailable(error.Message);
+        }
     }
 
     private bool TooLarge() =>
@@ -149,14 +255,14 @@ internal sealed class StreamedDocumentReader : IDisposable
             )
         );
 
-    // The same XPath error code as document() raises for a document that it cannot load.
+    // The code of document(), which the tree evaluation of xsl:source-document calls, for a document that it cannot load.
     private bool NotAvailable(string reason) =>
         Fail(
             new SchematronProblem(
                 SchematronDiagnosticCodes.EvaluationFailed,
                 $"The document '{_uri}' is not available: {reason}",
                 _location,
-                "FODC0002",
+                "XTRE1160",
                 "http://www.w3.org/2005/xqt-errors"
             )
         );
@@ -292,6 +398,47 @@ internal sealed class StreamedDocumentReader : IDisposable
     }
 
     private XmlSymbol Intern(string text) => _builder.Names.Intern(text.AsSpan());
+
+    // XmlReader reads the bytes that the declaration check has taken, then the rest of the resource.
+    private sealed class ReplayStream(byte[] head, int length, Stream rest) : Stream
+    {
+        private int _position;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_position >= length)
+            {
+                return rest.Read(buffer, offset, count);
+            }
+
+            var copied = Math.Min(count, length - _position);
+            Array.Copy(head, _position, buffer, offset, copied);
+            _position += copied;
+            return copied;
+        }
+
+        public override void Flush() { }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
 
     private sealed record Tag(
         string Prefix,
