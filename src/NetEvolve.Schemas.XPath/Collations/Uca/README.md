@@ -3,7 +3,7 @@
 The collation URIs of the Unicode Collation Algorithm (Functions and Operators 3.1, 5.3.3): `http://www.w3.org/2013/collation/UCA`
 followed by `?` and the parameters `name=value`, separated by semicolons. This folder holds the embedded table, its
 loader, the canonical decomposition table, and the comparison at primary, secondary, tertiary, quaternary, and identical strength, with
-`caseLevel` and `caseFirst`.
+`caseLevel`, `caseFirst`, `alternate`, `maxVariable`, `numeric`, and `backwards`.
 
 ## The embedded table
 
@@ -65,11 +65,15 @@ factory resolves a URI only when this slice honors all parameters exactly; every
 
 | Parameter | Honored |
 | --- | --- |
-| `strength` | `primary` or `1`, `secondary` or `2`, `tertiary` or `3`, `quaternary` or `4` (the same as tertiary while `alternate=non-ignorable`), `identical` or `5` (a tie-break on the NFD code points); without it, tertiary (the default of the specification) |
+| `strength` | `primary` or `1`, `secondary` or `2`, `tertiary` or `3`, `quaternary` or `4` (the same as tertiary unless `alternate=shifted`), `identical` or `5` (a tie-break on the NFD code points); without it, tertiary (the default of the specification) |
 | `caseLevel=yes` | A case-only level after the secondary level (after the primary level at primary strength); at tertiary strength the tertiary level then drops the case |
 | `caseFirst=upper` | Uppercase before lowercase: at the case level with `caseLevel=yes`, otherwise at the tertiary level; no effect below tertiary strength without a case level. `lower` and `off` coincide for this table |
 | `normalization=yes` | Both strings are put in canonical decomposition (`CanonicalDecomposition`, Hangul included) before the levels are read, so equivalent sequences are equal on every level |
-| `caseFirst=off`, `caseLevel=no`, `maxVariable`, `numeric=no`, `backwards=no`, `alternate=non-ignorable`, `normalization=no` | accepted; no effect |
+| `alternate=shifted`, `blanked` | Variable elements (and the primary-ignorable ones after them) do not count up to the tertiary level; `shifted` compares their primary weights at quaternary strength |
+| `maxVariable=space`, `punct`, `symbol`, `currency` | The highest variable group (default `punct`); no effect with `alternate=non-ignorable` |
+| `numeric=yes` | Runs of decimal digits (Nd) compare by their value; leading zeros do not count |
+| `backwards=yes` | The secondary weights compare from the end |
+| `caseFirst=off`, `caseLevel=no`, `numeric=no`, `backwards=no`, `alternate=non-ignorable`, `normalization=no` | accepted; no effect |
 | `fallback` | `yes` or `no`; `yes` lets only a parameter of unknown name be ignored, `no` refuses it |
 | `lang`, `reorder`, `version`, other values of the parameters above | refused (need later slices or CLDR tailoring) |
 
@@ -102,7 +106,8 @@ moves the case above the variant, so the variant keeps its order inside each cas
    discontiguous contractions (the section is already in the table).
 3. Done: Han implicit weights (core Han `FB40`, the other unified ideographs `FB80`, everything else `FBC0`; the ranges are the Unified_Ideograph
    ranges of UCD 18.0.0, pinned by `ucd.json`, and are a constant of `DucetTable` to update with the Unicode version).
-4. `alternate=shifted` and `blanked`, `maxVariable`, `numeric`, `backwards`.
+4. Done: `alternate=shifted` and `blanked`, `maxVariable`, `numeric`, `backwards`. The Nd ranges are a constant of `UcaLevelReader` to update
+   with the Unicode version.
 5. Substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units; until then
    FOCH0004.
 6. `lang` through embedded CLDR tailoring, `reorder`.
