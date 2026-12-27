@@ -114,6 +114,9 @@ internal sealed class LoweringContext
     /// <summary>Gets the deepest level the lowering reached, the root being one.</summary>
     public int MaxDepth { get; private set; }
 
+    /// <summary>Gets a value indicating whether a positional predicate at the front of a step becomes a cutoff while the step is lowered.</summary>
+    internal bool CutsPositions => (_optimizations & XPathOptimizations.PositionalCutoff) != 0;
+
     /// <summary>Gets the recursion depth limit of this compilation.</summary>
     internal int MaxRecursionDepth => _limits.MaxRecursionDepth;
 

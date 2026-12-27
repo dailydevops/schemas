@@ -31,19 +31,20 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     // The requirements of paths of up to eight steps that need no ordering; never written after creation.
     private static readonly XPathOrderRequirement[][] NoRequirements = CreateNoRequirements();
 
-    private readonly PathRoot _root;
+    // The root as a byte and the flags as bools, so the node is one 56-byte object: a compilation allocates one for each path.
+    private readonly byte _root;
     private readonly PathStep[] _steps;
     private readonly XPathOrderRequirement[] _requirements;
     private readonly SourceSpan _location;
     private readonly bool _stopsAtFirst;
 
-    // The steps of a path that needs no list pipeline: plain axis steps whose results need no ordering. Null for any other path.
-    private readonly AxisPathStep[]? _direct;
     private int _limit;
 
     // The steps of a path whose truth is all that is asked, in any order: axis steps without a type name or cutoff whose predicates cannot select by position.
-    // Null when a step is of another kind.
+    // Null when a step is of another kind. When _isDirect is set the path needs no list pipeline either (plain axis steps whose results need no ordering),
+    // and these are the steps of its direct walk.
     private readonly AxisPathStep[]? _existence;
+    private readonly bool _isDirect;
 
     // Whether the last step of the direct walk filters: the walk then enters focuses, and the evaluation restores the one it found.
     private readonly bool _filtered;
@@ -62,7 +63,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
             ArgumentOutOfRangeException.ThrowIfLessThan(steps.Length, 1);
         }
 
-        _root = root;
+        _root = (byte)root;
         _steps = steps;
         _requirements = Analyze(steps);
         _location = location ?? new SourceSpan(-1, 0);
@@ -70,18 +71,19 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         // A last step that can only deliver nodes, already in order, is enough once it delivered one: the truth is known.
         var last = steps.Length - 1;
         _stopsAtFirst = last >= 0 && steps[last].CanLimit && _requirements[last] == XPathOrderRequirement.None;
-        _direct = CreateDirect(steps, _requirements);
-        _filtered = _direct is not null && _direct[_direct.Length - 1].Predicates.Count > 0;
+        var direct = CreateDirect(steps, _requirements);
+        _isDirect = direct is not null;
+        _filtered = direct is not null && direct[direct.Length - 1].Predicates.Count > 0;
 
         // Plain steps that need no ordering are filterable too, so one array serves both walks.
-        _existence = _direct ?? CreateDirect(steps, null);
+        _existence = direct ?? CreateDirect(steps, null);
     }
 
     /// <summary>Gets the number of result nodes that is enough, zero when the path delivers every node.</summary>
     public int Limit => _limit;
 
     /// <summary>Gets how the path starts.</summary>
-    public PathRoot Root => _root;
+    public PathRoot Root => (PathRoot)_root;
 
     /// <summary>Gets the steps.</summary>
     public IReadOnlyList<PathStep> Steps => _steps;
@@ -92,7 +94,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     /// <summary>Creates the same path over other steps.</summary>
     /// <param name="steps">The steps.</param>
     /// <returns>The path.</returns>
-    public PathNode WithSteps(PathStep[] steps) => new(_root, steps, _location) { _limit = _limit };
+    public PathNode WithSteps(PathStep[] steps) => new(Root, steps, _location) { _limit = _limit };
 
     /// <summary>Lets the path stop reading once it has delivered a prefix of its result.</summary>
     /// <param name="limit">The number of result nodes that is needed, at least one.</param>
@@ -144,12 +146,12 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
         var limit = context.Limits.MaxSequenceSize;
         var current = new XdmItemList(limit, _location);
-        if (_direct is not null)
+        if (_isDirect)
         {
             var outer = _filtered ? context.Focus : default;
             try
             {
-                Walk(context, ref current, _limit, _direct, _filtered);
+                Walk(context, ref current, _limit, _existence!, _filtered);
                 return current.ToSequence();
             }
             finally
@@ -230,12 +232,12 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (_direct is not null)
+        if (_isDirect)
         {
             var outer = _filtered ? context.Focus : default;
             try
             {
-                Walk(context, ref results, _limit, _direct, _filtered);
+                Walk(context, ref results, _limit, _existence!, _filtered);
             }
             finally
             {
@@ -267,7 +269,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     private void EvaluateSteps(XPathEvaluationContext context, ref XdmItemList current, ref XdmItemList next, int limit)
     {
         var index = 0;
-        if (_root == PathRoot.Relative)
+        if (Root == PathRoot.Relative)
         {
             _steps[0].EvaluateFromContext(context, ref current, _steps.Length == 1 ? limit : 0);
             Finish(ref current, 0);
@@ -346,7 +348,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     {
         var steps = plain!;
         XPathNode start;
-        if (_root == PathRoot.Relative)
+        if (Root == PathRoot.Relative)
         {
             var item = context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
             start = item.TryGetNode(out var node) ? node : throw XPathErrors.Exception(XPathErrorCodes.XPTY0020);
@@ -372,7 +374,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var offset = 0;
         for (var i = 0; i < steps.Length; i++)
         {
-            matchers[i] = steps[i].Test.Bind(names);
+            matchers[i] = steps[i].BindTest(names);
             starts[i] = offset;
             if (steps[i].Compiled is { } compiled)
             {

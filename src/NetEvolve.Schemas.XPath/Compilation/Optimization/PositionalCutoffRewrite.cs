@@ -12,7 +12,8 @@ using NetEvolve.Schemas.XPath.Evaluation.Paths;
 /// per item, and a bounded one stops the walk of a step, or of the path that a filter expression reads.
 /// </summary>
 /// <remarks>
-/// Only the first predicate qualifies, because the position of an item counts among the items the predicates before it kept. Limitation: a
+/// The lowering of an axis step applies it to the step before the step exists (<c>PathLowerings</c>), so no step or path is built twice for a
+/// cutoff; a filter expression is rewritten here, after it was lowered. Only the first predicate qualifies, because the position of an item counts among the items the predicates before it kept. Limitation: a
 /// literal beyond a billion, a decimal or double literal, and a comparison with <c>position()</c> on the right are left as predicates.
 /// </remarks>
 internal static class PositionalCutoffRewrite
@@ -117,42 +118,16 @@ internal static class PositionalCutoffRewrite
         return new FilterNode(filter.Primary, Skip(predicates), cutoff);
     }
 
-    /// <summary>Splits a positional predicate off the front of the predicates of each step of a path.</summary>
-    /// <param name="path">The lowered path.</param>
-    /// <returns>The path itself, or the path over the steps with the cutoff.</returns>
-    public static PathNode RewritePath(PathNode path)
+    /// <summary>Drops the first predicate, the positional one that became a cutoff.</summary>
+    /// <param name="predicates">The predicates, at least one.</param>
+    /// <returns>The remaining predicates.</returns>
+    internal static ExecutableNode[] Skip(ExecutableNode[] predicates)
     {
-        var original = path.StepArray;
-        PathStep[]? steps = null;
-        for (var i = 0; i < original.Length; i++)
+        if (predicates.Length == 1)
         {
-            if (original[i] is AxisPathStep { Cutoff: null } step)
-            {
-                var predicates = step.PredicateArray;
-                if (predicates.Length > 0 && TryRecognize(predicates[0], out var cutoff))
-                {
-                    steps ??= Copy(original);
-                    steps[i] = step.With(Skip(predicates), cutoff);
-                }
-            }
+            return [];
         }
 
-        return steps is null ? path : path.WithSteps(steps);
-    }
-
-    private static PathStep[] Copy(PathStep[] steps)
-    {
-        var copy = new PathStep[steps.Length];
-        for (var i = 0; i < copy.Length; i++)
-        {
-            copy[i] = steps[i];
-        }
-
-        return copy;
-    }
-
-    private static ExecutableNode[] Skip(ExecutableNode[] predicates)
-    {
         var rest = new ExecutableNode[predicates.Length - 1];
         for (var i = 0; i < rest.Length; i++)
         {
