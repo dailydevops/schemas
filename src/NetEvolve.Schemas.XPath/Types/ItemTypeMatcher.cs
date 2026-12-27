@@ -433,7 +433,8 @@ internal readonly struct ItemTypeMatcher
                 throw UndeclaredSchemaTest(test, context);
             case ElementTest element:
                 var numeric = element.TypeName is not null && IsNumericName(element.TypeName, context);
-                var elementType = element.TypeName is null || numeric ? default : ResolveAny(element.TypeName, context);
+                var elementType =
+                    element.TypeName is null || numeric ? default : ResolveNodeType(element.TypeName, context);
                 var withoutType = new ElementTest(element.Location, element.Name, null, false);
                 return (
                     ToNodeTest(withoutType, context),
@@ -444,7 +445,9 @@ internal readonly struct ItemTypeMatcher
             case AttributeTest attribute:
                 var numericAttribute = attribute.TypeName is not null && IsNumericName(attribute.TypeName, context);
                 var attributeType =
-                    attribute.TypeName is null || numericAttribute ? default : ResolveAny(attribute.TypeName, context);
+                    attribute.TypeName is null || numericAttribute
+                        ? default
+                        : ResolveNodeType(attribute.TypeName, context);
                 var plain = new AttributeTest(attribute.Location, attribute.Name, null);
                 return (ToNodeTest(plain, context), attributeType, false, numericAttribute ? NumericLeaves : null);
             default:
@@ -503,6 +506,20 @@ internal readonly struct ItemTypeMatcher
     {
         var id = ResolveAny(name, context);
         return XdmTypes.IsAtomic(id) ? id : throw UnknownType(name);
+    }
+
+    // XQuery 1.0, 2.5.4.3 and 2.5.4.5: the type name of an element or attribute test is in the in-scope schema types, otherwise XPST0008.
+    private static XdmTypeId ResolveNodeType(QualifiedName name, XPathStaticContext context)
+    {
+        try
+        {
+            return ResolveAny(name, context);
+        }
+        catch (XPathException exception)
+            when (context.UndeclaredNodeTypeNames && exception.Diagnostic.QName == XPathErrorCodes.XPST0051)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPST0008, name.Location.Offset, name.Location.Length);
+        }
     }
 
     // Any built-in type: the type name of an element or attribute test may also be xs:anyType, xs:anySimpleType, or xs:untyped.
