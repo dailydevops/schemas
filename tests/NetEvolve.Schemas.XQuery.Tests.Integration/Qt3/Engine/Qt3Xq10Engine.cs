@@ -110,9 +110,11 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         var statics = Statics(environment, isAssertion);
 
         // The expression of an assertion is compiled under the latest version, like the assertions of the XPath runner.
+        // The engine reads no module file itself: the runner serves the modules that the case and its environment list, and nothing else.
         var compiled = XQueryCompiler.TryCompile(
             query,
-            isAssertion ? statics.ToBuilder().WithVersion(XPathVersion.V31).Build() : statics
+            isAssertion ? statics.ToBuilder().WithVersion(XPathVersion.V31).Build() : statics,
+            Qt3Xq10ModuleResolver.ForCase(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name)
         );
         if (!compiled.Success)
         {

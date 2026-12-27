@@ -78,7 +78,10 @@ internal static class Qt3Xq10Links
         [2799] = "The direct element and attribute constructors are not implemented yet.",
         [2801] = "The global and external variable declarations are not implemented yet.",
         [2802] = "The user-defined functions are not implemented yet.",
-        [2803] = "The library modules and import module are not implemented yet.",
+        [2803] =
+            "A library that binds its module prefix again in an import of its own namespace is XQST0033 here; the case expects XQST0093.",
+        [3065] =
+            "The location hints of import schema are not validated, so XQST0009 is raised where XQST0046 is expected.",
     };
 
     private static Dictionary<string, (int Issue, string Reason)>? s_xpathLinks;
@@ -181,7 +184,15 @@ internal static class Qt3Xq10Links
             or "prod-NameTest/K2-NameTest-23"
             or "prod-NameTest/K2-NameTest-30"
             or "prod-NameTest/K2-NameTest-31"
-            or "app-CatalogCheck/Catalog012" => 2933,
+            or "app-CatalogCheck/Catalog012"
+            or "fn-id/K2-SeqIDFunc-4"
+            or "fn-id/K2-SeqIDFunc-5"
+            or "fn-id/K2-SeqIDFunc-6"
+            or "fn-id/K2-SeqIDFunc-7"
+            or "fn-id/fn-id-4"
+            or "fn-idref/fn-idref-4" => 2933,
+            "misc-CombinedErrorCodes/XQST0046_09" => 3065,
+            "misc-CombinedErrorCodes/XQST0093" => 2803,
             "misc-CombinedErrorCodes/XQTY0086_1"
             or "misc-CombinedErrorCodes/XQTY0086_2"
             or "misc-CombinedErrorCodes/XQTY0086_3" => 3059,
