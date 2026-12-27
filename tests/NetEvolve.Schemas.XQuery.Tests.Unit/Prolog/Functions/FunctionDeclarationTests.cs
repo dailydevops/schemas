@@ -442,6 +442,7 @@ public class FunctionDeclarationTests
     [Test]
     public async Task Recursion_WithACancelledToken_IsCancelledInsideTheCalls(CancellationToken testToken)
     {
+        testToken.ThrowIfCancellationRequested();
         var program = XQueryCompiler.Compile(
             "declare function local:g($n as xs:integer) as xs:integer { if ($n = 0) then 1 else local:g($n - 1) + local:g($n - 1) }; local:g(12)"
         );
