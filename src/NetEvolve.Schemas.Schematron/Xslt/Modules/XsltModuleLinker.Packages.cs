@@ -134,6 +134,7 @@ internal sealed partial class XsltModuleLinker
         if (
             !TryReadUseChildren(
                 element,
+                owner,
                 systemId,
                 out var accepts,
                 out var overrides,
@@ -727,6 +728,7 @@ internal sealed partial class XsltModuleLinker
 
     private bool TryReadUseChildren(
         XPathNode element,
+        string owner,
         string? systemId,
         out List<XPathNode> accepts,
         out List<XPathNode> overrides,
@@ -760,7 +762,7 @@ internal sealed partial class XsltModuleLinker
             }
             else if (_packageLocations && XsltElementReader.IsXslt(child, "package-location"))
             {
-                if (!TryReadLocation(new XPathNode(child), systemId, out var location))
+                if (!TryReadLocation(new XPathNode(child), owner, systemId, out var location))
                 {
                     ok = false;
                 }

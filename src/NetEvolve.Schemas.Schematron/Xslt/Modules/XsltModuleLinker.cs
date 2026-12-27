@@ -62,6 +62,7 @@ internal sealed partial class XsltModuleLinker
     private readonly CancellationToken _cancellationToken;
     private readonly XsltReferenceCondition? _condition;
     private readonly XsltRootShadow? _rootShadow;
+    private readonly XsltLocationShadow? _locationShadow;
     private readonly Dictionary<string, Module?> _byUri = new(StringComparer.Ordinal);
     private readonly HashSet<string> _active = new(StringComparer.Ordinal);
     private readonly List<Placement> _placements = [];
@@ -85,6 +86,7 @@ internal sealed partial class XsltModuleLinker
     /// stylesheet, and the <c>fixed-namespaces</c> attribute of a module root is read (#2908).
     /// </param>
     /// <param name="rootShadow">Evaluates the shadow attributes of a module root, such as <c>_fixed-namespaces</c> (#3035); <see langword="null"/> reads none.</param>
+    /// <param name="locationShadow">Evaluates the shadow attributes of an <c>xsl:package-location</c> (#3078); <see langword="null"/> reads none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="loader"/> or <paramref name="problems"/> is <see langword="null"/>.</exception>
     internal XsltModuleLinker(
         IModuleLoader loader,
@@ -95,7 +97,8 @@ internal sealed partial class XsltModuleLinker
         IReadOnlyList<SchematronNamespace>? namespaces = null,
         bool packageLocations = false,
         bool xslt4 = false,
-        XsltRootShadow? rootShadow = null
+        XsltRootShadow? rootShadow = null,
+        XsltLocationShadow? locationShadow = null
     )
     {
         ArgumentNullException.ThrowIfNull(loader);
@@ -110,6 +113,7 @@ internal sealed partial class XsltModuleLinker
         _packageLocations = packageLocations;
         _xslt4 = xslt4;
         _rootShadow = rootShadow;
+        _locationShadow = locationShadow;
     }
 
     /// <summary>Links the principal module with the modules it includes and imports.</summary>
