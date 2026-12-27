@@ -83,7 +83,6 @@ public class Qt3Xq10LinkTests
 
     [Test]
     [Arguments("prod-BaseURIDecl/base-uri-26", 2931)]
-    [Arguments("app-CatalogCheck/Catalog001", 2934)]
     public async Task IssueFor_CaseWithABugIssueOfItsOwn_IsThatIssueWhateverItsQueryUses(string caseId, int issue) =>
         await Assert
             .That(Qt3Xq10Links.IssueFor(caseId, "for $x in (1, 2) return declare namespace a = \"b\"; $x"))

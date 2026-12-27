@@ -37,13 +37,14 @@ internal static class DocumentInclusion
         string? systemId,
         IXPathResourceResolver resolver,
         XPathDocumentLoadOptions options,
+        int limit,
         Func<bool> reserveRequest
     )
     {
         IResourceResolver effective = options.TrustExternal
             ? new CountingResolver(resolver, options, reserveRequest)
             : DenyAllResourceResolver.Instance;
-        var engine = new XIncludeResolver(effective, ValidationLimits.Default, Codes);
+        var engine = new XIncludeResolver(effective, ValidationLimits.Default.WithMaxExternalResources(limit), Codes);
         var sink = new FirstProblem();
 
         return

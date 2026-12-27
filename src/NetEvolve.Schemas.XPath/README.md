@@ -208,7 +208,7 @@ Every evaluation is bounded, so a hostile or faulty expression ends with an erro
 | String length | 10,000,000 | `MaxEntityExpansion`: characters of a constructed string. |
 | Integer width | 10,000,000 | `MaxEntityExpansion`: bits of an `xs:integer` result beyond 64 bits (`XP0008`). |
 | Decimal scale | 10,000,000 | `MaxEntityExpansion`: absolute scale of a decimal operand or product (`XP0009`). |
-| External resources | 16 | `MaxExternalResources`: resolver requests of one evaluation context. |
+| External resources | 16 | `MaxExternalResources`: resolver requests of one evaluation context; a host raises it per context with `XPathEvaluationContext.MaxExternalResources` (one or more; it stays through `Reset()`). |
 | Resource size | 16 MiB | `MaxResourceSize`: bytes of one resource. |
 
 The recursion depth is configurable through `XPathStaticContext.Builder.WithMaxRecursionDepth` (from 1 up to the ceiling of 200, read back from `MaxRecursionDepth`; a larger value is rejected with `ArgumentOutOfRangeException`); the other five of the first six limits are held by the engine and are not configurable through the public API on main; the last two are the defaults of `ValidationLimits` and are applied to the resources of a context. The ceiling is the depth that stays safe on a 1 MB stack, independent of `ValidationLimits.MaxDepthCeiling`; a `MaxDepth` above it is clamped to it. An exceeded limit is an `XPathException` or a result with the status `Error`, never a crash.

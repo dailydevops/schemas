@@ -1,5 +1,3 @@
-app-CatalogCheck/Catalog001	#2934	The catalog check returns items where it expects none; the cause is not known yet.
-app-CatalogCheck/Catalog003	#2934	The catalog check returns items where it expects none; the cause is not known yet.
 app-CatalogCheck/Catalog004	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog005	#2802	The user-defined functions are not implemented yet.
 app-CatalogCheck/Catalog006	#2802	The user-defined functions are not implemented yet.
@@ -7,7 +5,6 @@ app-CatalogCheck/Catalog008	#2793	The FLWOR clauses for, let, where, return, and
 app-CatalogCheck/Catalog010	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog011	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog012	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-CatalogCheck/Catalog013	#2934	The catalog check returns items where it expects none; the cause is not known yet.
 app-Demos/currencysvg	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 app-Demos/sudoku	#2802	The user-defined functions are not implemented yet.
 app-FunctxFn/functx-fn-deep-equal-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.

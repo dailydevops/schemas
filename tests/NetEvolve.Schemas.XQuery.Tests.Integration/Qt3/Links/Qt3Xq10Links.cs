@@ -62,7 +62,6 @@ internal static class Qt3Xq10Links
     {
         [2872] = "The namespace axis is accepted where XPST0003 is expected.",
         [2931] = "The case needs a static base URI that the runner does not pass for a case without one.",
-        [2934] = "The catalog check returns items where it expects none; the cause is not known yet.",
         [2917] = "Two attribute nodes with the same name that are copied into an element do not raise XQDY0025.",
         [2918] = "A text constructor with an empty string does not yield a zero-length text node.",
         [3028] = "The prolog base URI, copy-namespaces, or construction setting is not applied to constructed nodes.",
@@ -154,7 +153,6 @@ internal static class Qt3Xq10Links
         caseId switch
         {
             "prod-BaseURIDecl/base-uri-26" or "prod-BaseURIDecl/K2-BaseURIProlog-5" => 2931,
-            "app-CatalogCheck/Catalog001" or "app-CatalogCheck/Catalog003" or "app-CatalogCheck/Catalog013" => 2934,
             "prod-TreatExpr/treat-as-26" or "prod-TreatExpr/treat-as-27" => 2873,
             "prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-6" or "prod-StepExpr/K2-Steps-35" => 2918,
             "prod-DirElemContent/Constr-cont-attr-7"

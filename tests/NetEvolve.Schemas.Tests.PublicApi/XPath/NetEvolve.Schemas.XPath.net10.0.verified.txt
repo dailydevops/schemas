@@ -308,6 +308,7 @@ namespace NetEvolve.Schemas.XPath.Context
         public string? DefaultCollection { get; set; }
         public string? DefaultLanguage { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.XPathHostSlots Host { get; }
+        public int MaxExternalResources { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.IXPathResourceResolver? ResourceResolver { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.IXPathTypedDocument? TypedDocument { get; set; }
         public NetEvolve.Schemas.XPath.Context.XPathVariables Variables { get; }
