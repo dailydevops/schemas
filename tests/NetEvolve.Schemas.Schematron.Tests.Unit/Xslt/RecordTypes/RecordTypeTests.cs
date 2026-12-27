@@ -89,7 +89,7 @@ public class RecordTypeTests
     {
         const string declarations =
             "<xsl:record-type name=\"f:a\" constructor=\"no\"><xsl:field name=\"x\"/></xsl:record-type>"
-            + "<xsl:function name=\"f:a\"><xsl:param name=\"x\"/><xsl:sequence select=\"$x\"/></xsl:function>";
+            + "<xsl:function name=\"f:a\"><xsl:param name=\"y\"/><xsl:sequence select=\"$y\"/></xsl:function>";
 
         await Assert.That(Messages(declarations, "exists(f:a(x := 1))")).Contains("No function matches");
     }
