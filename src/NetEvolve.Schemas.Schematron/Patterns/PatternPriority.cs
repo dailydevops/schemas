@@ -13,8 +13,9 @@ internal static class PatternPriority
     /// <summary>Computes the default priority.</summary>
     /// <param name="root">The anchor of the alternative.</param>
     /// <param name="steps">The steps without the <c>//</c> separators.</param>
+    /// <param name="anyElementNamespace">Whether an unprefixed element name matches in any namespace (<c>xpath-default-namespace="##any"</c>).</param>
     /// <returns>The priority.</returns>
-    internal static decimal Of(PathRoot root, IReadOnlyList<AxisStep> steps)
+    internal static decimal Of(PathRoot root, IReadOnlyList<AxisStep> steps, bool anyElementNamespace = false)
     {
         if (steps.Count == 0)
         {
@@ -25,6 +26,18 @@ internal static class PatternPriority
         if (root != PathRoot.Relative || steps.Count != 1 || steps[0].Predicates.Count > 0)
         {
             return 0.5m;
+        }
+
+        // xpath-default-namespace="##any" turns an unprefixed element name into a wildcard on the namespace, which has the priority of *:name.
+        if (
+            anyElementNamespace
+            && steps[0].Axis != Axis.Attribute
+            && steps[0].Test
+                is NameTest { Kind: NameTestKind.QualifiedName, Prefix: null, NamespaceUri: null }
+                    or ElementTest { Name: { Prefix: null, NamespaceUri: null } }
+        )
+        {
+            return -0.25m;
         }
 
         return steps[0].Test switch

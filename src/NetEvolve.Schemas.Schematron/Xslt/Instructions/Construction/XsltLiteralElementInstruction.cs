@@ -280,7 +280,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             }
 
             var isDefault = string.Equals(token, "#default", StringComparison.Ordinal);
-            if (XsltElementReader.TryResolvePrefix(ownerNode, isDefault ? string.Empty : token, out var uri))
+            if (XsltElementReader.TryResolveNativePrefix(ownerNode, isDefault ? string.Empty : token, out var uri))
             {
                 excluded.Add(uri);
             }

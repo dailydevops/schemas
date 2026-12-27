@@ -39,7 +39,9 @@ internal sealed class TypeAvailableFunction : XPathFunction
             !XsltLexicalName.TryExpand(
                 _statics,
                 lexical!,
-                _statics.DefaultElementNamespace ?? string.Empty,
+                _statics.AnyElementNamespace
+                    ? "http://www.w3.org/2001/XMLSchema"
+                    : _statics.DefaultElementNamespace ?? string.Empty,
                 out var name
             )
         )

@@ -336,21 +336,9 @@ internal sealed class XsltTryInstruction : IXsltInstruction
 
     private static bool TryResolvePrefix(XPathNode element, string prefix, out string? uri)
     {
-        ArgumentNullException.ThrowIfNull(element.Tree);
-
-        var names = element.Tree.Names;
-        for (var node = element.Node.FirstNamespace; !node.IsEmpty; node = node.NextNamespace)
-        {
-            var name = node.Name;
-            if (!name.Local.IsEmpty && string.Equals(names.GetString(name.Local), prefix, StringComparison.Ordinal))
-            {
-                uri = node.StringValue;
-                return true;
-            }
-        }
-
-        uri = null;
-        return false;
+        var found = XsltElementReader.TryResolvePrefix(element, prefix, out var bound);
+        uri = found ? bound : null;
+        return found;
     }
 
     private static void Misplaced(XsltCompileContext context, XPathNode element, string message) =>

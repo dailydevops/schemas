@@ -75,6 +75,30 @@ public class NodeTestTests
         await Assert.That(Eval("attribute::id", "a", statics)).IsEqualTo("@id");
     }
 
+    // The wildcard element namespace (xpath-default-namespace="##any" of XSLT 4.0): an unprefixed element name matches in every namespace, a prefixed one
+    // and an attribute name do not change.
+    [Test]
+    public async Task Walk_AnyElementNamespace_MatchesUnprefixedElementNamesInEveryNamespace()
+    {
+        var statics = Statics.ToBuilder().WithAnyElementNamespace().Build();
+
+        await Assert.That(Eval("child::e", "a", statics)).IsEqualTo("p:e");
+        await Assert.That(Eval("child::b", "a", statics)).IsEqualTo("b b");
+        await Assert.That(Eval("child::p:e", "a", statics)).IsEqualTo("p:e");
+        await Assert.That(Eval("attribute::id", "a", statics)).IsEqualTo("@id");
+        await Assert.That(Eval("attribute::lang", "a", statics)).IsEqualTo("");
+    }
+
+    [Test]
+    public async Task Walk_DefaultElementNamespaceAfterTheWildcard_ReplacesIt()
+    {
+        var statics = Statics.ToBuilder().WithAnyElementNamespace().WithDefaultElementNamespace("urn:p").Build();
+
+        await Assert.That(statics.AnyElementNamespace).IsFalse();
+        await Assert.That(Eval("child::b", "a", statics)).IsEqualTo("");
+        await Assert.That(Eval("child::e", "a", statics)).IsEqualTo("p:e");
+    }
+
     [Test]
     [Arguments("child::text()", "b2", "'t2' 't3'")]
     [Arguments("child::text()", "a", "")]

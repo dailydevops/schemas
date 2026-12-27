@@ -210,7 +210,11 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
 #pragma warning restore CA2234
         }
 
-        if (scope.DefaultElementNamespace is not null)
+        if (scope.IsAnyElementNamespace)
+        {
+            _ = builder.WithAnyElementNamespace();
+        }
+        else if (scope.DefaultElementNamespace is not null)
         {
             _ = builder.WithDefaultElementNamespace(scope.DefaultElementNamespace);
         }

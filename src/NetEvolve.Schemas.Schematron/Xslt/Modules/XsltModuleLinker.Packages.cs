@@ -1007,6 +1007,11 @@ internal sealed partial class XsltModuleLinker
         }
 
         var rootNode = new XPathNode(root);
+        if (_xslt4 && !CheckRootAttributes(rootNode, loaded.SystemId))
+        {
+            return false;
+        }
+
         if (
             !XsltElementReader.TryGetAttribute(rootNode, "name", out var declared)
             || !string.Equals(declared, name, StringComparison.Ordinal)

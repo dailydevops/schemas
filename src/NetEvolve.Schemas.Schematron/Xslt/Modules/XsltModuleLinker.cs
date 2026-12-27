@@ -81,7 +81,7 @@ internal sealed partial class XsltModuleLinker
     /// <param name="packageLocations"><see langword="true"/> under <c>xslt4</c>, where <c>xsl:use-package</c> may have <c>xsl:package-location</c> children.</param>
     /// <param name="xslt4">
     /// <see langword="true"/> under <c>xslt4</c>: a duplicate <c>xsl:include</c> of one level is ignored, a module may be a simplified
-    /// stylesheet, and <c>fixed-namespaces</c> and <c>xpath-default-namespace="##any"</c> of a module root are rejected (#2908).
+    /// stylesheet, and the <c>fixed-namespaces</c> attribute of a module root is read (#2908).
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="loader"/> or <paramref name="problems"/> is <see langword="null"/>.</exception>
     internal XsltModuleLinker(
@@ -381,30 +381,16 @@ internal sealed partial class XsltModuleLinker
         return true;
     }
 
-    // The attributes of XSLT 4.0 that no reader of the compiler supports yet are an error that names them (#2880, #2908).
+    // The fixed-namespaces attribute of the root of a module (XSLT 4.0) is read before any expression of the module is compiled.
     private bool CheckRootAttributes(XPathNode root, string? systemId)
     {
-        foreach (var name in new[] { "fixed-namespaces", "xpath-default-namespace" })
+        if (XsltFixedNamespaces.TryRegister(root, systemId, _loader, _problems, _cancellationToken))
         {
-            if (
-                XsltElementReader.TryGetAttribute(root, name, out var value)
-                && (name == "fixed-namespaces" || value.Trim() == "##any")
-            )
-            {
-                _failed = true;
-                var problem = new SchematronProblem(
-                    SchematronDiagnosticCodes.XsltUnsupported,
-                    name == "fixed-namespaces"
-                        ? "The XSLT 4.0 attribute 'fixed-namespaces' of 'xsl:stylesheet' is not supported."
-                        : "The value '##any' of the XSLT 4.0 attribute 'xpath-default-namespace' of 'xsl:stylesheet' is not supported.",
-                    XsltElementResolver.LocationOf(root, systemId)
-                );
-                _problems.Add(in problem);
-                return false;
-            }
+            return true;
         }
 
-        return true;
+        _failed = true;
+        return false;
     }
 
     // An XSLT element is a declaration or a reference, an element of another namespace is user-defined data, and one without a namespace is an error.
