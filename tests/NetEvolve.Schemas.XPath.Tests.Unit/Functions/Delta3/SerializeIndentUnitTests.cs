@@ -310,6 +310,59 @@ public class SerializeIndentUnitTests
         await Assert.That(Serialize(Root("<a x=\"1\" y=\"2\"/>"), parameters)).IsEqualTo("<a x=\"1\" y=\"2\"></a>");
     }
 
+    [Test]
+    public async Task BreakAttributes_ProcessingInstructionAndTrailingText_AreCopied(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = IndentationText.BreakAttributes("<?p <a x=\"1\">?>\n<b y=\"2\"/>\ntail", null);
+
+        await Assert.That(result).IsEqualTo("<?p <a x=\"1\">?>\n<b\n  y=\"2\"/>\ntail");
+    }
+
+    [Test]
+    public async Task BreakAttributes_UnterminatedConstructs_AreCopiedToTheEnd(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(IndentationText.BreakAttributes("<!-- <a x=\"1\">", null)).IsEqualTo("<!-- <a x=\"1\">");
+        await Assert
+            .That(IndentationText.BreakAttributes("<![CDATA[ <a x=\"1\">", null))
+            .IsEqualTo("<![CDATA[ <a x=\"1\">");
+        await Assert.That(IndentationText.BreakAttributes("<?p <a x=\"1\">", null)).IsEqualTo("<?p <a x=\"1\">");
+    }
+
+    [Test]
+    public async Task BreakAttributes_UnterminatedTagAndLoneBracket_AreCopied(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(IndentationText.BreakAttributes("<a x=\"1", null)).IsEqualTo("<a\n  x=\"1");
+        await Assert.That(IndentationText.BreakAttributes("<", null)).IsEqualTo("<");
+    }
+
+    [Test]
+    public async Task BreakAttributes_EndTagsAndSelfClosingSpace_AreNotBroken(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = IndentationText.BreakAttributes("<a >\n  <br />\n</a >", "\t");
+
+        await Assert.That(result).IsEqualTo("<a >\n  <br />\n</a >");
+    }
+
+    [Test]
+    public async Task BreakAttributes_TagAfterIndentation_UsesTheLineIndentation(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = IndentationText.BreakAttributes("<a>\n\t<b x=\"1\"/>\n</a>", "\t");
+
+        await Assert.That(result).IsEqualTo("<a>\n\t<b\n\t\tx=\"1\"/>\n</a>");
+    }
+
     private static string Serialize(XdmSequence items, SerializationParameters parameters) =>
         SerializeFunction.SerializeItems(in items, parameters, XPathLimits.Default);
 
