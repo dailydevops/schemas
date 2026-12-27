@@ -62,8 +62,8 @@ internal static class Qt3Xq10Links
         [2931] = "The case needs a static base URI that the runner does not pass for a case without one.",
         [2917] = "Two attribute nodes with the same name that are copied into an element do not raise XQDY0025.",
         [2918] = "A text constructor with an empty string does not yield a zero-length text node.",
-        [3028] =
-            "Left after the prolog settings reach constructed nodes: the case needs a schema type (XQTY0086, XPST0008), or an unusable xml:base to be answered as the URI or as empty.",
+        [3059] =
+            "The case needs a schema type (XQTY0086), or an unusable xml:base to be answered as the URI or as empty.",
         [2933] = "The case uses a direct constructor and fails for a gap of the engine outside the constructors.",
         [2873] = "The case calls fn:string-join with one argument, which XQuery 1.0 does not have.",
         [2736] = "The case expects FODT0001 for a year within the documented 17-digit year limit (decision of #889).",
@@ -179,6 +179,7 @@ internal static class Qt3Xq10Links
             or "fn-idref/fn-idref-dtd-8" => 2917,
             "misc-CombinedErrorCodes/XQST0046_01"
             or "prod-CastExpr/CastAs675"
+            or "misc-StaticContext/static-context-1"
             or "prod-NodeTest/NodeTest013-2"
             or "fn-subsequence/fn-subsequence-mix-args-025"
             or "prod-DirElemContent/K2-DirectConElemContent-35"
@@ -193,8 +194,7 @@ internal static class Qt3Xq10Links
             "fn-base-uri/K2-BaseURIFunc-29"
             or "misc-CombinedErrorCodes/XQTY0086_1"
             or "misc-CombinedErrorCodes/XQTY0086_2"
-            or "misc-CombinedErrorCodes/XQTY0086_3"
-            or "misc-StaticContext/static-context-1" => 3028,
+            or "misc-CombinedErrorCodes/XQTY0086_3" => 3059,
             _ => null,
         };
 

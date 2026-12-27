@@ -84,6 +84,7 @@ public class Qt3Xq10LinkTests
     [Arguments("prod-BaseURIDecl/base-uri-26", 2931)]
     [Arguments("prod-FunctionDecl/K2-FunctionProlog-20", 2800)]
     [Arguments("prod-CastExpr/CastAs675", 2933)]
+    [Arguments("misc-CombinedErrorCodes/XQTY0086_1", 3059)]
     [Arguments("fn-count/cbcl-count-002", 3055)]
     [Arguments("app-CatalogCheck/Catalog005", 3056)]
     [Arguments("prod-DirElemConstructor/cbcl-directconelem-001", 3057)]
