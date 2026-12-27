@@ -130,44 +130,7 @@ internal sealed partial class XsltModuleLinker
             _byUri[principalSystemId] = root;
         }
 
-        var stack = new List<Frame>();
-        var first = new Level();
-        if (principalSystemId is not null)
-        {
-            _ = first.Modules.Add(principalSystemId);
-        }
-        Push(stack, root, first, true);
-        while (stack.Count > 0)
-        {
-            _cancellationToken.ThrowIfCancellationRequested();
-            var frame = stack[stack.Count - 1];
-            if (frame.Next == frame.Module.Items.Length)
-            {
-                stack.RemoveAt(stack.Count - 1);
-                Pop(frame);
-                continue;
-            }
-
-            var element = frame.Module.Items[frame.Next++];
-            var isImport = XsltElementReader.IsXslt(element.Node, "import");
-            if (isImport || XsltElementReader.IsXslt(element.Node, "include"))
-            {
-                Enter(element, isImport, frame, stack);
-            }
-            else if (XsltElementReader.IsXslt(element.Node, "use-package"))
-            {
-                UsePackage(element, XsltPackageViews.Principal, frame.Module.SystemId, null, 0);
-            }
-            else if (_placements.Count >= MaxPlacements)
-            {
-                ReportPlacementLimit(element, frame.Module.SystemId);
-                break;
-            }
-            else
-            {
-                _placements.Add(new Placement(element, frame.Module.SystemId, frame.Level));
-            }
-        }
+        Walk(root, new Level(), DeclarePrincipal);
 
         CheckAttributeSetClashes();
         var declarations = new XsltModuleDeclaration[_placements.Count];
@@ -187,6 +150,65 @@ internal sealed partial class XsltModuleLinker
 
         set = new XsltModuleSet(declarations, null, Views);
         return !_failed;
+    }
+
+    // Walks a module with everything it includes and imports, depth first in document order; declare gets every other element with
+    // its level and returns false to stop. The rank of a level is known only when the level is complete.
+    private void Walk(Module root, Level first, Func<XPathNode, string?, Level, bool> declare)
+    {
+        if (root.SystemId is not null)
+        {
+            _ = first.Modules.Add(root.SystemId);
+        }
+
+        var stack = new List<Frame>();
+        Push(stack, root, first, true);
+        while (stack.Count > 0)
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+            var frame = stack[stack.Count - 1];
+            if (frame.Next == frame.Module.Items.Length)
+            {
+                stack.RemoveAt(stack.Count - 1);
+                Pop(frame);
+                continue;
+            }
+
+            var element = frame.Module.Items[frame.Next++];
+            var isImport = XsltElementReader.IsXslt(element.Node, "import");
+            if (isImport || XsltElementReader.IsXslt(element.Node, "include"))
+            {
+                Enter(element, isImport, frame, stack);
+            }
+            else if (!declare(element, frame.Module.SystemId, frame.Level))
+            {
+                // Every placed declaration needs the rank of its level, also after a stop.
+                while (stack.Count > 0)
+                {
+                    Pop(stack[stack.Count - 1]);
+                    stack.RemoveAt(stack.Count - 1);
+                }
+            }
+        }
+    }
+
+    private bool DeclarePrincipal(XPathNode element, string? systemId, Level level)
+    {
+        if (XsltElementReader.IsXslt(element.Node, "use-package"))
+        {
+            UsePackage(element, XsltPackageViews.Principal, systemId, null, 0);
+        }
+        else if (_placements.Count >= MaxPlacements)
+        {
+            ReportPlacementLimit(element, systemId);
+            return false;
+        }
+        else
+        {
+            _placements.Add(new Placement(element, systemId, level));
+        }
+
+        return true;
     }
 
     private void Push(List<Frame> stack, Module module, Level level, bool opensLevel)
