@@ -164,6 +164,29 @@ internal sealed class DucetTable
     /// <returns><see langword="true"/> for a variable element.</returns>
     public bool IsVariableAt(int index) => (_weights[index] & 1) != 0;
 
+    /// <summary>
+    /// Gets the primary weights that bound the variable elements of a <c>maxVariable</c> group. The table orders spaces, punctuation,
+    /// symbols, currency symbols, and digits one after the other, so the first character of the following group is the bound.
+    /// </summary>
+    /// <param name="maxVariable">The highest variable group.</param>
+    /// <returns>The lowest variable primary weight (that of U+0009) and the first one above the group.</returns>
+    public (int First, int End) VariableRange(UcaMaxVariable maxVariable)
+    {
+        var next = maxVariable switch
+        {
+            UcaMaxVariable.Space => 0x203E, // the first punctuation
+            UcaMaxVariable.Punct => 0x0060, // the first symbol
+            UcaMaxVariable.Symbol => 0x02D0, // the first element above the variable flag of the table
+            _ => 0x0030, // the first digit
+        };
+        return (FirstPrimary(0x0009), FirstPrimary(next));
+    }
+
+    /// <summary>Gets the primary weight of the first element of a code point that has an entry.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns>The primary weight.</returns>
+    public int FirstPrimary(int codePoint) => TryGetElements(codePoint, out var start, out _) ? PrimaryAt(start) : 0;
+
     /// <summary>The secondary weight of the first element of an implicit weight (UTS #10, 10.1.3); the second element has none.</summary>
     internal const int ImplicitSecondary = 0x20;
 
