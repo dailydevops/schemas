@@ -30,6 +30,21 @@ public partial class XsltUsePackageTests
             )
         );
 
+    [Test]
+    public async Task SpecializedInstance_AppliesTheExposeOfThePackage() =>
+        await AssertPasses(
+            Build(
+                "f:pub(0) = 1",
+                Use(Lib, "*", Override(Fn("pub", "public", "1"))),
+                (
+                    Lib,
+                    "1.0",
+                    Fn("pub", "private", "0")
+                        + "<xsl:expose component=\"function\" names=\"f:pub\" visibility=\"public\"/>"
+                )
+            )
+        );
+
     private static (string, string, string) MiddleOf(string name, string fn, string overrides) =>
         (name, "1.0", Use(Lib, "*", overrides) + Fn(fn, "public", "f:pub($x)"));
 
