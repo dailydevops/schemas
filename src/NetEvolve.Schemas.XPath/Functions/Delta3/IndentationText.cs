@@ -40,7 +40,8 @@ internal static class IndentationText
         var i = 0;
         while (i < markup.Length)
         {
-            var open = markup.IndexOf('<', i);
+            var relative = System.MemoryExtensions.IndexOf(markup.AsSpan(i), '<');
+            var open = relative < 0 ? -1 : i + relative;
             if (open < 0)
             {
                 _ = result.Append(markup, i, markup.Length - i);
