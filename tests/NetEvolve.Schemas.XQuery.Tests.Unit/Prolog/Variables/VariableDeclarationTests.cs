@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Tests.Unit.Prolog.Variables;
 
 using System;
 using System.Text;
+using System.Threading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -236,6 +237,26 @@ public class VariableDeclarationTests
 
         // Either the chain is evaluated or a limit ends it; it must not crash the process.
         await Assert.That(value == "5000" || code.Length > 0).IsTrue();
+    }
+
+    [Test]
+    public async Task LongChain_OfVariables_OnASmallStack_EndsWithTheDepthLimit()
+    {
+        var chain = new StringBuilder("declare variable $v0 := 1; ");
+        for (var i = 1; i < 5000; i++)
+        {
+            _ = chain.Append("declare variable $v").Append(i).Append(" := $v").Append(i - 1).Append(" + 1; ");
+        }
+
+        var query = chain.Append("$v4999").ToString();
+        var result = (Value: string.Empty, Code: "not run");
+
+        // One megabyte is the main thread stack on Windows; the failing chain must unwind without spending it (#3036).
+        var worker = new Thread(() => result = Run(query), 1024 * 1024);
+        worker.Start();
+        worker.Join();
+
+        await Assert.That(result).IsEqualTo((string.Empty, "{urn:netevolve:schemas:xpath}XP0003"));
     }
 
     [Test]

@@ -102,6 +102,7 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
         _context.Limits.ThrowIfTooDeep(_active + 1, new SourceSpan(location.Offset, location.Length));
         _states[index] = VariableState.Running;
         _active++;
+        var completed = false;
         try
         {
             XdmSequence value;
@@ -135,15 +136,18 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
 
             _values[index] = value;
             _states[index] = VariableState.Done;
+            completed = true;
             return value;
-        }
-        catch
-        {
-            _states[index] = VariableState.None;
-            throw;
         }
         finally
         {
+            // A failed computation is reset in a finally block, not in a catch-and-rethrow: a rethrow in every level of a deep chain nests the
+            // exception dispatch of each level on the stack and spends the stack while the exception unwinds.
+            if (!completed)
+            {
+                _states[index] = VariableState.None;
+            }
+
             _active--;
         }
     }
