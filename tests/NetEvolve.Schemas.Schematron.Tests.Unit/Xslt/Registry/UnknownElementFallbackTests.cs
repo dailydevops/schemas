@@ -83,4 +83,57 @@ public class UnknownElementFallbackTests
 
         await Assert.That(validator).IsNotNull();
     }
+
+    [Test]
+    [Arguments("switch")]
+    [Arguments("select")]
+    [Arguments("array")]
+    [Arguments("array-member")]
+    [Arguments("record")]
+    [Arguments("item-type")]
+    [Arguments("record-type")]
+    [Arguments("field")]
+    [Arguments("note")]
+    [Arguments("package-location")]
+    public async Task Xslt3_ElementOfXslt40WithoutFallback_IsRejectedWithAnErrorThatNamesIt(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        var failure = Capture(() =>
+            _ = SchemaValidator.ForSchematron(Schema("xslt3", $"<xsl:{name}/>").AsSpan(), SchemaSystemId).Build()
+        );
+
+        await AssertRejected(failure, name);
+    }
+
+    [Test]
+    [Arguments("item-type")]
+    [Arguments("record-type")]
+    [Arguments("note")]
+    public async Task Xslt3_TopLevelDeclarationOfXslt40_IsRejectedWithAnErrorThatNamesIt(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        var failure = Capture(() =>
+            _ = SchemaValidator
+                .ForSchematron(
+                    Wrap(
+                            $"<xsl:{name}/><pattern><rule context=\"doc\"><assert test=\"true()\">Failed.</assert></rule></pattern>",
+                            $" queryBinding=\"xslt3\" schematronEdition=\"2025\" {Xsl}"
+                        )
+                        .AsSpan(),
+                    SchemaSystemId
+                )
+                .Build()
+        );
+
+        await AssertRejected(failure, name);
+    }
+
+    private static async Task AssertRejected(SchemaCompilationException failure, string name)
+    {
+        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+        await Assert.That(failure.Issues[0].Message).IsEqualTo($"The XSLT element 'xsl:{name}' is not supported.");
+        await Assert.That(failure.Issues[0].Location.ToString()).StartsWith(SchemaSystemId);
+    }
 }
