@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 using NetEvolve.Schemas.Xml.Datatypes.Floating;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -44,7 +45,7 @@ internal sealed class JNodeTypeMatcher
         ArgumentNullException.ThrowIfNull(syntax);
         ArgumentNullException.ThrowIfNull(context);
 
-        var key = syntax.Key is null ? default : ToItem(syntax.Key);
+        var key = syntax.Key is null ? default : ToItem(syntax.Key, context);
         var value = syntax.ValueType is null ? null : SequenceTypeMatcher.Create(syntax.ValueType, context);
         return new(syntax.KeySelector, key, value);
     }
@@ -79,12 +80,16 @@ internal sealed class JNodeTypeMatcher
     }
 
     // The literals of a constant: a string, or an integer, decimal, or double with an optional minus sign in the lexeme.
-    private static XdmItem ToItem(Expression literal)
+    private static XdmItem ToItem(Expression literal, XPathStaticContext context)
     {
         switch (literal)
         {
             case StringLiteral text:
                 return XdmItem.FromString(text.Value);
+            case FunctionCall { Arguments.Count: 0 } call when call.Name.LocalName is "true" or "false":
+                return XdmItem.FromBoolean(call.Name.LocalName == "true");
+            case QNameLiteral qname:
+                return ToQName(qname, context);
             case IntegerLiteral integer:
                 var parsed = XsdDecimal.Parse(integer.Lexeme.AsSpan());
                 if (parsed.Success)
@@ -106,6 +111,20 @@ internal sealed class JNodeTypeMatcher
             default:
                 throw XPathErrors.Exception(XPathErrorCodes.XPST0003, literal.Location.Offset, literal.Location.Length);
         }
+    }
+
+    // A prefixed name is expanded with the statically known namespaces; an unprefixed name is in no namespace.
+    private static XdmItem ToQName(QNameLiteral literal, XPathStaticContext context)
+    {
+        var name = literal.Name;
+        var namespaceName = name.NamespaceUri;
+        if (name.Prefix is not null && !context.TryResolveNamespace(name.Prefix, out namespaceName))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
+        }
+
+        var expanded = new XsdQName(string.IsNullOrEmpty(namespaceName) ? null : namespaceName, name.LocalName);
+        return XdmItem.FromQName(new XdmQName(expanded, name.Prefix));
     }
 
     private static XPathException Overflow(Expression node) =>

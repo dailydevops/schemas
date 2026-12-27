@@ -57,7 +57,7 @@ internal sealed class XsltFunctionComponent
 
     /// <summary>
     /// Gets the lowest number of arguments a call supplies: the position of the last required parameter, so an optional parameter before
-    /// a required one is always supplied (XSLT 4.0 draft, "Function Name and Arity"; keyword arguments are not supported).
+    /// a required one is always supplied (XSLT 4.0 draft, "Function Name and Arity"); a keyword call can leave out an optional parameter anywhere by naming the later ones, see <see cref="XsltUserFunction"/>.
     /// </summary>
     internal int MinArity
     {
