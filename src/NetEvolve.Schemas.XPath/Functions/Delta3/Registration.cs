@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -71,6 +72,9 @@ internal static class Registration
         builder.Declare("all-equal", "xs:boolean");
         builder.Declare("all-different", "xs:boolean");
         builder.Declare("innermost", "node()*");
+        // The XPath 4.0 forms take any generic node, and the parameter is checked in the body; the declared type is the one of the draft.
+        builder.DeclareParameter("innermost", 0, "node()*", XPathVersionMask.V40);
+        builder.DeclareParameter("outermost", 0, "node()*", XPathVersionMask.V40);
         builder.Declare("outermost", "node()*");
         builder.Declare("path", "xs:string?");
         builder.Declare("has-children", "xs:boolean");

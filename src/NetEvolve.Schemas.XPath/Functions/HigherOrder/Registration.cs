@@ -155,6 +155,7 @@ internal static class Registration
         builder.DeclareParameter("highest", 2, "(function(item()) as xs:anyAtomicType*)?", V40);
         builder.DeclareParameter("lowest", 2, "(function(item()) as xs:anyAtomicType*)?", V40);
         builder.DeclareParameter("sort-with", 1, "(function(item(), item()) as xs:integer)*", V40);
+        builder.DeclareParameter("transitive-closure", 0, "node()?", V40);
         builder.DeclareParameter("transitive-closure", 1, "function(node()) as node()*", V40);
     }
 }

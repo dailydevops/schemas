@@ -62,6 +62,8 @@ internal static class Registration
         builder.Declare("nilled", "xs:boolean?");
         builder.Declare("document-uri", "xs:anyURI?");
         builder.Declare("root", "node()?");
+        // The XPath 4.0 form takes any generic node, and its parameter is checked in the body; the declared type is the one of the draft.
+        builder.DeclareParameter("root", 0, "node()?", XPathVersionMask.V40);
         builder.Declare("lang", "xs:boolean");
         builder.Declare("position", "xs:integer");
         builder.Declare("last", "xs:integer");
