@@ -29,6 +29,9 @@ internal static class SerializeErrors
     /// <summary>A sequence of several items cannot be written as one JSON value.</summary>
     internal static readonly XPathErrorCode SERE0023 = new("SERE0023");
 
+    /// <summary>The input of the csv method is not a CSV structure or a field cannot be cast to a string.</summary>
+    internal static readonly XPathErrorCode SERE0025 = new("SERE0025");
+
     /// <summary>A serialization parameter is invalid.</summary>
     internal static readonly XPathErrorCode SEPM0016 = new("SEPM0016");
 
@@ -39,7 +42,10 @@ internal static class SerializeErrors
     /// <summary>Builds the exception for <see cref="SESU0013"/>.</summary>
     /// <returns>The exception to throw.</returns>
     internal static XPathException UnsupportedMethod() =>
-        Create(SESU0013, "Only the xml, text, xhtml, html, json, and adaptive serialization methods are supported.");
+        Create(
+            SESU0013,
+            "Only the xml, text, xhtml, html, json, adaptive, and csv serialization methods are supported."
+        );
 
     /// <summary>Builds the exception for <see cref="SESU0007"/>.</summary>
     /// <returns>The exception to throw.</returns>
@@ -70,6 +76,14 @@ internal static class SerializeErrors
     /// <returns>The exception to throw.</returns>
     internal static XPathException SequenceTooLong() =>
         Create(SERE0023, "A sequence of several items cannot be written as one JSON value.");
+
+    /// <summary>Builds the exception for <see cref="SERE0025"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException NotCsvInput() =>
+        Create(
+            SERE0025,
+            "The csv input must be a record with rows, a sequence of arrays, or a JNode that holds one, and every field must be one atomic value."
+        );
 
     /// <summary>Builds the exception for <see cref="SEPM0016"/>.</summary>
     /// <returns>The exception to throw.</returns>
