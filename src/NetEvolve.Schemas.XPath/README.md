@@ -237,7 +237,7 @@ The engine is measured against the W3C QT3 test suite, pinned by commit `201a6e4
 ### XPath 2.0
 
 <!-- conformance:xpath20:begin -->
-**15,295 of 15,310 decided cases pass, a rate of 99.9%** on `net10.0`, the leg that runs the suites by default. The other 15 are known failures, and 0 skipped cases do not count. The 15 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
+**15,295 of 15,305 decided cases pass, a rate of 99.9%** on `net10.0`, the leg that runs the suites by default. The other 10 are known failures, and 0 skipped cases do not count. The 10 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (237 test sets), and the run fails on a regression and on a listed case that passes.
 <!-- conformance:xpath20:end -->
 
 Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run the conformance tests; one line per suite with its counts and its rate is appended to that file, and a failed case is listed below its line.
@@ -246,7 +246,7 @@ Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run th
 dotnet test --project tests/NetEvolve.Schemas.XPath.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/*/*[Category=Conformance]"
 ```
 
-The XPath 2.0 selection excludes the cases that need XSD 1.1, XML 1.1, static typing, the namespace axis, or a collation other than the codepoint collation. The cases that need schema import or schema validation are selected: the runner registers the schemas of the environment through the provider of `NetEvolve.Schemas.Xsd` and validates the sources that declare `validation="strict"` or `"lax"` (XSD 1.0 only). The type annotations of the validated document of the context item are used; a source bound to a variable stays untyped. The selection rules are in [`Qt3Selector.cs`](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Runner/Qt3Selector.cs) and the [suite manifest notes](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/README.md).
+The XPath 2.0 selection excludes the cases that need XSD 1.1, XML 1.1, static typing, the namespace axis, or a collation other than the codepoint collation, and the five `fn-element-with-id` cases, which call a function of XPath 3.0. The cases that need schema import or schema validation are selected: the runner registers the schemas of the environment through the provider of `NetEvolve.Schemas.Xsd` and validates the sources that declare `validation="strict"` or `"lax"` (XSD 1.0 only). The type annotations of the validated document of the context item are used; a source bound to a variable stays untyped. The selection rules are in [`Qt3Selector.cs`](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Runner/Qt3Selector.cs) and the [suite manifest notes](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/README.md).
 
 ### Exclusions
 
@@ -267,7 +267,7 @@ The QT3 runner compiles each query of a tier under the version of that tier (XPa
 <!-- conformance:xpath3-tiers:begin -->
 | Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| XPath 3.0 | 4,090 | 4,084 | 6 | 0 | 99.8% | 6 baseline entries in `tests/conformance/baselines/qt3-xp30` |
+| XPath 3.0 | 4,095 | 4,089 | 6 | 0 | 99.8% | 6 baseline entries in `tests/conformance/baselines/qt3-xp30` |
 | XPath 3.1 | 2,042 | 2,042 | 0 | 0 | 100.0% | 0 baseline entries in `tests/conformance/baselines/qt3-xp31` |
 <!-- conformance:xpath3-tiers:end -->
 
@@ -309,7 +309,7 @@ Every 3.0 and 3.1 function of Functions and Operators that the engine does not p
 | --- | --- | --- |
 | `fn:transform` | none | Implemented by the XSLT runner of the Schematron package, which the QT3 runner uses. The package registers it behind the version gate, so it is not callable through the public entry yet; it delegates to the `IXPathTransformProvider` of the host slot `Transform`, and a call without a provider reports `FOXT0001`. The Schematron package supplies the provider. The QT3 cases of the test set `fn-transform` that apply to XPath 3.1 run; 3 of them and 1 case of `fn-function-lookup` expect a processor without XSLT or XSLT 3.0 and are not applicable. |
 | `fn:load-xquery-module` | DEF-48 ([#60](https://github.com/dailydevops/schemas/issues/60)) | Registered behind the version gate, so it is not callable through the public entry yet. A zero-length module URI reports `FOQM0001`; the package has no XQuery processor, so every other call reports `FOQM0006`. A real load needs the XQuery engine ([#2292](https://github.com/dailydevops/schemas/issues/2292)). |
-| `fn:element-with-id` | DEF-79 ([#91](https://github.com/dailydevops/schemas/issues/91)) | Implemented for XPath 3.0 and 3.1 for ID-typed element content that a type annotation provides, and for DTD-declared ID attributes. The five QT3 cases `fn-element-with-id-1` to `-5` stay in the baseline until schema-typed ID annotations exist ([#2592](https://github.com/dailydevops/schemas/issues/2592)). |
+| `fn:element-with-id` | DEF-79 ([#91](https://github.com/dailydevops/schemas/issues/91)) | Implemented for XPath 3.0 and 3.1 for ID-typed element content that a type annotation provides, and for DTD-declared ID attributes. The XPath 2.0 selection excludes the five QT3 cases `fn-element-with-id-1` to `-5`, because the function does not exist there; they pass in the XPath 3.0 tier. |
 
 Collation-dependent behavior of other functions is covered by DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)), and schema-aware processing by [#52](https://github.com/dailydevops/schemas/issues/52), static typing by [#53](https://github.com/dailydevops/schemas/issues/53), see [Exclusions](#exclusions).
 
