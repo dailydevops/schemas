@@ -50,6 +50,9 @@ public sealed class SchematronCompileOptions
     /// <summary>Gets the longest expression text in characters that <c>xsl:evaluate</c> compiles.</summary>
     public int MaxDynamicExpressionLength { get; }
 
+    /// <summary>Gets how a <c>streamable="yes"</c> construct is compiled; <see cref="SchematronStreamingMode.Fallback"/> by default.</summary>
+    public SchematronStreamingMode Streaming { get; init; } = SchematronStreamingMode.Fallback;
+
     /// <summary>Gets the most compiled expressions that one validator keeps for <c>xsl:evaluate</c>.</summary>
     public int MaxCompiledExpressionCache { get; }
 }
