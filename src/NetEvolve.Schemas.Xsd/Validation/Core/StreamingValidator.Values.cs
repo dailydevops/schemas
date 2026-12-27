@@ -179,12 +179,12 @@ internal sealed partial class StreamingValidator
                 return false;
             }
 
-            if (resolve && !QNameResolution.InEnumeration(type, value, _scope, _assessor))
+            if (resolve && QNameResolution.FailedFacet(type, value, _scope, _assessor) is { } failed)
             {
                 Report(
-                    ValidationRules.ForFacet(FacetKind.Enumeration),
+                    ValidationRules.ForFacet(failed),
                     location,
-                    $"The value '{Shorten(value)}' of {(isAttribute ? "attribute " : "element ")}{Display(name)} is not valid: it is not in the enumeration of its type.",
+                    $"The value '{Shorten(value)}' of {(isAttribute ? "attribute " : "element ")}{Display(name)} is not valid: {(failed == FacetKind.Enumeration ? "it is not in the enumeration of its type" : "its expanded name does not have the length that its type requires")}.",
                     null
                 );
                 memberIndex = -1;

@@ -177,6 +177,8 @@ public class DifferentialCorpusTests
             "nistMeta-NISTXMLSchemaDatatypes/1.0/atomic-QName-enumeration/NISTXML-SV-IV-atomic-QName-enumeration-1-1",
             "msMeta-IdentityConstraint_w3c/1.0/idL100/idL100.v",
             "msMeta-Regex_w3c/1.0/reZ001/reZ001.v",
+            "msMeta-Additional_w3c/1.0/addB068/addB068.i",
+            "nistMeta-NISTXMLSchemaDatatypes/1.0/atomic-QName-length/NISTXML-SV-IV-atomic-QName-length-1-1",
             "nistMeta-NISTXMLSchemaDatatypes/1.0/list-ID-enumeration-1/NISTXML-SV-IV-list-ID-enumeration-2-1",
             "nistMeta-NISTXMLSchemaDatatypes/1.0/list-NCName-enumeration-1/NISTXML-SV-IV-list-NCName-enumeration-2-1",
             "nistMeta-NISTXMLSchemaDatatypes/1.0/list-NMTOKEN-enumeration-1/NISTXML-SV-IV-list-NMTOKEN-enumeration-2-1",

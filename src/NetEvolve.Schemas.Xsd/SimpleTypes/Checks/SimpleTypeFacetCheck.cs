@@ -14,10 +14,12 @@ using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
 using NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xml.Regex.Parsing;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
+using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Validation.Core;
 
 /// <summary>
@@ -413,7 +415,7 @@ internal static class SimpleTypeFacetCheck
                     || (
                         _facts.Primitive is PrimitiveKind.QName or PrimitiveKind.Notation
                         && QNameLiteral.TryResolve(_step[i], out var name)
-                        && !_facts.AdmitsName(name)
+                        && (!_facts.AdmitsName(name) || !HasBaselineLength(name))
                     )
                     || (
                         _version == XsdVersion.V10
@@ -436,6 +438,12 @@ internal static class SimpleTypeFacetCheck
                 }
             }
         }
+
+        // Deviation from the standard (EnforceLengthFacetsOnQName): an enumerated name must satisfy the length facets of the base.
+        private bool HasBaselineLength(XsdQName name) =>
+            !Deviates(XsdSystemXmlSchemaDeviations.EnforceLengthFacetsOnQName)
+            || _baseType is not SimpleTypeDefinition definition
+            || QNameResolution.FailedLengthFacet(definition, name) is null;
 
         // The integer valued facets and whiteSpace: the value must be a representation of the facet.
         private void ParseValues()

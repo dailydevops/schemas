@@ -1540,6 +1540,50 @@ public class SystemXmlSchemaCompatibilityTests
         </xs:schema>
         """;
 
+    // System.Xml.Schema measures "namespace:local", so "urn:t:a" has the length 7 whatever the prefix is.
+    [Test]
+    [Arguments("<xs:length value='7'/>", "<e xmlns:p='urn:t'>p:a</e>")]
+    [Arguments("<xs:length value='3'/>", "<e xmlns:p='urn:t'>p:a</e>")]
+    [Arguments("<xs:length value='1'/>", "<e>a</e>")]
+    [Arguments("<xs:maxLength value='5'/>", "<e xmlns:b='urn:long:namespace'>b:a</e>")]
+    [Arguments("<xs:enumeration value='p:a'/><xs:length value='3'/>", "<e xmlns:p='urn:t'>p:a</e>")]
+    public async Task LengthFacetOnQName_Switch_MeasuresTheExpandedName(
+        string facets,
+        string instance,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = $"""
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:t">
+              <xs:element name="e">
+                <xs:simpleType><xs:restriction base="xs:QName">{facets}</xs:restriction></xs:simpleType>
+              </xs:element>
+            </xs:schema>
+            """;
+
+        await Assert
+            .That(IsValid(schema, instance, XsdSystemXmlSchemaDeviations.EnforceLengthFacetsOnQName, cancellationToken))
+            .IsEqualTo(BaselineInstanceErrors(schema, instance).Count == 0);
+    }
+
+    [Test]
+    public async Task LengthFacetOnQName_EnumerationOfADerivedType_SwitchAndBaselineRejectTheSchema()
+    {
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:t">
+              <xs:simpleType name="t"><xs:restriction base="xs:QName"><xs:length value="7"/></xs:restriction></xs:simpleType>
+              <xs:simpleType name="u"><xs:restriction base="t"><xs:enumeration value="p:abc"/></xs:restriction></xs:simpleType>
+            </xs:schema>
+            """;
+
+        await Assert.That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsTrue();
+        await Assert
+            .That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.EnforceLengthFacetsOnQName))
+            .IsFalse();
+        await Assert.That(BaselineAccepts(Schema)).IsFalse();
+    }
+
     private static List<string> BaselineInstanceErrors(string schema, string instance)
     {
         var errors = new List<string>();
