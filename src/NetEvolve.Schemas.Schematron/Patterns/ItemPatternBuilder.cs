@@ -16,7 +16,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// as XPath expressions that run with the item as the context item, and nested patterns are compiled by the pattern matcher itself.
 /// </summary>
 /// <remarks>
-/// Limitation: <c>jnode(...)</c> patterns are not supported and are rejected naming the form. The name in <c>record(N)</c> must be a
+/// Limitation: the name in <c>record(N)</c> must be a
 /// labeled record type of the static context (<c>xsl:record-type</c>). An atomic pattern that names an <c>xsl:item-type</c>, or a list or
 /// union type of an imported schema, gets the priority 0, because only the depth of a built-in atomic type is known to the host.
 /// </remarks>
@@ -30,6 +30,7 @@ internal sealed class ItemPatternBuilder(
 )
 {
     private const string MapNamespace = "http://www.w3.org/2005/xpath-functions/map";
+    private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
     private const string ArrayNamespace = "http://www.w3.org/2005/xpath-functions/array";
     private const string SchemaNamespace = "http://www.w3.org/2001/XMLSchema";
 
@@ -49,12 +50,12 @@ internal sealed class ItemPatternBuilder(
 
                 break;
             case ItemPatternKind.JNode:
-                problem = Unsupported(
-                    "The jnode pattern is not supported in template rules yet.",
-                    syntax.Offset,
-                    "jnode"
-                );
-                return false;
+                if (!TryBuildJNode(syntax, out alternative, out problem))
+                {
+                    return false;
+                }
+
+                break;
             case ItemPatternKind.AnyItem:
                 if (!TryBuildAny(syntax, out alternative, out problem))
                 {
@@ -311,6 +312,68 @@ internal sealed class ItemPatternBuilder(
             : syntax.Entries.Count > 0 ? 0m
             : -0.25m;
         alternative = new MapPatternAlternative(priority, gate, matchers.ToArray(), predicates);
+        return true;
+    }
+
+    private bool TryBuildJNode(
+        ItemPatternSyntax syntax,
+        out PatternAlternative? alternative,
+        out SchematronProblem problem
+    )
+    {
+        alternative = null;
+        if (!TryBuildSequence(syntax.Member!, out var member, out problem))
+        {
+            return false;
+        }
+
+        // The key test is fn:atomic-equal on the key; a root JNode has no key, so it matches no constant selector.
+        var source = syntax.Selector is { } selector
+            ? "if (. instance of jnode()) then (exists(Q{"
+                + FunctionNamespace
+                + "}jkey(.)) and Q{"
+                + FunctionNamespace
+                + "}atomic-equal(Q{"
+                + FunctionNamespace
+                + "}jkey(.), "
+                + selector.Text
+                + ")) else false()"
+            : ". instance of jnode()";
+        if (
+            !binding.TryCompile(source, QueryExpressionKind.Boolean, scope, out var shape, out problem)
+            || !binding.TryCompile(
+                "Q{" + FunctionNamespace + "}jvalue(.)",
+                QueryExpressionKind.Value,
+                scope,
+                out var value,
+                out problem
+            )
+        )
+        {
+            problem = problem.At(locator.Locate(syntax.Offset));
+            return false;
+        }
+
+        _ = _slots.Add(shape);
+        _ = _slots.Add(value);
+        if (!TryCompilePredicates(syntax, out var predicates, out problem))
+        {
+            return false;
+        }
+
+        // Draft, "Default Priority for JNode Patterns": +1 with a predicate, else the maximum of +0.5 for a constant selector, +0.5 for
+        // empty-sequence(), and the default priority of the contained pattern.
+        var priority = member!.Priority;
+        if (predicates.Length > 0)
+        {
+            priority = 1m;
+        }
+        else if (syntax.Selector is not null || syntax.Member!.IsEmpty)
+        {
+            priority = Math.Max(priority, 0.5m);
+        }
+
+        alternative = new JNodePatternAlternative(priority, shape, value, member, predicates);
         return true;
     }
 
