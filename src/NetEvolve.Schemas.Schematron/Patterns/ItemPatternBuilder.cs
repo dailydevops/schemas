@@ -184,41 +184,21 @@ internal sealed class ItemPatternBuilder(
             colon < 0 ? null : name.Substring(0, colon),
             colon < 0 ? name : name.Substring(colon + 1)
         );
-        LabeledRecordType type;
-        var resolved = false;
-        try
-        {
-            // The labeled record types of xsl:record-type live in the static context of the binding, not in the bare one of the matcher.
-            var statics =
-                binding is IStaticContextBinding host && host.TryGetStaticContext(scope, out var own) ? own : context;
-            resolved = LabeledRecordTypes.TryResolve(qualified, statics, out type);
-        }
-        catch (NetEvolve.Schemas.XPath.Errors.XPathException)
-        {
-            type = null!;
-        }
-
-        if (!resolved)
+        // The labeled record types of xsl:record-type live in the static context of the binding, not in the bare one of the matcher.
+        LabeledRecordType type = null!;
+        QueryExpression test = null!;
+        if (
+            binding is not IStaticContextBinding host
+            || !host.TryGetStaticContext(scope, out var statics)
+            || !LabeledRecordTypes.TryResolve(qualified, statics, out type)
+            || !binding.TryCompile(". instance of " + name, QueryExpressionKind.Boolean, scope, out test, out _)
+        )
         {
             problem = Unsupported(
                 $"The record pattern names '{name}', which is not a labeled record type in scope (xsl:record-type).",
                 syntax.Offset,
                 "record"
             );
-            return false;
-        }
-
-        if (
-            !binding.TryCompile(
-                ". instance of " + name,
-                QueryExpressionKind.Boolean,
-                scope,
-                out var test,
-                out var found
-            )
-        )
-        {
-            problem = found.At(locator.Locate(syntax.Offset));
             return false;
         }
 
