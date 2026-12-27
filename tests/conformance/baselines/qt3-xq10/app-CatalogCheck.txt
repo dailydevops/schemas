@@ -1,6 +1,4 @@
 app-CatalogCheck/Catalog004
-app-CatalogCheck/Catalog005
-app-CatalogCheck/Catalog006
 app-CatalogCheck/Catalog008
 app-CatalogCheck/Catalog010
 app-CatalogCheck/Catalog011

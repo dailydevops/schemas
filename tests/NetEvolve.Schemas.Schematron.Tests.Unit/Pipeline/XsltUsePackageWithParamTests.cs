@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
+﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
 using System;
 using System.Collections.Generic;
@@ -252,8 +252,20 @@ public class XsltUsePackageWithParamTests
         await AssertFails(StaticParam, Use("<xsl:with-param name=\"p\">5</xsl:with-param>"), "xsl:with-param 'p'");
 
     [Test]
-    public async Task WithParam_WithContent_IsRejectedAndNamed() =>
-        await AssertFails(Param(), Use("<xsl:with-param name=\"p\">5</xsl:with-param>"), "xsl:with-param 'p'");
+    public async Task WithParam_WithContent_GivesTheValue() =>
+        await AssertPasses(Param(), Use("<xsl:with-param name=\"p\">5</xsl:with-param>"), "f:p() = '5'");
+
+    [Test]
+    public async Task WithParam_WithASequenceConstructor_GivesTheSequence() =>
+        await AssertPasses(
+            Param(),
+            Use("<xsl:with-param name=\"p\" as=\"xs:integer*\"><xsl:sequence select=\"(1, 2, 3)\"/></xsl:with-param>"),
+            "count(f:p()) = 3 and sum(f:p()) = 6"
+        );
+
+    [Test]
+    public async Task WithParam_WithAnEmptyBody_GivesTheEmptyString() =>
+        await AssertPasses(Param(), Use("<xsl:with-param name=\"p\"></xsl:with-param>"), "f:p() = ''");
 
     [Test]
     public async Task WithParam_ListedTwice_IsAnError() =>

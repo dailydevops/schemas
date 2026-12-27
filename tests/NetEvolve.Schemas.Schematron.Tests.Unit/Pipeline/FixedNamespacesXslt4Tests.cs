@@ -219,11 +219,42 @@ public class FixedNamespacesXslt4Tests
     }
 
     [Test]
-    public async Task Module_ShadowAttribute_IsReportedAsNotSupported()
+    [Arguments("_fixed-namespaces=\"f=urn:f p\"")]
+    [Arguments("_fixed-namespaces=\"{'f=urn:f'} {'p'}\"")]
+    [Arguments("_fixed-namespaces=\"{'f=urn:f', 'p=urn:p'}\"")]
+    public async Task Module_ShadowAttribute_IsEvaluatedLikeTheAttribute(string root)
     {
-        var failure = Fail(Principal(), Files(("lib.xsl", Module("_fixed-namespaces=\"p\""))));
+        var validator = Build(Principal(), Files(("lib.xsl", Module(root))));
 
-        await Assert.That(Text(failure)).Contains("_fixed-namespaces");
+        await Assert.That(Validate(validator, Instance).IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Module_ShadowAttribute_ListsTheWholeSetOfBindings()
+    {
+        // The prefix p is declared on the element but not listed, so the select cannot use it.
+        var failure = Fail(Principal(), Files(("lib.xsl", Module("_fixed-namespaces=\"{'f=urn:f'}\""))));
+
+        await Assert.That(Text(failure)).Contains("p");
+    }
+
+    [Test]
+    public async Task Module_ShadowAttributeAndAttribute_AreXtse0020()
+    {
+        var failure = Fail(
+            Principal(),
+            Files(("lib.xsl", Module("fixed-namespaces=\"f=urn:f p\" _fixed-namespaces=\"f=urn:f p\"")))
+        );
+
+        await Assert.That(Text(failure)).Contains("XTSE0020");
+    }
+
+    [Test]
+    public async Task Module_ShadowAttributeWithBrokenExpression_IsReported()
+    {
+        var failure = Fail(Principal(), Files(("lib.xsl", Module("_fixed-namespaces=\"{1 +}\""))));
+
+        await Assert.That(failure.Issues).IsNotEmpty();
     }
 
     [Test]

@@ -33,6 +33,22 @@ internal abstract class IdentifierFunction : NodeFunction
             ]
         ) { }
 
+    /// <summary>Reads the node of a call and requires that the root of its tree is a document node.</summary>
+    /// <param name="invocation">The call.</param>
+    /// <returns>The node.</returns>
+    /// <exception cref="XPathException">The root of the node is not a document node (FODC0001).</exception>
+    protected static XPathNode GetRootedNode(ref XPathFunctionCall invocation)
+    {
+        _ = TryGetNode(ref invocation, 1, out var node);
+        var root = node;
+        for (var parent = root.Parent(); !parent.IsEmpty(); parent = root.Parent())
+        {
+            root = parent;
+        }
+
+        return root.Kind == XdmNodeKind.Document ? node : throw XPathErrors.Exception(XPathErrorCodes.FODC0001);
+    }
+
     /// <summary>Creates the list that collects the nodes of a result, bounded by the sequence limit of the context.</summary>
     /// <param name="context">The evaluation context.</param>
     /// <returns>The list; the caller disposes it.</returns>

@@ -170,14 +170,26 @@ public class ForEachGroupSplitMergeTests
         string expected
     ) => await AssertGroups(select, $"merge-when=\"{comparator}\"", expected, $"concat({Members}, ':', {Keys})");
 
-    // Limitation: the seam of the binding cannot carry a position or a size without a context item, so the context position and the
-    // context size of the draft are not observable; they are the dynamic error XPDY0002, as every other use of the absent focus.
+    // The focus of the condition: no context item, the position of the first group of the pair, and the number of groups. After a
+    // merge both are the ones of the reduced list of groups.
     [Test]
-    [Arguments("last() = 3")]
-    [Arguments("position() = 1")]
-    public async Task MergeWhen_Expression_HasNoFocusAtAll_SoPositionAndSizeAreAnError(string comparator)
+    [Arguments("(1, 2, 3)", "last() = 3", "1 2|3")]
+    [Arguments("(1, 2, 3, 4)", "position() = 2", "1|2 3 4")]
+    [Arguments("(1, 2, 3, 4, 5)", "position() = last() - 1", "1 2 3 4 5")]
+    [Arguments("(1, 2, 3)", "(1 to 3)[. = position()] = 3 and position() = 1 and last() = 3", "1 2|3")]
+    [Arguments("(1, 2, 3)", "let $p := position#0, $l := last#0 return $p() = 1 and $l() = 3", "1 2|3")]
+    public async Task MergeWhen_Expression_HasPositionAndSizeOfTheGroups(
+        string select,
+        string comparator,
+        string expected
+    ) => await AssertGroups(select, $"merge-when=\"{comparator}\"", expected);
+
+    [Test]
+    [Arguments(".")]
+    [Arguments("self::node()")]
+    public async Task MergeWhen_Expression_WithAFocus_StillHasNoContextItem(string comparator)
     {
-        var result = Validate(Inline("xslt4", Group("(1, 2, 3)", $"merge-when=\"{comparator}\""), "x"), Document);
+        var result = Validate(Inline("xslt4", Group("(1, 2)", $"merge-when=\"{comparator}\""), "x"), Document);
 
         await Assert.That(result.IsValid).IsFalse();
         await Assert.That(result.Issues[0].Constraint).IsEqualTo("XPDY0002");

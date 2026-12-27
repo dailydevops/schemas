@@ -41,6 +41,7 @@ public sealed class XPathStaticContext
         StaticBase = builder.StaticBase;
         DefaultElementNamespace = builder.DefaultElementNamespace;
         AnyElementNamespace = builder.AnyElementNamespace;
+        UndeclaredNodeTypeNames = builder.UndeclaredNodeTypeNames;
         DefaultFunctionNamespace = builder.DefaultFunctionNamespace;
         FunctionResolver = builder.FunctionResolver;
         MaxRecursionDepth = builder.MaxRecursionDepth ?? DefaultMaxRecursionDepth;
@@ -109,6 +110,9 @@ public sealed class XPathStaticContext
     /// XML Schema namespace (the value <c>##any</c> of the XSLT 4.0 attribute <c>xpath-default-namespace</c>). Host code of this assembly family sets it.
     /// </summary>
     internal bool AnyElementNamespace { get; }
+
+    // XQuery only: an unknown type name in element(N, T) or attribute(N, T) is XPST0008 instead of XPST0051.
+    internal bool UndeclaredNodeTypeNames { get; }
 
     /// <summary>Gets the deepest nesting the compiler accepts; the parser rejects a deeper expression with XPST0003, and, when it was set, the lowering and the evaluation recurse under the same bound.</summary>
     /// <remarks>The default is 100, the bound of the parser; until it is set, the lowering and the evaluation keep their own default depth.</remarks>
@@ -263,6 +267,7 @@ public sealed class XPathStaticContext
             StaticBase = source.StaticBase;
             DefaultElementNamespace = source.DefaultElementNamespace;
             AnyElementNamespace = source.AnyElementNamespace;
+            UndeclaredNodeTypeNames = source.UndeclaredNodeTypeNames;
             DefaultFunctionNamespace = source.DefaultFunctionNamespace;
             FunctionResolver = source.FunctionResolver;
             MaxRecursionDepth = source.HasRecursionDepth ? source.MaxRecursionDepth : null;
@@ -289,6 +294,8 @@ public sealed class XPathStaticContext
         internal string? DefaultElementNamespace { get; private set; }
 
         internal bool AnyElementNamespace { get; private set; }
+
+        internal bool UndeclaredNodeTypeNames { get; private set; }
 
         internal string DefaultFunctionNamespace { get; private set; }
 
@@ -400,6 +407,14 @@ public sealed class XPathStaticContext
         {
             DefaultElementNamespace = null;
             AnyElementNamespace = true;
+            return this;
+        }
+
+        /// <summary>Raises XPST0008, as XQuery does, for an unknown type name in an element or attribute test.</summary>
+        /// <returns>This builder.</returns>
+        internal Builder WithUndeclaredNodeTypeNames()
+        {
+            UndeclaredNodeTypeNames = true;
             return this;
         }
 

@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Pipeline;
+﻿namespace NetEvolve.Schemas.Schematron.Pipeline;
 
 using System;
 using System.Collections.Generic;
@@ -21,6 +21,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -138,6 +139,7 @@ internal sealed class XsltDeclarations
         var seen = new HashSet<(XPathQName Name, int Arity)>();
         foreach (var declaration in modules.Declarations)
         {
+            var parameters = new List<KeywordParameter>();
             if (
                 string.Equals(declaration.Owner, owner, StringComparison.Ordinal)
                 && !XsltPackageViews.IsOriginal(owner)
@@ -150,7 +152,8 @@ internal sealed class XsltDeclarations
                     out var minArity,
                     binding,
                     scopes.Scope(declaration.Element),
-                    modules.Statics
+                    modules.Statics,
+                    parameters
                 )
             )
             {
@@ -159,7 +162,7 @@ internal sealed class XsltDeclarations
                 {
                     if (seen.Add((name, supplied)))
                     {
-                        functions.Add(new XsltUserFunction(name, supplied, owner));
+                        functions.Add(new XsltUserFunction(name, supplied, owner, parameters));
                     }
                 }
             }
@@ -223,9 +226,11 @@ internal sealed class XsltDeclarations
         }
 
         // The linker reads a function of a package by name and arity; the arity range is read again here, where the binding is known.
-        var minimums = new Dictionary<(string Owner, XPathQName Name, int Arity), int>();
+        var minimums =
+            new Dictionary<(string Owner, XPathQName Name, int Arity), (int Min, List<KeywordParameter> Parameters)>();
         foreach (var declaration in modules.Declarations)
         {
+            var declaredParameters = new List<KeywordParameter>();
             if (
                 XsltElementReader.IsXslt(declaration.Element.Node, "function")
                 && XsltFunctionInstruction.TryReadSignature(
@@ -236,11 +241,12 @@ internal sealed class XsltDeclarations
                     out var declaredMin,
                     binding,
                     scopes.Scope(declaration.Element),
-                    modules.Statics
+                    modules.Statics,
+                    declaredParameters
                 )
             )
             {
-                minimums[(declaration.Owner, declared, declaredArity)] = declaredMin;
+                minimums[(declaration.Owner, declared, declaredArity)] = (declaredMin, declaredParameters);
             }
         }
 
@@ -252,13 +258,13 @@ internal sealed class XsltDeclarations
             }
 
             var min = minimums.TryGetValue((component.Owner, component.Name, component.Arity), out var found)
-                ? found
+                ? found.Min
                 : component.Arity;
             for (var supplied = min; supplied <= component.Arity; supplied++)
             {
                 if (seen.Add((component.Name, supplied)))
                 {
-                    functions.Add(new XsltUserFunction(component.Name, supplied, component.Owner));
+                    functions.Add(new XsltUserFunction(component.Name, supplied, component.Owner, found.Parameters));
                 }
             }
         }
@@ -651,8 +657,18 @@ internal sealed class XsltDeclarations
         var next = Math.Max(plan.SlotCount, Math.Max(tables.Functions.SlotEnd, tables.Templates.SlotEnd));
         var ok = true;
         var aliases = AliasesOf(modules);
-        foreach (var declaration in modules.Declarations)
+        foreach (var written in modules.Declarations)
         {
+            // The content of an xsl:with-param of an xsl:use-package is the body of the parameter it supplies (#2900).
+            var declaration = written.Supply is { } supplied
+                ? new XsltModuleDeclaration(
+                    supplied,
+                    written.SystemId,
+                    written.Precedence,
+                    written.FirstImported,
+                    written.SupplyOwner
+                )
+                : written;
             if (!TryFindContentGlobal(declaration, tables, plan, out var slot))
             {
                 continue;
@@ -813,8 +829,11 @@ internal sealed class XsltDeclarations
         slot = -1;
         var element = declaration.Element;
         if (
-            !(XsltElementReader.IsXslt(element.Node, "variable") || XsltElementReader.IsXslt(element.Node, "param"))
-            || !XsltGlobalCompile.IsTopLevel(element)
+            !(
+                XsltElementReader.IsXslt(element.Node, "variable")
+                || XsltElementReader.IsXslt(element.Node, "param")
+                || XsltElementReader.IsXslt(element.Node, "with-param")
+            ) || !XsltGlobalCompile.IsTopLevel(element)
         )
         {
             return false;
@@ -1194,6 +1213,20 @@ internal sealed class XsltDeclarations
                     Scope(schema, element, []),
                     new XsltModuleProblemSink(sink, systemId),
                     out excluded
+                )
+            : null;
+
+    // The shadow attributes of a module root (#3035) are evaluated on the binding the schema names, before the module is linked. The
+    // root has no preceding declaration, so no static parameter or variable is in scope; the bindings in scope at the root apply.
+    internal static XsltRootShadow? RootShadow(SchematronSchema schema) =>
+        PipelineBindings.Registry.TryResolve(schema, out var binding, out _)
+            ? (XPathNode root, string? systemId, IProblemSink sink) =>
+                XsltShadowAttributes.TryApply(
+                    root,
+                    binding,
+                    Scope(schema, root, []),
+                    new XsltModuleProblemSink(sink, systemId),
+                    null
                 )
             : null;
 

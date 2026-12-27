@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Types;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -157,6 +158,63 @@ internal sealed class SequenceTypeMatcher
         }
 
         return true;
+    }
+
+    /// <summary>Applies the coercion rule for JNodes (XPath 4.0, Coercion Rules): a JNode that does not match the item type is replaced by the items of its value.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
+    /// <param name="replaced">The value with each such JNode replaced; <see langword="default"/> when no JNode was replaced.</param>
+    /// <returns><see langword="true"/> when at least one JNode was replaced.</returns>
+    public bool TryReplaceJNodes(in XdmSequence value, IXdmTypeAnnotationSource annotations, out XdmSequence replaced)
+    {
+        replaced = default;
+        if (_emptySequence)
+        {
+            return false;
+        }
+
+        var count = value.Count;
+        var found = false;
+        for (var i = 0; i < count; i++)
+        {
+            found |= value[i].IsJNode;
+        }
+
+        if (!found)
+        {
+            return false;
+        }
+
+        XmlTree? tree = null;
+        XPathNodeMatcher bound = default;
+        var items = new List<XdmItem>(count);
+        var changed = false;
+        for (var i = 0; i < count; i++)
+        {
+            var item = value[i];
+            if (item.IsJNode && !_item.Matches(item, annotations, ref tree, ref bound))
+            {
+                _ = item.TryGetJNode(out var jnode);
+                var inner = jnode.Value;
+                for (var j = 0; j < inner.Count; j++)
+                {
+                    items.Add(inner[j]);
+                }
+
+                changed = true;
+            }
+            else
+            {
+                items.Add(item);
+            }
+        }
+
+        if (changed)
+        {
+            replaced = XdmSequence.Create(items.ToArray());
+        }
+
+        return changed;
     }
 
     private bool CountMatches(int count) =>

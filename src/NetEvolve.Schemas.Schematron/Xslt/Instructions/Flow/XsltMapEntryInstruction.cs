@@ -56,6 +56,8 @@ internal sealed class XsltMapEntryInstruction : IXsltInstruction
             QueryExpressionKind.Value,
             out var key
         );
+        // The key as written, to tell a JNode from an atomic value before data() atomizes it (decision 4 of #3011: a JNode is no map key).
+        ok &= FlowCompile.TryCompileExpression(context, $"({keyText})", QueryExpressionKind.Value, out var rawKey);
         QueryExpression? select = null;
         XsltBodyExecutable? body = null;
         var slotEnd = context.Scope.VariableNames.Count;
@@ -74,6 +76,7 @@ internal sealed class XsltMapEntryInstruction : IXsltInstruction
         }
 
         executable = new XsltMapEntryExecutable(
+            rawKey!,
             key!,
             select,
             body,

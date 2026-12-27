@@ -8,7 +8,7 @@ internal sealed class JNodeType : ItemType
     /// <summary>Initializes a new instance of the <see cref="JNodeType"/> class.</summary>
     /// <param name="location">The source location.</param>
     /// <param name="keySelector">The kind of the first argument.</param>
-    /// <param name="key">The constant of <see cref="JNodeKeySelector.Constant"/>, a string or numeric literal; otherwise <see langword="null"/>.</param>
+    /// <param name="key">The constant of <see cref="JNodeKeySelector.Constant"/>, a string, numeric, boolean (<c>true()</c>, <c>false()</c>), or QName literal; otherwise <see langword="null"/>.</param>
     /// <param name="valueType">The sequence type that the value has to match; <see langword="null"/> for none.</param>
     public JNodeType(SourceSpan location, JNodeKeySelector keySelector, Expression? key, SequenceType? valueType)
         : base(location)

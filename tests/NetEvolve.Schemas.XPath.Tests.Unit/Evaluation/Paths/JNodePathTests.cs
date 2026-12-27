@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Delta3;
 
 /// <summary>
 /// Axes, selectors, and the path operator over JNodes (XPath 4.0; qt4cg/qtspecs commit f0c99407, 2026-12-15), on synthetic maps and
-/// arrays. The assertions read the nodes through <c>jkey()</c> and <c>jvalue()</c>: atomization of a JNode is a later slice of #3011.
+/// arrays. The assertions read the nodes through <c>jkey()</c> and <c>jvalue()</c>.
 /// </summary>
 public class JNodePathTests
 {
@@ -261,6 +261,12 @@ public class JNodePathTests
     [Test]
     // jnode(...) as a node test selects the JNodes that match the type; xnode() matches none.
     [Arguments(M + "/jnode('a') ! jvalue()", "1")]
+    [Arguments("map { true(): 1, false(): 2, 'a': 3 }/jnode(true()) ! jvalue()", "1")]
+    [Arguments("map { true(): 1, false(): 2, 'a': 3 }/jnode(false(), xs:integer) ! jvalue()", "2")]
+    [Arguments("count(map { true(): 1, 'true': 2 }/jnode(true()))", "1")]
+    [Arguments("map { #a: 1, 'a': 2, #p:b: 3 }/jnode(#a) ! jvalue()", "1")]
+    [Arguments("map { #a: 1, 'a': 2, #p:b: 3 }/jnode(#Q{urn:p}b) ! jvalue()", "3")]
+    [Arguments("map { #a: 1, 'a': 2 }/jnode(#c) ! jvalue()", "")]
     [Arguments(M + "/jnode(*, map(*)) ! jkey()", "b")]
     [Arguments(M + "/child::jnode(a, xs:integer) ! jvalue()", "1")]
     [Arguments(M + "/jnode() ! jkey()", "a|b|e")]

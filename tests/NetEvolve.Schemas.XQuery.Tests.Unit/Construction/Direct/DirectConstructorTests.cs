@@ -134,6 +134,30 @@ public class DirectConstructorTests
     }
 
     [Test]
+    [Arguments("preserve, no-inherit")]
+    [Arguments("preserve, inherit")]
+    public async Task NestedElement_DoesNotInheritTheNamespacesThatOnlyTheParentNameAndAttributesUse(string modes)
+    {
+        var (node, code) = EvalNode(
+            "declare namespace a = \"urn:a\"; declare namespace b = \"urn:b\"; declare copy-namespaces "
+                + modes
+                + "; <a:outer b:attr=\"1\" xmlns:c=\"urn:c\"><inner/></a:outer>"
+        );
+
+        await Assert.That(code).IsEqualTo(string.Empty);
+
+        var outer = node!.Value.InScope();
+        await Assert.That(outer).Contains("a=urn:a");
+        await Assert.That(outer).Contains("b=urn:b");
+        await Assert.That(outer).Contains("c=urn:c");
+
+        var inner = node.Value.FirstChild.InScope();
+        await Assert.That(inner).Contains("c=urn:c");
+        await Assert.That(inner).DoesNotContain("a=urn:a");
+        await Assert.That(inner).DoesNotContain("b=urn:b");
+    }
+
+    [Test]
     public async Task NamespaceDeclarationAttribute_WithoutUse_StaysInTheInScopeNamespaces()
     {
         var (node, code) = EvalNode("<a xmlns:unused=\"urn:u\"/>");

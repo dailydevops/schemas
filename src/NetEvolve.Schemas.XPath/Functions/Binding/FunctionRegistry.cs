@@ -164,7 +164,7 @@ internal sealed class FunctionRegistry
             ParseXmlFunction => new ParseXmlFunction(context.StaticBase),
             ParseXmlFragmentFunction => new ParseXmlFragmentFunction(context.StaticBase),
             TransformFunction => new TransformFunction(context.StaticBase),
-            DocFunction => new DocFunction(context.StaticBase),
+            DocFunction doc => new DocFunction(doc.TakesOptions, context.StaticBase),
             DocAvailableFunction => new DocAvailableFunction(context.StaticBase),
             CollectionFunction => new CollectionFunction(context.StaticBase),
             UriCollectionFunction => new UriCollectionFunction(context.StaticBase),

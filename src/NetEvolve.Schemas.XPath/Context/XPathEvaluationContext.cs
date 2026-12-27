@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -168,6 +169,9 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <summary>Gets or sets the number of evaluation levels that the calls of function items in progress have taken: one per call plus the depth of its body. The call depth and the depth of the bodies multiply, so this sum is bounded as well.</summary>
     internal long FrameDepth { get; set; }
 
+    /// <summary>Gets or sets the call in tail position that the running function body left behind, with its converted arguments; the caller of the body runs it.</summary>
+    internal (XPathFunction Function, XdmSequence[] Arguments)? TailCall { get; set; }
+
     /// <summary>Gets the context item; <see langword="null"/> when the focus is absent.</summary>
     /// <exception cref="XPathException">The context value is a sequence that is not a single item (XPTY0004).</exception>
     internal XdmItem? ContextItem =>
@@ -280,6 +284,21 @@ public sealed class XPathEvaluationContext : IDisposable
         Focus = new XPathFocus(item, position, position, _lazySize);
     }
 
+    /// <summary>
+    /// Sets a focus with a position and a size but without a context item (XSLT 4.0, the condition of <c>merge-when</c>): the context
+    /// item stays absent, <c>fn:position</c> and <c>fn:last</c> answer.
+    /// </summary>
+    /// <param name="position">The one-based position.</param>
+    /// <param name="size">The size, at least <paramref name="position"/>.</param>
+    internal void SetPositionWithoutItem(int position, int size)
+    {
+        ThrowIfDisposed();
+        ArgumentOutOfRangeException.ThrowIfLessThan(position, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(size, position);
+
+        Focus = new XPathFocus(null, position, size);
+    }
+
     /// <summary>Clears the focus, the variables, and the host slots; the resource resolver and the limits stay.</summary>
     /// <exception cref="ObjectDisposedException">The context is disposed.</exception>
     public void Reset()
@@ -289,6 +308,7 @@ public sealed class XPathEvaluationContext : IDisposable
         Focus = default;
         CallDepth = 0;
         FrameDepth = 0;
+        TailCall = null;
         _currentDateTime = null;
         Variables.Clear();
         Host.Clear();

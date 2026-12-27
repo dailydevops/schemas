@@ -149,6 +149,12 @@ internal static class FunctionItemLowerings
         {
             switch (argument)
             {
+                case KeywordArgument { Value: ArgumentPlaceholder } keyword:
+                    throw XPathErrors.Exception(
+                        XPathErrorCodes.XPST0003,
+                        keyword.Location.Offset,
+                        keyword.Location.Length
+                    );
                 case KeywordArgument keyword:
                     names.Add(keyword.Name.LocalName);
                     values.Add(context.Lower(keyword.Value));

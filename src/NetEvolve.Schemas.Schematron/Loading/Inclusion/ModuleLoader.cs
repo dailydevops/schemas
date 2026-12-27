@@ -36,6 +36,8 @@ using NetEvolve.Schemas.XPath.XInclude;
 internal sealed class ModuleLoader : IModuleLoader
 {
     private readonly IncludeFetcher _fetcher;
+    private const string ArchiveScheme = "jar:";
+
     private long _totalSize;
 
     internal ModuleLoader(IResourceResolver resolver, ValidationLimits limits)
@@ -56,6 +58,21 @@ internal sealed class ModuleLoader : IModuleLoader
         cancellationToken.ThrowIfCancellationRequested();
 
         module = default;
+
+        // Slice 1 of #3078: a module of an archive has the base 'jar:<archive>!/<entry>', which the resolver never receives.
+        if (
+            reference.BaseUri?.StartsWith(ArchiveScheme, StringComparison.Ordinal) == true
+            && !UriReference.IsAbsolute(reference.Href)
+        )
+        {
+            problem = new SchematronProblem(
+                SchematronDiagnosticCodes.XsltUnsupported,
+                $"The relative reference '{reference.Href}' inside an archived package is not supported.",
+                reference.Location
+            );
+            return false;
+        }
+
         if (
             _fetcher.TryFetch(
                 reference.Href,
@@ -66,7 +83,33 @@ internal sealed class ModuleLoader : IModuleLoader
                 out var systemId,
                 out problem
             ) != FetchStatus.Found
-            || !IncludeFetcher.TryParse(
+        )
+        {
+            return false;
+        }
+
+        if (reference.ArchiveEntry is { } entry)
+        {
+            if (
+                !ArchiveEntryReader.TryRead(
+                    content,
+                    entry,
+                    systemId,
+                    _fetcher.Limits,
+                    reference.Location,
+                    out content,
+                    out problem
+                )
+            )
+            {
+                return false;
+            }
+
+            systemId = ArchiveScheme + systemId + "!/" + entry;
+        }
+
+        if (
+            !IncludeFetcher.TryParse(
                 content.Span,
                 "module",
                 systemId,

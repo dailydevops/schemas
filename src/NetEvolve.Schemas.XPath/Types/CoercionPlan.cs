@@ -148,6 +148,12 @@ internal sealed class CoercionPlan
             return value;
         }
 
+        // A JNode that is not an instance is replaced by the items of its value, which are then coerced (XPath 4.0, Coercion Rules).
+        if (_matcher.TryReplaceJNodes(value, annotations, out var replaced))
+        {
+            return Coerce(replaced, annotations, limits);
+        }
+
         if (_shape == Shape.Plain)
         {
             return FunctionConversion.Convert(value, _conversion, annotations, limits);

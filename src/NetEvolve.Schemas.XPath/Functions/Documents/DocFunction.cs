@@ -5,11 +5,14 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>fn:doc($uri as xs:string?) as document-node()?</c> (Functions and Operators 1.0, 15.5.4): the document that the reference names,
+/// <c>fn:doc($uri as xs:string?[, $options as map(*)?]) as document-node()?</c> (Functions and Operators 1.0, 15.5.4): the document that the reference names,
 /// loaded through the resolver of the evaluation context and pooled, so the same absolute URI gives the identical node. The empty
 /// sequence gives the empty sequence.
 /// </summary>
@@ -17,8 +20,11 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Errors: FODC0005 for a reference that is no URI reference or has a fragment identifier; FODC0002 when the resource cannot be
 /// retrieved: the context has no resolver, the resolver denies or does not know the resource, the reference is relative and the
-/// function holds no absolute static base URI, the resource exceeds the size limit, or it is not well formed. The default resolver
-/// denies every URI, so nothing is accessed.
+/// function holds no absolute static base URI, the resource exceeds the size limit, it is not well formed, or the options of the load
+/// cannot be met (an <c>xi:include</c> target needs <c>trust-external</c>). The default resolver denies every URI, so nothing is accessed.
+/// The two-argument form (XPath 4.0 only) reads the option map into <see cref="XPathDocumentLoadOptions"/>
+/// (<see cref="DocumentLoadOptionReader"/>): XPTY0004 for an invalid key or value, FODC0008 for an <c>xsd-validation</c> value that is no
+/// mode, and FODC0009 for a mode that asks for validation.
 /// </para>
 /// <para>
 /// Limitations: the document is loaded with the reader options the function holds, which are the secure defaults for the one in the
@@ -28,23 +34,63 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class DocFunction : DocumentFunction
 {
+    private readonly bool _withOptions;
+
     /// <summary>Initializes a new instance of the <see cref="DocFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
     /// <param name="options">The reader options, <see langword="null"/> for the secure defaults.</param>
     public DocFunction(StaticBase staticBaseUri = default, XmlReaderOptions? options = null)
-        : base("doc", 1, 1, [OptionalString], staticBaseUri, options) { }
+        : this(false, staticBaseUri, options) { }
+
+    /// <summary>Initializes a new instance of the <see cref="DocFunction"/> class.</summary>
+    /// <param name="withOptions"><see langword="true"/> for the two-argument form with the option map, which exists from XPath 4.0 on.</param>
+    /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
+    /// <param name="options">The reader options, <see langword="null"/> for the secure defaults.</param>
+    public DocFunction(bool withOptions, StaticBase staticBaseUri = default, XmlReaderOptions? options = null)
+        : base(
+            "doc",
+            withOptions ? 2 : 1,
+            withOptions ? 2 : 1,
+            withOptions
+                ? [OptionalString, new XPathParameterType(XPathItemType.Item, Occurrence.ZeroOrOne)]
+                : [OptionalString],
+            staticBaseUri,
+            options
+        ) => _withOptions = withOptions;
+
+    /// <summary>Gets a value indicating whether this is the two-argument form with the option map.</summary>
+    internal bool TakesOptions => _withOptions;
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">The reference is no URI (FODC0005) or the resource cannot be retrieved (FODC0002).</exception>
+    public override XPathVersionMask Versions => _withOptions ? XPathVersionMask.V40 : XPathVersionMask.All;
+
+    /// <inheritdoc />
+    /// <exception cref="XPathException">The reference is no URI (FODC0005), the resource cannot be retrieved (FODC0002), or an option is invalid (XPTY0004, FODC0008) or unsupported (FODC0009).</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var argument = invocation.Arguments[0];
         if (argument.IsEmpty)
         {
+            if (_withOptions && !invocation.Arguments[1].IsEmpty && !XdmMap.TryRead(invocation.Arguments[1], out _))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+
             return XPathEvaluationStatus.Ok;
         }
 
-        var status = TryLoad(invocation.Context, Text(argument), out var tree);
+        var loadOptions = XPathDocumentLoadOptions.Default;
+        if (_withOptions && !invocation.Arguments[1].IsEmpty)
+        {
+            if (!XdmMap.TryRead(invocation.Arguments[1], out var map))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+
+            loadOptions = DocumentLoadOptionReader.Read(map!, false, out _);
+        }
+
+        var status = TryLoad(invocation.Context, Text(argument), loadOptions, out var tree);
         if (status != DocumentStatus.Loaded)
         {
             throw XPathErrors.Exception(

@@ -51,7 +51,10 @@ internal static class XQueryParser
             var prolog = ReadPrologDeclarations(cursor);
 
             // The prolog is checked and applied before the body is read, so that its static errors win over the errors of a body that needs features of other work packages.
-            var applied = PrologProcessor.Process(prolog, context ?? XPathStaticContext.Default);
+            var caller = context ?? XPathStaticContext.Default;
+            var host = caller.ToBuilder().WithUndeclaredNodeTypeNames().Build();
+            DirectConstructorSettings.Copy(caller, host);
+            var applied = PrologProcessor.Process(prolog, host);
             var variables = GlobalVariables.Declare(prolog, applied.StaticContext);
 
             // The functions are declared before the body is read, so that their static errors win, and the calls of the module resolve them through the context.

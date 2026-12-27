@@ -88,7 +88,12 @@ internal sealed class XsltFunctionScope
         StaticContext = statics
             .ToBuilder()
             .WithLibrary(new XPathFunctionLibrary("xslt-core", CoreFunctions))
-            .WithLibrary(new XPathFunctionLibrary("xslt-documents", XsltDocumentFunctions.Create(statics.StaticBase)))
+            .WithLibrary(
+                new XPathFunctionLibrary(
+                    "xslt-documents",
+                    XsltDocumentFunctions.Create(statics.StaticBase, QueryBindingNames.IsXslt4(binding.Name))
+                )
+            )
             .Build();
     }
 
