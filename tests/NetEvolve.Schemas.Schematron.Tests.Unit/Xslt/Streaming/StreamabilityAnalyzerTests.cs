@@ -378,6 +378,77 @@ public class StreamabilityAnalyzerTests
     }
 
     [Test]
+    [Arguments("'a' || 'b'", false)]
+    [Arguments("@id || 'b'", false)]
+    [Arguments("item || 'b'", true)]
+    [Arguments("(1, count(item))", true)]
+    [Arguments("($v)[1]", false)]
+    [Arguments("($v)[..]", false)]
+    [Arguments("$v/a", false)]
+    [Arguments("$v/a/b", false)]
+    [Arguments("count(item)/string()", true)]
+    [Arguments("$v/string()", false)]
+    [Arguments("self::item", false)]
+    [Arguments("self::item[@id]", false)]
+    [Arguments("sum(item/@price, 0)", true)]
+    [Arguments("name(@a)", false)]
+    public async Task Expression_AdditionalStreamableShapes_AreRecognized(string text, bool consuming)
+    {
+        var result = StreamabilityAnalyzer.AnalyzeExpression(text, StreamPosture.Striding);
+
+        await Assert.That(result.IsStreamable).IsTrue();
+        await Assert.That(result.Sweep).IsEqualTo(consuming ? StreamSweep.Consuming : StreamSweep.Motionless);
+    }
+
+    [Test]
+    [Arguments("(.., 1)")]
+    [Arguments("(item, 1)")]
+    [Arguments("(..)[1]")]
+    [Arguments("($v)[my:f()]")]
+    [Arguments("count()")]
+    [Arguments("sum(item/@price, item)")]
+    [Arguments("sum(item/@price, ..)")]
+    [Arguments("name(@a, @b)")]
+    [Arguments("name(..)")]
+    [Arguments("name(item)")]
+    [Arguments("element(foo)")]
+    [Arguments("item/element(foo, xs:string)")]
+    [Arguments("namespace::p")]
+    [Arguments("$v/..[my:f()]")]
+    [Arguments("my:f(1)")]
+    [Arguments("a/@b/x")]
+    public async Task Expression_AdditionalRejectedShapes_AreNotStreamable(string text)
+    {
+        var result = StreamabilityAnalyzer.AnalyzeExpression(text, StreamPosture.Striding);
+
+        await Assert.That(result.IsStreamable).IsFalse();
+        await Assert.That(result.Reason).IsNotNull();
+    }
+
+    [Test]
+    [Arguments("(item | part)")]
+    [Arguments("item[(@a)]")]
+    [Arguments("item[@a = 'x' or not(@b)]")]
+    [Arguments("item[@a/x]", false)]
+    [Arguments("item[element(foo)]", false)]
+    [Arguments("element(foo)", false)]
+    [Arguments("item[1 + 1]", false)]
+    [Arguments("item[()]", false)]
+    [Arguments("item[($v)]", false)]
+    [Arguments("item[$v/string()]", false)]
+    [Arguments("item//part[@a]", true)]
+    [Arguments("item/descendant-or-self::part", false)]
+    [Arguments("item/descendant-or-self::node()[@a]/part", false)]
+    [Arguments("namespace::p", false)]
+    [Arguments("following::item", false)]
+    public async Task Pattern_AdditionalShapes_AreClassified(string text, bool streamable = true)
+    {
+        var result = StreamabilityAnalyzer.AnalyzePattern(text);
+
+        await Assert.That(result.IsStreamable).IsEqualTo(streamable);
+    }
+
+    [Test]
     public async Task Analysis_StreamableAndNotStreamable_AreDistinguishable()
     {
         var ok = StreamAnalysis.Streamable(StreamPosture.Crawling, StreamSweep.Consuming);
