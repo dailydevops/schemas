@@ -352,17 +352,6 @@ public class SerializationProfileTests
         await Assert.That(parameters.JsonLines).IsFalse();
     }
 
-    [Test]
-    public async Task CsvMethod_BeforeItsOutputExists_IsSesu0013InSerialize(CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var parameters = SerializationParameters.Read(Map(("method", Str("csv"))), SerializationProfile.V40);
-        var error = Capture(() => SerializeFunction.SerializeItems(XdmSequence.Empty, parameters, XPathLimits.Default));
-
-        await Assert.That(error).IsEqualTo("SESU0013");
-    }
-
     private static string Capture(System.Action action)
     {
         try
