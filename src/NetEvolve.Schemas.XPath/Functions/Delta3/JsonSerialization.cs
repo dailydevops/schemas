@@ -139,13 +139,21 @@ internal static class JsonSerialization
         public void WriteItem(in XdmItem item, int depth)
         {
             _limits.ThrowIfTooDeep(depth, NoLocation);
-            if (item.IsJNode)
+            // A JNode is written as its value. A loop, so that a JNode that wraps a JNode adds no level of indentation or recursion.
+            var current = item;
+            while (current.TryGetJNode(out var jnode))
             {
-                // Limitation: decision 5 of #3011 serializes a JNode as its value under the JSON method; that is slice 6.
-                throw SerializeErrors.NotSerializable();
+                var value = jnode.Value;
+                if (value.Count != 1)
+                {
+                    WriteSequence(in value, depth);
+                    return;
+                }
+
+                current = value[0];
             }
 
-            if (item.TryGetFunction(out var function))
+            if (current.TryGetFunction(out var function))
             {
                 switch (function)
                 {
@@ -160,10 +168,10 @@ internal static class JsonSerialization
                 }
             }
 
-            if (item.TryGetNode(out _))
+            if (current.TryGetNode(out _))
             {
                 var text = SerializeFunction.SerializeItems(
-                    XdmSequence.Create(item),
+                    XdmSequence.Create(current),
                     SerializationParameters.ForNode(_parameters.JsonNodeOutputMethod),
                     _limits
                 );
@@ -171,7 +179,7 @@ internal static class JsonSerialization
                 return;
             }
 
-            WriteAtomic(in item);
+            WriteAtomic(in current);
         }
 
         private void WriteAtomic(in XdmItem item)
