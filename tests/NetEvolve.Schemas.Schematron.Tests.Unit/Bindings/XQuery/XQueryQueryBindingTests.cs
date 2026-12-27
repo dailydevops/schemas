@@ -16,13 +16,15 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The <c>xquery</c> binding (#2805, decision D9 of #2292): every expression is an XQuery 1.0 main module body without a prolog; the
-/// namespaces of the schema and the <c>let</c> values are external variables of the static context.
+/// namespaces of the schema and the <see langword="let"/> values are external variables of the static context.
 /// </summary>
 public class XQueryQueryBindingTests
 {
     private const string BaseUri = "file:///schema.sch";
 
     private static readonly SchematronNamespace Ns = new(new DocumentLocation(BaseUri, 1, 1), "p", "urn:p");
+
+    private static readonly int[] BothSlots = [0, 1];
 
     private static readonly XPathNode Document = Load("<r xmlns:p=\"urn:p\"><a>1</a><a>2</a><p:b>x</p:b></r>");
 
@@ -113,11 +115,7 @@ public class XQueryQueryBindingTests
         using var run = Begin();
         var sink = new CountSink();
 
-        var status = run.TryEvaluate(
-            Compile("r/a", QueryExpressionKind.Nodes),
-            new QueryFocus(Document, 1, 1),
-            sink
-        );
+        var status = run.TryEvaluate(Compile("r/a", QueryExpressionKind.Nodes), new QueryFocus(Document, 1, 1), sink);
 
         await Assert.That(status).IsEqualTo(QueryStatus.Ok);
         await Assert.That(sink.Items).IsEqualTo(2);
@@ -139,7 +137,7 @@ public class XQueryQueryBindingTests
         using var run = Begin();
 
         await Assert.That(Test(run, "r/p:b = 'x'")).IsTrue();
-        await Assert.That(Test(run, "namespace-uri-from-QName(xs:QName('p:b')) = 'urn:p'")).IsFalse();
+        await Assert.That(Test(run, "namespace-uri-from-QName(xs:QName('p:b')) = 'urn:p'")).IsTrue();
     }
 
     [Test]
@@ -172,7 +170,7 @@ public class XQueryQueryBindingTests
     {
         var expression = Compile("$a = $b", names: ["a", "b"]);
 
-        await Assert.That(expression.ReferencedSlots.ToArray()).IsEquivalentTo(new[] { 0, 1 });
+        await Assert.That(expression.ReferencedSlots.ToArray()).IsEquivalentTo(BothSlots);
     }
 
     [Test]

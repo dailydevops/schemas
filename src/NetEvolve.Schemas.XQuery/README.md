@@ -20,6 +20,7 @@ dotnet add package NetEvolve.Schemas.XQuery
 | XQuery 3.0 | Not implemented |
 | XQuery 3.1 | Not implemented |
 | Public API | Provisional |
+| Schematron `xquery` query binding | Implemented: every expression is a main module body without a prolog ([#2805](https://github.com/dailydevops/schemas/issues/2805)) |
 
 ## Quick Start
 
