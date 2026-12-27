@@ -65,3 +65,6 @@ that is an `xs:QName` in a namespace is ignored. Every option set has its own po
 serves, and `xinclude` fetches a target only under `trust-external`. A load that the options make impossible is FODC0002 (the draft's
 FODC0007, FODC0013, and FODC0016 are not told apart yet). Under the `xslt4` binding of Schematron, `document($uris, $options)` takes the
 same map plus `base-uri` and applies it to every reference, and `doc` has the same two-argument form; the other bindings are unchanged.
+
+`use-xsi-schema-location` is accepted and has no effect: it applies only when XSD validation takes place on load, which is not offered
+(tracked in [#3145](https://github.com/dailydevops/schemas/issues/3145)).
