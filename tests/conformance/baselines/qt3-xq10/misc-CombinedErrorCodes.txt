@@ -1,5 +1,4 @@
 misc-CombinedErrorCodes/XQST0046_01
-misc-CombinedErrorCodes/XQST0046_09
 misc-CombinedErrorCodes/XQTY0086_1
 misc-CombinedErrorCodes/XQTY0086_2
 misc-CombinedErrorCodes/XQTY0086_3
