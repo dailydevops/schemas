@@ -142,14 +142,25 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
                         minArity = arity;
                     }
 
-                    parameters?.Add(
-                        new KeywordParameter(
-                            XsltElementReader.TryGetAttribute(new XPathNode(child), "name", out var parameterName)
-                                ? parameterName.Trim()
-                                : string.Empty,
-                            required
+                    // A name that does not expand takes the empty one, which no keyword matches; the compile reports it.
+                    var parameterName = default(XPathQName);
+                    if (
+                        parameters is not null
+                        && XsltElementReader.TryParseQName(
+                            XsltElementReader.NameOrEmpty(new XPathNode(child)).Trim(),
+                            out var prefix,
+                            out var local
                         )
-                    );
+                    )
+                    {
+                        var uri = string.Empty;
+                        if (prefix is null || TryResolve(new XPathNode(child), prefix, namespaces, out uri))
+                        {
+                            parameterName = new XPathQName(uri, local);
+                        }
+                    }
+
+                    parameters?.Add(new KeywordParameter(parameterName, required));
                 }
             }
             else if (

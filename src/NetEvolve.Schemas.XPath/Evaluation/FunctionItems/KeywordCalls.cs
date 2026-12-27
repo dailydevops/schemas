@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -54,7 +55,9 @@ internal static class KeywordCalls
         {
             if (argument is KeywordArgument keyword)
             {
-                var index = keyword.Name.Prefix is null ? Array.IndexOf(names, keyword.Name.LocalName) : -1;
+                // The parameters of the built-in functions are in no namespace.
+                var name = FunctionItemLowerings.KeywordName(keyword, statics);
+                var index = name.NamespaceName.Length == 0 ? Array.IndexOf(names, name.LocalName) : -1;
                 if (index < positional.Count || slots.ContainsKey(index))
                 {
                     // An unknown name, or a parameter that a positional argument already supplies.
@@ -140,7 +143,7 @@ internal static class KeywordCalls
             named = true;
             // The function that the runtime finds for the arity reached must be this one, not another of the same name.
             if (
-                TryBind(node, parameters, out var positional, out var arityReached, out var skipped)
+                TryBind(node, statics, parameters, out var positional, out var arityReached, out var skipped)
                 && arityReached == arity
             )
             {
@@ -158,6 +161,7 @@ internal static class KeywordCalls
 
     private static bool TryBind(
         FunctionCall node,
+        XPathStaticContext statics,
         IReadOnlyList<KeywordParameter> parameters,
         out FunctionCall call,
         out int arity,
@@ -181,9 +185,10 @@ internal static class KeywordCalls
             if (argument is KeywordArgument keyword)
             {
                 index = -1;
-                for (var i = 0; keyword.Name.Prefix is null && i < parameters.Count; i++)
+                var name = FunctionItemLowerings.KeywordName(keyword, statics);
+                for (var i = 0; i < parameters.Count; i++)
                 {
-                    if (string.Equals(parameters[i].Name, keyword.Name.LocalName, StringComparison.Ordinal))
+                    if (parameters[i].Name.Equals(name))
                     {
                         index = i;
                         break;
