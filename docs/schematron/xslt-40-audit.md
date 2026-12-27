@@ -42,7 +42,8 @@ All elements that only XSLT 4.0 has are implemented under `xslt4`. Under `xslt3`
 | `xsl:use-package` `xsl:with-param`; private parameters | partial: a sequence constructor in `xsl:with-param` is rejected | [#2900](https://github.com/dailydevops/schemas/issues/2900) |
 | `xsl:accept`, `xsl:expose` for item and record types | rejected, deferred until the draft says more | [#2901](https://github.com/dailydevops/schemas/issues/2901) |
 | `xsl:catch` variables `err:stack-trace`, `err:additional`, `err:map` | supported | [#2902](https://github.com/dailydevops/schemas/issues/2902) |
-| `xsl:source-document`, `xsl:merge-source` options | rejected | [#2903](https://github.com/dailydevops/schemas/issues/2903), [#2986](https://github.com/dailydevops/schemas/issues/2986) |
+| `xsl:source-document`, `xsl:merge-source` options | supported; `use-xsi-schema-location` is accepted and has no effect | [#2903](https://github.com/dailydevops/schemas/issues/2903), [#2986](https://github.com/dailydevops/schemas/issues/2986), [#3145](https://github.com/dailydevops/schemas/issues/3145) |
+| `xsl:source-document` `stable` | supported: every load is stable | [#3115](https://github.com/dailydevops/schemas/issues/3115) |
 | Composite keys in `xsl:sort`, `xsl:merge-key` | supported | [#2904](https://github.com/dailydevops/schemas/issues/2904) |
 | `xsl:decimal-format` multi-character symbols | supported | [#2905](https://github.com/dailydevops/schemas/issues/2905) |
 | New serialization parameters and the `csv` method on `xsl:output` | rejected (`xsl:output` itself has no effect on validation) | [#2906](https://github.com/dailydevops/schemas/issues/2906), [#2989](https://github.com/dailydevops/schemas/issues/2989), [#33](https://github.com/dailydevops/schemas/issues/33) |
