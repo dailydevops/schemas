@@ -409,7 +409,9 @@ internal static class ArrayBodies
     private static XdmArray ArrayAt(ReadOnlySpan<XdmSequence> arguments, int index) => ArrayOf(arguments[index][0]);
 
     private static XdmArray ArrayOf(in XdmItem item) =>
-        XdmArray.TryGet(item, out var array) ? array! : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        item.TryGetJNode(out var jnode) && jnode.Value.Count == 1 ? ArrayOf(jnode.Value[0])
+        : XdmArray.TryGet(item, out var array) ? array!
+        : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 
     private static XdmFunction FunctionAt(ReadOnlySpan<XdmSequence> arguments, int index) =>
         arguments[index][0].TryGetFunction(out var function)

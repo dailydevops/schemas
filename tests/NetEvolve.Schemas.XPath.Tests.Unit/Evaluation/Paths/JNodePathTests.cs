@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Delta3;
 
 /// <summary>
 /// Axes, selectors, and the path operator over JNodes (XPath 4.0; qt4cg/qtspecs commit f0c99407, 2026-12-15), on synthetic maps and
-/// arrays. The assertions read the nodes through <c>jkey()</c> and <c>jvalue()</c>: atomization of a JNode is a later slice of #3011.
+/// arrays. The assertions read the nodes through <c>jkey()</c> and <c>jvalue()</c>.
 /// </summary>
 public class JNodePathTests
 {
