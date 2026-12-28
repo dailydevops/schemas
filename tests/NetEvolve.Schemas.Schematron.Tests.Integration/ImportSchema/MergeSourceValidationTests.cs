@@ -26,7 +26,7 @@ public class MergeSourceValidationTests
         string binding = "xslt4",
         string test = "string-join(f:merge(), ',') = '1,3'",
         string sources = "'a.xml'",
-        string action = "string(.)",
+        string action = "string(current-merge-key())",
         string forEach = null!
     )
     {
@@ -88,7 +88,7 @@ public class MergeSourceValidationTests
                     Builder(
                         "validation=\"strict\"",
                         test: "string-join(f:merge(), ',') = 'true,true'",
-                        action: "string(data(.) instance of xs:integer)"
+                        action: "string(data(current-merge-group()[1]) instance of xs:integer)"
                     ),
                     "<list><i>1</i><i>3</i></list>"
                 )
@@ -103,7 +103,7 @@ public class MergeSourceValidationTests
                     Builder(
                         "validation=\"strip\"",
                         test: "string-join(f:merge(), ',') = 'true'",
-                        action: "string(data(.) instance of xs:untypedAtomic)"
+                        action: "string(data(current-merge-group()[1]) instance of xs:untypedAtomic)"
                     ),
                     "<list><i>1</i></list>"
                 )
