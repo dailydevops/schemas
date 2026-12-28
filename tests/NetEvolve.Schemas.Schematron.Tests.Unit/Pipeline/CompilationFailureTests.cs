@@ -79,7 +79,7 @@ public class CompilationFailureTests
     [Test]
     public async Task UnsupportedQueryBinding_IsReportedWithTheSupportedNames()
     {
-        var failure = BuildFailure(Wrap(Pattern, " queryBinding=\"xquery3\""));
+        var failure = BuildFailure(Wrap(Pattern, " queryBinding=\"xquery4\""));
 
         await Assert.That(failure.Issues.Count).IsEqualTo(1);
         await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.BindingUnsupported);
