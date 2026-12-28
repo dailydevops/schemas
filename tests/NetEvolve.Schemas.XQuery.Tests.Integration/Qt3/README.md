@@ -1,7 +1,7 @@
-# QT3 runner for XQuery 1.0 and 3.0
+# QT3 runner for XQuery 1.0, 3.0 and 3.1
 
-Runs the XQuery selections of both language levels of the pinned QT3 suite (`tests/conformance/suites/qt3.json`) through the XQuery engine and compares it with
-the known-failure baselines in `tests/conformance/baselines/qt3-xq10/` and `qt3-xq30/`. The type names
+Runs the XQuery selections of the three language levels of the pinned QT3 suite (`tests/conformance/suites/qt3.json`) through the XQuery engine and compares it with
+the known-failure baselines in `tests/conformance/baselines/qt3-xq10/`, `qt3-xq30/` and `qt3-xq31/`. The type names
 say `Xq10` for history; the level is a parameter (`XQueryVersion`).
 
 ## Reuse
@@ -14,7 +14,7 @@ the links, and the conformance tests.
 
 - A case is an XQuery 1.0 case when it carries a `spec` dependency and every `spec` dependency (test set and test case, combined with AND)
   accepts `XQ10` or `XQ10+`. An XQuery 3.0 case is one whose every `spec` dependency accepts `XQ30`, `XQ30+` or `XQ10+`; the exclusions
-  are the same, except the two `treat-as` cases, which XQuery 3.0 can run; `higherOrderFunctions` and `moduleImport` are included. A case without a `spec` dependency, or for another language or version, is not applicable and is not counted.
+  are the same, except the two `treat-as` cases, which XQuery 3.0 can run; `higherOrderFunctions` and `moduleImport` are included. An XQuery 3.1 case is one whose every `spec` dependency accepts `XQ31`, `XQ31+`, `XQ30+` or `XQ10+`, with the same exclusions as XQuery 3.0 (a case marked `XQ30` only is not a 3.1 case). A case without a `spec` dependency, or for another language or version, is not applicable and is not counted.
 - `Selection/Qt3Xq10Exclusions.cs` lists the exclusions with a reason each: decision D5 of #2292 (Update, Scripting, Full Text, schema-aware
   features, static typing, serialization, `fn:collection`) and the host limits that the XPath
   runner already excludes (namespace axis, a host collation, XML 1.1, XSD 1.1, a normalization form), and the cases whose query uses the year `25252734927766555`, which has 17 digits and is within the documented year limit of the library (decision of #889), and the two cases `prod-TreatExpr/treat-as-26` and `-27`, which need the one-argument `fn:string-join` of XPath 3.0 (decision of #2873). An excluded case is reported as skipped,
@@ -29,6 +29,7 @@ the links, and the conformance tests.
 - `tests/conformance/baselines/qt3-xq30/<test set>.txt` lists the failing XQuery 3.0 cases. It has no links file: the language slices of #47
   shrink it. Regenerate it with `Qt3Xq10BaselineRegenerationTests.Baseline_RegenerateXQuery30`. A case shared with XQuery 1.0 is
   recorded in both directories, because the two levels run it with different grammars.
+- `tests/conformance/baselines/qt3-xq31/<test set>.txt` lists the failing XQuery 3.1 cases, with no links file, and is regenerated with `Baseline_RegenerateXQuery31`. The 3.0 slices of #47 and the 3.1 slices of #48 shrink it. A case shared with a lower level is recorded in each directory.
 - `tests/conformance/baselines/qt3-xq10/<test set>.txt` lists the included cases that fail, one file per test set that has an included case.
 - `known-failure-links.tsv` links every entry to the open issue that fixes it (the language slice of #46, or a bug issue); a test fails when an
   entry has no link or the issue is not in `known-open-issues.lst`. The test needs no network.
@@ -38,7 +39,7 @@ the links, and the conformance tests.
 
 ## Rate
 
-The conformance tests (category `Conformance`, explicit) add one row to the job summary, `NetEvolve.Schemas.XQuery XQuery 1.0`, and one for `XQuery 3.0`: the passing and
+The conformance tests (category `Conformance`, explicit) add one row to the job summary, `NetEvolve.Schemas.XQuery XQuery 1.0`, one for `XQuery 3.0`, and one for `XQuery 3.1`: the passing and
 the applicable cases, the pending (baselined) cases, and the skipped (excluded) cases.
 
 Note: some cases expect a static error such as `XPST0003` and pass today only because the syntax is not implemented yet. They stay passes; a
