@@ -1,2 +1,0 @@
-prod-DirAttributeList/K2-DirectConElemAttr-42
-prod-DirAttributeList/K2-DirectConElemAttr-43

@@ -16,8 +16,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Limitations: <c>streamable</c> is read and ignored, because the package has no streaming engine and no streamability analysis (#31);
-/// <c>use-accumulators</c>, <c>validation</c>, and <c>type</c> are the unsupported construct error. The XSLT 4.0 load options are rejected
-/// under <c>xslt4</c> by <c>XsltUnreadAttributes</c> (#2903).
+/// <c>use-accumulators</c>, <c>validation</c>, and <c>type</c> are the unsupported construct error. Under <c>xslt4</c> the six load
+/// options (<see cref="XsltLoadOptions"/>) are the option map of <c>document()</c> (#2903, #2986); under <c>xslt3</c> they are ignored.
 /// </remarks>
 internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
 {
@@ -58,6 +58,7 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
         }
 
         var ok = FlowCompile.TryReadChoice(context, element, "streamable", "xsl:source-document", YesNo, out _);
+        ok &= XsltLoadOptions.TryRead(context, element, "xsl:source-document", out var options);
         QueryExpression? select = null;
         if (XsltElementReader.TryGetAttribute(element, "href", out var href))
         {
@@ -65,7 +66,7 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
                 AttributeValueTemplate.TryToXPath(context, element, "href", href, out var xpath)
                 && FlowCompile.TryCompileExpression(
                     context,
-                    $"document({xpath})",
+                    options is null ? $"document({xpath})" : $"document({xpath}, {options})",
                     QueryExpressionKind.Value,
                     out select
                 );

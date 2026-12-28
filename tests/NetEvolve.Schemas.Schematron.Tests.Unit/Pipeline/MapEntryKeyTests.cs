@@ -6,7 +6,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
 /// The key of <c>xsl:map-entry</c> is atomized (XSLT 3.0 section 22.1.2, #1581): the real XPath evaluator and the public builder. The
-/// <c>xslt3</c> binding compiles XPath 2.0, so a map is only checked through the errors it does or does not raise.
+/// maps of these tests are checked through the errors they do or do not raise.
 /// </summary>
 public class MapEntryKeyTests
 {

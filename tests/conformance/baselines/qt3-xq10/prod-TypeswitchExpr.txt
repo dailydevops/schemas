@@ -1,2 +1,0 @@
-prod-TypeswitchExpr/K2-sequenceExprTypeswitch-12
-prod-TypeswitchExpr/K2-sequenceExprTypeswitch-13

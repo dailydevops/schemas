@@ -552,7 +552,7 @@ public partial class XsltUsePackageTests
     {
         var failure = Fail("true()", Use(Lib, "*", Override(Fn("pub", "public", "1"))) + Use(Lib), PublicAndPrivate);
 
-        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.LetDuplicate)).IsTrue();
     }
 
     [Test]
@@ -560,7 +560,7 @@ public partial class XsltUsePackageTests
     {
         var failure = Fail("true()", Use(Lib) + Use(Lib, "*", Override(Fn("pub", "public", "1"))), PublicAndPrivate);
 
-        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.LetDuplicate)).IsTrue();
     }
 
     private const string XslOriginal = "xsl:original";

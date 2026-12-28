@@ -587,8 +587,119 @@ public class ItemPatternXslt4Tests
     public async Task NodePatterns_StillMatchNodesAlongsideItemPatterns() =>
         await AssertLabels(Tpl("b", "B") + Tpl("atomic(xs:integer)", "I") + Other, "(b, 1)", "BI");
 
+    private const string Point =
+        "<xsl:record-type name=\"f:point\"><xsl:field name=\"x\" as=\"xs:integer\"/></xsl:record-type>";
+
+    private const string Point3 =
+        "<xsl:record-type name=\"f:point3\" extends=\"f:point\"><xsl:field name=\"z\" as=\"xs:integer\"/></xsl:record-type>";
+
+    private const string Other2 =
+        "<xsl:record-type name=\"f:other\"><xsl:field name=\"x\" as=\"xs:integer\"/></xsl:record-type>";
+
     [Test]
-    public async Task Record_IsRejectedNamingIt() => await AssertRejected("record(f:point)", "record");
+    public async Task Record_MatchesLabeledRecordsOfTheTypeOnly() =>
+        await AssertLabels(
+            Point + Other2 + Tpl("record(f:point)", "P") + Other,
+            "(f:point(1), f:other(1), map{'x': 1}, 1)",
+            "Pooo"
+        );
+
+    [Test]
+    public async Task Record_MatchesSubtypes() =>
+        await AssertLabels(Point + Point3 + Tpl("record(f:point)", "P") + Other, "(f:point3(1, 2))", "P");
+
+    [Test]
+    public async Task Record_DoesNotMatchNodes() =>
+        await AssertLabels(Point + Tpl("record(f:point)", "P") + Other, "(b)", "o");
+
+    [Test]
+    public async Task Record_WithAPredicate_Filters() =>
+        await AssertLabels(
+            Point + Tpl("record(f:point)[?x gt 1]", "big") + Tpl("record(f:point)", "P"),
+            "(f:point(1), f:point(2))",
+            "Pbig"
+        );
+
+    [Test]
+    public async Task Record_Priority_PrefersTheMoreDerivedType() =>
+        await AssertLabels(
+            Point + Point3 + Tpl("record(f:point3)", "3") + Tpl("record(f:point)", "P") + Other,
+            "(f:point3(1, 2), f:point(1))",
+            "3P"
+        );
+
+    [Test]
+    public async Task Record_Priority_IsZeroForARootTypeAndQuarterForItsSubtype() =>
+        await AssertLabels(
+            Point
+                + Point3
+                + Tpl("record(f:point)", "P")
+                + Tpl("record(f:point3)", "3")
+                + Tpl("{*}", "M", " priority=\"0.1\""),
+            "(f:point3(1, 2), f:point(1))",
+            "3M"
+        );
+
+    [Test]
+    public async Task Record_InAMapEntry_Nests() =>
+        await AssertLabels(
+            Point + Tpl("{'p': record(f:point)}", "N") + Other,
+            "(map{'p': f:point(1)}, map{'p': map{'x': 1}})",
+            "No"
+        );
+
+    private const string Point4 =
+        "<xsl:record-type name=\"f:point4\" extends=\"f:point3\"><xsl:field name=\"w\" as=\"xs:integer\"/></xsl:record-type>";
+
+    [Test]
+    public async Task Record_Priority_GrowsWithEachLevelOfExtension() =>
+        await AssertLabels(
+            Point
+                + Point3
+                + Point4
+                + Tpl("record(f:point4)", "4")
+                + Tpl("record(f:point3)", "3")
+                + Tpl("{*}", "M", " priority=\"0.3\""),
+            "(f:point4(1, 2, 3), f:point3(1, 2))",
+            "4M"
+        );
+
+    [Test]
+    public async Task Record_NameWithoutAPrefix_IsRejectedWhenNotInScope() =>
+        await AssertRejected("record(point)", "point");
+
+    [Test]
+    public async Task Record_NameWithAnUnboundPrefix_IsRejectedNamingIt() =>
+        await AssertRejected("record(zz:point)", "zz:point");
+
+    [Test]
+    public async Task Record_WithAnInvalidPredicate_IsRejected()
+    {
+        var failure = BuildFailure(Principal("xslt4", Point + Tpl("record(f:point)[?x gt ]", "x"), "1", "x"));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task Record_InAKey_IsRejectedNamingIt()
+    {
+        var schema = Wrap(
+            Ns
+                + Point
+                + "<xsl:key name=\"k\" match=\"record(f:point)\" use=\"1\"/><pattern id=\"p\"><rule context=\"a\"><assert test=\"true()\">t</assert></rule></pattern>",
+            " queryBinding=\"xslt4\" schematronEdition=\"2025\" " + Xsl + " xmlns:f=\"urn:f\""
+        );
+        var text = string.Join("|", BuildFailure(schema).Issues.Select(i => i.Message));
+
+        await Assert.That(text.Contains("record", StringComparison.Ordinal)).IsTrue().Because(text);
+    }
+
+    [Test]
+    public async Task Record_UnknownType_IsRejectedNamingIt() => await AssertRejected("record(f:nothing)", "f:nothing");
+
+    [Test]
+    public async Task Record_OfAnItemTypeThatIsNotARecord_IsRejected() =>
+        await AssertRejected("record(xs:integer)", "record");
 
     [Test]
     public async Task JNode_IsRejectedNamingIt() => await AssertRejected("jnode(*, .)", "jnode");
