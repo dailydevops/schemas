@@ -66,6 +66,12 @@ internal sealed class RootFunction : NodeFunction
 
             item = argument[0];
         }
+        else if (invocation.Context.ContextValueIsEmpty)
+        {
+            // XPath 4.0: an empty context value is the empty sequence, as an empty argument; the XNode path returns it.
+            root = default;
+            return false;
+        }
         else
         {
             item = invocation.Context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);

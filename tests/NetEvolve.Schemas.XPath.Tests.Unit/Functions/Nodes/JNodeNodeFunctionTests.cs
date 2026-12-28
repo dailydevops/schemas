@@ -85,6 +85,7 @@ public class JNodeNodeFunctionTests
     [Arguments(Tree + "$t/a/b/c ! (root() is $t)", "true")]
     [Arguments(Tree + "root($t/a/b) ! jkey()", "")]
     [Arguments(Tree + "count(root(()))", "0")]
+    [Arguments("count(() -> root())", "0")]
     [Arguments(Tree + "root(jtree([ 1 ])/*) ! jvalue(.) ! array:size(.)", "1")]
     // The item axis node belongs to the tree of its origin.
     [Arguments("let $t := jtree([ 1 ]) return root($t/item::*) is $t", "true")]
@@ -278,6 +279,7 @@ public class JNodeNodeFunctionTests
     [Arguments("let $t := jtree([ 1, 2 ]) return count(siblings($t/item::*))", "1")]
     [Arguments("let $t := jtree([ 1, 2 ]) return siblings($t/*[1]) ! (. is $t/*[1] or . is $t/*[2])", "true|true")]
     [Arguments("count(siblings(()))", "0")]
+    [Arguments("count(() -> siblings())", "0")]
     // XNodes: the children of the parent; an attribute and a document node stand alone.
     [Arguments("siblings(parse-xml('<p><a/><b/><c/></p>')/p/b) ! name()", "a|b|c")]
     [Arguments("count(siblings(parse-xml('<p x=\"1\"><a/></p>')/p/@x))", "1")]

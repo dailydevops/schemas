@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>fn:siblings</c> (Functions and Operators 4.0): the children of the parent of a generic node in document order, the node itself
 /// among them. A node that is no child of its parent (a root, an attribute, a namespace node, and a JNode reached by the <c>item</c>
 /// axis) has no siblings, so the result is the node alone. The empty sequence gives the empty sequence; without an argument the
-/// context item is the node (XPDY0002 when it is absent, XPTY0004 when it is no generic node).
+/// context item is the node (an empty context value gives the empty sequence; XPDY0002 when it is absent, XPTY0004 when it is no generic node).
 /// </summary>
 internal sealed class SiblingsFunction : Delta4Function
 {
@@ -33,6 +33,11 @@ internal sealed class SiblingsFunction : Delta4Function
             }
 
             item = argument[0];
+        }
+        else if (invocation.Context.ContextValueIsEmpty)
+        {
+            // XPath 4.0: an empty context value is the empty sequence, as an empty argument.
+            return XPathEvaluationStatus.Ok;
         }
         else
         {
