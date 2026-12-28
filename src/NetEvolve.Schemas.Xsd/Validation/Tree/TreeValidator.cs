@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Validation.Tree;
 
 using System;
 using System.Threading;
+using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
@@ -27,15 +28,7 @@ internal sealed class TreeValidator
     /// <param name="node">The document node, or the element that roots the subtree.</param>
     /// <param name="cancellationToken">The caller's cancellation token.</param>
     /// <returns>The annotated result.</returns>
-    internal XsdAnnotatedResult Validate(XmlNode node, CancellationToken cancellationToken = default) =>
-        Validate(node, true, cancellationToken);
-
-    /// <summary>Validates a node and its descendants, following the schema location hints of the validator only when asked to.</summary>
-    /// <param name="node">The document node, or the element that roots the subtree.</param>
-    /// <param name="configuredHints"><see langword="false"/> follows no hint and asks no resolver.</param>
-    /// <param name="cancellationToken">The caller's cancellation token.</param>
-    /// <returns>The annotated result.</returns>
-    internal XsdAnnotatedResult Validate(XmlNode node, bool configuredHints, CancellationToken cancellationToken)
+    internal XsdAnnotatedResult Validate(XmlNode node, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(node.Tree, nameof(node));
@@ -43,23 +36,55 @@ internal sealed class TreeValidator
 
         var table = new AnnotationTable(_core is ValidationCore { Psvi: true });
         var issues = new TreeIssueLog();
-        ValidationResult result;
-        XmlDocumentTree copy;
-        if (!configuredHints && _core is ValidationCore core)
-        {
-            result = core.ValidateTree(node, table, issues, null, out copy, cancellationToken);
-        }
-        else
-        {
-            result = _core.ValidateTree(node, table, issues, out copy, cancellationToken);
-        }
+        var result = _core.ValidateTree(node, table, issues, out var copy, cancellationToken);
 
-        return new XsdAnnotatedResult(
+        return Annotated(result, copy, table, issues);
+    }
+
+    /// <summary>Validates a loaded document, whose load options decide about hints and lax assessment instead of the builder.</summary>
+    /// <param name="node">The document node.</param>
+    /// <param name="hintResolver">The resolver of the schema location hints; <see langword="null"/> follows no hint and asks no resolver.</param>
+    /// <param name="laxRoot">Whether a root element without a declaration is accepted.</param>
+    /// <param name="cancellationToken">The caller's cancellation token.</param>
+    /// <returns>The annotated result.</returns>
+    internal XsdAnnotatedResult ValidateLoaded(
+        XmlNode node,
+        IResourceResolver? hintResolver,
+        bool laxRoot,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(node.Tree, nameof(node));
+
+        // The one core of a built validator; only a ValidationCore reaches the XPath document validator.
+        var core = (ValidationCore)_core;
+        var table = new AnnotationTable(core.Psvi);
+        var issues = new TreeIssueLog();
+        var result = core.ValidateLoadedTree(
+            node,
+            table,
+            issues,
+            hintResolver,
+            laxRoot,
+            out var copy,
+            cancellationToken
+        );
+
+        return Annotated(result, copy, table, issues);
+    }
+
+    private XsdAnnotatedResult Annotated(
+        ValidationResult result,
+        XmlDocumentTree copy,
+        AnnotationTable table,
+        TreeIssueLog issues
+    ) =>
+        new(
             result,
             copy,
             new AnnotationSource(table, copy, _core.Assessor, (_core as ValidationCore)?.Schema),
             issues,
             _provider?.Invoke()
         );
-    }
 }
