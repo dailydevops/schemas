@@ -316,7 +316,7 @@ internal sealed class StreamedDocumentReader : IDisposable
         _builder.StartDocument(default);
         for (var i = 0; i < level; i++)
         {
-            Start(_spine[i]);
+            _ = Start(_spine[i]);
         }
 
         var open = level;

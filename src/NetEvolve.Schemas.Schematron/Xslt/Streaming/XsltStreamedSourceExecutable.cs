@@ -79,7 +79,7 @@ internal sealed class XsltStreamedSourceExecutable(
             return false;
         }
 
-        absolute = text;
+        absolute = text!;
         return Uri.IsWellFormedUriString(text, UriKind.Absolute);
     }
 }
