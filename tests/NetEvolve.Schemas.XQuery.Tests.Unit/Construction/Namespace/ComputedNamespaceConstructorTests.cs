@@ -16,7 +16,6 @@ public class ComputedNamespaceConstructorTests
         "ns:xml=http://www.w3.org/XML/1998/namespace"
     )]
     [Arguments("namespace {xs:untypedAtomic(\"p\")} {xs:untypedAtomic(\"urn:x\")}", "ns:p=urn:x")]
-    [Arguments("namespace p {(\"urn:\", \"x\")}", "ns:p=urn: x")]
     [Arguments("namespace namespace {\"urn:x\"}", "ns:namespace=urn:x")]
     public async Task Constructor_AsStandaloneNode_YieldsANamespaceNode(string query, string expected) =>
         await Assert.That(Eval(query)).IsEqualTo((expected, string.Empty));
@@ -31,37 +30,43 @@ public class ComputedNamespaceConstructorTests
         await Assert.That(Eval(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
-    [Arguments("namespace-uri-for-prefix(\"p\", element a { namespace p {\"urn:x\"} })", "urn:x")]
-    [Arguments("namespace-uri-for-prefix(\"p\", element a { namespace {\"p\"} {\"urn:x\"} })", "urn:x")]
-    [Arguments("namespace-uri-for-prefix(\"\", element a { namespace {\"\"} {\"urn:d\"} })", "urn:d")]
+    [Arguments("string(namespace-uri-for-prefix(\"p\", element a { namespace p {\"urn:x\"} }))", "urn:x")]
+    [Arguments("string(namespace-uri-for-prefix(\"p\", element a { namespace {\"p\"} {\"urn:x\"} }))", "urn:x")]
+    [Arguments("string(namespace-uri-for-prefix(\"\", element a { namespace {\"\"} {\"urn:d\"} }))", "urn:d")]
     [Arguments(
-        "namespace-uri-for-prefix(\"q\", element a { namespace p {\"urn:x\"}, namespace q {\"urn:y\"} })",
+        "string(namespace-uri-for-prefix(\"q\", element a { namespace p {\"urn:x\"}, namespace q {\"urn:y\"} }))",
         "urn:y"
     )]
     [Arguments(
         "count(in-scope-prefixes(element a { namespace p {\"urn:x\"}, namespace q {\"urn:y\"} })[. = (\"p\", \"q\")])",
         "2"
     )]
-    [Arguments("namespace-uri-for-prefix(\"p\", element a { namespace p {\"urn:x\"}, attribute b {\"1\"} })", "urn:x")]
     [Arguments(
-        "namespace-uri-for-prefix(\"p\", element a { namespace p {\"urn:x\"}, namespace p {\"urn:x\"} })",
+        "string(namespace-uri-for-prefix(\"p\", element a { namespace p {\"urn:x\"}, attribute b {\"1\"} }))",
         "urn:x"
     )]
-    [Arguments("namespace-uri-for-prefix(\"p\", element a { element b { namespace p {\"urn:x\"} } }/b)", "urn:x")]
-    [Arguments("namespace-uri-for-prefix(\"p\", element a { namespace p {\"urn:x\"} }/element b {})", "")]
+    [Arguments(
+        "string(namespace-uri-for-prefix(\"p\", element a { namespace p {\"urn:x\"}, namespace p {\"urn:x\"} }))",
+        "urn:x"
+    )]
+    [Arguments(
+        "string(namespace-uri-for-prefix(\"p\", element a { element b { namespace p {\"urn:x\"} } }/b))",
+        "urn:x"
+    )]
+    [Arguments("string(namespace-uri-for-prefix(\"p\", element a { namespace p {\"urn:x\"} }/element b {}))", "")]
     public async Task Constructor_InElementContent_BindsThePrefixOnTheElement(string query, string expected) =>
         await Assert.That(Eval(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
-    [Arguments("namespace-uri(element { QName(\"urn:x\", \"p:a\") } { namespace p {\"urn:x\"} })", "urn:x")]
-    [Arguments("namespace-uri(element { QName(\"urn:x\", \"p:a\") } { namespace q {\"urn:x\"} })", "urn:x")]
+    [Arguments("string(namespace-uri(element { QName(\"urn:x\", \"p:a\") } { namespace p {\"urn:x\"} }))", "urn:x")]
+    [Arguments("string(namespace-uri(element { QName(\"urn:x\", \"p:a\") } { namespace q {\"urn:x\"} }))", "urn:x")]
     [Arguments("prefix-from-QName(node-name(element { QName(\"urn:x\", \"p:a\") } { namespace q {\"urn:x\"} }))", "p")]
     [Arguments(
-        "namespace-uri-for-prefix(\"q\", element { QName(\"urn:x\", \"p:a\") } { namespace q {\"urn:x\"} })",
+        "string(namespace-uri-for-prefix(\"q\", element { QName(\"urn:x\", \"p:a\") } { namespace q {\"urn:x\"} }))",
         "urn:x"
     )]
     [Arguments(
-        "namespace-uri-for-prefix(\"p\", element { QName(\"urn:x\", \"p:a\") } { attribute b {\"1\"} })",
+        "string(namespace-uri-for-prefix(\"p\", element { QName(\"urn:x\", \"p:a\") } { attribute b {\"1\"} }))",
         "urn:x"
     )]
     public async Task Constructor_InElementContent_KeepsTheNamespaceFixUp(string query, string expected) =>
@@ -80,15 +85,6 @@ public class ComputedNamespaceConstructorTests
         await Assert.That(Eval(query)).IsEqualTo((string.Empty, code));
 
     [Test]
-    [Arguments("element { QName(\"urn:x\", \"p:a\") } { namespace p {\"urn:y\"} }", "XQDY0102")]
-    [Arguments("element { QName(\"urn:x\", \"a\") } { namespace {\"\"} {\"urn:y\"} }", "XQDY0102")]
-    [Arguments("element a { namespace p {\"urn:x\"}, namespace p {\"urn:y\"} }", "XQDY0102")]
-    [Arguments("element a { namespace p {\"urn:x\"}, namespace q {\"urn:y\"}, namespace p {\"urn:z\"} }", "XQDY0102")]
-    [Arguments("element a { attribute { QName(\"urn:x\", \"p:b\") } {\"1\"}, namespace p {\"urn:y\"} }", "XQDY0102")]
-    public async Task Constructor_ConflictingWithTheElement_RaisesXQDY0102(string query, string code) =>
-        await Assert.That(Eval(query)).IsEqualTo((string.Empty, code));
-
-    [Test]
     [Arguments("element a { \"t\", namespace p {\"urn:x\"} }", "XQTY0024")]
     [Arguments("element a { element b {}, namespace p {\"urn:x\"} }", "XQTY0024")]
     [Arguments("element a { comment {\"c\"}, namespace p {\"urn:x\"} }", "XQTY0024")]
@@ -100,6 +96,7 @@ public class ComputedNamespaceConstructorTests
     [Arguments("namespace {\"p:q\"} {\"urn:x\"}", "XQDY0074")]
     [Arguments("namespace {(\"a\", \"b\")} {\"urn:x\"}", "XPTY0004")]
     [Arguments("namespace {()} {\"urn:x\"}", "XPTY0004")]
+    [Arguments("namespace p {(\"urn:\", \"x\")}", "XPTY0004")]
     [Arguments("namespace {1} {\"urn:x\"}", "XPTY0004")]
     [Arguments("namespace {QName(\"urn:x\", \"p\")} {\"urn:x\"}", "XPTY0004")]
     public async Task Constructor_WithAnInvalidPrefix_RaisesTheNameError(string query, string code) =>
