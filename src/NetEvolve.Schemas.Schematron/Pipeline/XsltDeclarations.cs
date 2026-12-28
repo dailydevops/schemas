@@ -1232,6 +1232,54 @@ internal sealed class XsltDeclarations
                 )
             : null;
 
+    // The shadow attributes of an xsl:package-location are evaluated while the modules are linked (#3078), over the static values of
+    // the declarations before it.
+    // ponytail: the static values are evaluated again for every such location, and an xsl:with-param of an outer xsl:use-package is
+    // not applied yet; keep one XsltStaticValues in the linker if either matters.
+    internal static XsltLocationShadow? LocationShadow(SchematronSchema schema, BuildSettings settings) =>
+        PipelineBindings.Registry.TryResolve(schema, out var binding, out _)
+            ? (location, preceding, systemId, problems) =>
+            {
+                var step = new XsltDeclarations(schema, binding, [], XsltNamespaceAliasTable.Empty);
+                var statics = new XsltStaticValues(XsltStaticValues.DefaultWorkUnits, settings.CancellationToken);
+                var ok = true;
+                try
+                {
+                    foreach (var declaration in preceding)
+                    {
+                        var sink = new XsltModuleProblemSink(problems, declaration.SystemId);
+                        var scope = step.Scope(declaration.Element);
+                        ok &= XsltShadowAttributes.TryApply(declaration.Element, binding, scope, sink, statics);
+                        ok &= XsltUseWhen.TryIsExcluded(
+                            declaration.Element,
+                            binding,
+                            scope,
+                            sink,
+                            out var excluded,
+                            statics
+                        );
+                        if (!excluded && XsltGlobalCompile.IsStaticGlobal(declaration.Element))
+                        {
+                            ok &= TryAddStatic(declaration, binding, scope, scope, settings, statics, sink);
+                        }
+                    }
+
+                    return ok
+                        && XsltShadowAttributes.TryApply(
+                            location,
+                            binding,
+                            step.Scope(location),
+                            new XsltModuleProblemSink(problems, systemId),
+                            statics
+                        );
+                }
+                finally
+                {
+                    statics.ReleaseRun();
+                }
+            }
+            : null;
+
     // The prefixes of the schema, overridden by the bindings in scope at the declaration, which a module declares for itself.
     private QueryStaticScope Scope(XPathNode element) => Scope(_schema, element, _variableNames);
 

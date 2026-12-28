@@ -42,7 +42,8 @@ internal sealed class SchematronPipeline : ISchematronPipeline
         var resolver = new ModelResolver(
             XsltDeclarations.ReferenceCondition,
             settings.PackageResolver,
-            XsltDeclarations.RootShadow
+            XsltDeclarations.RootShadow,
+            schema => XsltDeclarations.LocationShadow(schema, settings)
         );
         var loader = new ModuleLoader(settings.Resolver, settings.Limits);
         ThrowIfFailed(resolver.TryResolve(parsed, loader, problems, cancellationToken, out var resolved), problems);
