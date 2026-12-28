@@ -79,7 +79,7 @@ internal sealed class XPathQueryRun
     }
 
     /// <summary>Gets the validator of the documents that are loaded with <c>xsd-validation</c>, or <see langword="null"/> for none.</summary>
-    internal IXPathDocumentValidator? DocumentValidator { get; init; }
+    internal IXPathDocumentValidator? DocumentValidator { get; set; }
 
     internal XPathQueryRun(QueryResources resources, CancellationToken cancellationToken)
     {

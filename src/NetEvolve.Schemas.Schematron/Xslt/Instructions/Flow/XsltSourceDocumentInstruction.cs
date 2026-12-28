@@ -107,7 +107,7 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
 
             invalidCode = validation is "strict" ? "XTTE1510" : "XTTE1515";
             var entry = $"'xsd-validation': '{validation}'";
-            options = options is null ? $"map{{{entry}}}" : $"{options[..^1]}, {entry}}}";
+            options = options is null ? $"map{{{entry}}}" : $"{options.Substring(0, options.Length - 1)}, {entry}}}";
         }
         QueryExpression? select = null;
         if (XsltElementReader.TryGetAttribute(element, "href", out var href))
