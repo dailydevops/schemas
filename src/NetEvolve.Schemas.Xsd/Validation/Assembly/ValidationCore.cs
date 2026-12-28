@@ -145,14 +145,39 @@ internal sealed class ValidationCore : IValidationCore
         TreeIssueLog issues,
         out XmlDocumentTree copy,
         CancellationToken cancellationToken
-    ) => ValidateTree(node, annotations, issues, _hintResolver, out copy, cancellationToken);
+    ) =>
+        ValidateTree(node, annotations, issues, _hintResolver, _skipMalformedHints, false, out copy, cancellationToken);
 
-    /// <summary>A tree run with the hint resolver of the call instead of the configured one; <see langword="null"/> follows no hints.</summary>
-    internal ValidationResult ValidateTree(
+    /// <summary>A tree run for a document load, whose options decide about hints and lax assessment instead of the builder.</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="annotations">The sink of the annotations.</param>
+    /// <param name="issues">The log of the issues.</param>
+    /// <param name="hintResolver">The resolver of the schema location hints; <see langword="null"/> follows no hints. An unusable hint is always an issue.</param>
+    /// <param name="laxRoot">Whether a root element without a declaration is assessed lax without an issue.</param>
+    /// <param name="copy">The annotated copy.</param>
+    /// <param name="cancellationToken">The caller's cancellation token.</param>
+    /// <returns>The result.</returns>
+    internal ValidationResult ValidateLoadedTree(
         XmlNode node,
         IAnnotationSink annotations,
         TreeIssueLog issues,
         IResourceResolver? hintResolver,
+        bool laxRoot,
+        out XmlDocumentTree copy,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return ValidateTree(node, annotations, issues, hintResolver, false, laxRoot, out copy, cancellationToken);
+    }
+
+    private ValidationResult ValidateTree(
+        XmlNode node,
+        IAnnotationSink annotations,
+        TreeIssueLog issues,
+        IResourceResolver? hintResolver,
+        bool skipMalformedHints,
+        bool laxRoot,
         out XmlDocumentTree copy,
         CancellationToken cancellationToken
     )
@@ -165,7 +190,11 @@ internal sealed class ValidationCore : IValidationCore
 
         var collector = new ValidationIssueCollector(_limits);
         var defaults = new TreeDefaults(annotations);
-        var run = new Run(this, collector, node.DocumentUri?.OriginalString, hintResolver, cancellationToken, defaults);
+        var run = new Run(this, collector, node.DocumentUri?.OriginalString, hintResolver, cancellationToken, defaults)
+        {
+            SkipMalformedHints = skipMalformedHints,
+            LaxRoot = laxRoot,
+        };
         copy = run.PumpTree(node, issues, defaults);
 
         return collector.ToResult();
@@ -257,7 +286,12 @@ internal sealed class ValidationCore : IValidationCore
             _cancellationToken = cancellationToken;
             _hintResolver = hintResolver;
             _annotations = annotations;
+            SkipMalformedHints = core._skipMalformedHints;
         }
+
+        internal bool SkipMalformedHints { get; set; }
+
+        internal bool LaxRoot { get; set; }
 
         internal void Pump<TReader>(TReader reader)
             where TReader : IXmlReader, IXmlPositionSource
@@ -343,7 +377,7 @@ internal sealed class ValidationCore : IValidationCore
                     reporter,
                     _systemId,
                     _cancellationToken,
-                    _core._skipMalformedHints
+                    SkipMalformedHints
                 );
             var validator = new StreamingValidator(
                 _core._model,
@@ -362,6 +396,7 @@ internal sealed class ValidationCore : IValidationCore
                 RecordSchemaErrors = _core.Psvi,
                 AcceptXmlnsQNamePrefix = _core._acceptXmlnsQNamePrefix,
                 AcceptRootWithoutDeclaration = _core._acceptRootWithoutDeclaration,
+                LaxRoot = LaxRoot,
                 IgnoreXsiInIdentityFields = _core._ignoreXsiInIdentityFields,
                 RejectListValueInEnumeration = _core._rejectListValueInEnumeration,
             };
