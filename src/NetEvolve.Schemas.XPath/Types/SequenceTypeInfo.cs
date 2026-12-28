@@ -16,7 +16,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitations: a simple record type that is not <c>record(*)</c> is described as <c>item()</c>, so a labeled record type is a subtype of it; a kind test is compared by its kind and its names as written, so two element tests that name the same expanded name through
-/// different prefixes are not subtypes of each other; the numeric pseudo type of a built-in parameter is the union of the three primitive numeric types.
+/// different prefixes are not subtypes of each other; the numeric pseudo type of a built-in parameter is the union of the three primitive numeric types; a choice item type as the key type of a map test is described as <c>xs:anyAtomicType</c>.
 /// </remarks>
 internal sealed partial class SequenceTypeInfo
 {
@@ -167,7 +167,8 @@ internal sealed partial class SequenceTypeInfo
             case AnyMapTest:
                 return new(ItemKind.Map, default, null, null, syntax.Occurrence, false, conversion);
             case TypedMapTest map:
-                var key = ItemTypeMatcher.Bind(map.KeyType, context).Type;
+                // A choice of key types is described by xs:anyAtomicType, which is wider than the choice.
+                var key = map.KeyType is ChoiceItemType ? AnyAtomic : ItemTypeMatcher.Bind(map.KeyType, context).Type;
                 return new(
                     ItemKind.Map,
                     key,
