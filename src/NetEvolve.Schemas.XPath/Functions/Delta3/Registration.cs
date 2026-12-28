@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -27,6 +28,8 @@ internal static class Registration
 
         builder.Add(new HeadFunction());
         builder.Add(new TailFunction());
+        builder.Add(new NodeSelectionFunction(outermost: false, generic: true));
+        builder.Add(new NodeSelectionFunction(outermost: true, generic: true));
         builder.Add(new NodeSelectionFunction(outermost: false));
         builder.Add(new NodeSelectionFunction(outermost: true));
         builder.Add(new PathFunction());
@@ -54,11 +57,17 @@ internal static class Registration
         builder.Add(new JTreeFunction());
         builder.Add(new JValueFunction());
         builder.Add(new JKeyFunction());
+        builder.Add(new DistinctOrderedNodesFunction());
+        builder.Add(new SiblingsFunction());
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         // Limitation: the result of jtree is jnode(()) and the parameter of jkey is jnode()?; the item type arrives with slice 2 of #3011.
         builder.Declare("jtree", "item()");
         builder.Declare("jkey", "xs:anyAtomicType?");
+        builder.Declare("distinct-ordered-nodes", "node()*");
+        builder.Declare("siblings", "node()*");
+        builder.DeclareParameter("distinct-ordered-nodes", 0, "node()*");
+        builder.DeclareParameter("siblings", 0, "node()?");
         builder.Declare("jvalue", "item()*");
         builder.Declare("head", "item()?");
         builder.Declare("tail", "item()*");
@@ -69,6 +78,9 @@ internal static class Registration
         builder.Declare("all-equal", "xs:boolean");
         builder.Declare("all-different", "xs:boolean");
         builder.Declare("innermost", "node()*");
+        // The XPath 4.0 forms take any generic node, and the parameter is checked in the body; the declared type is the one of the draft.
+        builder.DeclareParameter("innermost", 0, "node()*", XPathVersionMask.V40);
+        builder.DeclareParameter("outermost", 0, "node()*", XPathVersionMask.V40);
         builder.Declare("outermost", "node()*");
         builder.Declare("path", "xs:string?");
         builder.Declare("has-children", "xs:boolean");

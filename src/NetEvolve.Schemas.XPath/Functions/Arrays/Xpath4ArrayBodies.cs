@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Functions.Sequences;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -18,8 +19,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// parameters than the declared type is called with the leading arguments only (<see cref="Callbacks"/>).
 /// </summary>
 /// <remarks>
-/// Limitations: <c>array:members</c> and <c>array:of-members</c> are defined on JNodes, whose axes and selectors are not implemented yet (slices 3 to 5 of #3011), so they are not
-/// registered. <c>array:sort-by</c> reads a sort key definition as a map and ignores every entry other than <c>key</c>,
+/// Limitations: <c>array:members</c> reads a JNode argument as the array that it wraps (the coercion rule of a JNode, slice 4 of #3011). <c>array:sort-by</c> reads a sort key definition as a map and ignores every entry other than <c>key</c>,
 /// <c>collation</c>, and <c>order</c>; the collation applies to <c>xs:string</c> and <c>xs:untypedAtomic</c> keys, as in <c>array:sort</c>, so an <c>xs:anyURI</c> key
 /// is ordered without it (the draft applies it to <c>xs:anyURI</c> too).
 /// <c>array:index-of</c> compares as the 3.1 <c>fn:deep-equal</c> of the engine does, which raises FOTY0015 for a function item other than a map or an array.
@@ -303,6 +303,40 @@ internal static class Xpath4ArrayBodies
         return Return(ref invocation, XdmSequence.FromOwnedArray(items.ToArray()));
     }
 
+    /// <summary><c>array:members</c>: one JNode for each member of an array, as <c>jtree($array)/child::*</c>: the key is the position, the value is the member, and all share one new root.</summary>
+    /// <exception cref="XPathException">The argument is no array (XPTY0004).</exception>
+    public static XPathEvaluationStatus Members(ref XPathFunctionCall invocation)
+    {
+        var item = invocation.Arguments[0][0];
+        var array =
+            item.TryGetJNode(out var wrapper) && wrapper.Value.Count == 1 ? ArrayOf(wrapper.Value[0]) : ArrayOf(item);
+        var root = XPathJNode.Create(XdmSequence.Create(array.ToItem()));
+        var items = new List<XdmItem>(array.Size);
+        foreach (var child in root.Children())
+        {
+            items.Add(XdmItem.FromJNode(in child));
+            invocation.Context.Limits.ThrowIfSequenceTooLarge(items.Count, NoLocation);
+        }
+
+        return Return(ref invocation, XdmSequence.FromOwnedArray(items.ToArray()));
+    }
+
+    /// <summary><c>array:of-members</c>: the array with one member for each JNode of the input, which is the value of the JNode.</summary>
+    /// <exception cref="XPathException">An item of the input is no JNode (XPTY0004).</exception>
+    public static XPathEvaluationStatus OfMembers(ref XPathFunctionCall invocation)
+    {
+        var input = invocation.Arguments[0];
+        var members = new XdmSequence[input.Count];
+        for (var i = 0; i < members.Length; i++)
+        {
+            members[i] = input[i].TryGetJNode(out var jnode)
+                ? jnode.Value
+                : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        return ReturnArray(ref invocation, XdmArray.Create(members));
+    }
+
     /// <summary>
     /// <c>array:sort-by</c>: the members ordered by the sort key definitions in major-to-minor order; a definition is a map with the
     /// optional entries <c>key</c> (default <c>fn:data#1</c>), <c>collation</c>, and <c>order</c> (<see langword="ascending"/> or <see langword="descending"/>).
@@ -514,6 +548,9 @@ internal static class Xpath4ArrayBodies
 
     private static XPathEvaluationStatus ReturnArray(ref XPathFunctionCall invocation, XdmArray result) =>
         Return(ref invocation, XdmSequence.Create(result.ToItem()));
+
+    private static XdmArray ArrayOf(in XdmItem item) =>
+        XdmArray.TryGet(item, out var array) ? array! : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 
     private static XdmArray ArrayAt(ReadOnlySpan<XdmSequence> arguments, int index) =>
         XdmArray.TryGet(arguments[index][0], out var array)

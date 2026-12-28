@@ -15,8 +15,6 @@ misc-BuiltInKeywords/Keywords-array-index-where-1
 misc-BuiltInKeywords/Keywords-array-insert-before-1
 misc-BuiltInKeywords/Keywords-array-items-1
 misc-BuiltInKeywords/Keywords-array-join-1
-misc-BuiltInKeywords/Keywords-array-members-1
-misc-BuiltInKeywords/Keywords-array-of-members-1
 misc-BuiltInKeywords/Keywords-array-put-1
 misc-BuiltInKeywords/Keywords-array-remove-1
 misc-BuiltInKeywords/Keywords-array-reverse-1
@@ -52,7 +50,6 @@ misc-BuiltInKeywords/Keywords-fn-day-from-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-days-in-month-1
 misc-BuiltInKeywords/Keywords-fn-decode-from-uri-1
 misc-BuiltInKeywords/Keywords-fn-deep-equal-1
-misc-BuiltInKeywords/Keywords-fn-distinct-ordered-nodes-1
 misc-BuiltInKeywords/Keywords-fn-distinct-values-1
 misc-BuiltInKeywords/Keywords-fn-divide-decimals-1
 misc-BuiltInKeywords/Keywords-fn-doc-available-1
@@ -125,7 +122,6 @@ misc-BuiltInKeywords/Keywords-fn-scan-1
 misc-BuiltInKeywords/Keywords-fn-schema-type-1
 misc-BuiltInKeywords/Keywords-fn-seconds-1
 misc-BuiltInKeywords/Keywords-fn-seconds-from-dateTime-1
-misc-BuiltInKeywords/Keywords-fn-siblings-1
 misc-BuiltInKeywords/Keywords-fn-sort-by-1
 misc-BuiltInKeywords/Keywords-fn-sort-with-1
 misc-BuiltInKeywords/Keywords-fn-starts-with-1

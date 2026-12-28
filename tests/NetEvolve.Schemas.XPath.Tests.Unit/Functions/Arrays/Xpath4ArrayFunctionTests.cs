@@ -97,19 +97,6 @@ public class Xpath4ArrayFunctionTests
     }
 
     [Test]
-    [Arguments("array:members([])")]
-    [Arguments("array:of-members(())")]
-    public async Task MembersAndOfMembers_NeedJNodes_AndStayUnregistered(
-        string query,
-        CancellationToken cancellationToken
-    )
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        await Assert.That(MapFixture.Code(query, XPathVersion.V40)).IsEqualTo("XPST0017");
-    }
-
-    [Test]
     // array:empty
     [Arguments("array:empty([ 'a', 'b', 'c' ])", "false")]
     [Arguments("array:empty([])", "true")]

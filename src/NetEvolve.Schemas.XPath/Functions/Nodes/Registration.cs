@@ -40,6 +40,7 @@ internal static class Registration
         builder.Add(new NilledContextItemFunction());
         builder.Add(new DocumentUriFunction());
         builder.Add(new DocumentUriContextItemFunction());
+        builder.Add(new RootFunction(generic: true));
         builder.Add(new RootFunction());
         builder.Add(new LangFunction());
         builder.Add(new PositionFunction());
@@ -53,7 +54,7 @@ internal static class Registration
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("name", "xs:string");
-        // No function of this group accepts a JNode yet (#3011), so the parameter is node() and xnode() at once.
+        // fn:name takes XNodes only, so the parameter is node() and xnode() at once; fn:root has an XPath 4.0 form for JNodes (slice 5 of #3011).
         builder.DeclareParameter("name", 0, SequenceTypeInfo.BuiltInNodes(Occurrence.ZeroOrOne));
         builder.Declare("local-name", "xs:string");
         builder.Declare("namespace-uri", "xs:anyURI");
@@ -61,6 +62,8 @@ internal static class Registration
         builder.Declare("nilled", "xs:boolean?");
         builder.Declare("document-uri", "xs:anyURI?");
         builder.Declare("root", "node()?");
+        // The XPath 4.0 form takes any generic node, and its parameter is checked in the body; the declared type is the one of the draft.
+        builder.DeclareParameter("root", 0, "node()?", XPathVersionMask.V40);
         builder.Declare("lang", "xs:boolean");
         builder.Declare("position", "xs:integer");
         builder.Declare("last", "xs:integer");

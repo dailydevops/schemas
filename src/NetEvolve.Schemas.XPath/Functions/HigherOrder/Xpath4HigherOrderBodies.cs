@@ -25,7 +25,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitations: <c>fn:function-annotations</c> always gives the empty sequence, because the engine has no function annotations.
-/// <c>fn:transitive-closure</c> works on XNodes only, because the JNode axes are not implemented yet (slice 5 of #3011). <c>fn:op</c> does not accept <c>but with</c>, because the
+/// <c>fn:transitive-closure</c> works on XNodes and JNodes (slice 5 of #3011), and its parameter is checked in the body. <c>fn:op</c> does not accept <c>but with</c>, because the
 /// engine has no record update expression. <c>fn:highest</c> and <c>fn:lowest</c> order by the value comparison operators of the repository,
 /// like <c>fn:sort</c>. A loop of <c>fn:while-do</c> or <c>fn:do-until</c> that never ends stops at the work budget of the evaluation context,
 /// when the host has set one.
@@ -481,10 +481,17 @@ internal static class Xpath4HigherOrderBodies
             return XPathEvaluationStatus.Ok;
         }
 
+        if (!start[0].IsGNode)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
         var found = new XdmItemList(invocation.Context.Limits.MaxSequenceSize, NoLocation);
         try
         {
             var seen = new HashSet<XPathNode>();
+            var seenJNodes = new HashSet<XPathJNode>();
+            var hasJNode = false;
             var queue = new Queue<XdmItem>();
             var call = new XdmSequence[1];
             queue.Enqueue(start[0]);
@@ -495,12 +502,22 @@ internal static class Xpath4HigherOrderBodies
                 var reached = Callbacks.Call(step, invocation.Context, call);
                 for (var i = 0; i < reached.Count; i++)
                 {
-                    if (!reached[i].TryGetNode(out var node))
+                    bool isNew;
+                    if (reached[i].TryGetNode(out var node))
+                    {
+                        isNew = seen.Add(node);
+                    }
+                    else if (reached[i].TryGetJNode(out var jnode))
+                    {
+                        hasJNode = true;
+                        isNew = seenJNodes.Add(jnode);
+                    }
+                    else
                     {
                         throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
                     }
 
-                    if (seen.Add(node))
+                    if (isNew)
                     {
                         queue.Enqueue(reached[i]);
                         found.Add(reached[i]);
@@ -508,7 +525,7 @@ internal static class Xpath4HigherOrderBodies
                 }
             }
 
-            invocation.Result = Ordered(ref found);
+            invocation.Result = hasJNode ? OrderedGeneric(ref found) : Ordered(ref found);
         }
         finally
         {
@@ -680,6 +697,14 @@ internal static class Xpath4HigherOrderBodies
 
     // The 1-based position, as an xs:integer.
     private static XdmSequence Position(long zeroBased) => XdmSequence.Create(XdmItem.FromInteger(zeroBased + 1));
+
+    // XNodes and JNodes in one result: every XNode before every JNode, each model in its own document order.
+    private static XdmSequence OrderedGeneric(ref XdmItemList found)
+    {
+        var items = new XdmItem[found.Count];
+        found.ToSequence().CopyTo(items);
+        return XdmSequence.FromOwnedArray(GNodeOrder.SortDistinct(items).ToArray());
+    }
 
     private static XdmSequence Ordered(ref XdmItemList found)
     {

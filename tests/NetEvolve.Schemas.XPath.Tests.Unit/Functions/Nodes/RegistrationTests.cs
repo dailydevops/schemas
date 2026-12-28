@@ -12,7 +12,6 @@ public class RegistrationTests
     [Arguments("name", 0, 1)]
     [Arguments("local-name", 0, 1)]
     [Arguments("namespace-uri", 0, 1)]
-    [Arguments("root", 0, 1)]
     [Arguments("lang", 1, 2)]
     [Arguments("position", 0, 0)]
     [Arguments("last", 0, 0)]
@@ -32,6 +31,29 @@ public class RegistrationTests
                 await Assert.That(function.MaxArity).IsEqualTo(maxArity);
                 await Assert.That(function.Versions).IsEqualTo(XPathVersionMask.All);
                 await Assert.That(function.HostRequirements).IsEqualTo(XPathHostRequirements.None);
+            }
+        }
+    }
+
+    [Test]
+    // The XPath 4.0 form of fn:root takes JNodes too (slice 5 of #3011), so it is a function of its own with its own version mask.
+    [Arguments(XPathVersion.V20, XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31)]
+    [Arguments(XPathVersion.V31, XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31)]
+    [Arguments(XPathVersion.V40, XPathVersionMask.V40)]
+    public async Task DefaultCatalog_Root_HasOneFunctionForEachGeneration(
+        XPathVersion version,
+        XPathVersionMask expected
+    )
+    {
+        for (var arity = 0; arity <= 3; arity++)
+        {
+            var found = NodesHarness.TryResolve("root", arity, out var function, version);
+
+            await Assert.That(found).IsEqualTo(arity <= 1);
+            if (found)
+            {
+                await Assert.That(function!.Name).IsEqualTo(new XPathQName(NodesHarness.FunctionNamespace, "root"));
+                await Assert.That(function.Versions).IsEqualTo(expected);
             }
         }
     }
