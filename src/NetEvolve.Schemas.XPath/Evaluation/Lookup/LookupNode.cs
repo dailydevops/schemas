@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// through its <c>jvalue</c> (XPath 4.0).
 /// </summary>
 /// <remarks>
-/// The key expression of a parenthesized key is evaluated once and atomized; a key that is missing in a map gives nothing. An array
+/// The key expression of a parenthesized key is evaluated once and atomized; a key that is missing in a map gives nothing, but a key that no field of a labeled record declares is XPTY0004. An array
 /// reads its member through its function item, so a key that is no <c>xs:integer</c> is XPTY0004 and a position outside the array is
 /// FOAY0001, exactly as for the call <c>$array($key)</c>.
 /// </remarks>
@@ -51,7 +51,7 @@ internal sealed class LookupNode : ExecutableNode
     }
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">The context item is absent for the unary lookup (XPDY0002), an item is neither a map nor an array or the key of an array is no integer (XPTY0004), or a position is outside the array (FOAY0001).</exception>
+    /// <exception cref="XPathException">The context item is absent for the unary lookup (XPDY0002), an item is neither a map nor an array the key of an array is no integer or a record has no field of the key (XPTY0004), or a position is outside the array (FOAY0001).</exception>
     public override XdmSequence Evaluate(XPathEvaluationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -143,6 +143,11 @@ internal sealed class LookupNode : ExecutableNode
             if (map.TryGet(keys[i], out var value))
             {
                 results.AddRange(in value);
+            }
+            else if (map.Label is { } label && !label.HasField(keys[i]))
+            {
+                // XPath 4.0, Lookup Expressions: a key that no field of the labeled record type declares is a type error.
+                throw NotLookupable();
             }
         }
     }

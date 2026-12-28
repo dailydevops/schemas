@@ -24,8 +24,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>
 /// Limitations: the fields of the type are the complete list, the host merges the fields of a base type into it; a field value is cast
-/// to its type when the type is an atomic type or a labeled record type, other value types are only kept when they match. Looking up a key that no field declares
-/// is not an error yet.
+/// to its type when the type is an atomic, map, array, choice, enumeration, simple record, or labeled record type, other value types are only kept when they match.
 /// </para>
 /// </remarks>
 internal sealed class LabeledRecordType
@@ -34,6 +33,7 @@ internal sealed class LabeledRecordType
     private readonly Func<XPathStaticContext> _declaration;
     private readonly Func<XdmMap, XPathEvaluationContext?, bool>? _constraint;
     private readonly Lazy<BoundField[]> _bound;
+    private readonly Lazy<XdmMap> _names;
 
     /// <summary>Initializes a new instance of the <see cref="LabeledRecordType"/> class.</summary>
     /// <param name="name">The expanded name.</param>
@@ -59,6 +59,7 @@ internal sealed class LabeledRecordType
         _declaration = declaration;
         _constraint = constraint;
         _bound = new(Bind);
+        _names = new(NameTable);
     }
 
     /// <summary>Gets the expanded name.</summary>
@@ -69,6 +70,11 @@ internal sealed class LabeledRecordType
 
     /// <summary>Gets the fields in declaration order.</summary>
     public IReadOnlyList<LabeledRecordField> Fields => _fields;
+
+    /// <summary>Tells whether a key names a field of this type (XPath 4.0, Lookup Expressions); keys are compared as the same key, so an <c>xs:anyURI</c> with the text of a field name names it.</summary>
+    /// <param name="key">The key.</param>
+    /// <returns><see langword="true"/> when a field has the name.</returns>
+    public bool HasField(XdmItem key) => _names.Value.TryGet(in key, out _);
 
     /// <summary>Tells whether this type is the other type or extends it, directly or indirectly (XPath 4.0, Subtyping of Labeled Record Types).</summary>
     /// <param name="other">The other type.</param>
@@ -245,7 +251,7 @@ internal sealed class LabeledRecordType
         XPathEvaluationContext? context
     )
     {
-        if (field.CastTarget.Value < 1 && field.CastRecord is null)
+        if (field.CastTarget.Value < 1 && field.CastRecord is null && field.TypedCast is null)
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
@@ -257,6 +263,10 @@ internal sealed class LabeledRecordType
             if (field.Plan.Matches(single, annotations))
             {
                 items.Add(value[i]);
+            }
+            else if (field.TypedCast is { } typed)
+            {
+                items.Add(CastItem(typed, single, context));
             }
             else if (field.CastRecord is { } record)
             {
@@ -281,6 +291,37 @@ internal sealed class LabeledRecordType
 
         var result = XdmSequence.FromOwnedArray([.. items]);
         return field.Plan.Matches(result, annotations) ? result : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
+
+    // A map, array, choice, enumeration, or simple record type: the item is converted by the plan of a cast expression with that target.
+    private static XdmItem CastItem(TypedCastPlan plan, XdmSequence single, XPathEvaluationContext? context)
+    {
+        var own = context is null ? new XPathEvaluationContext() : null;
+        try
+        {
+            var status = plan.TryCast(in single, context ?? own!, out var cast);
+            return status == CastStatus.Ok && cast.Count == 1
+                ? cast[0]
+                : throw XPathErrors.Exception(
+                    status == CastStatus.Ok ? XPathErrorCodes.XPTY0004 : status.ToErrorCode()
+                );
+        }
+        finally
+        {
+            own?.Dispose();
+        }
+    }
+
+    private XdmMap NameTable()
+    {
+        var names = XdmMap.Empty;
+        foreach (var field in _fields)
+        {
+            var key = XdmItem.FromString(field.Name);
+            names = names.Put(in key, XdmSequence.Empty);
+        }
+
+        return names;
     }
 
     // The label goes on first, so that a constraint reads the record as the candidate; the constraints of the base types apply as well.
@@ -308,10 +349,20 @@ internal sealed class LabeledRecordType
             var type = field.Type ?? new SequenceType(default, new AnyItemType(default), Occurrence.ZeroOrMore);
             var castTarget = default(XdmTypeId);
             LabeledRecordType? castRecord = null;
+            TypedCastPlan? typedCast = null;
             var itemType = NamedItemTypes.Expand(Strip(type.ItemType), statics, out var declared);
             if (LabeledRecordTypes.TryResolve(itemType, declared, out var nested))
             {
                 castRecord = nested;
+            }
+            else if (IsStructuredCastTarget(itemType))
+            {
+                typedCast = TypedCastPlan.Create(
+                    itemType,
+                    new ContextItemExpression(itemType.Location),
+                    declared,
+                    CastingCatalog.Default.Table
+                );
             }
             else if (Strip(type.ItemType) is AtomicType atomic)
             {
@@ -327,11 +378,31 @@ internal sealed class LabeledRecordType
                 XdmItem.FromString(field.Name),
                 CoercionPlan.Create(type, statics),
                 castTarget,
-                castRecord
+                castRecord,
+                typedCast
             );
         }
 
         return bound;
+    }
+
+    // A choice, enumeration, map, array, or simple record type; a name that stands for one has been expanded by now.
+    private static bool IsStructuredCastTarget(ItemType? item)
+    {
+        while (item is ParenthesizedItemType parenthesized)
+        {
+            item = parenthesized.Inner;
+        }
+
+        return item
+            is ChoiceItemType
+                or EnumerationType
+                or AnyMapTest
+                or TypedMapTest
+                or AnyArrayTest
+                or TypedArrayTest
+                or AnyRecordTest
+                or TypedRecordTest;
     }
 
     private static ItemType? Strip(ItemType? item)
@@ -349,7 +420,8 @@ internal sealed class LabeledRecordType
         XdmItem key,
         CoercionPlan plan,
         XdmTypeId castTarget,
-        LabeledRecordType? castRecord
+        LabeledRecordType? castRecord,
+        TypedCastPlan? typedCast
     )
     {
         public LabeledRecordField Source { get; } = source;
@@ -361,5 +433,7 @@ internal sealed class LabeledRecordType
         public XdmTypeId CastTarget { get; } = castTarget;
 
         public LabeledRecordType? CastRecord { get; } = castRecord;
+
+        public TypedCastPlan? TypedCast { get; } = typedCast;
     }
 }
