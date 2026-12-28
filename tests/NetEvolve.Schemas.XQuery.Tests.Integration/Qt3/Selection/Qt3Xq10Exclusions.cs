@@ -32,12 +32,6 @@ internal static class Qt3Xq10Exclusions
         new("feature", "collection-stability", "fn:collection and fn:uri-collection are out of scope", D5),
         new("feature", "directory-as-collection-uri", "fn:collection and fn:uri-collection are out of scope", D5),
         new(
-            "module",
-            "module files",
-            "the case needs module files from the file system; module resolution is deny-by-default",
-            D5
-        ),
-        new(
             "query",
             "year of 17 digits",
             "the year limit of 17 digits is a documented limitation; the case expects FODT0001 for a smaller implementation-defined range",

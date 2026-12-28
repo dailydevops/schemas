@@ -14,9 +14,12 @@ the links, and the conformance tests.
 - A case is an XQuery 1.0 case when it carries a `spec` dependency and every `spec` dependency (test set and test case, combined with AND)
   accepts `XQ10` or `XQ10+`. A case without a `spec` dependency, or for another language or version, is not applicable and is not counted.
 - `Selection/Qt3Xq10Exclusions.cs` lists the exclusions with a reason each: decision D5 of #2292 (Update, Scripting, Full Text, schema-aware
-  features, static typing, serialization, `fn:collection`, module cases that need files from the file system) and the host limits that the XPath
+  features, static typing, serialization, `fn:collection`) and the host limits that the XPath
   runner already excludes (namespace axis, a host collation, XML 1.1, XSD 1.1, a normalization form), and the cases whose query uses the year `25252734927766555`, which has 17 digits and is within the documented year limit of the library (decision of #889), and the two cases `prod-TreatExpr/treat-as-26` and `-27`, which need the one-argument `fn:string-join` of XPath 3.0 (decision of #2873). An excluded case is reported as skipped,
   with its reason.
+- A case with `module` entries (in the case or in its environment) is run, not excluded: the engine reads no file itself, so the runner passes a
+  resolver that serves exactly the modules the case lists, by target namespace, or by location hint when the import has one
+  (`Engine/Qt3Xq10ModuleResolver.cs`). The files come from the pinned suite.
 - Update, Scripting and Full Text match no case of the pinned suite today; the entries record the decision.
 
 ## Baselines and links

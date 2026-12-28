@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -25,6 +26,8 @@ internal static class PrologValidation
         var prefixes = new HashSet<string>(StringComparer.Ordinal);
         var setters = new HashSet<SetterKind>();
         var defaults = new HashSet<DefaultNamespaceKind>();
+        var imports = new HashSet<string>(StringComparer.Ordinal);
+        NamespaceDeclaration? moduleDeclaration = null;
         var secondPart = false;
         foreach (var declaration in prolog)
         {
@@ -53,6 +56,11 @@ internal static class PrologValidation
                         );
                     }
 
+                    if (binding.IsModuleDeclaration)
+                    {
+                        moduleDeclaration = binding;
+                    }
+
                     if (!prefixes.Add(binding.Prefix))
                     {
                         throw Failure(
@@ -60,6 +68,53 @@ internal static class PrologValidation
                             $"The prefix '{binding.Prefix}' is declared twice.",
                             declaration
                         );
+                    }
+
+                    break;
+                case ModuleImportDeclaration import:
+                    if (!imports.Add(import.TargetNamespace))
+                    {
+                        throw Failure(
+                            ModuleErrorCodes.DuplicateImport,
+                            $"The namespace '{import.TargetNamespace}' is imported twice.",
+                            declaration
+                        );
+                    }
+
+                    if (import.Prefix is { } importPrefix)
+                    {
+                        if (
+                            importPrefix is "xml" or "xmlns"
+                            || import.TargetNamespace is XmlNamespace or XmlnsNamespace
+                        )
+                        {
+                            throw Failure(
+                                PrologErrorCodes.ReservedNamespace,
+                                $"The prefix '{importPrefix}' and the namespaces of 'xml' and 'xmlns' cannot be bound by a module import.",
+                                declaration
+                            );
+                        }
+
+                        // An import of the module's own namespace under the prefix of the module declaration repeats that binding, which is no second one.
+                        if (
+                            !prefixes.Add(importPrefix)
+                            && !(
+                                moduleDeclaration is not null
+                                && string.Equals(moduleDeclaration.Prefix, importPrefix, StringComparison.Ordinal)
+                                && string.Equals(
+                                    moduleDeclaration.NamespaceName,
+                                    import.TargetNamespace,
+                                    StringComparison.Ordinal
+                                )
+                            )
+                        )
+                        {
+                            throw Failure(
+                                PrologErrorCodes.DuplicatePrefix,
+                                $"The prefix '{importPrefix}' is declared twice.",
+                                declaration
+                            );
+                        }
                     }
 
                     break;

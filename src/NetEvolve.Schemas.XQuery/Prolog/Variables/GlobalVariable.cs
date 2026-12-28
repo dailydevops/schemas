@@ -26,8 +26,14 @@ internal sealed class GlobalVariable
     /// <summary>Gets the position among the global variables of the module, which is the declaration order.</summary>
     public int Index { get; }
 
+    /// <summary>
+    /// Gets the number of global variables that the modules in front of this one in the program hold: the host slot of a variable is unique across the
+    /// modules of a program, so a library module and the module that imports it never share a slot. It is zero for a single module.
+    /// </summary>
+    public int SlotOffset { get; internal set; }
+
     /// <summary>Gets the host slot that a reference to the variable reads.</summary>
-    public int Slot => GlobalVariables.SlotBase + Index;
+    public int Slot => GlobalVariables.SlotBase + SlotOffset + Index;
 
     /// <summary>Gets the matcher of the declared type, <see langword="null"/> when the declaration has none.</summary>
     public SequenceTypeMatcher? Type { get; internal set; }
