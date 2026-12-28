@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
+using NetEvolve.Schemas.XQuery.Prolog.Annotations;
 using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
@@ -63,6 +64,9 @@ internal sealed class GlobalVariables
                 continue;
             }
 
+            var isPrivate = AnnotationRules.Check(variable.Annotations, context, AnnotationSite.Variable);
+            AnnotationWalker.Check(variable.Type, context);
+            AnnotationWalker.Check(variable.Initializer, context);
             var name = Expand(variable, context);
             if (
                 targetNamespace is not null
@@ -87,7 +91,7 @@ internal sealed class GlobalVariables
                 );
             }
 
-            (variables ??= []).Add(new GlobalVariable(variable, name, variables.Count));
+            (variables ??= []).Add(new GlobalVariable(variable, name, variables.Count) { IsPrivate = isPrivate });
         }
 
         return variables ?? (IReadOnlyList<GlobalVariable>)[];

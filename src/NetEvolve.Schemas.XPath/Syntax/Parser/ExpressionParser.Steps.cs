@@ -99,6 +99,11 @@ internal ref partial struct ExpressionParser
     private Expression ParseStep()
     {
         var start = _current.Span.Offset;
+        if (AtAnnotation)
+        {
+            return ParseFilter(start, ParseAnnotatedInlineFunction());
+        }
+
         if (_extension is not null && _extension.TryParsePrimary(ref this, out var hosted))
         {
             return ParseFilter(start, hosted!);
@@ -516,7 +521,7 @@ internal ref partial struct ExpressionParser
     }
 
     // XPath 3.0 [InlineFunctionExpr]: function($a as type, ...) as type { expr }; the body may be empty from 3.1 on.
-    private InlineFunctionExpression ParseInlineFunction()
+    private InlineFunctionExpression ParseInlineFunction(IReadOnlyList<Annotation>? annotations = null)
     {
         var start = Advance().Span.Offset;
         if (_v40 && _current.Kind == XPathTokenKind.LeftBrace)
@@ -550,7 +555,14 @@ internal ref partial struct ExpressionParser
                 : ParseExpr();
         Expect(XPathTokenKind.RightBrace);
         var inlineSpan = Span(start);
-        return new InlineFunctionExpression(inlineSpan, parameters, returnType, body, TokenForm(inlineSpan));
+        return new InlineFunctionExpression(
+            inlineSpan,
+            parameters,
+            returnType,
+            body,
+            TokenForm(inlineSpan),
+            annotations
+        );
     }
 
     // The token sequence of a source range, one separator after every token, so that two inline functions that differ only in white space or
@@ -673,6 +685,13 @@ internal ref partial struct ExpressionParser
     // [40] PrimaryExpr
     private Expression ParsePrimary() =>
         _extension is not null && _extension.TryParsePrimary(ref this, out var hosted) ? hosted! : ParsePrimaryCore();
+
+    // XQuery 3.0 [InlineFunctionExpr]: the annotations come first, and only a function follows them.
+    private InlineFunctionExpression ParseAnnotatedInlineFunction()
+    {
+        var annotations = ParseAnnotations();
+        return _current.Kind == XPathTokenKind.Function ? ParseInlineFunction(annotations) : throw Unexpected();
+    }
 
     private Expression ParsePrimaryCore()
     {

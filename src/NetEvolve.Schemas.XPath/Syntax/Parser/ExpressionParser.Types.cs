@@ -91,6 +91,17 @@ internal ref partial struct ExpressionParser
     // [52] ItemType and [53] AtomicType
     private ItemType ParseItemType()
     {
+        IReadOnlyList<Annotation>? annotations = null;
+        if (AtAnnotation)
+        {
+            // XQuery 3.0 [FunctionTest]: the annotation assertions come first, and only a function test follows them.
+            annotations = ParseAnnotations();
+            if (_current.Kind != XPathTokenKind.Function)
+            {
+                throw Unexpected();
+            }
+        }
+
         var token = _current;
         if (token.Kind is XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName)
         {
@@ -146,7 +157,7 @@ internal ref partial struct ExpressionParser
         if (_v30 && token.Kind == XPathTokenKind.Function)
         {
             Enter();
-            var test = ParseFunctionTest();
+            var test = ParseFunctionTest(annotations);
             _depth--;
             return test;
         }
@@ -394,14 +405,14 @@ internal ref partial struct ExpressionParser
     }
 
     // XPath 3.0 [AnyFunctionTest] and [TypedFunctionTest]: function(*), or function(types) as type.
-    private ItemType ParseFunctionTest()
+    private ItemType ParseFunctionTest(IReadOnlyList<Annotation>? annotations = null)
     {
         var start = Advance().Span.Offset;
         Expect(XPathTokenKind.LeftParen);
         if (Accept(XPathTokenKind.Wildcard))
         {
             Expect(XPathTokenKind.RightParen);
-            return new AnyFunctionTest(Span(start));
+            return new AnyFunctionTest(Span(start), annotations);
         }
 
         List<SequenceType> parameterTypes = [];
@@ -443,7 +454,7 @@ internal ref partial struct ExpressionParser
 
         Expect(XPathTokenKind.RightParen);
         Expect(XPathTokenKind.As);
-        return new TypedFunctionTest(Span(start), parameterTypes, ParseSequenceType(), parameterNames);
+        return new TypedFunctionTest(Span(start), parameterTypes, ParseSequenceType(), parameterNames, annotations);
     }
 
     // [54] to [58]: the name of a type; a prefix is resolved later.

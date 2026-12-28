@@ -19,6 +19,7 @@ internal sealed class FunctionDeclaration : PrologDeclaration
     /// <param name="returnType">The declared result type, <see langword="null"/> for <c>item()*</c>.</param>
     /// <param name="body">The function body, <see langword="null"/> for an external function.</param>
     /// <param name="namespaceUri">The URI of a <c>Q{uri}local</c> name, which then has no prefix; <see langword="null"/> for every other name.</param>
+    /// <param name="annotations">The annotations in front of <c>function</c> (XQuery 3.0), none when it has none.</param>
     public FunctionDeclaration(
         SourceSpan location,
         string? prefix,
@@ -27,10 +28,12 @@ internal sealed class FunctionDeclaration : PrologDeclaration
         IReadOnlyList<FunctionParameter> parameters,
         SequenceType? returnType,
         Expression? body,
-        string? namespaceUri = null
+        string? namespaceUri = null,
+        IReadOnlyList<Annotation>? annotations = null
     )
         : base(location)
     {
+        Annotations = annotations ?? [];
         Prefix = prefix;
         NamespaceUri = namespaceUri;
         LocalName = localName;
@@ -39,6 +42,9 @@ internal sealed class FunctionDeclaration : PrologDeclaration
         ReturnType = returnType;
         Body = body;
     }
+
+    /// <summary>Gets the annotations in front of <c>function</c> (XQuery 3.0), empty when it has none.</summary>
+    public IReadOnlyList<Annotation> Annotations { get; }
 
     /// <summary>Gets the prefix of the function name, <see langword="null"/> when it has none.</summary>
     public string? Prefix { get; }

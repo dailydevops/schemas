@@ -107,11 +107,6 @@ internal sealed class ModuleLinker
     private static XPathStaticContext Linked(ModuleUnit unit)
     {
         var sources = new List<UserFunctions>();
-        if (unit.Functions is not null)
-        {
-            sources.Add(unit.Functions);
-        }
-
         foreach (var imported in unit.Imported)
         {
             if (imported.Functions is not null)
@@ -120,14 +115,14 @@ internal sealed class ModuleLinker
             }
         }
 
-        if (sources.Count == 0)
+        if (sources.Count == 0 && unit.Functions is null)
         {
             return unit.Context;
         }
 
         var context = unit
             .Context.ToBuilder()
-            .WithFunctionResolver(new ModuleFunctionResolver(sources.ToArray()))
+            .WithFunctionResolver(new ModuleFunctionResolver(unit.Functions, sources.ToArray()))
             .Build();
         DirectConstructorSettings.Copy(unit.Context, context);
         return context;
@@ -138,7 +133,13 @@ internal sealed class ModuleLinker
         var all = new List<GlobalVariable>();
         foreach (var imported in unit.Imported)
         {
-            all.AddRange(imported.Variables);
+            foreach (var variable in imported.Variables)
+            {
+                if (!variable.IsPrivate)
+                {
+                    all.Add(variable);
+                }
+            }
         }
 
         return all;
@@ -283,7 +284,7 @@ internal sealed class ModuleLinker
         {
             foreach (var variable in imported.Variables)
             {
-                if (!variables.Add(variable.Name))
+                if (!variable.IsPrivate && !variables.Add(variable.Name))
                 {
                     throw XQueryErrors.CreateException(
                         "XQST0049",
@@ -301,7 +302,7 @@ internal sealed class ModuleLinker
 
             foreach (var function in imported.Functions.Functions)
             {
-                if (!functions.Add((function.Name, function.MinArity)))
+                if (!function.IsPrivate && !functions.Add((function.Name, function.MinArity)))
                 {
                     throw XQueryErrors.CreateException(
                         "XQST0034",
@@ -420,7 +421,7 @@ internal sealed class ModuleLinker
 
             foreach (var variable in imported.Variables)
             {
-                if (variable.Name == name)
+                if (!variable.IsPrivate && variable.Name == name)
                 {
                     return true;
                 }
@@ -436,7 +437,7 @@ internal sealed class ModuleLinker
         {
             if (
                 Expand(call.Name, unit.Context, function: true) is { } name
-                && imported.Functions.TryResolve(name, call.Arguments.Count, out _)
+                && imported.Functions.TryResolveImported(name, call.Arguments.Count, out _)
             )
             {
                 return true;

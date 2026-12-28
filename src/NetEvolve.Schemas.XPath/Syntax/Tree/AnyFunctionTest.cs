@@ -7,8 +7,12 @@ internal sealed class AnyFunctionTest : ItemType
 {
     /// <summary>Initializes a new instance of the <see cref="AnyFunctionTest"/> class.</summary>
     /// <param name="location">The source location.</param>
-    public AnyFunctionTest(SourceSpan location)
-        : base(location) { }
+    /// <param name="annotations">The annotation assertions in front of the test (XQuery 3.0), none when it has none.</param>
+    public AnyFunctionTest(SourceSpan location, IReadOnlyList<Annotation>? annotations = null)
+        : base(location) => Annotations = annotations ?? [];
+
+    /// <summary>Gets the annotation assertions in front of the test (XQuery 3.0), empty when it has none.</summary>
+    public IReadOnlyList<Annotation> Annotations { get; }
 
     /// <inheritdoc />
     public override IReadOnlyList<SyntaxNode> Children => [];

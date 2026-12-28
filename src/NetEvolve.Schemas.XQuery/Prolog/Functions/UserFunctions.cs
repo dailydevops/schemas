@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
+using NetEvolve.Schemas.XQuery.Prolog.Annotations;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -45,14 +46,29 @@ internal sealed class UserFunctions : IXPathFunctionResolver
         _hostVariables.Length == 0 ? default : new HostVariableSnapshot(_hostVariables, context).Enter();
 
     /// <inheritdoc/>
-    public bool TryResolve(XPathQName name, int arity, out XPathHostFunction? function)
+    public bool TryResolve(XPathQName name, int arity, out XPathHostFunction? function) =>
+        TryResolve(name, arity, publicOnly: false, out function);
+
+    /// <summary>Finds a function the way a module that imports this one sees it: a <c>%private</c> function is not there.</summary>
+    /// <param name="name">The expanded name.</param>
+    /// <param name="arity">The number of arguments.</param>
+    /// <param name="function">The function when there is one.</param>
+    /// <returns><see langword="true"/> when the module declares a public function with the name and arity.</returns>
+    public bool TryResolveImported(XPathQName name, int arity, out XPathHostFunction? function) =>
+        TryResolve(name, arity, publicOnly: true, out function);
+
+    private bool TryResolve(XPathQName name, int arity, bool publicOnly, out XPathHostFunction? function)
     {
         if (_byName.TryGetValue(name, out var candidates))
         {
             foreach (var candidate in candidates)
             {
                 // An external function has no implementation here, so a call of it is a call of an unknown function (XPST0017).
-                if (candidate.MinArity == arity && !candidate.Declaration.IsExternal)
+                if (
+                    candidate.MinArity == arity
+                    && !candidate.Declaration.IsExternal
+                    && !(publicOnly && candidate.IsPrivate)
+                )
                 {
                     function = candidate;
                     return true;
@@ -95,6 +111,14 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 continue;
             }
 
+            var isPrivate = AnnotationRules.Check(function.Annotations, context, AnnotationSite.Function);
+            foreach (var parameter in function.Parameters)
+            {
+                AnnotationWalker.Check(parameter.Type, context);
+            }
+
+            AnnotationWalker.Check(function.ReturnType, context);
+            AnnotationWalker.Check(function.Body, context);
             var name = ExpandName(function, context, targetNamespace);
             var parameterNames = new XPathQName[function.Parameters.Count];
             var seen = new HashSet<XPathQName>();
@@ -150,7 +174,10 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 }
             }
 
-            var declared = new UserFunction(function, name, parameterNames, parameterTypes, result, variablesBefore);
+            var declared = new UserFunction(function, name, parameterNames, parameterTypes, result, variablesBefore)
+            {
+                IsPrivate = isPrivate,
+            };
             same.Add(declared);
             (functions ??= []).Add(declared);
         }

@@ -8,7 +8,11 @@ using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Registration;
 
 /// <summary>The extension of the XPath parser for XQuery: it asks the registered handlers, in order, and the first that takes the construct wins.</summary>
-internal sealed class XQueryParserExtension : IExpressionParserExtension, IRejectsNamespaceAxis, IDecodesStringLiterals
+internal sealed class XQueryParserExtension
+    : IExpressionParserExtension,
+        IRejectsNamespaceAxis,
+        IDecodesStringLiterals,
+        IAcceptsAnnotations
 {
     private readonly IReadOnlyList<IExprSingleHandler> _exprSingleHandlers;
     private readonly IReadOnlyList<IPrimaryExpressionHandler> _primaryHandlers;

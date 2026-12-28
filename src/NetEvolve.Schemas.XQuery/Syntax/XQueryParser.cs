@@ -12,6 +12,7 @@ using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
+using NetEvolve.Schemas.XQuery.Prolog.Annotations;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Prolog.Setters;
@@ -93,6 +94,8 @@ internal static class XQueryParser
             {
                 throw cursor.Failure("The query body ends before the end of the query.", end);
             }
+
+            AnnotationWalker.Check(body, applied.StaticContext);
 
             module = new XQueryMainModule(
                 version,
