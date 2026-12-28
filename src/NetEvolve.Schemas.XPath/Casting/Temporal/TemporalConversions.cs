@@ -68,7 +68,7 @@ internal static class TemporalConversions
             return status;
         }
 
-        _ = result.TryGetTemporal(out var value);
+        _ = result.TryGetBigTemporal(out var value);
         if (value.TimezoneOffsetMinutes is null)
         {
             result = default;
@@ -187,7 +187,13 @@ internal static class TemporalConversions
     /// <returns><see langword="true"/> when the item has one of these types.</returns>
     internal static bool TryFormat(in XdmItem source, out string? text)
     {
-        if (source.TryGetTemporal(out var temporal))
+        if (source.IsBeyondCap)
+        {
+            text = source.FormatBeyondCap(
+                source.Kind == XdmItemKind.YearMonthDuration ? DurationKind.YearMonth : DurationKind.Duration
+            );
+        }
+        else if (source.TryGetTemporal(out var temporal))
         {
             text = temporal.ToString();
         }
@@ -203,6 +209,64 @@ internal static class TemporalConversions
         }
 
         return text is not null;
+    }
+
+    /// <summary>
+    /// Parses a lexical form that is beyond the cap with the unbounded types: the retry of a cast that ended with an overflow, for a static
+    /// context that opted in.
+    /// </summary>
+    /// <param name="source">The source value, a string or untyped atomic value.</param>
+    /// <param name="target">The target type.</param>
+    /// <param name="overflow">The status of the capped cast, kept when the form is beyond another cap too.</param>
+    /// <param name="result">The result.</param>
+    /// <returns>The status.</returns>
+    internal static CastStatus ParseBeyondCap(
+        in XdmItem source,
+        XdmTypeId target,
+        CastStatus overflow,
+        out XdmItem result
+    )
+    {
+        result = default;
+        if (!source.TryGetString(out var lexical) && !source.TryGetUntypedAtomic(out lexical))
+        {
+            return overflow;
+        }
+
+        var name = XdmTypes.NameOf(target)!;
+        var version = name is "yearMonthDuration" or "dayTimeDuration" or "dateTimeStamp"
+            ? XsdVersion.V11
+            : XsdVersion.V10;
+        switch (BuiltInDatatypes.For(version, true).Get(name))
+        {
+            case IDatatypeDescriptor<XsdBigDateTime> moment:
+                var parsed = moment.Parse(lexical.AsSpan());
+                if (!parsed.Success)
+                {
+                    return Failure(parsed.Error, overflow);
+                }
+
+                result = XdmItem.FromBigTemporal(parsed.Value);
+                result = target == DateTimeStampType ? result.WithTypeId(target) : result;
+                return CastStatus.Ok;
+            case IDatatypeDescriptor<XsdBigDuration> span:
+                var duration = span.Parse(lexical.AsSpan());
+                if (!duration.Success)
+                {
+                    return Failure(duration.Error, overflow);
+                }
+
+                var kind = name switch
+                {
+                    "yearMonthDuration" => DurationKind.YearMonth,
+                    "dayTimeDuration" => DurationKind.DayTime,
+                    _ => DurationKind.Duration,
+                };
+                result = XdmItem.FromBigDuration(duration.Value, kind);
+                return CastStatus.Ok;
+            default:
+                return overflow;
+        }
     }
 
     private static IDatatypeDescriptor<XsdDateTime> Temporal(DatatypeRegistry registry, string name) =>
@@ -225,6 +289,18 @@ internal static class TemporalConversions
             }
 
             result = XdmItem.FromTemporal(parsed.Value);
+            return CastStatus.Ok;
+        }
+
+        if (source.IsBeyondCap)
+        {
+            if (!source.TryGetBigTemporal(out var big) || !Accepts(big.Kind, target))
+            {
+                return CastStatus.NotAllowed;
+            }
+
+            var reduced = big.Reduced;
+            result = XdmItem.FromBigTemporal(XsdBigDateTime.Normalize(Convert(in reduced, target), big.Year));
             return CastStatus.Ok;
         }
 
@@ -254,6 +330,21 @@ internal static class TemporalConversions
             }
 
             result = XdmItem.FromDuration(parsed.Value, target);
+            return CastStatus.Ok;
+        }
+
+        if (source.IsBeyondCap)
+        {
+            if (!source.TryGetBigDuration(out var bigMonths, out var bigSeconds))
+            {
+                return CastStatus.NotAllowed;
+            }
+
+            var exact = XsdBigDuration.From(
+                target == DurationKind.DayTime ? 0 : bigMonths,
+                target == DurationKind.YearMonth ? XsdDecimal.Zero : bigSeconds
+            );
+            result = XdmItem.FromBigDuration(exact, target);
             return CastStatus.Ok;
         }
 

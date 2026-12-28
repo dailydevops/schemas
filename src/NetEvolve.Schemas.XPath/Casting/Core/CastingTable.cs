@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Casting.Core;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.XPath.Casting.Temporal;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -38,6 +39,15 @@ internal sealed class CastingTable
     }
 
     /// <summary>Gets the number of rows.</summary>
+    private readonly bool _unboundedTemporal;
+    private CastingTable? _unbounded;
+
+    private CastingTable(CastingTable source)
+        : this(source._rows, source._targets) => _unboundedTemporal = true;
+
+    /// <summary>Gets the table of a static context that opted into the unbounded temporal types.</summary>
+    public CastingTable Unbounded => _unboundedTemporal ? this : _unbounded ??= new CastingTable(this);
+
     public int RowCount => _rows.Count;
 
     /// <summary>Gets the target types that have at least one row; a constructor function exists for each.</summary>
@@ -80,7 +90,7 @@ internal sealed class CastingTable
 
         result = default;
         return TryFindRow(in source, target, out var row, out var typed)
-            ? row!.Conversion(in typed, out result)
+            ? Retry(row!.Conversion(in typed, out result), in typed, target, ref result)
             : CastStatus.NotAllowed;
     }
 
@@ -103,8 +113,14 @@ internal sealed class CastingTable
 
         return row!.NamespaceConversion is { } conversion
             ? conversion(in typed, namespaces, out result)
-            : row.Conversion(in typed, out result);
+            : Retry(row.Conversion(in typed, out result), in typed, target, ref result);
     }
+
+    // Only an opted-in table retries, and only a cast that ended at a temporal cap: every value within the cap keeps its path.
+    private CastStatus Retry(CastStatus status, in XdmItem source, XdmTypeId target, ref XdmItem result) =>
+        _unboundedTemporal && status is CastStatus.DateTimeOverflow or CastStatus.DurationOverflow
+            ? TemporalConversions.ParseBeyondCap(in source, target, status, out result)
+            : status;
 
     internal static long Key(XdmTypeId source, XdmTypeId target) => ((long)source.Value << 32) | (uint)target.Value;
 

@@ -183,7 +183,8 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
     /// </summary>
     internal IDatatypeDescriptor? ValueDescriptor => Validator?.Atomic ?? Datatype;
 
-    private IDatatypeDescriptor? Datatype { get; }
+    /// <summary>Gets the datatype of the built-in root of the chain, <see langword="null"/> for a list or a union that the schema defines.</summary>
+    internal IDatatypeDescriptor? Datatype { get; }
 
     private int BuiltInFacets { get; }
 

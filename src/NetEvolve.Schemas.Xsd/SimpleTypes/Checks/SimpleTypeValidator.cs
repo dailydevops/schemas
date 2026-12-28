@@ -170,6 +170,8 @@ internal sealed class SimpleTypeValidator
             AtomicDescriptor<XsdInteger> d => new AtomicDescriptor<XsdInteger>(name, d, whitespace, own),
             AtomicDescriptor<XsdDateTime> d => new AtomicDescriptor<XsdDateTime>(name, d, whitespace, own),
             AtomicDescriptor<XsdDuration> d => new AtomicDescriptor<XsdDuration>(name, d, whitespace, own),
+            AtomicDescriptor<XsdBigDateTime> d => new AtomicDescriptor<XsdBigDateTime>(name, d, whitespace, own),
+            AtomicDescriptor<XsdBigDuration> d => new AtomicDescriptor<XsdBigDuration>(name, d, whitespace, own),
             AtomicDescriptor<XsdBinary> d => new AtomicDescriptor<XsdBinary>(name, d, whitespace, own),
             AtomicDescriptor<TextRange> d => new AtomicDescriptor<TextRange>(name, d, whitespace, own),
             AtomicDescriptor<double> d => new AtomicDescriptor<double>(name, d, whitespace, own),

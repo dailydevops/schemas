@@ -309,7 +309,13 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         ArgumentNullException.ThrowIfNull(unit);
 
         // Strict 1.0 never gets here: the construct gate rejects the assertion element first.
-        var assertions = FacetAssertion.Collect(restriction, unit.Scope, _context.Version, _context.Reporter);
+        var assertions = FacetAssertion.Collect(
+            restriction,
+            unit.Scope,
+            _context.Version,
+            _context.Reporter,
+            _context.Registry.UnboundedTemporal
+        );
         if (assertions.Count > 0)
         {
             _context.SimpleTypeAssertions[type] = assertions;

@@ -51,12 +51,14 @@ internal abstract class AdjustToTimezoneFunction : DateTimeFunction
         }
         else
         {
+            arguments[1][0].ThrowIfBeyondCap();
             _ = arguments[1][0].TryGetDuration(out var duration);
             timezone = DateTimeValues.TryGetTimezoneMinutes(in duration, out var minutes)
                 ? minutes
                 : throw XPathErrors.Exception(XPathErrorCodes.FODT0003);
         }
 
+        arguments[0][0].ThrowIfBeyondCap();
         _ = arguments[0][0].TryGetDateTime(out var value);
         invocation.Result = XdmSequence.Create(XdmItem.FromDateTime(DateTimeValues.Adjust(in value, timezone)));
         return XPathEvaluationStatus.Ok;

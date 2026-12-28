@@ -224,7 +224,7 @@ internal static class FacetFactory
             FacetKind.MaxScale or FacetKind.MinScale => Scale(declaration, facts),
             FacetKind.MaxInclusive or FacetKind.MaxExclusive or FacetKind.MinExclusive or FacetKind.MinInclusive =>
                 Bound(declaration, facts),
-            FacetKind.ExplicitTimezone => ExplicitTimezone(declaration.Value),
+            FacetKind.ExplicitTimezone => ExplicitTimezone(declaration.Value, facts),
             _ => (IFacet?)null,
         };
         if (facet is not null)
@@ -246,6 +246,8 @@ internal static class FacetFactory
                 IDatatypeDescriptor<double> t => ListEnumeration(values, t),
                 IDatatypeDescriptor<XsdDuration> t => ListEnumeration(values, t),
                 IDatatypeDescriptor<XsdDateTime> t => ListEnumeration(values, t),
+                IDatatypeDescriptor<XsdBigDuration> t => ListEnumeration(values, t),
+                IDatatypeDescriptor<XsdBigDateTime> t => ListEnumeration(values, t),
                 IDatatypeDescriptor<bool> t => ListEnumeration(values, t),
                 _ => null,
             };
@@ -308,6 +310,8 @@ internal static class FacetFactory
             IDatatypeDescriptor<double> t => Enumeration(values, t),
             IDatatypeDescriptor<XsdDuration> t => Enumeration(values, t),
             IDatatypeDescriptor<XsdDateTime> t => Enumeration(values, t),
+            IDatatypeDescriptor<XsdBigDuration> t => Enumeration(values, t),
+            IDatatypeDescriptor<XsdBigDateTime> t => Enumeration(values, t),
             IDatatypeDescriptor<bool> t => Enumeration(values, t),
             IDatatypeDescriptor<XsdBinary> t => Enumeration(values, t),
             _ => null,
@@ -329,14 +333,24 @@ internal static class FacetFactory
         return parsed.Count == 0 ? null : new EnumerationFacet<TValue>(type, parsed);
     }
 
-    private static ExplicitTimezoneFacet? ExplicitTimezone(string value) =>
-        value switch
+    private static IFacet? ExplicitTimezone(string value, FacetBase? facts)
+    {
+        ExplicitTimezoneMode? mode = value switch
         {
-            "required" => new ExplicitTimezoneFacet(ExplicitTimezoneMode.Required),
-            "prohibited" => new ExplicitTimezoneFacet(ExplicitTimezoneMode.Prohibited),
-            "optional" => new ExplicitTimezoneFacet(ExplicitTimezoneMode.Optional),
+            "required" => ExplicitTimezoneMode.Required,
+            "prohibited" => ExplicitTimezoneMode.Prohibited,
+            "optional" => ExplicitTimezoneMode.Optional,
             _ => null,
         };
+        if (mode is not { } stated)
+        {
+            return null;
+        }
+
+        return facts?.Descriptor is IDatatypeDescriptor<XsdBigDateTime>
+            ? new BigExplicitTimezoneFacet(stated)
+            : new ExplicitTimezoneFacet(stated);
+    }
 
     private static WhiteSpaceFacet? WhiteSpace(string value) =>
         value switch
@@ -460,6 +474,8 @@ internal static class FacetFactory
             IDatatypeDescriptor<double> type => Bound(declaration, type),
             IDatatypeDescriptor<XsdDuration> type => Bound(declaration, type),
             IDatatypeDescriptor<XsdDateTime> type => Bound(declaration, type),
+            IDatatypeDescriptor<XsdBigDuration> type => Bound(declaration, type),
+            IDatatypeDescriptor<XsdBigDateTime> type => Bound(declaration, type),
             _ => null,
         };
 

@@ -199,7 +199,13 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
         _context.BuiltComplexTypes.Add(type);
         if (_context.Version == XsdVersion.V11)
         {
-            var assertions = ComplexTypeAssertion.Collect(node, unit.Scope, _context.Version, _context.Reporter);
+            var assertions = ComplexTypeAssertion.Collect(
+                node,
+                unit.Scope,
+                _context.Version,
+                _context.Reporter,
+                _context.Registry.UnboundedTemporal
+            );
             if (assertions.Count > 0)
             {
                 _context.ComplexTypeAssertions[type] = assertions;

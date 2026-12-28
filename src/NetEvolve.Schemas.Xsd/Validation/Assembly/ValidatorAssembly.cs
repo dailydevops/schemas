@@ -27,6 +27,7 @@ internal static class ValidatorAssembly
     /// <param name="deviations">The switches of the System.Xml.Schema compatibility mode.</param>
     /// <param name="psvi">Whether the validator records the declaration of every element and attribute for the full post-schema-validation infoset.</param>
     /// <param name="xml11Processing">Whether the validator reads instances that declare XML 1.1.</param>
+    /// <param name="unboundedTemporal">Whether the date, time, and duration types are compiled over the big value types.</param>
     /// <param name="cancellationToken">The token that is observed between the documents and at every resolver call.</param>
     /// <returns>The validator.</returns>
     /// <exception cref="SchemaCompilationException">The schema has an error.</exception>
@@ -40,7 +41,8 @@ internal static class ValidatorAssembly
         bool hintsEnabled = false,
         XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None,
         bool psvi = false,
-        bool xml11Processing = false
+        bool xml11Processing = false,
+        bool unboundedTemporal = false
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -48,7 +50,10 @@ internal static class ValidatorAssembly
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(inputs);
 
-        var compilation = new SchemaCompiler(version, resolver, limits, deviations).Compile(inputs, cancellationToken);
+        var compilation = new SchemaCompiler(version, resolver, limits, deviations, unboundedTemporal).Compile(
+            inputs,
+            cancellationToken
+        );
         if (!compilation.IsValid)
         {
             throw new SchemaCompilationException(compilation.Result.Issues);

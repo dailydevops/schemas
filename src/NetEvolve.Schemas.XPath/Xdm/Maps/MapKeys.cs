@@ -37,6 +37,7 @@ internal static class MapKeys
             return right.TryGetTemporal(out var b) && left.Kind == right.Kind && SameMoment(in a, in b);
         }
 
+        left.ThrowIfBeyondCap();
         if (left.TryGetDuration(out var x))
         {
             return right.TryGetDuration(out var y) && x.Equals(y);

@@ -31,6 +31,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
     private bool _schemaLocationHints;
     private XsdPsviLevel _psviLevel;
     private XsdSystemXmlSchemaDeviations _deviations;
+    private bool _unboundedTemporal;
 
     internal XsdValidatorBuilder() { }
 
@@ -52,6 +53,22 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XsdVersion.V11);
 
         _version = version;
+        return this;
+    }
+
+    /// <summary>
+    /// Selects whether the schema compiles <c>duration</c>, <c>dateTime</c>, <c>date</c>, <c>time</c>, the Gregorian types, and the types
+    /// derived from them over <see cref="Xml.Datatypes.Duration.XsdBigDuration"/> and <see cref="Xml.Datatypes.DateTime.XsdBigDateTime"/>,
+    /// so years and month counts beyond 17 digits are accepted. Off by default.
+    /// </summary>
+    /// <remarks>
+    /// Limitation: the XPath expressions of assertions and type alternatives still use the capped types.
+    /// </remarks>
+    /// <param name="enabled"><see langword="true"/> to opt in.</param>
+    /// <returns>This builder.</returns>
+    public XsdValidatorBuilder WithUnboundedTemporal(bool enabled)
+    {
+        _unboundedTemporal = enabled;
         return this;
     }
 
@@ -223,7 +240,8 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
             _schemaLocationHints,
             _deviations,
             _psviLevel == XsdPsviLevel.Full,
-            _xml11Processing
+            _xml11Processing,
+            _unboundedTemporal
         );
 
     /// <inheritdoc />
@@ -249,7 +267,8 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
             _schemaLocationHints,
             _deviations,
             _psviLevel == XsdPsviLevel.Full,
-            _xml11Processing
+            _xml11Processing,
+            _unboundedTemporal
         );
     }
 
