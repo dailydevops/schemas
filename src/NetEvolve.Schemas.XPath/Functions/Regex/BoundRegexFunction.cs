@@ -63,7 +63,8 @@ internal abstract class BoundRegexFunction : RegexFunction
                 arguments[i],
                 ParameterTypeAt(i),
                 context.Annotations,
-                context.Limits
+                context.Limits,
+                context
             );
         }
 

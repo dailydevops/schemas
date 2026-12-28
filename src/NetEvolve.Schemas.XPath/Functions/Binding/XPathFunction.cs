@@ -70,6 +70,9 @@ internal abstract class XPathFunction : XPathHostFunction
     internal virtual XPathFunction BindKeywordCall(int arity, ulong skipped) =>
         throw new NotSupportedException("The function knows no parameter names.");
 
+    /// <summary>Gets a value indicating whether the function is the constructor of a labeled record type of the host, which a call may give keyword arguments (XPath 4.0).</summary>
+    internal bool IsRecordConstructor { get; private protected set; }
+
     /// <summary>Gets the collations that a call of this function can name; a function that the registry bound to a static context holds its collations.</summary>
     internal CollationScope Collations { get; private protected set; } = CollationScope.Default;
 
@@ -207,7 +210,8 @@ internal abstract class XPathFunction : XPathHostFunction
                     arguments[i],
                     ParameterTypeAt(i),
                     context.Annotations,
-                    context.Limits
+                    context.Limits,
+                    context
                 );
             }
 
@@ -236,7 +240,8 @@ internal abstract class XPathFunction : XPathHostFunction
                 arguments[i],
                 ParameterTypeAt(i),
                 context.Annotations,
-                context.Limits
+                context.Limits,
+                context
             );
         }
 

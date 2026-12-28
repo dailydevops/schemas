@@ -32,7 +32,7 @@ internal sealed class LabeledRecordType
 {
     private readonly LabeledRecordField[] _fields;
     private readonly Func<XPathStaticContext> _declaration;
-    private readonly Func<XdmMap, bool>? _constraint;
+    private readonly Func<XdmMap, XPathEvaluationContext?, bool>? _constraint;
     private readonly Lazy<BoundField[]> _bound;
 
     /// <summary>Initializes a new instance of the <see cref="LabeledRecordType"/> class.</summary>
@@ -40,14 +40,14 @@ internal sealed class LabeledRecordType
     /// <param name="baseType">The type that this one extends, <see langword="null"/> for none.</param>
     /// <param name="fields">The fields in declaration order, including those of the base type; the names are distinct.</param>
     /// <param name="declaration">The static context of the declaration, which resolves the names inside the field types; read when the fields are first bound.</param>
-    /// <param name="constraint">The integrity constraint of this type (not of its base types), <see langword="null"/> for none; it is given the candidate record.</param>
+    /// <param name="constraint">The integrity constraint of this type (not of its base types), <see langword="null"/> for none; it is given the candidate record and the evaluation context of the coercion or cast.</param>
     /// <exception cref="ArgumentNullException">An argument other than <paramref name="baseType"/> and <paramref name="constraint"/> is <see langword="null"/>.</exception>
     public LabeledRecordType(
         XPathQName name,
         LabeledRecordType? baseType,
         IReadOnlyList<LabeledRecordField> fields,
         Func<XPathStaticContext> declaration,
-        Func<XdmMap, bool>? constraint = null
+        Func<XdmMap, XPathEvaluationContext?, bool>? constraint = null
     )
     {
         ArgumentNullException.ThrowIfNull(fields);
@@ -90,9 +90,15 @@ internal sealed class LabeledRecordType
     /// <param name="map">The supplied map.</param>
     /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
     /// <param name="limits">The limits that bound the nesting of arrays to atomize.</param>
+    /// <param name="context">The evaluation context that the initial values and constraints are evaluated with, <see langword="null"/> for none.</param>
     /// <returns>The map itself when its label is this type or a type that extends it, otherwise a new record of this type.</returns>
     /// <exception cref="XPathException">An entry names no field, a fixed field has an entry although the map is no record of a base type, or a value cannot be coerced (XPTY0004); the integrity constraint fails (XPDY0157).</exception>
-    public XdmMap Coerce(XdmMap map, IXdmTypeAnnotationSource annotations, XPathLimits? limits)
+    public XdmMap Coerce(
+        XdmMap map,
+        IXdmTypeAnnotationSource annotations,
+        XPathLimits? limits,
+        XPathEvaluationContext? context = null
+    )
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(annotations);
@@ -134,30 +140,37 @@ internal sealed class LabeledRecordType
                     throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
                 }
 
-                value = field.Plan.Coerce(Initial(field), annotations, limits);
+                value = field.Plan.Coerce(Initial(field, context), annotations, limits, context);
             }
             else
             {
                 value = field.Plan.Coerce(
-                    map.TryGet(in key, out var supplied) ? supplied : Initial(field),
+                    map.TryGet(in key, out var supplied) ? supplied : Initial(field, context),
                     annotations,
-                    limits
+                    limits,
+                    context
                 );
             }
 
             result = result.Put(in key, value);
         }
 
-        return Finish(result);
+        return Finish(result, context);
     }
 
     /// <summary>Applies the cast rules for a map and this type (XPath 4.0, Casting to a Labeled Record Type).</summary>
     /// <param name="source">The map, which may be a record.</param>
     /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
     /// <param name="limits">The limits that bound the nesting of arrays to atomize.</param>
+    /// <param name="context">The evaluation context that the initial values and constraints are evaluated with, <see langword="null"/> for none.</param>
     /// <returns>A new record of this type; the entries that name no field are discarded.</returns>
     /// <exception cref="XPathException">A fixed field has an entry although the map is unrelated to this type, a value cannot be cast, or a required field is missing (XPTY0004, or the casting error of a value); the integrity constraint fails (XPDY0157).</exception>
-    public XdmMap Cast(XdmMap source, IXdmTypeAnnotationSource annotations, XPathLimits? limits)
+    public XdmMap Cast(
+        XdmMap source,
+        IXdmTypeAnnotationSource annotations,
+        XPathLimits? limits,
+        XPathEvaluationContext? context = null
+    )
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(annotations);
@@ -173,19 +186,19 @@ internal sealed class LabeledRecordType
                 if (field.Source.IsFixed)
                 {
                     value = related
-                        ? field.Plan.Coerce(Initial(field), annotations, limits)
+                        ? field.Plan.Coerce(Initial(field, context), annotations, limits, context)
                         : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
                 }
                 else
                 {
                     value = field.Plan.Matches(supplied, annotations)
                         ? supplied
-                        : CastValue(field, supplied, annotations);
+                        : CastValue(field, supplied, annotations, context);
                 }
             }
             else if (field.Source.Initializer is not null)
             {
-                value = field.Plan.Coerce(Initial(field), annotations, limits);
+                value = field.Plan.Coerce(Initial(field, context), annotations, limits, context);
             }
             else
             {
@@ -197,7 +210,7 @@ internal sealed class LabeledRecordType
             result = result.Put(in key, value);
         }
 
-        return Finish(result);
+        return Finish(result, context);
     }
 
     // Whether a record is an instance of this type or of a type it extends: the records that may carry the value of a fixed field.
@@ -220,11 +233,17 @@ internal sealed class LabeledRecordType
         return false;
     }
 
-    private static XdmSequence Initial(BoundField field) => field.Source.Initializer?.Invoke() ?? XdmSequence.Empty;
+    private static XdmSequence Initial(BoundField field, XPathEvaluationContext? context) =>
+        field.Source.Initializer?.Invoke(context) ?? XdmSequence.Empty;
 
     // Casting to a sequence type (XPath 4.0): each item that does not match is cast, an atomic type by the casting table and a labeled
     // record type by its cast rules; the number of items must then conform to the occurrence indicator.
-    private static XdmSequence CastValue(BoundField field, XdmSequence value, IXdmTypeAnnotationSource annotations)
+    private static XdmSequence CastValue(
+        BoundField field,
+        XdmSequence value,
+        IXdmTypeAnnotationSource annotations,
+        XPathEvaluationContext? context
+    )
     {
         if (field.CastTarget.Value < 1 && field.CastRecord is null)
         {
@@ -243,7 +262,7 @@ internal sealed class LabeledRecordType
             {
                 items.Add(
                     value[i].TryGetFunction(out var function) && function is XdmMap map
-                        ? XdmItem.FromFunction(record.Cast(map, annotations, null))
+                        ? XdmItem.FromFunction(record.Cast(map, annotations, null, context))
                         : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
                 );
             }
@@ -265,12 +284,12 @@ internal sealed class LabeledRecordType
     }
 
     // The label goes on first, so that a constraint reads the record as the candidate; the constraints of the base types apply as well.
-    private XdmMap Finish(XdmMap entries)
+    private XdmMap Finish(XdmMap entries, XPathEvaluationContext? context)
     {
         var record = entries.WithLabel(this);
         for (var type = this; type is not null; type = type.BaseType)
         {
-            if (type._constraint is { } constraint && !constraint(record))
+            if (type._constraint is { } constraint && !constraint(record, context))
             {
                 throw XPathErrors.Exception(XPathErrorCodes.XPDY0157);
             }
