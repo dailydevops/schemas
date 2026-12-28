@@ -133,7 +133,7 @@ public class ContextItemDeclarationTests
         await Assert
             .That(
                 Run30(
-                    "declare variable $y := (1, 2, 3)[. = 2]; declare context item := $y[9]; declare variable $x external := if (./*) then position() else 0; ($x, $y)"
+                    "declare variable $y := /works/employee; declare context item := $y[9]; declare variable $x external := if (./*) then position() else 0; ($x, $y)"
                 )
             )
             .IsEqualTo((string.Empty, "XPDY0002"));
@@ -143,10 +143,10 @@ public class ContextItemDeclarationTests
         await Assert.That(Run("declare context item := 3; .")).IsEqualTo((string.Empty, "XPST0003"));
 
     [Test]
-    public async Task ContextItemDeclaration_InAFunctionBody_SeesTheDeclaredItem() =>
+    public async Task ContextItemDeclaration_IsNoFocusOfAFunctionBody() =>
         await Assert
             .That(Run30("declare context item := 3; declare function local:f() { . + 1 }; local:f()"))
-            .IsEqualTo(("4", string.Empty));
+            .IsEqualTo((string.Empty, "XPDY0002"));
 
     [Test]
     public async Task HostFocus_IsRestoredAfterTheEvaluation()
