@@ -508,8 +508,8 @@ internal ref struct XPathLexer
                 return Emit(XPathTokenKind.Hash, start, 1, false);
             case ';' when _v40:
                 return Emit(XPathTokenKind.Semicolon, start, 1, false);
-            case '`' when _v40:
-                // The parser reads the template: its fixed parts are not tokens of the expression language.
+            case '`' when _v31:
+                // The parser reads the template under 4.0, and a host language its own constructor from 3.1 on: fixed parts are not tokens of the expression language.
                 return Emit(XPathTokenKind.Backtick, start, 1, false);
             case '{' when _v30:
                 // A sequence type never contains a brace, so this ends the return type of an inline function.
