@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+namespace NetEvolve.Schemas.XPath.Xdm.Values;
 
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
@@ -6,7 +6,6 @@ using NetEvolve.Schemas.XPath.Functions.Sequences;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
-using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The relations that decide whether two function items are equivalent (Data Model 4.0, function equivalence): values are
