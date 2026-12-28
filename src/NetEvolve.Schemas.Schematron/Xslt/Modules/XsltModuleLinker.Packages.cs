@@ -843,10 +843,16 @@ internal sealed partial class XsltModuleLinker
         var isolate = _isolateNext;
         var location = XsltElementResolver.LocationOf(element, systemId);
 
-        var reference = new ModuleReference(ModuleKind.XsltPackage, href, systemId, location, archiveEntry);
+        // Only an xsl:package-location comes with a version pattern; the package resolver of the host never points into an archive.
+        var kind = pattern is null ? ModuleKind.XsltPackage : ModuleKind.XsltPackageLocation;
+        var reference = new ModuleReference(kind, href, systemId, location, archiveEntry);
 
         // The cache is keyed by the system identifier; an entry of an archive has its own, known only after the load.
-        var key = archiveEntry is null ? UriReference.Resolve(reference.Href, reference.BaseUri).Uri : null;
+        // The same holds for a relative reference of an archived module, which the loader resolves.
+        var inArchive =
+            systemId?.StartsWith("jar:", StringComparison.Ordinal) == true && !UriReference.IsAbsolute(href);
+        var key =
+            archiveEntry is null && !inArchive ? UriReference.Resolve(reference.Href, reference.BaseUri).Uri : null;
         if (!isolate && pattern is null && key is not null && _packages.TryGetValue(key, out var cached))
         {
             package = cached!;

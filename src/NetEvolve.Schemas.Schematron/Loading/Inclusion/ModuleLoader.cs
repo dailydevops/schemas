@@ -62,7 +62,8 @@ internal sealed class ModuleLoader : IModuleLoader
         module = default;
 
         // A module of an archive has the base 'jar:<archive>!/<entry>', which the resolver never receives (#3078). A relative
-        // xsl:include or xsl:import is resolved inside that archive; every other relative reference stays an error.
+        // xsl:include, xsl:import, or xsl:package-location is resolved inside that archive; every other relative reference stays an
+        // error, and so does an archive inside an archive (path-in-archive).
         var href = reference.Href;
         var baseUri = reference.BaseUri;
         var archiveEntry = reference.ArchiveEntry;
@@ -74,7 +75,8 @@ internal sealed class ModuleLoader : IModuleLoader
         {
             if (
                 reference.ArchiveEntry is not null
-                || reference.Kind is not (ModuleKind.XsltInclude or ModuleKind.XsltImport)
+                || reference.Kind
+                    is not (ModuleKind.XsltInclude or ModuleKind.XsltImport or ModuleKind.XsltPackageLocation)
             )
             {
                 problem = new SchematronProblem(
