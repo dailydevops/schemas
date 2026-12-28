@@ -59,6 +59,7 @@ internal sealed class QueryBindingRegistry
             new StxQueryBinding(),
             new XQueryQueryBinding(),
             new XQueryQueryBinding("xquery3", XQueryVersion.V30),
+            new XQueryQueryBinding("xquery31", XQueryVersion.V31),
             new XPathQueryBinding("xpath2", allowsXsltInstructions: false, extension: extension),
             new XPathQueryBinding(
                 "xpath3",
