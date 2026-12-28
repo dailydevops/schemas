@@ -383,9 +383,8 @@ internal sealed class LabeledRecordType
     }
 
     // A choice, enumeration, map, array, or simple record type; a name that stands for one and the parentheses around it have been expanded by now.
-    private static bool IsStructuredCastTarget(ItemType? item)
-    {
-        return item
+    private static bool IsStructuredCastTarget(ItemType? item) =>
+        item
             is ChoiceItemType
                 or EnumerationType
                 or AnyMapTest
@@ -394,7 +393,6 @@ internal sealed class LabeledRecordType
                 or TypedArrayTest
                 or AnyRecordTest
                 or TypedRecordTest;
-    }
 
     private static ItemType? Strip(ItemType? item)
     {
