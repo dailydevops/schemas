@@ -118,6 +118,16 @@ var query = XQueryExpression.Compile("import module namespace m = 'urn:example:m
 
 An import with several location hints asks once per hint until one is found. Equal text of one target namespace is one module. The base URI of a module is its location hint when that is an absolute URI, otherwise the base URI of the static context.
 
+### Loading modules at run time
+
+Under the XQuery 3.1 level, `fn:load-xquery-module` loads a library module while the query runs. It uses the same `IXQueryModuleResolver` as `import module`, the one of the static context that compiled the query, and no other source: the `location-hints` option is passed to that resolver and never read by the engine itself. A query compiled without a resolver cannot load a module at run time: the call reports `FOQM0006`, and nothing is requested. A resolver that was configured for `import module` therefore also serves the run-time loads of the queries compiled with it.
+
+- The module is compiled once per evaluation and the result is the map of the specification: `variables` holds the value of each variable of the module, `functions` holds one map per function name from the arity to a function item. What the module imports is not part of the result. The function items keep working after the call returned, from a caller with variables of its own.
+- The global variables of the module are all computed by the load, so a dynamic error of an initializer is the error of the call. The `variables` option supplies the external variables of the module and of the modules it imports; a value that does not match the declared type is `FOQM0005`, a missing one `XPDY0002`. The `context-item` option is the context item of the initializers.
+- Error codes: `FOQM0001` for an empty module URI, `FOQM0002` when the resolver has no module of the namespace, `FOQM0003` for a static error in a module, `FOQM0005`, and `FOQM0006` when loading is denied or an `xquery-version` above 3.1 is requested. A wrong type of an option is `XPTY0004`.
+- The limits of `import module` apply to the whole evaluation: the library modules that all loads compile together stay within the module count of the static context, and loads that run inside loaded modules nest no deeper than the chain of imports (16). A breach is the engine error `XQ0001` or `XQ0002`, never an `FOQM` code.
+- Not covered yet: `%private` declarations are not hidden from the result ([#3180](https://github.com/dailydevops/schemas/issues/3180)), and a declared context item and default values of external variables of a library module ([#3187](https://github.com/dailydevops/schemas/issues/3187)) are not read, so the type of the `context-item` option is not checked.
+
 ## Security defaults
 
 - A static context without a module resolver denies every import with `XQST0059`.
