@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 using System;
 using System.Buffers;
 using NetEvolve.Schemas.XPath.Casting.Core;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
@@ -33,13 +34,15 @@ internal static class FunctionConversion
     /// <param name="type">The expected type.</param>
     /// <param name="source">The annotation source that supplies typed values.</param>
     /// <param name="limits">The limits that bound the nesting of arrays to atomize; the defaults when <see langword="null"/>.</param>
+    /// <param name="context">The evaluation context of the initial values and constraints of a labeled record type, <see langword="null"/> for none.</param>
     /// <returns>The converted argument; the argument itself when nothing changes.</returns>
     /// <exception cref="XPathException">The argument does not match the type (XPTY0004), or an <c>xs:untypedAtomic</c> value cannot be cast (FORG0001, FOCA0001, FOCA0003).</exception>
     public static XdmSequence Convert(
         in XdmSequence argument,
         XPathParameterType type,
         IXdmTypeAnnotationSource source,
-        XPathLimits? limits = null
+        XPathLimits? limits = null,
+        XPathEvaluationContext? context = null
     )
     {
         // item()* takes every sequence as it is, so a lazy argument is not read here: fn:count, fn:exists, and fn:empty read it themselves.
@@ -60,7 +63,7 @@ internal static class FunctionConversion
 
             return matcher.Matches(argument) ? argument
                 : matcher.TryCoerce(argument, out var coerced) ? coerced
-                : matcher.TryCoerceRecord(argument, source, limits, out var record) ? record
+                : matcher.TryCoerceRecord(argument, source, limits, out var record, context) ? record
                 : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 

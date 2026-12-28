@@ -12,14 +12,14 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// <para>
 /// Errors: XPTY0004 for a key without a namespace that the function does not know, for a key that is no string or <c>xs:QName</c>, and for
-/// a value of the wrong type, including a <c>strip-space</c> value outside <c>all</c>, <c>none</c>, and <c>conditional</c>. FODC0009 for an
-/// <c>xsd-validation</c> mode that asks for validation (<c>strict</c>, <c>lax</c>, <c>type …</c>), which the loader does not support, and
-/// FODC0008 for a value that is no mode.
+/// a value of the wrong type, including a <c>strip-space</c> value outside <c>all</c>, <c>none</c>, and <c>conditional</c>. FODC0009 for the
+/// <c>xsd-validation</c> mode <c>type …</c>, which the loader does not support, and FODC0008 for a value that is no mode. <c>strict</c>
+/// and <c>lax</c> are read into the options; the load decides whether a validator can honor them.
 /// </para>
 /// <para>
 /// Limitations: a key that is an <c>xs:QName</c> in a namespace is ignored, as the option conventions allow. <c>stable</c> is accepted with
 /// either value, because the pool makes every load stable; <c>schema</c> is accepted and ignored, because the loader has no schema import
-/// path yet (<c>use-xsi-schema-location</c> follows with a later slice of #2986). An option never widens what the resolver serves.
+/// path yet. An option never widens what the resolver serves.
 /// </para>
 /// </remarks>
 internal static class DocumentLoadOptionReader
@@ -29,7 +29,7 @@ internal static class DocumentLoadOptionReader
     /// <param name="forDocument"><see langword="true"/> for <c>document()</c>, which also knows <c>base-uri</c> and <c>schema</c>.</param>
     /// <param name="baseUri">The value of <c>base-uri</c>, <see langword="null"/> when it is absent.</param>
     /// <returns>The options.</returns>
-    /// <exception cref="XPathException">A key or a value is invalid (XPTY0004), or <c>xsd-validation</c> asks for validation (FODC0009).</exception>
+    /// <exception cref="XPathException">A key or a value is invalid (XPTY0004), or <c>xsd-validation</c> names a type (FODC0009).</exception>
     internal static XPathDocumentLoadOptions Read(XdmMap map, bool forDocument, out string? baseUri)
     {
         ArgumentNullException.ThrowIfNull(map);
@@ -80,7 +80,7 @@ internal static class DocumentLoadOptionReader
                     _ = Flag(value);
                     break;
                 case "xsd-validation":
-                    XsdValidation(Text(value));
+                    options = options.WithXsdValidation(XsdValidation(Text(value)));
                     break;
                 case "base-uri" when forDocument:
                     baseUri = Text(value, allowAnyUri: true);
@@ -96,19 +96,21 @@ internal static class DocumentLoadOptionReader
         return options;
     }
 
-    private static void XsdValidation(string mode)
+    private static XPathSchemaValidation XsdValidation(string mode)
     {
-        if (string.Equals(mode, "skip", StringComparison.Ordinal))
+        switch (mode)
         {
-            return;
+            case "skip":
+                return XPathSchemaValidation.Skip;
+            case "strict":
+                return XPathSchemaValidation.Strict;
+            case "lax":
+                return XPathSchemaValidation.Lax;
+            default:
+                // type Q{uri}local is a valid value that the loader cannot honor yet; anything else is invalid.
+                var named = mode.StartsWith("type ", StringComparison.Ordinal) && mode.Length > 5;
+                throw XPathErrors.Exception(named ? XPathErrorCodes.FODC0009 : XPathErrorCodes.FODC0008);
         }
-
-        // strict, lax, and type Q{uri}local are valid values that the loader cannot honor yet; anything else is invalid.
-        var known =
-            string.Equals(mode, "strict", StringComparison.Ordinal)
-            || string.Equals(mode, "lax", StringComparison.Ordinal)
-            || (mode.StartsWith("type ", StringComparison.Ordinal) && mode.Length > 5);
-        throw XPathErrors.Exception(known ? XPathErrorCodes.FODC0009 : XPathErrorCodes.FODC0008);
     }
 
     private static bool Flag(in XdmSequence value)

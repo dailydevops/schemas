@@ -99,7 +99,8 @@ internal sealed class InlineFunction : XdmFunction
             converted[i] = FunctionConversion.Convert(
                 arguments[i],
                 Signature.Parameter(i).Conversion,
-                context.Annotations
+                context.Annotations,
+                context: context
             );
         }
 
@@ -151,7 +152,8 @@ internal sealed class InlineFunction : XdmFunction
             return FunctionConversion.Convert(
                 _body.Evaluate(context),
                 Signature.Result.Conversion,
-                context.Annotations
+                context.Annotations,
+                context: context
             );
         }
         finally

@@ -212,7 +212,13 @@ internal static class XPathEngine
             }
             else
             {
-                node = KeywordCalls.ToPositional(node, context, activeHost);
+                var rewritten = KeywordCalls.ToPositional(node, context, activeHost);
+                if (rewritten is not FunctionCall call)
+                {
+                    return context.Lower(rewritten);
+                }
+
+                node = call;
             }
         }
 

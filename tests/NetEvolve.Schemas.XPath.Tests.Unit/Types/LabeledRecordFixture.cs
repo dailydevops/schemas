@@ -184,7 +184,13 @@ internal static class LabeledRecordFixture
     )
     {
         _ = XPathParser.TryParse($"() instance of {type}", XPathVersion.V40, out var tree, out _);
-        return new(name, ((InstanceOfExpression)tree!).Type, isFixed, initializer, context);
+        return new(
+            name,
+            ((InstanceOfExpression)tree!).Type,
+            isFixed,
+            initializer is null ? null : _ => initializer(),
+            context
+        );
     }
 
     // A named item type that stands for a labeled record type.
@@ -219,7 +225,13 @@ internal static class LabeledRecordFixture
             params LabeledRecordField[] fields
         )
         {
-            var type = new LabeledRecordType(new(Uri, name), baseType, fields, () => Statics, constraint);
+            var type = new LabeledRecordType(
+                new(Uri, name),
+                baseType,
+                fields,
+                () => Statics,
+                constraint is null ? null : (map, _) => constraint(map)
+            );
             _types.Add(type.Name, type);
             return type;
         }

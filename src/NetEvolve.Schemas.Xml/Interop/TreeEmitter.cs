@@ -18,9 +18,19 @@ internal sealed class TreeEmitter : IDisposable
     private int _depth;
 
     internal TreeEmitter(XmlInteropOptions? options)
+        : this(options, null) { }
+
+    /// <summary>Initializes a new instance of the <see cref="TreeEmitter"/> class with a document URI.</summary>
+    /// <param name="options">The options, <see langword="null"/> for the defaults.</param>
+    /// <param name="documentUri">The document URI of the tree as written (the base URI of the nodes), or <see langword="null"/> for none.</param>
+    internal TreeEmitter(XmlInteropOptions? options, string? documentUri)
     {
         _allowDocumentType = options?.AllowDocumentType ?? false;
-        _builder = new XmlTreeBuilder { PreserveDtdNodes = options?.PreserveDtdNodes ?? false };
+        _builder = new XmlTreeBuilder
+        {
+            PreserveDtdNodes = options?.PreserveDtdNodes ?? false,
+            DocumentUriString = documentUri,
+        };
     }
 
     private XmlNameTable Names => _builder.Names;

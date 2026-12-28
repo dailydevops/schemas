@@ -1,7 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Maps;
 
-using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -18,19 +18,29 @@ internal sealed class MapItemsFunction : Xpath4MapFunction
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var entries = RequireMap(invocation.Arguments[0]).Entries();
-        var items = new List<XdmItem>();
-        foreach (var entry in entries)
+        var items = default(XdmItemList);
+        try
         {
-            invocation.Context.Charge(1);
-            for (var i = 0; i < entry.Value.Count; i++)
+            foreach (var entry in entries)
             {
-                items.Add(entry.Value[i]);
+                invocation.Context.Charge(1);
+                var value = entry.Value;
+                for (var i = 0; i < value.Count; i++)
+                {
+                    items.Add(value[i]);
+                }
+
+                invocation.Context.Limits.ThrowIfSequenceTooLarge(items.Count, NoLocation);
             }
 
-            invocation.Context.Limits.ThrowIfSequenceTooLarge(items.Count, NoLocation);
+            invocation.Result =
+                items.Count == 0 ? XdmSequence.Empty : XdmSequence.FromOwnedArray(items.Items.ToArray());
+        }
+        finally
+        {
+            items.Dispose();
         }
 
-        invocation.Result = XdmSequence.FromOwnedArray(items.ToArray());
         return XPathEvaluationStatus.Ok;
     }
 }

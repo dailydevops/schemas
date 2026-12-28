@@ -21,9 +21,9 @@ using Failure = NetEvolve.Schemas.Schematron.Xslt.ItemTypes.XsltItemTypeInstruct
 /// than <c>xslt4</c> the element stays unsupported.
 /// </summary>
 /// <remarks>
-/// Limitations: the initial value of a field is its <see langword="select"/> attribute, and a sequence constructor in <c>xsl:field</c> is the unsupported
-/// construct error; an initial value and a <see langword="where"/> constraint see the XPath 4.0 core functions and the types of the stylesheet, but no
-/// stylesheet variable, parameter, or function (see <see cref="XsltRecordExpression"/>); <c>visibility</c> is read and checked but does not limit the use
+/// The initial value of a field is its <see langword="select"/> attribute or the sequence of its sequence constructor; it and the
+/// <see langword="where"/> constraint see the global variables, parameters, and functions (see <see cref="XsltRecordExpression"/>).
+/// Limitations: <c>visibility</c> is read and checked but does not limit the use
 /// of the name, as for <c>xsl:item-type</c>; a record in a used package counts as one of the principal stylesheet. A field with a false
 /// <c>use-when</c> is not part of the record type.
 /// </remarks>
@@ -65,7 +65,14 @@ internal sealed class XsltRecordTypeInstruction : IXsltInstruction
         // merged fields, and nothing is left to compile here.
         if (XsltItemTypeTable.Of(context.Element) is { } table && table.TryGetRecord(context.Element, out var record))
         {
-            if (!XsltRecordConstructors.TryBuild(context, declaration, record, out var constructors))
+            var ok = true;
+            foreach (var (expression, constraint) in record.Expressions)
+            {
+                ok &= expression.TryCompile(context, declaration.WrittenName, constraint, out var slotEnd);
+                declaration.SlotEnd = Math.Max(declaration.SlotEnd, slotEnd);
+            }
+
+            if (!ok || !XsltRecordConstructors.TryBuild(context, declaration, record, out var constructors))
             {
                 return false;
             }
@@ -283,20 +290,10 @@ internal sealed class XsltRecordTypeInstruction : IXsltInstruction
             return false;
         }
 
-        if (hasContent)
-        {
-            failure = new Failure(
-                SchematronDiagnosticCodes.XsltUnsupported,
-                $"A sequence constructor as the initial value of xsl:field is not supported; the field '{name}' needs a select attribute.",
-                null
-            );
-            return false;
-        }
-
-        if (isFixed && !hasSelect)
+        if (isFixed && !hasSelect && !hasContent)
         {
             failure = XsltItemTypeInstruction.Invalid(
-                $"The fixed field '{name}' has no initial value; a fixed field needs a select attribute.",
+                $"The fixed field '{name}' has no initial value; a fixed field needs a select attribute or content.",
                 null
             );
             return false;
@@ -311,7 +308,7 @@ internal sealed class XsltRecordTypeInstruction : IXsltInstruction
             return false;
         }
 
-        read = new XsltRecordField(name, typeText, isFixed, hasSelect ? select : null, field);
+        read = new XsltRecordField(name, typeText, isFixed, hasSelect ? select : null, field, hasContent: hasContent);
         return true;
     }
 

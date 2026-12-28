@@ -100,7 +100,8 @@ moves the case above the variant, so the variant keeps its order inside each cas
 1. Done: secondary, tertiary, and quaternary strength, `caseFirst`, `caseLevel`.
 2. Partly done: `strength=identical`, the embedded canonical decomposition table, and `normalization=yes`. Open: contractions and
    discontiguous contractions (the section is already in the table).
-3. Han implicit weights (core Han and the extension blocks), the other `@implicitweights` bases of newer versions.
+3. Done: Han implicit weights (core Han `FB40`, the other unified ideographs `FB80`, everything else `FBC0`; the ranges are the Unified_Ideograph
+   ranges of UCD 18.0.0, pinned by `ucd.json`, and are a constant of `DucetTable` to update with the Unicode version).
 4. `alternate=shifted` and `blanked`, `maxVariable`, `numeric`, `backwards`.
 5. Substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units; until then
    FOCH0004.
