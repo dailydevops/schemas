@@ -26,6 +26,7 @@ internal abstract class DateTimeComponentFunction : DateTimeFunction
         var argument = invocation.Arguments[0];
         if (!argument.IsEmpty)
         {
+            argument[0].ThrowIfBeyondCap();
             _ = argument[0].TryGetDateTime(out var value);
             var component = Extract(in value);
             if (component.Kind != XdmItemKind.None)

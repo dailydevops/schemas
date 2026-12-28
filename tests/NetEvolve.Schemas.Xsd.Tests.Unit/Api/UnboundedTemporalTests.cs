@@ -199,4 +199,41 @@ public class UnboundedTemporalTests
 
         await Check(Builder(body), $"<e><m>P{Year}M</m></e>", true, cancellationToken);
     }
+
+    [Test]
+    [Arguments(
+        """<xs:element name="e"><xs:complexType><xs:attribute name="d" type="xs:date"/><xs:assert test="@d gt xs:date('YEAR-01-01')"/></xs:complexType></xs:element>""",
+        """<e d="YEAR-01-02"/>""",
+        true
+    )]
+    [Arguments(
+        """<xs:element name="e"><xs:complexType><xs:attribute name="d" type="xs:date"/><xs:assert test="@d gt xs:date('YEAR-01-01')"/></xs:complexType></xs:element>""",
+        """<e d="2000-01-02"/>""",
+        false
+    )]
+    [Arguments(
+        """<xs:element name="e"><xs:simpleType><xs:restriction base="xs:duration"><xs:assertion test="$value eq xs:duration('PYEARY')"/></xs:restriction></xs:simpleType></xs:element>""",
+        """<e>PYEARY</e>""",
+        true
+    )]
+    [Arguments(
+        """<xs:element name="e" type="xs:anyType"><xs:alternative test="xs:date(@d) gt xs:date('YEAR-01-01')" type="xs:error"/></xs:element>""",
+        """<e d="YEAR-01-02"/>""",
+        false
+    )]
+    public async Task Flag_ReachesTheXPathExpressions(
+        string body,
+        string instance,
+        bool valid,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(body);
+        ArgumentNullException.ThrowIfNull(instance);
+        body = body.Replace("YEAR", Year, StringComparison.Ordinal);
+        instance = instance.Replace("YEAR", Year, StringComparison.Ordinal);
+
+        await Check(Builder(body), instance, valid, cancellationToken);
+    }
 }

@@ -520,6 +520,8 @@ namespace NetEvolve.Schemas.Xsd
         EnumerateUnprefixedQNameWithoutNamespace = 2097152,
         IgnoreXsiAttributesInIdentityFields = 4194304,
         AcceptPatternAnchors = 8388608,
+        RejectListValueInEnumeration = 16777216,
+        UseDotNetPatternDialect = 33554432,
     }
     public readonly struct XsdTypeName : System.IEquatable<NetEvolve.Schemas.Xsd.XsdTypeName>
     {
@@ -578,6 +580,7 @@ namespace NetEvolve.Schemas.Xsd
     }
     public static class XsdXPathExtensions
     {
+        public static NetEvolve.Schemas.XPath.Abstractions.IXPathDocumentValidator ToXPathDocumentValidator(this NetEvolve.Schemas.IXsdValidator validator) { }
         public static NetEvolve.Schemas.XPath.Abstractions.IXPathSchemaProvider ToXPathSchemaProvider(this NetEvolve.Schemas.IXsdValidator validator) { }
         public static NetEvolve.Schemas.Xsd.XsdQueryResult ValidateAndQuery(this NetEvolve.Schemas.IXsdValidator validator, NetEvolve.Schemas.Xml.Contracts.XmlTree document, string expression, NetEvolve.Schemas.XPath.Context.XPathStaticContext? context = null, System.Threading.CancellationToken cancellationToken = default) { }
     }

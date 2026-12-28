@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Loading.Inclusion;
 
+using System;
+using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.Default;
@@ -59,24 +61,52 @@ internal sealed class ModuleLoader : IModuleLoader
 
         module = default;
 
-        // Slice 1 of #3078: a module of an archive has the base 'jar:<archive>!/<entry>', which the resolver never receives.
-        if (
-            reference.BaseUri?.StartsWith(ArchiveScheme, StringComparison.Ordinal) == true
-            && !UriReference.IsAbsolute(reference.Href)
-        )
+        // A module of an archive has the base 'jar:<archive>!/<entry>', which the resolver never receives (#3078). A relative
+        // xsl:include or xsl:import is resolved inside that archive; every other relative reference stays an error.
+        var href = reference.Href;
+        var baseUri = reference.BaseUri;
+        var archiveEntry = reference.ArchiveEntry;
+        var separator =
+            baseUri is not null && baseUri.StartsWith(ArchiveScheme, StringComparison.Ordinal)
+                ? baseUri.LastIndexOf("!/", StringComparison.Ordinal)
+                : -1;
+        if (separator >= 0 && !UriReference.IsAbsolute(href))
         {
-            problem = new SchematronProblem(
-                SchematronDiagnosticCodes.XsltUnsupported,
-                $"The relative reference '{reference.Href}' inside an archived package is not supported.",
-                reference.Location
-            );
-            return false;
+            if (
+                reference.ArchiveEntry is not null
+                || reference.Kind is not (ModuleKind.XsltInclude or ModuleKind.XsltImport)
+            )
+            {
+                problem = new SchematronProblem(
+                    SchematronDiagnosticCodes.XsltUnsupported,
+                    $"The relative reference '{href}' inside an archived package is not supported.",
+                    reference.Location
+                );
+                return false;
+            }
+
+            if (
+                !TryResolveInArchive(
+                    baseUri!,
+                    separator,
+                    href,
+                    reference.Location,
+                    out href,
+                    out archiveEntry,
+                    out problem
+                )
+            )
+            {
+                return false;
+            }
+
+            baseUri = null;
         }
 
         if (
             _fetcher.TryFetch(
-                reference.Href,
-                reference.BaseUri,
+                href,
+                baseUri,
                 reference.Location,
                 cancellationToken,
                 out var content,
@@ -88,7 +118,7 @@ internal sealed class ModuleLoader : IModuleLoader
             return false;
         }
 
-        if (reference.ArchiveEntry is { } entry)
+        if (archiveEntry is { } entry)
         {
             if (
                 !ArchiveEntryReader.TryRead(
@@ -135,5 +165,86 @@ internal sealed class ModuleLoader : IModuleLoader
 
         module = new LoadedModule(new XPathNode(document), systemId);
         return true;
+    }
+
+    // The base is 'jar:<archive>!/<entry>'. The reference is resolved against the folder of the entry, and a '..' that would leave
+    // the root of the archive is an error before any dot-segment removal can touch the archive part. The reference is not
+    // percent-decoded: names are compared as written.
+    private static bool TryResolveInArchive(
+        string baseUri,
+        int separator,
+        string reference,
+        DocumentLocation at,
+        out string archive,
+        out string? entry,
+        out SchematronProblem problem
+    )
+    {
+        archive = string.Empty;
+        entry = null;
+        var archiveUri = baseUri.Substring(ArchiveScheme.Length, separator - ArchiveScheme.Length);
+
+        if (
+            reference.AsSpan().IndexOfAny('\\', '\0') >= 0
+            || reference.Contains("!/", StringComparison.Ordinal)
+            || (reference.Length > 0 && reference[0] == '/')
+            || reference.Contains("//", StringComparison.Ordinal)
+            || (reference.Length > 0 && reference[reference.Length - 1] == '/')
+        )
+        {
+            return Fail(
+                SchematronDiagnosticCodes.ModuleInvalid,
+                $"The reference '{reference}' inside the archive '{archiveUri}' is not a safe entry name.",
+                out problem
+            );
+        }
+
+        var segments = new List<string>(baseUri.Substring(separator + 2).Split('/'));
+        segments.RemoveAt(segments.Count - 1);
+        foreach (var segment in reference.Split('/'))
+        {
+            if (segment == ".")
+            {
+                continue;
+            }
+
+            if (segment != "..")
+            {
+                segments.Add(segment);
+            }
+            else if (segments.Count > 0)
+            {
+                segments.RemoveAt(segments.Count - 1);
+            }
+            else
+            {
+                return Fail(
+                    SchematronDiagnosticCodes.ModuleInvalid,
+                    $"The reference '{reference}' leaves the root of the archive '{archiveUri}'; a reference inside an archive never goes above its archive root.",
+                    out problem
+                );
+            }
+        }
+
+        var name = string.Join("/", segments);
+        if (!ArchiveEntryReader.IsSafeName(name))
+        {
+            return Fail(
+                SchematronDiagnosticCodes.ModuleInvalid,
+                $"The reference '{reference}' resolves to '{name}', which is not a safe entry name.",
+                out problem
+            );
+        }
+
+        archive = archiveUri;
+        entry = name;
+        problem = default;
+        return true;
+
+        bool Fail(DiagnosticCode code, string message, out SchematronProblem result)
+        {
+            result = new SchematronProblem(code, message, at);
+            return false;
+        }
     }
 }

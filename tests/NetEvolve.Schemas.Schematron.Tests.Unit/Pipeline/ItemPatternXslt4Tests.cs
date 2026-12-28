@@ -701,8 +701,155 @@ public class ItemPatternXslt4Tests
     public async Task Record_OfAnItemTypeThatIsNotARecord_IsRejected() =>
         await AssertRejected("record(xs:integer)", "record");
 
+    // ---- jnode patterns
+
+    private const string Tree = "jtree(map{'code': 'x', 'n': 1, 'list': [1, 2], 'tags': ['a']})";
+
+    // One child JNode of the tree by key.
+    private static string Child(string key) => Tree + "/*[jkey() = '" + key + "']";
+
     [Test]
-    public async Task JNode_IsRejectedNamingIt() => await AssertRejected("jnode(*, .)", "jnode");
+    public async Task JNode_ConstantSelector_MatchesTheKeyAndTheValueType() =>
+        await AssertLabels(
+            Tpl("jnode('code', atomic(xs:string))", "C") + Tpl("jnode('n', atomic(xs:string))", "N") + Other,
+            "(" + Child("code") + ", " + Child("n") + ", " + Child("list") + ")",
+            "Coo"
+        );
+
+    [Test]
+    public async Task JNode_WildcardSelector_MatchesAnyKey() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:integer))", "I") + Tpl("jnode(*, array(atomic(xs:integer)))", "A") + Other,
+            "(" + Child("code") + ", " + Child("n") + ", " + Child("list") + ", " + Child("tags") + ")",
+            "oIAo"
+        );
+
+    [Test]
+    public async Task JNode_SequencePatternWithOccurrence_MatchesEveryItemOfTheValue() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:integer)+)", "P") + Other,
+            "(" + Child("code") + ", " + Child("n") + ")",
+            "oP"
+        );
+
+    [Test]
+    public async Task JNode_EmptySequence_MatchesAJNodeWithoutValue() =>
+        await AssertLabels(
+            Tpl("jnode('none', empty-sequence())", "E") + Other,
+            "(jtree(map{'none': ()})/*, jtree(map{'none': 1})/*)",
+            "Eo"
+        );
+
+    [Test]
+    public async Task JNode_MatchesNoOtherItem() =>
+        await AssertLabels(
+            Tpl("jnode(*, .*)", "J") + Other,
+            "(1, 'a', map{'code': 'x'}, [1], b, " + Child("n") + ")",
+            "oooooJ"
+        );
+
+    [Test]
+    public async Task JNode_ConstantSelector_NeverMatchesTheRoot() =>
+        await AssertLabels(Tpl("jnode('code', .*)", "C") + Other, Tree, "o");
+
+    [Test]
+    public async Task JNode_Predicate_IsEvaluatedWithTheJNodeAsContext() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:anyAtomicType))[jkey() = 'n']", "N") + Other,
+            "(" + Child("code") + ", " + Child("n") + ")",
+            "oN"
+        );
+
+    [Test]
+    public async Task JNode_PredicateError_IsNoMatch() =>
+        await AssertLabels(Tpl("jnode(*, .*)[xs:integer(jkey()) = 1]", "J") + Other, "jtree(map{'a': 1})/*", "o");
+
+    [Test]
+    public async Task JNode_DefaultPriority_ConstantSelectorBeatsWildcard() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:string))", "W") + Tpl("jnode('code', atomic(xs:string))", "K"),
+            Child("code"),
+            "K"
+        );
+
+    [Test]
+    public async Task JNode_DefaultPriority_PredicateWins() =>
+        await AssertLabels(
+            Tpl("jnode('code', atomic(xs:string))", "K") + Tpl("jnode(*, atomic(xs:string))[true()]", "P"),
+            Child("code"),
+            "P"
+        );
+
+    [Test]
+    public async Task JNode_Nested_MatchesAMapValue() =>
+        await AssertLabels(
+            Tpl("jnode(*, {'a', *})", "M") + Other,
+            "(jtree(map{'x': map{'a': 1}, 'y': map{'b': 1}})/*[jkey() = 'x'], jtree(map{'x': map{'a': 1}, 'y': map{'b': 1}})/*[jkey() = 'y'])",
+            "Mo"
+        );
+
+    [Test]
+    public async Task JNode_NumericSelector_MatchesAnArrayPosition() =>
+        await AssertLabels(
+            Tpl("jnode(2, atomic(xs:integer))", "T") + Other,
+            "(jtree([5, 6])/*[jkey() = 1], jtree([5, 6])/*[jkey() = 2])",
+            "oT"
+        );
+
+    [Test]
+    public async Task JNode_BooleanSelector_MatchesTheKey() =>
+        await AssertLabels(
+            Tpl("jnode(true(), .*)", "T") + Other,
+            "(jtree(map{true(): 1})/*, jtree(map{false(): 1})/*)",
+            "To"
+        );
+
+    [Test]
+    public async Task JNode_ValueOfTheWrongShape_IsNoMatch() =>
+        await AssertLabels(
+            Tpl("jnode(*, {'a'})", "M") + Tpl("jnode(*, atomic(xs:integer))", "I") + Other,
+            "(" + Child("n") + ", " + Child("list") + ", " + Child("code") + ")",
+            "Ioo"
+        );
+
+    [Test]
+    public async Task JNode_WithSeveralValues_FailsTheSingleOccurrence() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:integer))", "I") + Tpl("jnode(*, atomic(xs:integer)*)", "S") + Other,
+            "(" + Child("list") + ")",
+            "o"
+        );
+
+    [Test]
+    [Arguments("jnode(*, atomic(xs:nonesuch))", "nonesuch")]
+    [Arguments("jnode(*, .*)[", "jnode")]
+    [Arguments("jnode(*, .*)[$nope]", "XPST0008")]
+    [Arguments("jnode(*, {$k})", "map")]
+    [Arguments("jnode(*, a | atomic(xs:integer))", "atomic")]
+    public async Task JNode_WithAnInvalidPart_IsRejected(string match, string mention) =>
+        await AssertRejected(match, mention);
+
+    [Test]
+    public async Task JNode_OutsideOfAMatchAttribute_IsRejected()
+    {
+        var schema = Wrap(
+            Ns
+                + "<xsl:key name=\"k\" match=\"jnode(*, .)\" use=\"1\"/><pattern id=\"p\"><rule context=\"a\"><assert test=\"true()\">t</assert></rule></pattern>",
+            " queryBinding=\"xslt4\" schematronEdition=\"2025\" " + Xsl + " xmlns:f=\"urn:f\""
+        );
+        var text = string.Join("|", BuildFailure(schema).Issues.Select(i => i.Message));
+
+        await Assert.That(text.Contains("jnode", StringComparison.Ordinal)).IsTrue().Because(text);
+    }
+
+    [Test]
+    public async Task JNode_Xslt3_IsRejected() => await AssertRejected("jnode(*, .)", "", "xslt3");
+
+    [Test]
+    [Arguments("jnode(*)")]
+    [Arguments("jnode(a, .)")]
+    [Arguments("jnode(*, )")]
+    public async Task JNode_Malformed_IsRejected(string match) => await AssertRejected(match, "jnode");
 
     [Test]
     public async Task ItemPattern_InAKey_IsRejectedNamingIt()

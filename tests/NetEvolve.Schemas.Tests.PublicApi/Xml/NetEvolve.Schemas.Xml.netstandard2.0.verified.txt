@@ -249,7 +249,9 @@ namespace NetEvolve.Schemas.Xml.Contracts
         public XmlNode(NetEvolve.Schemas.Xml.Contracts.XmlTree tree, int index) { }
         public NetEvolve.Schemas.Xml.Dtd.Model.DtdAttributeType? AttributeType { get; }
         public System.Uri? BaseUri { get; }
+        public string? BaseUriString { get; }
         public System.Uri? DocumentUri { get; }
+        public string? DocumentUriString { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNode FirstAttribute { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNode FirstChild { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNode FirstInterchangeChild { get; }

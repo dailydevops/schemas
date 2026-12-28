@@ -149,7 +149,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
     /// <inheritdoc />
     /// <exception cref="XPathException">
-    /// The context item is absent (XPDY0002), an axis step or the leading slash finds an atomic value (XPTY0020), the root is not a
+    /// The context item is absent (XPDY0002), an axis step finds an atomic value (XPTY0020), the leading slash finds one (XPTY0020, XPTY0004 under XPath 4.0), the root is not a
     /// document node (XPDY0050), a step before the last delivers an atomic value (XPTY0019), or the last step delivers nodes and
     /// atomic values (XPTY0018).
     /// </exception>
@@ -284,9 +284,20 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var index = 0;
         if (Root == PathRoot.Relative)
         {
-            _steps[0].EvaluateFromContext(context, ref current, _steps.Length == 1 ? limit : 0);
-            Finish(ref current, 0);
-            index = 1;
+            if (context.Focus.Value is { } contextValue)
+            {
+                // XPath 4.0: the context value is a sequence (a pipeline operand, a focus function body), so the first step applies to each of its items.
+                // The results of the items are concatenated, so they need a sort and a removal of duplicates, and no early stop.
+                EvaluateOverContextValue(context, contextValue, ref current);
+                Finish(ref current, 0, XPathOrderRequirement.Sort);
+                index = 1;
+            }
+            else
+            {
+                _steps[0].EvaluateFromContext(context, ref current, _steps.Length == 1 ? limit : 0);
+                Finish(ref current, 0);
+                index = 1;
+            }
         }
         else
         {
@@ -368,7 +379,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         }
         else
         {
-            start = GetRoot(context);
+            start = GetRoot(context, NotANode());
         }
 
         // Axes stay inside one tree, so one binding per step serves every node of the walk.
@@ -536,9 +547,20 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     }
 
     // The direct walk and the walk for a truth test read the rows of an XML tree: they start at an XNode. A context item that is no XNode takes the list pipeline,
-    // which knows JNodes; an absent context item raises its error in either.
+    // which knows JNodes; an absent context item raises its error in either. A context value that is a sequence of other than one item takes the list pipeline too.
     private static bool StartsAtXNode(XPathEvaluationContext context) =>
-        context.ContextItem is not { } item || item.IsNode;
+        context.Focus.Value is null && (context.ContextItem is not { } item || item.IsNode);
+
+    // A context value is never a singleton (a single item is the context item), so the span is always available.
+    private void EvaluateOverContextValue(
+        XPathEvaluationContext context,
+        XdmSequence contextValue,
+        ref XdmItemList results
+    )
+    {
+        _ = contextValue.TryGetSpan(out var items);
+        _steps[0].EvaluateOver(context, items, ref results, 0);
+    }
 
     // The start of an absolute path: the root of the tree of an XNode, which has to be a document node; of a JNode, the root of its tree; of a map or an array,
     // a new root (XPath 4.0: fn:root(.) treat as (document-node() | jnode()), where a map or an array is first converted by fn:jtree).
@@ -547,21 +569,25 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var item = context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
         if (item.IsNode)
         {
-            return XdmItem.FromNode(GetRoot(context));
+            return XdmItem.FromNode(GetRoot(context, NotANode()));
         }
 
         return JNodePaths.TryGetOrigin(item, _implicitJTree, out var origin)
             ? JNodePaths.ToItem(JNodeAxisWalker.Root(origin))
-            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0020);
+            : throw XPathErrors.Exception(NotANode());
     }
 
+    // XPath 4.0 raises XPTY0004 where the leading slash meets an item that is neither a node, a map nor an array (absolute path
+    // expressions: "Otherwise, a type error is raised"); the versions before it raise XPTY0020. The lowering sets the flag under V40 only.
+    private XPathErrorCode NotANode() => _implicitJTree ? XPathErrorCodes.XPTY0004 : XPathErrorCodes.XPTY0020;
+
     // fn:root(.) treat as document-node() (XPath 2.0, 3.2, leading slash).
-    private static XPathNode GetRoot(XPathEvaluationContext context)
+    private static XPathNode GetRoot(XPathEvaluationContext context, XPathErrorCode notANode)
     {
         var item = context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
         if (!item.TryGetNode(out var root))
         {
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0020);
+            throw XPathErrors.Exception(notANode);
         }
 
         for (var parent = root.Parent(); !parent.IsEmpty(); parent = root.Parent())
@@ -573,11 +599,12 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     }
 
     // The type rule of E1/E2: all nodes, or all atomic values in the last step.
-    private void Finish(ref XdmItemList results, int index)
+    private void Finish(ref XdmItemList results, int index, XPathOrderRequirement? requirement = null)
     {
+        var required = requirement ?? _requirements[index];
         if (_steps[index].DeliversNodesOnly)
         {
-            Normalize(ref results, _requirements[index]);
+            Normalize(ref results, required);
             return;
         }
 
@@ -598,7 +625,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
         if (nodes == items.Length)
         {
-            Normalize(ref results, _requirements[index]);
+            Normalize(ref results, required);
         }
         else if (index != _steps.Length - 1)
         {

@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -14,14 +15,14 @@ internal sealed class KeywordDynamicCallNode : ExecutableNode
 {
     private readonly ExecutableNode _function;
     private readonly ExecutableNode[] _positional;
-    private readonly string[] _names;
+    private readonly XPathQName[] _names;
     private readonly ExecutableNode[] _values;
     private readonly SourceSpan _location;
 
     public KeywordDynamicCallNode(
         ExecutableNode function,
         ExecutableNode[] positional,
-        string[] names,
+        XPathQName[] names,
         ExecutableNode[] values,
         SourceSpan location
     )

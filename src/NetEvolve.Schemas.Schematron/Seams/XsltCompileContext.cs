@@ -39,6 +39,24 @@ internal sealed class XsltCompileContext
         Owner = owner;
     }
 
+    /// <summary>Gets this context with another static scope.</summary>
+    /// <param name="scope">The scope of the expressions.</param>
+    /// <returns>The context.</returns>
+    internal XsltCompileContext WithScope(QueryStaticScope scope) =>
+        new(
+            Element,
+            scope,
+            CompileChild,
+            Problems,
+            Binding,
+            _compileChildIn,
+            AttributeSets,
+            NamespaceAliases,
+            Templates,
+            Statics,
+            Owner
+        );
+
     /// <summary>
     /// Gets the owner of the declaration that holds the element: the empty string for the principal module and the modules it includes or
     /// imports, the system identifier of the package otherwise (#2767).

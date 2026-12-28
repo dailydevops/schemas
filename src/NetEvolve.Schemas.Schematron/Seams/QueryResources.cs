@@ -9,15 +9,19 @@ using NetEvolve.Schemas.Resources;
 /// </summary>
 internal sealed class QueryResources
 {
-    internal QueryResources(IResourceResolver resolver, ValidationLimits? limits = null)
+    internal QueryResources(IResourceResolver resolver, ValidationLimits? limits = null, string? defaultLanguage = null)
     {
         ArgumentNullException.ThrowIfNull(resolver);
 
         Resolver = resolver;
         Limits = limits ?? ValidationLimits.Default;
+        DefaultLanguage = defaultLanguage;
     }
 
     internal IResourceResolver Resolver { get; }
 
     internal ValidationLimits Limits { get; }
+
+    /// <summary>Gets the default language that the evaluations of a run report; <see langword="null"/> keeps the engine default.</summary>
+    internal string? DefaultLanguage { get; }
 }

@@ -80,7 +80,7 @@ Besides UTF-8, UTF-16, UCS-4, ISO-8859-1 and US-ASCII, the EBCDIC code pages IBM
 | `ReadOnlySequence<char>`, `ReadOnlySequence<byte>` | `Load` | `XmlSequenceReader` |
 | `Stream` | `LoadAsync` | `XmlStreamReader<TSink>` |
 
-Every method takes optional `XmlReaderOptions` and an optional `baseUri`, which becomes the base URI of the document node. A document that is not well formed, that uses an unsupported encoding, or that exceeds a limit throws `XmlParseException`. Its `Diagnostic` carries the error code and the position.
+Every method takes optional `XmlReaderOptions` and an optional `baseUri`, which becomes the base URI of the document node. `XmlNode.BaseUri` and `XmlNode.DocumentUri` are `null` when `System.Uri` cannot hold the value, for example a very long `data:` identifier on .NET Framework; use `XmlNode.BaseUriString` and `XmlNode.DocumentUriString` for such identifiers or to read the value without `System.Uri` normalization. A document that is not well formed, that uses an unsupported encoding, or that exceeds a limit throws `XmlParseException`. Its `Diagnostic` carries the error code and the position.
 
 The readers are public as well. They push events into an `IXmlSink` and build no tree, so a caller that only scans a document pays for no tree. Only the start of an element carries a position; a sink that needs the position of an attribute, of text, or of an end tag reads `IXmlPositionSource.Current` from the reader that pumps it, inside the callback.
 

@@ -13,6 +13,11 @@ public class XsdDateTimeFixedFormDifferentialTests
         "2024-05-17T13:45:30Z",
         "2024-05-17T13:45:30+05:30",
         "2024-05-17T13:45:30-14:00",
+        "2024-05-17T13:45:30.1234567+05:30",
+        "2024-05-17T13:45:59.5Z",
+        "2024-05-17T13:45:59.1234567890123456",
+        "2024-05-17T13:45:59.12345678901234567Z",
+        "2024-05-17T24:00:00.000",
         "0000-01-01T00:00:00",
         "2024-02-29T24:00:00Z",
         "2023-12-31T24:00:00",
@@ -88,6 +93,52 @@ public class XsdDateTimeFixedFormDifferentialTests
                     await Assert.That(actual.Value).IsEqualTo(expected.Value).Because(lexical);
                 }
             }
+        }
+    }
+
+    [Test]
+    public async Task Parse_EveryFractionLengthAndTail_MatchesTheGeneralScanner()
+    {
+        string[] tails = ["", "Z", "+05:30", "-14:00", "+14:01", "z", "+0530", "+05:3", "Z ", "+05:30Z", "5"];
+        foreach (var seconds in new[] { "00", "09", "30", "59", "60" })
+        {
+            for (var digits = 0; digits <= 22; digits++)
+            {
+                foreach (var tail in tails)
+                {
+                    var fraction = digits == 0 ? "" : "." + new string('7', digits);
+                    var lexical = $"2024-05-17T13:45:{seconds}{fraction}{tail}";
+                    var actual = XsdDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
+                    var expected = XsdDateTime.ParseGeneral(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
+
+                    await Assert.That(actual.Success).IsEqualTo(expected.Success).Because(lexical);
+                    await Assert.That(actual.Error).IsEqualTo(expected.Error).Because(lexical);
+                    await Assert.That(actual.ErrorOffset).IsEqualTo(expected.ErrorOffset).Because(lexical);
+                    await Assert.That(actual.Value).IsEqualTo(expected.Value).Because(lexical);
+                }
+            }
+        }
+
+        foreach (
+            var fraction in new[]
+            {
+                ".",
+                ".0",
+                ".00",
+                ".000000000000000",
+                ".0000000000000000",
+                ".9999999999999999",
+                ".10",
+                ".01",
+            }
+        )
+        {
+            var lexical = $"2024-05-17T13:45:59{fraction}Z";
+            var actual = XsdDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
+            var expected = XsdDateTime.ParseGeneral(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
+
+            await Assert.That(actual.Success).IsEqualTo(expected.Success).Because(lexical);
+            await Assert.That(actual.Value).IsEqualTo(expected.Value).Because(lexical);
         }
     }
 }

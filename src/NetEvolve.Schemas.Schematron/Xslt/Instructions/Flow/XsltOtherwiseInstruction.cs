@@ -46,6 +46,8 @@ internal sealed class XsltOtherwiseInstruction : IXsltInstruction
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        context = context.InRoleOf(element);
+
         QueryExpression? select = null;
         var ok =
             !string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal)
