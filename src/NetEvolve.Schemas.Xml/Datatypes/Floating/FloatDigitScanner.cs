@@ -34,6 +34,12 @@ internal static class FloatDigitScanner
         offset = 0;
         var negative = mantissa.Length > 0 && mantissa[0] == '-';
         var start = mantissa.Length > 0 && (negative || mantissa[0] == '+') ? 1 : 0;
+#if NET
+        if (mantissa.Length > VectorThreshold && TryScanLongForm(mantissa, negative, start, out scan))
+        {
+            return DatatypeError.None;
+        }
+#endif
         var total = 0;
         var fraction = 0;
         var seenPoint = false;
@@ -93,6 +99,53 @@ internal static class FloatDigitScanner
         scan = new FloatDigitScan(negative, start, total, fraction, first, last);
         return DatatypeError.None;
     }
+
+#if NET
+    // Below this length the scalar loop is cheaper than the span searches.
+    private const int VectorThreshold = 24;
+
+    // The span range searches allocate on this runtime; the set search does not.
+    private static readonly System.Buffers.SearchValues<char> Digits = System.Buffers.SearchValues.Create("0123456789");
+
+    // A well-formed long mantissa with the vectorized span searches. Any malformed form, or one over the digit cap, returns false and is
+    // left to the scalar loop, which reports the error and its offset.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static bool TryScanLongForm(ReadOnlySpan<char> mantissa, bool negative, int start, out FloatDigitScan scan)
+    {
+        scan = default;
+        var body = mantissa.Slice(start);
+        var point = body.IndexOf('.');
+        var integer = point < 0 ? body : body.Slice(0, point);
+        var fraction = point < 0 ? default : body.Slice(point + 1);
+        var total = integer.Length + fraction.Length;
+        if (
+            total == 0
+            || total > XsdDecimal.DefaultMaxDigits
+            || integer.IndexOfAnyExcept(Digits) >= 0
+            || fraction.IndexOfAnyExcept(Digits) >= 0
+        )
+        {
+            return false;
+        }
+
+        var first = integer.IndexOfAnyExcept('0');
+        if (first < 0)
+        {
+            var inFraction = fraction.IndexOfAnyExcept('0');
+            first = inFraction < 0 ? -1 : integer.Length + inFraction;
+        }
+
+        var last = -1;
+        if (first >= 0)
+        {
+            var inFraction = fraction.LastIndexOfAnyExcept('0');
+            last = inFraction >= 0 ? integer.Length + inFraction : integer.LastIndexOfAnyExcept('0');
+        }
+
+        scan = new FloatDigitScan(negative, start, total, fraction.Length, first, last);
+        return true;
+    }
+#endif
 
     /// <summary>Gets the significant digits of a scan with at most <see cref="InlineDigits"/> of them as an integer.</summary>
     /// <param name="mantissa">The scanned text.</param>
