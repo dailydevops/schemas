@@ -433,12 +433,13 @@ internal ref partial struct ExpressionParser
                 return new LookupExpression(Span(start), operand, LookupKeyKind.Wildcard, null, null);
             case XPathTokenKind.LeftParen:
                 return new LookupExpression(Span(start), operand, LookupKeyKind.Expression, null, ParsePrimary());
-            // XPath 4.0 [KeySpecifier]: a literal, the context value reference ".", or a variable reference.
+            // XPath 4.0 [KeySpecifier]: a literal (including a QName literal), the context value reference ".", or a variable reference.
             case XPathTokenKind.StringLiteral
             or XPathTokenKind.DecimalLiteral
             or XPathTokenKind.DoubleLiteral
             or XPathTokenKind.Dot
-            or XPathTokenKind.Dollar when _v40:
+            or XPathTokenKind.Dollar
+            or XPathTokenKind.Hash when _v40:
                 return new LookupExpression(Span(start), operand, LookupKeyKind.Expression, null, ParsePrimaryCore());
             default:
                 throw Unexpected();
