@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// Decides at compile time which <c>xsl:merge-source</c> elements are read while the merge runs (#2509): a source with
-/// <c>streamable="yes"</c> and <c>for-each-source</c> whose <c>select</c> walks child elements by name, whose merge keys read nothing
+/// <c>streamable="yes"</c> and <c>for-each-source</c> whose <see langword="select"/> walks child elements by name, whose merge keys read nothing
 /// beyond their item, and which is not sorted first, and a merge action that is grounded. The analysis (strict streaming) and the plan
 /// use the same rule, so that a construct the analysis accepts is the one that is streamed.
 /// </summary>

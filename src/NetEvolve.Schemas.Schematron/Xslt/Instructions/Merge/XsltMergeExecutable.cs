@@ -185,9 +185,12 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
 
                 var document = new StreamedDocumentReader(frame, run, absolute, streamed.Depth, null, _location);
                 read.Readers.Add(document);
-                var window = new MergeInput(index, 0, source.Keys.Length);
-                window.Reader = (out MergeInput? next) => TryReadWindow(frame, index, document, out next);
-                inputs.Add(window);
+                inputs.Add(
+                    new MergeInput(index, 0, source.Keys.Length)
+                    {
+                        Reader = (out MergeInput? next) => TryReadWindow(frame, index, document, out next),
+                    }
+                );
                 continue;
             }
 
@@ -381,7 +384,7 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
             return false;
         }
 
-        absolute = text;
+        absolute = text ?? string.Empty;
         return Uri.IsWellFormedUriString(text, UriKind.Absolute);
     }
 
