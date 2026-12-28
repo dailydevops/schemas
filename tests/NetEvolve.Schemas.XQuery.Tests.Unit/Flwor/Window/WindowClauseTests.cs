@@ -198,7 +198,10 @@ public class WindowClauseTests
 
     [Test]
     [Arguments("for tumbling window $w in (1, 2) start $s when true() end $e when $s le $e return 1", "1 1")]
-    [Arguments("for sliding window $w in (1, 2, 3) start $s when true() end $e when $e ge $s + 1 return count($w)", "2 2 1")]
+    [Arguments(
+        "for sliding window $w in (1, 2, 3) start $s when true() end $e when $e ge $s + 1 return count($w)",
+        "2 2 1"
+    )]
     public async Task Scope_TheEndConditionSeesTheStartVariables(string query, string expected) =>
         await Assert.That(Run30(query)).IsEqualTo((expected, string.Empty));
 
