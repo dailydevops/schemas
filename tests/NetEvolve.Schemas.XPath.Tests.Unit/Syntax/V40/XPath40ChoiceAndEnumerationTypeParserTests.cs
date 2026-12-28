@@ -102,17 +102,32 @@ public class XPath40ChoiceAndEnumerationTypeParserTests
         await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
 
     [Test]
+    [Arguments("item()", "AnyItemType")]
+    [Arguments("enum('a')", "EnumerationType")]
+    [Arguments("record(a)", "TypedRecordTest")]
+    [Arguments("record(*)", "AnyRecordTest")]
+    [Arguments("node()", "KindItemType")]
+    [Arguments("element(a)", "KindItemType")]
+    [Arguments("jnode()", "JNodeType")]
+    [Arguments("fn(*)", "AnyFunctionTest")]
+    [Arguments("function(xs:string) as item()", "TypedFunctionTest")]
+    [Arguments("map(*)", "AnyMapTest")]
+    [Arguments("map(item(), item())", "TypedMapTest")]
+    [Arguments("array(*)", "AnyArrayTest")]
+    [Arguments("array(item())", "TypedArrayTest")]
+    [Arguments("(xs:string)", "ParenthesizedItemType")]
+    [Arguments("(xs:string | node())", "ChoiceItemType")]
+    public async Task Parse_AnyItemTypeAsMapKey_BuildsTheKey(string key, string node) =>
+        await Assert
+            .That(Tree($"$x instance of map({key}, item())", XPathVersion.V40))
+            .Contains($"(TypedMapTest({node}", StringComparison.Ordinal);
+
+    [Test]
     [Arguments("$x instance of map((xs:integer | xs:string), xs:string)", XPathVersion.V31)]
     [Arguments("$x instance of map((xs:integer | xs:string), xs:string)", XPathVersion.V30)]
     [Arguments("$x instance of map((xs:integer | xs:string))", XPathVersion.V40)]
-    [Arguments("$x instance of map((xs:integer | map(*)), xs:string)", XPathVersion.V40)]
-    [Arguments("$x instance of map((xs:integer | element()), xs:string)", XPathVersion.V40)]
-    [Arguments("$x instance of map((xs:integer | enum('a')), xs:string)", XPathVersion.V40)]
     [Arguments("$x instance of map((xs:integer | xs:string, xs:string)", XPathVersion.V40)]
     [Arguments("$x instance of map((xs:integer | xs:string) xs:string)", XPathVersion.V40)]
-    [Arguments("$x instance of map((xs:integer), xs:string)", XPathVersion.V40)]
-    [Arguments("$x instance of map(map(*), xs:string)", XPathVersion.V40)]
-    [Arguments("$x instance of map(enum('a'), xs:string)", XPathVersion.V40)]
     public async Task Parse_InvalidMapKeyType_FailsWithXPST0003(string text, XPathVersion version)
     {
         var diagnostic = Diagnose(text, version);
