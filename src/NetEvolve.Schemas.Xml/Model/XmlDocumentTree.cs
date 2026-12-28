@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Model;
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -610,8 +611,47 @@ public sealed class XmlDocumentTree : XmlTree
             return value;
         }
 
-        return UriReference.IsAbsolute(baseUri) ? UriReference.Resolve(value, baseUri).Uri ?? baseUri : baseUri;
+        if (!UriReference.IsAbsolute(baseUri))
+        {
+            return baseUri;
+        }
+
+        var resolved = UriReference.Resolve(value, baseUri).Uri;
+        if (resolved is null && EscapeStrayPercents(value) is { } escaped)
+        {
+            // A percent sign that starts no escape ("%gg") is escaped as "%25", as an escape of a disallowed character would be (Functions and Operators 1.0, 14.5).
+            resolved = UriReference.Resolve(escaped, baseUri).Uri;
+        }
+
+        return resolved ?? baseUri;
     }
+
+    // The value with every percent sign that is not followed by two hexadecimal digits written as "%25"; null when there is none.
+    private static string? EscapeStrayPercents(string value)
+    {
+        StringBuilder? builder = null;
+        for (var i = 0; i < value.Length; i++)
+        {
+            var stray = value[i] == '%' && !(i + 2 < value.Length && IsHex(value[i + 1]) && IsHex(value[i + 2]));
+            if (stray && builder is null)
+            {
+                builder = new StringBuilder(value, 0, i, value.Length + 8);
+            }
+
+            if (stray)
+            {
+                _ = builder!.Append("%25");
+            }
+            else
+            {
+                _ = builder?.Append(value[i]);
+            }
+        }
+
+        return builder?.ToString();
+    }
+
+    private static bool IsHex(char c) => c is (>= '0' and <= '9') or (>= 'a' and <= 'f') or (>= 'A' and <= 'F');
 
     private XmlNodeKind KindOf(int index) => (XmlNodeKind)(_kinds[index] & KindMask);
 

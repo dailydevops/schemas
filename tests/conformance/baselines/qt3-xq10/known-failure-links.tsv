@@ -92,7 +92,6 @@ fn-root/fn-root-5	#2800	The direct comment, processing instruction, and CDATA se
 fn-root/fn-root-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-root/fn-root-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-subsequence/fn-subsequence-mix-args-025	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-misc-CombinedErrorCodes/XQST0046_01	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 misc-CombinedErrorCodes/XQST0059_4	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0070_2	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0088_1	#2803	The library modules and import module are not implemented yet.
