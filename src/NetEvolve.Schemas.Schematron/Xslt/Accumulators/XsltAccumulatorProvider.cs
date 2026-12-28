@@ -80,6 +80,12 @@ internal sealed class XsltAccumulatorProvider
         _frame = new XsltFrame(run, cancellationToken);
     }
 
+    /// <summary>Sets the sink of <c>xsl:message</c> of the rules; <see langword="null"/> drops the messages.</summary>
+    internal IXsltMessageSink? Messages
+    {
+        set => _frame.Messages = value;
+    }
+
     /// <summary>Gets the package whose component runs, empty for the stylesheet: the accumulators of a package are private to it (#2344).</summary>
     internal string Owner => _scope?.Owner ?? string.Empty;
 
