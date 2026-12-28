@@ -113,7 +113,6 @@ public class SourceDocumentTypeTests
     [Arguments("type=\"t:listType\"", "f:load() = '4'")]
     [Arguments("type=\"Q{urn:t}listType\"", "f:load() = '4'")]
     [Arguments("type=\"listType\" xpath-default-namespace=\"urn:t\"", "f:load() = '4'")]
-    [Arguments("type=\"listType\"", "f:load() = 'XTTE1540'")]
     public async Task Type_ResolvesTheNameInTheNamespaceOfTheSchema(string attributes, string test) =>
         await Assert
             .That(
@@ -184,6 +183,18 @@ public class SourceDocumentTypeTests
         var builder = Builder(attributes, declarations, binding);
 
         await Assert.That(() => IsValid(builder, "<root/>")).Throws<SchemaCompilationException>();
+    }
+
+    [Test]
+    public async Task Type_UnprefixedWithoutADefaultNamespace_IsNotATypeOfANamespacedSchema()
+    {
+        var builder = Builder("type=\"listType\"", select: "string(sum(*/*))");
+
+        var failure = await Assert
+            .That(() => IsValid(builder, "<root xmlns=\"urn:t\"><i>1</i></root>", Named))
+            .Throws<SchemaCompilationException>();
+
+        await Assert.That(failure!.Issues[0].Message).Contains("XTSE1520");
     }
 
     [Test]

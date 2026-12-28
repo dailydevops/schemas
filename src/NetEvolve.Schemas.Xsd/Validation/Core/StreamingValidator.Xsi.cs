@@ -17,7 +17,10 @@ internal sealed partial class StreamingValidator
     private void BeginContent(ElementFrame frame)
     {
         var declaration = frame.Declaration;
-        var declared = declaration is null ? null : declaration.TypeDefinition ?? ComplexTypeDefinition.AnyType;
+        var declared =
+            frame.TypedRoot ? RootType
+            : declaration is null ? null
+            : declaration.TypeDefinition ?? ComplexTypeDefinition.AnyType;
         if (declaration?.TypeTable is { } table)
         {
             // The type table selects the type that xsi:type must be derived from (Structures 1.1, 3.3.4).

@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Abstractions;
 
 using System;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
 /// The per-call options of a document load: the options that <c>fn:doc</c> and <c>document()</c> take in XPath 4.0 and XSLT 4.0, and that
@@ -45,6 +46,13 @@ public sealed class XPathDocumentLoadOptions
     /// <summary>Gets the XSD validation of the document (<c>xsd-validation</c>, default <see cref="XPathSchemaValidation.Skip"/>).</summary>
     public XPathSchemaValidation XsdValidation { get; private set; }
 
+    /// <summary>
+    /// Gets the type that the document element is validated against (<c>xsd-validation</c> mode <c>type Q{uri}local</c>, or the <c>type</c> attribute
+    /// of <c>xsl:source-document</c>), or <see langword="null"/> for the modes without a type. A type implies <see cref="XPathSchemaValidation.Strict"/>.
+    /// </summary>
+    /// <remarks>Internal until a host needs it: only a validator that is an <see cref="IXPathTypedDocumentValidator"/> can honor it.</remarks>
+    internal XPathQName? XsdType { get; private set; }
+
     /// <summary>Gets the part of a pool key that the options contribute: the zero-length string for <see cref="Default"/>, a stable text of the set options otherwise.</summary>
     internal string CacheKey =>
         !DtdValidation
@@ -54,6 +62,7 @@ public sealed class XPathDocumentLoadOptions
         && !UseXsiSchemaLocation
         && !XInclude
         && XsdValidation == XPathSchemaValidation.Skip
+        && XsdType is null
             ? string.Empty
             : string.Concat(
                 DtdValidation ? "d" : "-",
@@ -72,7 +81,11 @@ public sealed class XPathDocumentLoadOptions
                     XPathSchemaValidation.Strict => "s",
                     XPathSchemaValidation.Lax => "l",
                     _ => "-",
-                }
+                },
+                // A named type separates the pooled documents from a strict load of the same URI and from every other type.
+                XsdType is { } type
+                    ? $"\0Q{{{type.NamespaceName}}}{type.LocalName}"
+                    : string.Empty
             );
 
     /// <summary>Returns options with the <c>dtd-validation</c> option set.</summary>
@@ -126,8 +139,22 @@ public sealed class XPathDocumentLoadOptions
         ArgumentOutOfRangeException.ThrowIfLessThan((int)value, (int)XPathSchemaValidation.Skip);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)value, (int)XPathSchemaValidation.Lax);
 
-        return value == XsdValidation ? this : Copy(this, o => o.XsdValidation = value);
+        return value == XsdValidation && XsdType is null ? this : Copy(this, o =>
+            {
+                o.XsdValidation = value;
+                o.XsdType = null;
+            });
     }
+
+    /// <summary>Returns options that validate the document element against a named type (<c>xsd-validation</c> mode <c>type Q{uri}local</c>).</summary>
+    /// <param name="name">The expanded name of the type.</param>
+    /// <returns>The options; this instance when they already ask for the type.</returns>
+    internal XPathDocumentLoadOptions WithXsdType(XPathQName name) =>
+        XsdType == name && XsdValidation == XPathSchemaValidation.Strict ? this : Copy(this, o =>
+            {
+                o.XsdValidation = XPathSchemaValidation.Strict;
+                o.XsdType = name;
+            });
 
     private static XPathDocumentLoadOptions Copy(
         XPathDocumentLoadOptions source,
@@ -143,6 +170,7 @@ public sealed class XPathDocumentLoadOptions
             UseXsiSchemaLocation = source.UseXsiSchemaLocation,
             XInclude = source.XInclude,
             XsdValidation = source.XsdValidation,
+            XsdType = source.XsdType,
         };
         change(copy);
         return copy;

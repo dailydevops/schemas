@@ -60,8 +60,8 @@ URI, so nothing is read from a file system or a network.
 
 `fn:doc($source, $options)` reads the option map into `XPathDocumentLoadOptions`: `trust-external`, `dtd-validation`, `xinclude`,
 `use-xsi-schema-location`, `retain-location`, and `strip-space` (`all`, `none`, `conditional`). `stable` is accepted with either value and
-`xsd-validation` takes `skip`, `strict`, `lax`, and `type …` (FODC0008 for any other value). `strict` and `lax` need
-`XPathHostSlots.DocumentValidator` (FODC0009 without one, and for `type …`); a document that is not valid is FODC0014, and the failure is
+`xsd-validation` takes `skip`, `strict`, `lax`, and `type Q{uri}local` (FODC0008 for any other value, including a type name that is not an EQName and the types `xs:untyped` and `xs:untypedAtomic`). `strict` and `lax` need
+`XPathHostSlots.DocumentValidator` (FODC0009 without one). `type Q{uri}local` validates the document element against that simple or complex type and needs a validator that can assess a type, which the validator of the Xsd package is (FODC0009 for any other validator, which never gets the load as a plain strict one; FODC0008 for a type that the schema does not define); a document that is not valid is FODC0014, and the failure is
 pooled. The pool keeps the annotated tree, and every context that holds a validator reads its types; `XPathEvaluationContext.TypedDocument`
 takes precedence for the nodes it annotates. Schema location hints go through the resolver only under `trust-external`. An unknown key without a namespace or a value of the wrong type is XPTY0004; a key
 that is an `xs:QName` in a namespace is ignored. Every option set has its own pooled document, an option never widens what the resolver

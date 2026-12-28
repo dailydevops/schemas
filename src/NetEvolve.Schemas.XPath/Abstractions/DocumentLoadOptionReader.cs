@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Abstractions;
 
 using System;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -80,7 +81,7 @@ internal static class DocumentLoadOptionReader
                     _ = Flag(value);
                     break;
                 case "xsd-validation":
-                    options = options.WithXsdValidation(XsdValidation(Text(value)));
+                    options = XsdValidation(options, Text(value));
                     break;
                 case "base-uri" when forDocument:
                     baseUri = Text(value, allowAnyUri: true);
@@ -96,21 +97,60 @@ internal static class DocumentLoadOptionReader
         return options;
     }
 
-    private static XPathSchemaValidation XsdValidation(string mode)
+    private static XPathDocumentLoadOptions XsdValidation(XPathDocumentLoadOptions options, string mode)
     {
         switch (mode)
         {
             case "skip":
-                return XPathSchemaValidation.Skip;
+                return options.WithXsdValidation(XPathSchemaValidation.Skip);
             case "strict":
-                return XPathSchemaValidation.Strict;
+                return options.WithXsdValidation(XPathSchemaValidation.Strict);
             case "lax":
-                return XPathSchemaValidation.Lax;
+                return options.WithXsdValidation(XPathSchemaValidation.Lax);
             default:
-                // type Q{uri}local is a valid value that the loader cannot honor yet; anything else is invalid.
-                var named = mode.StartsWith("type ", StringComparison.Ordinal) && mode.Length > 5;
-                throw XPathErrors.Exception(named ? XPathErrorCodes.FODC0009 : XPathErrorCodes.FODC0008);
+                // type Q{uri}local: any other value is invalid. The built-in types xs:untyped and xs:untypedAtomic request no validation, so they
+                // are no value of the option; a type that the schema does not define is FODC0008 when the document is loaded.
+                if (
+                    mode.StartsWith("type ", StringComparison.Ordinal)
+                    && TryParseExpandedName(mode.Substring(5).Trim(), out var name)
+                    && !IsUntyped(name)
+                )
+                {
+                    return options.WithXsdType(name);
+                }
+
+                throw XPathErrors.Exception(XPathErrorCodes.FODC0008);
         }
+    }
+
+    private static bool IsUntyped(XPathQName name) =>
+        string.Equals(name.NamespaceName, "http://www.w3.org/2001/XMLSchema", StringComparison.Ordinal)
+        && name.LocalName is "untyped" or "untypedAtomic";
+
+    // Q{uri}local: the URI may be empty; the local name is a non-empty name without a colon, a brace, or white space.
+    private static bool TryParseExpandedName(string text, out XPathQName name)
+    {
+        name = default;
+        if (!text.StartsWith("Q{", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var close = text.AsSpan().IndexOf('}');
+        if (close < 0 || close == text.Length - 1)
+        {
+            return false;
+        }
+
+        var uri = text.Substring(2, close - 2);
+        var local = text.Substring(close + 1);
+        if (uri.AsSpan().IndexOf('{') >= 0 || local.IndexOfAny([':', '{', '}', ' ', '\t', '\r', '\n']) >= 0)
+        {
+            return false;
+        }
+
+        name = new XPathQName(uri, local);
+        return true;
     }
 
     private static bool Flag(in XdmSequence value)

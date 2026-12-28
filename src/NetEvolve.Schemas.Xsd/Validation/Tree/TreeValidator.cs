@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
+using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 using NetEvolve.Schemas.Xsd.Validation.Assembly;
 using ValidationResult = NetEvolve.Schemas.ValidationResult;
@@ -45,12 +46,14 @@ internal sealed class TreeValidator
     /// <param name="node">The document node.</param>
     /// <param name="hintResolver">The resolver of the schema location hints; <see langword="null"/> follows no hint and asks no resolver.</param>
     /// <param name="laxRoot">Whether a root element without a declaration is accepted.</param>
+    /// <param name="rootType">The type that the document element is validated against instead of a declaration, or <see langword="null"/> for none.</param>
     /// <param name="cancellationToken">The caller's cancellation token.</param>
     /// <returns>The annotated result.</returns>
     internal XsdAnnotatedResult ValidateLoaded(
         XmlNode node,
         IResourceResolver? hintResolver,
         bool laxRoot,
+        IXsdComponent? rootType,
         CancellationToken cancellationToken
     )
     {
@@ -67,6 +70,7 @@ internal sealed class TreeValidator
             issues,
             hintResolver,
             laxRoot,
+            rootType,
             out var copy,
             cancellationToken
         );

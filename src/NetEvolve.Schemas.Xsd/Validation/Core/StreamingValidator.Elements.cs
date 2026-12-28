@@ -203,6 +203,13 @@ internal sealed partial class StreamingValidator
 
     private void StartRoot(XmlName name, XPathQName qname, DocumentLocation location)
     {
+        if (RootType is not null)
+        {
+            // The type assesses the root whatever a declaration of its name says; an xsi:type derived from the type still applies.
+            Push(name, qname, location).TypedRoot = true;
+            return;
+        }
+
         if (TryGetGlobalElement(qname, out var declaration))
         {
             Open(name, qname, location, declaration);

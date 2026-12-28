@@ -18,7 +18,7 @@ using NetEvolve.Schemas.Xsd.Validation.Tree;
 /// it lives. It holds the set, the assessor, and the tree validator of one validator only, so one provider per validator is shared and collects with it. Limitations: only named
 /// simple types are in scope; the built-in types of the XML Schema namespace are resolved by the XPath engine and are not found here.
 /// </remarks>
-internal sealed class XsdXPathSchemaProvider : IXPathSchemaProvider, IXPathDocumentValidator
+internal sealed class XsdXPathSchemaProvider : IXPathSchemaProvider, IXPathTypedDocumentValidator
 {
     private const string SchemaNamespace = "http://www.w3.org/2001/XMLSchema";
 
@@ -33,7 +33,17 @@ internal sealed class XsdXPathSchemaProvider : IXPathSchemaProvider, IXPathDocum
 
         _set = set;
         _assessor = assessor;
-        _validator = new XsdDocumentValidator(tree);
+        _validator = new XsdDocumentValidator(tree, set);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>The simple and complex types share one symbol space, and the built-in types of the XML Schema namespace are in it.</remarks>
+    public bool HasType(string namespaceName, string localName)
+    {
+        ArgumentNullException.ThrowIfNull(namespaceName);
+        ArgumentNullException.ThrowIfNull(localName);
+
+        return _set.TryGet(XsdComponentKind.SimpleType, new XPathQName(namespaceName, localName), out _);
     }
 
     /// <inheritdoc />

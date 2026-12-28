@@ -43,6 +43,7 @@ All elements that only XSLT 4.0 has are implemented under `xslt4`. Under `xslt3`
 | `xsl:accept`, `xsl:expose` for item and record types | rejected, deferred until the draft says more | [#2901](https://github.com/dailydevops/schemas/issues/2901) |
 | `xsl:catch` variables `err:stack-trace`, `err:additional`, `err:map` | supported | [#2902](https://github.com/dailydevops/schemas/issues/2902) |
 | `xsl:source-document`, `xsl:merge-source` options | supported; `use-xsi-schema-location` is accepted and has no effect | [#2903](https://github.com/dailydevops/schemas/issues/2903), [#2986](https://github.com/dailydevops/schemas/issues/2986), [#3145](https://github.com/dailydevops/schemas/issues/3145) |
+| `xsl:source-document` `type` | supported under `xslt4` with one imported schema, also as `type Q{uri}local` of the `xsd-validation` option; `xs:untypedAtomic` is not supported | [#3230](https://github.com/dailydevops/schemas/issues/3230) |
 | `xsl:source-document` `stable` | supported: every load is stable | [#3115](https://github.com/dailydevops/schemas/issues/3115) |
 | Composite keys in `xsl:sort`, `xsl:merge-key` | supported | [#2904](https://github.com/dailydevops/schemas/issues/2904) |
 | `xsl:decimal-format` multi-character symbols | supported | [#2905](https://github.com/dailydevops/schemas/issues/2905) |

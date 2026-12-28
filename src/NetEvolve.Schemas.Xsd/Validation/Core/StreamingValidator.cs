@@ -182,6 +182,9 @@ internal sealed partial class StreamingValidator : IXmlSink
     /// <summary>Gets or sets a value indicating whether a root element without a declaration is assessed lax, whatever its namespace (<c>xsd-validation</c> mode <c>lax</c>); off by default.</summary>
     internal bool LaxRoot { get; set; }
 
+    /// <summary>Gets or sets the type that the root element is assessed against instead of a declaration (<c>xsd-validation</c> mode <c>type</c>), or <see langword="null"/> for none.</summary>
+    internal IXsdComponent? RootType { get; set; }
+
     /// <summary>Gets or sets a value indicating whether the xsi attributes are left out of the attributes an identity field <c>@*</c> selects (switch <c>IgnoreXsiAttributesInIdentityFields</c>); off by default.</summary>
     internal bool IgnoreXsiInIdentityFields { get; set; }
 
