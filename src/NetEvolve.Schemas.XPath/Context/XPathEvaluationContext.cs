@@ -125,6 +125,14 @@ public sealed class XPathEvaluationContext : IDisposable
             throw XPathLimitErrors.WorkBudget(budget.Limit);
         }
 
+        ObserveCancellation(units);
+    }
+
+    /// <summary>Counts units that were charged to the budget elsewhere and checks the token every 1,024 units.</summary>
+    /// <param name="units">The number of units.</param>
+    /// <exception cref="OperationCanceledException">The token is cancelled.</exception>
+    internal void ObserveCancellation(long units)
+    {
         if (CancellationToken.CanBeCanceled)
         {
             _unitsSinceCheck = (int)Math.Min(_unitsSinceCheck + units, int.MaxValue);

@@ -75,7 +75,7 @@ internal sealed class DirectElementNode : ExecutableNode
             using var sink = new XQueryConstructionSink(
                 names,
                 _options,
-                context.WorkBudget,
+                context,
                 context.Limits.MaxSequenceSize,
                 _baseUri
             );
