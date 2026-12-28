@@ -45,7 +45,7 @@ All elements that only XSLT 4.0 has are implemented under `xslt4`. Under `xslt3`
 | `xsl:source-document`, `xsl:merge-source` options | rejected | [#2903](https://github.com/dailydevops/schemas/issues/2903), [#2986](https://github.com/dailydevops/schemas/issues/2986) |
 | Composite keys in `xsl:sort`, `xsl:merge-key` | supported | [#2904](https://github.com/dailydevops/schemas/issues/2904) |
 | `xsl:decimal-format` multi-character symbols | supported | [#2905](https://github.com/dailydevops/schemas/issues/2905) |
-| New serialization parameters and the `csv` method on `xsl:output` | rejected (`xsl:output` itself has no effect on validation) | [#2906](https://github.com/dailydevops/schemas/issues/2906), [#2989](https://github.com/dailydevops/schemas/issues/2989), [#33](https://github.com/dailydevops/schemas/issues/33) |
+| New serialization parameters and the `csv` method on `xsl:output` | accepted under `xslt4` except `canonical` (deferred, still rejected); `xsl:output` itself has no effect on validation, and `fn:transform` runs under `xslt3` | [#2906](https://github.com/dailydevops/schemas/issues/2906), [#2989](https://github.com/dailydevops/schemas/issues/2989), [#33](https://github.com/dailydevops/schemas/issues/33) |
 | `schema-role`, `xsl:import-schema` `role` | partial: rejected on global variable and parameter values and on children that the parent compiles | [#2907](https://github.com/dailydevops/schemas/issues/2907) |
 | `fixed-namespaces`, `xpath-default-namespace="##any"`, duplicate `xsl:include`, simplified stylesheets | supported | [#2908](https://github.com/dailydevops/schemas/issues/2908) |
 | Shadow attribute `_fixed-namespaces` | rejected | [#3035](https://github.com/dailydevops/schemas/issues/3035) |
