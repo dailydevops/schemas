@@ -162,7 +162,7 @@ internal static class XsltParameterDocument
     {
         var names = new List<XdmItem>();
         XsltOutputDefinitions.AddNames(names, element, value);
-        return names.Count == 0 ? map : map.Put(XdmItem.FromString(name), XdmSequence.Create(names.ToArray()));
+        return names.Count == 0 ? map : map.Put(XdmItem.FromString(name), XdmSequence.FromOwnedArray(names.ToArray()));
     }
 
     // <output:use-character-maps><output:character-map character="x" map-string="y"/></output:use-character-maps>

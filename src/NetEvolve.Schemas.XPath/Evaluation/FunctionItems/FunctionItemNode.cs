@@ -19,6 +19,8 @@ internal sealed class FunctionItemNode : ExecutableNode
     private readonly XPathQName[] _free;
     private readonly int[] _freeSlots;
     private readonly int _bodyDepth;
+    private readonly string? _form;
+    private readonly object? _statics;
 
     /// <summary>Initializes a new instance of the <see cref="FunctionItemNode"/> class.</summary>
     /// <param name="signature">The signature.</param>
@@ -27,13 +29,17 @@ internal sealed class FunctionItemNode : ExecutableNode
     /// <param name="free">The free variables of the body, which the function captures by value.</param>
     /// <param name="freeSlots">The host slot each free variable is read from, -1 for a variable that is bound by name; parallel to <paramref name="free"/>.</param>
     /// <param name="bodyDepth">The depth of the body tree, the evaluation recursing once per level.</param>
+    /// <param name="form">The token sequence of the inline function expression; <see langword="null"/> when unknown.</param>
+    /// <param name="statics">The static context the expression was compiled under, which two equivalent function items share.</param>
     public FunctionItemNode(
         FunctionSignature signature,
         XPathQName[] parameters,
         ExecutableNode body,
         XPathQName[] free,
         int[] freeSlots,
-        int bodyDepth
+        int bodyDepth,
+        string? form = null,
+        object? statics = null
     )
     {
         ArgumentNullException.ThrowIfNull(signature);
@@ -48,6 +54,8 @@ internal sealed class FunctionItemNode : ExecutableNode
         _free = free;
         _freeSlots = freeSlots;
         _bodyDepth = bodyDepth;
+        _form = form;
+        _statics = statics;
     }
 
     /// <inheritdoc />
@@ -86,7 +94,7 @@ internal sealed class FunctionItemNode : ExecutableNode
             System.Array.Resize(ref values, count);
         }
 
-        var function = new InlineFunction(_signature, _parameters, _body, names, values, _bodyDepth);
+        var function = new InlineFunction(_signature, _parameters, _body, names, values, _bodyDepth, _form, _statics);
         if (late is not null)
         {
             function.AddLateBound(variables, late);

@@ -3,14 +3,17 @@
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
 /// Keyword arguments of a static call (XPath 4.0): the call is rewritten to the positional call of the same function. Every built-in
 /// function of the fn, math, map, and array namespaces is known by the parameter names of Functions and Operators 4.0
-/// (<see cref="FunctionParameterNames"/>); every other function, host functions included, raises XPST0017. The names stay internal, and a
+/// (<see cref="FunctionParameterNames"/>); a function that states its own parameter names (<see cref="XPathFunction.KeywordParameters"/>, a
+/// stylesheet function) is bound by <see cref="TryBindNamed"/>; every other function raises XPST0017. The names stay internal, and a
 /// skipped parameter takes the literal default of the draft where it gives one.
 /// </summary>
 internal static class KeywordCalls
@@ -20,11 +23,7 @@ internal static class KeywordCalls
     private const string ArrayNamespace = FunctionNamespace + "/array";
     private const string MathNamespace = FunctionNamespace + "/math";
 
-    public static FunctionCall ToPositional(
-        FunctionCall node,
-        LoweringContext context,
-        XPathHostRequirements activeHost
-    )
+    public static Expression ToPositional(FunctionCall node, LoweringContext context, XPathHostRequirements activeHost)
     {
         var statics = context.StaticContext;
         var namespaceName = node.Name.NamespaceUri
@@ -36,6 +35,14 @@ internal static class KeywordCalls
         if (node.Name.Prefix is not null && !statics.TryResolveNamespace(node.Name.Prefix, out namespaceName))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPST0081, node.Name.Location.Offset, node.Name.Location.Length);
+        }
+
+        if (
+            statics.LabeledRecordTypes is { } records
+            && records.TryGet(new XPathQName(namespaceName!, node.Name.LocalName), out var record)
+        )
+        {
+            return ToRecord(node, record, namespaceName!, context, activeHost);
         }
 
         var key = KeyOf(namespaceName, node.Name.LocalName);
@@ -53,7 +60,9 @@ internal static class KeywordCalls
         {
             if (argument is KeywordArgument keyword)
             {
-                var index = keyword.Name.Prefix is null ? Array.IndexOf(names, keyword.Name.LocalName) : -1;
+                // The parameters of the built-in functions are in no namespace.
+                var name = FunctionItemLowerings.KeywordName(keyword, statics);
+                var index = name.NamespaceName.Length == 0 ? Array.IndexOf(names, name.LocalName) : -1;
                 if (index < positional.Count || slots.ContainsKey(index))
                 {
                     // An unknown name, or a parameter that a positional argument already supplies.
@@ -85,6 +94,237 @@ internal static class KeywordCalls
             FunctionItemLowerings.Resolve(node.Name, arity, node.Location, context, activeHost) is HostFunctionAdapter
             ? throw XPathErrors.UnknownFunction(node.Name, arity, node.Location)
             : new FunctionCall(node.Location, node.Name, positional);
+    }
+
+    /// <summary>
+    /// Binds the keyword call of a function that knows its parameter names (a stylesheet function): the arguments become the positional
+    /// ones of the supplied parameters, in parameter order, and the function that the call reaches takes the default value of each
+    /// optional parameter that the call skips. A function of the same name and another arity that the names do not fit is passed over.
+    /// </summary>
+    /// <param name="node">The call.</param>
+    /// <param name="context">The lowering context.</param>
+    /// <param name="activeHost">The host slots and flags that the host provides.</param>
+    /// <param name="call">The call with the arguments of the supplied parameters.</param>
+    /// <param name="function">The function that the call reaches.</param>
+    /// <returns><see langword="true"/> when a function that knows its parameter names fits the call; <see langword="false"/> for any other name.</returns>
+    /// <exception cref="XPathException">A function of that name knows its parameter names, but none of them fits the call (XPST0017).</exception>
+    public static bool TryBindNamed(
+        FunctionCall node,
+        LoweringContext context,
+        XPathHostRequirements activeHost,
+        out FunctionCall call,
+        out XPathFunction function
+    )
+    {
+        call = node;
+        function = null!;
+        var statics = context.StaticContext;
+        var named = false;
+
+        // A function can be reached with every number of arguments from the count of the call up to the arity of its signature.
+        for (var arity = node.Arguments.Count; arity <= node.Arguments.Count + MaxSkippedLookahead; arity++)
+        {
+            // The namespace of an unprefixed name depends on the arity: a function in no namespace precedes the fn function of the same arity.
+            var namespaceName = node.Name.NamespaceUri
+                ?? (
+                    node.Name.Prefix is null
+                        ? statics.UnprefixedFunctionNamespace(node.Name.LocalName, arity)
+                        : statics.DefaultFunctionNamespace
+                );
+            if (node.Name.Prefix is not null && !statics.TryResolveNamespace(node.Name.Prefix, out namespaceName))
+            {
+                return false;
+            }
+
+            var qualified = new XPathQName(namespaceName!, node.Name.LocalName);
+            if (
+                !FunctionCatalog.Default.Registry.TryResolve(statics, qualified, arity, activeHost, out var candidate)
+                || candidate!.KeywordParameters is not { } parameters
+            )
+            {
+                continue;
+            }
+
+            named = true;
+            // The function that the runtime finds for the arity reached must be this one, not another of the same name.
+            if (
+                TryBind(node, statics, parameters, out var positional, out var arityReached, out var skipped)
+                && arityReached == arity
+            )
+            {
+                call = positional;
+                function = candidate.BindKeywordCall(arityReached, skipped);
+                return true;
+            }
+        }
+
+        return named ? throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location) : false;
+    }
+
+    // The most parameters that a call can skip and still reach the function; a stylesheet function has far fewer parameters.
+    private const int MaxSkippedLookahead = 63;
+
+    private static bool TryBind(
+        FunctionCall node,
+        XPathStaticContext statics,
+        IReadOnlyList<KeywordParameter> parameters,
+        out FunctionCall call,
+        out int arity,
+        out ulong skipped
+    )
+    {
+        call = node;
+        arity = 0;
+        skipped = 0;
+        if (parameters.Count > MaxSkippedLookahead + 1)
+        {
+            return false;
+        }
+
+        var values = new Expression?[parameters.Count];
+        var position = 0;
+        foreach (var argument in node.Arguments)
+        {
+            var index = position;
+            var value = argument;
+            if (argument is KeywordArgument keyword)
+            {
+                index = -1;
+                var name = FunctionItemLowerings.KeywordName(keyword, statics);
+                for (var i = 0; i < parameters.Count; i++)
+                {
+                    if (parameters[i].Name.Equals(name))
+                    {
+                        index = i;
+                        break;
+                    }
+                }
+
+                value = keyword.Value;
+            }
+            else
+            {
+                position++;
+            }
+
+            // An unknown name, a name given twice, a parameter that a positional argument supplies, and too many arguments.
+            if (index < 0 || index >= values.Length || values[index] is not null || value is ArgumentPlaceholder)
+            {
+                return false;
+            }
+
+            values[index] = value;
+            arity = Math.Max(arity, index + 1);
+        }
+
+        var arguments = new List<Expression>(node.Arguments.Count);
+        for (var i = 0; i < arity; i++)
+        {
+            if (values[i] is { } supplied)
+            {
+                arguments.Add(supplied);
+            }
+            else if (parameters[i].Required)
+            {
+                return false;
+            }
+            else
+            {
+                skipped |= 1UL << i;
+            }
+        }
+
+        // A required parameter after the last named one is missing as well.
+        for (var i = arity; i < parameters.Count; i++)
+        {
+            if (parameters[i].Required)
+            {
+                return false;
+            }
+        }
+
+        call = new FunctionCall(node.Location, node.Name, arguments);
+        return true;
+    }
+
+    // The keyword call of a constructor function is the map of the supplied fields coerced to the record type, which is what the
+    // constructor does with its arguments: a field that is left out, at any position, takes its initial value from the coercion.
+    // ponytail: the placeholder ? is not accepted here (XPST0017); it needs a function item with the parameters of the constructor.
+    private static CoerceExpression ToRecord(
+        FunctionCall node,
+        LabeledRecordType record,
+        string namespaceName,
+        LoweringContext context,
+        XPathHostRequirements activeHost
+    )
+    {
+        var parameters = new List<LabeledRecordField>();
+        foreach (var field in record.Fields)
+        {
+            if (!field.IsFixed)
+            {
+                parameters.Add(field);
+            }
+        }
+
+        // The constructor of the full arity tells the record type apart from a function of the same name, which wins by precedence.
+        var constructor = FunctionItemLowerings.Resolve(
+            node.Name,
+            parameters.Count,
+            node.Location,
+            context,
+            activeHost
+        );
+        if (!constructor.IsRecordConstructor || FunctionItemLowerings.HasPlaceholder(node.Arguments))
+        {
+            throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
+        }
+
+        var values = new Expression?[parameters.Count];
+        for (var i = 0; i < node.Arguments.Count; i++)
+        {
+            var argument = node.Arguments[i];
+            var index = i;
+            if (argument is KeywordArgument keyword)
+            {
+                // The grammar gives a keyword an NCName, so it has no prefix.
+                index = parameters.FindIndex(field =>
+                    string.Equals(field.Name, keyword.Name.LocalName, StringComparison.Ordinal)
+                );
+                argument = keyword.Value;
+            }
+
+            if (index < 0 || index >= values.Length || values[index] is not null)
+            {
+                throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
+            }
+
+            values[index] = argument;
+        }
+
+        var entries = new List<MapEntry>(node.Arguments.Count);
+        for (var i = 0; i < values.Length; i++)
+        {
+            if (values[i] is { } value)
+            {
+                var key = new StringLiteral(node.Location, parameters[i].Name);
+                entries.Add(new MapEntry(node.Location, key, value));
+            }
+            else if (parameters[i].Initializer is null)
+            {
+                throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
+            }
+        }
+
+        var type = new AtomicType(
+            node.Location,
+            new QualifiedName(node.Location, null, node.Name.LocalName, namespaceName)
+        );
+        return new CoerceExpression(
+            node.Location,
+            new MapConstructor(node.Location, entries),
+            new SequenceType(node.Location, type, Occurrence.ExactlyOne)
+        );
     }
 
     // A function of the fn namespace is keyed by its local name, one of the map, array, and math namespaces by its prefix and local name.

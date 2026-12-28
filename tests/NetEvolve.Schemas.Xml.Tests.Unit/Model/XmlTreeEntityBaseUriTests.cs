@@ -40,6 +40,8 @@ public class XmlTreeEntityBaseUriTests
         await Assert.That(b.BaseUri).IsEqualTo(entity);
         await Assert.That(b.FirstChild.BaseUri).IsEqualTo(entity);
         await Assert.That(c.BaseUri).IsEqualTo(document);
+        await Assert.That(b.BaseUriString).IsEqualTo(GeneralHarness.EntityUri);
+        await Assert.That(c.BaseUriString).IsEqualTo(GeneralHarness.DocumentUri);
     }
 
     [Test]

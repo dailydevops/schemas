@@ -87,7 +87,7 @@ internal sealed class ComputedConstructorNode : ExecutableNode
         using var sink = new XQueryConstructionSink(
             names,
             DirectConstructorSettings.GetCopyNamespaces(_staticContext),
-            context.WorkBudget,
+            context,
             context.Limits.MaxSequenceSize,
             // Only an element and a document node take the static base URI; a parentless attribute, comment, or processing instruction has none.
             _kind is ComputedConstructorKind.Element or ComputedConstructorKind.Document
@@ -137,7 +137,7 @@ internal sealed class ComputedConstructorNode : ExecutableNode
         }
 
         var text = Join(content, context);
-        _ = context.WorkBudget?.Charge(1);
+        context.Charge(1);
         using var builder = new XmlTreeBuilder(names, null, false);
         if (text.Length == 0)
         {

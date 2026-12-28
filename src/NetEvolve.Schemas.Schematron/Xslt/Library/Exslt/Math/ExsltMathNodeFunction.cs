@@ -51,7 +51,7 @@ internal sealed class ExsltMathNodeFunction : XPathFunction
             }
         }
 
-        invocation.Result = XdmSequence.Create(result.ToArray());
+        invocation.Result = XdmSequence.FromOwnedArray(result.ToArray());
         return XPathEvaluationStatus.Ok;
     }
 }

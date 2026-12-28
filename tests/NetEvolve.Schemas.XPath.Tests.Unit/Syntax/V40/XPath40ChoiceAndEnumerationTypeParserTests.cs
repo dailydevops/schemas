@@ -74,6 +74,68 @@ public class XPath40ChoiceAndEnumerationTypeParserTests
         await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
 
     [Test]
+    [Arguments(
+        "$x instance of map((xs:integer | xs:string), item()*)",
+        "InstanceOfExpression(VariableReference(x) "
+            + One
+            + "(TypedMapTest(ChoiceItemType(AtomicType(xs:integer) AtomicType(xs:string)) "
+            + "SequenceType<Occurrence=ZeroOrMore>(AnyItemType))))"
+    )]
+    [Arguments(
+        "$x instance of map((xs:integer|xs:string|xs:date), xs:string)",
+        "InstanceOfExpression(VariableReference(x) "
+            + One
+            + "(TypedMapTest(ChoiceItemType(AtomicType(xs:integer) AtomicType(xs:string) AtomicType(xs:date)) "
+            + One
+            + "(AtomicType(xs:string)))))"
+    )]
+    [Arguments(
+        "$x instance of map(((xs:integer | xs:string) | xs:date), xs:string)",
+        "InstanceOfExpression(VariableReference(x) "
+            + One
+            + "(TypedMapTest(ChoiceItemType(ChoiceItemType(AtomicType(xs:integer) AtomicType(xs:string)) "
+            + "AtomicType(xs:date)) "
+            + One
+            + "(AtomicType(xs:string)))))"
+    )]
+    public async Task Parse_ChoiceItemTypeAsMapKey_BuildsTheChoiceKey(string text, string expected) =>
+        await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("item()", "AnyItemType")]
+    [Arguments("enum('a')", "EnumerationType")]
+    [Arguments("record(a)", "TypedRecordTest")]
+    [Arguments("record(*)", "AnyRecordTest")]
+    [Arguments("node()", "KindItemType")]
+    [Arguments("element(a)", "KindItemType")]
+    [Arguments("jnode()", "JNodeType")]
+    [Arguments("fn(*)", "AnyFunctionTest")]
+    [Arguments("function(xs:string) as item()", "TypedFunctionTest")]
+    [Arguments("map(*)", "AnyMapTest")]
+    [Arguments("map(item(), item())", "TypedMapTest")]
+    [Arguments("array(*)", "AnyArrayTest")]
+    [Arguments("array(item())", "TypedArrayTest")]
+    [Arguments("(xs:string)", "ParenthesizedItemType")]
+    [Arguments("(xs:string | node())", "ChoiceItemType")]
+    public async Task Parse_AnyItemTypeAsMapKey_BuildsTheKey(string key, string node) =>
+        await Assert
+            .That(Tree($"$x instance of map({key}, item())", XPathVersion.V40))
+            .Contains($"(TypedMapTest({node}", StringComparison.Ordinal);
+
+    [Test]
+    [Arguments("$x instance of map((xs:integer | xs:string), xs:string)", XPathVersion.V31)]
+    [Arguments("$x instance of map((xs:integer | xs:string), xs:string)", XPathVersion.V30)]
+    [Arguments("$x instance of map((xs:integer | xs:string))", XPathVersion.V40)]
+    [Arguments("$x instance of map((xs:integer | xs:string, xs:string)", XPathVersion.V40)]
+    [Arguments("$x instance of map((xs:integer | xs:string) xs:string)", XPathVersion.V40)]
+    public async Task Parse_InvalidMapKeyType_FailsWithXPST0003(string text, XPathVersion version)
+    {
+        var diagnostic = Diagnose(text, version);
+
+        await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0003);
+    }
+
+    [Test]
     [Arguments("$x instance of (xs:string)", "ParenthesizedItemType(AtomicType(xs:string))")]
     [Arguments("$x instance of ((xs:string))", "ParenthesizedItemType(ParenthesizedItemType(AtomicType(xs:string)))")]
     public async Task Parse_ParenthesizedItemTypeWithOneAlternative_IsUnchanged(string text, string item) =>

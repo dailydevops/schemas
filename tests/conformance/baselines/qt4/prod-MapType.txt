@@ -4,8 +4,6 @@ prod-MapType/MapType-060a
 prod-MapType/MapType-063a
 prod-MapType/MapType-064a
 prod-MapType/MapType-065a
-prod-MapType/MapType-067
-prod-MapType/MapType-068
 prod-MapType/MapType-071
 prod-MapType/MapType-072
 prod-MapType/MapType-080
@@ -13,6 +11,3 @@ prod-MapType/MapType-083
 prod-MapType/MapType-086
 prod-MapType/MapType-088
 prod-MapType/MapType-090
-prod-MapType/MapType-094
-prod-MapType/MapType-095
-prod-MapType/MapType-101

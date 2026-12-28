@@ -201,13 +201,30 @@ internal static class XPathEngine
     )
     {
         var statics = context.StaticContext;
+        XPathFunction? named = null;
         if (FunctionItemLowerings.HasKeyword(node.Arguments))
         {
-            node = KeywordCalls.ToPositional(node, context, activeHost);
+            FunctionItemLowerings.CheckKeywordNames(node.Arguments, statics);
+            // A function that knows its parameter names (a stylesheet function) binds the keywords itself; any other goes by its table.
+            if (KeywordCalls.TryBindNamed(node, context, activeHost, out var positional, out var bound))
+            {
+                node = positional;
+                named = bound;
+            }
+            else
+            {
+                var rewritten = KeywordCalls.ToPositional(node, context, activeHost);
+                if (rewritten is not FunctionCall call)
+                {
+                    return context.Lower(rewritten);
+                }
+
+                node = call;
+            }
         }
 
         var arity = node.Arguments.Count;
-        var function = FunctionItemLowerings.Resolve(node.Name, arity, node.Location, context, activeHost);
+        var function = named ?? FunctionItemLowerings.Resolve(node.Name, arity, node.Location, context, activeHost);
 
         // A placeholder makes the call a partial function application: the result is a function item (XPath 3.0, 3.1.8).
         if (FunctionItemLowerings.HasPlaceholder(node.Arguments))

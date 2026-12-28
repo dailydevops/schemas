@@ -1,4 +1,3 @@
-fn-root/fn-root-25
 fn-root/fn-root-26
 fn-root/fn-root-27
 fn-root/fn-root-28

@@ -1,8 +1,8 @@
 namespace NetEvolve.Schemas.XPath.Functions.Strings;
 
 using System;
-using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -22,25 +22,33 @@ internal sealed class IndexOfSubstringFunction : Xpath4TextFunction
         var text = Text(invocation.Arguments[0]);
         var value = Text(invocation.Arguments[1]);
         invocation.Context.Charge(text.Length + 1);
-        var positions = new List<XdmItem>();
-        var codePoint = 1;
-        for (var unit = 0; unit <= text.Length; codePoint++)
+        var positions = default(XdmItemList);
+        try
         {
-            // Both strings are valid, so a match that starts at a code unit starts at the beginning of a code point.
-            if (text.AsSpan(unit).StartsWith(value.AsSpan(), StringComparison.Ordinal))
+            var codePoint = 1;
+            for (var unit = 0; unit <= text.Length; codePoint++)
             {
-                positions.Add(XdmItem.FromInteger(codePoint));
+                // Both strings are valid, so a match that starts at a code unit starts at the beginning of a code point.
+                if (text.AsSpan(unit).StartsWith(value.AsSpan(), StringComparison.Ordinal))
+                {
+                    positions.Add(XdmItem.FromInteger(codePoint));
+                }
+
+                if (unit == text.Length)
+                {
+                    break;
+                }
+
+                _ = CodePoints.Next(text.AsSpan(), ref unit);
             }
 
-            if (unit == text.Length)
-            {
-                break;
-            }
-
-            _ = CodePoints.Next(text.AsSpan(), ref unit);
+            invocation.Result = XdmSequence.Create(positions.Items);
+        }
+        finally
+        {
+            positions.Dispose();
         }
 
-        invocation.Result = XdmSequence.FromOwnedArray(positions.ToArray());
         return XPathEvaluationStatus.Ok;
     }
 }

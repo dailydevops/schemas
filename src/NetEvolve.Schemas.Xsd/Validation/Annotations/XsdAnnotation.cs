@@ -246,7 +246,7 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
                 break;
             case XsdTypedValueKind.Atomic:
                 var items = AtomicValues();
-                values = items.Count == 1 ? XdmSequence.Create(items[0]) : XdmSequence.Create(items.ToArray());
+                values = items.Count == 1 ? XdmSequence.Create(items[0]) : XdmSequence.FromOwnedArray(items.ToArray());
                 break;
             default:
                 values = XdmSequence.Empty;

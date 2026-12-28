@@ -216,11 +216,14 @@ public class ErrorTests
     [Test]
     public async Task WorkBudget_WhenExhausted_Raises()
     {
-        var budget = new NetEvolve.Schemas.XPath.Limits.XPathWorkBudget(3);
+        using var context = new NetEvolve.Schemas.XPath.Context.XPathEvaluationContext
+        {
+            WorkBudget = new NetEvolve.Schemas.XPath.Limits.XPathWorkBudget(3),
+        };
         using var sink = new XQueryConstructionSink(
             new NetEvolve.Schemas.Xml.Text.NameTable.SpanInterningNameTable(100_000),
             XQueryConstructionOptions.Default,
-            budget
+            context
         );
         sink.StartElement(sink.N("a"));
         sink.Comment("1");

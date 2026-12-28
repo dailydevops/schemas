@@ -46,19 +46,21 @@ internal sealed partial class ComplexTypeAssertion
     /// <param name="scope">The namespace the schema document contributes to.</param>
     /// <param name="version">The configured XSD version.</param>
     /// <param name="reporter">The reporter of schema errors.</param>
+    /// <param name="unboundedTemporal">Whether the schema compilation opted into the unbounded temporal types.</param>
     /// <returns>The assertions in document order; one that does not compile is reported and left out.</returns>
     internal static IReadOnlyList<ComplexTypeAssertion> Collect(
         SchemaSyntaxNode type,
         SchemaNamespaceScope scope,
         XsdVersion version,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        bool unboundedTemporal = false
     )
     {
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(reporter);
 
         var found = new List<ComplexTypeAssertion>();
-        Add(type, scope, version, reporter, found);
+        Add(type, scope, version, reporter, found, unboundedTemporal);
         for (var i = 0; i < type.ChildCount; i++)
         {
             var content = type.GetChildNode(i);
@@ -78,7 +80,7 @@ internal sealed partial class ComplexTypeAssertion
                     || SyntaxValues.IsSchemaElement(derivation, "restriction")
                 )
                 {
-                    Add(derivation, scope, version, reporter, found);
+                    Add(derivation, scope, version, reporter, found, unboundedTemporal);
                 }
             }
         }
@@ -91,7 +93,8 @@ internal sealed partial class ComplexTypeAssertion
         SchemaNamespaceScope scope,
         XsdVersion version,
         XsdIssueReporter reporter,
-        List<ComplexTypeAssertion> found
+        List<ComplexTypeAssertion> found,
+        bool unboundedTemporal
     )
     {
         for (var i = 0; i < owner.ChildCount; i++)
@@ -99,7 +102,7 @@ internal sealed partial class ComplexTypeAssertion
             var child = owner.GetChildNode(i);
             if (
                 SyntaxValues.IsSchemaElement(child, "assert")
-                && TryCreate(child, scope, version, reporter) is { } assertion
+                && TryCreate(child, scope, version, reporter, unboundedTemporal) is { } assertion
             )
             {
                 found.Add(assertion);
@@ -112,12 +115,14 @@ internal sealed partial class ComplexTypeAssertion
     /// <param name="scope">The namespace the schema document contributes to; <c>##targetNamespace</c> of <c>xpathDefaultNamespace</c> means its target namespace.</param>
     /// <param name="version">The configured XSD version; <c>xpathDefaultNamespace</c> has no meaning in <see cref="XsdVersion.V10"/>.</param>
     /// <param name="reporter">The reporter of schema errors.</param>
+    /// <param name="unboundedTemporal">Whether the schema compilation opted into the unbounded temporal types.</param>
     /// <returns>The assertion, <see langword="null"/> after an issue was reported.</returns>
     internal static ComplexTypeAssertion? TryCreate(
         SchemaSyntaxNode node,
         SchemaNamespaceScope scope,
         XsdVersion version,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        bool unboundedTemporal = false
     )
     {
         ArgumentNullException.ThrowIfNull(node);
@@ -127,7 +132,12 @@ internal sealed partial class ComplexTypeAssertion
 
         // The grammar of the schema document requires the test attribute.
         var test = node.FindAttribute("test") ?? string.Empty;
-        var context = AssertionStaticContext.Create(node, test, XPathDefaultNamespace.Resolve(node, scope, version));
+        var context = AssertionStaticContext.Create(
+            node,
+            test,
+            XPathDefaultNamespace.Resolve(node, scope, version),
+            unboundedTemporal
+        );
         var result = XPathExpression.TryCompile(test, context);
         if (!result.Success)
         {

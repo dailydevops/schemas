@@ -51,7 +51,7 @@ fn-day-from-dateTime	27
 fn-days-from-duration	31
 fn-deep-equal	191
 fn-default-collation	7
-fn-default-language	5
+fn-default-language	6
 fn-distinct-values	91
 fn-doc	39
 fn-doc-available	16

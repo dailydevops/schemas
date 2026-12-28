@@ -147,12 +147,15 @@ internal readonly struct ItemTypeMatcher
 
                 return new(ItemTypeKind.Record, default, default, fields);
             case TypedMapTest map:
-                return new(
-                    ItemTypeKind.Map,
-                    default,
-                    ResolveAtomic(map.KeyType.Name, context),
-                    SequenceTypeMatcher.Create(map.ValueType, context)
-                );
+                // Before XPath 4.0 the key type is the name of an atomic type, which xs:numeric is not.
+                var key =
+                    context.Version >= XPathVersion.V40
+                        ? Bind(map.KeyType, context)
+                        : new(ItemTypeKind.Atomic, default, ResolveAtomic(((AtomicType)map.KeyType).Name, context));
+                var values = SequenceTypeMatcher.Create(map.ValueType, context);
+                return key._kind == ItemTypeKind.Atomic
+                    ? new(ItemTypeKind.Map, default, key._type, values)
+                    : new(ItemTypeKind.Map, default, default, new MapItemKeys(key, values));
             default:
                 throw XPathErrors.Exception(
                     XPathErrorCodes.XPST0003,
@@ -207,7 +210,11 @@ internal readonly struct ItemTypeMatcher
             case ItemTypeKind.Map:
                 return item.TryGetFunction(out var candidate)
                     && candidate is XdmMap map
-                    && (_detail is not SequenceTypeMatcher value || map.AllMatch(_type, value, annotations));
+                    && (
+                        _detail is MapItemKeys keys
+                            ? map.AllMatch(keys.Key, keys.Value, annotations)
+                            : _detail is not SequenceTypeMatcher value || map.AllMatch(_type, value, annotations)
+                    );
             case ItemTypeKind.Record:
                 return item.TryGetFunction(out var record)
                     && record is XdmMap recordMap
@@ -502,6 +509,22 @@ internal readonly struct ItemTypeMatcher
             : throw XPathErrors.Exception(XPathErrorCodes.XPST0003, test.Location.Offset, test.Location.Length);
 
     // The name of an atomic type must be an atomic built-in type.
+    /// <summary>The matchers of a map test whose key type is not a single atomic type.</summary>
+    private sealed class MapItemKeys
+    {
+        public MapItemKeys(ItemTypeMatcher key, SequenceTypeMatcher value)
+        {
+            Key = key;
+            Value = value;
+        }
+
+        /// <summary>Gets the matcher of the keys.</summary>
+        public ItemTypeMatcher Key { get; }
+
+        /// <summary>Gets the matcher of the values.</summary>
+        public SequenceTypeMatcher Value { get; }
+    }
+
     private static XdmTypeId ResolveAtomic(QualifiedName name, XPathStaticContext context)
     {
         var id = ResolveAny(name, context);

@@ -123,12 +123,15 @@ internal sealed class ComponentRegistry : IComponentRegistry
         return found;
     }
 
+    /// <summary>Gets a value indicating whether the built-in temporal types of the registry are the big ones.</summary>
+    internal bool UnboundedTemporal { get; set; }
+
     /// <summary>Ends the build phase; the registry accepts no further component.</summary>
     /// <param name="version">The XSD version of the set.</param>
     /// <returns>The immutable schema set.</returns>
     internal XsdSchemaSet Freeze(XsdVersion version)
     {
         _isFrozen = true;
-        return new XsdSchemaSet(version, _spaces, _components.Count);
+        return new XsdSchemaSet(version, _spaces, _components.Count) { UnboundedTemporal = UnboundedTemporal };
     }
 }

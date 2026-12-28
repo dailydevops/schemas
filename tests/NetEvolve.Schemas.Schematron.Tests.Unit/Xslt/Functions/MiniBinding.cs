@@ -19,7 +19,7 @@ internal sealed class MiniBinding : IQueryBinding, ICollationBinding
 
     internal MiniRun? LastRun { get; private set; }
 
-    public string Name => "mini";
+    public string Name { get; init; } = "mini";
 
     public bool AllowsXsltInstructions => true;
 

@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Limitations of this slice: normalization is applied only with <c>normalization=yes</c> (otherwise a precomposed letter has its own entry; a decomposed sequence of a base
-/// letter and a combining mark of a contraction is not combined). The substring operations (<see cref="UcaSearch"/>),
+/// letter and a combining mark of a contraction is not combined), and the Han ideographs share the weights of the unassigned range. The substring operations (<see cref="UcaSearch"/>),
 /// <c>normalization=yes</c>, and <c>backwards=yes</c> allocate.
 /// </remarks>
 internal sealed class UcaCollation : XPathCollation

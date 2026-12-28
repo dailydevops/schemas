@@ -27,6 +27,9 @@ internal sealed class XsltOutputInstruction : IXsltInstruction
         "undeclare-prefixes",
     ];
 
+    // The boolean parameters that XSLT 4.0 adds; they are checked under xslt4 only (xslt3 ignores them).
+    private static readonly string[] Booleans4 = ["escape-solidus", "indent-attributes", "json-lines", "csv-header"];
+
     /// <inheritdoc />
     public XPathQName Name { get; } = new(XsltInstructionRegistry.Namespace, "output");
 
@@ -49,6 +52,14 @@ internal sealed class XsltOutputInstruction : IXsltInstruction
         }
 
         ok &= XsltSerializationReader.CheckBoolean(context, Display, "standalone", true);
+        if (string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal))
+        {
+            foreach (var attribute in Booleans4)
+            {
+                ok &= XsltSerializationReader.CheckBoolean(context, Display, attribute, false);
+            }
+        }
+
         ok &= CheckEmpty(context);
         if (!ok)
         {
@@ -68,7 +79,10 @@ internal sealed class XsltOutputInstruction : IXsltInstruction
         }
 
         var method = value.Trim();
-        if (method is "xml" or "html" or "xhtml" or "text" or "json" or "adaptive")
+        if (
+            method is "xml" or "html" or "xhtml" or "text" or "json" or "adaptive"
+            || (method == "csv" && string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal))
+        )
         {
             return true;
         }

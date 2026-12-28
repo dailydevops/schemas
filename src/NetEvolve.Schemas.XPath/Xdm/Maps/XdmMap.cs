@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Xdm.Maps;
 
 using System;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Evaluation.Axes;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
@@ -119,6 +121,28 @@ internal sealed class XdmMap : XdmFunction
         foreach (var entry in _entries.Entries())
         {
             if (!XdmTypes.IsDerivedFrom(entry.Key.TypeId, key) || !value.Matches(entry.Value, annotations))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Determines whether every key and value match the types of a map test with any item type as the key type.</summary>
+    /// <param name="key">The type that each key must match.</param>
+    /// <param name="value">The type that each value must match.</param>
+    /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
+    /// <returns><see langword="true"/> when every entry matches; also for a map without entries.</returns>
+    public bool AllMatch(ItemTypeMatcher key, SequenceTypeMatcher value, IXdmTypeAnnotationSource annotations)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        XmlTree? tree = null;
+        XPathNodeMatcher bound = default;
+        foreach (var entry in _entries.Entries())
+        {
+            if (!key.Matches(entry.Key, annotations, ref tree, ref bound) || !value.Matches(entry.Value, annotations))
             {
                 return false;
             }

@@ -18,4 +18,3 @@ fn-divide-decimals/divide-decimals-017
 fn-divide-decimals/divide-decimals-018
 fn-divide-decimals/divide-decimals-019
 fn-divide-decimals/divide-decimals-020
-fn-divide-decimals/divide-decimals-021

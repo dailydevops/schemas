@@ -178,7 +178,8 @@ internal ref partial struct ExpressionParser
         throw Unexpected();
     }
 
-    // XPath 3.1 [AnyMapTest] and [TypedMapTest]: map(*), or map(atomic type, sequence type).
+    // XPath 3.1 [AnyMapTest] and [TypedMapTest]: map(*), or map(atomic type, sequence type); XPath 4.0 takes any item type
+    // as the key type.
     private ItemType ParseMapTest()
     {
         var start = Advance().Span.Offset;
@@ -190,7 +191,7 @@ internal ref partial struct ExpressionParser
         }
 
         var keyToken = _current;
-        var key = new AtomicType(keyToken.Span, ParseTypeName());
+        var key = _v40 ? ParseItemType() : new AtomicType(keyToken.Span, ParseTypeName());
         Expect(XPathTokenKind.Comma);
         var value = ParseSequenceType();
         Expect(XPathTokenKind.RightParen);
@@ -198,7 +199,7 @@ internal ref partial struct ExpressionParser
     }
 
     // XPath 4.0 [JNodeType]: jnode(), or jnode(selector) and jnode(selector, sequence type), where the selector is "*",
-    // "()" (a root), an NCName (the string of the same characters), or a string or numeric constant.
+    // "()" (a root), an NCName (the string of the same characters), or a string, numeric, boolean, or QName constant.
     private JNodeType ParseJNodeType()
     {
         var start = Advance().Span.Offset;
@@ -222,9 +223,15 @@ internal ref partial struct ExpressionParser
                 Expect(XPathTokenKind.RightParen);
                 selector = JNodeKeySelector.Root;
                 break;
+            case XPathTokenKind.Name when PeekKind() == XPathTokenKind.LeftParen:
+                key = ParseJNodeBooleanKey();
+                break;
             case XPathTokenKind.Name:
                 _ = Advance();
                 key = new StringLiteral(token.Span, TextOf(token).ToString());
+                break;
+            case XPathTokenKind.Hash:
+                key = ParseQNameLiteral();
                 break;
             case XPathTokenKind.StringLiteral:
                 _ = Advance();
@@ -243,6 +250,21 @@ internal ref partial struct ExpressionParser
 
         Expect(XPathTokenKind.RightParen);
         return new JNodeType(Span(start), selector, key, valueType);
+    }
+
+    // The constants true() and false(): the call of the function of that name without arguments.
+    private FunctionCall ParseJNodeBooleanKey()
+    {
+        var token = Advance();
+        var name = TextOf(token);
+        if (name is not ("true" or "false"))
+        {
+            throw Unexpected();
+        }
+
+        Expect(XPathTokenKind.LeftParen);
+        Expect(XPathTokenKind.RightParen);
+        return new FunctionCall(Span(token.Span.Offset), CreateName(token), Array.Empty<Expression>());
     }
 
     // A numeric constant with an optional minus sign; the sign is part of the lexeme of the literal.
@@ -479,7 +501,7 @@ internal ref partial struct ExpressionParser
         }
     }
 
-    // [58] PITest: an NCName, or a string literal whose value is trimmed.
+    // [58] PITest: an NCName, or a string literal whose trimmed value is an NCName; any other value is XPTY0004 (XPath 2.0, 2.5.4.3).
     private string? ParseProcessingInstructionTarget()
     {
         var token = _current;
@@ -490,7 +512,13 @@ internal ref partial struct ExpressionParser
                 return TextOf(token).ToString();
             case XPathTokenKind.StringLiteral:
                 _ = Advance();
-                return UnquoteString(token).Trim(' ', '\t', '\r', '\n');
+                var value = _extension is IDecodesStringLiterals host
+                    ? host.DecodeStringLiteral(_text.Slice(token.Span.Offset, token.Span.Length), token.Span.Offset)
+                    : UnquoteString(token);
+                var target = value.Trim(' ', '\t', '\r', '\n');
+                return XmlNames.IsNCName(target.AsSpan())
+                    ? target
+                    : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, token.Span.Offset, token.Span.Length);
             default:
                 return null;
         }

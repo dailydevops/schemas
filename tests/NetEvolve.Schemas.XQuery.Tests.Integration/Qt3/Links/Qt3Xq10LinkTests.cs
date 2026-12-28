@@ -60,7 +60,6 @@ public class Qt3Xq10LinkTests
     [Arguments("prod-ValidateExpr", 2796)]
     [Arguments("prod-CompElemConstructor", 2798)]
     [Arguments("prod-DirElemConstructor", 2799)]
-    [Arguments("prod-DirCommentConstructor", 2800)]
     [Arguments("prod-VarDecl", 2801)]
     [Arguments("prod-FunctionDecl", 2802)]
     [Arguments("prod-ModuleImport", 2803)]
@@ -68,8 +67,8 @@ public class Qt3Xq10LinkTests
         await Assert.That(Qt3Xq10Links.IssueFor($"{testSet}/case-1", "")).IsEqualTo(issue);
 
     [Test]
-    public async Task IssueFor_QueryWithADirectComment_IsTheIssueOfTheDirectCommentSliceWhateverTheSet() =>
-        await Assert.That(Qt3Xq10Links.IssueFor("fn-id/id-1", "<a>{1}<!-- c --></a>")).IsEqualTo(2800);
+    public async Task IssueFor_QueryWithADirectComment_HasNoSliceThatOwnsIt() =>
+        await Assert.That(Qt3Xq10Links.IssueFor("fn-id/id-1", "<a>{1}<!-- c --></a>")).IsNull();
 
     [Test]
     public async Task IssueFor_DirectElementQuery_HasNoSliceThatOwnsIt() =>

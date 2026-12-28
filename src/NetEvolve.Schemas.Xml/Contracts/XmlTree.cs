@@ -158,11 +158,13 @@ public abstract class XmlTree
     /// <summary>Gets the base URI of a node.</summary>
     /// <param name="index">The node index.</param>
     /// <returns>The base URI, <see langword="null"/> when there is none.</returns>
+    /// <remarks><see cref="XmlNode.BaseUriString"/> of a custom tree reports the <see cref="Uri.OriginalString"/> of this value.</remarks>
     protected internal abstract Uri? GetBaseUri(int index);
 
     /// <summary>Gets the document URI of a document node.</summary>
     /// <param name="index">The node index.</param>
     /// <returns>The document URI, <see langword="null"/> when there is none.</returns>
+    /// <remarks><see cref="XmlNode.DocumentUriString"/> of a custom tree reports the <see cref="Uri.OriginalString"/> of this value.</remarks>
     protected internal abstract Uri? GetDocumentUri(int index);
 
     // The base URI as written: the string stays independent of the length and normalization limits of System.Uri.

@@ -7,9 +7,9 @@ internal sealed class TypedMapTest : ItemType
 {
     /// <summary>Initializes a new instance of the <see cref="TypedMapTest"/> class.</summary>
     /// <param name="location">The source location.</param>
-    /// <param name="keyType">Gets the key type.</param>
+    /// <param name="keyType">Gets the key type: an atomic type, or in XPath 4.0 any item type.</param>
     /// <param name="valueType">Gets the value type.</param>
-    public TypedMapTest(SourceSpan location, AtomicType keyType, SequenceType valueType)
+    public TypedMapTest(SourceSpan location, ItemType keyType, SequenceType valueType)
         : base(location)
     {
         KeyType = keyType;
@@ -17,7 +17,7 @@ internal sealed class TypedMapTest : ItemType
     }
 
     /// <summary>Gets the key type.</summary>
-    public AtomicType KeyType { get; }
+    public ItemType KeyType { get; }
 
     /// <summary>Gets the value type.</summary>
     public SequenceType ValueType { get; }
