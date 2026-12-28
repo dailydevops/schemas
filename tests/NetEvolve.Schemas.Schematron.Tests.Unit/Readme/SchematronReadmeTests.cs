@@ -66,6 +66,36 @@ public class SchematronReadmeTests
     private static readonly string[] OtherBindings = ["xquery", "xquery3", "xquery31", "xquery4"];
 
     [Test]
+    public async Task Xpath4Row_IsMarkedAsBasedOnThePinnedDraft(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string? row = null;
+        foreach (var line in ReadmeSamples.ReadText(Readme).Split('\n'))
+        {
+            if (line.StartsWith("| `xpath4` |", StringComparison.Ordinal))
+            {
+                row = line;
+            }
+        }
+
+        await Assert.That(row).IsNotNull();
+        await Assert.That(row!.Contains("draft", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(row.Contains("f0c99407", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test]
+    public async Task Xpath4BindingDocumentation_IsMarkedAsBasedOnThePinnedDraft(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var source = ReadmeSamples.ReadText("src/NetEvolve.Schemas.Schematron/Bindings/Registry/XPathQueryBinding.cs");
+
+        await Assert.That(source.Contains("f0c99407", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(source.Contains("not a W3C Recommendation", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test]
     public async Task QuickStartSample_ReportsTheFailedAssert(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
