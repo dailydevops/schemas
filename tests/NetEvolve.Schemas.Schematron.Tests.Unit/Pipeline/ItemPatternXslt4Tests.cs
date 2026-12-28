@@ -789,6 +789,60 @@ public class ItemPatternXslt4Tests
         );
 
     [Test]
+    public async Task JNode_NumericSelector_MatchesAnArrayPosition() =>
+        await AssertLabels(
+            Tpl("jnode(2, atomic(xs:integer))", "T") + Other,
+            "(jtree([5, 6])/*[jkey() = 1], jtree([5, 6])/*[jkey() = 2])",
+            "oT"
+        );
+
+    [Test]
+    public async Task JNode_BooleanSelector_MatchesTheKey() =>
+        await AssertLabels(
+            Tpl("jnode(true(), .*)", "T") + Other,
+            "(jtree(map{true(): 1})/*, jtree(map{false(): 1})/*)",
+            "To"
+        );
+
+    [Test]
+    public async Task JNode_ValueOfTheWrongShape_IsNoMatch() =>
+        await AssertLabels(
+            Tpl("jnode(*, {'a'})", "M") + Tpl("jnode(*, atomic(xs:integer))", "I") + Other,
+            "(" + Child("n") + ", " + Child("list") + ", " + Child("code") + ")",
+            "Ioo"
+        );
+
+    [Test]
+    public async Task JNode_WithSeveralValues_FailsTheSingleOccurrence() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:integer))", "I") + Tpl("jnode(*, atomic(xs:integer)*)", "S") + Other,
+            "(" + Child("list") + ")",
+            "o"
+        );
+
+    [Test]
+    [Arguments("jnode(*, atomic(xs:nonesuch))", "nonesuch")]
+    [Arguments("jnode(*, .*)[", "jnode")]
+    [Arguments("jnode(*, .*)[$nope]", "XPST0008")]
+    [Arguments("jnode(*, {$k})", "map")]
+    [Arguments("jnode(*, a | atomic(xs:integer))", "atomic")]
+    public async Task JNode_WithAnInvalidPart_IsRejected(string match, string mention) =>
+        await AssertRejected(match, mention);
+
+    [Test]
+    public async Task JNode_OutsideOfAMatchAttribute_IsRejected()
+    {
+        var schema = Wrap(
+            Ns
+                + "<xsl:key name=\"k\" match=\"jnode(*, .)\" use=\"1\"/><pattern id=\"p\"><rule context=\"a\"><assert test=\"true()\">t</assert></rule></pattern>",
+            " queryBinding=\"xslt4\" schematronEdition=\"2025\" " + Xsl + " xmlns:f=\"urn:f\""
+        );
+        var text = string.Join("|", BuildFailure(schema).Issues.Select(i => i.Message));
+
+        await Assert.That(text.Contains("jnode", StringComparison.Ordinal)).IsTrue().Because(text);
+    }
+
+    [Test]
     public async Task JNode_Xslt3_IsRejected() => await AssertRejected("jnode(*, .)", "", "xslt3");
 
     [Test]
