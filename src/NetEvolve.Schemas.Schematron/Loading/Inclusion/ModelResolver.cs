@@ -56,6 +56,7 @@ internal sealed class ModelResolver : IModelResolver
     private readonly Func<SchematronSchema, XsltReferenceCondition?>? _referenceCondition;
     private readonly IXsltPackageResolver? _packageResolver;
     private readonly Func<SchematronSchema, XsltRootShadow?>? _rootShadow;
+    private readonly Func<SchematronSchema, XsltLocationShadow?>? _locationShadow;
 
     /// <summary>Initializes a new instance of the <see cref="ModelResolver"/> class.</summary>
     /// <param name="referenceCondition">
@@ -63,15 +64,18 @@ internal sealed class ModelResolver : IModelResolver
     /// </param>
     /// <param name="packageResolver">The locator of the packages of <c>xsl:use-package</c>; <see langword="null"/> resolves none.</param>
     /// <param name="rootShadow">Supplies the evaluation of the shadow attributes of a module root for a schema; <see langword="null"/> reads none.</param>
+    /// <param name="locationShadow">Supplies the evaluation of the shadow attributes of <c>xsl:package-location</c> for a schema; <see langword="null"/> reads none.</param>
     internal ModelResolver(
         Func<SchematronSchema, XsltReferenceCondition?>? referenceCondition = null,
         IXsltPackageResolver? packageResolver = null,
-        Func<SchematronSchema, XsltRootShadow?>? rootShadow = null
+        Func<SchematronSchema, XsltRootShadow?>? rootShadow = null,
+        Func<SchematronSchema, XsltLocationShadow?>? locationShadow = null
     )
     {
         _rootShadow = rootShadow;
         _referenceCondition = referenceCondition;
         _packageResolver = packageResolver;
+        _locationShadow = locationShadow;
     }
 
     public bool TryResolve(ParsedModule root, IModuleLoader loader, IProblemSink problems, out ResolvedModel model) =>
@@ -173,7 +177,8 @@ internal sealed class ModelResolver : IModelResolver
             schema.Namespaces,
             string.Equals(schema.QueryBinding, "xslt4", StringComparison.OrdinalIgnoreCase),
             string.Equals(schema.QueryBinding, "xslt4", StringComparison.OrdinalIgnoreCase),
-            _rootShadow?.Invoke(schema)
+            _rootShadow?.Invoke(schema),
+            _locationShadow?.Invoke(schema)
         ).TryLink(top, schema.Location.Source, out modules);
     }
 }

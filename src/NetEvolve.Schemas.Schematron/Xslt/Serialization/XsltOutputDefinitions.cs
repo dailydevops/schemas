@@ -23,7 +23,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Static errors: XTSE1560 (two declarations of one definition and one precedence give different values), XTSE1580 (two character
 /// maps of one name and one precedence), XTSE1590 (a reference to an undeclared character map), XTSE1600 (a character map that
 /// references itself). Only the parameters <c>method</c>, <c>item-separator</c>, <c>indent</c>, <c>omit-xml-declaration</c>,
-/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>use-character-maps</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, <c>doctype-system</c>, <c>encoding</c>, <c>normalization-form</c>, <c>byte-order-mark</c>, <c>html-version</c>, <c>include-content-type</c>, <c>media-type</c>, and <c>escape-uri-attributes</c> reach the serializer,
+/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>use-character-maps</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, <c>doctype-system</c>, <c>encoding</c>, <c>normalization-form</c>, <c>byte-order-mark</c>, <c>html-version</c>, <c>include-content-type</c>, <c>media-type</c>, <c>escape-uri-attributes</c>, <c>json-node-output-method</c>, and <c>allow-duplicate-names</c> reach the serializer,
 /// and so do the parameters of XSLT 4.0 <c>escape-solidus</c>, <c>json-lines</c>, <c>indent-unit</c>, <c>indent-attributes</c>, <c>line-ending</c>, <c>csv-separator</c>,
 /// <c>csv-quote-character</c>, and <c>csv-header</c> (#2989); the reader of the parameters ignores them under the 3.1 profile. <c>canonical</c> is not mapped (deferred).
 /// </remarks>
@@ -44,6 +44,7 @@ internal sealed class XsltOutputDefinitions
         "json-lines",
         "indent-attributes",
         "csv-header",
+        "allow-duplicate-names",
     ];
 
     // The strings of XSLT 4.0 that are kept as written: a separator may be a space, and an indent unit is made of spaces.
@@ -531,6 +532,7 @@ internal sealed class XsltOutputDefinitions
                     or "encoding"
                     or "normalization-form"
                     or "media-type"
+                    or "json-node-output-method"
             )
             {
                 map = Put(map, attribute, XdmItem.FromString(value.Trim()));

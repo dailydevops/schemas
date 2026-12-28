@@ -42,6 +42,8 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
         "standalone",
         "doctype-public",
         "doctype-system",
+        "json-node-output-method",
+        "allow-duplicate-names",
     ];
 
     /// <summary>Gets the serialization attributes that XSLT 4.0 adds; they are read under <c>xslt4</c> only (#2989).</summary>
@@ -126,7 +128,8 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
                         or "escape-solidus"
                         or "json-lines"
                         or "indent-attributes"
-                        or "csv-header";
+                        or "csv-header"
+                        or "allow-duplicate-names";
                 if (
                     FlowTemplate.TryResolve(
                         frame,

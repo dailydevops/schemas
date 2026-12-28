@@ -29,9 +29,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// a missing entry counts as not found.
 /// </para>
 /// <para>
-/// Limitations: a relative <c>xsl:package-location</c> inside an archived package fails (a relative <c>xsl:include</c> or <c>xsl:import</c> is resolved inside the archive by the module loader); a <c>format</c> other than <c>xslt</c> and a shadow attribute
-/// (<c>_href</c>) are reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> naming the attribute, because the static
-/// parameters are not known while the modules are linked. <c>use-when</c> is evaluated without static parameters, like the one of
+/// Limitations: relative references inside an archived package fail; a <c>format</c> other than <c>xslt</c> is reported as
+/// <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> naming the attribute. A shadow attribute (<c>_href</c>) reads the static
+/// parameters and variables declared before it in its package. <c>use-when</c> is evaluated without static parameters, like the one of
 /// <c>xsl:include</c>.
 /// </para>
 /// </remarks>
@@ -51,13 +51,18 @@ internal sealed partial class XsltModuleLinker
         internal string? ArchiveEntry { get; } = archiveEntry;
     }
 
-    private bool TryReadLocation(XPathNode child, string? systemId, out PackageLocation? location)
+    private bool TryReadLocation(XPathNode child, string owner, string? systemId, out PackageLocation? location)
     {
         location = null;
         if (_condition is not null && IsExcluded(child, systemId))
         {
             // A failed condition was reported by IsExcluded and also stops the build; an excluded element is just dropped.
             return !_failed;
+        }
+
+        if (!TryApplyLocationShadows(child, owner, systemId))
+        {
+            return false;
         }
 
         var names = child.Tree!.Names;
@@ -76,6 +81,15 @@ internal sealed partial class XsltModuleLinker
 
             var local = names.GetString(name.Local);
             var value = attribute.StringValue;
+            if (
+                local is "_href" or "_format" or "_is-priority" or "_path-in-archive" or "_archive-type"
+                && XsltShadowAttributes.TryGetValue(attribute, out var shadow)
+            )
+            {
+                local = local.Substring(1);
+                value = shadow;
+            }
+
             switch (local)
             {
                 case "href":
@@ -125,7 +139,7 @@ internal sealed partial class XsltModuleLinker
                         ReportLocationUnsupported(
                             child,
                             systemId,
-                            $"the shadow attribute {local} of {LocationElement} is not supported: the static parameters are not known while the packages are located; write {local.Substring(1)} instead."
+                            $"the shadow attribute {local} of {LocationElement} is not supported."
                         );
                     }
                     else
@@ -222,6 +236,42 @@ internal sealed partial class XsltModuleLinker
 
         var separator = href.IndexOf("!/", StringComparison.Ordinal);
         return separator < 0 ? href : href.Substring(0, separator);
+    }
+
+    // The static values of a shadow attribute are those of the declarations placed so far in the same package (XSLT 3.0 section 3.13).
+    private bool TryApplyLocationShadows(XPathNode location, string owner, string? systemId)
+    {
+        var shadowed = false;
+        for (var attribute = location.Node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
+        {
+            var name = attribute.Name;
+            shadowed |=
+                name.NamespaceUri.IsEmpty
+                && location.Tree!.Names.GetString(name.Local) is { Length: > 0 } local
+                && local[0] == '_';
+        }
+
+        if (!shadowed || _locationShadow is null)
+        {
+            return true;
+        }
+
+        var preceding = new List<XsltModuleDeclaration>();
+        foreach (var placement in _placements)
+        {
+            if (string.Equals(placement.Owner, owner, StringComparison.Ordinal))
+            {
+                preceding.Add(new XsltModuleDeclaration(placement.Element, placement.SystemId, 1, 1, owner));
+            }
+        }
+
+        if (_locationShadow(location, preceding, systemId, _problems))
+        {
+            return true;
+        }
+
+        _failed = true;
+        return false;
     }
 
     private void ReportLocationUnsupported(XPathNode element, string? systemId, string detail) =>

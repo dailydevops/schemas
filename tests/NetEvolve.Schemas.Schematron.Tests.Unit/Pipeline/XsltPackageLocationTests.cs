@@ -218,10 +218,6 @@ public class XsltPackageLocationTests
         await AssertFails(Use(Location("lib.sef", " format=\"vendor:sef\"")), Files(("lib.sef", "x")), "format");
 
     [Test]
-    public async Task ShadowHref_IsRejectedByName() =>
-        await AssertFails(Use("<xsl:package-location _href=\"{$p}\"/>"), Files(), "_href");
-
-    [Test]
     public async Task MissingHref_IsAnError() => await AssertFails(Use("<xsl:package-location/>"), Files(), "href");
 
     [Test]
@@ -313,10 +309,6 @@ public class XsltPackageLocationTests
         await AssertFails(Use(Location("lib.xsl", " color=\"red\"")), Files(), "color");
 
     [Test]
-    public async Task ShadowAttributeOtherThanHref_IsRejectedByName() =>
-        await AssertFails(Use(Location("lib.xsl", " _format=\"{1}\"")), Files(), "_format");
-
-    [Test]
     public async Task TextInsideALocation_IsAnError() =>
         await AssertFails(Use("<xsl:package-location href=\"lib.xsl\">text</xsl:package-location>"), Files(), "empty");
 
@@ -352,4 +344,80 @@ public class XsltPackageLocationTests
         await AssertPasses(
             Build(Use(Location("lib.xsl")) + Use(Location("lib.xsl")), Files(("lib.xsl", Package(Lib, "1.0", 1))))
         );
+
+    private static string Static(string name, string value, string kind = "variable") =>
+        $"<xsl:{kind} name=\"{name}\" static=\"yes\" select=\"'{value}'\"/>";
+
+    private static string Shadow(string attributes) => $"<xsl:package-location {attributes}/>";
+
+    [Test]
+    public async Task ShadowHref_ReadsAStaticVariable() =>
+        await AssertPasses(
+            Build(
+                Static("dir", "lib") + Use(Shadow("_href=\"{$dir}.xsl\"")),
+                Files(("lib.xsl", Package(Lib, "1.0", 1)))
+            )
+        );
+
+    [Test]
+    public async Task ShadowHref_ReadsTheValueOfTheCaller() =>
+        await AssertPasses(BuildWithParameter(Static("dir", "other", "param"), "dir", "lib"));
+
+    private static ISchematronValidator BuildWithParameter(string parameter, string name, string value) =>
+        Builder(Principal("xslt4", parameter + Use(Shadow("_href=\"{$dir}.xsl\""))))
+            .WithResolver(Files(("lib.xsl", Package(Lib, "1.0", 1))))
+            .WithParameter(name, value)
+            .Build();
+
+    [Test]
+    public async Task ShadowHref_InAPackage_ReadsItsOwnStaticVariable() =>
+        await AssertPasses(
+            Build(
+                Use(Location("outer.xsl")),
+                Files(
+                    (
+                        "outer.xsl",
+                        $"<xsl:package name=\"{Lib}\" package-version=\"1.0\" version=\"3.0\" {Xsl} xmlns:f=\"urn:f\">"
+                            + Static("dir", "inner")
+                            + "<xsl:use-package name=\"urn:pkg:inner\"><xsl:package-location _href=\"{$dir}.xsl\"/></xsl:use-package>"
+                            + "<xsl:function name=\"f:v\" visibility=\"public\"><xsl:sequence select=\"f:w()\"/></xsl:function></xsl:package>"
+                    ),
+                    (
+                        "inner.xsl",
+                        $"<xsl:package name=\"urn:pkg:inner\" version=\"3.0\" {Xsl} xmlns:f=\"urn:f\">"
+                            + "<xsl:function name=\"f:w\" visibility=\"public\"><xsl:sequence select=\"1\"/></xsl:function></xsl:package>"
+                    )
+                )
+            )
+        );
+
+    [Test]
+    public async Task ShadowIsPriorityAndFormat_AreEvaluated() =>
+        await AssertPasses(
+            Build(
+                Use(Location("low.xsl", " _is-priority=\"{false()}\" _format=\"{'xslt'}\"")),
+                Files(("low.xsl", Package(Lib, "1.0", 2)), ("resolved.xsl", Package(Lib, "1.0", 1))),
+                new Packages("resolved.xsl")
+            )
+        );
+
+    [Test]
+    public async Task ShadowFormatOtherThanXslt_IsRejected() =>
+        await AssertFails(Use(Location("lib.xsl", " _format=\"{'vendor'}\"")), Files(), "'vendor'");
+
+    [Test]
+    public async Task ShadowHrefAndHref_AreXtse0020() =>
+        await AssertFails(Use(Location("lib.xsl", " _href=\"lib.xsl\"")), Files(), "shadow attribute '_href'");
+
+    [Test]
+    public async Task ShadowHref_DoesNotSeeALaterStaticVariable() =>
+        await AssertFails(
+            Use(Shadow("_href=\"{$dir}.xsl\"")) + Static("dir", "lib"),
+            Files(),
+            "not defined in the static context"
+        );
+
+    [Test]
+    public async Task ShadowAttributeOfAnotherName_IsRejectedByName() =>
+        await AssertFails(Use(Location("lib.xsl", " _color=\"red\"")), Files(), "_color");
 }

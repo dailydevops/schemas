@@ -125,7 +125,7 @@ The ternary `C ?? T !! E` is parsed under `V40` but is not a production of the p
 | `Predicate` | supported | `(1, 2)[1]` | `Syntax/Parser/XPathParserTests.cs` |
 | `LookupExpr` | supported | `map { 'a': 1 }?a` | `Syntax/V31/XPath31ParserTests.cs` |
 | `Lookup` | supported | `map { 'a': 1 }?a` | `Syntax/V31/XPath31ParserTests.cs` |
-| `KeySpecifier` | gap | `map { 'a': 1 }?'a'` | failing test described in #2836 |
+| `KeySpecifier` | supported | `map { 'a': 1 }?'a'` | `Syntax/V40/XPath40KeySpecifierTests.cs` |
 | `LookupWildcard` | supported | `map { 'a': 1 }?*` | `Syntax/V31/XPath31ParserTests.cs` |
 | `PrimaryExpr` | supported | `1` | `Syntax/Parser/XPathParserTests.cs` |
 | `Literal` | supported | `1.5` | `Syntax/Parser/XPathParserTests.cs` |
