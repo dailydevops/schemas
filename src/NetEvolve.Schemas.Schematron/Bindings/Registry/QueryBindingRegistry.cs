@@ -75,7 +75,12 @@ internal sealed class QueryBindingRegistry
                 version: XPathVersion.V40
             ),
             new XPathQueryBinding("xslt2", allowsXsltInstructions: true, extension: extension),
-            new XPathQueryBinding("xslt3", allowsXsltInstructions: true, extension: extension),
+            new XPathQueryBinding(
+                "xslt3",
+                allowsXsltInstructions: true,
+                extension: extension,
+                version: XPathVersion.V31
+            ),
             new XPathQueryBinding(
                 "xslt4",
                 allowsXsltInstructions: true,
@@ -83,6 +88,11 @@ internal sealed class QueryBindingRegistry
                 version: XPathVersion.V40
             ),
         ]);
+
+    /// <summary>Gets the binding of a registered name, without regard to case.</summary>
+    /// <param name="name">The name.</param>
+    /// <exception cref="KeyNotFoundException">The name is not registered.</exception>
+    internal IQueryBinding this[string name] => _bindings[name];
 
     /// <summary>Looks up a binding by its name, without regard to case.</summary>
     /// <param name="name">The name.</param>

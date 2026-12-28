@@ -98,7 +98,7 @@ public class Xslt4BindingTests
     [Arguments("xslt4", "sort((3, 1, 2))[1] = 1", true)]
     [Arguments("xslt4", "xs:dateTimeStamp('2020-01-01T00:00:00Z') instance of xs:dateTimeStamp", true)]
     [Arguments("xslt4", "(1, 2) =!> abs() = 1", true)]
-    [Arguments("xslt3", "map { 'a': 1 }?a = 1", false)]
+    [Arguments("xslt3", "map { 'a': 1 }?a = 1", true)]
     [Arguments("xslt3", "(if (1 = 1) { 2 }) = 2", false)]
     public async Task Compile_ExpressionOfTheBinding_ReadsXPath40ForXslt4Only(string name, string text, bool compiles)
     {
