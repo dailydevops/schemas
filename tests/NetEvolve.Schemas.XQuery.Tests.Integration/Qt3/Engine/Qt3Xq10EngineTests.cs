@@ -41,6 +41,19 @@ public class Qt3Xq10EngineTests
             .IsEqualTo(outcome);
 
     [Test]
+    [Arguments(XQueryVersion.V10, CaseOutcome.Fail)]
+    [Arguments(XQueryVersion.V30, CaseOutcome.Fail)]
+    [Arguments(XQueryVersion.V31, CaseOutcome.Pass)]
+    public async Task Evaluate_MapConstructor_NeedsTheXQuery31Level(XQueryVersion level, CaseOutcome outcome) =>
+        await Assert.That(Run("map { 'a': 1 }?a", "<assert-eq>1</assert-eq>", level: level)).IsEqualTo(outcome);
+
+    [Test]
+    public async Task Evaluate_XQuery31AssertionExpression_IsCompiledUnderTheLevelOfTheRun() =>
+        await Assert
+            .That(Run("(1, 2)", "<assert>array { $result } = [1, 2]</assert>", level: XQueryVersion.V31))
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
     public async Task Evaluate_BodyOnlyQuery_ReturnsTheValueOfTheXPathExpression() =>
         await Assert.That(Run("1 + 1", "<assert-eq>2</assert-eq>")).IsEqualTo(CaseOutcome.Pass);
 

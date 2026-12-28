@@ -60,6 +60,99 @@ public class Qt3Xq10SelectionTests
     }
 
     [Test]
+    [Arguments("XQ31", true)]
+    [Arguments("XQ31+", true)]
+    [Arguments("XQ30+", true)]
+    [Arguments("XQ10+", true)]
+    [Arguments("XQ10 XQ31", true)]
+    [Arguments("XP31+ XQ31+", true)]
+    [Arguments("XQ30", false)]
+    [Arguments("XQ10", false)]
+    [Arguments("XQ40+", false)]
+    [Arguments("XP20+", false)]
+    [Arguments("XP31+", false)]
+    [Arguments("XT30+", false)]
+    public async Task Select_SpecToken_SelectsOnlyXQuery31(string spec, bool selected)
+    {
+        var selection = Select(TestCase("c1", Dependency("spec", spec)), XQueryVersion.V31);
+
+        await Assert.That(selection.Cases.Selected.Count).IsEqualTo(selected ? 1 : 0);
+        await Assert.That(selection.NotApplicable).IsEqualTo(selected ? 0 : 1);
+        await Assert.That(selection.Cases.Excluded).IsEmpty();
+    }
+
+    // One catalog, three levels: the 1.0 and 3.0 selections do not move when the 3.1 level is added.
+    [Test]
+    [Arguments(XQueryVersion.V10, new[] { "set/a-xq10", "set/b-xq10plus", "set/h-inherits" }, 5)]
+    [Arguments(XQueryVersion.V30, new[] { "set/b-xq10plus", "set/c-xq30", "set/d-xq30plus", "set/h-inherits" }, 4)]
+    [Arguments(
+        XQueryVersion.V31,
+        new[] { "set/b-xq10plus", "set/d-xq30plus", "set/e-xq31", "set/f-xq31plus", "set/h-inherits" },
+        3
+    )]
+    public async Task Select_CatalogWithAllLevels_SelectsTheCasesOfEachLevel(
+        XQueryVersion level,
+        string[] expected,
+        int notApplicable
+    )
+    {
+        var selection = Select(
+            Dependency("spec", "XQ10+ XQ30+ XQ31+")
+                + TestCase("h-inherits")
+                + TestCase("a-xq10", Dependency("spec", "XQ10"))
+                + TestCase("b-xq10plus", Dependency("spec", "XQ10+"))
+                + TestCase("c-xq30", Dependency("spec", "XQ30"))
+                + TestCase("d-xq30plus", Dependency("spec", "XQ30+"))
+                + TestCase("e-xq31", Dependency("spec", "XQ31"))
+                + TestCase("f-xq31plus", Dependency("spec", "XQ31+"))
+                + TestCase("g-xpath", Dependency("spec", "XP31+")),
+            level
+        );
+
+        await Assert.That(selection.Cases.Selected.Select(c => c.Id)).IsEquivalentTo(expected);
+        await Assert.That(selection.NotApplicable).IsEqualTo(notApplicable);
+    }
+
+    [Test]
+    [Arguments("higherOrderFunctions")]
+    [Arguments("moduleImport")]
+    public async Task Select_XQuery31_IncludesTheOptionalFeature(string feature)
+    {
+        var selection = Select(
+            TestCase("c1", Dependency("spec", "XQ31+") + Dependency("feature", feature)),
+            XQueryVersion.V31
+        );
+
+        await Assert.That(selection.Cases.Selected).HasSingleItem();
+    }
+
+    [Test]
+    [Arguments("schemaImport")]
+    [Arguments("staticTyping")]
+    [Arguments("serialization")]
+    [Arguments("non_unicode_codepoint_collation")]
+    public async Task Select_XQuery31_KeepsTheExclusions(string feature)
+    {
+        var selection = Select(
+            TestCase("c1", Dependency("spec", "XQ31+") + Dependency("feature", feature)),
+            XQueryVersion.V31
+        );
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+    }
+
+    [Test]
+    [Arguments("treat-as-26")]
+    [Arguments("treat-as-27")]
+    public async Task Select_XQuery31_IncludesTheOneArgumentStringJoinCases(string name)
+    {
+        var selection = Select(TestCase(name, Dependency("spec", "XQ10+")), XQueryVersion.V31, "prod-TreatExpr");
+
+        await Assert.That(selection.Cases.Selected).HasSingleItem();
+    }
+
+    [Test]
     [Arguments("higherOrderFunctions")]
     [Arguments("moduleImport")]
     public async Task Select_XQuery30_IncludesTheOptionalFeature(string feature)
