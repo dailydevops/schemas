@@ -21,6 +21,8 @@ public class ForMemberKeyValueTests
     [Arguments("for member $m in [1, 2] for member $n in [10, 20] return $m + $n", "11 21 12 22")]
     [Arguments("for member $m in [3, 1, 2] order by $m return $m", "1 2 3")]
     [Arguments("for member $m in [1, 2], $i in (10, 20) return $m + $i", "11 21 12 22")]
+    [Arguments("for $i in (10, 20), member $m in [1, 2] return $m + $i", "11 12 21 22")]
+    [Arguments("for $i in (10, 20), key $k value $v in map { 1: 1 } return $k + $v + $i", "12 22")]
     public async Task ForMember_IteratesTheMembersOfAnArray(string query, string expected) =>
         await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
 
