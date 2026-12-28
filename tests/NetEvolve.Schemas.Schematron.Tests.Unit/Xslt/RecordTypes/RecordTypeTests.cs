@@ -260,7 +260,8 @@ public class RecordTypeTests
             + "<xsl:field name=\"y\" as=\"xs:integer\" use-when=\"false()\"/>"
             + "<xsl:field name=\"z\" as=\"xs:integer\" use-when=\"true()\"/></xsl:record-type>";
 
-        await Assert.That(IsValid(declarations, "f:a(1, 2)?z = 2 and empty(f:a(1, 2)?y)")).IsTrue();
+        await Assert.That(IsValid(declarations, "f:a(1, 2)?z = 2")).IsTrue();
+        await Assert.That(IsValid(declarations, "empty(f:a(1, 2)?y)")).IsFalse();
         await Assert.That(Messages(declarations, "exists(f:a(1, 2, 3))")).Contains("f:a");
     }
 

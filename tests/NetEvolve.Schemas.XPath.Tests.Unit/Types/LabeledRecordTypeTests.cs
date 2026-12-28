@@ -197,6 +197,67 @@ public class LabeledRecordTypeTests
     public async Task Cast_ReportsTheErrorsOfTheDraft(string expression, string code) =>
         await Assert.That(LabeledRecordFixture.Code(expression)).IsEqualTo(code);
 
+    // Casting to a labeled record type casts a field value by the rules of casting to a sequence type (XPath 4.0, Casting to a Sequence Type).
+    [Test]
+    [Arguments("(map{'m': map{'a': xs:untypedAtomic('1')}} cast as t:with-map)?m?a", "integer:1")]
+    [Arguments("(map{'a': [xs:untypedAtomic('1'), xs:untypedAtomic('2')]} cast as t:with-array)?a?2", "integer:2")]
+    [Arguments("(map{'c': 'true'} cast as t:with-choice)?c", "boolean:True")]
+    [Arguments("(map{'c': '7'} cast as t:with-choice)?c", "integer:7")]
+    [Arguments("(map{'e': xs:untypedAtomic('red')} cast as t:with-enum)?e", "string:red")]
+    [Arguments("(map{'r': map{'x': xs:untypedAtomic('3')}} cast as t:with-record)?r?x", "integer:3")]
+    [Arguments(
+        "(map{'m': (map{'a': 1}, map{'a': xs:untypedAtomic('2')})} cast as t:with-items)?m?a",
+        "integer:1, integer:2"
+    )]
+    public async Task Cast_FieldValue_IsCastToAMapArrayChoiceEnumOrSimpleRecordType(
+        string expression,
+        string expected
+    ) => await Assert.That(LabeledRecordFixture.Run(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("map{'m': 5} cast as t:with-map", "XPTY0004")]
+    [Arguments("map{'a': 5} cast as t:with-array", "XPTY0004")]
+    [Arguments("map{'c': 'x'} cast as t:with-choice", "FORG0001")]
+    [Arguments("map{'c': map{}} cast as t:with-choice", "XPTY0004")]
+    [Arguments("map{'e': 'blue'} cast as t:with-enum", "FORG0001")]
+    [Arguments("map{'r': 5} cast as t:with-record", "XPTY0004")]
+    [Arguments("map{'r': map{'y': 1}} cast as t:with-record", "XPTY0004")]
+    public async Task Cast_FieldValueThatCannotBeCast_ReportsTheError(string expression, string code) =>
+        await Assert.That(LabeledRecordFixture.Code(expression)).IsEqualTo(code);
+
+    [Test]
+    [Arguments("map{'c': 'true'} castable as t:with-choice", "boolean:True")]
+    [Arguments("map{'c': 'x'} castable as t:with-choice", "boolean:False")]
+    [Arguments("map{'e': 'blue'} castable as t:with-enum", "boolean:False")]
+    [Arguments("map{'r': map{'x': xs:untypedAtomic('3')}} castable as t:with-record", "boolean:True")]
+    [Arguments("map{'m': 5} castable as t:with-map", "boolean:False")]
+    public async Task Castable_FieldValue_ReportsWhetherItCanBeCast(string expression, string expected) =>
+        await Assert.That(LabeledRecordFixture.Run(expression)).IsEqualTo(expected);
+
+    // XPath 4.0, Lookup Expressions: a key that no field of the labeled record type declares is a type error; a plain map and a simple record give nothing.
+    [Test]
+    [Arguments("(map{'name': 'Ada'} coerce as t:person)?shoe")]
+    [Arguments("(map{'name': 'Ada'} coerce as t:person)?('name', 'shoe')")]
+    [Arguments("(map{'name': 'Ada'} coerce as t:person)?3")]
+    [Arguments("(map{'name': 'Bo'} coerce as t:student)?shoe")]
+    [Arguments("let $p := map{'name': 'Ada'} coerce as t:person return $p?(upper-case('x'))")]
+    public async Task Lookup_KeyThatIsNoFieldOfALabeledRecord_FailsWithXPTY0004(string expression) =>
+        await Assert.That(LabeledRecordFixture.Code(expression)).IsEqualTo("XPTY0004");
+
+    [Test]
+    [Arguments("(map{'name': 'Ada'} coerce as t:person)?name", "string:Ada")]
+    [Arguments("(map{'name': 'Bo'} coerce as t:student)?age", "integer:18")]
+    [Arguments("(map{'name': 'Bo'} coerce as t:student)?school", "()")]
+    [Arguments("(map{'name': 'Ada'} coerce as t:person)?('name')", "string:Ada")]
+    [Arguments("count((map{'name': 'Ada'} coerce as t:person)?*)", "integer:2")]
+    [Arguments("map{'name': 'Ada'}?shoe", "()")]
+    [Arguments("(map{'name': 'Ada'} coerce as record(name as xs:string))?shoe", "()")]
+    [Arguments("(map{'name': 'Ada'} coerce as t:person) ! ?name", "string:Ada")]
+    public async Task Lookup_KeyThatIsAFieldOrWildcardOrOnAPlainMap_ReturnsTheValue(
+        string expression,
+        string expected
+    ) => await Assert.That(LabeledRecordFixture.Run(expression)).IsEqualTo(expected);
+
     [Test]
     public async Task Cast_EmptyOperandWithTheOptionalMarker_IsTheEmptySequence() =>
         await Assert.That(LabeledRecordFixture.Run("() cast as t:person?")).IsEqualTo("()");
