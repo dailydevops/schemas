@@ -61,10 +61,16 @@ internal sealed class ComputedNamespaceNode : ExecutableNode
         return XdmSequence.Create(XdmItem.FromNode(new XPathNode(node)));
     }
 
-    // The prefix: an NCName, or the zero-length string for the default namespace; it is not trimmed.
+    // The prefix: an NCName, or the zero-length string or empty sequence for the default namespace; it is not trimmed.
     private string ComputePrefix(XdmSequence value, XPathEvaluationContext context)
     {
         var atoms = XPathAtomization.Atomize(value, context.Annotations);
+        // The empty sequence names no prefix, as the zero-length string does: the default namespace.
+        if (atoms.Count == 0)
+        {
+            return string.Empty;
+        }
+
         if (atoms.Count != 1)
         {
             throw TypeError();

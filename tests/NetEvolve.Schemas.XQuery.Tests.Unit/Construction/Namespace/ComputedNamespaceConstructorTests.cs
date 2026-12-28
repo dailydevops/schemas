@@ -113,12 +113,17 @@ public class ComputedNamespaceConstructorTests
     [Arguments("namespace {\"1a\"} {\"urn:x\"}", "XQDY0074")]
     [Arguments("namespace {\"p:q\"} {\"urn:x\"}", "XQDY0074")]
     [Arguments("namespace {(\"a\", \"b\")} {\"urn:x\"}", "XPTY0004")]
-    [Arguments("namespace {()} {\"urn:x\"}", "XPTY0004")]
     [Arguments("namespace p {(\"urn:\", \"x\")}", "XPTY0004")]
     [Arguments("namespace {1} {\"urn:x\"}", "XPTY0004")]
     [Arguments("namespace {QName(\"urn:x\", \"p\")} {\"urn:x\"}", "XPTY0004")]
     public async Task Constructor_WithAnInvalidPrefix_RaisesTheNameError(string query, string code) =>
         await Assert.That(Eval(query)).IsEqualTo((string.Empty, code));
+
+    [Test]
+    public async Task Constructor_WithAnEmptyPrefixSequence_BindsTheDefaultNamespace() =>
+        await Assert
+            .That(Eval("for $n in namespace {()} {\"urn:x\"} return (name($n) eq \"\", string($n))"))
+            .IsEqualTo(("true urn:x", string.Empty));
 
     [Test]
     [Arguments("namespace {\"p\"}")]
