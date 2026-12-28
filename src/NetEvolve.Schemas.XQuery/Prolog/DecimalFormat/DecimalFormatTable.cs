@@ -2,12 +2,14 @@ namespace NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using NetEvolve.Schemas.Xml.Text.Unicode;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
+using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
@@ -19,16 +21,23 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
     private const int DigitFamilySize = 10;
 
     private readonly Dictionary<XPathQName, XPathDecimalFormat> _formats;
-    private readonly IXPathDecimalFormatProvider? _fallback;
 
     private DecimalFormatTable(
         Dictionary<XPathQName, XPathDecimalFormat> formats,
+        DecimalFormatTable? origin,
         IXPathDecimalFormatProvider? fallback
     )
     {
         _formats = formats;
-        _fallback = fallback;
+        Origin = origin ?? this;
+        Fallback = fallback;
     }
+
+    /// <summary>Gets the table of a module that this one was made from: the table itself unless it came from <see cref="WithFallback"/>.</summary>
+    public DecimalFormatTable Origin { get; }
+
+    /// <summary>Gets the provider that answers a name this table does not know, <see langword="null"/> for none.</summary>
+    public IXPathDecimalFormatProvider? Fallback { get; }
 
     /// <summary>Checks the decimal format declarations of a prolog and collects them.</summary>
     /// <param name="prolog">The declarations in source order.</param>
@@ -66,13 +75,44 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
             formats[name] = properties;
         }
 
-        return formats is null ? null : new DecimalFormatTable(formats, null);
+        return formats is null ? null : new DecimalFormatTable(formats, null, null);
+    }
+
+    /// <summary>Gives the functions and variables of a module the formats of that module, so that they run with them wherever they are called from.</summary>
+    /// <param name="table">The formats of the module, <see langword="null"/> when it declares none.</param>
+    /// <param name="variables">The global variables of the module.</param>
+    /// <param name="functions">The functions of the module, <see langword="null"/> when it declares none.</param>
+    public static void Assign(
+        DecimalFormatTable? table,
+        IReadOnlyList<GlobalVariable> variables,
+        UserFunctions? functions
+    )
+    {
+        if (table is null)
+        {
+            return;
+        }
+
+        foreach (var variable in variables)
+        {
+            variable.Formats = table;
+        }
+
+        if (functions is null)
+        {
+            return;
+        }
+
+        foreach (var function in functions.Functions)
+        {
+            function.Body.Formats = table;
+        }
     }
 
     /// <summary>Creates a table that answers a name it does not know from another provider.</summary>
     /// <param name="fallback">The other provider, <see langword="null"/> for none.</param>
     /// <returns>The table.</returns>
-    public DecimalFormatTable WithFallback(IXPathDecimalFormatProvider? fallback) => new(_formats, fallback);
+    public DecimalFormatTable WithFallback(IXPathDecimalFormatProvider? fallback) => new(_formats, Origin, fallback);
 
     /// <inheritdoc/>
     public bool TryGetDecimalFormat(XPathQName name, out XPathDecimalFormat? format)
@@ -82,9 +122,9 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
             return true;
         }
 
-        if (_fallback is not null)
+        if (Fallback is not null)
         {
-            return _fallback.TryGetDecimalFormat(name, out format);
+            return Fallback.TryGetDecimalFormat(name, out format);
         }
 
         format = null;
@@ -97,6 +137,11 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
         if (format.IsDefault)
         {
             return default;
+        }
+
+        if (format.NamespaceName is { } explicitName)
+        {
+            return new XPathQName(explicitName, format.LocalName);
         }
 
         if (format.Prefix.Length == 0)
@@ -178,7 +223,7 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
                 format.PerMille = value;
                 break;
             case "zero-digit":
-                if (CharUnicodeInfo.GetDecimalDigitValue(value, 0) != 0)
+                if (!IsZeroDigit(char.ConvertToUtf32(value, 0)))
                 {
                     throw Failure(
                         DecimalFormatErrorCodes.InvalidValue,
@@ -198,6 +243,13 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
                 break;
         }
     }
+
+    // The first digit of a family of ten Unicode digits, by the pinned Unicode tables only (never the digit value that the running .NET knows), like the
+    // decimal format that fn:format-number builds, so the check gives the same result on every target framework.
+    private static bool IsZeroDigit(int candidate) =>
+        UnicodeTables.GetCategory(candidate) == UnicodeGeneralCategory.Nd
+        && UnicodeTables.GetCategory(candidate - 1) != UnicodeGeneralCategory.Nd
+        && UnicodeTables.GetCategory(candidate + DigitFamilySize - 1) == UnicodeGeneralCategory.Nd;
 
     // One Unicode code point: a single UTF-16 code unit that is no surrogate, or a surrogate pair.
     private static bool IsSingleCharacter(string value) =>

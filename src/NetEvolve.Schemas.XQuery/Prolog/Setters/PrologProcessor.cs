@@ -220,9 +220,10 @@ internal static class PrologProcessor
 
         // XQuery 1.0 leaves the output declarations to the implementation; XQuery 3.0 checks them, and not in a library module.
         var outputCheck =
-            level == XQueryVersion.V30
+            level != XQueryVersion.V10
                 ? new OutputDeclarationCheck(
-                    prolog.Count > 0 && prolog[0] is NamespaceDeclaration { IsModuleDeclaration: true }
+                    prolog.Count > 0 && prolog[0] is NamespaceDeclaration { IsModuleDeclaration: true },
+                    level
                 )
                 : null;
         foreach (var declaration in prolog)

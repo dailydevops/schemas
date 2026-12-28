@@ -13,6 +13,7 @@ using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Annotations;
+using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Prolog.Setters;
@@ -64,6 +65,7 @@ internal static class XQueryParser
 
             // The functions are declared before the body is read, so that their static errors win, and the calls of the module resolve them through the context.
             var functions = UserFunctions.Declare(prolog, applied.StaticContext);
+            DecimalFormatTable.Assign(applied.Settings.DecimalFormats, variables, functions);
             var moduleContext = applied.StaticContext;
             if (functions is not null)
             {
@@ -184,6 +186,7 @@ internal static class XQueryParser
             var applied = PrologProcessor.Process(prolog, ModuleContext(context, location));
             var variables = GlobalVariables.Declare(prolog, applied.StaticContext, target);
             var functions = UserFunctions.Declare(prolog, applied.StaticContext, target);
+            DecimalFormatTable.Assign(applied.Settings.DecimalFormats, variables, functions);
             module = new XQueryLibraryModule(
                 text,
                 location,

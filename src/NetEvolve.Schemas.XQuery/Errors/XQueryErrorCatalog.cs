@@ -3,14 +3,14 @@ namespace NetEvolve.Schemas.XQuery.Errors;
 using System.Collections.Generic;
 
 /// <summary>
-/// The catalog of the <c>XPST</c>, <c>XQST</c>, <c>XQDY</c>, and <c>XQTY</c> codes this package raises (XQuery 1.0, appendix F). The
-/// <c>XPDY</c>, <c>XPTY</c>, and <c>FO</c> families belong to the XPath package and its function library. The codes <c>XQDY0101</c> and
-/// <c>XQDY0102</c> of XQuery 3.0 are listed as well.
+/// The catalog of the <c>XPST</c>, <c>XQST</c>, <c>XQDY</c>, and <c>XQTY</c> codes this package raises (XQuery 1.0, appendix F, and the codes of
+/// XQuery 3.0 that the language levels of the package add as they are implemented, such as <c>XQDY0101</c> and <c>XQDY0102</c>). The
+/// <c>XPDY</c>, <c>XPTY</c>, and <c>FO</c> families belong to the XPath package and its function library.
 /// </summary>
 /// <remarks>
 /// The list is every code of those four families in XQuery 1.0 (Second Edition), appendix F, except the ones the specification marks
-/// as not currently used, sorted by code. The descriptions follow the first sentence of the specification. It is complete, so a slice
-/// that raises a code needs no entry here.
+/// as not currently used, sorted by code, and the XQuery 3.0 codes that a slice has added. The descriptions follow the first sentence of the
+/// specification. A slice that raises a code of XQuery 3.0 adds its entry.
 /// </remarks>
 internal static class XQueryErrorCatalog
 {

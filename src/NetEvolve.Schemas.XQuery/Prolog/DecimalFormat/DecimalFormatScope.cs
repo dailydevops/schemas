@@ -19,20 +19,25 @@ internal readonly struct DecimalFormatScope : IDisposable
         _previous = previous;
     }
 
-    /// <summary>Installs the table; the returned scope puts the previous provider back when it is disposed.</summary>
+    /// <summary>
+    /// Makes the formats of a module the active ones; the returned scope puts the previous provider back when it is disposed. A module without formats
+    /// gets the provider the host set, never the formats of the module that called it.
+    /// </summary>
     /// <param name="context">The evaluation context.</param>
-    /// <param name="table">The formats of the module, <see langword="null"/> for none, which changes nothing.</param>
-    /// <returns>The scope.</returns>
+    /// <param name="table">The formats of the module, <see langword="null"/> for a module that declares none.</param>
+    /// <returns>The scope; it changes nothing when the formats of the module are active already.</returns>
     public static DecimalFormatScope Enter(XPathEvaluationContext context, DecimalFormatTable? table)
     {
-        if (table is null)
+        var current = context.Host.DecimalFormats;
+        var active = current as DecimalFormatTable;
+        if (ReferenceEquals(active?.Origin, table))
         {
             return default;
         }
 
-        var previous = context.Host.DecimalFormats;
-        context.Host.DecimalFormats = table.WithFallback(previous);
-        return new DecimalFormatScope(context, previous);
+        var host = active is null ? current : active.Fallback;
+        context.Host.DecimalFormats = table is null ? host : table.WithFallback(host);
+        return new DecimalFormatScope(context, current);
     }
 
     /// <inheritdoc/>

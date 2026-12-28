@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XQuery.Prolog.Functions;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 
 /// <summary>
 /// The compiled body of a user-defined function. The body is bound after the function was declared, because a call that is compiled earlier (a
@@ -10,4 +11,7 @@ internal sealed class UserFunctionBody
 {
     /// <summary>Gets or sets the compiled body, <see langword="null"/> until the module is compiled.</summary>
     public XPathExpression? Expression { get; set; }
+
+    /// <summary>Gets or sets the decimal formats of the module that declares the function, <see langword="null"/> when it declares none; the body runs with them.</summary>
+    public DecimalFormatTable? Formats { get; set; }
 }

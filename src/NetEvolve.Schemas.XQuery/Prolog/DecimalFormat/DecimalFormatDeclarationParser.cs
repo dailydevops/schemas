@@ -43,10 +43,11 @@ internal sealed class DecimalFormatDeclarationParser : IPrologDeclarationParser
 
         var prefix = string.Empty;
         var local = string.Empty;
+        string? namespaceName = null;
         var nameSpan = new SourceSpan(cursor.Position, 0);
         if (!isDefault)
         {
-            local = PrologReader.ReadQName(cursor, out nameSpan, out prefix);
+            local = PrologReader.ReadEQName(cursor, out nameSpan, out prefix, out namespaceName);
         }
 
         var properties = new List<DecimalFormatProperty>();
@@ -78,6 +79,7 @@ internal sealed class DecimalFormatDeclarationParser : IPrologDeclarationParser
             isDefault,
             prefix,
             local,
+            namespaceName,
             nameSpan,
             properties
         );
