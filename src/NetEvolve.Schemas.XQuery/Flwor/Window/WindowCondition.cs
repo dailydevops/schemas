@@ -4,7 +4,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>
 /// The start or the end condition of a window clause (XQuery 3.0, section 3.10.4): the optional variables for the current item, its position, the item before it, and the item after it,
-/// and the expression after <c>when</c>.
+/// and the expression after <see langword="when"/>.
 /// </summary>
 internal sealed class WindowCondition
 {
@@ -13,7 +13,7 @@ internal sealed class WindowCondition
     /// <param name="position">The positional variable, or <see langword="null"/>.</param>
     /// <param name="previous">The variable of the previous item, or <see langword="null"/>.</param>
     /// <param name="next">The variable of the next item, or <see langword="null"/>.</param>
-    /// <param name="when">The expression after <c>when</c>.</param>
+    /// <param name="when">The expression after <see langword="when"/>.</param>
     public WindowCondition(
         QualifiedName? current,
         QualifiedName? position,
@@ -41,6 +41,6 @@ internal sealed class WindowCondition
     /// <summary>Gets the variable of the next item, or <see langword="null"/>.</summary>
     public QualifiedName? Next { get; }
 
-    /// <summary>Gets the expression after <c>when</c>.</summary>
+    /// <summary>Gets the expression after <see langword="when"/>.</summary>
     public Expression When { get; }
 }

@@ -17,15 +17,21 @@ public class WindowClauseTests
 
     [Test]
     [Arguments(
-        "for tumbling window $w in " + Seven + " start at $s when true() only end at $e when $e - $s eq 2 return count($w)",
+        "for tumbling window $w in "
+            + Seven
+            + " start at $s when true() only end at $e when $e - $s eq 2 return count($w)",
         "3 3"
     )]
     [Arguments(
-        "for tumbling window $w in " + Seven + " start at $s when true() only end at $e when $e - $s eq 2 return avg($w)",
+        "for tumbling window $w in "
+            + Seven
+            + " start at $s when true() only end at $e when $e - $s eq 2 return string(avg($w))",
         "4 10"
     )]
     [Arguments(
-        "for tumbling window $w in " + Seven + " start $first at $s when true() only end $last at $e when $e - $s eq 2 return ($first, $last)",
+        "for tumbling window $w in "
+            + Seven
+            + " start $first at $s when true() only end $last at $e when $e - $s eq 2 return ($first, $last)",
         "2 6 8 12"
     )]
     [Arguments(
@@ -40,18 +46,22 @@ public class WindowClauseTests
     [Arguments("for tumbling window $w in (1, 2) start when false() return 1", "")]
     [Arguments(
         "for tumbling window $w in (1, 2, 3, 4, 5, 6) start at $s when $s mod 2 = 1 only end at $e when $e mod 3 = 0 return count($w)",
-        "3"
+        "3 2"
     )]
     public async Task Tumbling_Windows_NeverOverlap(string query, string expected) =>
         await Assert.That(Run30(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
     [Arguments(
-        "for sliding window $w in " + Seven + " start at $s when true() only end at $e when $e - $s eq 2 return count($w)",
+        "for sliding window $w in "
+            + Seven
+            + " start at $s when true() only end at $e when $e - $s eq 2 return count($w)",
         "3 3 3 3 3"
     )]
     [Arguments(
-        "for sliding window $w in " + Seven + " start at $s when true() only end at $e when $e - $s eq 2 return avg($w)",
+        "for sliding window $w in "
+            + Seven
+            + " start at $s when true() only end at $e when $e - $s eq 2 return string(avg($w))",
         "4 6 8 10 12"
     )]
     [Arguments(
@@ -103,18 +113,36 @@ public class WindowClauseTests
 
     [Test]
     [Arguments("for tumbling window $w in (1, 2, 3, 4) start $s when true() end when true() return $w", "1 2 3 4")]
-    [Arguments("for tumbling window $w as xs:integer+ in (1, 2, 3) start when true() end when false() return $w", "1 2 3")]
+    [Arguments(
+        "for tumbling window $w as xs:integer+ in (1, 2, 3) start when true() end when false() return $w",
+        "1 2 3"
+    )]
     [Arguments("for tumbling window $w as item()* in (1, 2) start when true() end when true() return $w", "1 2")]
     [Arguments(
         "for tumbling window $w in (1, 2, 3, 4) start when true() end when true() return for tumbling window $v in $w start when true() end when true() return $v + 1",
         "2 3 4 5"
     )]
-    [Arguments("for $i in (1, 2) for tumbling window $w in ($i, $i + 10) start at $p when $p eq 1 return ($i, count($w))", "1 2 2 2")]
-    [Arguments("for $i in (1, 2) let $j := $i * 2 for sliding window $w in 1 to $j start $s when $s eq 1 end $e when $e eq $j return ($i, $e)", "1 2 2 4")]
-    [Arguments("for tumbling window $w in (1, 2, 3, 4) start $s when true() end when true() where $s mod 2 eq 0 return $s", "2 4")]
-    [Arguments("for sliding window $w in (3, 1, 2) start $s when true() end when true() order by $s return $s", "1 2 3")]
+    [Arguments(
+        "for $i in (1, 2) for tumbling window $w in ($i, $i + 10) start at $p when $p eq 1 return ($i, count($w))",
+        "1 2 2 2"
+    )]
+    [Arguments(
+        "for $i in (1, 2) let $j := $i * 2 for sliding window $w in 1 to $j start $s when $s eq 1 end $e when $e eq $j return ($i, $e)",
+        "1 2 2 4"
+    )]
+    [Arguments(
+        "for tumbling window $w in (1, 2, 3, 4) start $s when true() end when true() where $s mod 2 eq 0 return $s",
+        "2 4"
+    )]
+    [Arguments(
+        "for sliding window $w in (3, 1, 2) start $s when true() end when true() order by $s return $s",
+        "1 2 3"
+    )]
     [Arguments("for sliding window $w in (3, 1, 2) start when true() end when true() count $c return $c", "1 2 3")]
-    [Arguments("for sliding window $w in (3, 1, 2) start $s when true() end when true() group by $k := $s mod 2 return $k", "1 0")]
+    [Arguments(
+        "for sliding window $w in (3, 1, 2) start $s when true() end when true() group by $k := $s mod 2 return $k",
+        "1 0"
+    )]
     [Arguments("let $w := 5 for tumbling window $w in (1, 2) start when true() end when true() return $w", "1 2")]
     public async Task Window_IsAClauseOfTheFlwor_WithAnyClauseBeforeAndAfter(string query, string expected) =>
         await Assert.That(Run30(query)).IsEqualTo((expected, string.Empty));
@@ -136,7 +164,9 @@ public class WindowClauseTests
     [Arguments("for tumbling window $w in (1) start previous $a when true() end previous $a when true() return 1")]
     [Arguments("for sliding window $w in (1) start $s when true() end $e next $s when true() return 1")]
     [Arguments("for sliding window $w in (1) start $s when true() end $w when true() return 1")]
-    [Arguments("for tumbling window $w in (1) start $s at $p previous $q next $n when true() end $e at $p when true() return 1")]
+    [Arguments(
+        "for tumbling window $w in (1) start $s at $p previous $q next $n when true() end $e at $p when true() return 1"
+    )]
     public async Task DuplicateVariableNames_RaiseXQST0103(string query) =>
         await Assert.That(Run30(query).Code).IsEqualTo("XQST0103");
 
@@ -168,7 +198,7 @@ public class WindowClauseTests
 
     [Test]
     [Arguments("for tumbling window $w in (1, 2) start $s when true() end $e when $s le $e return 1", "1 1")]
-    [Arguments("for sliding window $w in (1, 2) start $s at $p when true() end when $s le $p return count($w)", "2 1")]
+    [Arguments("for sliding window $w in (1, 2, 3) start $s when true() end $e when $e ge $s + 1 return count($w)", "2 2 1")]
     public async Task Scope_TheEndConditionSeesTheStartVariables(string query, string expected) =>
         await Assert.That(Run30(query)).IsEqualTo((expected, string.Empty));
 
