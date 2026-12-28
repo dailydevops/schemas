@@ -42,6 +42,66 @@ public class DeepEqualFunctionItemTests
     [Arguments("deep-equal(abs#1, 1)", "boolean:False")]
     [Arguments("deep-equal(1, abs#1)", "boolean:False")]
     [Arguments("deep-equal([fn{.+1}], [fn{.+2}])", "boolean:False")]
+    // captured variables are compared as identical values: type, value, node identity, members, entries, function items
+    [Arguments(
+        "deep-equal(let $v := map { 'a': 1 } return fn{$v}, let $v := map { 'a': 1 } return fn{$v})",
+        "boolean:True"
+    )]
+    [Arguments(
+        "deep-equal(let $v := map { 'a': 1 } return fn{$v}, let $v := map { 'a': 2 } return fn{$v})",
+        "boolean:False"
+    )]
+    [Arguments(
+        "deep-equal(let $v := map { 'a': 1 } return fn{$v}, let $v := map { 'b': 1 } return fn{$v})",
+        "boolean:False"
+    )]
+    [Arguments(
+        "deep-equal(let $v := map { 'a': 1 } return fn{$v}, let $v := map { 'a': 1, 'b': 2 } return fn{$v})",
+        "boolean:False"
+    )]
+    [Arguments("deep-equal(let $v := [1, 2] return fn{$v}, let $v := [1, 2] return fn{$v})", "boolean:True")]
+    [Arguments("deep-equal(let $v := [1, 2] return fn{$v}, let $v := [1, 3] return fn{$v})", "boolean:False")]
+    [Arguments("deep-equal(let $v := [1, 2] return fn{$v}, let $v := [1] return fn{$v})", "boolean:False")]
+    [Arguments("deep-equal(let $v := [1] return fn{$v}, let $v := map { 1: 1 } return fn{$v})", "boolean:False")]
+    [Arguments("deep-equal(let $v := map { 1: 1 } return fn{$v}, let $v := [1] return fn{$v})", "boolean:False")]
+    [Arguments("deep-equal(let $v := (1, 2) return fn{$v}, let $v := (1, 2) return fn{$v})", "boolean:True")]
+    [Arguments("deep-equal(let $v := (1, 2) return fn{$v}, let $v := 1 return fn{$v})", "boolean:False")]
+    [Arguments("deep-equal(let $v := 'a' return fn{$v}, let $v := 'b' return fn{$v})", "boolean:False")]
+    [Arguments(
+        "let $d := parse-xml('<a/>') return deep-equal(let $v := $d return fn{$v}, let $v := $d return fn{$v})",
+        "boolean:True"
+    )]
+    [Arguments(
+        "deep-equal(let $v := parse-xml('<a/>') return fn{$v}, let $v := parse-xml('<a/>') return fn{$v})",
+        "boolean:False"
+    )]
+    [Arguments("deep-equal(let $v := 1 return fn{$v}, let $v := parse-xml('<a/>') return fn{$v})", "boolean:False")]
+    [Arguments("deep-equal(let $v := parse-xml('<a/>') return fn{$v}, let $v := 1 return fn{$v})", "boolean:False")]
+    [Arguments("deep-equal(let $v := count#1 return fn{$v}, let $v := count#1 return fn{$v})", "boolean:True")]
+    [Arguments("deep-equal(let $v := max#1 return fn{$v}, let $v := min#1 return fn{$v})", "boolean:False")]
+    [Arguments("deep-equal(let $v := count#1 return fn{$v}, let $v := 1 return fn{$v})", "boolean:False")]
+    [Arguments("deep-equal(let $v := 1 return fn{$v}, let $v := count#1 return fn{$v})", "boolean:False")]
+    [Arguments("deep-equal(let $v := [count#1] return fn{$v}, let $v := [max#1] return fn{$v})", "boolean:False")]
+    [Arguments(
+        "let $j := jtree([1]) return deep-equal(let $v := $j return fn{$v}, let $v := $j return fn{$v})",
+        "boolean:True"
+    )]
+    [Arguments("deep-equal(let $v := jtree([1]) return fn{$v}, let $v := 1 return fn{$v})", "boolean:False")]
+    // partial applications
+    [Arguments("let $f := fn($a, $b) { $a } return deep-equal($f(?, 1), $f(?, 1))", "boolean:True")]
+    [Arguments("let $f := fn($a, $b) { $a } return deep-equal($f(?, 1), $f(?, 2))", "boolean:False")]
+    [Arguments("let $f := fn($a, $b) { $a } return deep-equal($f(?, 1), $f(1, ?))", "boolean:False")]
+    [Arguments("deep-equal(substring('abc', ?, ?), substring('abc', 1, ?))", "boolean:False")]
+    [Arguments("deep-equal(contains('a', ?), contains(?, 'a'))", "boolean:False")]
+    [Arguments("deep-equal(contains(?, 'e'), count#1)", "boolean:False")]
+    // named references keep the focus they were made under
+    [Arguments("let $a := (1 to 2) ! position#0 return deep-equal($a[1], $a[2])", "boolean:False")]
+    // function items of other kinds are never recognized as equivalent
+    [Arguments(
+        "let $c := fn($f as function(xs:untypedAtomic) as xs:integer) { $f } return deep-equal($c(string-length#1), $c(string-length#1))",
+        "boolean:False"
+    )]
+    [Arguments("deep-equal(fn{.+1}, count#1)", "boolean:False")]
     public async Task DeepEqual_OnFunctionItemsUnderXPath40_ComparesRecognizableEquivalence(
         string expression,
         string expected,
