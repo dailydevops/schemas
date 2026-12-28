@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Readme;
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Readme;
 
 using System;
 using System.Buffers;
@@ -63,9 +63,10 @@ public class SchematronReadmeTests
         "stx",
         "xquery",
         "xquery3",
+        "xquery31",
     ];
 
-    private static readonly string[] OtherBindings = ["xquery31", "xquery4"];
+    private static readonly string[] OtherBindings = ["xquery4"];
 
     [Test]
     public async Task Xpath4Row_IsMarkedAsBasedOnThePinnedDraft(CancellationToken cancellationToken)
