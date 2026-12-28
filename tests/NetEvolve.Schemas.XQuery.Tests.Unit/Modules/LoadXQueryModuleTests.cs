@@ -42,11 +42,22 @@ public class LoadXQueryModuleTests
         "load-xquery-module('urn:synthetic:dyn:basic')('functions')(QName('urn:synthetic:dyn:basic', 'zero'))(0)()",
         "0"
     )]
-    public async Task Load_ReturnsTheVariablesAndFunctionsOfTheModule(string body, string expected) =>
+    public async Task Load_ReturnsTheVariablesAndFunctionsOfTheModule(
+        string body,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert.That(Query(body)).IsEqualTo((expected, string.Empty));
+    }
 
     [Test]
-    public async Task Load_ResultHasTheKeysVariablesAndFunctionsOnly() =>
+    public async Task Load_ResultHasTheKeysVariablesAndFunctionsOnly(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(
                 Query(
@@ -54,9 +65,13 @@ public class LoadXQueryModuleTests
                 )
             )
             .IsEqualTo(("2 functions variables", string.Empty));
+    }
 
     [Test]
-    public async Task Load_FunctionsOfOneNameShareAnEntryKeyedByArity() =>
+    public async Task Load_FunctionsOfOneNameShareAnEntryKeyedByArity(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(
                 Query(
@@ -64,9 +79,13 @@ public class LoadXQueryModuleTests
                 )
             )
             .IsEqualTo(("3 1 2", string.Empty));
+    }
 
     [Test]
-    public async Task Load_KeysAreQNamesInTheNamespaceOfTheModule() =>
+    public async Task Load_KeysAreQNamesInTheNamespaceOfTheModule(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(
                 Query(
@@ -74,10 +93,13 @@ public class LoadXQueryModuleTests
                 )
             )
             .IsEqualTo(("one=urn:synthetic:dyn:basic two=urn:synthetic:dyn:basic", string.Empty));
+    }
 
     [Test]
-    public async Task Load_DoesNotExposeWhatTheModuleImports()
+    public async Task Load_DoesNotExposeWhatTheModuleImports(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served()
             .Add(
                 "urn:synthetic:dyn:outer",
@@ -95,7 +117,12 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_FunctionReadsTheGlobalsOfItsModuleWhenCalledFromACallerWithGlobalsOfItsOwn() =>
+    public async Task Load_FunctionReadsTheGlobalsOfItsModuleWhenCalledFromACallerWithGlobalsOfItsOwn(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(
                 Query(
@@ -103,9 +130,13 @@ public class LoadXQueryModuleTests
                 )
             )
             .IsEqualTo(("13", string.Empty));
+    }
 
     [Test]
-    public async Task Load_FunctionOfTheCallerRunsInsideTheModule() =>
+    public async Task Load_FunctionOfTheCallerRunsInsideTheModule(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(
                 Query(
@@ -113,10 +144,13 @@ public class LoadXQueryModuleTests
                 )
             )
             .IsEqualTo(("15", string.Empty));
+    }
 
     [Test]
-    public async Task Load_FromInsideALibraryFunction()
+    public async Task Load_FromInsideALibraryFunction(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served()
             .Add(
                 "urn:synthetic:dyn:outer",
@@ -134,7 +168,10 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_AsAFunctionItem() =>
+    public async Task Load_AsAFunctionItem(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(
                 Query(
@@ -142,9 +179,13 @@ public class LoadXQueryModuleTests
                 )
             )
             .IsEqualTo(("2", string.Empty));
+    }
 
     [Test]
-    public async Task Load_TwiceWithDifferentExternalValues_KeepsTheValuesApart() =>
+    public async Task Load_TwiceWithDifferentExternalValues_KeepsTheValuesApart(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(
                 Query(
@@ -152,10 +193,13 @@ public class LoadXQueryModuleTests
                 )
             )
             .IsEqualTo(("a! b! a!", string.Empty));
+    }
 
     [Test]
-    public async Task Load_ExternalVariableOfAnotherLoadOfTheSameModule()
+    public async Task Load_ExternalVariableOfAnotherLoadOfTheSameModule(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         // The value of an external variable is the result of another load; the two loads share the compiled module and nothing else.
         await Assert
             .That(
@@ -167,8 +211,10 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_ExternalVariableOfAModuleThatTheModuleImports()
+    public async Task Load_ExternalVariableOfAModuleThatTheModuleImports(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served()
             .Add(
                 "urn:synthetic:dyn:outer",
@@ -191,11 +237,22 @@ public class LoadXQueryModuleTests
         "load-xquery-module('urn:synthetic:dyn:external', map{'variables': map{QName('urn:synthetic:dyn:external', 'v'): 1234}})",
         "FOQM0005"
     )]
-    public async Task Load_ExternalVariable_MissingOrOfTheWrongType(string body, string code) =>
+    public async Task Load_ExternalVariable_MissingOrOfTheWrongType(
+        string body,
+        string code,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert.That(Query(body)).IsEqualTo((string.Empty, code));
+    }
 
     [Test]
-    public async Task Load_ValueForAnUnknownExternalVariable_IsIgnored() =>
+    public async Task Load_ValueForAnUnknownExternalVariable_IsIgnored(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(
                 Query(
@@ -203,10 +260,13 @@ public class LoadXQueryModuleTests
                 )
             )
             .IsEqualTo(("1", string.Empty));
+    }
 
     [Test]
-    public async Task Load_ContextItemIsTheContextOfTheGlobalVariables()
+    public async Task Load_ContextItemIsTheContextOfTheGlobalVariables(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served()
             .Add(
                 "urn:synthetic:dyn:ctx",
@@ -236,8 +296,10 @@ public class LoadXQueryModuleTests
     [Arguments("map{'xquery-version': 1.0}")]
     [Arguments("map{'location-hints': ('a.xq', 'b.xq')}")]
     [Arguments("map{'context-item': ()}")]
-    public async Task Load_AcceptedOptions(string options)
+    public async Task Load_AcceptedOptions(string options, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served().Add(Basic, BasicModule, "a.xq").Add(Basic, BasicModule, "b.xq");
 
         await Assert
@@ -261,14 +323,20 @@ public class LoadXQueryModuleTests
     [Arguments("map{'vendor-options': 42}", "XPTY0004")]
     [Arguments("map{'vendor-options': map{'wrong': 'entry'}}", "XPTY0004")]
     [Arguments("map{'context-item': (1, 2)}", "XPTY0004")]
-    public async Task Load_RejectedOptions(string options, string code) =>
+    public async Task Load_RejectedOptions(string options, string code, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(Query($"load-xquery-module('urn:synthetic:dyn:basic', {options})"))
             .IsEqualTo((string.Empty, code));
+    }
 
     [Test]
-    public async Task Load_AsksEveryLocationHintInOrderUntilOneYieldsTheModule()
+    public async Task Load_AsksEveryLocationHintInOrderUntilOneYieldsTheModule(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = new DynamicResolver().Add(Basic, BasicModule, "second.xq");
 
         var result = Query(
@@ -283,8 +351,10 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_WithoutHints_AsksOnceWithoutOne()
+    public async Task Load_WithoutHints_AsksOnceWithoutOne(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served();
 
         _ = Query("load-xquery-module('urn:synthetic:dyn:basic')", resolver);
@@ -293,8 +363,12 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_OfTheSameModuleInALoop_AsksTheResolverOnceAndStaysWithinTheModuleCount()
+    public async Task Load_OfTheSameModuleInALoop_AsksTheResolverOnceAndStaysWithinTheModuleCount(
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served();
 
         var result = Run(
@@ -318,8 +392,10 @@ public class LoadXQueryModuleTests
     [Arguments("load-xquery-module('urn:synthetic:dyn:static')", "FOQM0003")]
     [Arguments("load-xquery-module('urn:synthetic:dyn:wrong')", "FOQM0002")]
     [Arguments("load-xquery-module('urn:synthetic:dyn:dynamic')", "FOAR0001")]
-    public async Task Load_Errors(string body, string code)
+    public async Task Load_Errors(string body, string code, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served()
             .Add(
                 "urn:synthetic:dyn:syntax",
@@ -347,8 +423,10 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_WithoutAResolver_IsDeniedAndAsksNothing()
+    public async Task Load_WithoutAResolver_IsDeniedAndAsksNothing(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(Run("load-xquery-module('urn:synthetic:dyn:basic')", resolver: null))
             .IsEqualTo((string.Empty, "FOQM0006"));
@@ -360,8 +438,10 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_ReachesOnlyTheResolverOfTheStaticContext()
+    public async Task Load_ReachesOnlyTheResolverOfTheStaticContext(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = new DynamicResolver();
 
         _ = Query(
@@ -380,14 +460,23 @@ public class LoadXQueryModuleTests
     [Test]
     [Arguments(XQueryVersion.V10)]
     [Arguments(XQueryVersion.V30)]
-    public async Task Load_BelowTheXQuery31Level_IsNotAFunction(XQueryVersion version) =>
+    public async Task Load_BelowTheXQuery31Level_IsNotAFunction(
+        XQueryVersion version,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(Run("load-xquery-module('urn:synthetic:dyn:basic')", Served(), version: version))
             .IsEqualTo((string.Empty, "XPST0017"));
+    }
 
     [Test]
-    public async Task Load_OfAModuleThatLoadsItself_EndsWithTheImportDepthLimit()
+    public async Task Load_OfAModuleThatLoadsItself_EndsWithTheImportDepthLimit(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = new DynamicResolver().Add(
             "urn:synthetic:dyn:loop",
             "module namespace l = 'urn:synthetic:dyn:loop'; declare variable $l:v := load-xquery-module('urn:synthetic:dyn:loop')('variables')(QName('urn:synthetic:dyn:loop', 'v'));"
@@ -399,8 +488,10 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_OfModulesAboveTheModuleCount_IsAnEngineError()
+    public async Task Load_OfModulesAboveTheModuleCount_IsAnEngineError(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served();
 
         await Assert
@@ -415,8 +506,10 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_StaticallyImportedAndLoadedModule_BothWork()
+    public async Task Load_StaticallyImportedAndLoadedModule_BothWork(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(
                 Run(
@@ -428,8 +521,10 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_WithACanceledToken_IsNotWrapped()
+    public async Task Load_WithACanceledToken_IsNotWrapped(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         using var source = new CancellationTokenSource();
         await source.CancelAsync();
         var resolver = Served();
@@ -437,7 +532,9 @@ public class LoadXQueryModuleTests
         _ = await Assert
             .That(() =>
                 Task.FromResult(
-                    Run("load-xquery-module('urn:synthetic:dyn:basic')", resolver, evaluationToken: source.Token)
+                    Run("load-xquery-module('urn:synthetic:dyn:basic')", resolver, configure: context =>
+                        context.CancellationToken = source.Token
+                    )
                 )
             )
             .Throws<OperationCanceledException>();
@@ -452,8 +549,14 @@ public class LoadXQueryModuleTests
     [Arguments("$m('functions')(QName('urn:synthetic:dyn:escape', 'partial'))(0)()(10)", "16")]
     [Arguments("$m('variables')(QName('urn:synthetic:dyn:escape', 'held'))(1)", "6")]
     [Arguments("$m('variables')(QName('urn:synthetic:dyn:escape', 'held-inline'))(1)", "6")]
-    public async Task Load_FunctionItemThatEscapesTheModule_KeepsTheVariablesOfItsModule(string call, string expected)
+    public async Task Load_FunctionItemThatEscapesTheModule_KeepsTheVariablesOfItsModule(
+        string call,
+        string expected,
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served().Add(Escape, EscapeModule);
 
         await Assert
@@ -467,8 +570,12 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_FunctionItemOfAStaticallyImportedModule_ReadsItsVariablesInsideALoadedModule()
+    public async Task Load_FunctionItemOfAStaticallyImportedModule_ReadsItsVariablesInsideALoadedModule(
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = Served().Add(Escape, EscapeModule);
 
         await Assert
@@ -482,7 +589,12 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_FunctionItemOfOneLoadCalledInsideAFunctionOfAnother_ReadsItsOwnValues() =>
+    public async Task Load_FunctionItemOfOneLoadCalledInsideAFunctionOfAnother_ReadsItsOwnValues(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert
             .That(
                 Query(
@@ -490,10 +602,15 @@ public class LoadXQueryModuleTests
                 )
             )
             .IsEqualTo(("a!", string.Empty));
+    }
 
     [Test]
-    public async Task Load_FunctionThatLoadsItsOwnModuleAndCallsItself_EndsWithTheRecursionLimit()
+    public async Task Load_FunctionThatLoadsItsOwnModuleAndCallsItself_EndsWithTheRecursionLimit(
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = new DynamicResolver().Add(
             "urn:synthetic:dyn:rec",
             "module namespace r = 'urn:synthetic:dyn:rec'; declare function r:go($n as xs:integer) as xs:integer { load-xquery-module('urn:synthetic:dyn:rec')('functions')(QName('urn:synthetic:dyn:rec', 'go'))(1)($n + 1) };"
@@ -521,6 +638,7 @@ public class LoadXQueryModuleTests
 
         public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Calls++;
             return ResourceResult.Found(Encoding.UTF8.GetBytes("<d/>"), request.ResolvedUri ?? request.Reference);
         }
@@ -530,8 +648,12 @@ public class LoadXQueryModuleTests
         "module namespace d = 'urn:synthetic:dyn:doc'; declare variable $d:u as xs:string external; declare variable $d:d := doc($d:u);";
 
     [Test]
-    public async Task Load_CountsTheExternalResourcesOfAllLoadsAgainstTheLimitOfTheEvaluation()
+    public async Task Load_CountsTheExternalResourcesOfAllLoadsAgainstTheLimitOfTheEvaluation(
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = new DynamicResolver().Add("urn:synthetic:dyn:doc", DocModule);
         var documents = new CountingResolver();
 
@@ -550,8 +672,10 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_DocumentOfTheModuleIsTheDocumentOfTheCaller()
+    public async Task Load_DocumentOfTheModuleIsTheDocumentOfTheCaller(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = new DynamicResolver().Add("urn:synthetic:dyn:doc", DocModule);
         var documents = new CountingResolver();
 

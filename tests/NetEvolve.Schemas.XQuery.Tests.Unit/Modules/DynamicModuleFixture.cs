@@ -47,8 +47,7 @@ internal static class DynamicModuleFixture
         DynamicResolver? resolver,
         int maxModuleCount = 64,
         Action<XQueryEvaluationContext>? configure = null,
-        XQueryVersion version = XQueryVersion.V31,
-        CancellationToken evaluationToken = default
+        XQueryVersion version = XQueryVersion.V31
     )
     {
         var builder = XQueryStaticContext.Default.ToBuilder().WithVersion(version).WithMaxModuleCount(maxModuleCount);
@@ -63,7 +62,7 @@ internal static class DynamicModuleFixture
             return (string.Empty, compiled.Diagnostic.Code);
         }
 
-        using var context = new XQueryEvaluationContext { CancellationToken = evaluationToken };
+        using var context = new XQueryEvaluationContext();
         configure?.Invoke(context);
         var result = expression.TryEvaluate(context);
         return result.Status == XPathEvaluationStatus.Ok
