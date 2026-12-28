@@ -21,10 +21,13 @@ internal sealed class ItemPatternSyntax
     /// <summary>Gets the entries of a map pattern.</summary>
     internal List<MapEntrySyntax> Entries { get; } = [];
 
-    /// <summary>Gets or sets a value indicating whether a map pattern ends with the wildcard <c>*</c>.</summary>
+    /// <summary>Gets or sets the constant selector of a jnode pattern; <see langword="null"/> for the selector <c>*</c>.</summary>
+    internal PatternSegment? Selector { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether a map pattern ends with the wildcard <c>*</c>, or a jnode pattern has the selector <c>*</c>.</summary>
     internal bool Wildcard { get; set; }
 
-    /// <summary>Gets or sets the member pattern of an array pattern.</summary>
+    /// <summary>Gets or sets the member pattern of an array pattern, or the value pattern of a jnode pattern.</summary>
     internal SequencePatternSyntax? Member { get; set; }
 
     /// <summary>Gets or sets the name of a record pattern.</summary>

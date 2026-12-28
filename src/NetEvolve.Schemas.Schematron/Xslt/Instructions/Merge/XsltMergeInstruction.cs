@@ -219,6 +219,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
 
     private static bool TryReadSource(XsltCompileContext context, XPathNode element, out MergeSource source)
     {
+        context = context.InRoleOf(element);
         source = null!;
         var ok = FlowCompile.TryReadConstant(context, element, "name", "xsl:merge-source", out var name);
         ok &= FlowCompile.TryReadChoice(
@@ -231,6 +232,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
         );
         ok &= FlowCompile.TryReadChoice(context, element, "streamable", "xsl:merge-source", YesNo, out _);
         ok &= CheckUnsupported(context, element);
+        ok &= XsltLoadOptions.TryRead(context, element, "xsl:merge-source", out var loadOptions);
 
         QueryExpression? select = null;
         if (XsltElementReader.TryGetAttribute(element, "select", out var selectText))
@@ -278,7 +280,12 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
                     QueryExpressionKind.Value,
                     out forEachSource
                 );
-                ok &= FlowCompile.TryCompileExpression(context, "document(.)", QueryExpressionKind.Value, out loader);
+                ok &= FlowCompile.TryCompileExpression(
+                    context,
+                    loadOptions is null ? "document(.)" : $"document(., {loadOptions})",
+                    QueryExpressionKind.Value,
+                    out loader
+                );
             }
         }
 
@@ -365,6 +372,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
 
     private static bool TryReadKey(XsltCompileContext context, XPathNode element, out XsltSortKey key)
     {
+        context = context.InRoleOf(element);
         key = null!;
         var ok = FlowCompile.TryReadChoice(context, element, "order", "xsl:merge-key", Orders, out var order);
         ok &= FlowCompile.TryReadConstant(context, element, "data-type", "xsl:merge-key", out var dataType);

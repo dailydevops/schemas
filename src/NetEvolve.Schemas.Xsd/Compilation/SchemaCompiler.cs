@@ -30,6 +30,7 @@ internal sealed class SchemaCompiler
     private readonly IResourceResolver _resolver;
     private readonly ValidationLimits _limits;
     private readonly XsdSystemXmlSchemaDeviations _deviations;
+    private readonly bool _unboundedTemporal;
 
     /// <summary>Initializes a new instance of the <see cref="SchemaCompiler"/> class without compatibility switches (the conformance bridge binds this constructor by reflection).</summary>
     /// <param name="version">The XSD version; <see cref="XsdVersion.V10"/> is strict.</param>
@@ -43,11 +44,13 @@ internal sealed class SchemaCompiler
     /// <param name="resolver">The resolver for the documents that a schema document refers to.</param>
     /// <param name="limits">The limits of the compilation.</param>
     /// <param name="deviations">The switches of the System.Xml.Schema compatibility mode.</param>
+    /// <param name="unboundedTemporal">Whether the date, time, and duration types are compiled over the big value types.</param>
     internal SchemaCompiler(
         XsdVersion version,
         IResourceResolver resolver,
         ValidationLimits limits,
-        XsdSystemXmlSchemaDeviations deviations
+        XsdSystemXmlSchemaDeviations deviations,
+        bool unboundedTemporal = false
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
@@ -59,11 +62,18 @@ internal sealed class SchemaCompiler
         _resolver = resolver;
         _limits = limits;
         _deviations = deviations;
+        _unboundedTemporal = unboundedTemporal;
     }
 
     /// <summary>Gets the steps one compilation composes: the real implementations behind the seams of the contract.</summary>
     internal IReadOnlyList<object> Steps =>
-        new CompilationRun(_version, _resolver, _limits, deviations: _deviations).Steps;
+        new CompilationRun(
+            _version,
+            _resolver,
+            _limits,
+            deviations: _deviations,
+            unboundedTemporal: _unboundedTemporal
+        ).Steps;
 
     /// <summary>Compiles a schema document given as characters.</summary>
     /// <param name="schema">The document.</param>
@@ -78,7 +88,13 @@ internal sealed class SchemaCompiler
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var run = new CompilationRun(_version, _resolver, _limits, deviations: _deviations);
+        var run = new CompilationRun(
+            _version,
+            _resolver,
+            _limits,
+            deviations: _deviations,
+            unboundedTemporal: _unboundedTemporal
+        );
         return run.Execute([run.Read(schema, baseUri)], cancellationToken);
     }
 
@@ -95,7 +111,13 @@ internal sealed class SchemaCompiler
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var run = new CompilationRun(_version, _resolver, _limits, deviations: _deviations);
+        var run = new CompilationRun(
+            _version,
+            _resolver,
+            _limits,
+            deviations: _deviations,
+            unboundedTemporal: _unboundedTemporal
+        );
         return run.Execute([run.Read(schema, baseUri)], cancellationToken);
     }
 
@@ -108,7 +130,13 @@ internal sealed class SchemaCompiler
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(inputs);
 
-        var run = new CompilationRun(_version, _resolver, _limits, deviations: _deviations);
+        var run = new CompilationRun(
+            _version,
+            _resolver,
+            _limits,
+            deviations: _deviations,
+            unboundedTemporal: _unboundedTemporal
+        );
         var documents = new List<SchemaDocument>(inputs.Count);
         for (var i = 0; i < inputs.Count; i++)
         {

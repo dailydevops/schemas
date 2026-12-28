@@ -67,12 +67,9 @@ public class UcaFunctionTests
     }
 
     [Test]
+    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=identical;reorder=grek')", "FOCH0002")]
     [Arguments(
-        "compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=identical;alternate=shifted')",
-        "FOCH0002"
-    )]
-    [Arguments(
-        "compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=quaternary;alternate=shifted')",
+        "compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=quaternary;reorder=grek')",
         "FOCH0002"
     )]
     [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?lang=de;strength=primary')", "FOCH0002")]

@@ -68,6 +68,7 @@ internal static class XsltValueCompiler
         string? selectOverride = null
     )
     {
+        context = context.InRoleOf(element);
         value = null!;
         var slot = names.Count;
         var outer = context.Scope;

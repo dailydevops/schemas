@@ -13,7 +13,8 @@ using System;
 /// here) and <see cref="StripSpace"/>; <see cref="RetainLocation"/> is a request that the loader may ignore (<c>fn:doc</c>) and has no
 /// observable effect yet, because the tree keeps no location; <see cref="XInclude"/> expands <c>xi:include</c> elements, and every target
 /// is fetched through the resolver only under <see cref="TrustExternal"/> (without it an include that needs a fetch fails the load, and
-/// the resolver is not asked); <see cref="UseXsiSchemaLocation"/> follows with a later slice of #2986. Every option separates the pooled documents and reaches an
+/// the resolver is not asked); <see cref="XsdValidation"/> needs <see cref="XPathHostSlots.DocumentValidator"/>,
+/// and <see cref="UseXsiSchemaLocation"/> has an effect only when validation takes place. Every option separates the pooled documents and reaches an
 /// <see cref="IXPathOptionsAwareResourceResolver"/>.
 /// </remarks>
 public sealed class XPathDocumentLoadOptions
@@ -41,6 +42,9 @@ public sealed class XPathDocumentLoadOptions
     /// <summary>Gets a value indicating whether <c>xi:include</c> elements are expanded (<c>xinclude</c>, default <see langword="false"/>).</summary>
     public bool XInclude { get; private set; }
 
+    /// <summary>Gets the XSD validation of the document (<c>xsd-validation</c>, default <see cref="XPathSchemaValidation.Skip"/>).</summary>
+    public XPathSchemaValidation XsdValidation { get; private set; }
+
     /// <summary>Gets the part of a pool key that the options contribute: the zero-length string for <see cref="Default"/>, a stable text of the set options otherwise.</summary>
     internal string CacheKey =>
         !DtdValidation
@@ -49,6 +53,7 @@ public sealed class XPathDocumentLoadOptions
         && !TrustExternal
         && !UseXsiSchemaLocation
         && !XInclude
+        && XsdValidation == XPathSchemaValidation.Skip
             ? string.Empty
             : string.Concat(
                 DtdValidation ? "d" : "-",
@@ -61,7 +66,13 @@ public sealed class XPathDocumentLoadOptions
                 },
                 TrustExternal ? "t" : "-",
                 UseXsiSchemaLocation ? "x" : "-",
-                XInclude ? "i" : "-"
+                XInclude ? "i" : "-",
+                XsdValidation switch
+                {
+                    XPathSchemaValidation.Strict => "s",
+                    XPathSchemaValidation.Lax => "l",
+                    _ => "-",
+                }
             );
 
     /// <summary>Returns options with the <c>dtd-validation</c> option set.</summary>
@@ -106,6 +117,18 @@ public sealed class XPathDocumentLoadOptions
     public XPathDocumentLoadOptions WithXInclude(bool value) =>
         value == XInclude ? this : Copy(this, o => o.XInclude = value);
 
+    /// <summary>Returns options with the <c>xsd-validation</c> option set.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The options; this instance when the value does not change.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a member of <see cref="XPathSchemaValidation"/>.</exception>
+    public XPathDocumentLoadOptions WithXsdValidation(XPathSchemaValidation value)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan((int)value, (int)XPathSchemaValidation.Skip);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)value, (int)XPathSchemaValidation.Lax);
+
+        return value == XsdValidation ? this : Copy(this, o => o.XsdValidation = value);
+    }
+
     private static XPathDocumentLoadOptions Copy(
         XPathDocumentLoadOptions source,
         Action<XPathDocumentLoadOptions> change
@@ -119,6 +142,7 @@ public sealed class XPathDocumentLoadOptions
             TrustExternal = source.TrustExternal,
             UseXsiSchemaLocation = source.UseXsiSchemaLocation,
             XInclude = source.XInclude,
+            XsdValidation = source.XsdValidation,
         };
         change(copy);
         return copy;

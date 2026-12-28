@@ -142,6 +142,15 @@ public class CompilingBindingNamesTests
         await Assert.That(binding.Names[4095]).IsEqualTo("last");
     }
 
+    [Test]
+    public async Task TryGetStaticContext_WithAnInnerBindingWithoutOne_ReturnsFalse()
+    {
+        var binding = new CompilingBinding(new NoBinding());
+
+        await Assert.That(binding.TryGetStaticContext(Scope(), out var context)).IsFalse();
+        await Assert.That(context).IsNull();
+    }
+
     private sealed class NoBinding : IQueryBinding
     {
         public string Name => "none";

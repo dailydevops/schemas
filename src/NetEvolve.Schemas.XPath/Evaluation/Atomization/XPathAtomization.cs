@@ -244,7 +244,7 @@ internal static class XPathAtomization
             {
                 // The atomized value of a JNode is the atomized value of its jvalue (XPath 4.0, Atomization).
                 _ = item.TryGetJNode(out var jnode);
-                AppendAtomized(jnode.Value, source, items, limits, depth + 1);
+                AppendAtomized(jnode.Value, source, ref items, limits, depth + 1);
                 continue;
             }
 

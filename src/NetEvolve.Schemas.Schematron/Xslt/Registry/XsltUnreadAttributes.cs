@@ -19,66 +19,17 @@ internal static class XsltUnreadAttributes
 {
     private static readonly Dictionary<string, string[]> ByElement = new(StringComparer.Ordinal)
     {
-        // The document load options (#2903); the loader behind document() takes no options. Full support follows the design of #2986.
-        ["source-document"] =
-        [
-            "dtd-validation",
-            "retain-location",
-            "strip-space",
-            "trust-external",
-            "use-xsi-schema-location",
-            "xinclude",
-        ],
-        ["merge-source"] = ["dtd-validation", "retain-location", "strip-space", "trust-external"],
-        // The serialization parameters of XSLT 4.0 (#2906); the shared serializer does not know them yet.
-        ["output"] =
-        [
-            "canonical",
-            "escape-solidus",
-            "json-lines",
-            "indent-unit",
-            "indent-attributes",
-            "line-ending",
-            "csv-header",
-            "csv-quote-character",
-            "csv-separator",
-        ],
+        // canonical (#2989) is deferred by decision: the shared serializer has no canonical form, so the attribute must not be silently ignored.
+        ["output"] = ["canonical"],
         // Variadic functions are not in the pinned XSLT 4.0 draft; the attribute is named so that its use is not silently ignored.
         ["function"] = ["variadic"],
     };
-
-    // The values of an attribute that XSLT 4.0 adds and that no instruction supports yet: element, attribute, value.
-    private static readonly (string Element, string Attribute, string Value)[] UnreadValues =
-    [
-        ("output", "method", "csv"),
-    ];
 
     // The elements that the compiler of their parent reads without passing them through the registry.
     private static readonly Dictionary<string, string[]> ChildrenOf = new(StringComparer.Ordinal)
     {
         ["choose"] = ["when", "otherwise"],
         ["merge"] = ["merge-source"],
-    };
-
-    // The children that a parent compiles in its own scope: the schema-role of such a child cannot reach its expressions (#2907). A child
-    // can have children of this kind itself (the merge keys of a merge source).
-    private static readonly Dictionary<string, string[]> RoleChildrenOf = new(StringComparer.Ordinal)
-    {
-        ["choose"] = ["when", "otherwise"],
-        ["switch"] = ["when", "otherwise"],
-        ["analyze-string"] = ["matching-substring", "non-matching-substring"],
-        ["for-each"] = ["sort"],
-        ["for-each-group"] = ["sort"],
-        ["perform-sort"] = ["sort"],
-        ["apply-templates"] = ["sort", "with-param"],
-        ["call-template"] = ["with-param"],
-        ["next-match"] = ["with-param"],
-        ["apply-imports"] = ["with-param"],
-        ["next-iteration"] = ["with-param"],
-        ["iterate"] = ["param", "on-completion"],
-        ["try"] = ["catch"],
-        ["merge"] = ["merge-source"],
-        ["merge-source"] = ["merge-key"],
     };
 
     /// <summary>Checks an element and the children that its compiler reads on its own.</summary>
@@ -117,9 +68,7 @@ internal static class XsltUnreadAttributes
 
     private static bool CheckChildren(XPathNode element, string local, string? systemId, IProblemSink problems)
     {
-        _ = ChildrenOf.TryGetValue(local, out var read);
-        _ = RoleChildrenOf.TryGetValue(local, out var roleOnly);
-        if (read is null && roleOnly is null)
+        if (!ChildrenOf.TryGetValue(local, out var read))
         {
             return true;
         }
@@ -133,47 +82,8 @@ internal static class XsltUnreadAttributes
             }
 
             var childLocal = names.GetString(child.Name.Local);
-            var node = new XPathNode(child);
-            if (
-                (
-                    read is not null
-                    && Array.IndexOf(read, childLocal) >= 0
-                    && !CheckOne(node, childLocal, systemId, problems)
-                )
-                || (
-                    roleOnly is not null
-                    && Array.IndexOf(roleOnly, childLocal) >= 0
-                    && (
-                        !CheckSchemaRole(node, childLocal, systemId, problems)
-                        || !CheckChildren(node, childLocal, systemId, problems)
-                    )
-                )
-            )
+            if (Array.IndexOf(read, childLocal) >= 0 && !CheckOne(new XPathNode(child), childLocal, systemId, problems))
             {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private static bool CheckSchemaRole(XPathNode element, string local, string? systemId, IProblemSink problems)
-    {
-        var names = element.Tree!.Names;
-        for (var found = element.Node.FirstAttribute; !found.IsEmpty; found = found.NextAttribute)
-        {
-            if (
-                found.Name.NamespaceUri.IsEmpty
-                && string.Equals(names.GetString(found.Name.Local), "schema-role", StringComparison.Ordinal)
-            )
-            {
-                problems.Add(
-                    new SchematronProblem(
-                        SchematronDiagnosticCodes.XsltUnsupported,
-                        $"The XSLT 4.0 attribute 'schema-role' of 'xsl:{local}' is not supported: its parent compiles it in its own scope.",
-                        XsltElementResolver.LocationOf(element, systemId)
-                    )
-                );
                 return false;
             }
         }
@@ -184,29 +94,6 @@ internal static class XsltUnreadAttributes
     private static bool CheckOne(XPathNode element, string local, string? systemId, IProblemSink problems)
     {
         var names = element.Tree!.Names;
-        foreach (var (valueElement, attribute, value) in UnreadValues)
-        {
-            if (!string.Equals(valueElement, local, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            if (
-                XsltElementReader.TryGetAttribute(element, attribute, out var text)
-                && string.Equals(text.Trim(), value, StringComparison.Ordinal)
-            )
-            {
-                problems.Add(
-                    new SchematronProblem(
-                        SchematronDiagnosticCodes.XsltUnsupported,
-                        $"The XSLT 4.0 {attribute} '{value}' of 'xsl:{local}' is not supported.",
-                        XsltElementResolver.LocationOf(element, systemId)
-                    )
-                );
-                return false;
-            }
-        }
-
         if (!ByElement.TryGetValue(local, out var attributes))
         {
             return true;

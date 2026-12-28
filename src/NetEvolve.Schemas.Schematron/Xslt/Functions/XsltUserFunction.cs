@@ -34,17 +34,20 @@ internal sealed class XsltUserFunction : XPathFunction
     /// <param name="arity">The number of arguments.</param>
     /// <param name="owner">The owner that declared the function, which a call finds it by (DEF-13); empty for the principal module.</param>
     /// <param name="parameters">The parameters of the whole signature, which a keyword argument of a call names (XPath 4.0); <see langword="null"/> when the function takes none.</param>
+    /// <param name="isRecordConstructor">Whether the function is the constructor of a record type, which a call may give keyword arguments.</param>
     internal XsltUserFunction(
         XPathQName name,
         int arity,
         string owner = "",
-        IReadOnlyList<KeywordParameter>? parameters = null
+        IReadOnlyList<KeywordParameter>? parameters = null,
+        bool isRecordConstructor = false
     )
         : base(name, arity, arity, [])
     {
         _owner = owner;
         _parameters = parameters;
         _tableArity = arity;
+        IsRecordConstructor = isRecordConstructor;
     }
 
     // A keyword call: it takes the arguments of the parameters that are not skipped and finds the function by the arity that it reaches.

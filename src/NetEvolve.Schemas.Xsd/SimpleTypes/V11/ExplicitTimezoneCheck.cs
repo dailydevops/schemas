@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
+using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
 using NetEvolve.Schemas.Xsd.Components;
@@ -106,7 +107,7 @@ internal static class ExplicitTimezoneCheck
     {
         // Datatypes 4.1.5 (cos-applicable-facets): all date and time types share the value type of the dateTime datatype.
         if (
-            facts.Descriptor is not IDatatypeDescriptor<XsdDateTime> type
+            facts.Descriptor is not (IDatatypeDescriptor<XsdDateTime> or IDatatypeDescriptor<XsdBigDateTime>)
             || !FacetApplicability.IsApplicable(declaration.Kind, facts.Variety, facts.Primitive, version)
         )
         {
@@ -139,12 +140,10 @@ internal static class ExplicitTimezoneCheck
             return null;
         }
 
-        var result = OrderedFacetRestriction.Validate(
-            type,
-            facts.Primitive,
-            new OrderedFacetSet<XsdDateTime>(explicitTimezone: ModeOf(baseType, type), fixedFacets: baseFixed),
-            new OrderedFacetSet<XsdDateTime>(explicitTimezone: mode)
-        );
+        var baseMode = ModeOf(baseType, facts.Descriptor);
+        var result = facts.Descriptor is IDatatypeDescriptor<XsdBigDateTime> big
+            ? Restrict(big, facts.Primitive, baseMode, mode, baseFixed)
+            : Restrict((IDatatypeDescriptor<XsdDateTime>)facts.Descriptor, facts.Primitive, baseMode, mode, baseFixed);
         if (result.IsValid)
         {
             return mode;
@@ -158,6 +157,21 @@ internal static class ExplicitTimezoneCheck
         );
         return null;
     }
+
+    private static OrderedFacetRestrictionResult Restrict<TValue>(
+        IDatatypeDescriptor<TValue> type,
+        PrimitiveKind primitive,
+        ExplicitTimezoneMode? baseMode,
+        ExplicitTimezoneMode mode,
+        FacetKindSet baseFixed
+    )
+        where TValue : struct =>
+        OrderedFacetRestriction.Validate(
+            type,
+            primitive,
+            new OrderedFacetSet<TValue>(explicitTimezone: baseMode, fixedFacets: baseFixed),
+            new OrderedFacetSet<TValue>(explicitTimezone: mode)
+        );
 
     // Datatypes 4.3.14.1: the three values of the facet.
     private static bool TryParse(string lexical, out ExplicitTimezoneMode mode)
@@ -195,10 +209,12 @@ internal static class ExplicitTimezoneCheck
         ExplicitTimezoneMode? mode = null;
         for (var i = 0; i < facets.Count; i++)
         {
-            if (facets[i] is ExplicitTimezoneFacet timezone)
+            mode = facets[i] switch
             {
-                mode = timezone.Mode;
-            }
+                ExplicitTimezoneFacet timezone => timezone.Mode,
+                BigExplicitTimezoneFacet timezone => timezone.Mode,
+                _ => mode,
+            };
         }
 
         return mode;

@@ -63,7 +63,7 @@ public class ItemPatternParserTests
         var ok = ItemPatternParser.TryParse(Text(text), 0, out var syntax, out var message, out _);
 
         await Assert.That(ok).IsTrue().Because(message);
-        await Assert.That(syntax.End).IsEqualTo(text.Length);
+        await Assert.That(syntax.End).IsEqualTo(Text(text).Length);
     }
 
     [Test]
@@ -99,8 +99,28 @@ public class ItemPatternParserTests
     [Arguments("array(.*) [1")]
     [Arguments("record(")]
     [Arguments("jnode(")]
+    [Arguments("jnode(*)")]
+    [Arguments("jnode(a, .)")]
+    [Arguments("jnode(*, )")]
+    [Arguments("jnode(*, .) [")]
     public async Task Parse_RejectsWhatIsNotTheForm(string text) =>
         await Assert.That(ItemPatternParser.TryParse(text, 0, out _, out _, out _)).IsFalse();
+
+    [Test]
+    [Arguments("jnode(*, .)", true, "")]
+    [Arguments("jnode( 'code' , atomic(xs:string)+ )", false, "'code'")]
+    [Arguments("jnode(-1, empty-sequence())", false, "-1")]
+    [Arguments("jnode(#p:k, {'a', *})[1]", false, "#p:k")]
+    public async Task Parse_JNode_ReadsSelectorAndValuePattern(string text, bool wildcard, string selector)
+    {
+        var parsed = ItemPatternParser.TryParse(Text(text), 0, out var syntax, out _, out _);
+
+        await Assert.That(parsed).IsTrue();
+        await Assert.That(syntax.Wildcard).IsEqualTo(wildcard);
+        await Assert.That(syntax.Selector?.Text ?? string.Empty).IsEqualTo(selector);
+        await Assert.That(syntax.Member).IsNotNull();
+        await Assert.That(syntax.End).IsEqualTo(Text(text).Length);
+    }
 
     [Test]
     public async Task Parse_NotAnItemPattern_IsRejected() =>

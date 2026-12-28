@@ -3,7 +3,7 @@
     "name": "Base64ParseBenchmarks.ParseBase64(Size=Short)",
     "meanNs": 12.5,
     "allocatedBytes": 32,
-    "baselineRatio": 1.15
+    "baselineRatio": 1.1
   },
   {
     "name": "Base64ParseBenchmarks.ParseBase64(Size=Typical)",
@@ -234,13 +234,13 @@
     "name": "DoubleParseBenchmarks.ParseDouble(Size=Long)",
     "meanNs": 124.0,
     "allocatedBytes": 0,
-    "baselineRatio": 1.6
+    "baselineRatio": 1.1
   },
   {
     "name": "FloatDigitTierBenchmarks.ParseDouble(Size=Short)",
     "meanNs": 136.1,
     "allocatedBytes": 0,
-    "baselineRatio": 1.45
+    "baselineRatio": 1.1
   },
   {
     "name": "FloatDigitTierBenchmarks.ParseDouble(Size=Typical)",
@@ -294,19 +294,19 @@
     "name": "IntegerParseBenchmarks.ParseInteger(Size=Short)",
     "meanNs": 11.5,
     "allocatedBytes": 0,
-    "baselineRatio": 2.17
+    "baselineRatio": 1.1
   },
   {
     "name": "IntegerParseBenchmarks.ParseInteger(Size=Typical)",
     "meanNs": 18.4,
     "allocatedBytes": 0,
-    "baselineRatio": 2.15
+    "baselineRatio": 1.1
   },
   {
     "name": "IntegerParseBenchmarks.ParseInteger(Size=Long)",
     "meanNs": 31.1,
     "allocatedBytes": 0,
-    "baselineRatio": 2.48
+    "baselineRatio": 1.1
   },
   {
     "name": "DescriptorParseBenchmarks.ParseDecimal(Size=Short)",

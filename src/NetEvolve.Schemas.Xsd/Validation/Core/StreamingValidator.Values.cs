@@ -14,6 +14,7 @@ using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Elements;
 using NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
+using NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 
@@ -178,12 +179,25 @@ internal sealed partial class StreamingValidator
                 return false;
             }
 
-            if (resolve && !QNameResolution.InEnumeration(type, value, _scope, _assessor))
+            if (resolve && QNameResolution.FailedFacet(type, value, _scope, _assessor) is { } failed)
+            {
+                Report(
+                    ValidationRules.ForFacet(failed),
+                    location,
+                    $"The value '{Shorten(value)}' of {(isAttribute ? "attribute " : "element ")}{Display(name)} is not valid: {(failed == FacetKind.Enumeration ? "it is not in the enumeration of its type" : "its expanded name does not have the length that its type requires")}.",
+                    null
+                );
+                memberIndex = -1;
+                return false;
+            }
+
+            // Deviation from the standard (RejectListValueInEnumeration). A value of the schema document belongs to the other switch.
+            if (resolve && RejectListValueInEnumeration && UnmatchedByBaseline(type, value, memberIndex))
             {
                 Report(
                     ValidationRules.ForFacet(FacetKind.Enumeration),
                     location,
-                    $"The value '{Shorten(value)}' of {(isAttribute ? "attribute " : "element ")}{Display(name)} is not valid: it is not in the enumeration of its type.",
+                    $"The value '{Shorten(value)}' of {(isAttribute ? "attribute " : "element ")}{Display(name)} is not valid: the compatibility baseline finds no list value in the enumeration of its type.",
                     null
                 );
                 memberIndex = -1;
@@ -200,6 +214,22 @@ internal sealed partial class StreamingValidator
             null
         );
         return false;
+    }
+
+    // ponytail: a union does not try a later member when this rejects the list member that the datatype contract chose.
+    private static bool UnmatchedByBaseline(IXsdComponent type, ReadOnlySpan<char> value, int memberIndex)
+    {
+        if (TypedValues.SimpleTypeOf(type) is not SimpleTypeDefinition definition)
+        {
+            return false;
+        }
+
+        if (memberIndex >= 0 && definition.Variety == DatatypeVariety.Union)
+        {
+            definition = definition.MemberTypes[memberIndex];
+        }
+
+        return ValueConstraintCheck.IsUnmatchedByBaseline(definition, value);
     }
 
     // The assertion facets of the type, with the inherited ones, see the value bound to $value; the datatype contract does not know them (XSD 1.1).

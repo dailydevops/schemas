@@ -1,2 +1,0 @@
-prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-2
-prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-4

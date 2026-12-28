@@ -210,10 +210,10 @@ public partial class XsltUsePackageTests
         );
 
     [Test]
-    public async Task OverrideRule_OfAPackageUsedTwice_IsUnsupported() =>
+    public async Task OverrideRule_OfAPackageUsedTwice_IsADuplicate() =>
         await AssertFailsWith(
             Fail("true()", Own(Rule("O")) + Use(Lib), ModeLib()),
-            SchematronDiagnosticCodes.XsltUnsupported
+            SchematronDiagnosticCodes.LetDuplicate
         );
 
     private const string Via = "<xsl:function name=\"f:via\"><xsl:call-template name=\"f:tpl\"/></xsl:function>";

@@ -72,6 +72,23 @@ public class ChoiceAndEnumerationTypeTests
     [Arguments("map{'a': 1.5} instance of map(xs:string, (xs:integer | xs:string))", "boolean:False")]
     [Arguments("map{'a': (1, 'b')} instance of map(xs:string, (xs:integer | xs:string)*)", "boolean:True")]
     [Arguments("map{'a': (1, 'b')} instance of map(xs:string, (xs:integer | xs:string))", "boolean:False")]
+    [Arguments("map{'a': 1} instance of map((xs:integer | xs:string), xs:integer)", "boolean:True")]
+    [Arguments("map{1: 1, 'a': 2} instance of map((xs:integer | xs:string), xs:integer)", "boolean:True")]
+    [Arguments("map{1: 1, 'a': 2} instance of map(xs:string, xs:integer)", "boolean:False")]
+    [Arguments("map{1: 1, 1.5: 2} instance of map((xs:integer | xs:string), xs:integer)", "boolean:False")]
+    [Arguments("map{1.5: 1} instance of map((xs:integer | xs:string), xs:integer)", "boolean:False")]
+    [Arguments("map{} instance of map((xs:integer | xs:string), xs:integer)", "boolean:True")]
+    [Arguments("map{'a': 'x'} instance of map((xs:integer | xs:string), xs:integer)", "boolean:False")]
+    [Arguments(
+        "map{1: 1, true(): 2} instance of map(((xs:integer | xs:string) | xs:boolean), xs:integer)",
+        "boolean:True"
+    )]
+    [Arguments("map{1: 1} instance of map((xs:integer | xs:string), xs:integer)?", "boolean:True")]
+    [Arguments("map{1: 1} instance of map(xs:anyAtomicType, xs:integer)", "boolean:True")]
+    [Arguments(
+        "function($m as map((xs:integer | xs:string), xs:integer)) as xs:integer { 1 } instance of function(map((xs:integer | xs:string), xs:integer)) as xs:integer",
+        "boolean:True"
+    )]
     [Arguments("[1, 'b'] instance of array((xs:integer | xs:string))", "boolean:True")]
     [Arguments("[1, 2.5] instance of array((xs:integer | xs:string))", "boolean:False")]
     [Arguments(

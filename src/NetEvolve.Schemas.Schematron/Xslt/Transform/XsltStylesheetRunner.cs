@@ -580,7 +580,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         var cancellationToken = context.CancellationToken;
         var collector = new ValidationIssueCollector(_limits);
         var events = new IssueMapper(collector, null);
-        using var run = binding.BeginRun(new QueryResources(resolver, _limits), cancellationToken);
+        using var run = binding.BeginRun(
+            new QueryResources(resolver, _limits, context.DefaultLanguage),
+            cancellationToken
+        );
         // The global context item defaults to the root of the tree of the source node (F&O 3.1, 16.6; QT3 fn-transform-82b).
         var source = (request.IgnoresGlobalContextItem ? null : request.GlobalContextItem)
             ?? (
