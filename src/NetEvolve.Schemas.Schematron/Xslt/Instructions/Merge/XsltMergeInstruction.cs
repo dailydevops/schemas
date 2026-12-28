@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -17,8 +18,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// compile continues after one.
 /// </summary>
 /// <remarks>
-/// Limitations (#1549): <c>use-accumulators</c>, <c>validation</c>, and <c>type</c> on
-/// <c>xsl:merge-source</c>; <c>data-type</c> other than text and number, a sequence constructor in place of <see langword="select"/> on <c>xsl:merge-key</c>
+/// Limitations (#1549): <c>use-accumulators</c> and <c>type</c> on <c>xsl:merge-source</c>; <c>validation</c> with <c>strict</c> or
+/// <c>lax</c> needs <c>xslt4</c> and exactly one <c>xsl:import-schema</c> without a <c>role</c> (an invalid document of
+/// <c>for-each-source</c> is XTTE1510 or XTTE1515; XTTE1512 is not told apart), and <c>validation</c> needs <c>for-each-source</c>; <c>data-type</c> other than text and number, a sequence constructor in place of <see langword="select"/> on <c>xsl:merge-key</c>
 /// (#682); a collation other than the codepoint collation (DEF-43, #55); attribute value templates (#681). <c>xsl:fallback</c> inside
 /// the instruction is ignored. The corresponding merge keys of all sources must agree in <c>order</c> and <c>data-type</c>.
 /// </remarks>
@@ -27,6 +29,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
     private const string CodepointCollation = "http://www.w3.org/2005/xpath-functions/collation/codepoint";
     private static readonly string[] YesNo = ["yes", "no", "true", "false", "1", "0"];
     private static readonly string[] Orders = ["ascending", "descending"];
+    private static readonly string[] Validations = ["strict", "lax", "preserve", "strip"];
 
     /// <inheritdoc />
     public XPathQName Name { get; } = new(XsltInstructionRegistry.Namespace, "merge");
@@ -233,6 +236,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
         ok &= FlowCompile.TryReadChoice(context, element, "streamable", "xsl:merge-source", YesNo, out _);
         ok &= CheckUnsupported(context, element);
         ok &= XsltLoadOptions.TryRead(context, element, "xsl:merge-source", out var loadOptions);
+        ok &= TryReadValidation(context, element, ref loadOptions, out var invalidCode);
 
         QueryExpression? select = null;
         if (XsltElementReader.TryGetAttribute(element, "select", out var selectText))
@@ -300,10 +304,94 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
             forEachItem,
             forEachSource,
             loader,
+            invalidCode,
             select!,
             sortBefore is "yes" or "true" or "1",
             keys.ToArray()
         );
+        return true;
+    }
+
+    // validation: strict and lax add the xsd-validation option to the load of for-each-source, like xsl:source-document (#3145); preserve
+    // and strip have no effect on a freshly loaded document. The attribute applies to the documents of for-each-source only.
+    private static bool TryReadValidation(
+        XsltCompileContext context,
+        XPathNode element,
+        ref string? loadOptions,
+        out string? invalidCode
+    )
+    {
+        invalidCode = null;
+        if (!XsltElementReader.TryGetAttribute(element, "validation", out _))
+        {
+            return true;
+        }
+
+        if (XsltElementReader.TryGetAttribute(element, "type", out _))
+        {
+            Report(
+                context,
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "The xsl:merge-source element has both a validation and a type attribute (XTSE1505).",
+                element,
+                "XTSE1505"
+            );
+            return false;
+        }
+
+        if (
+            !FlowCompile.TryReadChoice(
+                context,
+                element,
+                "validation",
+                "xsl:merge-source",
+                Validations,
+                out var validation
+            )
+        )
+        {
+            return false;
+        }
+
+        var binding = context.Binding
+            ?? throw new InvalidOperationException(
+                "The compiler of the context gave no query binding for an expression."
+            );
+        var strict = validation is "strict" or "lax";
+        if (strict && (!QueryBindingNames.IsXslt4(binding.Name) || XsltSchemaImports.ValidatorOf(element) is null))
+        {
+            Report(
+                context,
+                SchematronDiagnosticCodes.XsltUnsupported,
+                $"validation=\"{validation}\" of xsl:merge-source needs the xslt4 query binding and exactly one xsl:import-schema without a role whose importer can validate.",
+                element,
+                null
+            );
+            return false;
+        }
+
+        // The spec: without for-each-source the validation and type attributes must both be absent.
+        if (!XsltElementReader.TryGetAttribute(element, "for-each-source", out _))
+        {
+            Report(
+                context,
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "The xsl:merge-source element has a validation attribute without a for-each-source attribute.",
+                element,
+                null
+            );
+            return false;
+        }
+
+        if (strict)
+        {
+            invalidCode = validation is "strict" ? "XTTE1510" : "XTTE1515";
+            var entry = $"'xsd-validation': '{validation}'";
+            loadOptions = loadOptions is null
+                ? $"map{{{entry}}}"
+                : $"{loadOptions.Substring(0, loadOptions.Length - 1)}, {entry}}}";
+        }
+
         return true;
     }
 
@@ -315,11 +403,11 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
             reason = "The use-accumulators attribute of xsl:merge-source is not supported (#1549).";
         }
         else if (
-            XsltElementReader.TryGetAttribute(element, "validation", out _)
-            || XsltElementReader.TryGetAttribute(element, "type", out _)
+            XsltElementReader.TryGetAttribute(element, "type", out _)
+            && !XsltElementReader.TryGetAttribute(element, "validation", out _)
         )
         {
-            reason = "The attributes validation and type of xsl:merge-source are not supported (DEF-11, #23).";
+            reason = "The attribute type of xsl:merge-source is not supported (DEF-11, #23).";
         }
 
         if (reason is null)

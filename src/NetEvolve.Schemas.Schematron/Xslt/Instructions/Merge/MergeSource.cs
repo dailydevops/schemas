@@ -9,6 +9,7 @@ internal sealed class MergeSource(
     QueryExpression? forEachItem,
     QueryExpression? forEachSource,
     QueryExpression? loader,
+    string? invalidCode,
     QueryExpression select,
     bool sortBeforeMerge,
     XsltSortKey[] keys
@@ -25,6 +26,9 @@ internal sealed class MergeSource(
 
     /// <summary>Gets <c>document(.)</c>, evaluated with every URI of <see cref="ForEachSource"/> as the context item, or <see langword="null"/>.</summary>
     internal QueryExpression? Loader { get; } = loader;
+
+    /// <summary>Gets the error code that an invalid document of <see cref="Loader"/> ends in (<c>validation</c>), or <see langword="null"/> for none.</summary>
+    internal string? InvalidCode { get; } = invalidCode;
 
     /// <summary>Gets <see langword="select"/>, evaluated once per input; its items are the input sequence.</summary>
     internal QueryExpression Select { get; } = select;
