@@ -132,8 +132,8 @@ internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool
     private IXsltInstruction Wrap(IXsltInstruction instruction) =>
         string.Equals(instruction.Name.NamespaceName, XsltInstructionRegistry.Namespace, StringComparison.Ordinal)
         && (
-            instruction.Name.LocalName is "source-document" or "template"
-            || (strict && instruction.Name.LocalName is "accumulator" or "merge")
+            instruction.Name.LocalName is "source-document" or "template" or "merge"
+            || (strict && instruction.Name.LocalName is "accumulator")
         )
             ? new Checked(instruction, this)
             : instruction;
@@ -157,6 +157,11 @@ internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool
             if (ok && streamable && instruction.Name.LocalName is "source-document" && IsStreamable(context.Element))
             {
                 executable = StreamedSourcePlan.Apply(context, executable, registry.IsInstruction);
+            }
+
+            if (ok && streamable && instruction.Name.LocalName is "merge")
+            {
+                executable = StreamedMergePlan.Apply(context, executable, registry.IsInstruction);
             }
 
             if (ok && streamable && executable is XsltTemplateDeclaration declaration)
@@ -198,21 +203,33 @@ internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool
                 case "accumulator":
                     return !IsStreamable(element) || Report(context, element, analyzer.AnalyzeAccumulator(element));
                 default:
-                    var ok = true;
-                    for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
-                    {
-                        if (XsltElementReader.IsXslt(child, "merge-source") && IsStreamable(new XPathNode(child)))
-                        {
-                            ok &= Report(
-                                context,
-                                new XPathNode(child),
-                                StreamAnalysis.NotStreamable("xsl:merge-source is outside the streamable subset")
-                            );
-                        }
-                    }
-
-                    return ok;
+                    return CheckMerge(context, element);
             }
+        }
+
+        // Every source with streamable="yes" must be one that is read while the merge runs, and the merge action must be grounded.
+        private bool CheckMerge(XsltCompileContext context, XPathNode element)
+        {
+            var ok = true;
+            var anyStreamable = false;
+            for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+            {
+                var source = new XPathNode(child);
+                if (!XsltElementReader.IsXslt(child, "merge-source") || !IsStreamable(source))
+                {
+                    continue;
+                }
+
+                anyStreamable = true;
+                ok &=
+                    StreamedMergePlan.TryCheck(source, out _, out var reason)
+                    || Report(context, source, StreamAnalysis.NotStreamable(reason));
+            }
+
+            return (
+                    !anyStreamable
+                    || Report(context, element, StreamedMergePlan.Analyze(element, registry.IsInstruction))
+                ) && ok;
         }
 
         // An invalid use-accumulators list is left to the compile of the instruction, which reports it.

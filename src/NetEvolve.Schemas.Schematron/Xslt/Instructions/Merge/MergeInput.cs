@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Merge;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -13,6 +14,40 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 internal sealed class MergeInput(int source, int count, int width)
 {
+    /// <summary>Reads the next window of a streamed input: the items of the next burst that has any, or <see langword="null"/> at the end.</summary>
+    /// <param name="next">The window.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> when the read failed; the frame holds the problem.</returns>
+    internal delegate QueryStatus WindowReader(out MergeInput? next);
+
+    /// <summary>Gets or sets the reader of the next window of a streamed input, or <see langword="null"/> for an input that is whole.</summary>
+    internal WindowReader? Reader { get; set; }
+
+    /// <summary>Replaces the items and keys of this input by those of its next window.</summary>
+    /// <param name="next">The window.</param>
+    internal void Replace(MergeInput next)
+    {
+        ArgumentNullException.ThrowIfNull(next);
+
+        Items = next.Items;
+        Values = next.Values;
+        Raw = next.Raw;
+    }
+
+    /// <summary>Copies one item with its keys into an input of its own, which stays valid when this input moves on to its next window.</summary>
+    /// <param name="index">The index of the item.</param>
+    internal MergeInput Snapshot(int index)
+    {
+        var copy = new MergeInput(Source, 1, width);
+        copy.Items[0] = Items[index];
+        for (var k = 0; k < width; k++)
+        {
+            copy.Values[k] = Values[(index * width) + k];
+            copy.Raw[k] = Raw[(index * width) + k];
+        }
+
+        return copy;
+    }
+
     /// <summary>Gets the index of the merge source this input belongs to.</summary>
     internal int Source { get; } = source;
 

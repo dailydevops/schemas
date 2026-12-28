@@ -30,6 +30,9 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
 
     private readonly List<string> _appliedModes = [];
 
+    // Inside the body of xsl:for-each-group or xsl:merge-action: the current group and the merge group are grounded values.
+    private StreamBody _body;
+
     /// <summary>Gets the modes that the analyzed constructs apply to streamed nodes.</summary>
     internal IReadOnlyList<string> AppliedModes => _appliedModes;
 
@@ -189,7 +192,7 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
             "text" => Allow(element, "disable-output-escaping") ?? AnalyzeBody(element, context),
             "value-of" => Allow(element, "select", "separator", "disable-output-escaping")
                 ?? Combine(Template(element, "separator", context), ValueOrBody(element, context)),
-            "sequence" => Allow(element, "select") ?? GroundedOrBody(element, context),
+            "sequence" => Allow(element, "select") ?? NodesLeave(element) ?? GroundedOrBody(element, context),
             "copy-of" => Allow(element, "select", "copy-namespaces") ?? Value(element, "select", context),
             "attribute" or "element" or "namespace" or "processing-instruction" or "comment" => Allow(
                 element,
@@ -207,13 +210,35 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
             "for-each" or "iterate" => Allow(element, "select") ?? AnalyzeForEach(element, context),
             "param" or "with-param" or "variable" => Allow(element, "name", "select", "as", "required", "tunnel")
                 ?? GroundedOrBody(element, context),
+            "apply-templates" when _body != StreamBody.None => StreamAnalysis.NotStreamable(
+                "xsl:apply-templates in the body of a group is outside the streamable subset"
+            ),
             "apply-templates" => Allow(element, "select", "mode") ?? AnalyzeApplyTemplates(element, context),
+            "for-each-group" => StreamedSourcePlan.IsSoleInstruction(element)
+                ? AnalyzeGroup(element)
+                : StreamAnalysis.NotStreamable(
+                    "xsl:for-each-group is streamed as the one instruction of xsl:source-document"
+                ),
+            "fork" => StreamedSourcePlan.IsSoleInstruction(element)
+                ? AnalyzeFork(element)
+                : StreamAnalysis.NotStreamable("xsl:fork is streamed as the one instruction of xsl:source-document"),
             "copy" => Allow(element, "copy-namespaces", "inherit-namespaces") ?? AnalyzeBody(element, context),
-            "on-completion" => Allow(element, "select") ?? GroundedOrBody(element, StreamPosture.Grounded),
-            "break" => Allow(element, "select") ?? GroundedOrBody(element, context),
+            "on-completion" => Allow(element, "select")
+                ?? NodesLeave(element)
+                ?? GroundedOrBody(element, StreamPosture.Grounded),
+            "break" => Allow(element, "select") ?? NodesLeave(element) ?? GroundedOrBody(element, context),
             "next-iteration" => Allow(element) ?? AnalyzeBody(element, context),
             _ => StreamAnalysis.NotStreamable($"xsl:{local} is outside the streamable subset"),
         };
+
+    // In the body of a group or merge action, the value of an instruction that returns its select must not hold nodes: they would leave the
+    // instruction with the copies of the ancestors of their burst or document, where the tree has the nodes of one tree.
+    private StreamAnalysis? NodesLeave(XPathNode element) =>
+        _body != StreamBody.None
+        && XsltElementReader.TryGetAttribute(element, "select", out var text)
+        && !StreamabilityAnalyzer.IsAtomicValued(text)
+            ? StreamAnalysis.NotStreamable("the value would hold the nodes of a group")
+            : null;
 
     private static StreamAnalysis? Allow(XPathNode element, params string[] allowed)
     {
@@ -232,9 +257,9 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
     }
 
     // An expression whose items are read and not returned as streamed nodes; an absent attribute reads nothing.
-    private static StreamAnalysis Value(XPathNode element, string attribute, StreamPosture context) =>
+    private StreamAnalysis Value(XPathNode element, string attribute, StreamPosture context) =>
         XsltElementReader.TryGetAttribute(element, attribute, out var text)
-            ? StreamabilityAnalyzer.Atomize(StreamabilityAnalyzer.AnalyzeExpression(text, context))
+            ? StreamabilityAnalyzer.Atomize(StreamabilityAnalyzer.AnalyzeExpression(text, context, _body))
             : Motionless;
 
     private StreamAnalysis ValueOrBody(XPathNode element, StreamPosture context) =>
@@ -243,9 +268,9 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
             : AnalyzeBody(element, context);
 
     // An expression whose value is kept, so it must not hold a streamed node.
-    private static StreamAnalysis Grounded(string text, StreamPosture context)
+    private StreamAnalysis Grounded(string text, StreamPosture context)
     {
-        var result = StreamabilityAnalyzer.AnalyzeExpression(text, context);
+        var result = StreamabilityAnalyzer.AnalyzeExpression(text, context, _body);
         return !result.IsStreamable || result.Posture == StreamPosture.Grounded
             ? result
             : StreamAnalysis.NotStreamable("the value would hold streamed nodes");
@@ -291,7 +316,7 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
             return Motionless;
         }
 
-        var select = StreamabilityAnalyzer.AnalyzeExpression(text, context);
+        var select = StreamabilityAnalyzer.AnalyzeExpression(text, context, _body);
         if (!select.IsStreamable)
         {
             return select;
@@ -318,7 +343,7 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
     private StreamAnalysis AnalyzeApplyTemplates(XPathNode element, StreamPosture context)
     {
         var text = XsltElementReader.TryGetAttribute(element, "select", out var written) ? written : "child::node()";
-        var select = StreamabilityAnalyzer.AnalyzeExpression(text, context);
+        var select = StreamabilityAnalyzer.AnalyzeExpression(text, context, _body);
         if (!select.IsStreamable)
         {
             return select;
@@ -345,6 +370,187 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
         return Combine(StreamAnalysis.Streamable(StreamPosture.Grounded, select.Sweep), AnalyzeBody(element, context));
     }
 
+    /// <summary>
+    /// Analyzes an <c>xsl:for-each-group</c> that is streamed: the grouping decides per item from its start tag, and the body runs over a
+    /// group that has been read, so it is grounded.
+    /// </summary>
+    /// <param name="element">The <c>xsl:for-each-group</c> element.</param>
+    internal StreamAnalysis AnalyzeGroup(XPathNode element)
+    {
+        if (!StreamedGroupPlan.TryCheck(element, out _, out var reason))
+        {
+            return StreamAnalysis.NotStreamable(reason);
+        }
+
+        var select = StreamabilityAnalyzer.AnalyzeExpression(
+            XsltElementReader.TryGetAttribute(element, "select", out var text) ? text : string.Empty,
+            StreamPosture.Striding
+        );
+        if (!select.IsStreamable)
+        {
+            return select;
+        }
+
+        var grouping = AnalyzeGrouping(element);
+        if (!grouping.IsStreamable)
+        {
+            return grouping;
+        }
+
+        var saved = _body;
+        _body = StreamBody.Group;
+        try
+        {
+            var body = AnalyzeBody(element, StreamPosture.Grounded);
+            return body.IsStreamable ? StreamAnalysis.Streamable(StreamPosture.Grounded, StreamSweep.Consuming) : body;
+        }
+        finally
+        {
+            _body = saved;
+        }
+    }
+
+    // The key of group-adjacent reads nothing beyond the item; a pattern is a motionless streamable pattern.
+    private static StreamAnalysis AnalyzeGrouping(XPathNode element)
+    {
+        if (XsltElementReader.TryGetAttribute(element, "group-adjacent", out var key))
+        {
+            var value = StreamabilityAnalyzer.Atomize(
+                StreamabilityAnalyzer.AnalyzeExpression(key, StreamPosture.Striding)
+            );
+            return !value.IsStreamable || value.Sweep == StreamSweep.Motionless
+                ? value
+                : StreamAnalysis.NotStreamable("the grouping key reads beyond its item");
+        }
+
+        return
+            XsltElementReader.TryGetAttribute(element, "group-starting-with", out var pattern)
+            || XsltElementReader.TryGetAttribute(element, "group-ending-with", out pattern)
+            ? StreamabilityAnalyzer.AnalyzePattern(pattern)
+            : StreamAnalysis.NotStreamable("xsl:for-each-group has no grouping attribute");
+    }
+
+    /// <summary>
+    /// Analyzes the <c>xsl:merge-action</c> of a merge that reads streamed sources: the merge group holds items of different documents,
+    /// which have been read when the action runs, so the action is grounded.
+    /// </summary>
+    /// <param name="action">The <c>xsl:merge-action</c> element.</param>
+    internal StreamAnalysis AnalyzeMergeAction(XPathNode action)
+    {
+        if (StreamedSourcePlan.Mentions(action, "accumulator-"))
+        {
+            return StreamAnalysis.NotStreamable("accumulators are outside the streamable subset of xsl:merge-action");
+        }
+
+        var saved = _body;
+        _body = StreamBody.Merge;
+        try
+        {
+            return AnalyzeBody(action, StreamPosture.Grounded);
+        }
+        finally
+        {
+            _body = saved;
+        }
+    }
+
+    /// <summary>Analyzes a merge key of a streamed source: it reads nothing beyond its item.</summary>
+    /// <param name="key">The <c>xsl:merge-key</c> element.</param>
+    internal static StreamAnalysis AnalyzeMergeKey(XPathNode key)
+    {
+        if (!XsltElementReader.TryGetAttribute(key, "select", out var select))
+        {
+            return StreamAnalysis.NotStreamable("a merge key without select is outside the streamable subset");
+        }
+
+        for (var child = key.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (
+                child.Kind == XmlNodeKind.Element
+                || (child.Kind == XmlNodeKind.Text && !XsltElementReader.IsWhitespace(child.StringValue))
+            )
+            {
+                return StreamAnalysis.NotStreamable("a merge key with content is outside the streamable subset");
+            }
+        }
+
+        // The position of an item in its input, the size of the input, and the accumulators of a burst are not those of the whole input.
+        if (
+            StreamedSourcePlan.Mentions(key, "accumulator-")
+            || StreamedSourcePlan.Mentions(key, "position")
+            || StreamedSourcePlan.Mentions(key, "last")
+        )
+        {
+            return StreamAnalysis.NotStreamable("a merge key must not use accumulators, position(), or last()");
+        }
+
+        var value = StreamabilityAnalyzer.Atomize(
+            StreamabilityAnalyzer.AnalyzeExpression(select, StreamPosture.Striding)
+        );
+        return !value.IsStreamable || value.Sweep == StreamSweep.Motionless
+            ? value
+            : StreamAnalysis.NotStreamable("the merge key reads beyond its item");
+    }
+
+    /// <summary>
+    /// Analyzes an <c>xsl:fork</c> that is streamed: every branch is a fold (<c>xsl:sequence</c>) or a streamed
+    /// <c>xsl:for-each-group</c>, and the branches read the stream together.
+    /// </summary>
+    /// <param name="element">The <c>xsl:fork</c> element.</param>
+    internal StreamAnalysis AnalyzeFork(XPathNode element)
+    {
+        if (!element.Node.FirstAttribute.IsEmpty)
+        {
+            return StreamAnalysis.NotStreamable("the attributes of xsl:fork are outside the streamable subset");
+        }
+
+        var branches = 0;
+        for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Text && !XsltElementReader.IsWhitespace(child.StringValue))
+            {
+                return StreamAnalysis.NotStreamable("xsl:fork holds text");
+            }
+
+            if (child.Kind != XmlNodeKind.Element || XsltElementReader.IsXslt(child, "fallback"))
+            {
+                continue;
+            }
+
+            var branch = new XPathNode(child);
+            StreamAnalysis result;
+            if (XsltElementReader.IsXslt(child, "for-each-group"))
+            {
+                result = AnalyzeGroup(branch);
+            }
+            else if (
+                XsltElementReader.IsXslt(child, "sequence")
+                && XsltStreamedFoldExecutable.TryParse(branch, out var isValueOf, out _, out _, out _)
+                && !isValueOf
+            )
+            {
+                result = Motionless;
+            }
+            else
+            {
+                result = StreamAnalysis.NotStreamable(
+                    "a branch of xsl:fork must be a fold of a path of child elements or a streamed xsl:for-each-group"
+                );
+            }
+
+            if (!result.IsStreamable)
+            {
+                return result;
+            }
+
+            branches++;
+        }
+
+        return branches > 0
+            ? StreamAnalysis.Streamable(StreamPosture.Grounded, StreamSweep.Consuming)
+            : StreamAnalysis.NotStreamable("xsl:fork has no branch");
+    }
+
     private StreamAnalysis AnalyzeLiteralElement(XPathNode element, StreamPosture context)
     {
         var total = Motionless;
@@ -368,11 +574,11 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
         return Combine(total, AnalyzeBody(element, context));
     }
 
-    private static StreamAnalysis Template(XPathNode element, string attribute, StreamPosture context) =>
+    private StreamAnalysis Template(XPathNode element, string attribute, StreamPosture context) =>
         XsltElementReader.TryGetAttribute(element, attribute, out var text) ? TemplateText(text, context) : Motionless;
 
     // The expressions of an attribute value template.
-    private static StreamAnalysis TemplateText(string text, StreamPosture context)
+    private StreamAnalysis TemplateText(string text, StreamPosture context)
     {
         var total = Motionless;
         for (var i = 0; i < text.Length && total.IsStreamable; i++)
@@ -397,7 +603,7 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
             var source = text.Substring(i + 1, end - i - 1);
             total = Combine(
                 total,
-                StreamabilityAnalyzer.Atomize(StreamabilityAnalyzer.AnalyzeExpression(source, context))
+                StreamabilityAnalyzer.Atomize(StreamabilityAnalyzer.AnalyzeExpression(source, context, _body))
             );
             i = end;
         }

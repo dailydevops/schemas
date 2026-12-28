@@ -17,6 +17,8 @@ internal sealed class XsltFallbackExecutable : XsltExecutable, IXsltSlotReader, 
         SlotEnd = slotEnd;
     }
 
+    internal XsltBodyExecutable Body => _bodies;
+
     /// <inheritdoc />
     public ReadOnlySpan<int> ReferencedSlots => _bodies.ReferencedSlots;
 

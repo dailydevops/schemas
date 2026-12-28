@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Grouping;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -110,6 +111,23 @@ internal static class StreamedSourcePlan
             return TryPlanApply(apply, child, out depth) ? apply : null;
         }
 
+        if (single is XsltForEachGroupExecutable group)
+        {
+            return
+                XsltElementReader.IsXslt(child.Node, "for-each-group")
+                && group.CanStream
+                && StreamedGroupPlan.TryCheck(child, out depth, out _)
+                ? group
+                : null;
+        }
+
+        if (single is XsltFallbackExecutable fork)
+        {
+            return XsltElementReader.IsXslt(child.Node, "fork")
+                ? XsltStreamedForkExecutable.TryCreate(context, fork, child, out depth)
+                : null;
+        }
+
         var isLoop = single switch
         {
             XsltForEachExecutable => XsltElementReader.IsXslt(child.Node, "for-each"),
@@ -168,6 +186,17 @@ internal static class StreamedSourcePlan
         }
 
         return false;
+    }
+
+    /// <summary>Whether the element is the one instruction of an <c>xsl:source-document</c>, the only place where it is streamed.</summary>
+    /// <param name="element">The element.</param>
+    internal static bool IsSoleInstruction(XPathNode element)
+    {
+        var parent = element.Node.Parent;
+        return !parent.IsEmpty
+            && XsltElementReader.IsXslt(parent, "source-document")
+            && TryGetOnlyChild(new XPathNode(parent), out var only)
+            && only.Node == element.Node;
     }
 
     private static bool TryGetOnlyChild(XPathNode element, out XPathNode only)
