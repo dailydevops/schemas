@@ -1,3 +1,1 @@
 misc-CombinedErrorCodes/XQST0093a
-misc-CombinedErrorCodes/XQST0125_1
-misc-CombinedErrorCodes/XQST0125_2
