@@ -23,7 +23,7 @@ public class DirectConstructorGapTests
 
     // A bad xml:base value is escaped and made absolute (QT3 XQST0046_01).
     [Test]
-    public async Task BaseUri_OfABadXmlBase_IsAnAcceptedOutcome()
+    public async Task BaseUri_OfABadXmlBase_IsEscapedAndMadeAbsolute()
     {
         var context = XPathStaticContext.Default.ToBuilder().WithBaseUri(new Uri("file:///suite/misc/c.xml")).Build();
         var (value, code) = Eval("string(base-uri(<a xml:base=\"%gg\"/>))", context);
