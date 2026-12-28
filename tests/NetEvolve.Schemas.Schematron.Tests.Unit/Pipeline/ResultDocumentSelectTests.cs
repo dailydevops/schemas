@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
-/// <summary>The XSLT 4.0 <c>select</c> attribute of <c>xsl:result-document</c> (#2906).</summary>
+/// <summary>The XSLT 4.0 <see langword="select"/> attribute of <c>xsl:result-document</c> (#2906).</summary>
 public class ResultDocumentSelectTests
 {
     private sealed class RecordingWriter : ISchematronResultDocumentWriter

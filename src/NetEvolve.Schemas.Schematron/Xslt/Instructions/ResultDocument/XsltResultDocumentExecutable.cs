@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>xsl:result-document</c>: builds a document from the content in a private tree, or evaluates the XSLT 4.0 <c>select</c>
+/// <c>xsl:result-document</c>: builds a document from the content in a private tree, or evaluates the XSLT 4.0 <see langword="select"/>
 /// attribute, and hands the raw result to the result channel of the frame.
 /// The result of the instruction is the empty sequence.
 /// </summary>
