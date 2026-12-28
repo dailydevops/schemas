@@ -27,6 +27,12 @@ internal sealed partial class StreamingValidator
             declared = SelectAlternative(frame, table, declared!);
         }
 
+        if (frame.TypedRoot && RootType is { } rootType)
+        {
+            // A built-in ID, IDREF, or ENTITY type can be the only reason for a listener, as for an xsi:type of such a type.
+            DemandListeners(rootType.Name);
+        }
+
         var type = declared;
         var typeIndex = FindXsiAttribute(TypeAttribute);
         if (typeIndex >= 0)

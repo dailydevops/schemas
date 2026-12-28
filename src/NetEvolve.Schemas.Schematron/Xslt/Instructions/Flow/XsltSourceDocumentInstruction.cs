@@ -22,7 +22,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// Limitations: <c>streamable</c> is read and ignored, because the package has no streaming engine and no streamability analysis (#31);
 /// <c>use-accumulators</c> is the unsupported construct error, and <c>validation</c> together with <c>type</c> is XTSE1505. <c>type</c>
 /// needs <c>xslt4</c> and exactly one <c>xsl:import-schema</c> without a <c>role</c>; it validates the document element against that type
-/// (XTTE1540; XTTE1550 for a document node of the wrong shape is not told apart), a type that the schema does not define is XTSE1520, and
+/// (XTTE1540), a type that the schema does not define is XTSE1520, and
 /// <c>xs:untyped</c> is <c>validation="strip"</c> while <c>xs:untypedAtomic</c> is unsupported. <c>validation</c> with <c>preserve</c> or <c>strip</c> has no effect on a freshly loaded document; <c>strict</c> and
 /// <c>lax</c> need <c>xslt4</c> and exactly one <c>xsl:import-schema</c> without a <c>role</c>, and an invalid document is XTTE1510 or
 /// XTTE1515 (XTTE1512 is not told apart). Under <c>xslt4</c> the six load
@@ -213,13 +213,8 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
             !XsltItemTypeInstruction.TryExpandName(element, trimmed, out name, out var failure, "the type attribute")
         )
         {
-            XsltProblems.Report(
-                context.Problems,
-                failure.Code,
-                failure.Message,
-                element,
-                failure.Constraint ?? "XTSE1520"
-            );
+            // Whatever is wrong with the name (no EQName, an unbound prefix), the draft makes it the static error XTSE1520.
+            XsltProblems.Report(context.Problems, failure.Code, $"{failure.Message} (XTSE1520)", element, "XTSE1520");
             return false;
         }
 

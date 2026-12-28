@@ -13,9 +13,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// <para>
 /// Errors: XPTY0004 for a key without a namespace that the function does not know, for a key that is no string or <c>xs:QName</c>, and for
-/// a value of the wrong type, including a <c>strip-space</c> value outside <c>all</c>, <c>none</c>, and <c>conditional</c>. FODC0009 for the
-/// <c>xsd-validation</c> mode <c>type …</c>, which the loader does not support, and FODC0008 for a value that is no mode. <c>strict</c>
-/// and <c>lax</c> are read into the options; the load decides whether a validator can honor them.
+/// a value of the wrong type, including a <c>strip-space</c> value outside <c>all</c>, <c>none</c>, and <c>conditional</c>. FODC0008 for an
+/// <c>xsd-validation</c> value that is no mode: the modes are <c>skip</c>, <c>strict</c>, <c>lax</c>, and <c>type Q{uri}local</c> (not the types
+/// <c>xs:untyped</c> and <c>xs:untypedAtomic</c>, which request no validation). The modes are read into the options; the load decides
+/// whether a validator can honor them (FODC0009) and whether a type exists (FODC0008).
 /// </para>
 /// <para>
 /// Limitations: a key that is an <c>xs:QName</c> in a namespace is ignored, as the option conventions allow. <c>stable</c> is accepted with
@@ -30,7 +31,7 @@ internal static class DocumentLoadOptionReader
     /// <param name="forDocument"><see langword="true"/> for <c>document()</c>, which also knows <c>base-uri</c> and <c>schema</c>.</param>
     /// <param name="baseUri">The value of <c>base-uri</c>, <see langword="null"/> when it is absent.</param>
     /// <returns>The options.</returns>
-    /// <exception cref="XPathException">A key or a value is invalid (XPTY0004), or <c>xsd-validation</c> names a type (FODC0009).</exception>
+    /// <exception cref="XPathException">A key or a value is invalid (XPTY0004), or <c>xsd-validation</c> is no mode (FODC0008).</exception>
     internal static XPathDocumentLoadOptions Read(XdmMap map, bool forDocument, out string? baseUri)
     {
         ArgumentNullException.ThrowIfNull(map);
