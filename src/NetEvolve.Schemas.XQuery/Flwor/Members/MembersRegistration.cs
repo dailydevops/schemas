@@ -84,6 +84,13 @@ internal static class MembersRegistration
 
                 var source = parser.ParseNestedExprSingle();
                 var location = parser.SpanFrom(bindingStart);
+                if (kind is null && Destructuring.DeclaredTypeCoercion.Takes(type))
+                {
+                    // XQuery 4.0: the declared type of an item coerces each item (see DeclaredTypeCoercion).
+                    source = Destructuring.DeclaredTypeCoercion.ForItems(source, type);
+                    type = null;
+                }
+
                 var binding = new VariableBinding(
                     location,
                     name,
