@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
 using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 
 /// <summary>The file system writer of <c>xsl:result-document</c>: nothing outside the root, no links, no overwrite by default (#2717).</summary>
@@ -25,35 +26,40 @@ public sealed class SandboxedFileSystemResultDocumentWriterTests : IDisposable
         writer.Write(new SchematronResultDocument(path, "text", System.Text.Encoding.UTF8.GetBytes(text)), default);
 
     [Test]
-    public async Task Write_CreatesTheDirectoriesAndTheFile()
+    public async Task Write_CreatesTheDirectoriesAndTheFile(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         Write(new SandboxedFileSystemResultDocumentWriter(_root), "a/b/out.txt");
 
-        _ = await Assert.That(await File.ReadAllTextAsync(Path.Combine(_root, "a", "b", "out.txt"))).IsEqualTo("new");
+        var text = await File.ReadAllTextAsync(Path.Combine(_root, "a", "b", "out.txt"), cancellationToken);
+
+        _ = await Assert.That(text).IsEqualTo("new");
         _ = await Assert.That(Directory.GetFiles(Path.Combine(_root, "a", "b")).Length).IsEqualTo(1);
     }
 
     [Test]
-    public async Task Write_OverAnExistingFile_IsRefusedByDefault()
+    public async Task Write_OverAnExistingFile_IsRefusedByDefault(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var path = Path.Combine(_root, "out.txt");
-        await File.WriteAllTextAsync(path, "old");
+        await File.WriteAllTextAsync(path, "old", cancellationToken);
         var writer = new SandboxedFileSystemResultDocumentWriter(_root);
 
         _ = await Assert.That(() => Write(writer, "out.txt")).Throws<IOException>();
-        _ = await Assert.That(await File.ReadAllTextAsync(path)).IsEqualTo("old");
+        _ = await Assert.That(await File.ReadAllTextAsync(path, cancellationToken)).IsEqualTo("old");
         _ = await Assert.That(Directory.GetFiles(_root).Length).IsEqualTo(1);
     }
 
     [Test]
-    public async Task Write_WithAllowOverwrite_Replaces()
+    public async Task Write_WithAllowOverwrite_Replaces(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var path = Path.Combine(_root, "out.txt");
-        await File.WriteAllTextAsync(path, "old");
+        await File.WriteAllTextAsync(path, "old", cancellationToken);
 
         Write(new SandboxedFileSystemResultDocumentWriter(_root, allowOverwrite: true), "out.txt");
 
-        _ = await Assert.That(await File.ReadAllTextAsync(path)).IsEqualTo("new");
+        _ = await Assert.That(await File.ReadAllTextAsync(path, cancellationToken)).IsEqualTo("new");
     }
 
     [Test]
@@ -85,15 +91,16 @@ public sealed class SandboxedFileSystemResultDocumentWriterTests : IDisposable
     }
 
     [Test]
-    public async Task Write_OverAFileLink_IsRefused()
+    public async Task Write_OverAFileLink_IsRefused(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var target = Path.Combine(_outside, "target.txt");
-        await File.WriteAllTextAsync(target, "old");
+        await File.WriteAllTextAsync(target, "old", cancellationToken);
         Link(Path.Combine(_root, "out.txt"), target, directory: false);
         var writer = new SandboxedFileSystemResultDocumentWriter(_root, allowOverwrite: true);
 
         _ = await Assert.That(() => Write(writer, "out.txt")).Throws<IOException>();
-        _ = await Assert.That(await File.ReadAllTextAsync(target)).IsEqualTo("old");
+        _ = await Assert.That(await File.ReadAllTextAsync(target, cancellationToken)).IsEqualTo("old");
     }
 
     [Test]

@@ -19,6 +19,7 @@ public class ResultDocumentWriterTests
 
         public void Write(in SchematronResultDocument document, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (Failure is not null)
             {
                 throw Failure;
@@ -229,10 +230,8 @@ public class ResultDocumentWriterTests
     }
 
     [Test]
-    public async Task Constructor_WithAnUnsafePath_Throws()
-    {
+    public async Task Constructor_WithAnUnsafePath_Throws() =>
         _ = await Assert
             .That(() => new SchematronResultDocument("../x", "xml", ReadOnlyMemory<byte>.Empty))
             .Throws<ArgumentException>();
-    }
 }
