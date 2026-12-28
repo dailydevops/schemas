@@ -551,25 +551,15 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     private static bool StartsAtXNode(XPathEvaluationContext context) =>
         context.Focus.Value is null && (context.ContextItem is not { } item || item.IsNode);
 
+    // A context value is never a singleton (a single item is the context item), so the span is always available.
     private void EvaluateOverContextValue(
         XPathEvaluationContext context,
         XdmSequence contextValue,
         ref XdmItemList results
     )
     {
-        if (contextValue.TryGetSpan(out var items))
-        {
-            _steps[0].EvaluateOver(context, items, ref results, 0);
-            return;
-        }
-
-        var copy = new XdmItem[contextValue.Count];
-        for (var i = 0; i < copy.Length; i++)
-        {
-            copy[i] = contextValue[i];
-        }
-
-        _steps[0].EvaluateOver(context, copy, ref results, 0);
+        _ = contextValue.TryGetSpan(out var items);
+        _steps[0].EvaluateOver(context, items, ref results, 0);
     }
 
     // The start of an absolute path: the root of the tree of an XNode, which has to be a document node; of a JNode, the root of its tree; of a map or an array,
