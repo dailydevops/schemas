@@ -138,9 +138,34 @@ internal static class StreamabilityAnalyzer
         return TryParse(text, out var tree, out var failure) ? new Walker(true).AnalyzePattern(tree!) : failure;
     }
 
+    // A call of fn:count, sum, avg, min, max, exists, empty, or head with one argument, and the text of that argument.
+    internal static bool TryGetFold(string text, out string name, out string argument)
+    {
+        name = argument = string.Empty;
+        var source = text.Trim();
+        if (
+            !TryParse(source, out var tree, out _)
+            || tree is not FunctionCall { Arguments.Count: 1 } call
+            || call.Name is not { Prefix: null, NamespaceUri: null }
+            || !(Folds.Contains(call.Name.LocalName) || call.Name.LocalName == "head")
+            // Nothing but the name stands before the parenthesis, so the argument is the text between the outer pair.
+            || !source.StartsWith(call.Name.LocalName, StringComparison.Ordinal)
+            || source[source.Length - 1] != ')'
+        )
+        {
+            return false;
+        }
+
+        name = call.Name.LocalName;
+        var open = source.AsSpan().IndexOf('(');
+        argument = source.Substring(open + 1, source.Length - open - 2);
+        return true;
+    }
+
     // Whether the select of a loop or copy can be evaluated burst by burst: child steps with name tests and the predicates of a
-    // streamable pattern, possibly inside snapshot() or copy-of(). The depth is the number of steps.
-    internal static bool TryGetBurstDepth(string text, out int depth)
+    // streamable pattern, possibly inside snapshot() or copy-of(). The depth is the number of steps. The argument of a fold may
+    // end in an attribute step, which adds nothing to the depth.
+    internal static bool TryGetBurstDepth(string text, out int depth, bool allowAttribute = false)
     {
         depth = 0;
         if (!TryParse(text, out var tree, out _))
@@ -163,6 +188,11 @@ internal static class StreamabilityAnalyzer
         }
 
         var count = path?.Steps.Count ?? 1;
+        if (allowAttribute && count > 1 && path!.Steps[count - 1] is AxisStep { Axis: Axis.Attribute, Test: NameTest })
+        {
+            count--;
+        }
+
         for (var i = 0; i < count; i++)
         {
             if ((path?.Steps[i] ?? tree) is not AxisStep { Axis: Axis.Child, Test: NameTest })
@@ -518,6 +548,12 @@ internal static class StreamabilityAnalyzer
             if (Folds.Contains(name))
             {
                 return AnalyzeFold(name, arguments, focus);
+            }
+
+            // head() passes on the first node of its argument, so it keeps the posture.
+            if (name == "head" && arguments.Count == 1)
+            {
+                return Analyze(arguments[0], focus);
             }
 
             if (NodeNames.Contains(name))

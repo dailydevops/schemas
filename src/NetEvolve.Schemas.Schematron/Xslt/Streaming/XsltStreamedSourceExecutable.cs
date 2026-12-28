@@ -8,7 +8,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Streaming.Interop;
 
 /// <summary>
 /// A streamed <c>xsl:source-document</c> (#2509): the one instruction of its constructor runs over the bursts of the document. A loop
-/// takes the items of every burst; any other instruction (<c>xsl:copy-of</c>) runs once per burst. The tree executable of the
+/// or a fold takes the items of every burst; any other instruction (<c>xsl:copy-of</c>) runs once per burst. The tree executable of the
 /// instruction runs instead when the document cannot be streamed: a run without streaming, or a reference with a fragment identifier
 /// or one that does not resolve, so that its result and errors stay those of the tree evaluation.
 /// </summary>
@@ -24,7 +24,8 @@ internal sealed class XsltStreamedSourceExecutable(
     public ReadOnlySpan<int> ReferencedSlots => ((IXsltSlotReader)tree).ReferencedSlots;
 
     /// <inheritdoc />
-    public int SlotEnd => ((IXsltLocalSlots)tree).SlotEnd;
+    public int SlotEnd =>
+        Math.Max(((IXsltLocalSlots)tree).SlotEnd, instruction is IXsltLocalSlots locals ? locals.SlotEnd : 0);
 
     /// <inheritdoc />
     internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)
