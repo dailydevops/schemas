@@ -277,6 +277,20 @@ public class DocumentFunctionRunTests
     }
 
     [Test]
+    public async Task UnparsedTextAndGenerateId_UnderXslt4_AreAvailable()
+    {
+        var files = new FakeResources().Add("file:///schemas/list.txt", "one two");
+
+        var result = Run(
+            "unparsed-text('list.txt') = 'one two' and unparsed-text-available('list.txt') and generate-id() != ''",
+            files,
+            binding: "xslt4"
+        );
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
     public async Task UnparsedText_OfAMissingResource_IsFOUT1170()
     {
         var result = Run("unparsed-text('missing.txt')", Files());
