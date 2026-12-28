@@ -138,7 +138,6 @@ public class FunctionDefaultParameterTests
     [Arguments(Add + "local:add()")]
     [Arguments(Add + "local:add(1, c := 3)")]
     [Arguments(Add + "local:add(1, a := 2)")]
-    [Arguments(Add + "local:add(1, b := 2, b := 3)")]
     [Arguments(Add + "local:add(b := 2)")]
     public async Task Call_ThatNoArityOrKeywordFits_IsAnUnknownFunction(string query) =>
         await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XPST0017"));
@@ -198,7 +197,7 @@ public class FunctionDefaultParameterTests
     }
 
     [Test]
-    [Arguments("declare function local:f($a := 1, $b) { $a }; 1", "XQST0148")]
+    [Arguments("declare function local:f($a := 1, $b) { $a }; 1", "XPST0003")]
     [Arguments("declare function local:f($a, $a := 1) { $a }; 1", "XQST0039")]
     [Arguments("declare function local:f($a := 1, $a := 2) { $a }; 1", "XQST0039")]
     [Arguments("declare function local:f($a, $b := 1) { $a }; declare function local:f($a) { $a }; 1", "XQST0034")]

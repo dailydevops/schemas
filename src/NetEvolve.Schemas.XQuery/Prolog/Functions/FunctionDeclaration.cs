@@ -67,6 +67,23 @@ internal sealed class FunctionDeclaration : PrologDeclaration
     /// <summary>Gets the function body, <see langword="null"/> for an external function.</summary>
     public Expression? Body { get; }
 
+    /// <summary>Gets a value indicating whether a parameter has a default value (XQuery 4.0).</summary>
+    public bool HasDefaults
+    {
+        get
+        {
+            foreach (var parameter in Parameters)
+            {
+                if (!parameter.IsRequired)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     /// <summary>Gets a value indicating whether the function is implemented outside the query.</summary>
     public bool IsExternal => Body is null;
 }

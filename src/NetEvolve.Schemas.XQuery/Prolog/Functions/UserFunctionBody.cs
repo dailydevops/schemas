@@ -18,4 +18,10 @@ internal sealed class UserFunctionBody
 
     /// <summary>Gets the host variable slots and the functions that the body reads.</summary>
     public HashSet<object> References { get; } = [];
+
+    /// <summary>
+    /// Gets or sets the compiled default value of each parameter, one entry per declared parameter (<see langword="null"/> for a required one), or
+    /// <see langword="null"/> when the function has no default value.
+    /// </summary>
+    public XPathExpression?[]? Defaults { get; set; }
 }
