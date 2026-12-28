@@ -180,17 +180,6 @@ app-spec-examples/fo-test-fn-parse-csv-013
 app-spec-examples/fo-test-fn-parse-csv-014
 app-spec-examples/fo-test-fn-parse-csv-015
 app-spec-examples/fo-test-fn-parse-csv-016
-app-spec-examples/fo-test-fn-parse-integer-001
-app-spec-examples/fo-test-fn-parse-integer-002
-app-spec-examples/fo-test-fn-parse-integer-003
-app-spec-examples/fo-test-fn-parse-integer-004
-app-spec-examples/fo-test-fn-parse-integer-005
-app-spec-examples/fo-test-fn-parse-integer-006
-app-spec-examples/fo-test-fn-parse-integer-007
-app-spec-examples/fo-test-fn-parse-integer-008
-app-spec-examples/fo-test-fn-parse-integer-009
-app-spec-examples/fo-test-fn-parse-integer-010
-app-spec-examples/fo-test-fn-parse-integer-011
 app-spec-examples/fo-test-fn-parse-json-004
 app-spec-examples/fo-test-fn-parse-json-009
 app-spec-examples/fo-test-fn-parse-uri-001
