@@ -43,7 +43,7 @@ internal sealed class DirectOtherNode : DirectNestedNode
             using var sink = new XQueryConstructionSink(
                 names,
                 XQueryConstructionOptions.Default,
-                context.WorkBudget,
+                context,
                 context.Limits.MaxSequenceSize,
                 null
             );
