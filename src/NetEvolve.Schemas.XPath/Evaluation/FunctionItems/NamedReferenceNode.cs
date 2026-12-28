@@ -31,6 +31,6 @@ internal sealed class NamedReferenceNode : ExecutableNode
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return XdmSequence.Create(XdmItem.FromFunction(new NamedFunction(_function, _signature, context.Focus)));
+        return XdmSequence.Create(XdmItem.FromFunction(NamedFunction.Create(_function, _signature, context)));
     }
 }

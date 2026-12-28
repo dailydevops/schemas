@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// context-dependent function such as <c>fn:position</c> reads the same focus however late it is called.
 /// </summary>
 /// <remarks>The result of the signature is the result type that the registration of the function declares for the arity. Limitation: a function without a declaration takes the result from <see cref="BuiltInResultTypes"/>, and <c>item()*</c> when that does not list it either (see <see cref="FunctionSignature"/>).</remarks>
-internal sealed class NamedFunction : XdmFunction
+internal class NamedFunction : XdmFunction
 {
     private readonly XPathFunction _function;
     private readonly XPathFocus _focus;
@@ -31,6 +31,26 @@ internal sealed class NamedFunction : XdmFunction
         _function = function;
         _focus = focus;
     }
+
+    /// <summary>
+    /// Gets the host slots that the function reads, as they were when the item was created; nothing unless a module provider is in
+    /// force. Only <see cref="CapturingNamedFunction"/> holds them, so that every other function item does not pay for the field.
+    /// </summary>
+    private protected virtual CapturedSlots Slots => default;
+
+    /// <summary>Creates the function item, which keeps the host slots of the context when a module provider is in force.</summary>
+    /// <param name="function">The function.</param>
+    /// <param name="signature">The signature, see <see cref="SignatureOf"/>.</param>
+    /// <param name="context">The evaluation context that creates the item; its focus is the one the function runs with.</param>
+    /// <returns>The function item.</returns>
+    public static NamedFunction Create(
+        XPathFunction function,
+        FunctionSignature signature,
+        XPathEvaluationContext context
+    ) =>
+        context.ModuleProvider is null
+            ? new NamedFunction(function, signature, context.Focus)
+            : new CapturingNamedFunction(function, signature, context.Focus, CapturedSlots.Of(context));
 
     /// <summary>Describes the signature of a library function of a given arity from its declared parameter types.</summary>
     /// <param name="function">The function.</param>
@@ -89,6 +109,7 @@ internal sealed class NamedFunction : XdmFunction
 
         var previous = context.Focus;
         context.RestoreFocus(_focus);
+        using var slots = Slots.Enter(context);
         try
         {
             return _function.Call(context, arguments);

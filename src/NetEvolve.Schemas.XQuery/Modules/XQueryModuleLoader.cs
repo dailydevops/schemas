@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -232,6 +233,9 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
             FrameDepth = parent.FrameDepth,
             ModuleProvider = this,
         };
+
+        // The modules and the caller read from one pool, so a resource counts once against the limit of the evaluation and a document is one node everywhere.
+        child.Host.Documents = DocumentPool.For(parent);
         foreach (var collection in parent.AvailableCollections)
         {
             child.AvailableCollections[collection.Key] = collection.Value;
