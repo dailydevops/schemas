@@ -2,7 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Flwor.GroupBy;
 
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
-/// <summary>One grouping spec of a <c>group by</c> clause (XQuery 3.0, section 3.12.4): the grouping variable, its key expression, an optional type declaration, and an optional collation.</summary>
+/// <summary>One grouping spec of a <c>group by</c> clause (XQuery 3.0, section 3.10.7): the grouping variable, its key expression, an optional type declaration, and an optional collation.</summary>
 internal sealed class GroupingSpec
 {
     /// <summary>Initializes a new instance of the <see cref="GroupingSpec"/> class.</summary>

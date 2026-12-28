@@ -3,17 +3,14 @@ namespace NetEvolve.Schemas.XQuery.Flwor.GroupBy;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
-using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Errors;
-using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
-using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Flwor.Core;
 
 /// <summary>
-/// A <c>group by</c> clause (XQuery 3.0, section 3.12.4): <c>group by $k := expr, ...</c>. It groups the tuples of the stream before it by the keys of its grouping variables,
+/// A <c>group by</c> clause (XQuery 3.0, section 3.10.7): <c>group by $k := expr, ...</c>. It groups the tuples of the stream before it by the keys of its grouping variables,
 /// binds the grouping variables to the keys, and rebinds every other variable of the tuple to the concatenation of its values in the tuples of the group.
 /// </summary>
 internal sealed class GroupByClause : FlworCoreClause
@@ -65,6 +62,35 @@ internal sealed class GroupByClause : FlworCoreClause
     }
 
     /// <inheritdoc />
+    /// <remarks>A spec with an expression is a binding clause before the clause (XQuery 3.0, section 3.10.7), so the clause that remains names variables only.</remarks>
+    public override void Flatten(List<FlworCoreClause> into)
+    {
+        var plain = new List<GroupingSpec>(Specs.Count);
+        foreach (var spec in Specs)
+        {
+            if (!spec.BindsKey)
+            {
+                plain.Add(spec);
+                continue;
+            }
+
+            into.Add(new GroupKeyClause(spec));
+            plain.Add(
+                new GroupingSpec(
+                    spec.Location,
+                    spec.Name,
+                    null,
+                    new VariableReference(spec.Name.Location, spec.Name),
+                    false,
+                    spec.Collation
+                )
+            );
+        }
+
+        into.Add(new GroupByClause(Location, plain));
+    }
+
+    /// <inheritdoc />
     public override FlworStage Lower(LoweringContext context, Func<FlworStage> lowerRest) =>
         Lower(context, lowerRest, []);
 
@@ -78,18 +104,6 @@ internal sealed class GroupByClause : FlworCoreClause
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(lowerRest);
         ArgumentNullException.ThrowIfNull(preceding);
-
-        // The keys see the variables before the clause only, so they are lowered before the grouping variables are declared.
-        var keys = new ExecutableNode?[Specs.Count];
-        var types = new SequenceTypeMatcher?[keys.Length];
-        var collations = new XPathCollation[keys.Length];
-        for (var i = 0; i < keys.Length; i++)
-        {
-            var spec = Specs[i];
-            keys[i] = spec.BindsKey ? context.Lower(spec.Key) : null;
-            types[i] = spec.Type is null ? null : SequenceTypeMatcher.Create(spec.Type, context.StaticContext);
-            collations[i] = FlworCollations.Resolve(context, spec.Collation, spec.Location);
-        }
 
         // The variables of the tuple stream: what the clauses before this one bind, a name bound twice being one variable, the innermost.
         var tuple = new List<XPathQName>();
@@ -105,62 +119,37 @@ internal sealed class GroupByClause : FlworCoreClause
             }
         }
 
-        var scopes = new List<LoweringContext.VariableScope>(keys.Length);
-        try
+        var specs = new GroupByStage.Spec[Specs.Count];
+        var grouping = new XPathQName[specs.Length];
+        for (var i = 0; i < specs.Length; i++)
         {
-            var grouping = new XPathQName[keys.Length];
-            for (var i = 0; i < grouping.Length; i++)
+            var spec = Specs[i];
+            try
             {
-                scopes.Add(context.DeclareVariable(Specs[i].Name));
-                grouping[i] = context.ResolveVariable(Specs[i].Name);
+                grouping[i] = context.ResolveVariable(spec.Name);
+            }
+            catch (XPathException failure) when (failure.Diagnostic.QName.Equals(XPathErrorCodes.XPST0008))
+            {
+                throw NotInScope(spec);
             }
 
-            // A name that occurs in several specs is one variable: the last spec with an expression gives the key of every spec of that name, because the clause
-            // binds the expressions first and then groups by the variables.
-            var sources = new int[keys.Length];
-            for (var i = 0; i < sources.Length; i++)
-            {
-                sources[i] = i;
-                for (var j = 0; j < sources.Length; j++)
-                {
-                    if (Specs[j].BindsKey && grouping[j].Equals(grouping[i]))
-                    {
-                        sources[i] = j;
-                    }
-                }
-
-                if (!Specs[i].BindsKey && sources[i] == i)
-                {
-                    // Without an expression the variable must be one of the tuple, not merely in scope.
-                    keys[i] = tuple.Contains(grouping[i]) ? context.Lower(Specs[i].Key) : throw NotInScope(Specs[i]);
-                }
-            }
-
-            var specs = new GroupByStage.Spec[keys.Length];
-            for (var i = 0; i < specs.Length; i++)
-            {
-                specs[i] = new GroupByStage.Spec(keys[i], types[i], collations[i], sources[i]);
-            }
-
-            // A grouping variable replaces the variable of its name, so it is not rebound to the concatenation.
-            var rebound = new List<XPathQName>(tuple.Count);
-            foreach (var name in tuple)
-            {
-                if (Array.IndexOf(grouping, name) < 0)
-                {
-                    rebound.Add(name);
-                }
-            }
-
-            return new GroupByStage([.. rebound], grouping, specs, lowerRest(), Location);
+            // The variable must be one of the tuple, not merely in scope.
+            var key = tuple.Contains(grouping[i]) ? context.Lower(spec.Key) : throw NotInScope(spec);
+            specs[i] = new GroupByStage.Spec(key, FlworCollations.Resolve(context, spec.Collation, spec.Location));
         }
-        finally
+
+        // A grouping variable replaces the variable of its name, so it is not rebound to the concatenation.
+        var rebound = new List<XPathQName>(tuple.Count);
+        foreach (var name in tuple)
         {
-            foreach (var scope in scopes)
+            if (Array.IndexOf(grouping, name) < 0)
             {
-                scope.Dispose();
+                rebound.Add(name);
             }
         }
+
+        // The grouping variables are those of the tuple, so the stages after this one see them without a new declaration.
+        return new GroupByStage([.. rebound], grouping, specs, lowerRest(), Location);
     }
 
     private static XPathException NotInScope(GroupingSpec spec) =>

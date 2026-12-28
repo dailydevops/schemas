@@ -11,7 +11,7 @@ using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
-/// The feature file of the <c>group by</c> clause (XQuery 3.0, section 3.12.4): its module initializer stages the parser of the clause for the XQuery 3.0 level. The
+/// The feature file of the <c>group by</c> clause (XQuery 3.0, section 3.10.7): its module initializer stages the parser of the clause for the XQuery 3.0 level. The
 /// FLWOR parser and the lowering of the clauses are those of the core; the clause is one more class there.
 /// </summary>
 /// <remarks>As in the other clauses, the keywords are matched by their text, and <see langword="group"/> only when <see langword="by"/> follows, so it stays a name elsewhere.</remarks>

@@ -16,7 +16,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Flwor.Core;
 
 /// <summary>
-/// The <c>group by</c> stage (XQuery 3.0, section 3.12.4). Like <c>order by</c> it needs the whole tuple stream: each tuple that arrives is added to the group of its keys, and when
+/// The <c>group by</c> stage (XQuery 3.0, section 3.10.7). Like <c>order by</c> it needs the whole tuple stream: each tuple that arrives is added to the group of its keys, and when
 /// the stream has ended the groups are passed on in the order of their first tuple. A key is the atomized value of its expression, at most one item (XPTY0004) that matches the
 /// declared type (XPTY0004); an untyped value is not converted. Two keys are the same when both are empty or both items are deep-equal under the collation of the spec
 /// (<c>NaN</c> equals <c>NaN</c>, values that cannot be compared are different). The variables that are not grouping variables take the concatenation of their values in the group.
@@ -50,23 +50,15 @@ internal sealed class GroupByStage : FlworStage
     internal readonly struct Spec
     {
         /// <summary>Initializes a new instance of the <see cref="Spec"/> struct.</summary>
-        /// <param name="key">The key expression, or <see langword="null"/> when another spec of the same variable name gives the key.</param>
-        /// <param name="type">The type the key must match, or <see langword="null"/>.</param>
+        /// <param name="key">The key expression: the grouping variable.</param>
         /// <param name="collation">The collation for string keys.</param>
-        /// <param name="source">The index of the spec whose key this spec uses; its own index unless a later or earlier spec binds the same variable.</param>
-        public Spec(ExecutableNode? key, SequenceTypeMatcher? type, XPathCollation collation, int source)
+        public Spec(ExecutableNode key, XPathCollation collation)
         {
             Key = key;
-            Type = type;
             Collation = collation;
-            Source = source;
         }
 
-        public ExecutableNode? Key { get; }
-
-        public int Source { get; }
-
-        public SequenceTypeMatcher? Type { get; }
+        public ExecutableNode Key { get; }
 
         public XPathCollation Collation { get; }
     }
@@ -115,19 +107,10 @@ internal sealed class GroupByStage : FlworStage
         }
 
         context.Charge(1);
-        var read = new XdmSequence[_specs.Length];
-        for (var s = 0; s < read.Length; s++)
-        {
-            if (_specs[s].Key is not null)
-            {
-                read[s] = ReadKey(_specs[s], context);
-            }
-        }
-
-        var keys = new XdmSequence[read.Length];
+        var keys = new XdmSequence[_specs.Length];
         for (var s = 0; s < keys.Length; s++)
         {
-            keys[s] = read[_specs[s].Source];
+            keys[s] = ReadKey(_specs[s], context);
         }
 
         var group = Find(buffer, keys, context);
@@ -151,21 +134,11 @@ internal sealed class GroupByStage : FlworStage
         }
     }
 
-    // The key of a tuple: the atomized value of the key expression, which has at most one item (XPTY0004) and matches the declared type (XPTY0004); an untyped value is not converted, so it matches xs:untypedAtomic and not xs:string.
+    // The key of a tuple: the atomized value of the grouping variable, which has at most one item (XPTY0004).
     private static XdmSequence ReadKey(Spec spec, XPathEvaluationContext context)
     {
-        var atomized = XPathAtomization.Atomize(spec.Key!.Evaluate(context), context.Annotations);
-        if (atomized.Count > 1)
-        {
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
-        }
-
-        if (spec.Type is not null && !spec.Type.Matches(atomized, context.Annotations))
-        {
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
-        }
-
-        return atomized;
+        var atomized = XPathAtomization.Atomize(spec.Key.Evaluate(context), context.Annotations);
+        return atomized.Count > 1 ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004) : atomized;
     }
 
     // The group with the same keys, or null; each comparison is one unit of work, so the budget and the cancellation token bound the search.
