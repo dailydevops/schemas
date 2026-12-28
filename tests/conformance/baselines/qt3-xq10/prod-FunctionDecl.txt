@@ -1,2 +1,0 @@
-prod-FunctionDecl/K2-FunctionProlog-20
-prod-FunctionDecl/K2-FunctionProlog-21
