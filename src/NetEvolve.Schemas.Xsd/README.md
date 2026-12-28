@@ -211,6 +211,8 @@ var value = XPathExpression.Compile("fn:data(/t:root/t:share) + 1", statics).Eva
 
 Without a typed document an evaluation behaves exactly as before. Limitations: the annotation of a user-defined type carries a handle only for named atomic simple types that the schema provider resolves (register it, as above); a list, union, or complex type annotates as its built-in base type; `schema-element()` and `schema-attribute()` parse and match in the XPath engine, but the schema provider of a compiled XSD exposes no element or attribute declarations yet, so a name in these kind tests is not found through it.
 
+`ToXPathDocumentValidator()` gets the validator as an `IXPathDocumentValidator`, which `XPathHostSlots.DocumentValidator` takes: a document that `fn:doc` loads with `xsd-validation` then carries the schema defaults and types, and one that is not valid raises FODC0014. Limitations: `strict` only (`lax` and `use-xsi-schema-location` raise FODC0009); the resolver and `WithSchemaLocationHints` of the builder are not used on this path; the two-argument `fn:doc` is XPath 4.0, which `XPathExpression.Compile` does not enable yet, and a Schematron run does not assign the validator yet (#3145).
+
 ### Compilers older than C# 14
 
 `SchemaValidator.ForXsd()` is a C# 14 extension member. A compiler without extension member syntax calls the public static extension class directly, named `XsdSchemaValidatorExtensions` and declared in the namespace `NetEvolve.Schemas`. It returns the same builder:

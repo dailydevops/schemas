@@ -142,6 +142,16 @@ internal sealed class ValidationCore : IValidationCore
         TreeIssueLog issues,
         out XmlDocumentTree copy,
         CancellationToken cancellationToken
+    ) => ValidateTree(node, annotations, issues, _hintResolver, out copy, cancellationToken);
+
+    /// <summary>A tree run with the hint resolver of the call instead of the configured one; <see langword="null"/> follows no hints.</summary>
+    internal ValidationResult ValidateTree(
+        XmlNode node,
+        IAnnotationSink annotations,
+        TreeIssueLog issues,
+        IResourceResolver? hintResolver,
+        out XmlDocumentTree copy,
+        CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -152,7 +162,7 @@ internal sealed class ValidationCore : IValidationCore
 
         var collector = new ValidationIssueCollector(_limits);
         var defaults = new TreeDefaults(annotations);
-        var run = new Run(this, collector, node.DocumentUri?.OriginalString, cancellationToken, defaults);
+        var run = new Run(this, collector, node.DocumentUri?.OriginalString, hintResolver, cancellationToken, defaults);
         copy = run.PumpTree(node, issues, defaults);
 
         return collector.ToResult();
@@ -164,7 +174,7 @@ internal sealed class ValidationCore : IValidationCore
         cancellationToken.ThrowIfCancellationRequested();
 
         var collector = new ValidationIssueCollector(_limits);
-        var run = new Run(this, collector, source.SystemId, cancellationToken);
+        var run = new Run(this, collector, source.SystemId, _hintResolver, cancellationToken);
         if (source.Kind == DocumentSourceKind.Bytes)
         {
             if (source.IsSingleSegment)
@@ -210,7 +220,7 @@ internal sealed class ValidationCore : IValidationCore
         cancellationToken.ThrowIfCancellationRequested();
 
         var collector = new ValidationIssueCollector(_limits);
-        var run = new Run(this, collector, systemId, cancellationToken);
+        var run = new Run(this, collector, systemId, _hintResolver, cancellationToken);
         await run.PumpAsync(stream, _options).ConfigureAwait(false);
 
         return collector.ToResult();
@@ -223,12 +233,14 @@ internal sealed class ValidationCore : IValidationCore
         private readonly ValidationIssueCollector _collector;
         private readonly string? _systemId;
         private readonly CancellationToken _cancellationToken;
+        private readonly IResourceResolver? _hintResolver;
         private readonly IAnnotationSink? _annotations;
 
         internal Run(
             ValidationCore core,
             ValidationIssueCollector collector,
             string? systemId,
+            IResourceResolver? hintResolver,
             CancellationToken cancellationToken,
             IAnnotationSink? annotations = null
         )
@@ -240,6 +252,7 @@ internal sealed class ValidationCore : IValidationCore
             _collector = collector;
             _systemId = systemId;
             _cancellationToken = cancellationToken;
+            _hintResolver = hintResolver;
             _annotations = annotations;
         }
 
@@ -318,11 +331,11 @@ internal sealed class ValidationCore : IValidationCore
         {
             var entities = _core._needsEntities ? new EntityListener(_core._assessor) : null;
             var reporter = new XsdIssueReporter(_collector);
-            var hints = _core._hintResolver is null
+            var hints = _hintResolver is null
                 ? null
                 : new SchemaLocationHints(
                     _core._version,
-                    _core._hintResolver,
+                    _hintResolver,
                     _core._limits,
                     reporter,
                     _systemId,

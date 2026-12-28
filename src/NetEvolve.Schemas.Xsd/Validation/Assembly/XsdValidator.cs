@@ -47,6 +47,9 @@ internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
         )
         ?? _xpathProvider;
 
+    /// <summary>Gets this validator as the validator of the documents that an XPath evaluation loads.</summary>
+    internal IXPathDocumentValidator XPathDocumentValidator => new XsdDocumentValidator(_tree);
+
     /// <inheritdoc />
     public XsdAnnotatedResult ValidateTree(XmlTree document, CancellationToken cancellationToken = default)
     {
