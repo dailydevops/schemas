@@ -64,7 +64,7 @@ internal sealed partial class SequenceTypeInfo
                 return _memberType is null
                     ? StaticItemType.AnyMap
                     : StaticItemType.Map(
-                        _keys is [{ _kind: ItemKind.Atomic } key] ? key._atomic : AnyAtomic,
+                        _keys is { Length: 1 } && _keys[0]._kind == ItemKind.Atomic ? _keys[0]._atomic : AnyAtomic,
                         _memberType.ToStaticType()
                     );
             case ItemKind.Array:
