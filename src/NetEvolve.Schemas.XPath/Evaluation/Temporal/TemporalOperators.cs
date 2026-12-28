@@ -54,22 +54,58 @@ internal static class TemporalOperators
 
     /// <summary>Registers the arithmetic entries of the date, time, and duration types.</summary>
     /// <param name="table">The table.</param>
+    /// <param name="unboundedTemporal">Whether a result beyond the cap is computed on the unbounded types instead of raised.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.InvalidOperationException">An entry is already registered.</exception>
-    public static void Register(ArithmeticOperatorTable table)
+    public static void Register(ArithmeticOperatorTable table, bool unboundedTemporal = false)
     {
         ArgumentNullException.ThrowIfNull(table);
 
         foreach (var duration in Durations)
         {
-            table.Register(ArithmeticOperator.Add, duration, duration, TemporalArithmetic.AddDurations);
-            table.Register(ArithmeticOperator.Subtract, duration, duration, TemporalArithmetic.SubtractDurations);
-            table.Register(ArithmeticOperator.Divide, duration, duration, TemporalArithmetic.DivideDurations);
+            Add(table, unboundedTemporal, ArithmeticOperator.Add, duration, duration, TemporalArithmetic.AddDurations);
+            Add(
+                table,
+                unboundedTemporal,
+                ArithmeticOperator.Subtract,
+                duration,
+                duration,
+                TemporalArithmetic.SubtractDurations
+            );
+            Add(
+                table,
+                unboundedTemporal,
+                ArithmeticOperator.Divide,
+                duration,
+                duration,
+                TemporalArithmetic.DivideDurations
+            );
             foreach (var number in Numbers)
             {
-                table.Register(ArithmeticOperator.Multiply, duration, number, TemporalArithmetic.MultiplyDuration);
-                table.Register(ArithmeticOperator.Multiply, number, duration, TemporalArithmetic.MultiplyDuration);
-                table.Register(ArithmeticOperator.Divide, duration, number, TemporalArithmetic.DivideDuration);
+                Add(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Multiply,
+                    duration,
+                    number,
+                    TemporalArithmetic.MultiplyDuration
+                );
+                Add(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Multiply,
+                    number,
+                    duration,
+                    TemporalArithmetic.MultiplyDuration
+                );
+                Add(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Divide,
+                    duration,
+                    number,
+                    TemporalArithmetic.DivideDuration
+                );
             }
         }
 
@@ -83,12 +119,26 @@ internal static class TemporalOperators
                     continue;
                 }
 
-                table.Register(ArithmeticOperator.Add, moment, duration, TemporalArithmetic.AddToMoment);
-                table.Register(ArithmeticOperator.Add, duration, moment, TemporalArithmetic.AddToMoment);
-                table.Register(ArithmeticOperator.Subtract, moment, duration, TemporalArithmetic.SubtractFromMoment);
+                Add(table, unboundedTemporal, ArithmeticOperator.Add, moment, duration, TemporalArithmetic.AddToMoment);
+                Add(table, unboundedTemporal, ArithmeticOperator.Add, duration, moment, TemporalArithmetic.AddToMoment);
+                Add(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Subtract,
+                    moment,
+                    duration,
+                    TemporalArithmetic.SubtractFromMoment
+                );
             }
 
-            table.RegisterContextual(ArithmeticOperator.Subtract, moment, moment, TemporalArithmetic.SubtractMoments);
+            AddContextual(
+                table,
+                unboundedTemporal,
+                ArithmeticOperator.Subtract,
+                moment,
+                moment,
+                TemporalArithmetic.SubtractMoments
+            );
         }
     }
 
@@ -123,4 +173,40 @@ internal static class TemporalOperators
             }
         }
     }
+
+    private static void Add(
+        ArithmeticOperatorTable table,
+        bool unboundedTemporal,
+        ArithmeticOperator @operator,
+        XdmTypeId left,
+        XdmTypeId right,
+        BinaryOperatorImplementation implementation
+    )
+    {
+        if (unboundedTemporal)
+        {
+            AddContextual(table, true, @operator, left, right, (in a, in b, _) => implementation(in a, in b));
+        }
+        else
+        {
+            table.Register(@operator, left, right, implementation);
+        }
+    }
+
+    private static void AddContextual(
+        ArithmeticOperatorTable table,
+        bool unboundedTemporal,
+        ArithmeticOperator @operator,
+        XdmTypeId left,
+        XdmTypeId right,
+        ContextBinaryOperatorImplementation implementation
+    ) =>
+        table.RegisterContextual(
+            @operator,
+            left,
+            right,
+            unboundedTemporal
+                ? (in a, in b, context) => BigTemporalArithmetic.Retry(implementation, @operator, in a, in b, context)
+                : implementation
+        );
 }

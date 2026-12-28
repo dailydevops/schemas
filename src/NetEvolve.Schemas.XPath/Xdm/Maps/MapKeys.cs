@@ -32,12 +32,16 @@ internal static class MapKeys
     /// <returns><see langword="true"/> when the keys are the same key.</returns>
     public static bool SameKey(in XdmItem left, in XdmItem right)
     {
+        if (left.IsBeyondCap || right.IsBeyondCap)
+        {
+            return SameBeyondCap(in left, in right);
+        }
+
         if (left.TryGetTemporal(out var a))
         {
             return right.TryGetTemporal(out var b) && left.Kind == right.Kind && SameMoment(in a, in b);
         }
 
-        left.ThrowIfBeyondCap();
         if (left.TryGetDuration(out var x))
         {
             return right.TryGetDuration(out var y) && x.Equals(y);
@@ -56,6 +60,20 @@ internal static class MapKeys
         return IsNumeric(in left) && IsNumeric(in right)
             ? SameNumber(in left, in right)
             : AtomicEquality.AreEqual(in left, in right, nanEqual: true);
+    }
+
+    // One of the keys is beyond the cap. Only a date or time with a timezone can then equal a key within the cap.
+    private static bool SameBeyondCap(in XdmItem left, in XdmItem right)
+    {
+        if (left.TryGetBigTemporal(out var a))
+        {
+            return right.TryGetBigTemporal(out var b)
+                && left.Kind == right.Kind
+                && a.TimezoneOffsetMinutes.HasValue == b.TimezoneOffsetMinutes.HasValue
+                && TemporalValues.Instant(in a, 0).CompareTo(TemporalValues.Instant(in b, 0)) == 0;
+        }
+
+        return left.TryGetBigDuration(out var x) && right.TryGetBigDuration(out var y) && x.Equals(y);
     }
 
     private static bool IsNumeric(in XdmItem item) =>
@@ -125,6 +143,11 @@ internal static class MapKeys
     /// <returns>The hash code.</returns>
     public static int Hash(in XdmItem key)
     {
+        if (key.IsBeyondCap)
+        {
+            return BeyondCapHash(in key);
+        }
+
         if (key.TryGetTemporal(out var value))
         {
             return MomentHash(in value);
@@ -152,6 +175,20 @@ internal static class MapKeys
         }
 
         return key.TryGetQName(out var name) ? name!.GetHashCode() : AtomicEquality.HashCode(in key);
+    }
+
+    // The hashes of SameBeyondCap: that of a date or time is the one of MomentHash, on the timeline of any width.
+    private static int BeyondCapHash(in XdmItem key)
+    {
+        if (!key.TryGetBigTemporal(out var value))
+        {
+            _ = key.TryGetBigDuration(out var duration);
+            return duration.GetHashCode();
+        }
+
+        return value.TimezoneOffsetMinutes.HasValue
+            ? unchecked(((int)value.Kind * 31) + TemporalValues.Instant(in value, 0).GetHashCode())
+            : value.GetHashCode();
     }
 
     private static int FloatingHash(in XdmItem key)

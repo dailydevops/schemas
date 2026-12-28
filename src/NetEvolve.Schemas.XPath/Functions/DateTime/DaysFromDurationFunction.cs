@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.DateTime;
 
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -12,4 +14,8 @@ internal sealed class DaysFromDurationFunction : DurationComponentFunction
 
     /// <inheritdoc />
     protected override XdmItem Extract(in XsdDuration value) => DateTimeValues.Days(in value);
+
+    /// <inheritdoc />
+    protected override XdmItem ExtractBig(in XsdBigDuration value) =>
+        XdmItem.FromBigInteger(DecimalArithmetic.IntegerDivide(value.Seconds, new XsdDecimal(86400, 0)).Value);
 }

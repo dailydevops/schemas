@@ -24,6 +24,10 @@ internal static class TemporalRange
 
     private static readonly XsdDecimal MinSeconds = MaxSeconds.Negate();
 
+    /// <summary>Determines whether a duration has a capped representation.</summary>
+    public static bool Contains(BigInteger months, XsdDecimal seconds) =>
+        BigInteger.Abs(months) <= MaxMonths && seconds.CompareTo(MaxSeconds) <= 0 && seconds.CompareTo(MinSeconds) >= 0;
+
     /// <summary>Checks the year of a date or time result.</summary>
     /// <param name="year">The year.</param>
     /// <exception cref="XPathException">The year has more than 17 digits (FODT0001).</exception>

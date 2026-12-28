@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
@@ -385,6 +386,36 @@ public readonly struct XdmItem : IEquatable<XdmItem>
         return found;
     }
 
+    /// <summary>Gets the date or time value of a year of any width; see <see cref="Context.XPathStaticContext.UnboundedTemporal"/>.</summary>
+    /// <param name="value">The value, <see langword="default"/> unless the item is one of them.</param>
+    /// <returns><see langword="true"/> when the item is an <c>xs:dateTime</c>, <c>xs:date</c>, or <c>xs:time</c>, within the cap or beyond it.</returns>
+    public bool TryGetBigDateTime(out XsdBigDateTime value)
+    {
+        if (Kind is XdmItemKind.DateTime or XdmItemKind.Date or XdmItemKind.Time)
+        {
+            return TryGetBigTemporal(out value);
+        }
+
+        value = default;
+        return false;
+    }
+
+    /// <summary>Gets the duration value of any width; see <see cref="Context.XPathStaticContext.UnboundedTemporal"/>.</summary>
+    /// <param name="value">The value, <see langword="default"/> unless the item is one of them.</param>
+    /// <returns><see langword="true"/> when the item is an <c>xs:duration</c>, <c>xs:yearMonthDuration</c>, or <c>xs:dayTimeDuration</c>, within the cap or beyond it.</returns>
+    public bool TryGetBigDuration(out XsdBigDuration value)
+    {
+        if (_reference is XsdBigDuration big)
+        {
+            value = big;
+            return true;
+        }
+
+        var found = TryGetDuration(out var capped);
+        value = found ? XsdBigDuration.From(capped.Months, capped.Seconds) : default;
+        return found;
+    }
+
     // An unbounded temporal value (opt-in of the static context) is boxed as the big type only beyond the cap.
     internal bool IsBeyondCap => _reference is XsdBigDateTime or XsdBigDuration;
 
@@ -407,7 +438,8 @@ public readonly struct XdmItem : IEquatable<XdmItem>
 
     internal static XdmItem FromBigDuration(in XsdBigDuration value, DurationKind kind)
     {
-        if (BigInteger.Abs(value.Months) <= 99_999_999_999_999_999)
+        // The one representation of a duration in range is the capped one, so equal durations have equal representations.
+        if (TemporalRange.Contains(value.Months, value.Seconds))
         {
             return FromDuration(new XsdDuration((long)value.Months, value.Seconds), kind);
         }
@@ -427,20 +459,6 @@ public readonly struct XdmItem : IEquatable<XdmItem>
 
         var found = TryGetCappedTemporal(out var capped);
         value = found ? XsdBigDateTime.Normalize(capped, capped.Year) : default;
-        return found;
-    }
-
-    // The months and seconds of a duration of either width.
-    internal bool TryGetBigDuration(out BigInteger months, out XsdDecimal seconds)
-    {
-        if (_reference is XsdBigDuration big)
-        {
-            (months, seconds) = (big.Months, big.Seconds);
-            return true;
-        }
-
-        var found = TryGetDuration(out var capped);
-        (months, seconds) = (capped.Months, capped.Seconds);
         return found;
     }
 

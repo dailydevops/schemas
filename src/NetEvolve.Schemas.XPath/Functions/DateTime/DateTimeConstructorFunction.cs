@@ -36,9 +36,9 @@ internal sealed class DateTimeConstructorFunction : DateTimeFunction
             return XPathEvaluationStatus.Ok;
         }
 
-        arguments[0][0].ThrowIfBeyondCap();
-        _ = arguments[0][0].TryGetDateTime(out var date);
-        arguments[1][0].ThrowIfBeyondCap();
+        // A time is never beyond the cap; a date may be, and then its year is that of the reduced value's cycle.
+        _ = arguments[0][0].TryGetBigTemporal(out var bigDate);
+        var date = bigDate.Reduced;
         _ = arguments[1][0].TryGetDateTime(out var time);
         var timezone = date.TimezoneOffsetMinutes;
         if (time.TimezoneOffsetMinutes is { } other)
@@ -51,19 +51,18 @@ internal sealed class DateTimeConstructorFunction : DateTimeFunction
             timezone = other;
         }
 
+        var combined = XsdDateTime.Create(
+            XsdDateTimeKind.DateTime,
+            date.Year,
+            date.Month,
+            date.Day,
+            time.Hour,
+            time.Minute,
+            time.Second,
+            timezone
+        );
         invocation.Result = XdmSequence.Create(
-            XdmItem.FromDateTime(
-                XsdDateTime.Create(
-                    XsdDateTimeKind.DateTime,
-                    date.Year,
-                    date.Month,
-                    date.Day,
-                    time.Hour,
-                    time.Minute,
-                    time.Second,
-                    timezone
-                )
-            )
+            XdmItem.FromBigTemporal(XsdBigDateTime.Normalize(combined, bigDate.Year))
         );
         return XPathEvaluationStatus.Ok;
     }

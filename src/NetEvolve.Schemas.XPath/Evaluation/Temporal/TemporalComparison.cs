@@ -82,16 +82,13 @@ internal static class TemporalComparison
 
         if (left.IsBeyondCap || right.IsBeyondCap)
         {
-            if (
-                !left.TryGetBigDuration(out var months, out var seconds)
-                || !right.TryGetBigDuration(out var otherMonths, out var otherSeconds)
-            )
+            if (!left.TryGetBigDuration(out var x) || !right.TryGetBigDuration(out var y))
             {
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
             }
 
-            var exact = months.CompareTo(otherMonths);
-            return ComparisonRelations.Holds(relation, exact != 0 ? exact : seconds.CompareTo(otherSeconds));
+            var exact = x.Months.CompareTo(y.Months);
+            return ComparisonRelations.Holds(relation, exact != 0 ? exact : x.Seconds.CompareTo(y.Seconds));
         }
 
         if (!left.TryGetDuration(out var a) || !right.TryGetDuration(out var b))
@@ -108,7 +105,6 @@ internal static class TemporalComparison
         return ComparisonRelations.Holds(relation, order);
     }
 
-    // The same order as TemporalValues.Instant: a value without a timezone is read in the implicit one, and a year before 1 moves by one.
     private static bool CompareBigMoments(ComparisonRelation relation, in XdmItem left, in XdmItem right, int timezone)
     {
         if (!left.TryGetBigTemporal(out var a) || !right.TryGetBigTemporal(out var b))
@@ -116,12 +112,9 @@ internal static class TemporalComparison
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        return ComparisonRelations.Holds(relation, Instant(in a, timezone).CompareTo(Instant(in b, timezone)));
-    }
-
-    private static XsdDecimal Instant(in XsdBigDateTime value, int timezone)
-    {
-        var mapped = value.Year.Sign < 0 ? XsdBigDateTime.Normalize(value.Reduced, value.Year + 1) : value;
-        return BigDateTimeTimeline.TimeOnTimeline(in mapped, value.TimezoneOffsetMinutes.HasValue ? 0 : -timezone);
+        return ComparisonRelations.Holds(
+            relation,
+            TemporalValues.Instant(in a, timezone).CompareTo(TemporalValues.Instant(in b, timezone))
+        );
     }
 }

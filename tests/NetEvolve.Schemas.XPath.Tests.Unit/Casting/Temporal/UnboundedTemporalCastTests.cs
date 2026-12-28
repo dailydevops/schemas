@@ -68,21 +68,6 @@ public class UnboundedTemporalCastTests
     }
 
     [Test]
-    [Arguments($"year-from-date(xs:date('{Year}-01-01'))", "FODT0001")]
-    [Arguments($"years-from-duration(xs:duration('P{Year}Y'))", "FODT0002")]
-    [Arguments($"xs:date('{Year}-01-01') + xs:yearMonthDuration('P1Y')", "FODT0001")]
-    public async Task OptedIn_UnsupportedOperationsRaiseTheLimit(
-        string expression,
-        string code,
-        CancellationToken cancellationToken
-    )
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        await Assert.That(Run(expression, OptedIn)).Contains(code);
-    }
-
-    [Test]
     public async Task Item_WithinTheCap_StaysInline_AndBeyondIsNotACappedValue(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

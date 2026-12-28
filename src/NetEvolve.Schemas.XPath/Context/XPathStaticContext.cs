@@ -80,12 +80,14 @@ public sealed class XPathStaticContext
     internal IXPathLabeledRecordTypes? LabeledRecordTypes { get; }
 
     /// <summary>
-    /// Gets a value indicating whether casts and comparisons of date, time, Gregorian, and duration values keep years and month counts of more
-    /// than 17 digits (<see cref="Xml.Datatypes.DateTime.XsdBigDateTime"/>, <see cref="Xml.Datatypes.Duration.XsdBigDuration"/>). Off by default.
+    /// Gets a value indicating whether casts, comparisons, arithmetic, and functions of date, time, Gregorian, and duration values keep years
+    /// and month counts of more than 17 digits (<see cref="Xml.Datatypes.DateTime.XsdBigDateTime"/>, <see cref="Xml.Datatypes.Duration.XsdBigDuration"/>). Off by default.
     /// </summary>
     /// <remarks>
-    /// Limitation: the arithmetic and the functions on such a value raise FODT0001 or FODT0002, and <see cref="Xdm.Values.XdmItem.TryGetDateTime"/>
-    /// and <see cref="Xdm.Values.XdmItem.TryGetDuration"/> return <see langword="false"/> for it.
+    /// Limitations: <see cref="Xdm.Values.XdmItem.TryGetDateTime"/> and <see cref="Xdm.Values.XdmItem.TryGetDuration"/> return
+    /// <see langword="false"/> for such a value; read it with <see cref="Xdm.Values.XdmItem.TryGetBigDateTime"/> and
+    /// <see cref="Xdm.Values.XdmItem.TryGetBigDuration"/>. The formatting functions raise FODT0001 for it, and <c>fn:sum</c> and
+    /// <c>fn:avg</c> raise FODT0002 when durations within the cap add up to one beyond it.
     /// </remarks>
     public bool UnboundedTemporal { get; }
 
@@ -355,7 +357,7 @@ public sealed class XPathStaticContext
 
         internal bool UnboundedTemporal { get; private set; }
 
-        /// <summary>Opts casts and comparisons into the unbounded temporal types, see <see cref="XPathStaticContext.UnboundedTemporal"/>.</summary>
+        /// <summary>Opts casts, comparisons, arithmetic, and functions into the unbounded temporal types, see <see cref="XPathStaticContext.UnboundedTemporal"/>.</summary>
         /// <param name="enabled">Whether values beyond 17 digits are kept.</param>
         /// <returns>This builder.</returns>
         public Builder WithUnboundedTemporal(bool enabled)
