@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -15,7 +16,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 /// <remarks>
 /// A sequence constructor is grounded: it returns no streamed node, and at most one of its operands consumes the stream. The subset is
-/// <c>xsl:value-of</c>, <c>xsl:text</c>, <c>xsl:sequence</c>, <c>xsl:copy-of</c>, <c>xsl:if</c>, <c>xsl:choose</c>, <c>xsl:for-each</c>,
+/// <c>xsl:apply-templates</c>, <c>xsl:copy</c>, <c>xsl:value-of</c>, <c>xsl:text</c>, <c>xsl:sequence</c>, <c>xsl:copy-of</c>, <c>xsl:if</c>, <c>xsl:choose</c>, <c>xsl:for-each</c>,
 /// <c>xsl:iterate</c>, <c>xsl:variable</c>, <c>xsl:element</c>, <c>xsl:attribute</c>, <c>xsl:comment</c>,
 /// <c>xsl:processing-instruction</c>, <c>xsl:namespace</c>, and literal result elements.
 /// </remarks>
@@ -26,6 +27,27 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
         StreamPosture.Grounded,
         StreamSweep.Motionless
     );
+
+    private readonly List<string> _appliedModes = [];
+
+    /// <summary>Gets the modes that the analyzed constructs apply to streamed nodes.</summary>
+    internal IReadOnlyList<string> AppliedModes => _appliedModes;
+
+    /// <summary>Analyzes a template rule of a streamable mode: a motionless pattern and a grounded constructor.</summary>
+    /// <param name="template">The <c>xsl:template</c> element.</param>
+    internal StreamAnalysis AnalyzeTemplate(XPathNode template)
+    {
+        if (XsltElementReader.TryGetAttribute(template, "match", out var match))
+        {
+            var pattern = StreamabilityAnalyzer.AnalyzePattern(match);
+            if (!pattern.IsStreamable)
+            {
+                return pattern;
+            }
+        }
+
+        return AnalyzeBody(template, StreamPosture.Striding);
+    }
 
     /// <summary>Analyzes the sequence constructor of an element.</summary>
     /// <param name="parent">The element that holds the constructor.</param>
@@ -183,8 +205,10 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
             "if" => Allow(element, "test") ?? Combine(Value(element, "test", context), AnalyzeBody(element, context)),
             "choose" => Allow(element) ?? AnalyzeChoose(element, context),
             "for-each" or "iterate" => Allow(element, "select") ?? AnalyzeForEach(element, context),
-            "param" or "with-param" or "variable" => Allow(element, "name", "select", "as")
+            "param" or "with-param" or "variable" => Allow(element, "name", "select", "as", "required", "tunnel")
                 ?? GroundedOrBody(element, context),
+            "apply-templates" => Allow(element, "select", "mode") ?? AnalyzeApplyTemplates(element, context),
+            "copy" => Allow(element, "copy-namespaces", "inherit-namespaces") ?? AnalyzeBody(element, context),
             "on-completion" => Allow(element, "select") ?? GroundedOrBody(element, StreamPosture.Grounded),
             "break" => Allow(element, "select") ?? GroundedOrBody(element, context),
             "next-iteration" => Allow(element) ?? AnalyzeBody(element, context),
@@ -288,6 +312,37 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
             StreamPosture.Grounded,
             select.Sweep == StreamSweep.Consuming ? StreamSweep.Consuming : body.Sweep
         );
+    }
+
+    // The templates of the mode run once per selected node, so the selection must not nest, and the mode must be streamable.
+    private StreamAnalysis AnalyzeApplyTemplates(XPathNode element, StreamPosture context)
+    {
+        var text = XsltElementReader.TryGetAttribute(element, "select", out var written) ? written : "child::node()";
+        var select = StreamabilityAnalyzer.AnalyzeExpression(text, context);
+        if (!select.IsStreamable)
+        {
+            return select;
+        }
+
+        if (select.Posture == StreamPosture.Crawling)
+        {
+            return StreamAnalysis.NotStreamable("templates must not be applied to a crawling selection");
+        }
+
+        if (select.Posture != StreamPosture.Grounded)
+        {
+            var mode = XsltElementReader.TryGetAttribute(element, "mode", out var name)
+                ? name.Trim()
+                : XsltModes.Default;
+            if (mode != XsltModes.Current)
+            {
+                _appliedModes.Add(
+                    mode == XsltModes.Default ? XsltModes.DefaultOf(element) : XsltModes.KeyOfWritten(element, mode)
+                );
+            }
+        }
+
+        return Combine(StreamAnalysis.Streamable(StreamPosture.Grounded, select.Sweep), AnalyzeBody(element, context));
     }
 
     private StreamAnalysis AnalyzeLiteralElement(XPathNode element, StreamPosture context)

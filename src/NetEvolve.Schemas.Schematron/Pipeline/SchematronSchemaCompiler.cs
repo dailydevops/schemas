@@ -154,10 +154,11 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             extensions = Xslt.Instructions.ResultDocument.Registration.Wrap(extensions);
         }
 
+        XsltStreamingRegistry? streaming = null;
         if (settings.CompileOptions.Streaming != SchematronStreamingMode.Off)
         {
             var strict = settings.CompileOptions.Streaming == SchematronStreamingMode.Strict;
-            extensions = new XsltStreamingRegistry(extensions, strict);
+            extensions = streaming = new XsltStreamingRegistry(extensions, strict);
         }
 
         var binding = new CompilingBinding(
@@ -273,6 +274,11 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             {
                 sets.Add(set);
             }
+        }
+
+        if (streaming is not null && tables is not null)
+        {
+            ok &= streaming.CheckModes(tables.Templates, problems);
         }
 
         ResultDocumentSettings? resultDocuments = null;

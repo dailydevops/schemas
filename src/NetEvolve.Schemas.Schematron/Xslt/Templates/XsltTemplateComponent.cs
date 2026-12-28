@@ -79,6 +79,15 @@ internal sealed class XsltTemplateComponent
     /// <summary>Gets or sets the key of the enclosing <c>xsl:mode</c> that holds the template (XSLT 4.0 draft), or <see langword="null"/> for a template at the top level.</summary>
     internal string? EnclosingMode { get; set; }
 
+    /// <summary>
+    /// Gets or sets why the template is not guaranteed to be streamable, <see langword="null"/> when it is (#2509). The analysis of a
+    /// streaming build clears it, so a template that was not analyzed is not streamable.
+    /// </summary>
+    internal string? NotStreamableReason { get; set; } = "the template was not analyzed";
+
+    /// <summary>Gets or sets the modes that the template applies to streamed nodes (#2509).</summary>
+    internal IReadOnlyList<string> AppliedModes { get; set; } = [];
+
     /// <summary>Tells whether the template belongs to a mode.</summary>
     /// <param name="mode">The key of the mode.</param>
     /// <returns><see langword="true"/> when the template lists the mode or <c>#all</c>.</returns>

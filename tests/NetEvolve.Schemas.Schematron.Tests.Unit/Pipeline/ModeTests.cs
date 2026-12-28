@@ -314,9 +314,9 @@ public class ModeTests
         await AssertValid(Principal(Mode("name=\"m\" on-no-match=\"deep-skip\"") + Runs + Check("empty(f:runm(.))")));
 
     [Test]
-    public async Task XslMode_StreamableYes_IsUnsupported()
+    public async Task XslMode_StreamableYesUnderTheXslt2Binding_IsUnsupported()
     {
-        var failure = BuildFailure(Principal(Mode("name=\"m\" streamable=\"yes\"") + Runs + Check("true()"), "xslt3"));
+        var failure = BuildFailure(Principal(Mode("name=\"m\" streamable=\"yes\"") + Runs + Check("true()")));
 
         await Assert
             .That(failure.Issues.Any(issue => issue.Message.Contains("streamable", StringComparison.Ordinal)))

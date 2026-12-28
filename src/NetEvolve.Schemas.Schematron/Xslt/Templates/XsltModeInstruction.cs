@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -21,8 +22,12 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <see langword="as"/> type of the results of all rules, and sets <see langword="copy-namespaces"/> for the copies of the built-in rules;
 /// <see langword="typed"/> accepts the values that need no type annotation. The value <c>shallow-copy-all</c> of
 /// <see langword="on-no-match"/> is the unsupported construct error, because the pinned draft defines no rules for it.
-/// Limitations: the attributes <see langword="streamable"/> (yes), <see langword="typed"/> (under <c>xslt3</c>),
-/// <see langword="use-accumulators"/>, and <c>visibility="abstract"</c> are the unsupported construct error. The other visibilities are read by the package linker (#2344).
+/// Under <c>xslt3</c> and <c>xslt4</c>, <see langword="streamable"/> marks a mode whose templates can run while a document is
+/// streamed (#2509). <see langword="use-accumulators"/> is checked and has no further effect: it restricts the accumulators of
+/// streamed documents only, and <c>xsl:source-document</c> names its own.
+/// Limitations: the attributes <see langword="typed"/> (under <c>xslt3</c>) and <c>visibility="abstract"</c> are the unsupported
+/// construct error, and so is <see langword="streamable"/> (yes) under <c>xslt2</c>. The other visibilities are read by the package
+/// linker (#2344).
 /// </remarks>
 internal sealed class XsltModeInstruction : IXsltInstruction
 {
@@ -83,6 +88,7 @@ internal sealed class XsltModeInstruction : IXsltInstruction
             }
         }
 
+        ok &= ReadStreaming(context, out var streamable);
         ok &= CheckUnsupported(context, xslt4);
         var templates = new List<XsltTemplateDeclaration>();
         ok &= xslt4 ? CompileContent(context, key, templates) : CheckContent(context);
@@ -100,7 +106,8 @@ internal sealed class XsltModeInstruction : IXsltInstruction
                 warnOnMultiple,
                 XsltElementResolver.LocationOf(element, null),
                 resultType,
-                copyNamespaces
+                copyNamespaces,
+                streamable
             ),
             templates
         );
@@ -194,20 +201,6 @@ internal sealed class XsltModeInstruction : IXsltInstruction
     private static bool CheckUnsupported(XsltCompileContext context, bool xslt4)
     {
         var ok = true;
-        if (
-            XsltElementReader.TryGetAttribute(context.Element, "streamable", out var written)
-            && written.Trim() is "yes" or "true" or "1"
-        )
-        {
-            Report(
-                context,
-                SchematronDiagnosticCodes.XsltUnsupported,
-                "The streamable attribute of xsl:mode is not supported.",
-                null
-            );
-            ok = false;
-        }
-
         // The visibility makes a mode of a used package public or private (#2344); abstract modes are not supported.
         if (XsltElementReader.TryGetAttribute(context.Element, "visibility", out var visibility))
         {
@@ -241,18 +234,67 @@ internal sealed class XsltModeInstruction : IXsltInstruction
             ok &= CheckTyped(context);
         }
 
-        foreach (var attribute in xslt4 ? new[] { "use-accumulators" } : new[] { "typed", "use-accumulators" })
+        if (!xslt4 && XsltElementReader.TryGetAttribute(context.Element, "typed", out _))
         {
-            if (XsltElementReader.TryGetAttribute(context.Element, attribute, out _))
+            Report(
+                context,
+                SchematronDiagnosticCodes.XsltUnsupported,
+                "The typed attribute of xsl:mode is not supported.",
+                null
+            );
+            ok = false;
+        }
+
+        return ok;
+    }
+
+    // The attributes of streaming. XSLT 2.0 has neither, so its binding keeps the unsupported construct error.
+    private static bool ReadStreaming(XsltCompileContext context, out bool? streamable)
+    {
+        streamable = null;
+        var ok = true;
+        var xslt3 = QueryBindingNames.IsXslt3OrLater(context.Binding?.Name);
+        if (XsltElementReader.TryGetAttribute(context.Element, "streamable", out var written))
+        {
+            var yes = written.Trim() is "yes" or "true" or "1";
+            if (yes && !xslt3)
             {
                 Report(
                     context,
                     SchematronDiagnosticCodes.XsltUnsupported,
-                    $"The {attribute} attribute of xsl:mode is not supported.",
+                    "The streamable attribute of xsl:mode needs the xslt3 query binding.",
                     null
                 );
                 ok = false;
             }
+            else if (!yes && written.Trim() is not ("no" or "false" or "0"))
+            {
+                Report(
+                    context,
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The value '{written}' of the streamable attribute of xsl:mode is not one of yes, no, true, false, 1, 0.",
+                    "XTSE0020"
+                );
+                ok = false;
+            }
+
+            streamable = yes;
+        }
+
+        if (XsltElementReader.TryGetAttribute(context.Element, "use-accumulators", out _))
+        {
+            if (!xslt3)
+            {
+                Report(
+                    context,
+                    SchematronDiagnosticCodes.XsltUnsupported,
+                    "The use-accumulators attribute of xsl:mode needs the xslt3 query binding.",
+                    null
+                );
+                return false;
+            }
+
+            ok &= XsltUseAccumulators.TryRead(context, out _);
         }
 
         return ok;

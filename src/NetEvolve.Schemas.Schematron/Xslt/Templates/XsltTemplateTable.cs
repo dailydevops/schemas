@@ -70,6 +70,47 @@ internal sealed class XsltTemplateTable
             : XsltModeComponent.Implicit;
     }
 
+    /// <summary>Whether any mode is declared streamable.</summary>
+    internal bool HasStreamableMode
+    {
+        get
+        {
+            if (_modes is not null)
+            {
+                foreach (var mode in _modes.Values)
+                {
+                    if (mode.Streamable)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>Whether a mode is declared streamable and every template rule of it is guaranteed to be streamable (#2509).</summary>
+    /// <param name="key">The key of the mode.</param>
+    /// <param name="owner">The package whose component asks, empty for the stylesheet.</param>
+    internal bool IsStreamed(string key, string owner = "")
+    {
+        if (!ModeOf(key, owner).Streamable)
+        {
+            return false;
+        }
+
+        foreach (var rule in Rules)
+        {
+            if (rule.Template.NotStreamableReason is not null && rule.Template.AppliesTo(key))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Gets the package whose public mode a package or the stylesheet accepted, whose matching templates join the mode of the owner.</summary>
     /// <param name="owner">The package whose component asks, empty for the stylesheet.</param>
     /// <param name="key">The key of the mode.</param>

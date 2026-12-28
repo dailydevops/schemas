@@ -10,6 +10,8 @@ using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming.Interop;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -297,6 +299,7 @@ internal sealed class XsltTemplateCaller
     /// <param name="location">The location of the <c>xsl:apply-templates</c> element.</param>
     /// <param name="mode">The key of the mode, or <see cref="XsltModes.Current"/> for the mode of the running rule.</param>
     /// <param name="separator">The text node that follows the result of every item but the last, or <see langword="null"/> for none.</param>
+    /// <param name="preceding">The number of nodes that precede the first item among those that templates are applied to, for <c>position()</c>.</param>
     /// <returns><see cref="QueryStatus.Problem"/> when an item is no node, or a match or a body failed.</returns>
     /// <exception cref="OperationCanceledException">The token of the frame is canceled.</exception>
     internal QueryStatus TryApply(
@@ -307,7 +310,8 @@ internal sealed class XsltTemplateCaller
         XsltTemplateArgument[] arguments,
         DocumentLocation location,
         string mode = XsltModes.Default,
-        string? separator = null
+        string? separator = null,
+        int preceding = 0
     )
     {
         ArgumentNullException.ThrowIfNull(frame);
@@ -333,7 +337,7 @@ internal sealed class XsltTemplateCaller
                     sink.Text(separator.AsSpan());
                 }
 
-                frame.Focus = QueryFocus.ForItem(in item, i + 1, -1, items);
+                frame.Focus = QueryFocus.ForItem(in item, preceding + i + 1, -1, items);
                 var status = TryApplyTo(frame, sink, in item, arguments, location);
                 if (status == QueryStatus.Problem)
                 {
@@ -390,7 +394,8 @@ internal sealed class XsltTemplateCaller
         in XPathNode node,
         XsltMatchRule? chosen,
         XsltTemplateArgument[] arguments,
-        DocumentLocation location
+        DocumentLocation location,
+        XsltExecutable? rest = null
     )
     {
         var outer = _current;
@@ -406,13 +411,13 @@ internal sealed class XsltTemplateCaller
                 return TryRunInMode(frame, sink, modeType, location, items =>
                     chosen is { } typedRule
                         ? TryCall(typedRule.Template, frame, items, arguments)
-                        : TryBuiltIn(frame, items, in focus, arguments, location)
+                        : TryBuiltIn(frame, items, in focus, arguments, location, rest)
                 );
             }
 
             return chosen is { } rule
                 ? TryCall(rule.Template, frame, sink, arguments)
-                : TryBuiltIn(frame, sink, in node, arguments, location);
+                : TryBuiltIn(frame, sink, in node, arguments, location, rest);
         }
         finally
         {
@@ -677,12 +682,14 @@ internal sealed class XsltTemplateCaller
         return QueryStatus.Ok;
     }
 
+    // For an element that is streamed, the node has its start tag only, and rest applies the templates to the children that are read.
     private QueryStatus TryBuiltIn(
         XsltFrame frame,
         ISequenceSink sink,
         in XPathNode node,
         XsltTemplateArgument[] arguments,
-        DocumentLocation location
+        DocumentLocation location,
+        XsltExecutable? rest = null
     )
     {
         var mode = Table.ModeOf(_mode, _depth.Owner);
@@ -717,15 +724,23 @@ internal sealed class XsltTemplateCaller
             case XsltOnNoMatch.DeepSkip:
                 return QueryStatus.Ok;
             case XsltOnNoMatch.ShallowSkip:
-                return container
-                    ? TryApplyToContent(frame, sink, in node, arguments, location, attributes: true)
-                    : QueryStatus.Ok;
+                if (!container)
+                {
+                    return QueryStatus.Ok;
+                }
+
+                var skipped = TryApplyToContent(frame, sink, in node, arguments, location, attributes: true);
+                return skipped == QueryStatus.Ok && rest is not null ? rest.TryExecute(frame, sink) : skipped;
             case XsltOnNoMatch.DeepCopy:
                 return PushCopy(frame, sink, in node, location, mode.CopyNamespaces);
             case XsltOnNoMatch.ShallowCopy:
                 return container
                     ? new XsltCopyExecutable(
-                        new XsltBodyExecutable([new XsltBuiltInContentExecutable(this, arguments, location)]),
+                        new XsltBodyExecutable(
+                            rest is null
+                                ? [new XsltBuiltInContentExecutable(this, arguments, location)]
+                                : [new XsltBuiltInContentExecutable(this, arguments, location), rest]
+                        ),
                         location,
                         0,
                         copyNamespaces: mode.CopyNamespaces
@@ -736,7 +751,9 @@ internal sealed class XsltTemplateCaller
                 {
                     case XdmNodeKind.Document:
                     case XdmNodeKind.Element:
-                        return TryApplyToContent(frame, sink, in node, arguments, location, attributes: false);
+                        return rest is null
+                            ? TryApplyToContent(frame, sink, in node, arguments, location, attributes: false)
+                            : rest.TryExecute(frame, sink);
                     case XdmNodeKind.Text:
                     case XdmNodeKind.Attribute:
                         sink.Text(node.Node.StringValue.AsSpan());
@@ -871,6 +888,103 @@ internal sealed class XsltTemplateCaller
         }
 
         return TryApplyToChildren(frame, sink, children, arguments, location);
+    }
+
+    /// <summary>
+    /// Applies the templates of a streamable mode to the children of a streamed document (#2509). A node that a rule matches is read
+    /// with its subtree and the rule runs over it; the built-in rules run while the document is read.
+    /// </summary>
+    internal QueryStatus TryApplyStreamed(
+        XsltFrame frame,
+        ISequenceSink sink,
+        StreamedDocumentReader document,
+        DocumentLocation location,
+        string mode
+    )
+    {
+        var outer = frame.Focus;
+        var outerMode = _mode;
+        _mode = mode;
+        try
+        {
+            return document.TryDispatch(new StreamedRules(this, frame, location), sink);
+        }
+        finally
+        {
+            frame.Focus = outer;
+            _mode = outerMode;
+        }
+    }
+
+    private sealed class StreamedRules(XsltTemplateCaller caller, XsltFrame frame, DocumentLocation location)
+        : IXsltStreamedRules
+    {
+        public QueryStatus TryChoose(in XPathNode node, out XsltMatchRule? rule, out bool subtree)
+        {
+            var item = XdmItem.FromNode(node);
+            var status = caller.Choose(frame, in item, int.MinValue, int.MaxValue, null, out rule);
+            subtree = rule is not null || Mode.OnNoMatch == XsltOnNoMatch.DeepCopy;
+            return status;
+        }
+
+        public QueryStatus TryRun(
+            in XPathNode node,
+            int position,
+            XsltMatchRule? rule,
+            ISequenceSink sink,
+            Func<int, ISequenceSink, QueryStatus>? children
+        )
+        {
+            frame.CancellationToken.ThrowIfCancellationRequested();
+            frame.Focus = new QueryFocus(node, position, position);
+            var rest = children is null ? null : new StreamedContent(caller, node, Mode, children, location);
+            return caller.Run(frame, sink, in node, rule, [], location, rest);
+        }
+
+        private XsltModeComponent Mode => caller.Table.ModeOf(caller._mode, caller._depth.Owner);
+    }
+
+    // The children of a streamed element: their positions follow those of the attributes that the built-in rule applied to.
+    private sealed class StreamedContent(
+        XsltTemplateCaller caller,
+        XPathNode element,
+        XsltModeComponent mode,
+        Func<int, ISequenceSink, QueryStatus> children,
+        DocumentLocation location
+    ) : XsltExecutable
+    {
+        internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)
+        {
+            if (caller._depth.IsExhausted)
+            {
+                return frame.Fail(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.EvaluationLimitStop,
+                        $"The limit of {caller._depth.Max} nested applications of templates was reached.",
+                        location
+                    )
+                );
+            }
+
+            var preceding = 0;
+            if (mode.OnNoMatch is XsltOnNoMatch.ShallowCopy or XsltOnNoMatch.ShallowSkip)
+            {
+                for (var a = element.Node.FirstAttribute; !a.IsEmpty; a = a.NextAttribute)
+                {
+                    preceding++;
+                }
+            }
+
+            caller._depth.Enter(location);
+            try
+            {
+                return children(preceding, sink);
+            }
+            finally
+            {
+                caller._depth.Exit();
+            }
+        }
     }
 
     private static QueryStatus PushCopy(
