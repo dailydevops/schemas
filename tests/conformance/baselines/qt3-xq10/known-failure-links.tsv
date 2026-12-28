@@ -45,10 +45,7 @@ prod-EmptyOrderDecl/emptyorderdecl-5	#2793	The FLWOR clauses for, let, where, re
 prod-ForClause/ForExprType009	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ModuleImport/K-ModuleImport-1	#2803	The library modules and import module are not implemented yet.
 prod-ModuleImport/K-ModuleImport-2	#2803	The library modules and import module are not implemented yet.
-prod-NameTest/K2-NameTest-21	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-prod-NameTest/K2-NameTest-23	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 prod-NameTest/K2-NameTest-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-NodeTest/NodeTest013-2	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 prod-QuantifiedExpr/K-QuantExprWith-1	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-10	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-11	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
