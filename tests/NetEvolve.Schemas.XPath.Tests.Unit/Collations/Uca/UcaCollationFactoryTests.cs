@@ -51,6 +51,13 @@ public class UcaCollationFactoryTests
     [Arguments(Base + "?strength=identical")]
     [Arguments(Base + "?strength=5")]
     [Arguments(Base + "?strength=identical;caseLevel=yes;caseFirst=upper")]
+    [Arguments(Base + "?strength=secondary;backwards=yes")]
+    [Arguments(Base + "?strength=quaternary;alternate=shifted")]
+    [Arguments(Base + "?strength=identical;alternate=shifted")]
+    [Arguments(Base + "?strength=primary;alternate=shifted")]
+    [Arguments(Base + "?strength=primary;alternate=blanked")]
+    [Arguments(Base + "?strength=primary;numeric=yes")]
+    [Arguments(Base + "?strength=primary;backwards=yes")]
     public async Task TryCreate_SupportedParameters_ResolveToACollationNamedByTheUri(string uri)
     {
         var found = UcaCollationFactory.TryCreate(uri, out var collation);
@@ -62,21 +69,18 @@ public class UcaCollationFactoryTests
     }
 
     [Test]
-    [Arguments(Base + "?strength=secondary;backwards=yes")]
-    [Arguments(Base + "?strength=quaternary;alternate=shifted")]
-    [Arguments(Base + "?strength=identical;alternate=shifted")]
     [Arguments(Base + "?strength=PRIMARY")]
+    [Arguments(Base + "?alternate=ignorable")]
+    [Arguments(Base + "?numeric=1")]
+    [Arguments(Base + "?backwards=on")]
+    [Arguments(Base + "?alternate=shifted;alternate=shifted")]
     [Arguments(Base + "?strength=")]
     [Arguments(Base + "?strength")]
     [Arguments(Base + "?=primary")]
     [Arguments(Base + "?strength=primary;strength=primary")]
     [Arguments(Base + "?lang=en;strength=primary")]
     [Arguments(Base + "?lang=;strength=primary")]
-    [Arguments(Base + "?strength=primary;alternate=shifted")]
-    [Arguments(Base + "?strength=primary;alternate=blanked")]
     [Arguments(Base + "?strength=primary;caseFirst=sideways")]
-    [Arguments(Base + "?strength=primary;numeric=yes")]
-    [Arguments(Base + "?strength=primary;backwards=yes")]
     [Arguments(Base + "?strength=primary;reorder=grek")]
     [Arguments(Base + "?strength=primary;version=6.2")]
     [Arguments(Base + "?strength=primary;maxVariable=other")]
@@ -168,11 +172,7 @@ public class UcaCollationFactoryTests
     {
         await Assert
             .That(
-                CollationRegistry.Default.TryResolve(
-                    Base + "?strength=primary;alternate=shifted",
-                    null,
-                    out var collation
-                )
+                CollationRegistry.Default.TryResolve(Base + "?strength=primary;reorder=grek", null, out var collation)
             )
             .IsFalse();
         await Assert.That(collation).IsNull();
