@@ -4,12 +4,14 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Xml;
 using NetEvolve.Schemas.Conformance.Figures;
 using NetEvolve.Schemas.Testing.Readme;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Interop;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -139,6 +141,25 @@ public class XPathReadmeTests
         var outcome = XPathExpression.Compile("'3' + 4").TryEvaluate(strict);
 
         await Assert.That(outcome.Diagnostic.Code).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    public async Task NavigatorSample_CountsTheNodesOfTheImportedDocument()
+    {
+        // <sample>
+        var source = new XmlDocument();
+        source.LoadXml("<order><line/><line/></order>");
+
+        var import = XPathNavigatorInterop.Import(source.CreateNavigator()!);
+        var expression = XPathExpression.Compile("count(//line)");
+
+        using var context = new XPathEvaluationContext();
+        context.SetContextItem(XdmItem.FromNode(import.Root));
+        var result = expression.Evaluate(context);
+        // </sample>
+
+        await Assert.That(result[0].TryGetInteger(out var count)).IsTrue();
+        await Assert.That(count).IsEqualTo(2L);
     }
 
     [Test]

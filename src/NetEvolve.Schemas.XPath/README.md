@@ -155,6 +155,38 @@ var result = expression.Evaluate(context);
 
 Here `result` holds the `xs:double` 7; without the mode the same expression is the type error `XPTY0004`.
 
+### XPathNavigator
+
+The namespace `NetEvolve.Schemas.XPath.Interop` connects the library tree with `System.Xml.XPath`, in both directions.
+
+**Tree to navigator.** `CreateNavigator` on an `XmlTree` or an `XPathNode` gives a read-only view that copies nothing, for `XslCompiledTransform` and other consumers. Whitespace-only text is `Text`, the implicit `xml` namespace node exists for `XPathNamespaceScope.All` only, an `xmlns=""` undeclaration gives no namespace node, `BaseURI` is that of the document node, `IsEmptyElement` is always `false`, and `SchemaInfo` is `null`. `Select`, `Evaluate`, and `Matches` of such a navigator run the XPath 1.0 engine of the base class library: XPath 2.0 and later syntax fails with `System.Xml.XPath.XPathException`, and **none of the limits, the work budget, the cancellation, or the resolver policy of this library applies**.
+
+**Navigator to engine.** `XPathNavigatorInterop.Import` copies the document or the element under any navigator into a tree, which is then evaluated like a parsed document. A file that imports `System.Xml.XPath` too has to qualify `XPathExpression`.
+
+```csharp
+var source = new XmlDocument();
+source.LoadXml("<order><line/><line/></order>");
+
+var import = XPathNavigatorInterop.Import(source.CreateNavigator()!);
+var expression = XPathExpression.Compile("count(//line)");
+
+using var context = new XPathEvaluationContext();
+context.SetContextItem(XdmItem.FromNode(import.Root));
+var result = expression.Evaluate(context);
+```
+
+The snapshot loses:
+
+- type annotations and typed values (`SchemaInfo` is not read), so every node is untyped;
+- the identity of the source nodes and later changes of the source (`KeepSourceMap` maps a node of the snapshot back to a source navigator);
+- the DTD, so `fn:id` and the unparsed entity functions find nothing;
+- CDATA sections, whitespace kinds, `<a/>` versus `<a></a>`, the XML declaration, and positions;
+- a base URI that does not follow from the `BaseURI` of the navigator and the `xml:base` attributes.
+
+`MaxNodes` (default 5,000,000) and `Limits.MaxDepth` of `XPathNavigatorImportOptions` bound the copy; both throw `XmlParseException` (`XML1108`, `XML1102`).
+
+**Versions.** The adapters have no version switch and do not open the version gate: an imported tree behaves like a parsed one under 2.0, under the 1.0 compatibility mode, and with the error `XP0001` for 3.0 and later. The 1.0 compatibility mode is not identical to the XPath 1.0 engine of the base class library, see the [compatibility readme](https://github.com/dailydevops/schemas/blob/main/src/NetEvolve.Schemas.XPath/Compatibility/README.md); for example `string(1 div 0)` is `INF` here and `Infinity` there.
+
 ### Input kinds
 
 | Input | How it reaches the engine |
