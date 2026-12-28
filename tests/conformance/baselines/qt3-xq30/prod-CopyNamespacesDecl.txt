@@ -1,0 +1,2 @@
+prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-9
+prod-CopyNamespacesDecl/copynamespace-18
