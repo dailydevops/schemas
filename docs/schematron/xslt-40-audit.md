@@ -16,7 +16,7 @@ All elements that only XSLT 4.0 has are implemented under `xslt4`. Under `xslt3`
 |---|---|---|
 | `xsl:switch` | supported | [#2882](https://github.com/dailydevops/schemas/issues/2882) |
 | `xsl:select` | supported | [#2883](https://github.com/dailydevops/schemas/issues/2883) |
-| `xsl:array`, `xsl:array-member` | supported; `xsl:array-member` only below `xsl:array` until instructions produce JNodes | [#2884](https://github.com/dailydevops/schemas/issues/2884), [#3011](https://github.com/dailydevops/schemas/issues/3011) |
+| `xsl:array`, `xsl:array-member` | supported; `xsl:array-member` returns a root JNode and is only valid below `xsl:array` | [#2884](https://github.com/dailydevops/schemas/issues/2884), [#3011](https://github.com/dailydevops/schemas/issues/3011) |
 | `xsl:record` | partial: built-in named record types of the function library are not resolved | [#2885](https://github.com/dailydevops/schemas/issues/2885) |
 | `xsl:record-type`, `xsl:field` | partial: `visibility` does not limit use of the name; constructor calls take no keyword arguments | [#2886](https://github.com/dailydevops/schemas/issues/2886), [#2901](https://github.com/dailydevops/schemas/issues/2901) |
 | `xsl:item-type` | partial: `visibility` does not limit use of the name | [#2887](https://github.com/dailydevops/schemas/issues/2887), [#2901](https://github.com/dailydevops/schemas/issues/2901) |

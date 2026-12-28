@@ -7,7 +7,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
-/// <summary><c>xsl:array-member</c>: evaluates the member and pushes it wrapped for the enclosing <c>xsl:array</c>.</summary>
+/// <summary><c>xsl:array-member</c>: evaluates the member and pushes it as a root JNode for the enclosing <c>xsl:array</c>.</summary>
 internal sealed class XsltArrayMemberExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
     private readonly QueryExpression? _select;

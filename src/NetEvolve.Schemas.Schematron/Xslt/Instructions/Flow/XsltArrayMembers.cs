@@ -1,47 +1,33 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 
-using System;
-using System.Runtime.CompilerServices;
-using NetEvolve.Schemas.XPath.Xdm.Arrays;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// The stand-in for the JNode that <c>xsl:array-member</c> returns in the XSLT 4.0 draft: no XSLT instruction produces a JNode yet (slice 6 of #3011), so the instruction
-/// pushes a one-member array that this class remembers by reference, and the enclosing <c>xsl:array</c> reads the member back. A
-/// real array item is never one of them, so an array that the stylesheet selects stays one member.
+/// The JNode that <c>xsl:array-member</c> returns in the XSLT 4.0 draft: a root JNode whose value is the member. The enclosing <c>xsl:array</c>
+/// reads every JNode of its content as its value, so an array item that the stylesheet selects stays one member.
 /// </summary>
 internal static class XsltArrayMembers
 {
-    private static readonly ConditionalWeakTable<XdmArray, object> Wrappers = new();
-
     /// <summary>Wraps the value of one member.</summary>
     /// <param name="member">The sequence of the member.</param>
     /// <returns>The item to push.</returns>
-    internal static XdmItem Wrap(in XdmSequence member)
-    {
-        var array = XdmArray.Create([member]);
-        Wrappers.Add(array, array);
-        return array.ToItem();
-    }
+    internal static XdmItem Wrap(in XdmSequence member) =>
+        XdmItem.FromJNode(new XPathJNode(XdmJNode.CreateRoot(in member)));
 
-    /// <summary>Reads the member of a wrapper.</summary>
+    /// <summary>Reads the member of a JNode.</summary>
     /// <param name="item">The item.</param>
-    /// <param name="member">The sequence of the member when the item is a wrapper.</param>
-    /// <returns><see langword="true"/> when the item came from <c>xsl:array-member</c>.</returns>
+    /// <param name="member">The value of the JNode when the item is one.</param>
+    /// <returns><see langword="true"/> when the item is a JNode.</returns>
     internal static bool TryUnwrap(in XdmItem item, out XdmSequence member)
     {
-        member = XdmSequence.Empty;
-        if (
-            item.Kind != XdmItemKind.Function
-            || !item.TryGetFunction(out var function)
-            || function is not XdmArray array
-            || !Wrappers.TryGetValue(array, out _)
-        )
+        if (item.TryGetJNode(out var jnode))
         {
-            return false;
+            member = jnode.Value;
+            return true;
         }
 
-        member = array[0];
-        return true;
+        member = XdmSequence.Empty;
+        return false;
     }
 }
