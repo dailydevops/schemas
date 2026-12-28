@@ -2,7 +2,6 @@ namespace NetEvolve.Schemas.Schematron.Pipeline;
 
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Serialization;
@@ -85,7 +84,7 @@ internal sealed class ResultDocumentBuffer : IXsltResultDocuments
             );
             method = NameOf(parameters.Method);
             var text = SerializeFunction.SerializeItems(in sequence, parameters, XPathLimits.Default);
-            content = Encode(text, parameters.Encoding ?? new UTF8Encoding(false), map);
+            content = ResultDocumentEncoder.Encode(text, parameters, map);
         }
         catch (XPathException failure)
         {
@@ -140,43 +139,4 @@ internal sealed class ResultDocumentBuffer : IXsltResultDocuments
 
     private static SchematronProblem Limit(string message, DocumentLocation location) =>
         new(SchematronDiagnosticCodes.EvaluationLimitStop, message, location);
-
-    // The byte-order mark has an effect only here, where the string becomes bytes.
-    private static byte[] Encode(string text, Encoding encoding, XdmMap parameters)
-    {
-        var bytes = encoding.GetBytes(text);
-        if (
-            !parameters.TryGet(XdmItem.FromString("byte-order-mark"), out var flag)
-            || flag.Count != 1
-            || !flag[0].TryGetBoolean(out var mark)
-            || !mark
-        )
-        {
-            return bytes;
-        }
-
-        var preamble =
-            encoding.CodePage == Encoding.UTF8.CodePage ? Encoding.UTF8.GetPreamble() : encoding.GetPreamble();
-        var result = new byte[preamble.Length + bytes.Length];
-        preamble.CopyTo(result, 0);
-        bytes.CopyTo(result, preamble.Length);
-        return result;
-    }
-}
-
-/// <summary>What a compiled schema needs to write result documents.</summary>
-internal sealed class ResultDocumentSettings(
-    ISchematronResultDocumentWriter writer,
-    SchematronResultDocumentLimits limits,
-    XsltOutputDefinitions definitions,
-    SerializationProfile profile
-)
-{
-    internal ISchematronResultDocumentWriter Writer { get; } = writer;
-
-    internal SchematronResultDocumentLimits Limits { get; } = limits;
-
-    internal XsltOutputDefinitions Definitions { get; } = definitions;
-
-    internal SerializationProfile Profile { get; } = profile;
 }

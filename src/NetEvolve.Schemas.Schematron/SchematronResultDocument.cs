@@ -23,10 +23,8 @@ public readonly struct SchematronResultDocument
     {
         ArgumentNullException.ThrowIfNullOrEmpty(relativePath);
         ArgumentNullException.ThrowIfNullOrEmpty(method);
-        if (ResultDocumentPath.Check(relativePath) is { } reason)
-        {
-            throw new ArgumentException(reason, nameof(relativePath));
-        }
+        // No ThrowIf* takes a custom reason; ThrowIfNotEqual puts it into the message as the offending value.
+        ArgumentOutOfRangeException.ThrowIfNotEqual(ResultDocumentPath.Check(relativePath), null, nameof(relativePath));
 
         RelativePath = relativePath;
         Method = method;
