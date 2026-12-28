@@ -227,6 +227,22 @@ internal static class XQueryErrorCatalog
         ),
         new("XQST0093", "Import a module M1 if there exists a sequence of modules M1 ..."),
         new(
+            "XQST0097",
+            "A decimal format declaration gives a character property a value that is not a single character, or gives zero-digit a character that is not a Unicode digit with the value zero."
+        ),
+        new(
+            "XQST0098",
+            "A decimal format declaration gives two properties that must differ the same character, or gives one of them a character of the digit family of zero-digit."
+        ),
+        new("XQST0108", "An output declaration occurs in a library module."),
+        new(
+            "XQST0109",
+            "The local name of an output declaration is not the name of a serialization parameter that a prolog may set."
+        ),
+        new("XQST0110", "The same serialization parameter is declared more than once by output declarations."),
+        new("XQST0111", "A Prolog contains more than one decimal format declaration for the same name."),
+        new("XQST0114", "A decimal format declaration specifies the same property more than once."),
+        new(
             "XQTY0024",
             "The content sequence in an element constructor contains an attribute node following a node that is not an attribute node."
         ),

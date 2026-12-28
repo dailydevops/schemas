@@ -4,6 +4,7 @@ using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -46,6 +47,18 @@ internal sealed class XQueryProgram
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        if (Module.Settings.DecimalFormats is { } formats)
+        {
+            context.ThrowIfDisposed();
+            using var scope = DecimalFormatScope.Enter(context, formats);
+            return EvaluateCore(context);
+        }
+
+        return EvaluateCore(context);
+    }
+
+    private XdmSequence EvaluateCore(XPathEvaluationContext context)
+    {
         if (_globals.IsEmpty && _hostScope is null)
         {
             return _expression.Evaluate(context);
@@ -76,6 +89,18 @@ internal sealed class XQueryProgram
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        if (Module.Settings.DecimalFormats is { } formats)
+        {
+            context.ThrowIfDisposed();
+            using var scope = DecimalFormatScope.Enter(context, formats);
+            return TryEvaluateCore(context);
+        }
+
+        return TryEvaluateCore(context);
+    }
+
+    private XPathResult TryEvaluateCore(XPathEvaluationContext context)
+    {
         if (_globals.IsEmpty && _hostScope is null)
         {
             return _expression.TryEvaluate(context);

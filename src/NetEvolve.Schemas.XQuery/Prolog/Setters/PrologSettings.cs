@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Prolog.Setters;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.XQuery.Construction.Core;
+using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 
 /// <summary>
 /// The components of the static context that a prolog sets and that the XPath static context has no place for (XQuery 1.0, section 4): the
@@ -18,6 +19,7 @@ internal sealed class PrologSettings
     /// <param name="copyNamespaces">The copy-namespaces mode.</param>
     /// <param name="options">The declared options that have a namespace.</param>
     /// <param name="warnings">The diagnostics of the declarations that have no effect.</param>
+    /// <param name="decimalFormats">The decimal formats of the module, <see langword="null"/> when it declares none.</param>
     public PrologSettings(
         BoundarySpaceMode boundarySpace,
         ConstructionMode construction,
@@ -25,7 +27,8 @@ internal sealed class PrologSettings
         EmptyOrderMode emptyOrder,
         XQueryConstructionOptions copyNamespaces,
         IReadOnlyList<XQueryOption> options,
-        IReadOnlyList<PrologWarning> warnings
+        IReadOnlyList<PrologWarning> warnings,
+        DecimalFormatTable? decimalFormats = null
     )
     {
         BoundarySpace = boundarySpace;
@@ -35,6 +38,7 @@ internal sealed class PrologSettings
         CopyNamespaces = copyNamespaces;
         Options = options;
         Warnings = warnings;
+        DecimalFormats = decimalFormats;
     }
 
     /// <summary>Gets the settings of a prolog without declarations: <c>strip</c>, <c>strip</c>, <c>ordered</c>, <c>empty least</c>, <c>preserve, inherit</c>.</summary>
@@ -66,6 +70,9 @@ internal sealed class PrologSettings
 
     /// <summary>Gets the declared options in source order. The engine has no option with an effect on the static context; the options are kept for the host.</summary>
     public IReadOnlyList<XQueryOption> Options { get; }
+
+    /// <summary>Gets the decimal formats of the module, <see langword="null"/> when it declares none; <c>fn:format-number</c> reads them during an evaluation.</summary>
+    public DecimalFormatTable? DecimalFormats { get; }
 
     /// <summary>Gets the diagnostics of the declarations that have no effect, such as an <c>output:*</c> option (the engine does not serialize).</summary>
     public IReadOnlyList<PrologWarning> Warnings { get; }

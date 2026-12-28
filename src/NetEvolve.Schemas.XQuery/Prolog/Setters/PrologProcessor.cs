@@ -4,11 +4,15 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XQuery.Api;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Construction.Core;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
+using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
+using NetEvolve.Schemas.XQuery.Prolog.Output;
 using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
@@ -18,8 +22,6 @@ using NetEvolve.Schemas.XQuery.Syntax;
 /// </summary>
 internal static class PrologProcessor
 {
-    private const string OutputNamespace = "http://www.w3.org/2010/xslt-xquery-serialization";
-
     /// <summary>Checks and applies the declarations.</summary>
     /// <param name="prolog">The declarations in source order.</param>
     /// <param name="context">The static context of the caller.</param>
@@ -119,7 +121,8 @@ internal static class PrologProcessor
             ApplyDefaultCollation(builder, collation);
         }
 
-        var (options, warnings) = ResolveOptions(prolog, builder);
+        var (options, warnings) = ResolveOptions(prolog, builder, LanguageLevel.Of(context.Version));
+        var decimalFormats = DecimalFormatTable.Create(prolog, builder);
         var staticContext = builder.Build();
         DirectConstructorSettings.SetBoundarySpace(
             staticContext,
@@ -131,7 +134,16 @@ internal static class PrologProcessor
         DirectConstructorSettings.SetEmptyGreatest(staticContext, emptyOrder == EmptyOrderMode.Greatest);
         return new PrologResult(
             staticContext,
-            new PrologSettings(boundarySpace, construction, ordering, emptyOrder, copyNamespaces, options, warnings)
+            new PrologSettings(
+                boundarySpace,
+                construction,
+                ordering,
+                emptyOrder,
+                copyNamespaces,
+                options,
+                warnings,
+                decimalFormats
+            )
         );
     }
 
@@ -199,11 +211,20 @@ internal static class PrologProcessor
 
     private static (List<XQueryOption> Options, List<PrologWarning> Warnings) ResolveOptions(
         IReadOnlyList<PrologDeclaration> prolog,
-        XPathStaticContext.Builder builder
+        XPathStaticContext.Builder builder,
+        XQueryVersion level
     )
     {
         var options = new List<XQueryOption>();
         var warnings = new List<PrologWarning>();
+
+        // XQuery 1.0 leaves the output declarations to the implementation; XQuery 3.0 checks them, and not in a library module.
+        var outputCheck =
+            level == XQueryVersion.V30
+                ? new OutputDeclarationCheck(
+                    prolog.Count > 0 && prolog[0] is NamespaceDeclaration { IsModuleDeclaration: true }
+                )
+                : null;
         foreach (var declaration in prolog)
         {
             if (declaration is not OptionDeclaration option)
@@ -235,8 +256,9 @@ internal static class PrologProcessor
             }
 
             options.Add(new XQueryOption(namespaceName, option.LocalName, option.Value));
-            if (string.Equals(namespaceName, OutputNamespace, StringComparison.Ordinal))
+            if (string.Equals(namespaceName, OutputDeclarationCheck.Namespace, StringComparison.Ordinal))
             {
+                outputCheck?.Check(option);
                 var written = option.NamespaceUri is null ? option.Prefix + ':' : "Q{" + option.NamespaceUri + '}';
                 warnings.Add(
                     new PrologWarning(
