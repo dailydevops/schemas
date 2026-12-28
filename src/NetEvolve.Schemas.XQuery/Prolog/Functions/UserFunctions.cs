@@ -8,6 +8,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
@@ -178,6 +179,25 @@ internal sealed class UserFunctions : IXPathFunctionResolver
             {
                 IsPrivate = isPrivate,
             };
+
+            // The signature of a function item of this function (XQuery 3.0, section 3.1.7) is the declared one, so that a function test matches it.
+            for (var i = 0; i < parameterNames.Length; i++)
+            {
+                if (function.Parameters[i].Type is { } parameterType)
+                {
+                    declared.DeclareParameter(i, SequenceTypeInfo.Bind(parameterType, context));
+                }
+            }
+
+            if (function.ReturnType is { } resultType)
+            {
+                declared.DeclareResult(
+                    parameterNames.Length,
+                    parameterNames.Length,
+                    SequenceTypeInfo.Bind(resultType, context)
+                );
+            }
+
             same.Add(declared);
             (functions ??= []).Add(declared);
         }
@@ -236,7 +256,10 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 }
             }
 
-            for (var i = 0; i < function.VariablesBefore && i < variables.Count; i++)
+            // XQuery 3.0 lets a body read every global variable of its module, a later one included (section 4.15); the variables are computed on first
+            // read, so a later one is ready when the call runs. XQuery 1.0 limits the body to the variables in front of the function.
+            var visible = context.Version >= XPathVersion.V30 ? variables.Count : function.VariablesBefore;
+            for (var i = 0; i < visible && i < variables.Count; i++)
             {
                 _ = builder.WithVariable(variables[i].Name, variables[i].Slot);
             }
