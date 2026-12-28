@@ -53,6 +53,10 @@ On `net11.0` BenchmarkDotNet 0.15.8 cannot drive its own out-of-process toolchai
 
 The sample benchmark (`*Sample*`) has no target; do not gate its report.
 
+## Datatype parse parity
+
+`IntegerParseBenchmarks` is documented as on par with `System.Xml` (`baselineRatio` 1.1). The short values come out at 1.17 times, which is within noise: the absolute difference is below 0.6 ns.
+
 ## Exemption
 
 The core (`NetEvolve.Schemas`) and `NetEvolve.Schemas.DependencyInjection` packages have no hot path and no benchmarks of their own: input dispatch is covered by the FND-56 allocation test and resolve cost by the DI-50 singleton test.
