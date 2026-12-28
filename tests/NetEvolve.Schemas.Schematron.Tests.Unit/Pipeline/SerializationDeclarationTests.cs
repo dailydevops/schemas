@@ -46,6 +46,7 @@ public class SerializationDeclarationTests
     [Test]
     [Arguments("<xsl:output method=\"json5\"/>", "XTSE1570")]
     [Arguments("<xsl:output indent=\"maybe\"/>", "XTSE0020")]
+    [Arguments("<xsl:output allow-duplicate-names=\"maybe\"/>", "XTSE0020")]
     [Arguments("<xsl:output standalone=\"x\"/>", "XTSE0020")]
     [Arguments("<xsl:output name=\"1bad\"/>", "XTSE0020")]
     [Arguments("<xsl:output use-character-maps=\"zz:m\"/>", "XTSE0280")]

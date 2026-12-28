@@ -23,7 +23,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Static errors: XTSE1560 (two declarations of one definition and one precedence give different values), XTSE1580 (two character
 /// maps of one name and one precedence), XTSE1590 (a reference to an undeclared character map), XTSE1600 (a character map that
 /// references itself). Only the parameters <c>method</c>, <c>item-separator</c>, <c>indent</c>, <c>omit-xml-declaration</c>,
-/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>use-character-maps</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, <c>doctype-system</c>, <c>encoding</c>, <c>normalization-form</c>, <c>byte-order-mark</c>, <c>html-version</c>, <c>include-content-type</c>, <c>media-type</c>, and <c>escape-uri-attributes</c> reach the serializer.
+/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>use-character-maps</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, <c>doctype-system</c>, <c>encoding</c>, <c>normalization-form</c>, <c>byte-order-mark</c>, <c>html-version</c>, <c>include-content-type</c>, <c>media-type</c>, <c>escape-uri-attributes</c>, <c>json-node-output-method</c>, and <c>allow-duplicate-names</c> reach the serializer.
 /// </remarks>
 internal sealed class XsltOutputDefinitions
 {
@@ -38,6 +38,7 @@ internal sealed class XsltOutputDefinitions
         "byte-order-mark",
         "include-content-type",
         "escape-uri-attributes",
+        "allow-duplicate-names",
     ];
 
     // The attributes whose values must not conflict (XTSE1560); the three list attributes are cumulative.
@@ -514,6 +515,7 @@ internal sealed class XsltOutputDefinitions
                     or "encoding"
                     or "normalization-form"
                     or "media-type"
+                    or "json-node-output-method"
             )
             {
                 map = Put(map, attribute, XdmItem.FromString(value.Trim()));

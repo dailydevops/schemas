@@ -42,6 +42,8 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
         "standalone",
         "doctype-public",
         "doctype-system",
+        "json-node-output-method",
+        "allow-duplicate-names",
     ];
 
     internal XsltResultDocumentExecutable(
@@ -106,7 +108,7 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
             var map = XdmMap.Empty;
             foreach (var (name, constant, attribute) in _serialization)
             {
-                var flag = name is "indent" or "omit-xml-declaration";
+                var flag = name is "indent" or "omit-xml-declaration" or "allow-duplicate-names";
                 if (
                     FlowTemplate.TryResolve(
                         frame,

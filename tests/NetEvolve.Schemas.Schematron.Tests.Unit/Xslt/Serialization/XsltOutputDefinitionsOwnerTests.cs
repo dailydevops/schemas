@@ -125,4 +125,17 @@ public class XsltOutputDefinitionsOwnerTests
         _ = await Assert
             .That(() => Read(Declaration("indent=\"yes\"", string.Empty)).ForOwner(null!))
             .Throws<ArgumentNullException>();
+
+    [Test]
+    [Arguments("yes", true)]
+    [Arguments("no", false)]
+    public async Task TryRead_AllowDuplicateNames_ReachesTheParameters(string value, bool expected)
+    {
+        var definitions = Read(Declaration($"allow-duplicate-names=\"{value}\"", string.Empty));
+
+        _ = definitions.Unnamed.TryGet(XdmItem.FromString("allow-duplicate-names"), out var parameter);
+        _ = parameter[0].TryGetBoolean(out var allow);
+
+        await Assert.That(allow).IsEqualTo(expected);
+    }
 }
