@@ -203,7 +203,6 @@ app-spec-examples/fo-test-fn-parse-uri-007
 app-spec-examples/fo-test-fn-parse-uri-008
 app-spec-examples/fo-test-fn-parse-uri-009
 app-spec-examples/fo-test-fn-parse-uri-010
-app-spec-examples/fo-test-fn-parse-xml-002
 app-spec-examples/fo-test-fn-parse-xml-fragment-005
 app-spec-examples/fo-test-fn-parts-of-dateTime-001
 app-spec-examples/fo-test-fn-parts-of-dateTime-002
