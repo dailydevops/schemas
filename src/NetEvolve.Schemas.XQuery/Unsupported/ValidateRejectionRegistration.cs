@@ -73,7 +73,6 @@ internal static class ValidateRejectionRegistration
             token.Span.Length == 1 && token.Span.Offset < parser.Text.Length && parser.Text[token.Span.Offset] == '{';
 
         private static bool IsWord(ref ExpressionParser parser, XPathToken token, string word) =>
-            token.Kind is XPathTokenKind.Name or XPathTokenKind.Return
-            && parser.TextOf(token).SequenceEqual(word.AsSpan());
+            parser.TextOf(token).SequenceEqual(word.AsSpan());
     }
 }

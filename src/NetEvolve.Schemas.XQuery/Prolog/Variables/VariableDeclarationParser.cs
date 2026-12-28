@@ -4,6 +4,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -12,7 +13,7 @@ using NetEvolve.Schemas.XQuery.Syntax;
 /// keywords and the separator; the XPath parser reads the name, the type, and the initializing expression, which holds the nodes of the registered features.
 /// </summary>
 /// <remarks>
-/// The XPath 2.0 lexer does not know <c>:=</c> or <c>external</c>: <c>:=</c> arrives as an error token at the colon and <c>external</c> as a name, so the
+/// The XPath lexer of level 1.0 does not know <c>:=</c> or <c>external</c>: <c>:=</c> arrives as an error token at the colon and <c>external</c> as a name, so the
 /// parser matches them by their text and restarts the lexer behind them, as the FLWOR <see langword="let"/> clause does.
 /// </remarks>
 internal sealed class VariableDeclarationParser : IPrologDeclarationParser
@@ -31,9 +32,9 @@ internal sealed class VariableDeclarationParser : IPrologDeclarationParser
         cursor.SkipBlanks();
         var parser = new ExpressionParser(
             cursor.Text.AsSpan(),
-            XPathVersion.V20,
+            cursor.Level.ToXPath(),
             XPathParser.MaxNestingDepth,
-            new XQueryParserExtension(),
+            new XQueryParserExtension(cursor.Level),
             cursor.Position
         );
         parser.Expect(XPathTokenKind.Dollar);
@@ -63,8 +64,7 @@ internal sealed class VariableDeclarationParser : IPrologDeclarationParser
     }
 
     private static bool IsWord(ref ExpressionParser parser, string word) =>
-        parser.Current.Kind is XPathTokenKind.Name or XPathTokenKind.For or XPathTokenKind.Return or XPathTokenKind.In
-        && parser.TextOf(parser.Current).SequenceEqual(word.AsSpan());
+        parser.TextOf(parser.Current).SequenceEqual(word.AsSpan());
 
     private static bool TakeWord(ref ExpressionParser parser, string word)
     {

@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -40,8 +41,7 @@ internal static class FlworRegistration
 
     // Whether the current token is the given word; a keyword is a word, so a literal, a name with a prefix, or a variable never matches.
     internal static bool IsWord(ref ExpressionParser parser, string word) =>
-        parser.Current.Kind is XPathTokenKind.Name or XPathTokenKind.For or XPathTokenKind.Return or XPathTokenKind.In
-        && parser.TextOf(parser.Current).SequenceEqual(word.AsSpan());
+        parser.TextOf(parser.Current).SequenceEqual(word.AsSpan());
 
     // Consumes the word and restarts the lexer behind it in the state of the start of an operand, which is what follows a keyword.
     internal static bool TakeWord(ref ExpressionParser parser, string word)
@@ -138,7 +138,7 @@ internal static class FlworRegistration
 
         private static bool TryClause(ref ExpressionParser parser, out FlworCoreClause clause)
         {
-            foreach (var clauseParser in XQueryExtensions.FlworClauseParsers.Items)
+            foreach (var clauseParser in XQueryExtensions.FlworClauseParsers.For(LanguageLevel.Of(parser.Version)))
             {
                 if (clauseParser.TryParse(ref parser, out var parsed))
                 {

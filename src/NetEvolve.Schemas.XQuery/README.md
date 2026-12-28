@@ -17,7 +17,7 @@ dotnet add package NetEvolve.Schemas.XQuery
 | Feature | Status |
 | --- | --- |
 | XQuery 1.0 | Implemented, see [Conformance](#conformance) |
-| XQuery 3.0 | Not implemented |
+| XQuery 3.0 | Partial: the language level `XQueryVersion.V30` with the XPath 3.0 grammar and functions |
 | XQuery 3.1 | Not implemented |
 | Public API | Provisional |
 | Schematron `xquery` query binding | Implemented: every expression is a main module body without a prolog ([#2805](https://github.com/dailydevops/schemas/issues/2805)) |
@@ -141,6 +141,8 @@ An import with several location hints asks once per hint until one is found. Equ
 ## Supported features
 
 XQuery 1.0: the prolog (version declaration, namespaces, setters, options, global and external variables, user-defined functions), library modules and `import module`, FLWOR expressions with `order by`, quantified, `typeswitch`, `ordered` and `unordered` expressions, pragmas, direct and computed constructors, and the expressions and functions of XPath 2.0.
+
+`XQueryVersion.V10` is the default. `WithVersion(XQueryVersion.V30)` on the static context reads the query, its prolog, and its library modules with the XPath 3.0 grammar and function library, and accepts `xquery version "3.0"` and `xquery encoding "..."`. The other additions of XQuery 3.0 are not implemented yet.
 
 Not supported:
 

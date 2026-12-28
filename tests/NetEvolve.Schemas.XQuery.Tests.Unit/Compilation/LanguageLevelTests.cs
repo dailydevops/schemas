@@ -68,6 +68,12 @@ public class LanguageLevelTests
     [Arguments("string(<a b=\"{ 1 || 2 }\">{ (1, 2) ! (. * 2) }</a>/@b)", "12")]
     [Arguments("typeswitch (1) case xs:integer return 'i' || '!' default return 'o'", "i!")]
     [Arguments("ordered { unordered { string(element { 'e' } { 'x' || 'y' }) } }", "xy")]
+    [Arguments(
+        "declare variable $v as xs:integer := 1; declare function local:f($a as xs:integer) as xs:integer { $a }; local:f($v)",
+        "1"
+    )]
+    [Arguments("for $x as xs:integer in (1, 2) let $y as xs:integer := $x where $y gt 1 order by $y return $y", "2")]
+    [Arguments("typeswitch (1) case $v as xs:integer return $v default return 0", "1")]
     public async Task XQueryConstructs_UnderVersion30_StillEvaluate(string query, string value) =>
         await Assert.That(Run30(query)).IsEqualTo((value, string.Empty));
 

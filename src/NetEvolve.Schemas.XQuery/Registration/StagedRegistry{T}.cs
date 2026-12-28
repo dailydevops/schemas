@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Registration;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XQuery.Api;
 
 /// <summary>
 /// The registry of one extension kind. A feature file stages its registration, usually from a module initializer, and the registry applies
@@ -18,6 +19,7 @@ internal sealed class StagedRegistry<T>
     private readonly List<Action<Builder>> _pending = [];
     private readonly List<Entry> _entries = [];
     private IReadOnlyList<T> _items = [];
+    private IReadOnlyList<T> _items10 = [];
     private int _version;
 
     /// <summary>Gets the items in order, with every staged registration applied.</summary>
@@ -30,6 +32,18 @@ internal sealed class StagedRegistry<T>
                 Apply();
                 return _items;
             }
+        }
+    }
+
+    /// <summary>Gets the items that apply to a language level, in order, with every staged registration applied.</summary>
+    /// <param name="level">The language level.</param>
+    /// <returns>The items whose lowest level is not above <paramref name="level"/>.</returns>
+    public IReadOnlyList<T> For(XQueryVersion level)
+    {
+        lock (_gate)
+        {
+            Apply();
+            return level == XQueryVersion.V10 ? _items10 : _items;
         }
     }
 
@@ -75,12 +89,18 @@ internal sealed class StagedRegistry<T>
         _pending.Clear();
         _entries.Sort(Compare);
         var items = new T[_entries.Count];
+        var items10 = new List<T>(items.Length);
         for (var i = 0; i < items.Length; i++)
         {
             items[i] = _entries[i].Item;
+            if (_entries[i].Since == XQueryVersion.V10)
+            {
+                items10.Add(items[i]);
+            }
         }
 
         _items = items;
+        _items10 = items10.ToArray();
         _version++;
     }
 
@@ -98,8 +118,9 @@ internal sealed class StagedRegistry<T>
 
     internal readonly struct Entry
     {
-        public Entry(T item, int priority, int sequence)
+        public Entry(T item, int priority, int sequence, XQueryVersion since)
         {
+            Since = since;
             Item = item;
             Priority = priority;
             Sequence = sequence;
@@ -110,6 +131,8 @@ internal sealed class StagedRegistry<T>
         public int Priority { get; }
 
         public int Sequence { get; }
+
+        public XQueryVersion Since { get; }
     }
 
     /// <summary>Collects the items of one registration.</summary>
@@ -122,12 +145,13 @@ internal sealed class StagedRegistry<T>
         /// <summary>Adds an item.</summary>
         /// <param name="item">The item.</param>
         /// <param name="priority">The priority; lower runs first, the default is 0.</param>
+        /// <param name="since">The lowest language level the item applies to; the default is XQuery 1.0.</param>
         /// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
-        public void Add(T item, int priority = 0)
+        public void Add(T item, int priority = 0, XQueryVersion since = XQueryVersion.V10)
         {
             ArgumentNullException.ThrowIfNull(item);
 
-            _entries.Add(new Entry(item, priority, _entries.Count));
+            _entries.Add(new Entry(item, priority, _entries.Count, since));
         }
     }
 }

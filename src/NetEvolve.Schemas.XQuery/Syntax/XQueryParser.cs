@@ -7,6 +7,8 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Api;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
@@ -18,7 +20,8 @@ using NetEvolve.Schemas.XQuery.Registration;
 
 /// <summary>
 /// Parses a main module of XQuery 1.0 (section 4.2): an optional version declaration, the prolog declarations that registered parsers
-/// take, and the query body, which the XPath 2.0 parser reads with the registered handlers.
+/// take, and the query body, which the XPath parser of the language level reads with the registered handlers. The level is the XPath version of the
+/// static context: XPath 2.0 for XQuery 1.0, XPath 3.0 for XQuery 3.0.
 /// </summary>
 /// <remarks>
 /// Limitation: the prolog is empty until a feature registers a declaration parser; an unregistered <c>declare</c> or <c>import</c> declaration is
@@ -26,8 +29,6 @@ using NetEvolve.Schemas.XQuery.Registration;
 /// </remarks>
 internal static class XQueryParser
 {
-    private const string SupportedVersion = "1.0";
-
     /// <summary>Parses a main module without throwing for a query that is not valid.</summary>
     /// <param name="text">The query text.</param>
     /// <param name="module">The module when the query is valid, otherwise <see langword="null"/>.</param>
@@ -48,12 +49,13 @@ internal static class XQueryParser
 
         try
         {
-            var cursor = new PrologCursor(text, 0);
+            var caller = context ?? XPathStaticContext.Default;
+            var level = LanguageLevel.Of(caller.Version);
+            var cursor = new PrologCursor(text, 0, level);
             var version = ReadVersionDeclaration(cursor);
             var prolog = ReadPrologDeclarations(cursor);
 
             // The prolog is checked and applied before the body is read, so that its static errors win over the errors of a body that needs features of other work packages.
-            var caller = context ?? XPathStaticContext.Default;
             var host = caller.ToBuilder().WithUndeclaredNodeTypeNames().Build();
             DirectConstructorSettings.Copy(caller, host);
             var applied = PrologProcessor.Process(prolog, host);
@@ -74,9 +76,9 @@ internal static class XQueryParser
                 !XPathParser.TryParseAt(
                     text.AsSpan(),
                     cursor.Position,
-                    XPathVersion.V20,
+                    level.ToXPath(),
                     maxNestingDepth,
-                    new XQueryParserExtension(),
+                    new XQueryParserExtension(level),
                     out var body,
                     out var end,
                     out diagnostic
@@ -139,7 +141,7 @@ internal static class XQueryParser
         diagnostic = default;
         try
         {
-            var cursor = new PrologCursor(text, 0);
+            var cursor = new PrologCursor(text, 0, LanguageLevel.Of(context.Version));
             var version = ReadVersionDeclaration(cursor);
             cursor.SkipBlanks();
             var start = cursor.Position;
@@ -216,7 +218,7 @@ internal static class XQueryParser
         return result;
     }
 
-    // VersionDecl ::= "xquery" "version" StringLiteral ("encoding" StringLiteral)? Separator. The declaration is read whole first, so that
+    // VersionDecl ::= "xquery" "version" StringLiteral ("encoding" StringLiteral)? Separator, and from 3.0 on also "xquery" "encoding" StringLiteral. The declaration is read whole first, so that
     // a syntax error wins over a version or encoding error, as the QT3 cases expect.
     private static VersionDeclaration? ReadVersionDeclaration(PrologCursor cursor)
     {
@@ -241,13 +243,18 @@ internal static class XQueryParser
             begin++;
         }
 
-        // XQuery 1.0 has no declaration without a version; "encoding" first is a syntax error.
-        if (!cursor.TryReadWord("version"))
+        string? version = null;
+        var versionSpan = default(SourceSpan);
+        if (cursor.TryReadWord("version"))
         {
+            version = cursor.ReadStringLiteral(out versionSpan);
+        }
+        else if (cursor.Level == XQueryVersion.V10)
+        {
+            // XQuery 1.0 has no declaration without a version; "encoding" first is a syntax error.
             throw cursor.Failure("The version declaration of XQuery 1.0 starts with 'version'.", cursor.Position);
         }
 
-        var version = cursor.ReadStringLiteral(out var versionSpan);
         string? encoding = null;
         var encodingSpan = default(SourceSpan);
         if (cursor.TryReadWord("encoding"))
@@ -257,11 +264,12 @@ internal static class XQueryParser
 
         cursor.ExpectSeparator();
 
-        if (!string.Equals(version, SupportedVersion, StringComparison.Ordinal))
+        // An XQuery 3.0 processor accepts a module of version 1.0 as well.
+        if (version is not (null or "1.0") && !(version == "3.0" && cursor.Level == XQueryVersion.V30))
         {
             throw XQueryErrors.CreateException(
                 XQueryErrorCodes.UnsupportedVersion,
-                $"The version '{version}' is not supported; this processor supports XQuery {SupportedVersion}.",
+                $"The version '{version}' is not supported under this language level.",
                 versionSpan.Offset,
                 versionSpan.Length
             );
@@ -305,7 +313,7 @@ internal static class XQueryParser
     private static List<PrologDeclaration> ReadPrologDeclarations(PrologCursor cursor)
     {
         var declarations = new List<PrologDeclaration>();
-        var parsers = XQueryExtensions.PrologDeclarationParsers.Items;
+        var parsers = XQueryExtensions.PrologDeclarationParsers.For(cursor.Level);
         while (parsers.Count > 0 && cursor.PeekWord() is "declare" or "import")
         {
             var start = cursor.Position;

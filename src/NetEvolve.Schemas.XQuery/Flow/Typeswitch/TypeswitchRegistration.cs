@@ -66,8 +66,7 @@ internal static class TypeswitchRegistration
     }
 
     private static bool IsWord(ref ExpressionParser parser, string word) =>
-        parser.Current.Kind is XPathTokenKind.Name or XPathTokenKind.Return
-        && parser.TextOf(parser.Current).SequenceEqual(word.AsSpan());
+        parser.TextOf(parser.Current).SequenceEqual(word.AsSpan());
 
     private static bool TakeWord(ref ExpressionParser parser, string word)
     {
