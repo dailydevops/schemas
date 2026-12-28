@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
 
 using System.Runtime.InteropServices;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 
@@ -8,11 +9,17 @@ using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 [StructLayout(LayoutKind.Auto)]
 internal readonly struct FacetCheckResult
 {
-    internal FacetCheckResult(bool isValid, FacetKindSet fixedFacets, PatternFacet? compiledPattern = null)
+    internal FacetCheckResult(
+        bool isValid,
+        FacetKindSet fixedFacets,
+        PatternFacet? compiledPattern = null,
+        DotNetPatternFacet? dotNetPattern = null
+    )
     {
         IsValid = isValid;
         Fixed = fixedFacets;
         CompiledPattern = compiledPattern;
+        DotNetPattern = dotNetPattern;
     }
 
     /// <summary>Gets a value indicating whether the step is a valid restriction and no issue was reported.</summary>
@@ -23,4 +30,10 @@ internal readonly struct FacetCheckResult
 
     /// <summary>Gets the facet that the check compiled from the only pattern of the step, <see langword="null"/> when the step states no pattern, several, or one that did not compile.</summary>
     public PatternFacet? CompiledPattern { get; }
+
+    /// <summary>Gets the one facet for all patterns of the step under the switch <c>UseDotNetPatternDialect</c>.</summary>
+    public DotNetPatternFacet? DotNetPattern { get; }
+
+    /// <summary>Gets the pattern facet that the facet factory reuses.</summary>
+    public IFacet? Pattern => (IFacet?)DotNetPattern ?? CompiledPattern;
 }

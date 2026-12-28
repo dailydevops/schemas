@@ -33,6 +33,20 @@ public static class XsdXPathExtensions
         return own.XPathSchemaProvider;
     }
 
+    /// <summary>Gets a validator as the validator of the documents that <c>fn:doc</c> loads with an <c>xsd-validation</c> option.</summary>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The document validator; assign it to <see cref="XPathHostSlots.DocumentValidator"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="validator"/> is <see langword="null"/> or not a validator that <c>SchemaValidator.ForXsd()</c> built.</exception>
+    public static IXPathDocumentValidator ToXPathDocumentValidator(this IXsdValidator validator)
+    {
+        ArgumentNullException.ThrowIfNull(validator);
+
+        var own = validator as XsdValidator;
+        ArgumentNullException.ThrowIfNull(own, nameof(validator));
+
+        return own.XPathDocumentValidator;
+    }
+
     /// <summary>Validates a document and, when it is valid, evaluates an XPath expression against the annotated tree with the schema registered.</summary>
     /// <param name="validator">The validator.</param>
     /// <param name="document">The document to validate; it is not modified.</param>

@@ -104,6 +104,7 @@ internal abstract class DocumentFunction : NodeFunction
     /// <param name="loadOptions">The options of the load.</param>
     /// <param name="tree">The document when the result is <see cref="DocumentStatus.Loaded"/>.</param>
     /// <returns>The status.</returns>
+    /// <exception cref="XPathException">The options ask for validation and the context holds no validator (FODC0009).</exception>
     internal static DocumentStatus Load(
         XPathEvaluationContext context,
         string reference,
@@ -119,6 +120,12 @@ internal abstract class DocumentFunction : NodeFunction
         ArgumentNullException.ThrowIfNull(loadOptions);
 
         tree = null;
+        var validator = context.Host.DocumentValidator;
+        if (loadOptions.XsdValidation != XPathSchemaValidation.Skip && validator is null)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FODC0009);
+        }
+
         var status = ResourceUris.Resolve(reference, staticBaseUri, out var absolute);
         if (status == ResourceUriStatus.Invalid)
         {
@@ -132,8 +139,20 @@ internal abstract class DocumentFunction : NodeFunction
 
         tree = DocumentPool
             .For(context)
-            .GetDocument(resolver, reference, staticBaseUri, absolute!, readerOptions, loadOptions);
-        return tree is null ? DocumentStatus.Unavailable : DocumentStatus.Loaded;
+            .GetDocument(
+                resolver,
+                reference,
+                staticBaseUri,
+                absolute!,
+                readerOptions,
+                loadOptions,
+                validator,
+                context.CancellationToken,
+                out var invalid
+            );
+        return tree is not null ? DocumentStatus.Loaded
+            : invalid ? DocumentStatus.Invalid
+            : DocumentStatus.Unavailable;
     }
 
     /// <summary>Looks up a collection: the argument, or the default collection of the context for the empty one.</summary>

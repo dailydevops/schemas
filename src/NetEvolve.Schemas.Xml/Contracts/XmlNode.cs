@@ -99,16 +99,28 @@ public readonly struct XmlNode : IEquatable<XmlNode>
         _tree!.TryCopyStringValue(Index, destination, out charsWritten);
 
     /// <summary>Gets the base URI, <see langword="null"/> when there is none.</summary>
+    /// <remarks>Also <see langword="null"/> when <see cref="Uri"/> cannot hold the value, for example beyond its length limit; <see cref="BaseUriString"/> still reports it.</remarks>
     public Uri? BaseUri => _tree!.GetBaseUri(Index);
 
     /// <summary>Gets the document URI, <see langword="null"/> when there is none.</summary>
+    /// <remarks>Also <see langword="null"/> when <see cref="Uri"/> cannot hold the value, for example beyond its length limit; <see cref="DocumentUriString"/> still reports it.</remarks>
     public Uri? DocumentUri => _tree!.GetDocumentUri(Index);
 
-    // The base URI as written, without a System.Uri round trip.
-    internal string? BaseUriString => _tree!.GetBaseUriString(Index);
+#pragma warning disable CA1056 // #2448: the text form exists for values System.Uri cannot hold.
+    /// <summary>Gets the base URI as text, <see langword="null"/> when there is none.</summary>
+    /// <remarks>
+    /// The value is the one as written or resolved (system identifier, <c>xml:base</c>, entity base URIs), without
+    /// <see cref="Uri"/> normalization or length limit. A relative identifier is returned as given.
+    /// </remarks>
+    public string? BaseUriString => _tree!.GetBaseUriString(Index);
 
-    // The document URI as written, without a System.Uri round trip.
-    internal string? DocumentUriString => _tree!.GetDocumentUriString(Index);
+    /// <summary>Gets the document URI as text, <see langword="null"/> when there is none.</summary>
+    /// <remarks>
+    /// The value is the one as written, without <see cref="Uri"/> normalization or length limit. A relative identifier
+    /// is returned as given.
+    /// </remarks>
+    public string? DocumentUriString => _tree!.GetDocumentUriString(Index);
+#pragma warning restore CA1056
 
     /// <summary>Compares this node with another in document order; nodes of different trees order by <see cref="XmlTree.TreeId"/>.</summary>
     /// <param name="other">The other node.</param>

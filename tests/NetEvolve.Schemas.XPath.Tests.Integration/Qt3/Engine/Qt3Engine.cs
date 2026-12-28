@@ -128,6 +128,19 @@ internal sealed class Qt3Engine : IQt3Engine
         }
     }
 
+    private static string? DefaultLanguageOf(Qt3Case testCase)
+    {
+        foreach (var dependency in testCase.Dependencies)
+        {
+            if (dependency is { Satisfied: true, Type: "default-language" })
+            {
+                return dependency.Value;
+            }
+        }
+
+        return null;
+    }
+
     private EngineResult EvaluateCore(Qt3Case testCase)
     {
         var environment = _environments.Resolve(testCase);
@@ -182,6 +195,8 @@ internal sealed class Qt3Engine : IQt3Engine
         {
             // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
             AllowExternalEntities = true,
+            // A case that names a default language gets it as the default language of the dynamic context.
+            DefaultLanguage = DefaultLanguageOf(testCase),
             ResourceResolver = new Qt3SourceResolver(
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,

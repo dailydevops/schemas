@@ -1,11 +1,11 @@
 namespace NetEvolve.Schemas.XPath.Types;
 
-using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
@@ -189,34 +189,37 @@ internal sealed class SequenceTypeMatcher
 
         XmlTree? tree = null;
         XPathNodeMatcher bound = default;
-        var items = new List<XdmItem>(count);
-        var changed = false;
-        for (var i = 0; i < count; i++)
+        var items = default(XdmItemList);
+        try
         {
-            var item = value[i];
-            if (item.IsJNode && !_item.Matches(item, annotations, ref tree, ref bound))
+            var changed = false;
+            for (var i = 0; i < count; i++)
             {
-                _ = item.TryGetJNode(out var jnode);
-                var inner = jnode.Value;
-                for (var j = 0; j < inner.Count; j++)
+                var item = value[i];
+                if (item.IsJNode && !_item.Matches(item, annotations, ref tree, ref bound))
                 {
-                    items.Add(inner[j]);
+                    _ = item.TryGetJNode(out var jnode);
+                    items.AddRange(jnode.Value);
+                    changed = true;
                 }
-
-                changed = true;
+                else
+                {
+                    items.Add(item);
+                }
             }
-            else
+
+            if (changed)
             {
-                items.Add(item);
+                // One copy from the pooled list into the exact result array, which the sequence then owns.
+                replaced = items.Count == 0 ? XdmSequence.Empty : XdmSequence.FromOwnedArray(items.Items.ToArray());
             }
-        }
 
-        if (changed)
+            return changed;
+        }
+        finally
         {
-            replaced = XdmSequence.Create(items.ToArray());
+            items.Dispose();
         }
-
-        return changed;
     }
 
     private bool CountMatches(int count) =>

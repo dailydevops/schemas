@@ -268,7 +268,7 @@ The QT3 runner compiles each query of a tier under the version of that tier (XPa
 | Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | XPath 3.0 | 4,095 | 4,089 | 6 | 0 | 99.8% | 6 baseline entries in `tests/conformance/baselines/qt3-xp30` |
-| XPath 3.1 | 2,042 | 2,042 | 0 | 0 | 100.0% | 0 baseline entries in `tests/conformance/baselines/qt3-xp31` |
+| XPath 3.1 | 2,043 | 2,043 | 0 | 0 | 100.0% | 0 baseline entries in `tests/conformance/baselines/qt3-xp31` |
 <!-- conformance:xpath3-tiers:end -->
 
 The selection rules, the exclusion list of the later tiers, and the regeneration commands are in the [selections readme](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md).
@@ -322,7 +322,7 @@ The whole pinned QT4 suite runs against the `xpath4` binding (`XPathVersion.V40`
 **Baseline policy.** A case that does not pass is listed in `tests/conformance/baselines/qt4/<test-set>.txt` as `<test-set>/<case-name>`, one file per test set. `Qt4ConformanceTests` runs one test per test set and fails on a regression (a failing case outside the file) and on a listed case that passes, so a case cannot leave or enter the baseline without a change to the file. A fix removes its cases from the files in the same change. Regenerate the files and the counts with the explicit test `Qt4ConformanceTests.Baseline_Regenerate`, also after a re-pin of the suite. The `Conformance` workflow runs the selection.
 
 <!-- conformance:xpath40-qt4:begin -->
-**27,512 of 33,814 decided cases pass, a rate of 81.3%** on `net10.0`. The other 6,302 are known failures, and 0 skipped cases do not count. The 6,302 baseline entries are the files of `tests/conformance/baselines/qt4`, one file per test set that has a known failure (332 of the selected test sets), and the run fails on a regression and on a listed case that passes.
+**27,525 of 33,814 decided cases pass, a rate of 81.4%** on `net10.0`. The other 6,289 are known failures, and 0 skipped cases do not count. The 6,289 baseline entries are the files of `tests/conformance/baselines/qt4`, one file per test set that has a known failure (331 of the selected test sets), and the run fails on a regression and on a listed case that passes.
 <!-- conformance:xpath40-qt4:end -->
 
 ## Limitations

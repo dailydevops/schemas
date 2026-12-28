@@ -13,7 +13,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary>
 /// The executable form of the lookup operators (XPath 3.1, 3.11.3): the postfix <c>E?key</c> reads every item of <c>E</c>, the unary
 /// <c>?key</c> reads the context item. A map gives the value of each key (every value for the wildcard) and an array the member at each
-/// position (every member for the wildcard); the results are concatenated in order, without intermediate arrays.
+/// position (every member for the wildcard); the results are concatenated in order, without intermediate arrays. A JNode is looked up
+/// through its <c>jvalue</c> (XPath 4.0).
 /// </summary>
 /// <remarks>
 /// The key expression of a parenthesized key is evaluated once and atomized; a key that is missing in a map gives nothing. An array
@@ -77,31 +78,51 @@ internal sealed class LookupNode : ExecutableNode
         var results = new XdmItemList(context.Limits.MaxSequenceSize, _location);
         try
         {
-            for (var i = 0; i < operand.Count; i++)
-            {
-                if (!operand[i].TryGetFunction(out var function))
-                {
-                    throw NotLookupable();
-                }
-
-                switch (function)
-                {
-                    case XdmMap map:
-                        LookupMap(map, in keys, ref results);
-                        break;
-                    case XdmArray array:
-                        LookupArray(array, in keys, context, ref results);
-                        break;
-                    default:
-                        throw NotLookupable();
-                }
-            }
+            LookupItems(in operand, in keys, context, ref results, depth: 0);
 
             return results.ToSequence();
         }
         finally
         {
             results.Dispose();
+        }
+    }
+
+    // XPath 4.0, "Postfix Lookup Expressions": a JNode is replaced by the items of its jvalue, which may be JNodes again.
+    private void LookupItems(
+        in XdmSequence operand,
+        in XdmSequence keys,
+        XPathEvaluationContext context,
+        ref XdmItemList results,
+        int depth
+    )
+    {
+        for (var i = 0; i < operand.Count; i++)
+        {
+            var item = operand[i];
+            if (item.TryGetJNode(out var jnode))
+            {
+                context.Limits.ThrowIfTooDeep(depth, _location);
+                LookupItems(jnode.Value, in keys, context, ref results, depth + 1);
+                continue;
+            }
+
+            if (!item.TryGetFunction(out var function))
+            {
+                throw NotLookupable();
+            }
+
+            switch (function)
+            {
+                case XdmMap map:
+                    LookupMap(map, in keys, ref results);
+                    break;
+                case XdmArray array:
+                    LookupArray(array, in keys, context, ref results);
+                    break;
+                default:
+                    throw NotLookupable();
+            }
         }
     }
 

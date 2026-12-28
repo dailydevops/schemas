@@ -4,10 +4,6 @@ prod-Lookup/Lookup-030
 prod-Lookup/Lookup-118a
 prod-Lookup/Lookup-119a
 prod-Lookup/Lookup-409
-prod-Lookup/Lookup-420
-prod-Lookup/Lookup-421
-prod-Lookup/Lookup-422
-prod-Lookup/Lookup-423
 prod-Lookup/Lookup-452
 prod-Lookup/Lookup-460
 prod-Lookup/Lookup-462
