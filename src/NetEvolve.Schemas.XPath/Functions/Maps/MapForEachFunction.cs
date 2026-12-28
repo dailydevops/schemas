@@ -1,9 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Functions.Maps;
 
-using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -28,17 +28,25 @@ internal sealed class MapForEachFunction : MapFunction
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        var results = new List<XdmItem>();
-        foreach (var entry in map.Entries())
+        var results = default(XdmItemList);
+        try
         {
-            var arguments = new[] { XdmSequence.Create(entry.Key), entry.Value };
-            foreach (var item in FunctionInvoker.Call(function, invocation.Context, arguments, default(SourceSpan)))
+            foreach (var entry in map.Entries())
             {
-                results.Add(item);
+                var arguments = new[] { XdmSequence.Create(entry.Key), entry.Value };
+                foreach (var item in FunctionInvoker.Call(function, invocation.Context, arguments, default(SourceSpan)))
+                {
+                    results.Add(item);
+                }
             }
+
+            invocation.Result = XdmSequence.Create(results.Items);
+        }
+        finally
+        {
+            results.Dispose();
         }
 
-        invocation.Result = XdmSequence.FromOwnedArray(results.ToArray());
         return XPathEvaluationStatus.Ok;
     }
 }
