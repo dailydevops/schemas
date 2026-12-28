@@ -40,6 +40,8 @@ public sealed class SchematronValidatorBuilder
     private readonly SchematronExtensionRegistry _extensions = new();
     private IXsltPackageResolver? _packageResolver;
     private ISchematronSchemaImporter? _schemaImporter;
+    private ISchematronResultDocumentWriter? _resultDocumentWriter;
+    private SchematronResultDocumentLimits? _resultDocumentLimits;
     private SeverityFilter? _severityFilter;
     private readonly SchematronCompileOptions _compileOptions;
     private ISchematronPipeline _pipeline = SchematronPipeline.Instance;
@@ -222,6 +224,32 @@ public sealed class SchematronValidatorBuilder
         return this;
     }
 
+    /// <summary>
+    /// Enables <c>xsl:result-document</c> in the content of a property, and in the templates reached from there (#2717). Without a
+    /// writer the instruction fails the build with <c>NES3204</c>. The resolver of <c>WithResolver</c> never grants write access.
+    /// </summary>
+    /// <remarks>
+    /// Properties are built when a finding that references them is reported, so a document is produced only when an assertion or
+    /// report fires. The <c>href</c> must be a plain relative path. The documents are handed to the writer after the run completed;
+    /// a run with a dynamic error, a limit breach, or a cancellation writes nothing. <c>XTSE1500</c> and <c>XTDE1500</c> (a read of a
+    /// written path) are not detected. The last call wins.
+    /// </remarks>
+    /// <param name="writer">The writer.</param>
+    /// <param name="limits">The bounds of one run, or <see langword="null"/> for <see cref="SchematronResultDocumentLimits.Default"/>.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
+    public SchematronValidatorBuilder WithResultDocumentWriter(
+        ISchematronResultDocumentWriter writer,
+        SchematronResultDocumentLimits? limits = null
+    )
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+
+        _resultDocumentWriter = writer;
+        _resultDocumentLimits = limits;
+        return this;
+    }
+
     internal SchematronValidatorBuilder UsePipeline(ISchematronPipeline pipeline)
     {
         ArgumentNullException.ThrowIfNull(pipeline);
@@ -269,6 +297,8 @@ public sealed class SchematronValidatorBuilder
             _compileOptions,
             _packageResolver,
             _schemaImporter,
+            _resultDocumentWriter,
+            _resultDocumentLimits,
             cancellationToken
         );
 

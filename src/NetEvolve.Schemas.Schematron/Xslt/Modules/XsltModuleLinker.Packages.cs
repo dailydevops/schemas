@@ -163,6 +163,7 @@ internal sealed partial class XsltModuleLinker
 
         // A use with xsl:override or xsl:with-param, and every use inside such an instance, gets a package instance of its own (#2597).
         _isolateNext = isolated || overrides.Count > 0 || supplies.Count > 0;
+        _supplier = (owner, supplies);
         if (!TryLoadPackage(element, name, text, pattern, systemId, depth, locations, out var package))
         {
             return;
@@ -1010,6 +1011,7 @@ internal sealed partial class XsltModuleLinker
     )
     {
         package = new Package { Id = owner, SystemId = loaded.SystemId };
+        _suppliers[owner] = _supplier;
         var root = loaded.Root.Node.FirstChild;
         while (!root.IsEmpty && root.Kind != XmlNodeKind.Element)
         {

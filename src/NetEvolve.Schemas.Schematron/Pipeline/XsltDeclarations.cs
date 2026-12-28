@@ -1234,8 +1234,7 @@ internal sealed class XsltDeclarations
 
     // The shadow attributes of an xsl:package-location are evaluated while the modules are linked (#3078), over the static values of
     // the declarations before it.
-    // ponytail: the static values are evaluated again for every such location, and an xsl:with-param of an outer xsl:use-package is
-    // not applied yet; keep one XsltStaticValues in the linker if either matters.
+    // ponytail: the static values are evaluated again for every such location; keep one XsltStaticValues in the linker if that matters.
     internal static XsltLocationShadow? LocationShadow(SchematronSchema schema, BuildSettings settings) =>
         PipelineBindings.Registry.TryResolve(schema, out var binding, out _)
             ? (location, preceding, systemId, problems) =>
@@ -1260,7 +1259,8 @@ internal sealed class XsltDeclarations
                         );
                         if (!excluded && XsltGlobalCompile.IsStaticGlobal(declaration.Element))
                         {
-                            ok &= TryAddStatic(declaration, binding, scope, scope, settings, statics, sink);
+                            var supplyScope = declaration.Supply is { } supply ? step.Scope(supply) : scope;
+                            ok &= TryAddStatic(declaration, binding, scope, supplyScope, settings, statics, sink);
                         }
                     }
 

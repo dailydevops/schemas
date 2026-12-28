@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XQuery.Syntax;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Setters;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
@@ -35,6 +36,7 @@ internal sealed class XQueryMainModule
         Settings = settings;
         Variables = variables ?? [];
         Functions = functions;
+        Imports = ModuleImports.Of(prolog);
     }
 
     /// <summary>Gets the version declaration, <see langword="null"/> when the query has none.</summary>
@@ -57,4 +59,7 @@ internal sealed class XQueryMainModule
 
     /// <summary>Gets the user-defined functions of the prolog with their expanded names, in declaration order; <see langword="null"/> when the module declares none.</summary>
     public UserFunctions? Functions { get; }
+
+    /// <summary>Gets the module imports of the prolog in source order.</summary>
+    public IReadOnlyList<ModuleImportDeclaration> Imports { get; }
 }

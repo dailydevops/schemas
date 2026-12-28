@@ -28,14 +28,12 @@ internal static partial class Qt3Xq10Selector
     /// <summary>Reads the catalog of a suite directory and selects its XQuery 1.0 cases.</summary>
     /// <param name="suiteRoot">The suite directory that holds <c>catalog.xml</c>.</param>
     /// <returns>The selection.</returns>
-    public static Qt3Xq10Selection Select(string suiteRoot) =>
-        Select(Qt3CatalogReader.Read(suiteRoot), Qt3Xq10ModuleScan.Scan(suiteRoot));
+    public static Qt3Xq10Selection Select(string suiteRoot) => Select(Qt3CatalogReader.Read(suiteRoot));
 
     /// <summary>Selects the XQuery 1.0 cases of the test sets.</summary>
     /// <param name="testSets">The test sets.</param>
-    /// <param name="moduleCases">The ids of the cases that need module files.</param>
     /// <returns>The selection.</returns>
-    public static Qt3Xq10Selection Select(IReadOnlyList<Qt3TestSet> testSets, IReadOnlySet<string> moduleCases)
+    public static Qt3Xq10Selection Select(IReadOnlyList<Qt3TestSet> testSets)
     {
         var selected = new List<Qt3Case>();
         var excluded = new List<Qt3Exclusion>();
@@ -67,11 +65,6 @@ internal static partial class Qt3Xq10Selector
                 if (Qt3Xq10Exclusions.TryFind("case", testCase.Id) is { } caseRule)
                 {
                     reasons.Add(caseRule.Text);
-                }
-
-                if (moduleCases.Contains(testCase.Id))
-                {
-                    reasons.Add(Qt3Xq10Exclusions.Find("module", "module files").Text);
                 }
 
                 if (reasons.Count == 0)

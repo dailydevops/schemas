@@ -474,7 +474,8 @@ internal readonly struct ItemTypeMatcher
 
         // An unprefixed element name takes the default element namespace, an unprefixed attribute name has no namespace.
         var namespaceUri =
-            name.Prefix is null ? (isElement ? context.DefaultElementNamespace ?? string.Empty : string.Empty)
+            name.NamespaceUri is { } uri ? uri
+            : name.Prefix is null ? (isElement ? context.DefaultElementNamespace ?? string.Empty : string.Empty)
             : context.TryResolveNamespace(name.Prefix, out var resolved) ? resolved!
             : string.Empty;
         var expanded = new XPathQName(namespaceUri, name.LocalName);
@@ -669,6 +670,11 @@ internal readonly struct ItemTypeMatcher
 
     private static string ExpandTypeNamespace(QualifiedName name, XPathStaticContext context)
     {
+        if (name.NamespaceUri is { } uri)
+        {
+            return uri;
+        }
+
         if (name.Prefix is null)
         {
             return context.AnyElementNamespace

@@ -44,7 +44,7 @@ internal sealed class XsltFrame
     /// <summary>Gets or sets the diagnostic channel of <c>xsl:message</c>; <see langword="null"/> drops the messages.</summary>
     internal IXsltMessageSink? Messages { get; set; }
 
-    /// <summary>Gets or sets the channel of <c>xsl:result-document</c>; <see langword="null"/> where the instruction is not registered.</summary>
+    /// <summary>Gets or sets the channel of <c>xsl:result-document</c>; <see langword="null"/> in temporary output state (XTDE1480).</summary>
     internal IXsltResultDocuments? ResultDocuments { get; set; }
 
     /// <summary>Gets a value indicating whether <c>xsl:assert</c> is evaluated: only a run that holds the switch can enable it.</summary>

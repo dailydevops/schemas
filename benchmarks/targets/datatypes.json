@@ -252,7 +252,7 @@
     "name": "FloatDigitTierBenchmarks.ParseDouble(Size=Long)",
     "meanNs": 8047.0,
     "allocatedBytes": 0,
-    "baselineRatio": 1.25
+    "baselineRatio": 1.1
   },
   {
     "name": "DoubleFormatBenchmarks.ToCanonicalString(Size=Short)",
@@ -288,7 +288,7 @@
     "name": "DurationParseBenchmarks.ParseDuration(Size=Long)",
     "meanNs": 68.6,
     "allocatedBytes": 0,
-    "baselineRatio": 1.5
+    "baselineRatio": 1.1
   },
   {
     "name": "IntegerParseBenchmarks.ParseInteger(Size=Short)",

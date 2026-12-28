@@ -63,7 +63,8 @@ internal static class XPathEngine
     private static readonly ConstantNode TrueNode = new(XdmSequence.Create(XdmItem.FromBoolean(true)));
     private static readonly ConstantNode FalseNode = new(XdmSequence.Create(XdmItem.FromBoolean(false)));
 
-    private static readonly ArithmeticOperatorTable Arithmetic = CreateArithmetic();
+    private static readonly ArithmeticOperatorTable Arithmetic = CreateArithmetic(unboundedTemporal: false);
+    private static readonly ArithmeticOperatorTable UnboundedArithmetic = CreateArithmetic(unboundedTemporal: true);
     internal static readonly ComparisonOperatorTable Comparison = CreateComparison(binaryOrdering: true);
 
     // XPath 2.0 and 3.0 raise XPTY0004 for the ordering of the binary types; only XPath 3.1 orders them.
@@ -164,7 +165,7 @@ internal static class XPathEngine
         PathLowerings.Register(registry);
         SequenceTypeLowerings.Register(registry);
         CastingLowerings.Register(registry);
-        ArithmeticLowerings.Register(registry, Arithmetic);
+        ArithmeticLowerings.Register(registry, Arithmetic, UnboundedArithmetic);
         ComparisonLowerings.Register(registry, Comparison, ComparisonBefore31);
         FunctionItemLowerings.Register(registry, activeHost);
         ArrayLowerings.Register(registry);
@@ -177,11 +178,11 @@ internal static class XPathEngine
         return registry;
     }
 
-    private static ArithmeticOperatorTable CreateArithmetic()
+    private static ArithmeticOperatorTable CreateArithmetic(bool unboundedTemporal)
     {
         var table = new ArithmeticOperatorTable();
         NumericOperators.Register(table);
-        TemporalOperators.Register(table);
+        TemporalOperators.Register(table, unboundedTemporal);
         return table;
     }
 

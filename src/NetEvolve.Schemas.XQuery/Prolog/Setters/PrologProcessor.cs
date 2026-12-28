@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Construction.Core;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -59,6 +60,9 @@ internal static class PrologProcessor
                         _ = builder.WithNamespace(binding.Prefix, binding.NamespaceName);
                     }
 
+                    break;
+                case ModuleImportDeclaration { Prefix: { } importPrefix } import:
+                    _ = builder.WithNamespace(importPrefix, import.TargetNamespace);
                     break;
                 case DefaultNamespaceDeclaration { Kind: DefaultNamespaceKind.Element } element:
                     _ = builder.WithDefaultElementNamespace(
@@ -151,7 +155,7 @@ internal static class PrologProcessor
     }
 
     // A URI with a scheme is absolute. System.Uri is not asked: on Unix it reads a path such as /b as an absolute file URI, which a query means as a relative reference.
-    private static bool HasScheme(string value)
+    internal static bool HasScheme(string value)
     {
         if (value.Length == 0 || !IsAsciiLetter(value[0]))
         {

@@ -59,7 +59,8 @@ public class XsltPackageArchiveTests
         string locations,
         byte[]? archive,
         ValidationLimits? limits = null,
-        InMemoryResourceResolver? files = null
+        InMemoryResourceResolver? files = null,
+        string before = ""
     )
     {
         files ??= new InMemoryResourceResolver();
@@ -70,7 +71,7 @@ public class XsltPackageArchiveTests
 
         var builder = Builder(
                 Wrap(
-                    $"<ns prefix=\"f\" uri=\"urn:f\"/><xsl:use-package name=\"{Lib}\">{locations}</xsl:use-package>"
+                    $"<ns prefix=\"f\" uri=\"urn:f\"/>{before}<xsl:use-package name=\"{Lib}\">{locations}</xsl:use-package>"
                         + "<pattern id=\"p\"><rule context=\"a\"><assert test=\"f:v() = 1\">Failed.</assert></rule></pattern>",
                     $" queryBinding=\"xslt4\" schematronEdition=\"2025\" {Xsl} xmlns:f=\"urn:f\""
                 )
@@ -102,6 +103,16 @@ public class XsltPackageArchiveTests
     [Arguments("jar:file:///lib.zip!/other.xsl", "lib.xsl", "")]
     public async Task EntryOfAnArchive_IsThePackage(string href, string path, string extra) =>
         await AssertPasses(Build(Location(href, path, extra), Zip(("lib.xsl", Package()))));
+
+    [Test]
+    public async Task ShadowPathInArchiveAndArchiveType_AreEvaluated() =>
+        await AssertPasses(
+            Build(
+                "<xsl:package-location href=\"lib.zip\" _path-in-archive=\"{$entry}.xsl\" _archive-type=\"{'zip'}\"/>",
+                Zip(("lib.xsl", Package())),
+                before: "<xsl:variable name=\"entry\" static=\"yes\" select=\"'lib'\"/>"
+            )
+        );
 
     [Test]
     [Arguments("missing.zip", "lib.xsl")]

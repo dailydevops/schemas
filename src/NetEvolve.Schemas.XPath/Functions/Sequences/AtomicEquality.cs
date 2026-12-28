@@ -86,9 +86,14 @@ internal static class AtomicEquality
                 _ = right.TryGetBoolean(out var b);
                 return a == b;
             case Family.Duration:
-                left.ThrowIfBeyondCap();
+                if (left.IsBeyondCap || right.IsBeyondCap)
+                {
+                    _ = left.TryGetBigDuration(out var bigLeft);
+                    _ = right.TryGetBigDuration(out var bigRight);
+                    return bigLeft.Equals(bigRight);
+                }
+
                 _ = left.TryGetDuration(out var x);
-                right.ThrowIfBeyondCap();
                 _ = right.TryGetDuration(out var y);
                 return x.Equals(y);
             case Family.Temporal:
@@ -151,10 +156,22 @@ internal static class AtomicEquality
                 _ = item.TryGetBoolean(out var truth);
                 return truth ? 1 : 2;
             case Family.Duration:
-                item.ThrowIfBeyondCap();
+                if (item.IsBeyondCap)
+                {
+                    _ = item.TryGetBigDuration(out var big);
+                    return big.GetHashCode();
+                }
+
                 _ = item.TryGetDuration(out var duration);
                 return duration.GetHashCode();
             case Family.Temporal:
+                // Equal instants have equal decimals, so a value beyond the cap hashes like the capped value it may equal.
+                if (item.IsBeyondCap)
+                {
+                    _ = item.TryGetBigTemporal(out var bigMoment);
+                    return TemporalValues.Instant(in bigMoment, implicitTimezoneMinutes).GetHashCode();
+                }
+
                 _ = item.TryGetTemporal(out var moment);
                 return TemporalValues.Instant(in moment, implicitTimezoneMinutes).GetHashCode();
             default:

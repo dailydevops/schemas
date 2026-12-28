@@ -55,6 +55,7 @@ internal static class Registration
         builder.Add(new ReplicateFunction());
         builder.Add(new AllEqualFunction());
         builder.Add(new AllEqualFunction(different: true));
+        builder.Add(new ParseIntegerFunction());
         builder.Add(new JTreeFunction());
         builder.Add(new JValueFunction());
         builder.Add(new JKeyFunction());
@@ -78,6 +79,7 @@ internal static class Registration
         builder.Declare("replicate", "item()*");
         builder.Declare("all-equal", "xs:boolean");
         builder.Declare("all-different", "xs:boolean");
+        builder.Declare("parse-integer", "xs:integer?");
         builder.Declare("innermost", "node()*");
         // The XPath 4.0 forms take any generic node, and the parameter is checked in the body; the declared type is the one of the draft.
         builder.DeclareParameter("innermost", 0, "node()*", XPathVersionMask.V40);

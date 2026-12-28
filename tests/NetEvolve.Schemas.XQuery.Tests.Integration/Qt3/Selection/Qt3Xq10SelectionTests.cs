@@ -136,31 +136,17 @@ public class Qt3Xq10SelectionTests
     }
 
     [Test]
-    public async Task Select_CaseWithModuleFiles_IsExcludedAsAFileSystemModuleCase()
+    public async Task Select_CaseWithModuleFiles_StaysSelected_BecauseTheRunnerServesTheModules()
     {
         var selection = Select(
             Dependency("spec", "XQ10+")
                 + "<test-case name=\"m\"><module uri=\"urn:m\" file=\"m.xq\"/><test>1</test><result><assert-true/></result></test-case>"
-                + TestCase("plain")
-        );
-
-        await Assert.That(selection.Cases.Selected.Select(c => c.Id)).IsEquivalentTo(["set/plain"]);
-        await Assert.That(selection.Cases.Excluded).HasSingleItem();
-        await Assert.That(selection.Cases.Excluded[0].CaseId).IsEqualTo("set/m");
-        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("module files");
-    }
-
-    [Test]
-    public async Task Select_CaseOfAnEnvironmentWithModuleFiles_IsExcluded()
-    {
-        var selection = Select(
-            Dependency("spec", "XQ10+")
                 + "<environment name=\"mods\"><module uri=\"urn:m\" file=\"m.xq\"/></environment>"
                 + "<test-case name=\"viaEnv\"><environment ref=\"mods\"/><test>1</test><result><assert-true/></result></test-case>"
         );
 
-        await Assert.That(selection.Cases.Excluded).HasSingleItem();
-        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("module files");
+        await Assert.That(selection.Cases.Selected.Select(c => c.Id)).IsEquivalentTo(["set/m", "set/viaEnv"]);
+        await Assert.That(selection.Cases.Excluded).IsEmpty();
     }
 
     [Test]
@@ -292,7 +278,6 @@ public class Qt3Xq10SelectionTests
     [Arguments("static typing")]
     [Arguments("serialization")]
     [Arguments("fn:collection")]
-    [Arguments("module files")]
     public async Task Exclusions_EveryAreaOfDecisionD5_HasAnEntry(string area) =>
         await Assert
             .That(Qt3Xq10Exclusions.Entries.Any(e => e.Reason.Contains(area, StringComparison.Ordinal)))

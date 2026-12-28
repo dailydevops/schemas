@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -66,12 +67,17 @@ internal sealed class UserFunctions : IXPathFunctionResolver
     /// <summary>Declares the functions of a prolog.</summary>
     /// <param name="prolog">The declarations in source order.</param>
     /// <param name="context">The static context of the module with the namespaces of the prolog.</param>
+    /// <param name="targetNamespace">The target namespace of a library module, <see langword="null"/> for a main module.</param>
     /// <returns>The functions, <see langword="null"/> when the module declares none.</returns>
     /// <exception cref="XPathException">
-    /// A declaration is not valid: a prefix is not bound (XPST0081), a type is not known (XPST0051), the namespace is empty (XQST0060) or reserved (XQST0045), a
-    /// parameter name is declared twice (XQST0039), or a name and arity are declared twice (XQST0034).
+    /// A declaration is not valid: a prefix is not bound (XPST0081), a type is not known (XPST0051), the namespace is not the target namespace of a library module
+    /// (XQST0048), empty (XQST0060) or reserved (XQST0045), a parameter name is declared twice (XQST0039), or a name and arity are declared twice (XQST0034).
     /// </exception>
-    public static UserFunctions? Declare(IReadOnlyList<PrologDeclaration> prolog, XPathStaticContext context)
+    public static UserFunctions? Declare(
+        IReadOnlyList<PrologDeclaration> prolog,
+        XPathStaticContext context,
+        string? targetNamespace = null
+    )
     {
         List<UserFunction>? functions = null;
         Dictionary<XPathQName, List<UserFunction>>? byName = null;
@@ -89,7 +95,7 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 continue;
             }
 
-            var name = ExpandName(function, context);
+            var name = ExpandName(function, context, targetNamespace);
             var parameterNames = new XPathQName[function.Parameters.Count];
             var seen = new HashSet<XPathQName>();
             for (var i = 0; i < parameterNames.Length; i++)
@@ -157,28 +163,26 @@ internal sealed class UserFunctions : IXPathFunctionResolver
     /// <param name="source">The query text.</param>
     /// <param name="context">The static context of the module, which resolves the functions; it declares no variable.</param>
     /// <param name="registry">The lowerings.</param>
+    /// <param name="imported">The variables of the modules that this module imports, which every body sees.</param>
+    /// <param name="hostVariables">
+    /// The variables of the host by name, in slot order, when the program holds several modules: they share one table, so the snapshot of the evaluation
+    /// answers the slots of every module. <see langword="null"/> reads them from <paramref name="context"/>.
+    /// </param>
     /// <exception cref="XPathException">A body does not compile (XPST0008, XPST0017, and the errors of the expression).</exception>
     public void CompileBodies(
         IReadOnlyList<GlobalVariable> variables,
         string source,
         XPathStaticContext context,
-        LoweringRegistry registry
+        LoweringRegistry registry,
+        IReadOnlyList<GlobalVariable>? imported = null,
+        XPathQName[]? hostVariables = null
     )
     {
         // A variable that the host declares by name is read by name at run time, so a body that read it so would see the variable of whoever calls the
         // function. The bodies read it from a host slot instead, and HostVariableSnapshot answers the slot with the value of the start of the evaluation. A
         // variable that the host keeps in a host slot of its own already is stable and stays as it is.
-        var names = new List<XPathQName>();
         var declared = context.ToBuilder();
-        foreach (var name in declared.Variables.Keys)
-        {
-            if (!declared.HostSlots.ContainsKey(name))
-            {
-                names.Add(name);
-            }
-        }
-
-        _hostVariables = names.ToArray();
+        _hostVariables = hostVariables ?? HostVariableNames(context);
         foreach (var function in Functions)
         {
             if (function.Declaration.Body is not { } body)
@@ -197,6 +201,14 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                     declared.Variables[_hostVariables[i]]
                 );
             }
+            if (imported is not null)
+            {
+                foreach (var variable in imported)
+                {
+                    _ = builder.WithVariable(variable.Name, variable.Slot);
+                }
+            }
+
             for (var i = 0; i < function.VariablesBefore && i < variables.Count; i++)
             {
                 _ = builder.WithVariable(variables[i].Name, variables[i].Slot);
@@ -220,8 +232,30 @@ internal sealed class UserFunctions : IXPathFunctionResolver
         }
     }
 
+    /// <summary>Lists the variables that a host declares by name and does not keep in a host slot of its own, in the order of their snapshot slots.</summary>
+    /// <param name="context">The static context of the host.</param>
+    /// <returns>The expanded names.</returns>
+    public static XPathQName[] HostVariableNames(XPathStaticContext context)
+    {
+        var names = new List<XPathQName>();
+        var declared = context.ToBuilder();
+        foreach (var name in declared.Variables.Keys)
+        {
+            if (!declared.HostSlots.ContainsKey(name))
+            {
+                names.Add(name);
+            }
+        }
+
+        return names.ToArray();
+    }
+
     // An unprefixed name is in the default function namespace (XQuery 1.0, section 4.15); the namespace must be set and must not belong to the language.
-    private static XPathQName ExpandName(FunctionDeclaration function, XPathStaticContext context)
+    private static XPathQName ExpandName(
+        FunctionDeclaration function,
+        XPathStaticContext context,
+        string? targetNamespace
+    )
     {
         string namespaceName;
         if (function.Prefix is null)
@@ -235,6 +269,16 @@ internal sealed class UserFunctions : IXPathFunctionResolver
         else
         {
             namespaceName = bound;
+        }
+
+        if (targetNamespace is not null && !string.Equals(namespaceName, targetNamespace, StringComparison.Ordinal))
+        {
+            throw XQueryErrors.CreateException(
+                ModuleErrorCodes.OutsideTargetNamespace,
+                $"The function '{function.LocalName}' is not in the target namespace '{targetNamespace}' of its library module.",
+                function.NameSpan.Offset,
+                function.NameSpan.Length
+            );
         }
 
         if (namespaceName.Length == 0)

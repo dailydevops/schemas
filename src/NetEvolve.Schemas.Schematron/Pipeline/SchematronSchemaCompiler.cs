@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Bindings.Stx;
 using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Evaluation.Subordinate;
+using NetEvolve.Schemas.Schematron.Loading.Inclusion;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Patterns;
 using NetEvolve.Schemas.Schematron.Phases;
@@ -17,6 +18,8 @@ using NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
 using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Serialization;
+using NetEvolve.Schemas.Schematron.Xslt.Transform;
 
 /// <summary>
 /// The stage Compile (design #137 AP-26): the binding is resolved, the phase selected, the parameters checked, the variables planned,
@@ -145,6 +148,11 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             extensions = new XsltImportSchemaRegistry(extensions);
         }
 
+        if (settings.ResultDocumentWriter is not null)
+        {
+            extensions = Xslt.Instructions.ResultDocument.Registration.Wrap(extensions);
+        }
+
         var binding = new CompilingBinding(
             linked ? XsltDeclarations.WithSignatures(resolved, effective, modules) : resolved
         );
@@ -260,6 +268,26 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             }
         }
 
+        ResultDocumentSettings? resultDocuments = null;
+        if (ok && settings.ResultDocumentWriter is { } writer && resolved.AllowsXsltInstructions)
+        {
+            ok = XsltOutputDefinitions.TryRead(
+                linked ? modules.Declarations : [],
+                problems,
+                new ModuleLoader(settings.Resolver, settings.Limits),
+                settings.CancellationToken,
+                out var definitions
+            );
+            resultDocuments = ok
+                ? new ResultDocumentSettings(
+                    writer,
+                    settings.ResultDocumentLimits,
+                    definitions,
+                    XsltStylesheetRunner.ProfileOf(resolved)
+                )
+                : null;
+        }
+
         if (!ok)
         {
             return false;
@@ -280,7 +308,8 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
                 dynamicSettings,
                 binding,
                 new QueryStaticScope(effective.Namespaces, [], null, effective.Edition)
-            )
+            ),
+            resultDocuments
         );
         return true;
     }

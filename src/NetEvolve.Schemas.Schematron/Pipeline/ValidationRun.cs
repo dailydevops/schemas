@@ -155,6 +155,8 @@ internal static class ValidationRun
             GlobalContents = program.XsltTables?.GlobalContents,
             CancellationToken = cancellationToken,
         };
+        var resultDocuments = program.ResultDocuments is { } writing ? new ResultDocumentBuffer(writing) : null;
+        embedded.ResultDocuments = resultDocuments;
         var binder = new SlotBinder(program.Plan, run, new QueryFocus(document, 1, 1), problems, embedded);
         XsltRunWiring.Attach(
             program.XsltTables,
@@ -224,6 +226,12 @@ internal static class ValidationRun
             program.Plan.PhaseWhen is { } when && !PhaseIsActive(when, run, binder, document, problems) ? default
             : program.Sets.Count == 0 ? NoActivePattern(events, systemId)
             : evaluator.Evaluate(program.Sets, document, program.Dispatch);
+        // Only a run that completed writes: no dynamic error, no limit breach (cancellation has thrown already).
+        if (resultDocuments is not null && !summary.IsTruncated && !problems.HasProblems)
+        {
+            resultDocuments.Commit(problems, cancellationToken);
+        }
+
         events.Finish(in summary);
         return collector.ToResult();
     }

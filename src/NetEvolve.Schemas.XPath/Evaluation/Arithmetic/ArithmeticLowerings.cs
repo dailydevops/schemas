@@ -17,9 +17,14 @@ internal static class ArithmeticLowerings
     /// <summary>Registers the lowerings of this folder.</summary>
     /// <param name="registry">The registry.</param>
     /// <param name="table">The operator table that the lowered nodes dispatch through.</param>
+    /// <param name="unboundedTable">The table of a static context that opted into the unbounded temporal types; <see langword="null"/> for <paramref name="table"/>.</param>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="System.InvalidOperationException">A node kind already has a lowering.</exception>
-    public static void Register(LoweringRegistry registry, ArithmeticOperatorTable table)
+    public static void Register(
+        LoweringRegistry registry,
+        ArithmeticOperatorTable table,
+        ArithmeticOperatorTable? unboundedTable = null
+    )
     {
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(table);
@@ -29,9 +34,10 @@ internal static class ArithmeticLowerings
             {
                 var left = context.Lower(node.Left);
                 var right = context.Lower(node.Right);
+                var operators = context.StaticContext.UnboundedTemporal ? unboundedTable ?? table : table;
                 return context.StaticContext.XPath10Compatibility
-                    ? new CompatibilityArithmeticNode(node.Operator, left, right, table)
-                    : new ArithmeticNode(node.Operator, left, right, table);
+                    ? new CompatibilityArithmeticNode(node.Operator, left, right, operators)
+                    : new ArithmeticNode(node.Operator, left, right, operators);
             }
         );
         registry.Register<UnaryExpression>(

@@ -78,9 +78,13 @@ internal sealed class XsltVariableContentExecutable : XsltExecutable, IXsltSlotR
 
         var items = new ItemSequenceSink(probe.Names);
         _ = sink.EndTree(probe);
+        // Temporary output state: no result document from inside the value (XTDE1480).
+        var documents = frame.ResultDocuments;
+        frame.ResultDocuments = null;
         var status = _type is null
             ? ElementConstruction.ConstructDocument(frame, items, _location, _body)
             : _body.TryExecute(frame, items);
+        frame.ResultDocuments = documents;
         if (status == QueryStatus.Problem)
         {
             return QueryStatus.Problem;

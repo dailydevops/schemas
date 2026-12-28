@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Seams;
 
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -16,12 +17,16 @@ internal interface IXsltResultDocuments
     /// <param name="format">The expanded name <c>Q{uri}local</c> of the output definition that the <c>format</c> attribute selects, the text of an invalid effective value, or <see langword="null"/> for the unnamed definition.</param>
     /// <param name="characterMaps">The expanded names of the character maps of the <c>use-character-maps</c> attribute, or <see langword="null"/> for none.</param>
     /// <param name="owner">The owner of the declaration that holds the instruction: the output definitions of that owner apply (#2767); the empty string for the principal module.</param>
-    void Add(
+    /// <param name="location">The location of the instruction.</param>
+    /// <param name="problem">Why the document is refused when the result is <see langword="false"/>.</param>
+    bool TryAdd(
         string href,
         XdmItem document,
-        XdmMap? serialization = null,
-        string? format = null,
-        string[]? characterMaps = null,
-        string owner = ""
+        XdmMap? serialization,
+        string? format,
+        string[]? characterMaps,
+        string owner,
+        DocumentLocation location,
+        out SchematronProblem problem
     );
 }

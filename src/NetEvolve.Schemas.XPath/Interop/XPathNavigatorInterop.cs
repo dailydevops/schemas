@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Interop;
 
 using System;
+using System.Threading;
 using System.Xml.XPath;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -38,5 +39,31 @@ public static class XPathNavigatorInterop
         ArgumentNullException.ThrowIfNull(tree);
 
         return XPathTreeNavigator.Create(tree.Document);
+    }
+
+    /// <summary>Copies the document or the element under a navigator into a tree of this library.</summary>
+    /// <param name="source">A navigator on a root or an element node; it is not moved.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XPathNavigatorImportOptions.Default"/>.</param>
+    /// <param name="cancellationToken">Cancels the copy.</param>
+    /// <returns>The snapshot.</returns>
+    /// <remarks>
+    /// The snapshot is untyped: <c>SchemaInfo</c> is not read. An element gives a new document with that element, which keeps
+    /// every namespace binding in scope. The base URI of the navigator becomes the document URI. There is no DTD, so no ID attributes.
+    /// Evaluate over <see cref="XPathNavigatorImport.Root"/> like over a parsed document.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="source"/> is on another kind of node.</exception>
+    /// <exception cref="XmlParseException">The source exceeds the depth limit (<c>XML1102</c>) or the node limit (<c>XML1108</c>).</exception>
+    /// <exception cref="OperationCanceledException">The token is cancelled.</exception>
+    public static XPathNavigatorImport Import(
+        XPathNavigator source,
+        XPathNavigatorImportOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(source);
+
+        return NavigatorImporter.Import(source, options ?? XPathNavigatorImportOptions.Default, cancellationToken);
     }
 }

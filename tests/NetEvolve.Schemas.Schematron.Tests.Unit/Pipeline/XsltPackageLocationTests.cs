@@ -420,4 +420,26 @@ public class XsltPackageLocationTests
     [Test]
     public async Task ShadowAttributeOfAnotherName_IsRejectedByName() =>
         await AssertFails(Use(Location("lib.xsl", " _color=\"red\"")), Files(), "_color");
+
+    private static string PackageWithShadowedLocation =>
+        $"<xsl:package name=\"{Lib}\" package-version=\"1.0\" version=\"3.0\" {Xsl} xmlns:f=\"urn:f\">"
+        + Static("dir", "other", "param")
+        + "<xsl:use-package name=\"urn:pkg:inner\"><xsl:package-location _href=\"{$dir}.xsl\"/></xsl:use-package>"
+        + "<xsl:function name=\"f:v\" visibility=\"public\"><xsl:sequence select=\"f:w()\"/></xsl:function></xsl:package>";
+
+    private static string Inner(int value) =>
+        $"<xsl:package name=\"urn:pkg:inner\" version=\"3.0\" {Xsl} xmlns:f=\"urn:f\">"
+        + $"<xsl:function name=\"f:w\" visibility=\"public\"><xsl:sequence select=\"{value}\"/></xsl:function></xsl:package>";
+
+    [Test]
+    [Arguments("'inner'")]
+    [Arguments("$chosen")]
+    public async Task ShadowHref_InAPackage_ReadsTheValueOfTheWithParam(string select) =>
+        await AssertPasses(
+            Build(
+                Static("chosen", "inner")
+                    + Use(Location("outer.xsl") + $"<xsl:with-param name=\"dir\" select=\"{select}\"/>"),
+                Files(("outer.xsl", PackageWithShadowedLocation), ("inner.xsl", Inner(1)), ("other.xsl", Inner(2)))
+            )
+        );
 }

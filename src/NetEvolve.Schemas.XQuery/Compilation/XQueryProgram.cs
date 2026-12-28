@@ -13,9 +13,17 @@ internal sealed class XQueryProgram
 {
     private readonly XPathExpression _expression;
     private readonly GlobalVariables _globals;
+    private readonly UserFunctions? _hostScope;
 
-    internal XQueryProgram(XQueryMainModule module, string source, XPathExpression expression, GlobalVariables globals)
+    internal XQueryProgram(
+        XQueryMainModule module,
+        string source,
+        XPathExpression expression,
+        GlobalVariables globals,
+        UserFunctions? hostScope
+    )
     {
+        _hostScope = hostScope;
         Module = module;
         Source = source;
         _expression = expression;
@@ -38,7 +46,7 @@ internal sealed class XQueryProgram
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (_globals.IsEmpty && Module.Functions is null)
+        if (_globals.IsEmpty && _hostScope is null)
         {
             return _expression.Evaluate(context);
         }
@@ -55,9 +63,9 @@ internal sealed class XQueryProgram
         return _expression.Evaluate(context);
     }
 
-    // The functions of the module read the variables of the host as they were when the evaluation started.
+    // The functions of the modules read the variables of the host as they were when the evaluation started; all modules of a program share one list of them.
     private HostVariableSnapshot.Scope EnterHostVariables(XPathEvaluationContext context) =>
-        Module.Functions is { } functions ? functions.EnterHostVariables(context) : default;
+        _hostScope is { } functions ? functions.EnterHostVariables(context) : default;
 
     /// <summary>Evaluates the query; never throws for dynamic errors.</summary>
     /// <param name="context">The evaluation context.</param>
@@ -68,7 +76,7 @@ internal sealed class XQueryProgram
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (_globals.IsEmpty && Module.Functions is null)
+        if (_globals.IsEmpty && _hostScope is null)
         {
             return _expression.TryEvaluate(context);
         }

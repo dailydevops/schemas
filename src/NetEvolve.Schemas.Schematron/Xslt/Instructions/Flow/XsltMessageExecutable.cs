@@ -111,6 +111,16 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
     /// <returns><see cref="QueryStatus.Problem"/> when the evaluation failed or the message is longer than the limit.</returns>
     internal QueryStatus TryBuild(XsltFrame frame, out string message)
     {
+        // Temporary output state: no result document from inside the message (XTDE1480).
+        var documents = frame.ResultDocuments;
+        frame.ResultDocuments = null;
+        var status = TryBuildMessage(frame, out message);
+        frame.ResultDocuments = documents;
+        return status;
+    }
+
+    private QueryStatus TryBuildMessage(XsltFrame frame, out string message)
+    {
         message = string.Empty;
         if (_tree)
         {

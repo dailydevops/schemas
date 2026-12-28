@@ -5,6 +5,8 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XQuery.Modules;
+using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -22,9 +24,16 @@ internal static class XQueryCompiler
     /// <summary>Compiles a main module without throwing for a static error.</summary>
     /// <param name="query">The query text.</param>
     /// <param name="context">The static context of the body, <see langword="null"/> for <see cref="XPathStaticContext.Default"/>.</param>
+    /// <param name="resolver">The resolver of <c>import module</c>; <see langword="null"/> denies every import.</param>
+    /// <param name="options">The limits of the module graph, <see langword="null"/> for the defaults.</param>
     /// <returns>The program, or the diagnostic.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
-    public static XQueryCompileResult TryCompile(string query, XPathStaticContext? context = null)
+    public static XQueryCompileResult TryCompile(
+        string query,
+        XPathStaticContext? context = null,
+        IXQueryModuleResolver? resolver = null,
+        XQueryModuleOptions? options = null
+    )
     {
         ArgumentNullException.ThrowIfNull(query);
 
@@ -36,10 +45,28 @@ internal static class XQueryCompiler
 
         var registry = Registry();
         GlobalVariables globals;
+        UserFunctions? hostScope;
         try
         {
-            globals = GlobalVariables.Compile(module!.Variables, query, module.StaticContext, registry);
-            module.Functions?.CompileBodies(module.Variables, query, module.StaticContext, registry);
+            if (module!.Imports.Count > 0)
+            {
+                var linked = ModuleLinker.Link(
+                    module,
+                    query,
+                    context,
+                    registry,
+                    resolver,
+                    options ?? XQueryModuleOptions.Default
+                );
+                globals = linked.Globals;
+                hostScope = linked.HostScope;
+            }
+            else
+            {
+                globals = GlobalVariables.Compile(module.Variables, query, module.StaticContext, registry);
+                module.Functions?.CompileBodies(module.Variables, query, module.StaticContext, registry);
+                hostScope = module.Functions;
+            }
         }
         catch (XPathException exception)
         {
@@ -48,7 +75,10 @@ internal static class XQueryCompiler
 
         var compiled = HostCompilation.TryCompile(module.Body, query, globals.BodyContext, registry);
         return compiled.Success
-            ? new XQueryCompileResult(new XQueryProgram(module, query, compiled.Expression!, globals), default)
+            ? new XQueryCompileResult(
+                new XQueryProgram(module, query, compiled.Expression!, globals, hostScope),
+                default
+            )
             : new XQueryCompileResult(null, compiled.Diagnostic);
     }
 

@@ -25,9 +25,16 @@ internal abstract class DurationComponentFunction : DateTimeFunction
         var argument = invocation.Arguments[0];
         if (!argument.IsEmpty)
         {
-            argument[0].ThrowIfBeyondCap();
-            _ = argument[0].TryGetDuration(out var value);
-            invocation.Result = XdmSequence.Create(Extract(in value));
+            if (argument[0].IsBeyondCap)
+            {
+                _ = argument[0].TryGetBigDuration(out var big);
+                invocation.Result = XdmSequence.Create(ExtractBig(in big));
+            }
+            else
+            {
+                _ = argument[0].TryGetDuration(out var value);
+                invocation.Result = XdmSequence.Create(Extract(in value));
+            }
         }
 
         return XPathEvaluationStatus.Ok;
@@ -38,4 +45,11 @@ internal abstract class DurationComponentFunction : DateTimeFunction
     /// <returns>The component.</returns>
     /// <exception cref="Errors.XPathException">The component does not fit the value space of the result (FOAR0002).</exception>
     protected abstract XdmItem Extract(in XsdDuration value);
+
+    /// <summary>Reads the component of a duration beyond the cap: all but the years are those of the months below a year and the seconds.</summary>
+    protected virtual XdmItem ExtractBig(in XsdBigDuration value)
+    {
+        var rest = new XsdDuration((long)(value.Months % 12), value.Seconds);
+        return Extract(in rest);
+    }
 }

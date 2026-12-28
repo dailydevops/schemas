@@ -50,6 +50,16 @@ internal static class TemporalValues
         return DateTimeTimeline.TimeOnTimeline(in mapped, offset.HasValue ? 0 : -implicitTimezoneMinutes);
     }
 
+    /// <summary><see cref="Instant(in XsdDateTime, int)"/> for a year of any width: the same seconds for a value within the cap.</summary>
+    public static XsdDecimal Instant(in XsdBigDateTime value, int implicitTimezoneMinutes)
+    {
+        var mapped = value.Year.Sign < 0 ? XsdBigDateTime.Normalize(value.Reduced, value.Year + 1) : value;
+        return BigDateTimeTimeline.TimeOnTimeline(
+            in mapped,
+            value.TimezoneOffsetMinutes.HasValue ? 0 : -implicitTimezoneMinutes
+        );
+    }
+
     /// <summary>Adds a duration to a date, a time, or a dateTime; the timezone of the value, or its absence, is kept.</summary>
     /// <param name="value">The <c>xs:dateTime</c>, <c>xs:date</c>, or <c>xs:time</c> value.</param>
     /// <param name="duration">The duration; a negative one subtracts.</param>

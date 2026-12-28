@@ -33,7 +33,8 @@ internal sealed class CompiledProgram : CompiledSchema
         IReadOnlyList<CompiledRuleSet> sets,
         XsltModuleTables? xsltTables = null,
         bool xsltAssertions = false,
-        DynamicFunctionHost? dynamic = null
+        DynamicFunctionHost? dynamic = null,
+        ResultDocumentSettings? resultDocuments = null
     )
         : base(schema, effectivePhase)
     {
@@ -53,6 +54,7 @@ internal sealed class CompiledProgram : CompiledSchema
         XsltTables = xsltTables;
         XsltAssertions = xsltAssertions;
         Dynamic = dynamic;
+        ResultDocuments = resultDocuments;
         var recorder = (CompilingBinding)binding;
         SchemaNames = recorder.Names;
         Contexts = new ValidationContextPool(SchemaNames);
@@ -93,4 +95,7 @@ internal sealed class CompiledProgram : CompiledSchema
 
     /// <summary>Gets what the EXSLT Dynamic functions need (#68), or <see langword="null"/> when the build has none.</summary>
     internal DynamicFunctionHost? Dynamic { get; }
+
+    /// <summary>Gets the writer, bounds, and output definitions of <c>xsl:result-document</c>, or <see langword="null"/> without a writer (#2717).</summary>
+    internal ResultDocumentSettings? ResultDocuments { get; }
 }

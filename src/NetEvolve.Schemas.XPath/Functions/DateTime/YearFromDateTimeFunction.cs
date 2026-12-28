@@ -13,4 +13,7 @@ internal sealed class YearFromDateTimeFunction : DateTimeComponentFunction
 
     /// <inheritdoc />
     protected override XdmItem Extract(in XsdDateTime value) => XdmItem.FromInteger(value.Year);
+
+    /// <inheritdoc />
+    protected override XdmItem ExtractBig(in XsdBigDateTime value) => XdmItem.FromBigInteger(value.Year);
 }

@@ -9,7 +9,9 @@ using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
+using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Prolog.Setters;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Registration;
@@ -108,6 +110,110 @@ internal static class XQueryParser
             diagnostic = exception.Diagnostic;
             return false;
         }
+    }
+
+    /// <summary>Parses a library module (section 4.2) without throwing for a text that is not valid.</summary>
+    /// <param name="text">The module text.</param>
+    /// <param name="location">The identity of the module as the resolver named it; an absolute URI is the base URI of the module.</param>
+    /// <param name="context">The static context of the host; the prolog of the module is applied on top of it, never the prolog of an importer.</param>
+    /// <param name="module">The module when the text is a valid library module.</param>
+    /// <param name="diagnostic">The diagnostic when the text starts as a library module and is not valid.</param>
+    /// <returns>
+    /// <see langword="true"/> when the text is a valid library module; <see langword="false"/> otherwise, where an empty <paramref name="diagnostic"/> means
+    /// that the text is no library module at all (it has no module declaration).
+    /// </returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public static bool TryParseLibrary(
+        string text,
+        string location,
+        XPathStaticContext context,
+        out XQueryLibraryModule? module,
+        out XPathDiagnostic diagnostic
+    )
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(location);
+        ArgumentNullException.ThrowIfNull(context);
+
+        module = null;
+        diagnostic = default;
+        try
+        {
+            var cursor = new PrologCursor(text, 0);
+            var version = ReadVersionDeclaration(cursor);
+            cursor.SkipBlanks();
+            var start = cursor.Position;
+            if (!cursor.TryReadWord("module") || cursor.PeekWord() != "namespace")
+            {
+                return false;
+            }
+
+            _ = cursor.TryReadWord("namespace");
+            var prefix = PrologReader.ReadNcName(cursor);
+            PrologReader.Expect(cursor, '=');
+            var target = PrologReader.ReadUriLiteral(cursor, out var targetSpan);
+            cursor.ExpectSeparator();
+            var header = new SourceSpan(start, cursor.Position - start);
+            if (target.Length == 0)
+            {
+                throw XQueryErrors.CreateException(
+                    ModuleErrorCodes.EmptyTargetNamespace,
+                    "The target namespace of a module declaration is not empty.",
+                    targetSpan.Offset,
+                    targetSpan.Length
+                );
+            }
+
+            // The module declaration binds its prefix like a namespace declaration, so that the checks of the prolog see it.
+            var prolog = new List<PrologDeclaration>
+            {
+                new Prolog.Namespaces.NamespaceDeclaration(header, prefix, target, isModuleDeclaration: true),
+            };
+            prolog.AddRange(ReadPrologDeclarations(cursor));
+            if (!cursor.AtEnd)
+            {
+                cursor.SkipBlanks();
+                throw cursor.Failure("A library module has no query body.", cursor.Position);
+            }
+
+            var applied = PrologProcessor.Process(prolog, ModuleContext(context, location));
+            var variables = GlobalVariables.Declare(prolog, applied.StaticContext, target);
+            var functions = UserFunctions.Declare(prolog, applied.StaticContext, target);
+            module = new XQueryLibraryModule(
+                text,
+                location,
+                version,
+                prefix,
+                target,
+                prolog,
+                applied.StaticContext,
+                applied.Settings,
+                variables,
+                functions
+            );
+            return true;
+        }
+        catch (XPathException exception)
+        {
+            diagnostic = exception.Diagnostic;
+            return false;
+        }
+    }
+
+    // The base URI of a module is its location when that is an absolute URI.
+    private static XPathStaticContext ModuleContext(XPathStaticContext context, string location)
+    {
+        if (!PrologProcessor.HasScheme(location))
+        {
+            return context;
+        }
+
+        // The string overload: the base URI of a module has no length limit, unlike System.Uri on some runtimes.
+#pragma warning disable CA2234
+        var result = context.ToBuilder().WithBaseUri(location).Build();
+#pragma warning restore CA2234
+        DirectConstructorSettings.Copy(context, result);
+        return result;
     }
 
     // VersionDecl ::= "xquery" "version" StringLiteral ("encoding" StringLiteral)? Separator. The declaration is read whole first, so that
