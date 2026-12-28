@@ -102,7 +102,14 @@ public class XPathErrorCodesTests
 
     // XPath and XQuery Functions and Operators 4.0 (editor's draft), error summary: the conditions that fn:hash, the xsd-validation option of fn:doc, and fn:parse-integer add.
     private static readonly string[] Functions40Codes =
-    ["FOHA0001", "FODC0008", "FODC0009", "FODC0014", "FORG0011", "FORG0012"];
+    [
+        "FOHA0001",
+        "FODC0008",
+        "FODC0009",
+        "FODC0014",
+        "FORG0011",
+        "FORG0012",
+    ];
 
     public static IEnumerable<string> AllCodes() =>
         [.. XPath20Codes, .. FunctionsCodes, .. XPath30Codes, .. XPath31Codes, .. XPath40Codes, .. Functions40Codes];
