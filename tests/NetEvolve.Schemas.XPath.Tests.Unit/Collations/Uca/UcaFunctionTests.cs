@@ -6,7 +6,7 @@ using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Arrays;
 
 /// <summary>
 /// The Unicode collation through whole expressions: the collation argument of the string and sequence functions resolves the URI of the
-/// Unicode Collation Algorithm (primary strength), and the operations that need collation units are FOCH0004 in this slice.
+/// Unicode Collation Algorithm (primary strength); the substring functions match collation units.
 /// </summary>
 public class UcaFunctionTests
 {
@@ -50,6 +50,11 @@ public class UcaFunctionTests
         "integer:2"
     )]
     [Arguments("'a' = 'A'", "boolean:False")]
+    [Arguments("contains('TATTOO', 't', " + Uca + ")", "boolean:True")]
+    [Arguments("starts-with('Tattoo', 'ta', " + Uca + ")", "boolean:True")]
+    [Arguments("ends-with('TattoO', 'oo', " + Uca + ")", "boolean:True")]
+    [Arguments("substring-before('aXbxc', 'x', " + Uca + ")", "string:a")]
+    [Arguments("substring-after('aXbxc', 'x', " + Uca + ")", "string:bxc")]
     [Arguments(
         "compare('é', 'e' || codepoints-to-string(769), 'http://www.w3.org/2013/collation/UCA?strength=identical')",
         "integer:0"
@@ -73,11 +78,6 @@ public class UcaFunctionTests
         "FOCH0002"
     )]
     [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?lang=de;strength=primary')", "FOCH0002")]
-    [Arguments("contains('tattoo', 't', " + Uca + ")", "FOCH0004")]
-    [Arguments("starts-with('tattoo', 't', " + Uca + ")", "FOCH0004")]
-    [Arguments("ends-with('tattoo', 't', " + Uca + ")", "FOCH0004")]
-    [Arguments("substring-before('tattoo', 't', " + Uca + ")", "FOCH0004")]
-    [Arguments("substring-after('tattoo', 't', " + Uca + ")", "FOCH0004")]
     public async Task Expression_WithoutASupportedCollationOperation_RaisesTheCode(
         string expression,
         string code,

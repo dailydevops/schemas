@@ -36,6 +36,7 @@ internal ref struct UcaLevelReader
         _afterVariable = false;
         _inNumber = false;
         _digitsLeft = 0;
+        Source = 0;
         _text = text;
         _table = table;
         _level = level;
@@ -44,6 +45,9 @@ internal ref struct UcaLevelReader
         _elementEnd = 0;
         _pending = 0;
     }
+
+    /// <summary>Gets the index in the text of the code point that gave the last weight.</summary>
+    public int Source { get; private set; }
 
     /// <summary>Reads the next nonzero weight of the level.</summary>
     /// <param name="weight">The weight, zero at the end.</param>
@@ -75,6 +79,7 @@ internal ref struct UcaLevelReader
             if (_digitsLeft > 0)
             {
                 _digitsLeft--;
+                Source = _position;
                 weight = DigitValue(ReadCodePoint()) + 1;
                 return true;
             }
@@ -86,6 +91,7 @@ internal ref struct UcaLevelReader
             }
 
             var start = _position;
+            Source = start;
             var codePoint = ReadCodePoint();
             if (_numeric && TryStartNumber(codePoint, start, out weight))
             {
@@ -187,6 +193,7 @@ internal ref struct UcaLevelReader
         }
 
         _position = first;
+        Source = first;
         _digitsLeft = count;
         _pending = count;
         _inNumber = false;

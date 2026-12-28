@@ -3,7 +3,7 @@
 The collation URIs of the Unicode Collation Algorithm (Functions and Operators 3.1, 5.3.3): `http://www.w3.org/2013/collation/UCA`
 followed by `?` and the parameters `name=value`, separated by semicolons. This folder holds the embedded table, its
 loader, the canonical decomposition table, and the comparison at primary, secondary, tertiary, quaternary, and identical strength, with
-`caseLevel`, `caseFirst`, `alternate`, `maxVariable`, `numeric`, and `backwards`.
+`caseLevel`, `caseFirst`, `alternate`, `maxVariable`, `numeric`, and `backwards`, and the substring matching.
 
 ## The embedded table
 
@@ -84,6 +84,14 @@ tertiary ones. Two strings compare by the first level on which the sequences dif
 first. A code point without an entry has the implicit primary weights, the secondary weight 0x20, and the tertiary weight 0x02.
 `GetHashCode` hashes the levels up to the strength, so equal strings hash equal.
 
+## Substring matching
+
+`UcaSearch` cuts both strings into segments of a starter and its combining marks and attributes the weights of every level to them. A
+match is the shortest run of segments whose weights equal those of the value on every level: ignorable characters around it are not part
+of it (`substring-after` keeps them), a character is never split (`f` is not in the ligature U+FB00), and neither is a letter and its
+marks (`e` is not in `é` from secondary strength on). A value without weights matches at the start. At identical strength the code points
+of the canonical decomposition are the units. The substring operations allocate.
+
 ## Identical strength
 
 After all other levels are equal, the NFD forms of the two strings (`CanonicalDecomposition`) compare by code point order, not UTF-16
@@ -108,8 +116,7 @@ moves the case above the variant, so the variant keeps its order inside each cas
    ranges of UCD 18.0.0, pinned by `ucd.json`, and are a constant of `DucetTable` to update with the Unicode version).
 4. Done: `alternate=shifted` and `blanked`, `maxVariable`, `numeric`, `backwards`. The Nd ranges are a constant of `UcaLevelReader` to update
    with the Unicode version.
-5. Substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units; until then
-   FOCH0004.
+5. Done: substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units.
 6. `lang` through embedded CLDR tailoring, `reorder`.
 7. `fn:collation-key` (#80, #2143) over the primary/secondary/tertiary key.
 

@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
 /// The Unicode collation at primary strength (UTS #10, Functions and Operators 3.1, 5.3.3): case and accents do not count, scripts follow the
-/// DUCET order, the order is total (implicit weights), and nothing here allocates. The substring operations raise FOCH0004 in this slice.
+/// DUCET order, the order is total (implicit weights), and nothing here allocates.
 /// </summary>
 public class UcaCollationTests
 {
@@ -166,18 +166,6 @@ public class UcaCollationTests
     {
         await Assert.That(Collation.GetHashCode("a")).IsNotEqualTo(Collation.GetHashCode("b"));
         await Assert.That(Collation.GetHashCode("ab")).IsNotEqualTo(Collation.GetHashCode("ba"));
-    }
-
-    [Test]
-    public async Task SubstringOperations_AreFOCH0004InThisSlice()
-    {
-        var starts = await Assert.That(() => Collation.StartsWith("abc", "a")).Throws<XPathException>();
-        var ends = await Assert.That(() => Collation.EndsWith("abc", "c")).Throws<XPathException>();
-        var find = await Assert.That(() => Collation.TryFind("abc", "b", out _, out _)).Throws<XPathException>();
-
-        await Assert.That(starts!.Diagnostic.Code).IsEqualTo("FOCH0004");
-        await Assert.That(ends!.Diagnostic.Code).IsEqualTo("FOCH0004");
-        await Assert.That(find!.Diagnostic.Code).IsEqualTo("FOCH0004");
     }
 
     [Test]
