@@ -4,6 +4,8 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
+using NetEvolve.Schemas.XQuery.Modules;
+using NetEvolve.Schemas.XQuery.Tests.Unit.Modules;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
 
 public class DecimalFormatDeclarationTests
@@ -181,9 +183,123 @@ public class DecimalFormatDeclarationTests
     public async Task Declaration_UnderVersion10_RaisesXPST0003() =>
         await Assert.That(Run("declare default decimal-format minus-sign=\"_\"; 1").Code).IsEqualTo("XPST0003");
 
-    private static (string Value, string Code) Run30(string query)
+    [Test]
+    public async Task EQName_NamesAFormat() =>
+        await Assert
+            .That(
+                Run30(
+                    "declare decimal-format Q{http://a.ns/}test minus-sign=\"_\"; format-number(-1,'0','Q{http://a.ns/}test')"
+                )
+            )
+            .IsEqualTo(("_1", string.Empty));
+
+    [Test]
+    public async Task EQName_AndPrefixedNameOfTheSameNamespace_AreOneFormat() =>
+        await Assert
+            .That(
+                Run30(
+                    "declare namespace a=\"http://a.ns/\"; declare decimal-format Q{http://a.ns/}test minus-sign=\"_\"; declare decimal-format a:test minus-sign=\"~\"; true()"
+                ).Code
+            )
+            .IsEqualTo("XQST0111");
+
+    [Test]
+    public async Task EQName_UnderVersion10_RaisesXPST0003() =>
+        await Assert
+            .That(Run("declare decimal-format Q{http://a.ns/}test minus-sign=\"_\"; 1").Code)
+            .IsEqualTo("XPST0003");
+
+    [Test]
+    public async Task LibraryModule_UsesItsOwnFormatsForItsFunctionsAndVariables()
     {
-        var compiled = XQueryCompiler.TryCompile(query, version: XQueryVersion.V30);
+        var resolver = Library(
+            "declare default decimal-format minus-sign=\"~\"; declare decimal-format f minus-sign=\"~\"; declare variable $l:v := format-number(-1,'0'); declare function l:plain() { format-number(-1,'0') }; declare function l:named() { format-number(-1,'0','f') }; declare function l:global() { $l:v };"
+        );
+        const string Import = $"import module namespace l = \"{ModuleFixture.Lib}\" at \"lib.xq\"; ";
+
+        var result = Run30(
+            Import
+                + "declare default decimal-format minus-sign=\"_\"; declare decimal-format f minus-sign=\"_\"; string-join((l:plain(), l:named(), l:global(), format-number(-1,'0'), format-number(-1,'0','f')), ' ')",
+            resolver
+        );
+
+        await Assert.That(result).IsEqualTo(("~1 ~1 ~1 _1 _1", string.Empty));
+    }
+
+    [Test]
+    public async Task LibraryModule_WithoutFormats_DoesNotSeeTheFormatsOfTheImporter()
+    {
+        var resolver = Library("declare function l:plain() { format-number(-1,'0') };");
+        const string Import = $"import module namespace l = \"{ModuleFixture.Lib}\" at \"lib.xq\"; ";
+
+        var result = Run30(
+            Import
+                + "declare default decimal-format minus-sign=\"_\"; string-join((l:plain(), format-number(-1,'0')), ' ')",
+            resolver
+        );
+
+        await Assert.That(result).IsEqualTo(("-1 _1", string.Empty));
+    }
+
+    [Test]
+    public async Task LibraryModule_WithFormats_DoesNotChangeTheFormatsOfTheImporter()
+    {
+        var resolver = Library(
+            "declare default decimal-format minus-sign=\"~\"; declare function l:plain() { format-number(-1,'0') };"
+        );
+        const string Import = $"import module namespace l = \"{ModuleFixture.Lib}\" at \"lib.xq\"; ";
+
+        var result = Run30(
+            Import + "string-join((format-number(-1,'0'), l:plain(), format-number(-1,'0')), ' ')",
+            resolver
+        );
+
+        await Assert.That(result).IsEqualTo(("-1 ~1 -1", string.Empty));
+    }
+
+    [Test]
+    public async Task LibraryModule_FormatDeclaredTwice_RaisesXQST0111()
+    {
+        var resolver = Library(
+            "declare default decimal-format digit=\"$\"; declare default decimal-format digit=\"$\";"
+        );
+
+        var (_, code) = Run30($"import module namespace l = \"{ModuleFixture.Lib}\" at \"lib.xq\"; 1", resolver);
+
+        await Assert.That(code).IsEqualTo("XQST0111");
+    }
+
+    [Test]
+    public async Task LibraryModule_Evaluation_RestoresTheDecimalFormatSlotOfTheContext()
+    {
+        var resolver = Library(
+            "declare default decimal-format minus-sign=\"~\"; declare function l:plain() { format-number(-1,'0') };"
+        );
+        var compiled = XQueryCompiler.TryCompile(
+            $"import module namespace l = \"{ModuleFixture.Lib}\" at \"lib.xq\"; l:plain()",
+            resolver: resolver,
+            version: XQueryVersion.V30
+        );
+        using var context = new XPathEvaluationContext();
+
+        _ = compiled.Program!.Evaluate(context);
+
+        await Assert.That(context.Host.DecimalFormats).IsNull();
+    }
+
+    private static InMemoryModuleResolver Library(string prolog) =>
+        new InMemoryModuleResolver().Add(
+            ModuleFixture.Lib,
+            "lib.xq",
+            ModuleFixture.Library("l", ModuleFixture.Lib, prolog)
+        );
+
+    private static (string Value, string Code) Run30(
+        string query,
+        NetEvolve.Schemas.XQuery.Modules.IXQueryModuleResolver? resolver = null
+    )
+    {
+        var compiled = XQueryCompiler.TryCompile(query, resolver: resolver, version: XQueryVersion.V30);
         if (!compiled.Success)
         {
             return (string.Empty, compiled.Diagnostic.Code);

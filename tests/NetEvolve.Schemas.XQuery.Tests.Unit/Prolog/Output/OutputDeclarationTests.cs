@@ -87,6 +87,23 @@ public class OutputDeclarationTests
         await Assert.That(Run30(Output + body).Code).IsEqualTo("XQST0109");
 
     [Test]
+    [Arguments("declare option output:allow-duplicate-names \"yes\"; 1")]
+    [Arguments("declare option output:json-node-output-method \"xml\"; 1")]
+    public async Task OutputDeclaration_OfAParameterOfSerialization31_RaisesXQST0109UnderVersion30(string body) =>
+        await Assert.That(Run30(Output + body).Code).IsEqualTo("XQST0109");
+
+    [Test]
+    [Arguments("declare option Q{http://www.w3.org/2010/xslt-xquery-serialization}doesnotexist \"yes\"; 1", "XQST0109")]
+    [Arguments(
+        "declare option Q{http://www.w3.org/2010/xslt-xquery-serialization}indent \"yes\"; declare option output:indent \"no\"; 1",
+        "XQST0110"
+    )]
+    [Arguments("declare option Q{http://www.w3.org/2010/xslt-xquery-serialization}indent \"yes\"; 1", "")]
+    [Arguments("declare option Q{urn:other}anything \"yes\"; 1", "")]
+    public async Task OutputDeclaration_NamedByAnEQName_IsChecked(string body, string code) =>
+        await Assert.That(Run30(Output + body).Code).IsEqualTo(code);
+
+    [Test]
     [Arguments("declare option output:indent \"yes\"; declare option output:indent \"yes\"; 1")]
     [Arguments(
         "declare option output:method \"xml\"; declare option output:indent \"no\"; declare option output:method \"html\"; 1"
