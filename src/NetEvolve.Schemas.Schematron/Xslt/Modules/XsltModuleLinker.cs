@@ -66,6 +66,12 @@ internal sealed partial class XsltModuleLinker
     private readonly Dictionary<string, Module?> _byUri = new(StringComparer.Ordinal);
     private readonly HashSet<string> _active = new(StringComparer.Ordinal);
     private readonly List<Placement> _placements = [];
+
+    // The owner and the xsl:with-param children of the xsl:use-package that reads each package, by package.
+    private readonly Dictionary<string, (string Owner, List<XPathNode>? Supplies)> _suppliers = new(
+        StringComparer.Ordinal
+    );
+    private (string Owner, List<XPathNode>? Supplies) _supplier;
     private readonly bool _xslt4;
     private bool _failed;
     private int _rank;
