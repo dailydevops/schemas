@@ -50,6 +50,8 @@ internal abstract class FlworStage : ExecutableNode
         }
         finally
         {
+            // A stage that buffers tuples hands its state over to the work it defers; one that fails before still owns pooled memory.
+            (run.StageState as IDisposable)?.Dispose();
             run.Items.Dispose();
         }
     }

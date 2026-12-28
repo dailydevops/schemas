@@ -69,7 +69,7 @@ internal static class FlworRegistration
         IsWord(ref parser, word) && FollowedByDollar(ref parser);
 
     // `:=` is not a token of XPath 2.0: it arrives as an error token at the colon, and the equal sign follows it in the text.
-    private static bool TakeAssign(ref ExpressionParser parser)
+    internal static bool TakeAssign(ref ExpressionParser parser)
     {
         var token = parser.Current;
         var offset = token.Span.Offset;
