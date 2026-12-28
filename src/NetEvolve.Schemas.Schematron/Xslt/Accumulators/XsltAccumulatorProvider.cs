@@ -29,7 +29,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// stylesheet function of the same run also uses, so a build saves the slots it uses and restores them, which lets a function call
 /// an accumulator function.
 /// </remarks>
-internal sealed class XsltAccumulatorProvider
+internal sealed partial class XsltAccumulatorProvider
 {
     private readonly XsltAccumulatorTable _table;
     private readonly XsltCallDepth? _scope;
@@ -123,6 +123,14 @@ internal sealed class XsltAccumulatorProvider
         var key = (root, name);
         if (!_states.TryGetValue(key, out var state))
         {
+            if (_streamed.Contains(root))
+            {
+                return Fail(
+                    "XTDE3362",
+                    $"The accumulator '{name}' is not applicable to the streamed document: use-accumulators does not name it."
+                );
+            }
+
             if (!_building.Add(key))
             {
                 return Fail(
@@ -203,6 +211,16 @@ internal sealed class XsltAccumulatorProvider
             return QueryStatus.Problem;
         }
 
+        return WalkSubtree(accumulator, in root, ref value, state);
+    }
+
+    private QueryStatus WalkSubtree(
+        XsltAccumulatorComponent accumulator,
+        in XPathNode root,
+        ref XdmSequence value,
+        Dictionary<XPathNode, Values> state
+    )
+    {
         var node = root;
         while (true)
         {

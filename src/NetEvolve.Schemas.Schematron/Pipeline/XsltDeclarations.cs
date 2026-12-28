@@ -42,6 +42,9 @@ internal sealed class XsltDeclarations
     private readonly ScopePlan? _plan;
     private readonly Dictionary<string, IReadOnlyList<string>> _ownerNames = new(StringComparer.Ordinal);
     private readonly XsltAttributeSets? _attributeSets;
+    private readonly Dictionary<string, IReadOnlyList<(XPathQName Name, XPathNode Element)>> _accumulators = new(
+        StringComparer.Ordinal
+    );
     private readonly XsltStaticValues? _statics;
 
     private readonly XsltNamespaceAliasTable _aliases;
@@ -1106,7 +1109,10 @@ internal sealed class XsltDeclarations
             _templates,
             _statics,
             _attributeSets?.Owner ?? XsltPackageViews.Principal
-        );
+        )
+        {
+            Accumulators = AccumulatorsOf(_attributeSets?.Owner ?? XsltPackageViews.Principal),
+        };
         if (instruction.TryCompile(context, out var executable, out var problem))
         {
             return executable;
@@ -1119,6 +1125,41 @@ internal sealed class XsltDeclarations
         }
 
         return null;
+    }
+
+    // The accumulators of a package are private to it, as in the runtime lookup (XsltKeyTable.OwnerName).
+    private IReadOnlyList<(XPathQName Name, XPathNode Element)> AccumulatorsOf(string owner)
+    {
+        if (_modules is null)
+        {
+            return [];
+        }
+
+        var package = XsltPackageViews.PackageOf(owner);
+        if (!_accumulators.TryGetValue(package, out var declared))
+        {
+            var found = new List<(XPathQName Name, XPathNode Element)>();
+            foreach (var declaration in _modules.Declarations)
+            {
+                if (
+                    XsltElementReader.IsXslt(declaration.Element.Node, "accumulator")
+                    && string.Equals(XsltPackageViews.PackageOf(declaration.Owner), package, StringComparison.Ordinal)
+                    && XsltUseAccumulators.TryExpand(
+                        declaration.Element,
+                        XsltElementReader.NameOrEmpty(declaration.Element).Trim(),
+                        out var name
+                    )
+                )
+                {
+                    found.Add((name, declaration.Element));
+                }
+            }
+
+            declared = found;
+            _accumulators.Add(package, declared);
+        }
+
+        return declared;
     }
 
     // Compiles an xsl:attribute of an attribute set in the module of the set. The set sees the globals and no local variable of the

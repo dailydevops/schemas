@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Streaming;
 
 using System;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
@@ -33,13 +34,15 @@ internal static class StreamedSourcePlan
         if (
             tree is not XsltForEachExecutable { Body.Single: { } single }
             || !TryGetOnlyChild(element, out var child)
-            || UsesLast(element)
+            || Mentions(element, "last")
             // The streamed reader does not apply the XSLT 4.0 load options; the tree loads through document().
             || !XsltLoadOptions.TryRead(context, element, "xsl:source-document", out var options)
             || options is not null
             // Nor does it validate the document against the imported schema.
             || XsltElementReader.TryGetAttribute(element, "validation", out _)
             || XsltElementReader.TryGetAttribute(element, "type", out _)
+            || !XsltUseAccumulators.TryRead(context, out var accumulators)
+            || !AreStreamable(context, accumulators, isInstruction)
             || !new StreamabilityInstructionAnalyzer(isInstruction)
                 .AnalyzeBody(element, StreamPosture.Striding)
                 .IsStreamable
@@ -64,9 +67,32 @@ internal static class StreamedSourcePlan
                 streamed,
                 uri,
                 depth,
+                accumulators,
                 XsltElementResolver.LocationOf(element, null)
             )
             : tree;
+    }
+
+    /// <summary>Whether every declaration of the names is a streamable accumulator that the streamed reader can update.</summary>
+    internal static bool AreStreamable(
+        XsltCompileContext context,
+        XPathQName[] names,
+        Func<XPathQName, bool> isInstruction
+    )
+    {
+        var analyzer = new StreamabilityInstructionAnalyzer(isInstruction);
+        foreach (var (name, element) in context.Accumulators)
+        {
+            if (
+                Array.IndexOf(names, name) >= 0
+                && !(XsltStreamingRegistry.IsStreamable(element) && analyzer.AnalyzeAccumulator(element).IsStreamable)
+            )
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // The one instruction of the constructor in its streamed form, or null when the tree evaluation has to run.
@@ -139,12 +165,13 @@ internal static class StreamedSourcePlan
         return true;
     }
 
-    // last() needs the size of the selection, which a stream does not know. The text test is deliberately broad.
-    private static bool UsesLast(XPathNode element)
+    // Whether an attribute of the element or of a descendant holds the text. The test is deliberately broad: last() needs the size
+    // of the selection, which a stream does not know.
+    internal static bool Mentions(XPathNode element, string text)
     {
         for (var attribute = element.Node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
         {
-            if (attribute.StringValue.AsSpan().IndexOf("last".AsSpan()) >= 0)
+            if (attribute.StringValue.AsSpan().IndexOf(text.AsSpan()) >= 0)
             {
                 return true;
             }
@@ -152,7 +179,7 @@ internal static class StreamedSourcePlan
 
         for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
-            if (child.Kind == XmlNodeKind.Element && UsesLast(new XPathNode(child)))
+            if (child.Kind == XmlNodeKind.Element && Mentions(new XPathNode(child), text))
             {
                 return true;
             }

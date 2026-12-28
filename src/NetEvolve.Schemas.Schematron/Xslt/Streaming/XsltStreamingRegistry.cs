@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Streaming;
 using System;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -43,6 +44,11 @@ internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool
         inner.TryGetSynthetic(kind, out instruction);
 
     public bool IsAvailable(in XPathQName name) => inner.IsAvailable(in name);
+
+    /// <summary>Whether the element declares <c>streamable="yes"</c>.</summary>
+    internal static bool IsStreamable(XPathNode element) =>
+        XsltElementReader.TryGetAttribute(element, "streamable", out var value)
+        && value.Trim() is "yes" or "true" or "1";
 
     private bool Strict => strict;
 
@@ -87,7 +93,10 @@ internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool
             {
                 case "source-document":
                     return !IsStreamable(element)
-                        || Report(context, element, analyzer.AnalyzeBody(element, StreamPosture.Striding));
+                        || (
+                            Report(context, element, analyzer.AnalyzeBody(element, StreamPosture.Striding))
+                            && CheckAccumulators(context)
+                        );
                 case "accumulator":
                     return !IsStreamable(element) || Report(context, element, analyzer.AnalyzeAccumulator(element));
                 default:
@@ -108,9 +117,15 @@ internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool
             }
         }
 
-        private static bool IsStreamable(XPathNode element) =>
-            XsltElementReader.TryGetAttribute(element, "streamable", out var value)
-            && value.Trim() is "yes" or "true" or "1";
+        // An invalid use-accumulators list is left to the compile of the instruction, which reports it.
+        private bool CheckAccumulators(XsltCompileContext context) =>
+            !XsltUseAccumulators.TryRead(context, out var names, report: false)
+            || StreamedSourcePlan.AreStreamable(context, names, registry.IsInstruction)
+            || Report(
+                context,
+                context.Element,
+                StreamAnalysis.NotStreamable("use-accumulators names an accumulator that is not streamable")
+            );
 
         private static bool Report(XsltCompileContext context, XPathNode element, StreamAnalysis analysis)
         {

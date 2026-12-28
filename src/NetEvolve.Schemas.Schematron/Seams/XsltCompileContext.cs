@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Schematron.Seams;
 
 using System;
+using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>What an XSLT instruction sees while it compiles.</summary>
@@ -92,6 +94,12 @@ internal sealed class XsltCompileContext
     /// gave none, which is the stylesheet without an attribute set.
     /// </summary>
     internal IXsltAttributeSets? AttributeSets { get; }
+
+    /// <summary>
+    /// Gets the <c>xsl:accumulator</c> declarations that the owner of the element sees, which <c>use-accumulators</c> names (#2509):
+    /// the expanded name and the element of each.
+    /// </summary>
+    internal IReadOnlyList<(XPathQName Name, XPathNode Element)> Accumulators { get; init; } = [];
 
     /// <summary>
     /// Compiles a child element in a scope that the parent extended, for example with the parameters of a function or a local
