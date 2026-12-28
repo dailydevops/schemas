@@ -45,6 +45,8 @@ public class XmlTreeXmlBaseResolutionTests
     [Arguments("%gg", "http://h/a/%25gg")]
     [Arguments("a%g/b%", "http://h/a/a%25g/b%25")]
     [Arguments("a%41", "http://h/a/a%41")]
+    [Arguments("a%4", "http://h/a/a%254")]
+    [Arguments("a%4g", "http://h/a/a%254g")]
     public async Task BaseUri_XmlBaseWithAStrayPercentSign_EscapesIt(
         string xmlBase,
         string expected,

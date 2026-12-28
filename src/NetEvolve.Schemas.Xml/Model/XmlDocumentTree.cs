@@ -616,39 +616,24 @@ public sealed class XmlDocumentTree : XmlTree
             return baseUri;
         }
 
-        var resolved = UriReference.Resolve(value, baseUri).Uri;
-        if (resolved is null && EscapeStrayPercents(value) is { } escaped)
-        {
-            // A percent sign that starts no escape ("%gg") is escaped as "%25", as an escape of a disallowed character would be (Functions and Operators 1.0, 14.5).
-            resolved = UriReference.Resolve(escaped, baseUri).Uri;
-        }
-
-        return resolved ?? baseUri;
+        // A percent sign that starts no escape ("%gg") is escaped as "%25", as an escape of a disallowed character would be (Functions and Operators 1.0, 14.5).
+        // A value that still cannot be resolved, or an unusable base, gives the base of the parent.
+        return UriReference.Resolve(EscapeStrayPercents(value), baseUri).Uri ?? baseUri;
     }
 
-    // The value with every percent sign that is not followed by two hexadecimal digits written as "%25"; null when there is none.
-    private static string? EscapeStrayPercents(string value)
+    // The value with every percent sign that is not followed by two hexadecimal digits written as "%25".
+    private static string EscapeStrayPercents(string value)
     {
-        StringBuilder? builder = null;
+        var builder = new StringBuilder(value.Length + 8);
         for (var i = 0; i < value.Length; i++)
         {
-            var stray = value[i] == '%' && !(i + 2 < value.Length && IsHex(value[i + 1]) && IsHex(value[i + 2]));
-            if (stray && builder is null)
-            {
-                builder = new StringBuilder(value, 0, i, value.Length + 8);
-            }
-
-            if (stray)
-            {
-                _ = builder!.Append("%25");
-            }
-            else
-            {
-                _ = builder?.Append(value[i]);
-            }
+            _ =
+                value[i] == '%' && !(i + 2 < value.Length && IsHex(value[i + 1]) && IsHex(value[i + 2]))
+                    ? builder.Append("%25")
+                    : builder.Append(value[i]);
         }
 
-        return builder?.ToString();
+        return builder.ToString();
     }
 
     private static bool IsHex(char c) => c is (>= '0' and <= '9') or (>= 'a' and <= 'f') or (>= 'A' and <= 'F');
