@@ -3,8 +3,8 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.ResultDocument;
 using NetEvolve.Schemas.Schematron.Seams;
 
 /// <summary>
-/// The registration file of the result document folder. The shared catalog does not hold <c>xsl:result-document</c>, because a
-/// validation run has no output (#32); a <c>fn:transform</c> run puts the instruction in front of its registry with <see cref="Wrap"/>.
+/// The registration file of the result document folder. The shared catalog does not hold <c>xsl:result-document</c> (#32); a
+/// <c>fn:transform</c> run, and a validation build with a result document writer (#2717), put it in front with <see cref="Wrap"/>.
 /// </summary>
 internal static class Registration
 {

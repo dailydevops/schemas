@@ -98,8 +98,7 @@ public class DiagnosticCatalogTests
 
         await Assert.That(SchematronDiagnosticCodes.IssueLimitStop.ToString()).IsEqualTo("NES3502");
         await Assert.That(SchematronDiagnosticCodes.EvaluationLimitStop.ToString()).IsEqualTo("NES3503");
-        await Assert.That(numbers.Max()).IsEqualTo(3503);
-        await Assert.That(numbers.Contains(3504)).IsFalse();
+        await Assert.That(numbers.Max()).IsEqualTo(3504);
     }
 
     [Test]

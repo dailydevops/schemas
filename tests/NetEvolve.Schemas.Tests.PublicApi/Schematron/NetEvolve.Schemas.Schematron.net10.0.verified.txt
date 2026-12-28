@@ -65,6 +65,7 @@ namespace NetEvolve.Schemas
         public NetEvolve.Schemas.SchematronValidatorBuilder WithPackageResolver(NetEvolve.Schemas.Schematron.IXsltPackageResolver resolver) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithParameter(string name, string value) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithPhase(string phase) { }
+        public NetEvolve.Schemas.SchematronValidatorBuilder WithResultDocumentWriter(NetEvolve.Schemas.Schematron.ISchematronResultDocumentWriter writer, NetEvolve.Schemas.Schematron.SchematronResultDocumentLimits? limits = null) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithSchemaImporter(NetEvolve.Schemas.XPath.Abstractions.ISchematronSchemaImporter importer) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithSeverityFilter(System.Collections.Generic.IReadOnlyList<string> severities, System.StringComparison comparison = 5) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithXsltAssertions(bool enabled) { }
@@ -85,9 +86,18 @@ namespace NetEvolve.Schemas.Schematron
         void Finish(in NetEvolve.Schemas.Schematron.SchematronRunSummary summary);
         void FiredRule(in NetEvolve.Schemas.Schematron.SchematronRuleEvent rule);
     }
+    public interface ISchematronResultDocumentWriter
+    {
+        void Write(in NetEvolve.Schemas.Schematron.SchematronResultDocument document, System.Threading.CancellationToken cancellationToken);
+    }
     public interface IXsltPackageResolver
     {
         System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Schematron.XsltPackageCandidate> GetCandidates(string packageName, System.Threading.CancellationToken cancellationToken);
+    }
+    public sealed class SandboxedFileSystemResultDocumentWriter : NetEvolve.Schemas.Schematron.ISchematronResultDocumentWriter
+    {
+        public SandboxedFileSystemResultDocumentWriter(string rootDirectory, bool allowOverwrite = false) { }
+        public void Write(in NetEvolve.Schemas.Schematron.SchematronResultDocument document, System.Threading.CancellationToken cancellationToken) { }
     }
     public sealed class SchematronCompileOptions
     {
@@ -130,6 +140,7 @@ namespace NetEvolve.Schemas.Schematron
         public static readonly NetEvolve.Schemas.DiagnosticCode PatternUnsupported;
         public static readonly NetEvolve.Schemas.DiagnosticCode PhaseUnknown;
         public static readonly NetEvolve.Schemas.DiagnosticCode ReportFired;
+        public static readonly NetEvolve.Schemas.DiagnosticCode ResultDocumentWriteFailed;
         public static readonly NetEvolve.Schemas.DiagnosticCode RootInvalid;
         public static readonly NetEvolve.Schemas.DiagnosticCode SvrlBufferLimit;
         public static readonly NetEvolve.Schemas.DiagnosticCode Unsupported;
@@ -177,6 +188,20 @@ namespace NetEvolve.Schemas.Schematron
         public string Role(int index) { }
         public string TextAt(int index) { }
         public System.ReadOnlySpan<char> TextSpanAt(int index) { }
+    }
+    public readonly struct SchematronResultDocument
+    {
+        public SchematronResultDocument(string relativePath, string method, System.ReadOnlyMemory<byte> content) { }
+        public System.ReadOnlyMemory<byte> Content { get; }
+        public string Method { get; }
+        public string RelativePath { get; }
+    }
+    public sealed class SchematronResultDocumentLimits
+    {
+        public SchematronResultDocumentLimits(int maxDocuments = 64, long maxTotalSize = 16777216) { }
+        public int MaxDocuments { get; }
+        public long MaxTotalSize { get; }
+        public static NetEvolve.Schemas.Schematron.SchematronResultDocumentLimits Default { get; }
     }
     public readonly ref struct SchematronRuleEvent
     {

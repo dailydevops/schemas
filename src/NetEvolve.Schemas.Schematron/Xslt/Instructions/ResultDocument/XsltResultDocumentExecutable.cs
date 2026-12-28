@@ -101,6 +101,18 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
 
+        if (frame.ResultDocuments is not { } documents)
+        {
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationFailed,
+                    "xsl:result-document is not allowed in temporary output state (XTDE1480).",
+                    _location,
+                    "XTDE1480"
+                )
+            );
+        }
+
         if (
             FlowTemplate.TryResolve(frame, in _location, "href", _href, _template, null, out var href)
             == QueryStatus.Problem
@@ -176,15 +188,18 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
             format = XsltOutputDefinitions.ExpandName(_selection.Element, text!) ?? text;
         }
 
-        frame.ResultDocuments?.Add(
+        return documents.TryAdd(
             href ?? string.Empty,
             items.Result[0],
             parameters,
             format,
             _selection.CharacterMaps,
-            _selection.Owner
-        );
-        return QueryStatus.Ok;
+            _selection.Owner,
+            _location,
+            out var refused
+        )
+            ? QueryStatus.Ok
+            : frame.Fail(refused);
     }
 
     /// <summary>The attributes of the instruction that select the output definition and its character maps.</summary>
