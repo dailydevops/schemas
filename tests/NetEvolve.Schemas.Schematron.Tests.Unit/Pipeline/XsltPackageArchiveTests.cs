@@ -331,11 +331,14 @@ public class XsltPackageArchiveTests
     [Arguments("a\\part.xsl")]
     [Arguments("a//part.xsl")]
     [Arguments("part.zip!/part.xsl")]
+    [Arguments("a/")]
+    [Arguments(".")]
+    [Arguments("sub/..")]
     public async Task UnsafeRelativeIncludeInAnArchive_IsAnError(string href) =>
         await AssertFails(
             () => Build(Location("lib.zip", "lib.xsl"), Zip(("lib.xsl", UsingPart(href)), ("part.xsl", Part("w")))),
             SchematronDiagnosticCodes.ModuleInvalid,
-            "not a safe"
+            "safe entry name"
         );
 
     [Test]
@@ -372,5 +375,24 @@ public class XsltPackageArchiveTests
                 ),
             CoreDiagnosticCodes.ResourceSizeLimitExceeded,
             "inflates"
+        );
+
+    [Test]
+    public async Task RelativeArchiveLocationInAnArchivedPackage_FailsClosed() =>
+        await AssertFails(
+            () =>
+                Build(
+                    Location("lib.zip", "lib.xsl"),
+                    Zip(
+                        (
+                            "lib.xsl",
+                            Package(
+                                "<xsl:use-package name=\"urn:pkg:more\"><xsl:package-location href=\"more.zip\" path-in-archive=\"more.xsl\"/></xsl:use-package>"
+                            )
+                        )
+                    )
+                ),
+            SchematronDiagnosticCodes.XsltUnsupported,
+            "more.zip"
         );
 }

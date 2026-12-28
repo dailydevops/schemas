@@ -66,7 +66,11 @@ internal sealed class ModuleLoader : IModuleLoader
         var href = reference.Href;
         var baseUri = reference.BaseUri;
         var archiveEntry = reference.ArchiveEntry;
-        if (baseUri?.StartsWith(ArchiveScheme, StringComparison.Ordinal) == true && !UriReference.IsAbsolute(href))
+        var separator =
+            baseUri is not null && baseUri.StartsWith(ArchiveScheme, StringComparison.Ordinal)
+                ? baseUri.LastIndexOf("!/", StringComparison.Ordinal)
+                : -1;
+        if (separator >= 0 && !UriReference.IsAbsolute(href))
         {
             if (
                 reference.ArchiveEntry is not null
@@ -81,7 +85,17 @@ internal sealed class ModuleLoader : IModuleLoader
                 return false;
             }
 
-            if (!TryResolveInArchive(baseUri, href, reference.Location, out href, out archiveEntry, out problem))
+            if (
+                !TryResolveInArchive(
+                    baseUri!,
+                    separator,
+                    href,
+                    reference.Location,
+                    out href,
+                    out archiveEntry,
+                    out problem
+                )
+            )
             {
                 return false;
             }
@@ -158,6 +172,7 @@ internal sealed class ModuleLoader : IModuleLoader
     // percent-decoded: names are compared as written.
     private static bool TryResolveInArchive(
         string baseUri,
+        int separator,
         string reference,
         DocumentLocation at,
         out string archive,
@@ -167,15 +182,7 @@ internal sealed class ModuleLoader : IModuleLoader
     {
         archive = string.Empty;
         entry = null;
-        var separator = baseUri.LastIndexOf("!/", StringComparison.Ordinal);
-        if (separator < 0)
-        {
-            return Fail(
-                SchematronDiagnosticCodes.ModuleInvalid,
-                $"The base '{baseUri}' of the reference '{reference}' is not an archive entry.",
-                out problem
-            );
-        }
+        var archiveUri = baseUri.Substring(ArchiveScheme.Length, separator - ArchiveScheme.Length);
 
         if (
             reference.AsSpan().IndexOfAny('\\', '\0') >= 0
@@ -187,7 +194,7 @@ internal sealed class ModuleLoader : IModuleLoader
         {
             return Fail(
                 SchematronDiagnosticCodes.ModuleInvalid,
-                $"The reference '{reference}' inside the archive '{baseUri.Substring(ArchiveScheme.Length, separator - ArchiveScheme.Length)}' is not a safe entry name.",
+                $"The reference '{reference}' inside the archive '{archiveUri}' is not a safe entry name.",
                 out problem
             );
         }
@@ -213,7 +220,7 @@ internal sealed class ModuleLoader : IModuleLoader
             {
                 return Fail(
                     SchematronDiagnosticCodes.ModuleInvalid,
-                    $"The reference '{reference}' leaves the root of the archive '{baseUri.Substring(ArchiveScheme.Length, separator - ArchiveScheme.Length)}'; a reference inside an archive never goes above its archive root.",
+                    $"The reference '{reference}' leaves the root of the archive '{archiveUri}'; a reference inside an archive never goes above its archive root.",
                     out problem
                 );
             }
@@ -229,7 +236,7 @@ internal sealed class ModuleLoader : IModuleLoader
             );
         }
 
-        archive = baseUri.Substring(ArchiveScheme.Length, separator - ArchiveScheme.Length);
+        archive = archiveUri;
         entry = name;
         problem = default;
         return true;
