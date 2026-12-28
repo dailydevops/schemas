@@ -201,7 +201,7 @@ internal sealed class XsltTemplateCaller
         }
 
         var value = items.Result;
-        if (!type.TryConvert(in value, out value, out var diagnostic))
+        if (!type.TryConvert(in value, out value, out var diagnostic, frame.Run))
         {
             return frame.Fail(
                 new SchematronProblem(
@@ -241,7 +241,7 @@ internal sealed class XsltTemplateCaller
         }
 
         var value = items.Result;
-        if (!type.TryConvert(in value, out value, out var diagnostic))
+        if (!type.TryConvert(in value, out value, out var diagnostic, _run))
         {
             return frame.Fail(
                 new SchematronProblem(
@@ -864,7 +864,7 @@ internal sealed class XsltTemplateCaller
                     return QueryStatus.Problem;
                 }
             }
-            else if (parameter.Type is { } type && !type.TryConvert(in value, out value, out var diagnostic))
+            else if (parameter.Type is { } type && !type.TryConvert(in value, out value, out var diagnostic, _run))
             {
                 return frame.Fail(
                     new SchematronProblem(

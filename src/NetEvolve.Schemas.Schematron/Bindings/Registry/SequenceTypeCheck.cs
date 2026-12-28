@@ -86,13 +86,19 @@ internal sealed class SequenceTypeCheck
     /// <summary>Converts a value by the function conversion rules and checks it against the type.</summary>
     /// <param name="value">The value.</param>
     /// <param name="converted">The converted value when the result is <see langword="true"/>.</param>
+    /// <param name="context">The context that holds the calls of the run, for the initial values and constraints of a labeled record type.</param>
     /// <returns><see langword="true"/> when the value matches the type after the conversion.</returns>
-    internal bool TryConvert(in XdmSequence value, out XdmSequence converted)
+    internal bool TryConvert(in XdmSequence value, out XdmSequence converted, XPathEvaluationContext context)
     {
         converted = value;
         try
         {
-            converted = FunctionConversion.Convert(in value, _conversion, UntypedAnnotationSource.Instance);
+            converted = FunctionConversion.Convert(
+                in value,
+                _conversion,
+                UntypedAnnotationSource.Instance,
+                context: context
+            );
         }
         catch (XPathException)
         {

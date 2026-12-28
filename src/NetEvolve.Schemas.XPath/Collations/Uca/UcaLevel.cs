@@ -23,4 +23,7 @@ internal enum UcaLevel
 
     /// <summary>The tertiary weights with uppercase before lowercase.</summary>
     TertiaryUpperFirst,
+
+    /// <summary>With <c>alternate=shifted</c>: the primary weight of a variable element, the highest weight for every other one.</summary>
+    Quaternary,
 }

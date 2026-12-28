@@ -36,9 +36,9 @@ internal sealed class TypeDerivationOk
     private readonly IXsdComponent? _simpleUrType;
     private readonly IXsdComponent? _anyAtomicType;
 
-    internal TypeDerivationOk(XsdVersion version)
+    internal TypeDerivationOk(XsdVersion version, bool unboundedTemporal = false)
     {
-        var types = XsdBuiltInTypes.For(version);
+        var types = XsdBuiltInTypes.For(version, unboundedTemporal);
         for (var i = 0; i < types.Count; i++)
         {
             if (types[i] is XsdBuiltInType builtIn)

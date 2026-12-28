@@ -26,8 +26,14 @@ internal static class AssertionStaticContext
     /// <param name="node">The <c>assert</c> element.</param>
     /// <param name="test">The text of the test.</param>
     /// <param name="defaultElementNamespace">The namespace of the unprefixed element names, empty for none.</param>
+    /// <param name="unboundedTemporal">Whether the schema compilation opted into the unbounded temporal types.</param>
     /// <returns>The static context.</returns>
-    internal static XPathStaticContext Create(SchemaSyntaxNode node, string test, string defaultElementNamespace)
+    internal static XPathStaticContext Create(
+        SchemaSyntaxNode node,
+        string test,
+        string defaultElementNamespace,
+        bool unboundedTemporal = false
+    )
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(test);
@@ -35,6 +41,7 @@ internal static class AssertionStaticContext
 
         var builder = XPathStaticContext
             .Default.ToBuilder()
+            .WithUnboundedTemporal(unboundedTemporal)
             .WithNamespace("fn", FunctionNamespace)
             .WithNamespace("xs", SchemaGrammar.Namespace)
             .WithNamespace("xsi", InstanceNamespace)

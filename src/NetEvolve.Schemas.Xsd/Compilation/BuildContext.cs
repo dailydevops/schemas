@@ -73,7 +73,7 @@ internal sealed class BuildContext
         Deviations = deviations;
         Registry = registry;
         Reporter = reporter;
-        Assessor = new DescriptorValueAssessor(version);
+        Assessor = new DescriptorValueAssessor(version, registry.UnboundedTemporal);
         _ = registry.TryGet(
             XsdSymbolSpace.Types,
             new XPathQName(SchemaGrammar.Namespace, "anySimpleType"),

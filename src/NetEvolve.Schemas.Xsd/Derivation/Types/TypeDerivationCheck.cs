@@ -50,7 +50,7 @@ internal sealed class TypeDerivationCheck : IDerivationCheck
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XsdVersion.V11);
 
-        _derivation = new TypeDerivationOk(version);
+        _derivation = new TypeDerivationOk(version, values.UnboundedTemporal);
         _values = values;
     }
 

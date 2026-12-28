@@ -422,7 +422,7 @@ public class XmlDocumentLoaderTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var longId = "http://example.test/" + new string('a', 70_000);
+        var longId = "data:text/xml," + new string('a', 70_000);
         using var stream = new System.IO.MemoryStream("<a/>"u8.ToArray());
         using var asyncStream = new System.IO.MemoryStream("<a/>"u8.ToArray());
 
@@ -440,7 +440,9 @@ public class XmlDocumentLoaderTests
 
         foreach (var tree in trees)
         {
-            await Assert.That(tree.GetDocumentUriString(0)).IsEqualTo(longId);
+            await Assert.That(tree.Document.DocumentUriString).IsEqualTo(longId);
+            await Assert.That(tree.Document.BaseUriString).IsEqualTo(longId);
+            await Assert.That(tree.Document.FirstChild.BaseUriString).IsEqualTo(longId);
         }
     }
 

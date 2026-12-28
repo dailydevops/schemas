@@ -274,7 +274,8 @@ internal sealed class SchemaLocationHints
             budget,
             _limits.WithMaxExternalResources(Math.Max(1, remaining)),
             model.Schema,
-            _loaded.Contains
+            _loaded.Contains,
+            unboundedTemporal: model.Schema.UnboundedTemporal
         );
         var document = run.Read(content, systemId);
         if (document.Root is { } root)

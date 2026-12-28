@@ -123,4 +123,44 @@ public class XPath40KeywordArgumentTests
         var type = new StaticTypeInferrer(StaticTypeEnvironment.Create(statics)).Infer(syntax!).ToString();
         await Assert.That(type).IsEqualTo("item()*");
     }
+
+    [Test]
+    [Arguments("f(p:b := 2)")]
+    [Arguments("f(Q{urn:t}b := 2)")]
+    [Arguments("f(p:b := 1, q:b := 2)")]
+    public async Task Parse_QNameKeyword_InVersion40_IsACall(string text) =>
+        await Assert.That(Tree(text, XPathVersion.V40)).StartsWith("FunctionCall(");
+
+    [Test]
+    [Arguments("f(p:b := 2)", XPathVersion.V31)]
+    [Arguments("f(Q{urn:t}b := 2)", XPathVersion.V31)]
+    [Arguments("f(p:b := 1, p:b := 2)", XPathVersion.V40)]
+    [Arguments("f(Q{urn:t}b := 1, Q{urn:t}b := 2)", XPathVersion.V40)]
+    public async Task Parse_QNameKeyword_OlderVersionOrSameName_FailsWithXPST0003(string text, XPathVersion version) =>
+        await Assert.That(Diagnose(text, version).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+
+    [Test]
+    [Arguments("contains('abc', Q{}substring := 'b')", "boolean:True")]
+    [Arguments("(function($local:a, $a) { $local:a - $a })(a := 3, local:a := 10)", "integer:7")]
+    [Arguments("(function($Q{urn:t}a, $a) { $Q{urn:t}a - $a })(a := 3, Q{urn:t}a := 10)", "integer:7")]
+    [Arguments(
+        "(function($local:a) { $local:a })(Q{http://www.w3.org/2005/xquery-local-functions}a := 5)",
+        "integer:5"
+    )]
+    public async Task Evaluate_QNameKeyword_BindsByExpandedName(string expression, string expected) =>
+        await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("contains('abc', local:substring := 'b')", "XPST0017")]
+    [Arguments("contains('abc', Q{urn:t}substring := 'b')", "XPST0017")]
+    [Arguments("contains('abc', nosuch:substring := 'b')", "XPST0081")]
+    [Arguments("(function($a) { $a })(nosuch:a := 1)", "XPST0081")]
+    [Arguments("(function($a) { $a })(local:a := 1)", "XPTY0004")]
+    [Arguments("contains(value := 'a', Q{}value := 'b')", "XPST0003")]
+    [Arguments(
+        "(function($local:a) { 1 })(local:a := 1, Q{http://www.w3.org/2005/xquery-local-functions}a := 2)",
+        "XPST0003"
+    )]
+    public async Task Evaluate_QNameKeyword_Mismatch_RaisesTheError(string expression, string code) =>
+        await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo(code);
 }

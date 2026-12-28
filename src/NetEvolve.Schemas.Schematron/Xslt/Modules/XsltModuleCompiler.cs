@@ -293,6 +293,7 @@ internal static class XsltModuleCompiler
                 // The record type is in the table of the named types; the constructors are functions of the module (#2886).
                 problem = default;
                 key = string.Empty;
+                functions.Reserve(record.SlotEnd);
                 foreach (var constructor in record.Constructors)
                 {
                     constructor.Owner = declaration.Owner;

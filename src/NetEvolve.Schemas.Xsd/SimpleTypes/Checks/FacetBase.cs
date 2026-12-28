@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Numerics;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
+using NetEvolve.Schemas.Xml.Datatypes.DateTime;
+using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
@@ -396,6 +398,12 @@ internal sealed class FacetBase
         }
 
         var root = definition.Root;
+
+        // The big temporal types are those of the compilation, not of the default registry.
+        if (root.Datatype is IDatatypeDescriptor<XsdBigDateTime> or IDatatypeDescriptor<XsdBigDuration>)
+        {
+            return FromDescriptor(root.Datatype, [], version, definition);
+        }
 
         return
             string.Equals(root.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)

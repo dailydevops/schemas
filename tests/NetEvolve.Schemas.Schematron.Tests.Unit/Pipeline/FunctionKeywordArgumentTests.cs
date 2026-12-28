@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
+﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
 using System.Linq;
 using System.Threading.Tasks;
@@ -79,6 +79,13 @@ public class FunctionKeywordArgumentTests
             "f:p(x := 1) = 'x' and f:p(y := 1, z := 2) = 'yz'",
             "<xsl:function name=\"f:p\"><xsl:param name=\"x\"/><xsl:sequence select=\"'x'\"/></xsl:function>"
                 + "<xsl:function name=\"f:p\"><xsl:param name=\"y\"/><xsl:param name=\"z\"/><xsl:sequence select=\"'yz'\"/></xsl:function>"
+        );
+
+    [Test]
+    public async Task Keywords_WithAQName_BindAParameterInANamespaceByExpandedName() =>
+        await AssertValid(
+            "f:q(a := 3, f:a := 10) = 3 and f:q(Q{urn:f}a := 10, Q{}a := 3) = 3",
+            "<xsl:function name=\"f:q\"><xsl:param name=\"f:a\"/><xsl:param name=\"a\"/><xsl:sequence select=\"$a\"/></xsl:function>"
         );
 
     [Test]

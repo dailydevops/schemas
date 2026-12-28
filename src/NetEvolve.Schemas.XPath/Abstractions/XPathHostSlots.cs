@@ -37,6 +37,12 @@ public sealed class XPathHostSlots
     public IXPathTransformProvider? Transform { get; set; }
 
     /// <summary>
+    /// Gets or sets the validator of the documents that are loaded with an <c>xsd-validation</c> option; while it is set, the context
+    /// also reads the types of the validated documents. It is unset (<see langword="null"/>) by default; such a load then raises FODC0009.
+    /// </summary>
+    public IXPathDocumentValidator? DocumentValidator { get; set; }
+
+    /// <summary>
     /// Gets or sets the state of the current run, which a host function reaches through <c>invocation.Context.Host.HostState</c>. A
     /// compiled expression is shared by concurrent runs, so a registered host function holds only immutable data and reads the state of
     /// its run here. It is unset (<see langword="null"/>) by default.
@@ -67,6 +73,7 @@ public sealed class XPathHostSlots
         Transform = null;
         HostState = null;
         Trace = null;
+        DocumentValidator = null;
         Documents = null;
     }
 }

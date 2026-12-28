@@ -359,7 +359,7 @@ internal sealed class XsltAccumulatorProvider
     private QueryStatus Convert(XsltAccumulatorComponent accumulator, XdmSequence value, out XdmSequence result)
     {
         result = value;
-        if (accumulator.Type is { } type && !type.TryConvert(in value, out result, out var diagnostic))
+        if (accumulator.Type is { } type && !type.TryConvert(in value, out result, out var diagnostic, _run))
         {
             return Fail(
                 diagnostic.Code,

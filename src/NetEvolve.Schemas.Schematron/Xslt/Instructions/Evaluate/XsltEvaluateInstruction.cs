@@ -229,6 +229,7 @@ internal sealed class XsltEvaluateInstruction : IXsltInstruction
         List<QueryExpression> values
     )
     {
+        context = context.InRoleOf(param);
         if (!XsltElementReader.TryReadVariableName(context.Problems, param, "xsl:with-param", out var name))
         {
             return false;
