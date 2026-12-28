@@ -54,6 +54,27 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
+    public async Task Load_DoesNotExposeTheContextItemDeclarationAsAVariable(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = Served()
+            .Add(
+                "urn:synthetic:dyn:focus",
+                "module namespace f = 'urn:synthetic:dyn:focus'; declare context item as xs:integer external; declare variable $f:twice := . * 2;"
+            );
+
+        await Assert
+            .That(
+                Query(
+                    "let $v := load-xquery-module('urn:synthetic:dyn:focus', map{'context-item': 4})('variables') return (map:size($v), $v(QName('urn:synthetic:dyn:focus', 'twice')))",
+                    resolver
+                )
+            )
+            .IsEqualTo(("1 8", string.Empty));
+    }
+
+    [Test]
     public async Task Load_ResultHasTheKeysVariablesAndFunctionsOnly(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

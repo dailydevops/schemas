@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XQuery.Compilation;
 using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
@@ -127,7 +128,21 @@ internal sealed class XQueryProgram
         }
 
         var run = new GlobalVariableRun(_globals, context);
-        using var scope = run.Enter();
-        return _expression.TryEvaluate(context);
+
+        // Entering the run computes the initial context item, which can fail like any evaluation.
+        GlobalVariableRun.Scope scope;
+        try
+        {
+            scope = run.Enter();
+        }
+        catch (XPathException failure)
+        {
+            return new XPathResult(XPathEvaluationStatus.Error, XdmSequence.Empty, failure.Diagnostic);
+        }
+
+        using (scope)
+        {
+            return _expression.TryEvaluate(context);
+        }
     }
 }
