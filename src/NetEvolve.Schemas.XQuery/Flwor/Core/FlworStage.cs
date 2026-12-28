@@ -37,7 +37,15 @@ internal abstract class FlworStage : ExecutableNode
         try
         {
             Run(context, run);
-            run.EndOfStream?.Invoke(context);
+
+            // A stage that sorts passes its tuples on from here, and a sort after it defers its own work in turn, so the loop runs until none is left.
+            while (run.EndOfStream is { } endOfStream)
+            {
+                run.EndOfStream = null;
+                run.StageState = null;
+                endOfStream(context);
+            }
+
             return run.Items.ToSequence();
         }
         finally
