@@ -11,4 +11,7 @@ internal enum DocumentStatus
 
     /// <summary>The resource cannot be retrieved: no resolver, a refusal, a miss, a relative reference without a base, or a document that is not well formed (FODC0002).</summary>
     Unavailable,
+
+    /// <summary>The document was retrieved and is not valid under the <c>xsd-validation</c> option (FODC0014).</summary>
+    Invalid,
 }
