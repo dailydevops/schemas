@@ -4,7 +4,8 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The catalog of the <c>XPST</c>, <c>XQST</c>, <c>XQDY</c>, and <c>XQTY</c> codes this package raises (XQuery 1.0, appendix F). The
-/// <c>XPDY</c>, <c>XPTY</c>, and <c>FO</c> families belong to the XPath package and its function library.
+/// <c>XPDY</c>, <c>XPTY</c>, and <c>FO</c> families belong to the XPath package and its function library. The codes <c>XQDY0101</c> and
+/// <c>XQDY0102</c> of XQuery 3.0 are listed as well.
 /// </summary>
 /// <remarks>
 /// The list is every code of those four families in XQuery 1.0 (Second Edition), appendix F, except the ones the specification marks
@@ -94,6 +95,14 @@ internal static class XQueryErrorCatalog
         new(
             "XQDY0096",
             "The node-name of a node constructed by a computed element constructor has any of the following properties: Its namespace prefix is xmlns."
+        ),
+        new(
+            "XQDY0101",
+            "A computed namespace constructor attempts to bind the prefix xmlns, the prefix xml to another namespace, a reserved namespace URI, or a prefix to a zero-length namespace URI."
+        ),
+        new(
+            "XQDY0102",
+            "The namespace bindings of a constructed element conflict: a prefix is bound to two namespace URIs, or a default namespace is bound on an element whose name is in no namespace."
         ),
         new(
             "XQST0009",

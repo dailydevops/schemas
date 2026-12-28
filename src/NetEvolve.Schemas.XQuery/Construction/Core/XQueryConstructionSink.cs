@@ -498,7 +498,23 @@ internal sealed class XQueryConstructionSink : IDisposable
         }
 
         var names = node.Tree!.Names;
-        _explicit.Add((MapSymbol(names, node.Name.Local), _builder.Names.Intern(node.StringValue.AsSpan())));
+        var prefix = MapSymbol(names, node.Name.Local);
+        var uri = _builder.Names.Intern(node.StringValue.AsSpan());
+        var element = _frames[_frames.Count - 1].Name;
+
+        // A default namespace cannot be bound on an element whose unprefixed name is in another namespace or in none.
+        if (
+            (prefix.IsEmpty && !uri.IsEmpty && element.Prefix.IsEmpty && element.NamespaceUri != uri)
+            || _explicit.Exists(e => e.Prefix == prefix && e.Uri != uri)
+        )
+        {
+            throw new XQueryConstructionException(
+                "XQDY0102",
+                "A namespace node conflicts with another namespace binding of the element."
+            );
+        }
+
+        _explicit.Add((prefix, uri));
     }
 
     private void AddText(ReadOnlySpan<char> text)
@@ -601,6 +617,15 @@ internal sealed class XQueryConstructionSink : IDisposable
         }
 
         var name = frame.Name;
+
+        // A namespace node or declaration that takes the prefix of the element name wins; the name gets another prefix.
+        if (!name.Prefix.IsEmpty && DeclaredOnElement(name.Prefix, frame.ScopeMark))
+        {
+            name = FixupAttribute(name, frame.ScopeMark);
+            frame.Name = name;
+            _frames[index] = frame;
+        }
+
         Fixup(name.Prefix, name.NamespaceUri, true);
         for (var i = 0; i < _attributes.Count; i++)
         {

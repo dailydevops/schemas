@@ -156,7 +156,10 @@ internal sealed class ComputedNamespaceNode : ExecutableNode
             )
         )
         {
-            throw BindingError($"The namespace node for the prefix '{prefix}' and the URI '{uri}' is not allowed.");
+            throw Error(
+                "XQDY0101",
+                $"The namespace node for the prefix '{prefix}' and the URI '{uri}' is not allowed."
+            );
         }
     }
 
@@ -165,16 +168,4 @@ internal sealed class ComputedNamespaceNode : ExecutableNode
 
     private XPathException Error(string code, string message) =>
         XQueryErrors.CreateException(code, message, _location.Offset, _location.Length);
-
-    // XQDY0101 is an XQuery 3.0 code that the catalog of XQuery 1.0 does not list yet, so the diagnostic is built here.
-    private XPathException BindingError(string message) =>
-        new(
-            new XPathDiagnostic(
-                new XPathErrorCode("XQDY0101"),
-                XPathErrorKind.Dynamic,
-                message,
-                _location.Offset,
-                _location.Length
-            )
-        );
 }
