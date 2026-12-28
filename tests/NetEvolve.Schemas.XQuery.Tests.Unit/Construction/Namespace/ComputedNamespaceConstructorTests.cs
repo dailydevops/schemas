@@ -32,7 +32,6 @@ public class ComputedNamespaceConstructorTests
     [Test]
     [Arguments("string(namespace-uri-for-prefix(\"p\", element a { namespace p {\"urn:x\"} }))", "urn:x")]
     [Arguments("string(namespace-uri-for-prefix(\"p\", element a { namespace {\"p\"} {\"urn:x\"} }))", "urn:x")]
-    [Arguments("string(namespace-uri-for-prefix(\"\", element a { namespace {\"\"} {\"urn:d\"} }))", "urn:d")]
     [Arguments(
         "string(namespace-uri-for-prefix(\"q\", element a { namespace p {\"urn:x\"}, namespace q {\"urn:y\"} }))",
         "urn:y"
@@ -83,6 +82,25 @@ public class ComputedNamespaceConstructorTests
     [Arguments("namespace {\"\"} {\"http://www.w3.org/2000/xmlns/\"}", "XQDY0101")]
     public async Task Constructor_WithAReservedBinding_RaisesXQDY0101(string query, string code) =>
         await Assert.That(Eval(query)).IsEqualTo((string.Empty, code));
+
+    [Test]
+    [Arguments("element a { namespace p {\"urn:x\"}, namespace p {\"urn:y\"} }")]
+    [Arguments("element a { namespace {\"\"} {\"urn:d\"} }")]
+    [Arguments("<a>{ namespace {\"\"} {\"urn:d\"} }</a>")]
+    [Arguments("<a xmlns:p=\"urn:x\">{ namespace p {\"urn:y\"} }</a>")]
+    [Arguments("<a xmlns=\"urn:x\">{ namespace {\"\"} {\"urn:y\"} }</a>")]
+    public async Task Constructor_WithConflictingBindings_RaisesXQDY0102(string query) =>
+        await Assert.That(Eval(query)).IsEqualTo((string.Empty, "XQDY0102"));
+
+    [Test]
+    [Arguments(
+        "for $e in element { QName(\"urn:a\", \"p:e\") } { namespace p {\"urn:b\"} } return (prefix-from-QName(node-name($e)) ne \"p\", string(namespace-uri($e)), string(namespace-uri-for-prefix(\"p\", $e)))",
+        "true urn:a urn:b"
+    )]
+    public async Task Constructor_ConflictingWithTheElementPrefix_RenamesTheElementPrefix(
+        string query,
+        string expected
+    ) => await Assert.That(Eval(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
     [Arguments("element a { \"t\", namespace p {\"urn:x\"} }", "XQTY0024")]
