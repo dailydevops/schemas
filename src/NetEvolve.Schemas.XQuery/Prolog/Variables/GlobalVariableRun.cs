@@ -20,6 +20,7 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
     private readonly XPathEvaluationContext _context;
     private readonly IHostSlotResolver? _outer;
     private readonly XPathFocus _initialFocus;
+    private readonly int _slotStart;
     private readonly XdmSequence[] _values;
     private readonly VariableState[] _states;
     private readonly XdmSequence[] _externals;
@@ -32,9 +33,14 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
     /// The evaluation context. The external values are read from its variables now, by expanded name, so that a range variable of the query that
     /// has the name of an external variable does not shadow it for the initializers; the focus is kept as the focus of the initializers.
     /// </param>
-    public GlobalVariableRun(GlobalVariables globals, XPathEvaluationContext context)
+    /// <param name="slotStart">
+    /// The number of the first slot of the variables, counted from <see cref="GlobalVariables.SlotBase"/>: zero for the program of the evaluation, and
+    /// above the slots of every other program for a module that <c>fn:load-xquery-module</c> loaded, so that two programs never answer one slot.
+    /// </param>
+    public GlobalVariableRun(GlobalVariables globals, XPathEvaluationContext context, int slotStart = 0)
     {
         _globals = globals;
+        _slotStart = slotStart;
         _context = context;
         _outer = context.Variables.SlotResolver;
         _initialFocus = context.Focus;
@@ -63,7 +69,7 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
     /// <inheritdoc/>
     public bool TryResolve(int slot, out XdmSequence value)
     {
-        var index = slot - GlobalVariables.SlotBase;
+        var index = slot - GlobalVariables.SlotBase - _slotStart;
         if (index < 0 || index >= _values.Length)
         {
             if (_outer is not null)

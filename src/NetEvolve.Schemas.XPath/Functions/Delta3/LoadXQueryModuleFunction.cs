@@ -1,26 +1,34 @@
 namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 
+using System;
+using System.Collections.Generic;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>fn:load-xquery-module($module-uri as xs:string, $options as map(*)) as map(*)</c> (Functions and Operators 3.1, 14.8.2): loads an
-/// XQuery library module. The package has no XQuery processor, so the function checks its arguments and then raises FOQM0006.
+/// <c>fn:load-xquery-module($module-uri as xs:string, $options as map(*)) as map(*)</c> (Functions and Operators 3.1, 16.3.1): loads an XQuery library module.
+/// The package has no XQuery processor of its own. The function checks its arguments and the types of the options, and then asks the
+/// <see cref="IXQueryModuleProvider"/> of the evaluation context; a context without a provider raises FOQM0006, which is how the function is denied by default.
 /// </summary>
 /// <remarks>
-/// Limitation: the option values (<c>xquery-version</c>, <c>location-hints</c>, <c>context-item</c>, <c>variables</c>,
-/// <c>vendor-options</c>) are not type-checked, because no module is ever loaded; a malformed value gives FOQM0006 and not XPTY0004.
-/// The XQuery package of the design proposal (#2292) replaces this function through its function-group registration.
+/// The XQuery package sets the provider for the span of an evaluation, so the function registry stays as it is: this stub is the only registration of the function.
+/// Without a provider the option values are not type-checked, because nothing is ever loaded (a malformed value gives FOQM0006 and not XPTY0004).
 /// </remarks>
 internal sealed class LoadXQueryModuleFunction : Delta3Function
 {
     private static readonly XPathErrorCode FOQM0001 = new("FOQM0001");
     private static readonly XPathErrorCode FOQM0006 = new("FOQM0006");
+
+    private static readonly XPathParameterType OneDecimal = new(XPathItemType.Decimal, Occurrence.ExactlyOne);
+    private static readonly XPathParameterType OptionalItemType = new(XPathItemType.Item, Occurrence.ZeroOrOne);
 
     /// <summary>Initializes a new instance of the <see cref="LoadXQueryModuleFunction"/> class.</summary>
     /// <param name="withOptions"><see langword="true"/> for the two-argument form.</param>
@@ -32,20 +40,136 @@ internal sealed class LoadXQueryModuleFunction : Delta3Function
 
     /// <inheritdoc />
     /// <exception cref="XPathException">
-    /// The options are no map (XPTY0004), the module URI is empty (FOQM0001), or no XQuery processor is available (FOQM0006).
+    /// The options are no map or an option has the wrong type (XPTY0004), the module URI is empty (FOQM0001), no provider is available (FOQM0006), or the
+    /// provider fails.
     /// </exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        if (invocation.Arguments.Length > 1 && !XdmMap.TryRead(in invocation.Arguments[1], out _))
+        XdmMap? options = null;
+        if (invocation.Arguments.Length > 1 && !XdmMap.TryRead(in invocation.Arguments[1], out options))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        throw invocation.Arguments[0].Count == 1
-        && invocation.Arguments[0][0].TryGetString(out var uri)
-        && uri is { Length: 0 }
-            ? Failure(FOQM0001, "The module URI is a zero-length string.")
-            : Failure(FOQM0006, "No XQuery processor is available.");
+        if (invocation.Arguments[0].Count != 1 || !invocation.Arguments[0][0].TryGetString(out var uri) || uri is null)
+        {
+            throw Failure(FOQM0006, "No XQuery processor is available.");
+        }
+
+        if (uri.Length == 0)
+        {
+            throw Failure(FOQM0001, "The module URI is a zero-length string.");
+        }
+
+        if (invocation.Context.ModuleProvider is not { } provider)
+        {
+            throw Failure(FOQM0006, "No XQuery processor is available.");
+        }
+
+        var request = Read(invocation.Context, uri, options);
+        invocation.Result = provider.Load(invocation.Context, in request).ToSequence();
+        return XPathEvaluationStatus.Ok;
+    }
+
+    // The option parameter conventions (Functions and Operators 3.1, 1.5): a key is any value that equals the name as a string, an entry with another name is
+    // ignored, and a value is converted to the required type by the function conversion rules.
+    private static XQueryModuleLoad Read(XPathEvaluationContext context, string uri, XdmMap? options)
+    {
+        if (options is null || options.Count == 0)
+        {
+            return XQueryModuleLoad.Of(uri);
+        }
+
+        XsdDecimal? version = null;
+        if (TryGet(options, "xquery-version", out var versionValue))
+        {
+            version = ReadDecimal(Convert(context, versionValue, OneDecimal));
+        }
+
+        var hints = Array.Empty<string>();
+        if (TryGet(options, "location-hints", out var hintValues))
+        {
+            var converted = Convert(context, hintValues, StringItems);
+            var list = new List<string>(converted.Count);
+            for (var i = 0; i < converted.Count; i++)
+            {
+                if (!converted[i].TryGetString(out var hint) || hint is null)
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                }
+
+                list.Add(hint);
+            }
+
+            hints = list.ToArray();
+        }
+
+        XdmItem? contextItem = null;
+        if (TryGet(options, "context-item", out var itemValue))
+        {
+            var converted = Convert(context, itemValue, OptionalItemType);
+            if (converted.Count == 1)
+            {
+                contextItem = converted[0];
+            }
+        }
+
+        var variables = XdmMap.Empty;
+        if (TryGet(options, "variables", out var variableValue))
+        {
+            variables = ReadQNameMap(variableValue);
+        }
+
+        // The vendor options have no meaning here, but a value of the wrong type is an error all the same.
+        if (TryGet(options, "vendor-options", out var vendorValue))
+        {
+            _ = ReadQNameMap(vendorValue);
+        }
+
+        return new XQueryModuleLoad(uri, version, hints, contextItem, variables);
+    }
+
+    private static bool TryGet(XdmMap options, string name, out XdmSequence value) =>
+        options.TryGet(XdmItem.FromString(name), out value);
+
+    private static XdmSequence Convert(XPathEvaluationContext context, in XdmSequence value, XPathParameterType type) =>
+        FunctionConversion.Convert(in value, type, context.Annotations, context.Limits, context);
+
+    private static XsdDecimal ReadDecimal(in XdmSequence value)
+    {
+        if (value.Count == 1)
+        {
+            if (value[0].TryGetDecimal(out var number))
+            {
+                return number;
+            }
+
+            if (value[0].TryGetInteger(out var integer))
+            {
+                return new XsdDecimal(integer, 0);
+            }
+        }
+
+        throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
+
+    // map(xs:QName, item()*): the value is one map, and every key is an xs:QName.
+    private static XdmMap ReadQNameMap(in XdmSequence value)
+    {
+        if (!XdmMap.TryRead(in value, out var map))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        foreach (var entry in map!.Entries())
+        {
+            if (!entry.Key.TryGetQName(out _))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+        }
+
+        return map;
     }
 
     private static XPathException Failure(XPathErrorCode code, string message) =>

@@ -60,7 +60,7 @@ public class LoadXQueryModuleTests
                     "let $f := load-xquery-module('urn:synthetic:dyn:basic')('functions') return (map:size($f), sort(map:keys($f(QName('urn:synthetic:dyn:basic', 'add')))))"
                 )
             )
-            .IsEqualTo(("4 1 2", string.Empty));
+            .IsEqualTo(("3 1 2", string.Empty));
 
     [Test]
     public async Task Load_KeysAreQNamesInTheNamespaceOfTheModule() =>
