@@ -23,8 +23,6 @@ app-spec-examples/fo-test-fn-civil-timezone-003
 app-spec-examples/fo-test-fn-civil-timezone-004
 app-spec-examples/fo-test-fn-collation-available-001
 app-spec-examples/fo-test-fn-collation-available-002
-app-spec-examples/fo-test-fn-collation-key-001
-app-spec-examples/fo-test-fn-collation-key-002
 app-spec-examples/fo-test-fn-compare-003
 app-spec-examples/fo-test-fn-compare-004
 app-spec-examples/fo-test-fn-compare-006

@@ -10,6 +10,5 @@ fn-collation/fn-collation-UCA-021
 fn-collation/fn-collation-UCA-022
 fn-collation/fn-collation-UCA-022a
 fn-collation/fn-collation-UCA-023
-fn-collation/fn-collation-UCA-params-034
 fn-collation/fn-collation-UCA-reorder-codes-002
 fn-collation/fn-collation-UCA-reorder-codes-003
