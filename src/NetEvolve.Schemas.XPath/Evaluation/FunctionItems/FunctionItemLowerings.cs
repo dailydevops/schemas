@@ -293,7 +293,16 @@ internal static class FunctionItemLowerings
                 freeSlots[next++] = entry.Value;
             }
 
-            return new FunctionItemNode(new FunctionSignature(types, result), names, body, free, freeSlots, bodyDepth);
+            return new FunctionItemNode(
+                new FunctionSignature(types, result),
+                names,
+                body,
+                free,
+                freeSlots,
+                bodyDepth,
+                node.TokenSequence(),
+                context.StaticContext
+            );
         }
         finally
         {

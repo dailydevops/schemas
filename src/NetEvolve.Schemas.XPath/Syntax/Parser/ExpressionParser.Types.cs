@@ -535,7 +535,7 @@ internal ref partial struct ExpressionParser
         }
     }
 
-    // [58] PITest: an NCName, or a string literal whose value is trimmed.
+    // [58] PITest: an NCName, or a string literal whose trimmed value is an NCName; any other value is XPTY0004 (XPath 2.0, 2.5.4.3).
     private string? ParseProcessingInstructionTarget()
     {
         var token = _current;
@@ -546,7 +546,13 @@ internal ref partial struct ExpressionParser
                 return TextOf(token).ToString();
             case XPathTokenKind.StringLiteral:
                 _ = Advance();
-                return UnquoteString(token).Trim(' ', '\t', '\r', '\n');
+                var value = _extension is IDecodesStringLiterals host
+                    ? host.DecodeStringLiteral(_text.Slice(token.Span.Offset, token.Span.Length), token.Span.Offset)
+                    : UnquoteString(token);
+                var target = value.Trim(' ', '\t', '\r', '\n');
+                return XmlNames.IsNCName(target.AsSpan())
+                    ? target
+                    : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, token.Span.Offset, token.Span.Length);
             default:
                 return null;
         }

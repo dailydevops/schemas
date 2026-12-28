@@ -172,7 +172,7 @@ internal static class FacetAssertionEvaluator
             {
                 0 => XdmSequence.Empty,
                 1 => XdmSequence.Create(items[0]),
-                _ => XdmSequence.Create(items.ToArray()),
+                _ => XdmSequence.FromOwnedArray(items.ToArray()),
             }
         );
     }
