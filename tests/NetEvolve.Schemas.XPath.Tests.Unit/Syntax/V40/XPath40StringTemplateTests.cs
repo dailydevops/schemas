@@ -21,9 +21,17 @@ public class XPath40StringTemplateTests
     }
 
     [Test]
-    public async Task Lex_Backtick_IsAnErrorInVersion31()
+    public async Task Lex_Backtick_IsATokenInVersion31ForAHost()
     {
         var lexer = new XPathLexer("`".AsSpan(), XPathVersion.V31);
+
+        await Assert.That(lexer.Next().Kind).IsEqualTo(XPathTokenKind.Backtick);
+    }
+
+    [Test]
+    public async Task Lex_Backtick_IsAnErrorInVersion30()
+    {
+        var lexer = new XPathLexer("`".AsSpan(), XPathVersion.V30);
 
         await Assert.That(lexer.Next().Kind).IsEqualTo(XPathTokenKind.Error);
     }
