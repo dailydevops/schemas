@@ -28,7 +28,7 @@ internal sealed class ResultDocumentBuffer : IXsltResultDocuments
     /// <inheritdoc />
     public bool TryAdd(
         string href,
-        XdmItem document,
+        XdmSequence raw,
         XdmMap? serialization,
         string? format,
         string[]? characterMaps,
@@ -77,13 +77,12 @@ internal sealed class ResultDocumentBuffer : IXsltResultDocuments
                 owner,
                 null
             );
-            var sequence = XdmSequence.Create(document);
             var parameters = SerializationParameters.Read(
-                XsltSerializationDefaults.Apply(map, in sequence, _settings.Profile).ToSequence(),
+                XsltSerializationDefaults.Apply(map, in raw, _settings.Profile).ToSequence(),
                 _settings.Profile
             );
             method = NameOf(parameters.Method);
-            var text = SerializeFunction.SerializeItems(in sequence, parameters, XPathLimits.Default);
+            var text = SerializeFunction.SerializeItems(in raw, parameters, XPathLimits.Default);
             content = ResultDocumentEncoder.Encode(text, parameters, map);
         }
         catch (XPathException failure)

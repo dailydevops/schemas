@@ -143,12 +143,11 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                     XdmItem.FromString(request.BaseOutputUri ?? OutputKey),
                     Deliver(request, output, parameters, context)
                 );
-        foreach (var (href, document, serialization, format, characterMaps, owner) in secondary.Items)
+        foreach (var (href, raw, serialization, format, characterMaps, owner) in secondary.Items)
         {
             var documentParameters = parameters;
             if (request.Delivery == DeliveryFormat.Serialized)
             {
-                var raw = XdmSequence.Create(document);
                 documentParameters = SerializationParameters.Read(
                     XsltSerializationDefaults
                         .Apply(
@@ -174,10 +173,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 throw TransformErrors.Failed($"Two result documents have the output URI '{key}' (XTDE1490).");
             }
 
-            result = result.Put(
-                XdmItem.FromString(key),
-                Deliver(request, XdmSequence.Create(document), documentParameters, context)
-            );
+            result = result.Put(XdmItem.FromString(key), Deliver(request, raw, documentParameters, context));
         }
 
         return result.ToSequence();
@@ -1199,7 +1195,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
     {
         internal List<(
             string Href,
-            XdmItem Document,
+            XdmSequence Raw,
             XdmMap? Serialization,
             string? Format,
             string[]? CharacterMaps,
@@ -1208,7 +1204,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         public bool TryAdd(
             string href,
-            XdmItem document,
+            XdmSequence raw,
             XdmMap? serialization,
             string? format,
             string[]? characterMaps,
@@ -1218,7 +1214,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         )
         {
             problem = default;
-            Items.Add((href, document, serialization, format, characterMaps, owner));
+            Items.Add((href, raw, serialization, format, characterMaps, owner));
             return true;
         }
     }
