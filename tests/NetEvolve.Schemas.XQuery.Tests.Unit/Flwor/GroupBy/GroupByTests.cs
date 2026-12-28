@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XQuery.Compilation;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
 
 /// <summary>
-/// The <c>group by</c> clause of the FLWOR expression (XQuery 3.0, section 3.12.4): the grouping specs, the equality of keys (<c>NaN</c>, the empty key, untyped
+/// The <c>group by</c> clause of the FLWOR expression (XQuery 3.0, section 3.10.7): the grouping specs, the equality of keys (<c>NaN</c>, the empty key, untyped
 /// values, collations), the order of the groups, the rebinding of the other variables, the errors, and the limits that apply while the tuples are buffered.
 /// </summary>
 public class GroupByTests
@@ -173,6 +173,18 @@ public class GroupByTests
     ) => await Assert.That(Run30(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
+    [Arguments("for $i in 1 to 4 group by $a := $i mod 2, $b := $a + 10 return ($a, $b)", "1 11 0 10")]
+    [Arguments("for $y in 1 to 8 group by $y := $y mod 4, $y := $y + 10 return $y", "11 12 13 10")]
+    [Arguments("for $i in 1 to 4 group by $a := $i mod 2, $b as xs:integer := $a return ($a, $b)", "1 1 0 0")]
+    [Arguments("for $i in 1 to 4 group by $a := $i mod 2, $b as xs:string := $a return ($a, $b)", "XPTY0004")]
+    public async Task GroupBy_KeyExpression_SeesTheGroupingVariablesOfTheEarlierSpecs(string query, string expected)
+    {
+        var (value, code) = Run30(query);
+
+        await Assert.That(code.Length == 0 ? value : code).IsEqualTo(expected);
+    }
+
+    [Test]
     [Arguments("let $x := 1 return for $i in ('a', 'b') group by $x return ($x, count($i))")]
     [Arguments("let $x := 1 return for $i in ('a', 'b') group by $k := $i, $x return $k")]
     [Arguments("declare variable $x := 1; for $i in ('a', 'b') group by $x return $i")]
@@ -188,7 +200,6 @@ public class GroupByTests
 
     [Test]
     [Arguments("for $i in (1) group by $k := $k return $i", "XPST0008")]
-    [Arguments("for $i in (1) group by $a := $i, $b := $a return $i", "XPST0008")]
     [Arguments("for $i in (1) group by $k := $i return $nothing", "XPST0008")]
     [Arguments("for $i in (1) group by $k := $i where $nothing return $i", "XPST0008")]
     public async Task GroupBy_KeyExpression_SeesTheVariablesBeforeTheClauseOnly(string query, string code) =>
