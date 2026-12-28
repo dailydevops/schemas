@@ -54,11 +54,14 @@ internal static class Delta3Harness
         return function!.Call(context, arguments);
     }
 
-    internal static string ErrorOf(string local, params XdmSequence[] arguments)
+    internal static string ErrorOf(string local, params XdmSequence[] arguments) =>
+        ErrorOf(local, XPathVersion.V31, arguments);
+
+    internal static string ErrorOf(string local, XPathVersion version, params XdmSequence[] arguments)
     {
         try
         {
-            _ = Call(local, arguments);
+            _ = Call(local, version, arguments);
             return "none";
         }
         catch (XPathException failure)

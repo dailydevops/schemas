@@ -43,10 +43,17 @@ internal sealed class SerializeFunction : Delta3Function
     private const int MaxDistinctNames = 1_000_000;
     private const string Wrapper = "w";
 
+    private readonly bool _version40;
+
     /// <summary>Initializes a new instance of the <see cref="SerializeFunction"/> class.</summary>
     /// <param name="withParameters"><see langword="true"/> for the two-argument form.</param>
-    public SerializeFunction(bool withParameters)
-        : base("serialize", withParameters ? 2 : 1, withParameters ? 2 : 1, Declared(withParameters)) { }
+    /// <param name="version40"><see langword="true"/> for the XPath 4.0 function, which reads the parameters of Serialization 4.0 (#2989).</param>
+    public SerializeFunction(bool withParameters, bool version40 = false)
+        : base("serialize", withParameters ? 2 : 1, withParameters ? 2 : 1, Declared(withParameters)) =>
+        _version40 = version40;
+
+    /// <inheritdoc />
+    public override XPathVersionMask Versions => _version40 ? XPathVersionMask.V40 : base.Versions;
 
     /// <inheritdoc />
     /// <exception cref="Errors.XPathException">A parameter or the method is invalid or unsupported, or an item cannot be serialized.</exception>
@@ -54,7 +61,10 @@ internal sealed class SerializeFunction : Delta3Function
     {
         var parameters =
             invocation.Arguments.Length > 1
-                ? SerializationParameters.Read(invocation.Arguments[1])
+                ? SerializationParameters.Read(
+                    invocation.Arguments[1],
+                    _version40 ? SerializationProfile.V40 : SerializationProfile.V31
+                )
                 : SerializationParameters.Default;
         invocation.Result = XdmSequence.Create(
             XdmItem.FromString(SerializeItems(invocation.Arguments[0], parameters, invocation.Context.Limits))

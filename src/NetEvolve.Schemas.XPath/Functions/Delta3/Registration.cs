@@ -41,6 +41,8 @@ internal static class Registration
         builder.Add(new CollationKeyFunction());
         builder.Add(new ParseXmlFunction());
         builder.Add(new ParseXmlFragmentFunction());
+        // Decision 3 of #2989: under XPath 4.0 the two-argument form reads the Serialization 4.0 parameters and the csv method; the V40 overload comes first.
+        builder.Add(new SerializeFunction(withParameters: true, version40: true));
         builder.Add(new SerializeFunction(withParameters: false));
         builder.Add(new SerializeFunction(withParameters: true));
         builder.Add(new EnvironmentFunction(all: false));
