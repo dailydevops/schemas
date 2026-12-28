@@ -217,7 +217,7 @@ internal sealed class PatternMatcher : IPatternMatcher
             ItemPatternKind.Record => "record",
             _ => "jnode",
         };
-        if (use != PatternUse.TemplateMatch && kind is not (ItemPatternKind.Record or ItemPatternKind.JNode))
+        if (use != PatternUse.TemplateMatch && kind is not ItemPatternKind.JNode)
         {
             problem = new SchematronProblem(
                 SchematronDiagnosticCodes.PatternUnsupported,
