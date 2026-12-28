@@ -135,7 +135,8 @@ internal sealed class CallNode : ExecutableNode
                 values[i],
                 _function.ParameterTypeAt(i),
                 context.Annotations,
-                context.Limits
+                context.Limits,
+                context
             );
         }
 

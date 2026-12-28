@@ -2,6 +2,8 @@ namespace NetEvolve.Schemas.XPath.Compilation.StaticTyping;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -341,16 +343,17 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         StaticType? current = null;
         if (node.Root != PathRoot.Relative)
         {
-            if (!MayBeNode(outer))
+            var start = StepSource(outer);
+            if (!MayBeNode(start))
             {
                 throw Error(XPathErrorCodes.XPTY0020, node);
             }
 
             // "/" is fn:root(self::node()) treat as document-node(); "//" adds the step descendant-or-self::node().
             current =
-                node.Root == PathRoot.Root
-                    ? StaticType.Of(StaticItemType.Document(), StaticOccurrence.ExactlyOne)
-                    : StaticType.Of(StaticItemType.AnyNode, StaticOccurrence.OneOrMore);
+                node.Root != PathRoot.Root ? StaticType.Of(StaticItemType.AnyNode, StaticOccurrence.OneOrMore)
+                : MayBeJNode(start) ? StaticType.Of(StaticItemType.Item, StaticOccurrence.ExactlyOne)
+                : StaticType.Of(StaticItemType.Document(), StaticOccurrence.ExactlyOne);
         }
 
         foreach (var step in node.Steps)
@@ -361,12 +364,13 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
             }
             else
             {
-                if (!MayBeNode(current))
+                var source = StepSource(current);
+                if (!MayBeNode(source))
                 {
                     throw Error(XPathErrorCodes.XPTY0019, node);
                 }
 
-                _context = Nodes(current).Prime();
+                _context = Nodes(source).Prime();
             }
 
             var type = Infer(step);
@@ -383,13 +387,14 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     /// <inheritdoc />
     public override StaticType? VisitAxisStep(AxisStep node)
     {
-        if (!MayBeNode(_context))
+        var context = StepSource(_context);
+        if (!MayBeNode(context))
         {
             throw Error(XPathErrorCodes.XPTY0020, node);
         }
 
         var item = _environment.NodeTestItem(node.Axis, node.Test);
-        if (!CanReach(node.Axis, Nodes(_context), item))
+        if (!CanReach(node.Axis, Nodes(context), item))
         {
             // XPST0005: the node test intersected with the context type and with what the axis reaches leaves nothing.
             throw Error(XPathErrorCodes.XPST0005, node);
@@ -399,7 +404,7 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         switch (node.Axis)
         {
             case Axis.Self:
-                var self = Nodes(_context).Prime();
+                var self = Nodes(context).Prime();
                 type =
                     item.Kind != StaticItemKind.AnyNode ? StaticType.Of(item, StaticOccurrence.ZeroOrOne)
                     : self.Alternatives.Count == 0 ? StaticType.Of(item, StaticOccurrence.ExactlyOne)
@@ -417,6 +422,16 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
             default:
                 type = StaticType.Of(item, StaticOccurrence.ZeroOrMore);
                 break;
+        }
+
+        // The attribute and namespace axes are XNode only, and a kind test of XNodes matches no JNode.
+        if (
+            node.Axis is not (Axis.Attribute or Axis.Namespace)
+            && node.Test is not KindTest or AnyKindTest or JNodeKindTest
+            && MayBeJNode(context)
+        )
+        {
+            type = StaticType.Of(StaticItemType.Item, type.Quantifier);
         }
 
         return Filter(type, node.Predicates);
@@ -767,6 +782,46 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         foreach (var alternative in type.Alternatives)
         {
             if (IsNode(alternative))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // XPath 4.0: a path step turns a map or an array into the root of a tree of JNodes, so it is read as node().
+    private StaticType StepSource(StaticType type)
+    {
+        if (_environment.Context.Version < XPathVersion.V40 || type.Alternatives.Count == 0)
+        {
+            return type;
+        }
+
+        StaticType? result = null;
+        foreach (var alternative in type.Alternatives)
+        {
+            var item = alternative.Kind is StaticItemKind.Map or StaticItemKind.Array
+                ? StaticItemType.AnyNode
+                : alternative;
+            var one = StaticType.Of(item, type.Quantifier);
+            result = result is null ? one : result.Union(one);
+        }
+
+        return result!;
+    }
+
+    // XPath 4.0: item() and node() include JNodes, which the static type algebra does not name; a step from one gives item().
+    private bool MayBeJNode(StaticType type)
+    {
+        if (_environment.Context.Version < XPathVersion.V40)
+        {
+            return false;
+        }
+
+        foreach (var alternative in type.Alternatives)
+        {
+            if (alternative.Kind is StaticItemKind.Item or StaticItemKind.AnyNode)
             {
                 return true;
             }

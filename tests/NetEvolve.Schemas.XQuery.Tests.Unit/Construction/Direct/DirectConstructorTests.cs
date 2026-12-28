@@ -246,9 +246,6 @@ public class DirectConstructorTests
     [Arguments("<a>{1}}</a>")]
     [Arguments("<a b=\"1\" b2/>")]
     [Arguments("<a></ a>")]
-    [Arguments("<!-- c -->")]
-    [Arguments("<?pi?>")]
-    [Arguments("<a><![CDATA[x]]></a>")]
     public async Task Constructor_ThatIsNotWellFormed_RaisesXPST0003(string query) =>
         await Assert.That(Eval(query, WithPrefixes()).Code).IsEqualTo("XPST0003");
 

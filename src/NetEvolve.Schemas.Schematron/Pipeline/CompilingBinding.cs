@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Syntax.Parser;
 /// Not thread-safe: it is used by one build on one thread. After the build, a run only calls <see cref="BeginRun"/>, which keeps no state
 /// here, so the compiled schema stays free of shared mutable state.
 /// </remarks>
-internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
+internal sealed class CompilingBinding : IQueryBinding, ICollationBinding, IStaticContextBinding
 {
     // The names of the expressions are a hint to pre-intern; the cap keeps a hostile schema from filling the table.
     private const int MaxNames = 4096;
@@ -56,6 +56,21 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
     }
 
     public string Name => _inner.Name;
+
+    /// <inheritdoc />
+    public bool TryGetStaticContext(
+        QueryStaticScope scope,
+        out NetEvolve.Schemas.XPath.Context.XPathStaticContext context
+    )
+    {
+        if (_inner is IStaticContextBinding inner)
+        {
+            return inner.TryGetStaticContext(scope, out context);
+        }
+
+        context = null!;
+        return false;
+    }
 
     public bool AllowsXsltInstructions => _inner.AllowsXsltInstructions;
 

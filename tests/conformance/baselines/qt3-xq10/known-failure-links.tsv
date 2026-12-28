@@ -2,95 +2,15 @@ app-CatalogCheck/Catalog004	#2793	The FLWOR clauses for, let, where, return, and
 app-CatalogCheck/Catalog008	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog010	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog011	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-app-CatalogCheck/Catalog012	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-Demos/currencysvg	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-deep-equal-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-deep-equal-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-deep-equal-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-deep-equal-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-deep-equal-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-deep-equal-6	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-deep-equal-all	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-resolve-QName-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-resolve-QName-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-resolve-QName-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFn/functx-fn-resolve-QName-all	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-node-kind-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-node-kind-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-node-kind-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-node-kind-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-node-kind-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-node-kind-6	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-node-kind-all	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-10	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-11	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-6	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-7	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-app-FunctxFunctx/functx-functx-sequence-type-all	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-11	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-14	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-16	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-22	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-24	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-31	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-32	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/K2-BaseURIFunc-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/fn-base-uri-15	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/fn-base-uri-21	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-base-uri/fn-base-uri-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
+app-CatalogCheck/Catalog012	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 fn-count/cbcl-count-002	#2802	The user-defined functions are not implemented yet.
-fn-deep-equal/K2-SeqDeepEqualFunc-14	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/K2-SeqDeepEqualFunc-15	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/K2-SeqDeepEqualFunc-16	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/K2-SeqDeepEqualFunc-17	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/K2-SeqDeepEqualFunc-20	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/K2-SeqDeepEqualFunc-21	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/K2-SeqDeepEqualFunc-22	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/K2-SeqDeepEqualFunc-23	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/cbcl-deep-equal-001	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/cbcl-deep-equal-002	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/cbcl-deep-equal-003	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-deep-equal/cbcl-deep-equal-004	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-document-uri/K2-DocumentURIFunc-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-document-uri/K2-DocumentURIFunc-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-document-uri/fn-document-uri-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-document-uri/fn-document-uri-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-empty/cbcl-empty-func-001	#2802	The user-defined functions are not implemented yet.
 fn-exists/cbcl-exists-001	#2802	The user-defined functions are not implemented yet.
 fn-id/K2-SeqIDFunc-9	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-id/fn-id-24	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-fn-in-scope-prefixes/K2-InScopePrefixesFunc-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-local-name/fn-local-name-15	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-local-name/fn-local-name-7	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-namespace-uri/K2-NodeNamespaceURIFunc-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-namespace-uri/K2-NodeNamespaceURIFunc-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-namespace-uri/fn-namespace-uri-6	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-namespace-uri/fn-namespace-uri-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-nilled/cbcl-nilled-007	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-nilled/fn-nilled-21	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-nilled/fn-nilled-22	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-node-name/fn-node-name-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-node-name/fn-node-name-6	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11	#2801	The global and external variable declarations are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11-6-0	#2801	The global and external variable declarations are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11-6-2	#2801	The global and external variable declarations are not implemented yet.
-fn-root/K2-NodeRootFunc-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-root/K2-NodeRootFunc-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-root/fn-root-21	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-root/fn-root-22	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-root/fn-root-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-root/fn-root-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-root/fn-root-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-fn-root/fn-root-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 fn-subsequence/fn-subsequence-mix-args-025	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 misc-CombinedErrorCodes/XQST0059_4	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0070_2	#2803	The library modules and import module are not implemented yet.
@@ -98,137 +18,21 @@ misc-CombinedErrorCodes/XQST0088_1	#2803	The library modules and import module a
 misc-CombinedErrorCodes/XQTY0086_1	#3059	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
 misc-CombinedErrorCodes/XQTY0086_2	#3059	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
 misc-CombinedErrorCodes/XQTY0086_3	#3059	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
-misc-XMLEdition/XML10-3ed-Mixed-content	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-op-numeric-equal/K2-NumericEqual-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-op-numeric-equal/K2-NumericEqual-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-op-numeric-equal/K2-NumericEqual-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-op-numeric-equal/K2-NumericEqual-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002	#2802	The user-defined functions are not implemented yet.
-prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep.ancestor/K2-ancestorAxis-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep.ancestor/K2-ancestorAxis-14	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep.ancestor/K2-ancestorAxis-16	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep.ancestor/K2-ancestorAxis-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/Axes103	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/Axes104	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/Axes105	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/Axes106	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/Axes107	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/Axes108	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/Axes109	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/Axes110	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/K2-Axes-27	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/K2-Axes-28	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/K2-Axes-48	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/K2-Axes-49	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-AxisStep/K2-Axes-66	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-CastExpr/CastAs675	#2802	The user-defined functions are not implemented yet.
-prod-Comment/K2-XQueryComment-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-Comment/K2-XQueryComment-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-CompAttrConstructor/Constr-compattr-id-2	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-10	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-11	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-12	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-2	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-35	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-36	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-48	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-5	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-54	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-55	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-56	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-6	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-7	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-8	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-9	#2798	The computed constructors are not implemented yet.
-prod-CompDocConstructor/Constr-docnode-nodeid-3	#2798	The computed constructors are not implemented yet.
-prod-CompDocConstructor/Constr-docnode-nodeid-4	#2798	The computed constructors are not implemented yet.
-prod-CompDocConstructor/K2-ConDocNode-17	#2798	The computed constructors are not implemented yet.
-prod-CompDocConstructor/K2-ConDocNode-29	#2798	The computed constructors are not implemented yet.
-prod-CompElemConstructor/Constr-compelem-nodeid-3	#2798	The computed constructors are not implemented yet.
-prod-CompElemConstructor/Constr-compelem-nodeid-4	#2798	The computed constructors are not implemented yet.
-prod-CompTextConstructor/K2-ConText-10	#2798	The computed constructors are not implemented yet.
-prod-CompTextConstructor/K2-ConText-7	#2798	The computed constructors are not implemented yet.
-prod-CompTextConstructor/K2-ConText-8	#2798	The computed constructors are not implemented yet.
-prod-CompTextConstructor/K2-ConText-9	#2798	The computed constructors are not implemented yet.
 prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-9	#2801	The global and external variable declarations are not implemented yet.
 prod-CopyNamespacesDecl/copynamespace-18	#2801	The global and external variable declarations are not implemented yet.
-prod-DirAttributeList/K2-DirectConElemAttr-42	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirAttributeList/K2-DirectConElemAttr-43	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemConstructor/K2-DirectConElem-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemConstructor/K2-DirectConElem-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/Constr-ws-adjcdata-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/Constr-ws-adjcdata-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/Constr-ws-adjcdata-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/Constr-ws-gencdata-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/Constr-ws-gencdata-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/K2-DirectConElemWhitespace-11	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/K2-DirectConElemWhitespace-13	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/K2-DirectConElemWhitespace-14	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/K2-DirectConElemWhitespace-18	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/K2-DirectConElemWhitespace-23	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/K2-DirectConElemWhitespace-24	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent.whitespace/K2-DirectConElemWhitespace-25	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-cdata-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirElemContent/Constr-cont-constrmod-10	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent/Constr-cont-constrmod-9	#2799	The direct element and attribute constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-nested-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-nested-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-nested-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-nodeid-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-nodeid-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirElemContent/Constr-cont-nsmode-10	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent/Constr-cont-nsmode-7	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent/Constr-cont-nsmode-8	#2799	The direct element and attribute constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-text-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-10	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-11	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-12	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-13	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-14	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-15	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-16	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-17	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-27	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-28	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-DirElemContent/K2-DirectConElemContent-35	#2933	Documented deviation (decision of #2933): the default construction mode is implementation-defined and stays strip; the case expects preserve.
-prod-DirElemContent/K2-DirectConElemContent-43	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirElemContent/K2-DirectConElemContent-9	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-comment-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-comment-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-comment-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-comment-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-comment-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-pi-content-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-pi-content-2	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-pi-content-3	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-pi-content-4	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-pi-content-5	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-pi-content-6	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/Constr-pi-content-7	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-1	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-29	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-30	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-31	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-32	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-33	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-34	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-35	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-36	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-37	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-38	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-39	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-40	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-41	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-44	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-45	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-46	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-47	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-50	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-51	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-53	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-DirectConstructor/K2-DirectConOther-54	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-EmptyOrderDecl/emptyorderdecl-10	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-EmptyOrderDecl/emptyorderdecl-11	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-EmptyOrderDecl/emptyorderdecl-12	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
@@ -238,28 +42,12 @@ prod-EmptyOrderDecl/emptyorderdecl-3	#2793	The FLWOR clauses for, let, where, re
 prod-EmptyOrderDecl/emptyorderdecl-4	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-EmptyOrderDecl/emptyorderdecl-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/ForExprType009	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-FunctionDecl/K2-FunctionProlog-20	#2802	The user-defined functions are not implemented yet.
-prod-FunctionDecl/K2-FunctionProlog-21	#2802	The user-defined functions are not implemented yet.
 prod-ModuleImport/K-ModuleImport-1	#2803	The library modules and import module are not implemented yet.
 prod-ModuleImport/K-ModuleImport-2	#2803	The library modules and import module are not implemented yet.
-prod-NameTest/K2-NameTest-14	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-15	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-16	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-17	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-18	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-19	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-20	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-21	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-22	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-23	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-30	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-31	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
+prod-NameTest/K2-NameTest-21	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
+prod-NameTest/K2-NameTest-23	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 prod-NameTest/K2-NameTest-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-NameTest/K2-NameTest-53	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-NameTest/K2-NameTest-55	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-NodeTest/NodeTest013-2	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-prod-Predicate/K2-FilterExpr-7	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-Predicate/K2-FilterExpr-8	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-1	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-10	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-11	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
@@ -285,9 +73,6 @@ prod-QuantifiedExpr/quantexpr-62	#2793	The FLWOR clauses for, let, where, return
 prod-QuantifiedExpr/quantexpr-63	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/quantexpr-64	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/quantexpr-65	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-StepExpr/K2-Steps-7	#2800	The direct comment, processing instruction, and CDATA section constructors are not implemented yet.
-prod-TypeswitchExpr/K2-sequenceExprTypeswitch-12	#2795	The typeswitch expression is not implemented yet.
-prod-TypeswitchExpr/K2-sequenceExprTypeswitch-13	#2795	The typeswitch expression is not implemented yet.
 prod-VarDecl.external/extvardeclwithouttype-24	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/extvardeclwithtype-24	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K-InternalVariablesWith-15a	#2801	The global and external variable declarations are not implemented yet.

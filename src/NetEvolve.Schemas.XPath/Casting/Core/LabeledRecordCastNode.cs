@@ -79,7 +79,7 @@ internal sealed class LabeledRecordCastNode : ExecutableNode
         }
 
         return value.Count == 1 && XdmMap.TryRead(value, out var map)
-            ? _type.Cast(map!, context.Annotations, context.Limits).ToSequence()
+            ? _type.Cast(map!, context.Annotations, context.Limits, context).ToSequence()
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
     }
 }

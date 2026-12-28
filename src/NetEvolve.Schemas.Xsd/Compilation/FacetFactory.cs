@@ -53,7 +53,7 @@ internal static class FacetFactory
     /// <param name="step">The facets of the step in document order.</param>
     /// <param name="facts">The description of the base type, as <see cref="FacetBase.Resolve"/> returned it.</param>
     /// <param name="version">The XSD version.</param>
-    /// <param name="compiledPattern">The facet that the check compiled from the only pattern of the step, or <see langword="null"/>.</param>
+    /// <param name="compiledPattern">The facet that the check compiled from the patterns of the step, or <see langword="null"/>.</param>
     /// <param name="patternLimits">The limits of the pattern parser, or <see langword="null"/> for the default.</param>
     /// <param name="unprefixedQNameWithoutNamespace">Whether an unprefixed name of a QName or NOTATION enumeration is in no namespace (switch <c>EnumerateUnprefixedQNameWithoutNamespace</c>).</param>
     /// <returns>The facets in document order, the patterns of the step combined into one facet at the first pattern.</returns>
@@ -61,7 +61,7 @@ internal static class FacetFactory
         IReadOnlyList<FacetDeclaration> step,
         FacetBase? facts,
         XsdVersion version,
-        PatternFacet? compiledPattern,
+        IFacet? compiledPattern,
         RegexLimits? patternLimits = null,
         bool unprefixedQNameWithoutNamespace = false
     )
@@ -94,7 +94,8 @@ internal static class FacetFactory
             }
         }
 
-        if (patterns.Count == 1 && compiledPattern is not null)
+        // A DotNetPatternFacet covers every pattern of the step, a PatternFacet of the check only a single one.
+        if (compiledPattern is not null && (patterns.Count == 1 || compiledPattern is DotNetPatternFacet))
         {
             facets[patternSlot] = compiledPattern;
         }

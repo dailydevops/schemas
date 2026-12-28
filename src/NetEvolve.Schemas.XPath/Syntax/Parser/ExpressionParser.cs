@@ -614,6 +614,9 @@ internal ref partial struct ExpressionParser
                 return new VariableReference(Span(token.Span.Offset), ParseVariableName());
             case XPathTokenKind.LeftParen:
                 return ParsePrimary();
+            case XPathTokenKind.Function when _v40:
+                // XPath 4.0 [RestrictedDynamicCall]: an inline function, a focus function included, is a target too.
+                return ParseInlineFunction();
             default:
                 throw Unexpected();
         }

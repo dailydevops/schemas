@@ -1,16 +1,5 @@
 prod-CompAttrConstructor/Constr-compattr-id-2
-prod-CompAttrConstructor/K2-ComputeConAttr-10
-prod-CompAttrConstructor/K2-ComputeConAttr-11
-prod-CompAttrConstructor/K2-ComputeConAttr-12
-prod-CompAttrConstructor/K2-ComputeConAttr-2
-prod-CompAttrConstructor/K2-ComputeConAttr-35
-prod-CompAttrConstructor/K2-ComputeConAttr-36
 prod-CompAttrConstructor/K2-ComputeConAttr-48
-prod-CompAttrConstructor/K2-ComputeConAttr-5
 prod-CompAttrConstructor/K2-ComputeConAttr-54
 prod-CompAttrConstructor/K2-ComputeConAttr-55
 prod-CompAttrConstructor/K2-ComputeConAttr-56
-prod-CompAttrConstructor/K2-ComputeConAttr-6
-prod-CompAttrConstructor/K2-ComputeConAttr-7
-prod-CompAttrConstructor/K2-ComputeConAttr-8
-prod-CompAttrConstructor/K2-ComputeConAttr-9

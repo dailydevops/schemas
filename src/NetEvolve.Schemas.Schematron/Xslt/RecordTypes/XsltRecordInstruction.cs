@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
 /// <c>xsl:record</c> (XSLT 4.0 draft, section "The xsl:record instruction", qtspecs issues 322 and 2365): constructs a map as
@@ -16,8 +17,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Under any binding other than <c>xslt4</c> the element stays unsupported: the registry resolves it as unregistered there
-/// (<see cref="IXsltXslt4Instruction"/>). Limitation: only labeled record types that a stylesheet declares
-/// with <c>xsl:record-type</c> are found; the built-in named record types of the function library are not.
+/// (<see cref="IXsltXslt4Instruction"/>). The name is that of a record type which the stylesheet declares with <c>xsl:record-type</c>, or of a
+/// built-in record type of the function library.
 /// </remarks>
 internal sealed class XsltRecordInstruction : IXsltXslt4Instruction
 {
@@ -53,19 +54,19 @@ internal sealed class XsltRecordInstruction : IXsltXslt4Instruction
             return false;
         }
 
-        if (XsltItemTypeTable.Of(element) is not { } table || !table.TryGet(name, out _))
+        if (XsltItemTypeTable.Of(element)?.TryGet(name, out _) != true && !BuiltInRecordTypes.TryGet(name, out _))
         {
             XsltProblems.Report(
                 context.Problems,
                 SchematronDiagnosticCodes.ExpressionInvalid,
-                $"The name '{nameText}' of xsl:record is not a labeled record type that the stylesheet declares.",
+                $"The name '{nameText}' of xsl:record is not a labeled record type that the stylesheet declares or that is built in.",
                 element,
                 null
             );
             return false;
         }
 
-        // The name is in the table of the declared record types, so it is a valid sequence type; the parse cannot fail.
+        // The name is that of a record type, so it is a valid sequence type; the parse cannot fail.
         return !XsltSequenceType.TryParse(
             nameText.Trim(),
             XsltRecordExpression.StaticsOf(element),
@@ -73,7 +74,7 @@ internal sealed class XsltRecordInstruction : IXsltXslt4Instruction
             out var diagnostic
         )
             ? throw new InvalidOperationException(
-                $"The declared record type '{nameText}' is not a sequence type: {diagnostic.Message}"
+                $"The record type '{nameText}' is not a sequence type: {diagnostic.Message}"
             )
             : XsltMapInstruction.TryCompileMap(context, true, "xsl:record", type, out executable);
     }

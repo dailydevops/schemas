@@ -16,7 +16,8 @@ using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 /// </summary>
 /// <remarks>
 /// The datatype descriptors check the lexical form only. Limitation: a NOTATION value is not checked against the declared
-/// notations here, and the <c>enumeration</c> facet is evaluated on the resolved value by <see cref="InEnumeration"/>, and no other facet is.
+/// notations here. The <c>enumeration</c> facet is evaluated on the resolved value by <see cref="FailedFacet"/>, which also evaluates
+/// the length facets under the switch <c>EnforceLengthFacetsOnQName</c>; no other facet is.
 /// </remarks>
 internal static class QNameResolution
 {
@@ -79,13 +80,16 @@ internal static class QNameResolution
         }
     }
 
-    /// <summary>Checks that every QName in a value of the type is listed by the <c>enumeration</c> facets of its type, by expanded name.</summary>
+    /// <summary>
+    /// Checks that every QName in a value of the type is listed by the <c>enumeration</c> facets of its type, by expanded name, and,
+    /// under the switch <c>EnforceLengthFacetsOnQName</c>, that it satisfies the length facets.
+    /// </summary>
     /// <param name="type">The simple type of the value.</param>
     /// <param name="lexical">The lexical value as it appears in the instance; its prefixes are bound, see <see cref="Resolves"/>.</param>
     /// <param name="context">The namespace declarations in scope.</param>
     /// <param name="assessor">The datatype contract, for union members that are no QName types.</param>
-    /// <returns><see langword="false"/> when a name of the value is not listed.</returns>
-    internal static bool InEnumeration(
+    /// <returns>The facet that a name of the value does not satisfy, or <see langword="null"/>.</returns>
+    internal static FacetKind? FailedFacet(
         IXsdComponent type,
         ReadOnlySpan<char> lexical,
         INamespaceContext context,
@@ -98,7 +102,7 @@ internal static class QNameResolution
 
         if (type is not SimpleTypeDefinition definition || !definition.InvolvesQName)
         {
-            return true;
+            return null;
         }
 
         switch (definition.Variety)
@@ -107,37 +111,54 @@ internal static class QNameResolution
                 var cursor = new XsdListCursor(new TextRange(0, lexical.Length));
                 while (cursor.TryNext(lexical, out var item))
                 {
-                    if (
-                        !InEnumeration(definition.ItemType!, lexical.Slice(item.Offset, item.Length), context, assessor)
-                    )
+                    var failed = FailedFacet(
+                        definition.ItemType!,
+                        lexical.Slice(item.Offset, item.Length),
+                        context,
+                        assessor
+                    );
+                    if (failed is not null)
                     {
-                        return false;
+                        return failed;
                     }
                 }
 
-                return true;
+                return null;
             case DatatypeVariety.Union:
+                FacetKind? first = null;
                 foreach (var member in definition.MemberTypes)
                 {
-                    if (
-                        Involves(member)
-                            ? Resolves(member, lexical, context, assessor)
-                                && InEnumeration(member, lexical, context, assessor)
-                            : assessor.Assess(member, lexical, out _).IsValid
-                    )
+                    if (!Involves(member))
                     {
-                        return true;
+                        if (assessor.Assess(member, lexical, out _).IsValid)
+                        {
+                            return null;
+                        }
+                    }
+                    else if (Resolves(member, lexical, context, assessor))
+                    {
+                        var failed = FailedFacet(member, lexical, context, assessor);
+                        if (failed is null)
+                        {
+                            return null;
+                        }
+
+                        first ??= failed;
                     }
                 }
 
-                return false;
+                return first ?? FacetKind.Enumeration;
             default:
-                return IsListed(definition, lexical, context);
+                return FailedNameFacet(definition, lexical, context);
         }
     }
 
     // A value that does not parse was reported by the datatype or by Resolves already.
-    private static bool IsListed(SimpleTypeDefinition definition, ReadOnlySpan<char> lexical, INamespaceContext context)
+    private static FacetKind? FailedNameFacet(
+        SimpleTypeDefinition definition,
+        ReadOnlySpan<char> lexical,
+        INamespaceContext context
+    )
     {
         XsdQName? name = null;
         foreach (var facet in definition.Facets)
@@ -152,7 +173,7 @@ internal static class QNameResolution
                 var parsed = XsdQName.Parse(Trim(lexical), context);
                 if (parsed.Error != DatatypeError.None)
                 {
-                    return true;
+                    return null;
                 }
 
                 name = parsed.Value;
@@ -160,11 +181,47 @@ internal static class QNameResolution
 
             if (!enumeration.IsSatisfiedBy(name.Value))
             {
-                return false;
+                return FacetKind.Enumeration;
             }
         }
 
-        return true;
+        if (!definition.EnforceQNameLength)
+        {
+            return null;
+        }
+
+        if (name is null)
+        {
+            var parsed = XsdQName.Parse(Trim(lexical), context);
+            if (parsed.Error != DatatypeError.None)
+            {
+                return null;
+            }
+
+            name = parsed.Value;
+        }
+
+        return FailedLengthFacet(definition, name.Value);
+    }
+
+    // Deviation from the standard (EnforceLengthFacetsOnQName): System.Xml.Schema measures the expanded form "namespace:local".
+    internal static FacetKind? FailedLengthFacet(SimpleTypeDefinition definition, XsdQName name)
+    {
+        var expanded = string.IsNullOrEmpty(name.NamespaceName)
+            ? name.LocalName
+            : name.NamespaceName + ":" + name.LocalName;
+        foreach (var facet in definition.Facets)
+        {
+            if (
+                facet is ILexicalFacet { Kind: FacetKind.Length or FacetKind.MinLength or FacetKind.MaxLength } length
+                && !length.IsSatisfiedBy(expanded.AsSpan())
+            )
+            {
+                return length.Kind;
+            }
+        }
+
+        return null;
     }
 
     private static ReadOnlySpan<char> Trim(ReadOnlySpan<char> lexical)
