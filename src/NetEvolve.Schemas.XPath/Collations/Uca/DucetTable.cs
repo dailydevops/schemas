@@ -24,6 +24,8 @@ internal sealed class DucetTable
     private const int BmpSize = 0x10000;
     private const int MaxSectionLength = 1 << 26;
     private const int UnassignedBase = 0xFBC0;
+    private const int CoreHanBase = 0xFB40;
+    private const int ExtensionHanBase = 0xFB80;
 
     private static readonly Lazy<DucetTable> SharedTable = new(LoadResource);
 
@@ -162,6 +164,29 @@ internal sealed class DucetTable
     /// <returns><see langword="true"/> for a variable element.</returns>
     public bool IsVariableAt(int index) => (_weights[index] & 1) != 0;
 
+    /// <summary>
+    /// Gets the primary weights that bound the variable elements of a <c>maxVariable</c> group. The table orders spaces, punctuation,
+    /// symbols, currency symbols, and digits one after the other, so the first character of the following group is the bound.
+    /// </summary>
+    /// <param name="maxVariable">The highest variable group.</param>
+    /// <returns>The lowest variable primary weight (that of U+0009) and the first one above the group.</returns>
+    public (int First, int End) VariableRange(UcaMaxVariable maxVariable)
+    {
+        var next = maxVariable switch
+        {
+            UcaMaxVariable.Space => 0x203E, // the first punctuation
+            UcaMaxVariable.Punct => 0x0060, // the first symbol
+            UcaMaxVariable.Symbol => 0x02D0, // the first element above the variable flag of the table
+            _ => 0x0030, // the first digit
+        };
+        return (FirstPrimary(0x0009), FirstPrimary(next));
+    }
+
+    /// <summary>Gets the primary weight of the first element of a code point that has an entry.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns>The primary weight.</returns>
+    public int FirstPrimary(int codePoint) => TryGetElements(codePoint, out var start, out _) ? PrimaryAt(start) : 0;
+
     /// <summary>The secondary weight of the first element of an implicit weight (UTS #10, 10.1.3); the second element has none.</summary>
     internal const int ImplicitSecondary = 0x20;
 
@@ -184,9 +209,30 @@ internal sealed class DucetTable
             }
         }
 
-        first = UnassignedBase + (codePoint >> 15);
+        var implicitBase =
+            IsCoreHan(codePoint) ? CoreHanBase
+            : IsUnifiedIdeograph(codePoint) ? ExtensionHanBase
+            : UnassignedBase;
+        first = implicitBase + (codePoint >> 15);
         second = (codePoint & 0x7FFF) | 0x8000;
     }
+
+    // Unified_Ideograph of UCD 18.0.0 (PropList.txt, pinned by tests/conformance/suites/ucd.json). UTS #10, 10.1.3: the CJK Unified Ideographs
+    // block and the twelve unified compatibility ideographs sort first (base FB40), every other unified ideograph next (base FB80).
+    private static bool IsCoreHan(int codePoint) =>
+        codePoint is >= 0x4E00 and <= 0x9FFF
+        || codePoint is 0xFA0E or 0xFA0F or 0xFA11 or 0xFA13 or 0xFA14 or 0xFA1F or 0xFA21 or 0xFA23 or 0xFA24
+        || codePoint is >= 0xFA27 and <= 0xFA29;
+
+    private static bool IsUnifiedIdeograph(int codePoint) =>
+        codePoint is >= 0x3400 and <= 0x4DBF
+        || codePoint is >= 0x20000 and <= 0x2A6DF
+        || codePoint is >= 0x2A700 and <= 0x2B81E
+        || codePoint is >= 0x2B820 and <= 0x2CEAD
+        || codePoint is >= 0x2CEB0 and <= 0x2EBE0
+        || codePoint is >= 0x2EBF0 and <= 0x2EE5D
+        || codePoint is >= 0x30000 and <= 0x3134A
+        || codePoint is >= 0x31350 and <= 0x33479;
 
     private static DucetTable LoadResource()
     {

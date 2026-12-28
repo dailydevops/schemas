@@ -13,6 +13,10 @@
     {
         bool TryGetDecimalFormat(NetEvolve.Schemas.XPath.Api.XPathQName name, out NetEvolve.Schemas.XPath.Abstractions.XPathDecimalFormat? format);
     }
+    public interface IXPathDocumentValidator
+    {
+        NetEvolve.Schemas.XPath.Abstractions.XPathValidatedDocument? Validate(NetEvolve.Schemas.Xml.Model.XmlDocumentTree document, NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions options, NetEvolve.Schemas.Resources.IResourceResolver? hintResolver, System.Threading.CancellationToken cancellationToken);
+    }
     public interface IXPathElementDeclaration
     {
         bool BlocksSubstitution { get; }
@@ -86,6 +90,7 @@
         public bool TrustExternal { get; }
         public bool UseXsiSchemaLocation { get; }
         public bool XInclude { get; }
+        public NetEvolve.Schemas.XPath.Abstractions.XPathSchemaValidation XsdValidation { get; }
         public static NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions Default { get; }
         public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithDtdValidation(bool value) { }
         public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithRetainLocation(bool value) { }
@@ -93,6 +98,7 @@
         public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithTrustExternal(bool value) { }
         public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithUseXsiSchemaLocation(bool value) { }
         public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithXInclude(bool value) { }
+        public NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions WithXsdValidation(NetEvolve.Schemas.XPath.Abstractions.XPathSchemaValidation value) { }
     }
     public sealed class XPathHostSlots
     {
@@ -100,6 +106,7 @@
         public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence? CurrentGroupingKey { get; set; }
         public NetEvolve.Schemas.XPath.Xdm.Values.XdmItem? CurrentItem { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.IXPathDecimalFormatProvider? DecimalFormats { get; set; }
+        public NetEvolve.Schemas.XPath.Abstractions.IXPathDocumentValidator? DocumentValidator { get; set; }
         public object? HostState { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.IXPathKeyProvider? Keys { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.XPathRegexGroups? RegexGroups { get; set; }
@@ -125,11 +132,23 @@
         List = 1,
         Union = 2,
     }
+    public enum XPathSchemaValidation
+    {
+        Skip = 0,
+        Strict = 1,
+        Lax = 2,
+    }
     public enum XPathSpaceStripping
     {
         Conditional = 0,
         None = 1,
         All = 2,
+    }
+    public sealed class XPathValidatedDocument
+    {
+        public XPathValidatedDocument(NetEvolve.Schemas.Xml.Model.XmlDocumentTree document, NetEvolve.Schemas.XPath.Abstractions.IXPathTypedDocument types) { }
+        public NetEvolve.Schemas.Xml.Model.XmlDocumentTree Document { get; }
+        public NetEvolve.Schemas.XPath.Abstractions.IXPathTypedDocument Types { get; }
     }
 }
 namespace NetEvolve.Schemas.XPath.Api
@@ -410,6 +429,45 @@ namespace NetEvolve.Schemas.XPath.Errors
         public XPathException(string code, string message, NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence? errorObject) { }
         public NetEvolve.Schemas.XPath.Errors.XPathDiagnostic Diagnostic { get; }
         public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence? ErrorObject { get; }
+    }
+}
+namespace NetEvolve.Schemas.XPath.Interop
+{
+    public static class XPathNavigatorInterop
+    {
+        public static System.Xml.XPath.XPathNavigator CreateNavigator(this NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node) { }
+        public static System.Xml.XPath.XPathNavigator CreateNavigator(this NetEvolve.Schemas.Xml.Contracts.XmlTree tree) { }
+    }
+    public sealed class XPathTreeNavigator : System.Xml.XPath.XPathNavigator
+    {
+        public override string BaseURI { get; }
+        public override bool HasAttributes { get; }
+        public override bool HasChildren { get; }
+        public override bool IsEmptyElement { get; }
+        public override string LocalName { get; }
+        public override string Name { get; }
+        public override System.Xml.XmlNameTable NameTable { get; }
+        public override string NamespaceURI { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode Node { get; }
+        public override System.Xml.XPath.XPathNodeType NodeType { get; }
+        public override string Prefix { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Values.XdmTypeId TypeAnnotation { get; }
+        public override string Value { get; }
+        public override System.Xml.XPath.XPathNavigator Clone() { }
+        public override System.Xml.XmlNodeOrder ComparePosition(System.Xml.XPath.XPathNavigator? nav) { }
+        public override bool IsSamePosition(System.Xml.XPath.XPathNavigator other) { }
+        public override bool MoveTo(System.Xml.XPath.XPathNavigator other) { }
+        public override bool MoveToFirstAttribute() { }
+        public override bool MoveToFirstChild() { }
+        public override bool MoveToFirstNamespace(System.Xml.XPath.XPathNamespaceScope namespaceScope) { }
+        public override bool MoveToId(string id) { }
+        public override bool MoveToNext() { }
+        public override bool MoveToNextAttribute() { }
+        public override bool MoveToNextNamespace(System.Xml.XPath.XPathNamespaceScope namespaceScope) { }
+        public override bool MoveToParent() { }
+        public override bool MoveToPrevious() { }
+        public override void MoveToRoot() { }
+        public static bool TryGet(System.Xml.XPath.XPathNavigator navigator, out NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node) { }
     }
 }
 namespace NetEvolve.Schemas.XPath.Limits

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -135,6 +136,42 @@ internal static class FunctionItemLowerings
         return false;
     }
 
+    /// <summary>
+    /// Expands the name of a keyword argument (XPath 4.0); a name without a prefix is in no namespace.
+    /// </summary>
+    /// <param name="keyword">The argument.</param>
+    /// <param name="statics">The static context that binds the prefixes.</param>
+    /// <returns>The expanded name.</returns>
+    /// <exception cref="XPathException">The prefix is not bound (XPST0081).</exception>
+    public static XPathQName KeywordName(KeywordArgument keyword, XPathStaticContext statics)
+    {
+        var name = keyword.Name;
+        if (name.Prefix is null)
+        {
+            return new XPathQName(name.NamespaceUri ?? string.Empty, name.LocalName);
+        }
+
+        return statics.TryResolveNamespace(name.Prefix, out var namespaceName)
+            ? new XPathQName(namespaceName!, name.LocalName)
+            : throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
+    }
+
+    /// <summary>Checks the prefixes of the keyword names, and that no two of them expand to the same name.</summary>
+    /// <param name="arguments">The arguments.</param>
+    /// <param name="statics">The static context that binds the prefixes.</param>
+    /// <exception cref="XPathException">XPST0081 for an unbound prefix, XPST0003 for a name given twice.</exception>
+    public static void CheckKeywordNames(IReadOnlyList<Expression> arguments, XPathStaticContext statics)
+    {
+        var names = new HashSet<XPathQName>();
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            if (arguments[i] is KeywordArgument keyword && !names.Add(KeywordName(keyword, statics)))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPST0003, keyword.Location.Offset, keyword.Location.Length);
+            }
+        }
+    }
+
     // The keyword arguments come last (the parser enforces it); a placeholder cannot be mixed in.
     private static KeywordDynamicCallNode LowerKeywordDynamic(
         DynamicFunctionCall node,
@@ -143,7 +180,8 @@ internal static class FunctionItemLowerings
     )
     {
         var positional = new List<ExecutableNode>();
-        var names = new List<string>();
+        CheckKeywordNames(node.Arguments, context.StaticContext);
+        var names = new List<XPathQName>();
         var values = new List<ExecutableNode>();
         foreach (var argument in node.Arguments)
         {
@@ -156,7 +194,7 @@ internal static class FunctionItemLowerings
                         keyword.Location.Length
                     );
                 case KeywordArgument keyword:
-                    names.Add(keyword.Name.LocalName);
+                    names.Add(KeywordName(keyword, context.StaticContext));
                     values.Add(context.Lower(keyword.Value));
                     break;
                 case ArgumentPlaceholder:
@@ -255,7 +293,16 @@ internal static class FunctionItemLowerings
                 freeSlots[next++] = entry.Value;
             }
 
-            return new FunctionItemNode(new FunctionSignature(types, result), names, body, free, freeSlots, bodyDepth);
+            return new FunctionItemNode(
+                new FunctionSignature(types, result),
+                names,
+                body,
+                free,
+                freeSlots,
+                bodyDepth,
+                node.TokenSequence(),
+                context.StaticContext
+            );
         }
         finally
         {

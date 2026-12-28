@@ -498,7 +498,7 @@ internal sealed class AssertionListener : ValidationListener
 
         var items = new List<XdmItem>(1);
         TypedValues.Append(TypedValues.SimpleTypeOf(type), subtree.ValueText, _assessor, items);
-        return XdmSequence.Create(items.ToArray());
+        return XdmSequence.FromOwnedArray(items.ToArray());
     }
 
     private void Release()

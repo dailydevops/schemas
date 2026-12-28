@@ -1,3 +1,1 @@
-prod-NameTest/K2-NameTest-21
-prod-NameTest/K2-NameTest-23
 prod-NameTest/K2-NameTest-5

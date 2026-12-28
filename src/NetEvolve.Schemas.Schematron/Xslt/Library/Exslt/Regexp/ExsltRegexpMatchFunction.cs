@@ -83,7 +83,7 @@ internal sealed class ExsltRegexpMatchFunction : XPathFunction
             items.Add(XdmItem.FromNode(new XPathNode(child)));
         }
 
-        invocation.Result = XdmSequence.Create(items.ToArray());
+        invocation.Result = XdmSequence.FromOwnedArray(items.ToArray());
         return XPathEvaluationStatus.Ok;
     }
 

@@ -137,6 +137,20 @@ internal static class BinaryFloat
             return false;
         }
 
+#if NET
+        // A double mantissa above 2^53 with a negative exponent would divide a 128-bit value below; the 192-bit product is cheaper and
+        // gives the same correctly rounded result, or gives up and leaves the form to the division.
+        if (
+            !single
+            && exponent < 0
+            && mantissa > HiddenBit << 1
+            && WideRangeBinaryFloat.TryRound(mantissa, exponent, out result)
+        )
+        {
+            return true;
+        }
+#endif
+
         var precision = single ? 24 : 53;
         var scaled =
             exponent >= 0

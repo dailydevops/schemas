@@ -24,6 +24,8 @@ internal sealed class InlineFunction : XdmFunction
     private readonly XPathQName[] _closureNames;
     private readonly XdmSequence[] _closureValues;
     private readonly int _bodyDepth;
+    private readonly string? _form;
+    private readonly object? _statics;
     private XPathQName[] _lateNames = [];
     private int[] _lateSlots = [];
     private XPathVariables? _lateVariables;
@@ -35,6 +37,8 @@ internal sealed class InlineFunction : XdmFunction
     /// <param name="closureNames">The names of the captured variables.</param>
     /// <param name="closureValues">The values of the captured variables, in the order of the names.</param>
     /// <param name="bodyDepth">The depth of the body tree, the evaluation recursing once per level.</param>
+    /// <param name="form">The token sequence of the inline function expression; <see langword="null"/> when unknown.</param>
+    /// <param name="statics">The static context the expression was compiled under, which two equivalent function items share.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     public InlineFunction(
         FunctionSignature signature,
@@ -42,7 +46,9 @@ internal sealed class InlineFunction : XdmFunction
         ExecutableNode body,
         XPathQName[] closureNames,
         XdmSequence[] closureValues,
-        int bodyDepth
+        int bodyDepth,
+        string? form = null,
+        object? statics = null
     )
         : base(null, signature)
     {
@@ -56,6 +62,8 @@ internal sealed class InlineFunction : XdmFunction
         _closureNames = closureNames;
         _closureValues = closureValues;
         _bodyDepth = bodyDepth;
+        _form = form;
+        _statics = statics;
     }
 
     /// <summary>
@@ -79,13 +87,45 @@ internal sealed class InlineFunction : XdmFunction
     /// <inheritdoc />
     internal override int BodyDepth => _bodyDepth;
 
-    /// <summary>Finds a parameter by its unprefixed name, for a keyword argument (XPath 4.0).</summary>
+    /// <inheritdoc />
+    /// <remarks>
+    /// The two inline function expressions have the same token sequence and the same static context, and the variables they captured
+    /// have the same names and <see cref="FunctionEquivalence.Identical(in XdmSequence, in XdmSequence, XPathEvaluationContext, int)">identical</see> values.
+    /// A function that still waits for a global variable is equivalent to itself only.
+    /// </remarks>
+    internal override bool IsRecognizablyEquivalent(XdmFunction other, XPathEvaluationContext context, int depth)
+    {
+        if (
+            other is not InlineFunction inline
+            || _form is null
+            || !string.Equals(_form, inline._form, StringComparison.Ordinal)
+            || !ReferenceEquals(_statics, inline._statics)
+            || _lateNames.Length != 0
+            || inline._lateNames.Length != 0
+            || _closureNames.Length != inline._closureNames.Length
+        )
+        {
+            return false;
+        }
+
+        for (var i = 0; i < _closureNames.Length; i++)
+        {
+            if (
+                _closureNames[i] != inline._closureNames[i]
+                || !FunctionEquivalence.Identical(in _closureValues[i], in inline._closureValues[i], context, depth)
+            )
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Finds a parameter by its expanded name, for a keyword argument (XPath 4.0).</summary>
     /// <param name="name">The name.</param>
     /// <returns>The zero-based position, or -1 when there is no such parameter.</returns>
-    internal int IndexOfParameter(string name) =>
-        Array.FindIndex(_parameters, p =>
-            p.NamespaceName.Length == 0 && string.Equals(p.LocalName, name, StringComparison.Ordinal)
-        );
+    internal int IndexOfParameter(XPathQName name) => Array.IndexOf(_parameters, name);
 
     /// <inheritdoc />
     public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)

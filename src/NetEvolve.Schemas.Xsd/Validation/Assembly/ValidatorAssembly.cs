@@ -71,7 +71,8 @@ internal static class ValidatorAssembly
                 (deviations & XsdSystemXmlSchemaDeviations.AcceptQNameWithXmlnsPrefix) != 0,
                 (deviations & XsdSystemXmlSchemaDeviations.AcceptRootWithoutDeclaration) != 0,
                 (deviations & XsdSystemXmlSchemaDeviations.AcceptMalformedSchemaLocationHint) != 0,
-                (deviations & XsdSystemXmlSchemaDeviations.IgnoreXsiAttributesInIdentityFields) != 0
+                (deviations & XsdSystemXmlSchemaDeviations.IgnoreXsiAttributesInIdentityFields) != 0,
+                (deviations & XsdSystemXmlSchemaDeviations.RejectListValueInEnumeration) != 0
             ),
             version,
             limits,

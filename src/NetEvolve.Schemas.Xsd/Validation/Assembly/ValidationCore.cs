@@ -76,6 +76,7 @@ internal sealed class ValidationCore : IValidationCore
     private readonly bool _acceptRootWithoutDeclaration;
     private readonly bool _skipMalformedHints;
     private readonly bool _ignoreXsiInIdentityFields;
+    private readonly bool _rejectListValueInEnumeration;
 
     internal ValidationCore(
         SchemaCompilation compilation,
@@ -88,7 +89,8 @@ internal sealed class ValidationCore : IValidationCore
         bool acceptXmlnsQNamePrefix = false,
         bool acceptRootWithoutDeclaration = false,
         bool skipMalformedHints = false,
-        bool ignoreXsiInIdentityFields = false
+        bool ignoreXsiInIdentityFields = false,
+        bool rejectListValueInEnumeration = false
     )
     {
         ArgumentNullException.ThrowIfNull(compilation);
@@ -114,6 +116,7 @@ internal sealed class ValidationCore : IValidationCore
         _acceptRootWithoutDeclaration = acceptRootWithoutDeclaration;
         _skipMalformedHints = skipMalformedHints;
         _ignoreXsiInIdentityFields = ignoreXsiInIdentityFields;
+        _rejectListValueInEnumeration = rejectListValueInEnumeration;
         _options = XmlReaderOptions
             .Default.WithDtdProcessing(dtdProcessing)
             .WithXml11Processing(xml11Processing)
@@ -142,6 +145,41 @@ internal sealed class ValidationCore : IValidationCore
         TreeIssueLog issues,
         out XmlDocumentTree copy,
         CancellationToken cancellationToken
+    ) =>
+        ValidateTree(node, annotations, issues, _hintResolver, _skipMalformedHints, false, out copy, cancellationToken);
+
+    /// <summary>A tree run for a document load, whose options decide about hints and lax assessment instead of the builder.</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="annotations">The sink of the annotations.</param>
+    /// <param name="issues">The log of the issues.</param>
+    /// <param name="hintResolver">The resolver of the schema location hints; <see langword="null"/> follows no hints. An unusable hint is always an issue.</param>
+    /// <param name="laxRoot">Whether a root element without a declaration is assessed lax without an issue.</param>
+    /// <param name="copy">The annotated copy.</param>
+    /// <param name="cancellationToken">The caller's cancellation token.</param>
+    /// <returns>The result.</returns>
+    internal ValidationResult ValidateLoadedTree(
+        XmlNode node,
+        IAnnotationSink annotations,
+        TreeIssueLog issues,
+        IResourceResolver? hintResolver,
+        bool laxRoot,
+        out XmlDocumentTree copy,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return ValidateTree(node, annotations, issues, hintResolver, false, laxRoot, out copy, cancellationToken);
+    }
+
+    private ValidationResult ValidateTree(
+        XmlNode node,
+        IAnnotationSink annotations,
+        TreeIssueLog issues,
+        IResourceResolver? hintResolver,
+        bool skipMalformedHints,
+        bool laxRoot,
+        out XmlDocumentTree copy,
+        CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -152,7 +190,11 @@ internal sealed class ValidationCore : IValidationCore
 
         var collector = new ValidationIssueCollector(_limits);
         var defaults = new TreeDefaults(annotations);
-        var run = new Run(this, collector, node.DocumentUri?.OriginalString, cancellationToken, defaults);
+        var run = new Run(this, collector, node.DocumentUri?.OriginalString, hintResolver, cancellationToken, defaults)
+        {
+            SkipMalformedHints = skipMalformedHints,
+            LaxRoot = laxRoot,
+        };
         copy = run.PumpTree(node, issues, defaults);
 
         return collector.ToResult();
@@ -164,7 +206,7 @@ internal sealed class ValidationCore : IValidationCore
         cancellationToken.ThrowIfCancellationRequested();
 
         var collector = new ValidationIssueCollector(_limits);
-        var run = new Run(this, collector, source.SystemId, cancellationToken);
+        var run = new Run(this, collector, source.SystemId, _hintResolver, cancellationToken);
         if (source.Kind == DocumentSourceKind.Bytes)
         {
             if (source.IsSingleSegment)
@@ -210,7 +252,7 @@ internal sealed class ValidationCore : IValidationCore
         cancellationToken.ThrowIfCancellationRequested();
 
         var collector = new ValidationIssueCollector(_limits);
-        var run = new Run(this, collector, systemId, cancellationToken);
+        var run = new Run(this, collector, systemId, _hintResolver, cancellationToken);
         await run.PumpAsync(stream, _options).ConfigureAwait(false);
 
         return collector.ToResult();
@@ -223,12 +265,14 @@ internal sealed class ValidationCore : IValidationCore
         private readonly ValidationIssueCollector _collector;
         private readonly string? _systemId;
         private readonly CancellationToken _cancellationToken;
+        private readonly IResourceResolver? _hintResolver;
         private readonly IAnnotationSink? _annotations;
 
         internal Run(
             ValidationCore core,
             ValidationIssueCollector collector,
             string? systemId,
+            IResourceResolver? hintResolver,
             CancellationToken cancellationToken,
             IAnnotationSink? annotations = null
         )
@@ -240,8 +284,14 @@ internal sealed class ValidationCore : IValidationCore
             _collector = collector;
             _systemId = systemId;
             _cancellationToken = cancellationToken;
+            _hintResolver = hintResolver;
             _annotations = annotations;
+            SkipMalformedHints = core._skipMalformedHints;
         }
+
+        internal bool SkipMalformedHints { get; set; }
+
+        internal bool LaxRoot { get; set; }
 
         internal void Pump<TReader>(TReader reader)
             where TReader : IXmlReader, IXmlPositionSource
@@ -318,16 +368,16 @@ internal sealed class ValidationCore : IValidationCore
         {
             var entities = _core._needsEntities ? new EntityListener(_core._assessor) : null;
             var reporter = new XsdIssueReporter(_collector);
-            var hints = _core._hintResolver is null
+            var hints = _hintResolver is null
                 ? null
                 : new SchemaLocationHints(
                     _core._version,
-                    _core._hintResolver,
+                    _hintResolver,
                     _core._limits,
                     reporter,
                     _systemId,
                     _cancellationToken,
-                    _core._skipMalformedHints
+                    SkipMalformedHints
                 );
             var validator = new StreamingValidator(
                 _core._model,
@@ -346,7 +396,9 @@ internal sealed class ValidationCore : IValidationCore
                 RecordSchemaErrors = _core.Psvi,
                 AcceptXmlnsQNamePrefix = _core._acceptXmlnsQNamePrefix,
                 AcceptRootWithoutDeclaration = _core._acceptRootWithoutDeclaration,
+                LaxRoot = LaxRoot,
                 IgnoreXsiInIdentityFields = _core._ignoreXsiInIdentityFields,
+                RejectListValueInEnumeration = _core._rejectListValueInEnumeration,
             };
 
             return new SessionSink(validator, _cancellationToken);

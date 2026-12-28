@@ -46,4 +46,12 @@ internal abstract class XdmFunction
 
     /// <summary>Gets the depth of the tree that a call evaluates, the evaluation recursing once per level; zero for a function that evaluates no tree of its own.</summary>
     internal virtual int BodyDepth => 0;
+
+    /// <summary>Determines whether this function item and another one are recognizably equivalent (Data Model 4.0, function equivalence), the test of <c>fn:deep-equal</c> for function items that are neither maps nor arrays.</summary>
+    /// <param name="other">The other function item, which is not the same instance.</param>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="depth">The nesting depth of the comparison.</param>
+    /// <returns><see langword="true"/> when the processor recognizes the two as equivalent; the default recognizes none.</returns>
+    internal virtual bool IsRecognizablyEquivalent(XdmFunction other, XPathEvaluationContext context, int depth) =>
+        false;
 }

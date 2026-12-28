@@ -277,12 +277,16 @@ internal static class ValueConstraintCheck
         IXsdComponent type,
         string value,
         XsdSystemXmlSchemaDeviations deviations
-    )
+    ) =>
+        (deviations & XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration) != 0
+        && type is SimpleTypeDefinition definition
+        && IsUnmatchedByBaseline(definition, value.AsSpan());
+
+    // Whether System.Xml.Schema finds no enumerated value of a list type for the value: it has several items, or the items are of a
+    // union type. Shared by the switches RejectListValueConstraintInEnumeration and RejectListValueInEnumeration.
+    internal static bool IsUnmatchedByBaseline(SimpleTypeDefinition type, ReadOnlySpan<char> value)
     {
-        if (
-            (deviations & XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration) == 0
-            || type is not SimpleTypeDefinition { Variety: DatatypeVariety.List, HasEnumeration: true } list
-        )
+        if (type is not { Variety: DatatypeVariety.List, HasEnumeration: true } list)
         {
             return false;
         }
