@@ -88,17 +88,21 @@ internal sealed class XsltFunctionCaller
     /// <param name="arguments">The arguments as evaluated, one sequence each; their number is within the arity range of the function, and the parameters after the last argument take their default values.</param>
     /// <param name="result">The result when the status is <see cref="QueryStatus.Ok"/>.</param>
     /// <param name="callerFocus">The focus of the call, which the default values of the omitted parameters are evaluated with; <see langword="null"/> for the focus of the frame.</param>
+    /// <param name="skipped">The bit set of the optional parameters among the arguments that a keyword call leaves out (XPath 4.0); their places in <paramref name="arguments"/> are ignored and the parameters take their default values.</param>
+    /// <param name="bodyFocus">The focus of the body, <see langword="null"/> for none.</param>
     /// <returns><see cref="QueryStatus.Problem"/> when a conversion, the body, or a limit failed; the problem is read with <see cref="GetProblem"/>.</returns>
     /// <exception cref="OperationCanceledException">The token of the caller is canceled.</exception>
     internal QueryStatus TryCall(
         XsltFunctionComponent function,
         ReadOnlySpan<XdmSequence> arguments,
         out XdmSequence result,
-        QueryFocus? callerFocus = null
+        QueryFocus? callerFocus = null,
+        ulong skipped = 0,
+        QueryFocus? bodyFocus = null
     )
     {
         var entries = _depth.Entries;
-        var status = TryCallCore(function, arguments, out result, callerFocus);
+        var status = TryCallCore(function, arguments, out result, callerFocus, skipped, bodyFocus);
         if (status == QueryStatus.Problem && _depth.Entries != entries)
         {
             _depth.NoteFailure();
@@ -111,7 +115,9 @@ internal sealed class XsltFunctionCaller
         XsltFunctionComponent function,
         ReadOnlySpan<XdmSequence> arguments,
         out XdmSequence result,
-        QueryFocus? callerFocus
+        QueryFocus? callerFocus,
+        ulong skipped,
+        QueryFocus? bodyFocus
     )
     {
         ArgumentNullException.ThrowIfNull(function);
@@ -156,12 +162,14 @@ internal sealed class XsltFunctionCaller
 
             _run.EnterFunction();
             entered = true;
-            var status = Bind(function, arguments, defaultFocus);
+            var status = Bind(function, arguments, defaultFocus, skipped);
             if (status != QueryStatus.Ok)
             {
                 return status;
             }
 
+            // Only the constraint of a record type has a focus in its body: the candidate record.
+            _frame.Focus = bodyFocus ?? XsltFunctionFocus.None;
             var sink = SinkForDepth();
             if (function.Body.TryExecute(_frame, sink) == QueryStatus.Problem)
             {
@@ -217,14 +225,26 @@ internal sealed class XsltFunctionCaller
     private QueryStatus Bind(
         XsltFunctionComponent function,
         ReadOnlySpan<XdmSequence> arguments,
-        QueryFocus callerFocus
+        QueryFocus callerFocus,
+        ulong skipped
     )
     {
         for (var i = 0; i < arguments.Length; i++)
         {
+            if ((skipped & (1UL << i)) != 0)
+            {
+                var defaulted = BindDefault(function, i, callerFocus);
+                if (defaulted != QueryStatus.Ok)
+                {
+                    return defaulted;
+                }
+
+                continue;
+            }
+
             var parameter = function.Parameters[i];
             var value = arguments[i];
-            if (parameter.Type is { } type && !type.TryConvert(in arguments[i], out value, out var diagnostic))
+            if (parameter.Type is { } type && !type.TryConvert(in arguments[i], out value, out var diagnostic, _run))
             {
                 return Fail(
                     new SchematronProblem(
@@ -248,40 +268,51 @@ internal sealed class XsltFunctionCaller
     // (XSLT 4.0 draft, "Parameters"); it is converted to the type of the parameter, which is a type error for an empty value that the type does not allow.
     private QueryStatus BindDefaults(XsltFunctionComponent function, int supplied, QueryFocus callerFocus)
     {
+        for (var i = supplied; i < function.Arity; i++)
+        {
+            var status = BindDefault(function, i, callerFocus);
+            if (status != QueryStatus.Ok)
+            {
+                return status;
+            }
+        }
+
+        return QueryStatus.Ok;
+    }
+
+    private QueryStatus BindDefault(XsltFunctionComponent function, int index, QueryFocus callerFocus)
+    {
         _frame.Focus = callerFocus;
         try
         {
-            for (var i = supplied; i < function.Arity; i++)
+            var parameter = function.Parameters[index];
+            if (parameter.Default is null)
             {
-                var parameter = function.Parameters[i];
-                if (parameter.Default is null)
-                {
-                    _run.SetValue(parameter.Slot, XdmSequence.Empty);
-                }
-                else if (parameter.Default.TryExecute(_frame, SinkForDepth()) == QueryStatus.Problem)
-                {
-                    return FailInRun();
-                }
-
-                if (!_run.TryGetValue(parameter.Slot, out var value))
-                {
-                    value = XdmSequence.Empty;
-                }
-
-                if (parameter.Type is { } type && !type.TryConvert(in value, out value, out var diagnostic))
-                {
-                    return Fail(
-                        new SchematronProblem(
-                            SchematronDiagnosticCodes.EvaluationFailed,
-                            $"The default value of the parameter '{parameter.Name}' of the function '{function.DisplayName}' does not match the required type '{type.Text}' (XTTE0790): {diagnostic.Message}",
-                            function.Location,
-                            diagnostic.Code
-                        )
-                    );
-                }
-
-                _run.SetValue(parameter.Slot, in value);
+                _run.SetValue(parameter.Slot, XdmSequence.Empty);
             }
+            else if (parameter.Default.TryExecute(_frame, SinkForDepth()) == QueryStatus.Problem)
+            {
+                return FailInRun();
+            }
+
+            if (!_run.TryGetValue(parameter.Slot, out var value))
+            {
+                value = XdmSequence.Empty;
+            }
+
+            if (parameter.Type is { } type && !type.TryConvert(in value, out value, out var diagnostic, _run))
+            {
+                return Fail(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.EvaluationFailed,
+                        $"The default value of the parameter '{parameter.Name}' of the function '{function.DisplayName}' does not match the required type '{type.Text}' (XTTE0790): {diagnostic.Message}",
+                        function.Location,
+                        diagnostic.Code
+                    )
+                );
+            }
+
+            _run.SetValue(parameter.Slot, in value);
         }
         finally
         {
@@ -294,7 +325,7 @@ internal sealed class XsltFunctionCaller
     private QueryStatus Convert(XsltFunctionComponent function, XdmSequence value, out XdmSequence result)
     {
         result = value;
-        if (function.ResultType is { } type && !type.TryConvert(in value, out result, out var diagnostic))
+        if (function.ResultType is { } type && !type.TryConvert(in value, out result, out var diagnostic, _run))
         {
             return Fail(
                 new SchematronProblem(

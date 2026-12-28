@@ -12,6 +12,7 @@ internal sealed class XsltFunctionTableBuilder
 {
     private readonly Dictionary<(string Owner, XPathQName Name), List<Entry>> _byName = [];
     private int _count;
+    private int _slotEnd;
 
     /// <summary>Adds a function.</summary>
     /// <param name="function">The function.</param>
@@ -92,6 +93,10 @@ internal sealed class XsltFunctionTableBuilder
         return true;
     }
 
+    /// <summary>Keeps the slots below <paramref name="slotEnd"/> free for a body that is called but is no function of the table, the initial value of a record field.</summary>
+    /// <param name="slotEnd">The first slot above the body.</param>
+    internal void Reserve(int slotEnd) => _slotEnd = Math.Max(_slotEnd, slotEnd);
+
     /// <summary>Creates the table from a copy of the functions added so far.</summary>
     /// <returns>The table.</returns>
     internal XsltFunctionTable Build()
@@ -108,7 +113,7 @@ internal sealed class XsltFunctionTableBuilder
             byName.Add(pair.Key, functions);
         }
 
-        return new XsltFunctionTable(byName, _count);
+        return new XsltFunctionTable(byName, _count, _slotEnd);
     }
 
     private static bool Overlaps(XsltFunctionComponent left, XsltFunctionComponent right) =>

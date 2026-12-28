@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
@@ -356,7 +357,7 @@ public readonly struct XdmItem : IEquatable<XdmItem>
     /// <returns><see langword="true"/> when the item is an <c>xs:dateTime</c>, <c>xs:date</c>, or <c>xs:time</c>.</returns>
     public bool TryGetDateTime(out XsdDateTime value)
     {
-        var found = Kind is XdmItemKind.DateTime or XdmItemKind.Date or XdmItemKind.Time;
+        var found = Kind is XdmItemKind.DateTime or XdmItemKind.Date or XdmItemKind.Time && !IsBeyondCap;
         value = found ? (XsdDateTime)_reference! : default;
         return found;
     }
@@ -366,7 +367,9 @@ public readonly struct XdmItem : IEquatable<XdmItem>
     /// <returns><see langword="true"/> when the item is an <c>xs:duration</c>, <c>xs:yearMonthDuration</c>, or <c>xs:dayTimeDuration</c>.</returns>
     public bool TryGetDuration(out XsdDuration value)
     {
-        var found = Kind is XdmItemKind.Duration or XdmItemKind.YearMonthDuration or XdmItemKind.DayTimeDuration;
+        var found =
+            Kind is XdmItemKind.Duration or XdmItemKind.YearMonthDuration or XdmItemKind.DayTimeDuration
+            && !IsBeyondCap;
         value = found ? (XsdDuration)_reference! : default;
         return found;
     }
@@ -375,6 +378,81 @@ public readonly struct XdmItem : IEquatable<XdmItem>
     /// <param name="value">The value, <see langword="default"/> unless the item is one of them.</param>
     /// <returns><see langword="true"/> when the item is an <c>xs:dateTime</c>, <c>xs:date</c>, <c>xs:time</c>, or a Gregorian type.</returns>
     internal bool TryGetTemporal(out XsdDateTime value)
+    {
+        ThrowIfBeyondCap();
+        var found = Kind is >= XdmItemKind.DateTime and <= XdmItemKind.GMonth;
+        value = found ? (XsdDateTime)_reference! : default;
+        return found;
+    }
+
+    // An unbounded temporal value (opt-in of the static context) is boxed as the big type only beyond the cap.
+    internal bool IsBeyondCap => _reference is XsdBigDateTime or XsdBigDuration;
+
+    // The limit of the operations that have no unbounded form yet.
+    internal void ThrowIfBeyondCap()
+    {
+        if (IsBeyondCap)
+        {
+            throw XPathErrors.Exception(
+                _reference is XsdBigDuration ? XPathErrorCodes.FODT0002 : XPathErrorCodes.FODT0001
+            );
+        }
+    }
+
+    internal static XdmItem FromBigTemporal(in XsdBigDateTime value)
+    {
+        var item = FromTemporal(value.Reduced);
+        return value.Cycles.IsZero ? item : new(item.Kind, item.TypeId, 0, value);
+    }
+
+    internal static XdmItem FromBigDuration(in XsdBigDuration value, DurationKind kind)
+    {
+        if (BigInteger.Abs(value.Months) <= 99_999_999_999_999_999)
+        {
+            return FromDuration(new XsdDuration((long)value.Months, value.Seconds), kind);
+        }
+
+        var item = FromDuration(default, kind);
+        return new(item.Kind, item.TypeId, 0, value);
+    }
+
+    // A temporal value of either width.
+    internal bool TryGetBigTemporal(out XsdBigDateTime value)
+    {
+        if (_reference is XsdBigDateTime big)
+        {
+            value = big;
+            return true;
+        }
+
+        var found = TryGetCappedTemporal(out var capped);
+        value = found ? XsdBigDateTime.Normalize(capped, capped.Year) : default;
+        return found;
+    }
+
+    // The months and seconds of a duration of either width.
+    internal bool TryGetBigDuration(out BigInteger months, out XsdDecimal seconds)
+    {
+        if (_reference is XsdBigDuration big)
+        {
+            (months, seconds) = (big.Months, big.Seconds);
+            return true;
+        }
+
+        var found = TryGetDuration(out var capped);
+        (months, seconds) = (capped.Months, capped.Seconds);
+        return found;
+    }
+
+    internal string? FormatBeyondCap(DurationKind kind) =>
+        _reference switch
+        {
+            XsdBigDateTime moment => moment.ToString(),
+            XsdBigDuration duration => duration.ToString(kind),
+            _ => null,
+        };
+
+    private bool TryGetCappedTemporal(out XsdDateTime value)
     {
         var found = Kind is >= XdmItemKind.DateTime and <= XdmItemKind.GMonth;
         value = found ? (XsdDateTime)_reference! : default;

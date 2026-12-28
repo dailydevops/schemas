@@ -33,7 +33,7 @@ The ternary `C ?? T !! E` is parsed under `V40` but is not a production of the p
 | `XPath` | gap | `declare namespace a = 'u'; 1` | failing test described in #2844 |
 | `NamespaceDecl` | gap | `declare namespace a = 'u'; 1` | failing test described in #2844 |
 | `DefaultElementNamespaceDecl` | gap | `declare default element namespace 'u'; 1` | failing test described in #2844 |
-| `Constant` | out of scope |  | used only by XQuery annotations and XSLT patterns, not reachable from an XPath expression |
+| `Constant` | supported | `$x instance of jnode(true())` | `Syntax/V40/XPath40JNodeTypeParserTests.cs`; the key selector of `JNodeType` accepts a string, numeric, boolean, or QName literal |
 | `FunctionSignature` | supported | `fn($a as xs:integer) as xs:integer { $a }` | `Syntax/V40/XPath40FocusFunctionTests.cs` |
 | `ParamList` | supported | `fn($a as xs:integer) as xs:integer { $a }` | `Syntax/V40/XPath40FocusFunctionTests.cs` |
 | `FunctionBody` | supported | `fn { 1 }` | `Syntax/V40/XPath40FocusFunctionTests.cs` |

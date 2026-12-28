@@ -57,6 +57,22 @@ internal abstract class XPathFunction : XPathHostFunction
         }
     }
 
+    /// <summary>
+    /// Gets the parameters of the full signature of a function that a call may name by keyword arguments (XPath 4.0), in order, or
+    /// <see langword="null"/> for a function that knows no parameter names. The names are internal, so the public contract does not change.
+    /// </summary>
+    internal virtual IReadOnlyList<KeywordParameter>? KeywordParameters => null;
+
+    /// <summary>Creates the function that a keyword call binds: <paramref name="arity"/> parameters, of which the ones in <paramref name="skipped"/> take their default values.</summary>
+    /// <param name="arity">The number of parameters the call reaches, the position of the last named one included.</param>
+    /// <param name="skipped">The bit set of the optional parameters, below <paramref name="arity"/>, that the call leaves out.</param>
+    /// <returns>The function, which takes one argument for each parameter that is not skipped.</returns>
+    internal virtual XPathFunction BindKeywordCall(int arity, ulong skipped) =>
+        throw new NotSupportedException("The function knows no parameter names.");
+
+    /// <summary>Gets a value indicating whether the function is the constructor of a labeled record type of the host, which a call may give keyword arguments (XPath 4.0).</summary>
+    internal bool IsRecordConstructor { get; private protected set; }
+
     /// <summary>Gets the collations that a call of this function can name; a function that the registry bound to a static context holds its collations.</summary>
     internal CollationScope Collations { get; private protected set; } = CollationScope.Default;
 
@@ -194,7 +210,8 @@ internal abstract class XPathFunction : XPathHostFunction
                     arguments[i],
                     ParameterTypeAt(i),
                     context.Annotations,
-                    context.Limits
+                    context.Limits,
+                    context
                 );
             }
 
@@ -223,7 +240,8 @@ internal abstract class XPathFunction : XPathHostFunction
                 arguments[i],
                 ParameterTypeAt(i),
                 context.Annotations,
-                context.Limits
+                context.Limits,
+                context
             );
         }
 

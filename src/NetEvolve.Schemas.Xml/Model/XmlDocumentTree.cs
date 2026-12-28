@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Model;
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -605,12 +606,37 @@ public sealed class XmlDocumentTree : XmlTree
     {
         if (UriReference.IsAbsolute(value))
         {
-            // Usable when System.Uri accepts it; one beyond its length limit is kept as written.
-            return value.Length > 65000 || UriReference.TryCreateAbsolute(value) is not null ? value : baseUri;
+            // A value that starts with a scheme is kept as written, also when System.Uri rejects it (a backslash, an unbalanced bracket):
+            // Functions and Operators 1.0, 14.5 allow the value unchanged or the empty sequence, never the base of the parent.
+            return value;
         }
 
-        return UriReference.IsAbsolute(baseUri) ? UriReference.Resolve(value, baseUri).Uri ?? baseUri : baseUri;
+        if (!UriReference.IsAbsolute(baseUri))
+        {
+            return baseUri;
+        }
+
+        // A percent sign that starts no escape ("%gg") is escaped as "%25", as an escape of a disallowed character would be (Functions and Operators 1.0, 14.5).
+        // A value that still cannot be resolved, or an unusable base, gives the base of the parent.
+        return UriReference.Resolve(EscapeStrayPercents(value), baseUri).Uri ?? baseUri;
     }
+
+    // The value with every percent sign that is not followed by two hexadecimal digits written as "%25".
+    private static string EscapeStrayPercents(string value)
+    {
+        var builder = new StringBuilder(value.Length + 8);
+        for (var i = 0; i < value.Length; i++)
+        {
+            _ =
+                value[i] == '%' && !(i + 2 < value.Length && IsHex(value[i + 1]) && IsHex(value[i + 2]))
+                    ? builder.Append("%25")
+                    : builder.Append(value[i]);
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool IsHex(char c) => c is (>= '0' and <= '9') or (>= 'a' and <= 'f') or (>= 'A' and <= 'F');
 
     private XmlNodeKind KindOf(int index) => (XmlNodeKind)(_kinds[index] & KindMask);
 

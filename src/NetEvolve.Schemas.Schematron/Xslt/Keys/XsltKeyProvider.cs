@@ -327,7 +327,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
             }
         }
 
-        return XdmSequence.Create(items.ToArray());
+        return XdmSequence.FromOwnedArray(items.ToArray());
     }
 
     private QueryStatus TryBuild(

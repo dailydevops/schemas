@@ -13,6 +13,7 @@ using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Documents;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// The document pool of one evaluation context, or of one run when the host assigns it to every context (XPath 2.0, 2.1.2, available documents; Functions and Operators 1.0, 15.5.4): the same
@@ -34,6 +35,7 @@ internal sealed class DocumentPool
     private readonly Dictionary<string, XmlDocumentTree?> _documents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (string? Text, XPathErrorCode Error)> _texts = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ReadOnlyMemory<byte>?> _contents = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _invalid = new(StringComparer.Ordinal);
     private int _requests;
     private int _limit = ValidationLimits.Default.MaxExternalResources;
 
@@ -111,8 +113,34 @@ internal sealed class DocumentPool
         string absolute,
         XmlReaderOptions options,
         XPathDocumentLoadOptions loadOptions
+    ) => GetDocument(resolver, reference, baseUri, absolute, options, loadOptions, null, CancellationToken.None, out _);
+
+    /// <summary>Gets the document of an absolute URI under the options of the load, validating it when the options ask for it.</summary>
+    /// <param name="resolver">The resolver of the context.</param>
+    /// <param name="reference">The reference as written.</param>
+    /// <param name="baseUri">The base URI that the reference was resolved against, <see langword="null"/> for none.</param>
+    /// <param name="absolute">The absolute URI.</param>
+    /// <param name="options">The reader options.</param>
+    /// <param name="loadOptions">The options of the load.</param>
+    /// <param name="validator">The validator, <see langword="null"/> only when the options skip validation.</param>
+    /// <param name="cancellationToken">The token of the evaluation.</param>
+    /// <param name="invalid"><see langword="true"/> when the result is <see langword="null"/> because the document is not valid; a pooled failure stays so.</param>
+    /// <returns>The document, <see langword="null"/> when the load failed.</returns>
+    /// <exception cref="ArgumentNullException">An argument that is not optional is <see langword="null"/>.</exception>
+    internal XmlDocumentTree? GetDocument(
+        IXPathResourceResolver resolver,
+        string reference,
+        string? baseUri,
+        string absolute,
+        XmlReaderOptions options,
+        XPathDocumentLoadOptions loadOptions,
+        IXPathDocumentValidator? validator,
+        CancellationToken cancellationToken,
+        out bool invalid
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        invalid = false;
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(reference);
         ArgumentNullException.ThrowIfNull(absolute);
@@ -128,6 +156,7 @@ internal sealed class DocumentPool
 
         if (_documents.TryGetValue(key, out var pooled))
         {
+            invalid = _invalid.Contains(key);
             return pooled;
         }
 
@@ -148,8 +177,44 @@ internal sealed class DocumentPool
             };
         }
 
+        if (loaded is not null && loadOptions.XsdValidation != XPathSchemaValidation.Skip)
+        {
+            loaded = Validate(loaded, resolver, loadOptions, validator!, cancellationToken);
+            invalid = loaded is null;
+            if (invalid)
+            {
+                _ = _invalid.Add(key);
+            }
+        }
+
         _documents[key] = loaded;
         return loaded;
+    }
+
+    private XmlDocumentTree? Validate(
+        XmlDocumentTree document,
+        IXPathResourceResolver resolver,
+        XPathDocumentLoadOptions loadOptions,
+        IXPathDocumentValidator validator,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Schema location hints are external resources: the same rule as for the targets of XInclude.
+        IResourceResolver? hints =
+            !loadOptions.UseXsiSchemaLocation ? null
+            : loadOptions.TrustExternal
+                ? new DocumentInclusion.CountingResolver(resolver, loadOptions, TryReserveRequest)
+            : DenyAllResourceResolver.Instance;
+        var validated = validator.Validate(document, loadOptions, hints, cancellationToken);
+        if (validated is null)
+        {
+            return null;
+        }
+
+        ValidatedTreeAnnotationSource.Register(validated);
+        return validated.Document;
     }
 
     /// <summary>Gets the text of an absolute URI under an encoding, loading and decoding it through the resolver on first use.</summary>

@@ -7,6 +7,7 @@ using System.Text;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Construction.DirectOther;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Syntax;
 using NetEvolve.Schemas.XQuery.Syntax.Lexer;
@@ -19,7 +20,7 @@ using NetEvolve.Schemas.XQuery.Syntax.Lexer;
 /// <remarks>
 /// A malformed constructor is the error XPST0003, and the depth of the nesting is bounded (<see cref="MaxElementDepth"/> for elements, the parser limit
 /// for the expressions inside), so unbalanced or hostile input never overflows the stack. Direct comments, processing instructions, and CDATA sections
-/// belong to #2800; until then <c>&lt;!</c> and <c>&lt;?</c> in content are XPST0003.
+/// are read by <see cref="DirectOther.DirectOtherScanner"/>; any other <c>&lt;!</c> or <c>&lt;?</c> in content is XPST0003.
 /// </remarks>
 internal static class DirectConstructorScanner
 {
@@ -286,6 +287,22 @@ internal static class DirectConstructorScanner
                         return;
                     }
 
+                    if (DirectOtherScanner.StartsCdata(text, position))
+                    {
+                        // A CDATA section joins the adjacent text; whitespace inside it is never boundary whitespace (3.7.1.6).
+                        DirectOtherScanner.ReadCdata(text, ref position, literal);
+                        hasReference = true;
+                        break;
+                    }
+
+                    if (DirectOtherScanner.StartsConstructor(text, position))
+                    {
+                        Flush(content, literal, !hasReference);
+                        hasReference = false;
+                        content.Add(DirectPart.FromElement(DirectOtherScanner.Read(text, ref position)));
+                        break;
+                    }
+
                     if (position + 1 < text.Length && XmlNames.IsNCNameStart(text[position + 1]))
                     {
                         Flush(content, literal, !hasReference);
@@ -439,7 +456,7 @@ internal static class DirectConstructorScanner
     }
 
     // A literal character; it must be a character of XML, and a surrogate must be part of a pair.
-    private static void AppendCharacter(ReadOnlySpan<char> text, ref int position, StringBuilder literal)
+    internal static void AppendCharacter(ReadOnlySpan<char> text, ref int position, StringBuilder literal)
     {
         var c = text[position];
         if (char.IsHighSurrogate(c))
@@ -521,6 +538,6 @@ internal static class DirectConstructorScanner
         }
     }
 
-    private static XPathException Syntax(string message, int offset) =>
+    internal static XPathException Syntax(string message, int offset) =>
         XQueryErrors.CreateException(XQueryErrorCodes.Syntax, message, offset, 1);
 }

@@ -54,7 +54,9 @@ internal static class TemporalArithmetic
     /// <returns>The moment moved by the duration, of the type of the moment.</returns>
     /// <exception cref="XPathException">The year of the result has more than 17 digits (FODT0001), or the operands are not a moment and a duration (XPTY0004).</exception>
     public static XdmItem AddToMoment(in XdmItem left, in XdmItem right) =>
-        left.TryGetDateTime(out _) ? MoveMoment(in left, in right, false) : MoveMoment(in right, in left, false);
+        left.Kind is XdmItemKind.DateTime or XdmItemKind.Date or XdmItemKind.Time
+            ? MoveMoment(in left, in right, false)
+            : MoveMoment(in right, in left, false);
 
     /// <summary>Subtracts a duration from a date, a time, or a dateTime.</summary>
     /// <param name="left">The moment.</param>
@@ -113,6 +115,8 @@ internal static class TemporalArithmetic
     /// <exception cref="XPathException">The divisor is zero (FOAR0001), or the quotient overflows (FOAR0002), or an operand is no duration (XPTY0004).</exception>
     public static XdmItem DivideDurations(in XdmItem left, in XdmItem right)
     {
+        left.ThrowIfBeyondCap();
+        right.ThrowIfBeyondCap();
         if (!left.TryGetDuration(out var a) || !right.TryGetDuration(out var b))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -134,6 +138,8 @@ internal static class TemporalArithmetic
 
     private static XdmItem Combine(in XdmItem left, in XdmItem right, bool subtract)
     {
+        left.ThrowIfBeyondCap();
+        right.ThrowIfBeyondCap();
         if (!left.TryGetDuration(out var a) || !right.TryGetDuration(out var b))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -159,6 +165,8 @@ internal static class TemporalArithmetic
 
     private static XdmItem MoveMoment(in XdmItem moment, in XdmItem duration, bool subtract)
     {
+        moment.ThrowIfBeyondCap();
+        duration.ThrowIfBeyondCap();
         if (!moment.TryGetDateTime(out var value) || !duration.TryGetDuration(out var span))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -178,6 +186,7 @@ internal static class TemporalArithmetic
 
     private static XdmItem Scale(in XdmItem duration, in XdmItem number, bool divide)
     {
+        duration.ThrowIfBeyondCap();
         if (!duration.TryGetDuration(out var span) || !NumericPromotion.TryToDouble(in number, out var factor))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);

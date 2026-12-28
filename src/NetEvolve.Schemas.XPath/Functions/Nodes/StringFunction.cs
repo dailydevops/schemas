@@ -25,7 +25,11 @@ internal sealed class StringFunction : NodeFunction
         var text = string.Empty;
         if (invocation.Arguments.Length == 0)
         {
-            text = Of(invocation.Context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002));
+            // XPath 4.0: the empty context value of a pipeline is the empty sequence, whose string is the zero-length string.
+            if (!invocation.Context.ContextValueIsEmpty)
+            {
+                text = Of(invocation.Context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002));
+            }
         }
         else if (!invocation.Arguments[0].IsEmpty)
         {

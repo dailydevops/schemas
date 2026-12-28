@@ -25,7 +25,8 @@ public class JNodePathTests
     private static (CompiledExpression? Compiled, XPathDiagnostic Diagnostic) Compile(
         string query,
         XPathVersion version,
-        string? defaultElementNamespace = null
+        string? defaultElementNamespace = null,
+        bool staticTyping = false
     )
     {
         if (!XPathParser.TryParse(query.AsSpan(), version, out var syntax, out var diagnostic))
@@ -36,6 +37,7 @@ public class JNodePathTests
         var builder = XPathStaticContext
             .Default.ToBuilder()
             .WithVersion(version)
+            .WithStaticTyping(staticTyping)
             .WithNamespace("fn", FnNamespace)
             .WithNamespace("map", "http://www.w3.org/2005/xpath-functions/map")
             .WithNamespace("array", "http://www.w3.org/2005/xpath-functions/array")
@@ -261,6 +263,12 @@ public class JNodePathTests
     [Test]
     // jnode(...) as a node test selects the JNodes that match the type; xnode() matches none.
     [Arguments(M + "/jnode('a') ! jvalue()", "1")]
+    [Arguments("map { true(): 1, false(): 2, 'a': 3 }/jnode(true()) ! jvalue()", "1")]
+    [Arguments("map { true(): 1, false(): 2, 'a': 3 }/jnode(false(), xs:integer) ! jvalue()", "2")]
+    [Arguments("count(map { true(): 1, 'true': 2 }/jnode(true()))", "1")]
+    [Arguments("map { #a: 1, 'a': 2, #p:b: 3 }/jnode(#a) ! jvalue()", "1")]
+    [Arguments("map { #a: 1, 'a': 2, #p:b: 3 }/jnode(#Q{urn:p}b) ! jvalue()", "3")]
+    [Arguments("map { #a: 1, 'a': 2 }/jnode(#c) ! jvalue()", "")]
     [Arguments(M + "/jnode(*, map(*)) ! jkey()", "b")]
     [Arguments(M + "/child::jnode(a, xs:integer) ! jvalue()", "1")]
     [Arguments(M + "/jnode() ! jkey()", "a|b|e")]
@@ -538,5 +546,48 @@ public class JNodePathTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(Code(query)).IsEqualTo(code);
+    }
+
+    // Static typing must not infer XNodes for a step that may start at a JNode (#3159). Only compiled: the lookup operator on a
+    // JNode is evaluated by #3147.
+    [Test]
+    [Arguments("(jtree([ map { 'a': 1 } ])/child::*)?a")]
+    [Arguments("(jtree([ map { 'a': 1 } ])/*)?a")]
+    [Arguments("(jtree(map { 'a': map { 'b': 1 } })/a)?b")]
+    [Arguments("(jtree([ map { 'a': 1 } ])/descendant::node())?a")]
+    [Arguments("(jtree([ map { 'a': 1 } ])//*[?a])?a")]
+    [Arguments("(jtree([ map { 'a': 1 } ])/child::*/self::node())?a")]
+    [Arguments("(jtree([ map { 'a': 1 } ])/child::*/a/parent::*)?a")]
+    [Arguments("(jtree([ map { 'a': 1 } ])/child::*/a/ancestor::node())?a")]
+    [Arguments("jtree([ map { 'a': 1 } ])/child::* ! (/)?a")]
+    [Arguments("jtree([ map { 'a': 1 } ])/child::* ! (/child::*)?a")]
+    public async Task Compile_StaticTyping_StepFromJNode_IsNotTypedAsXNodes(string query)
+    {
+        var (compiled, diagnostic) = Compile(query, XPathVersion.V40, staticTyping: true);
+
+        await Assert.That(diagnostic.QName.LocalName).IsNullOrEmpty();
+        await Assert.That(compiled).IsNotNull();
+    }
+
+    // A path step turns a map or an array into the root of a tree of JNodes, so static typing must accept it as a step source.
+    [Test]
+    [Arguments("[ 1 ]/child::* ! jvalue()", "1")]
+    [Arguments("map { 'a': 1 }/a ! jvalue()", "1")]
+    [Arguments("map { 'a': 1 } ! a ! jvalue()", "1")]
+    [Arguments("[ 1 ] ! child::* ! jvalue()", "1")]
+    [Arguments("map { 'a': map { 'b': 2 } }/a/b ! jvalue()", "2")]
+    [Arguments("map { 'a': 1 }/(/a) ! jvalue()", "1")]
+    [Arguments("(map { 'a': 1 }, [ 2 ])/child::* ! jvalue()", "1|2")]
+    [Arguments("count([ 1 ] ! (/))", "1")]
+    public async Task Evaluate_StepFromAMapOrAnArray_IsTheSameWithStaticTyping(string query, string expected)
+    {
+        foreach (var staticTyping in new[] { false, true })
+        {
+            var (compiled, diagnostic) = Compile(query, XPathVersion.V40, staticTyping: staticTyping);
+            await Assert.That(diagnostic.QName.LocalName).IsNullOrEmpty();
+
+            using var context = new XPathEvaluationContext();
+            await Assert.That(Delta3Harness.Show(compiled!.Evaluate(context))).IsEqualTo(expected);
+        }
     }
 }

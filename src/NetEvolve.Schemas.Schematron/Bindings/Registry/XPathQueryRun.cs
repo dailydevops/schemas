@@ -254,7 +254,7 @@ internal sealed class XPathQueryRun
 
         if (query.TypeCheck is { } check)
         {
-            if (!check.TryConvert(in sequence, out sequence))
+            if (!check.TryConvert(in sequence, out sequence, Begin(default)))
             {
                 _problem = new SchematronProblem(
                     SchematronDiagnosticCodes.LetType,
@@ -292,7 +292,7 @@ internal sealed class XPathQueryRun
         ArgumentNullException.ThrowIfNull(constraint);
 
         var query = Cast(typeSource);
-        if (query.TypeCheck is not { } check || !check.TryConvert(in value, out var converted))
+        if (query.TypeCheck is not { } check || !check.TryConvert(in value, out var converted, Begin(default)))
         {
             _problem = new SchematronProblem(
                 SchematronDiagnosticCodes.LetType,
@@ -598,6 +598,7 @@ internal sealed class XPathQueryRun
     // The host slots that every evaluation of the run starts with; the public reset clears them, so they are set again after it.
     private void Prepare(XPathEvaluationContext context)
     {
+        context.DefaultLanguage = _resources.DefaultLanguage;
         context.Host.DecimalFormats = _decimalFormats ?? NoDecimalFormats.Instance;
         context.Host.HostState = _functions;
         context.Host.Keys = _keys;

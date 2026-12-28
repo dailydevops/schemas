@@ -18,6 +18,11 @@ public class XPath40JNodeTypeParserTests
     [Arguments("$x instance of jnode(3)", "JNodeType<KeySelector=Constant>(IntegerLiteral<Lexeme=3>)")]
     [Arguments("$x instance of jnode(-3)", "JNodeType<KeySelector=Constant>(IntegerLiteral<Lexeme=-3>")]
     [Arguments("$x instance of jnode(1.5)", "JNodeType<KeySelector=Constant>(DecimalLiteral")]
+    [Arguments("$x instance of jnode(true())", "JNodeType<KeySelector=Constant>(FunctionCall")]
+    [Arguments("$x instance of jnode(false(), item())", "JNodeType<KeySelector=Constant>(FunctionCall")]
+    [Arguments("$x instance of jnode(#a)", "JNodeType<KeySelector=Constant>(QNameLiteral")]
+    [Arguments("$x instance of jnode(#p:a, xs:string)", "JNodeType<KeySelector=Constant>(QNameLiteral")]
+    [Arguments("$x instance of jnode(#Q{urn:x}a)", "JNodeType<KeySelector=Constant>(QNameLiteral")]
     [Arguments(
         "$x instance of jnode(k, xs:string)",
         "JNodeType<KeySelector=Constant>(StringLiteral<Value=k> SequenceType"
@@ -78,6 +83,15 @@ public class XPath40JNodeTypeParserTests
     [Arguments("$x instance of jnode((1))")]
     [Arguments("$x instance of jnode(k")]
     [Arguments("$x instance of jnode(p:k)")]
+    [Arguments("$x instance of jnode(true(1))")]
+    [Arguments("$x instance of jnode(not(true()))")]
+    [Arguments("$x instance of jnode(# a)")]
     public async Task Parse_MalformedJNodeType_FailsWithXPST0003(string text) =>
         await Assert.That(Diagnose(text, XPathVersion.V40).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+
+    [Test]
+    [Arguments("$x instance of jnode(true())")]
+    [Arguments("$x instance of jnode(#a)")]
+    public async Task Parse_BooleanAndQNameConstants_InVersion31_FailWithXPST0003(string text) =>
+        await Assert.That(Diagnose(text, XPathVersion.V31).QName).IsEqualTo(XPathErrorCodes.XPST0003);
 }

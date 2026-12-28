@@ -13,10 +13,10 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
-/// The binding for the XPath 2.0 contract, shared by the names <c>xpath2</c>, <c>xslt2</c>, and <c>xslt3</c>, and, with the language version of XPath 3.0 or 3.1, <c>xpath3</c> and <c>xpath31</c> (design #137 AP-25). The
+/// The binding for the XPath 2.0 contract, shared by the names <c>xpath2</c> and <c>xslt2</c>, and, with a later language version, <c>xpath3</c>, <c>xpath31</c>, <c>xslt3</c> (XPath 3.1, #3097), <c>xpath4</c>, and <c>xslt4</c> (design #137 AP-25). The
 /// names <c>xslt</c>, <c>xslt1</c>, and <c>xpath</c> use the same implementation with XPath 1.0 compatibility mode on (SCH-16, #310).
-/// The one difference of <c>xslt3</c> is the picture rules of <c>format-number</c>: its host sets <c>XPathHostRequirements.Xslt30Host</c>, so the
-/// function follows Functions and Operators 3.1 and reads the exponent separator (AP-25 amendment, #836).
+/// The host of <c>xslt3</c> also sets <c>XPathHostRequirements.Xslt30Host</c>, so the
+/// <c>format-number</c> function of an XPath 2.0 context follows Functions and Operators 3.1 and reads the exponent separator (AP-25 amendment, #836).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -33,7 +33,7 @@ using NetEvolve.Schemas.XPath.Types;
 /// an extension the binding has the functions of XPath 2.0 only.
 /// </para>
 /// </remarks>
-internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBinding
+internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBinding, IStaticContextBinding
 {
     // The public code type, not the internal table of the XPath package, which the seam rule keeps out of reach.
     private static readonly XPathErrorCode UndeclaredVariable = new("XPST0008");
@@ -267,6 +267,13 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             : QueryCollations.FirstSupported(StaticContextOf(scope, out _), scope.DefaultCollation);
     }
 
+    /// <inheritdoc />
+    public bool TryGetStaticContext(QueryStaticScope scope, out XPathStaticContext context)
+    {
+        context = StaticContextOf(scope, out _);
+        return true;
+    }
+
     /// <summary>Gets the static context of the expressions in <paramref name="scope"/>, with the host functions of this binding.</summary>
     /// <param name="scope">The compile-time scope.</param>
     /// <param name="activeHost">The slots and flags that the host provides.</param>
@@ -295,6 +302,12 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
     private SharedContext CreateShared(QueryStaticScope scope)
     {
         var statics = CreateBaseContext(scope, _xpath10Compatibility);
+        if (_version is { } version)
+        {
+            // Before the functions and the extension: type-available, function-available, and the as types read the version (#3097).
+            statics = statics.ToBuilder().WithVersion(version).Build();
+        }
+
         var activeHost = XPathEngine.AllSlots;
 
         // The functions come first, so the extension (its function-available) sees them too (#1371).
@@ -417,12 +430,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         ArgumentNullException.ThrowIfNull(scope);
 
         var statics = StaticContextOf(scope, out var activeHost);
-        if (_version is { } version)
-        {
-            // The names xpath3 and xpath31 read every expression in their language version (SCH-21, #378).
-            statics = statics.ToBuilder().WithVersion(version).Build();
-        }
-        else if (kind == QueryExpressionKind.FunctionItem && !_xpath10Compatibility)
+        if (_version is null && kind == QueryExpressionKind.FunctionItem && !_xpath10Compatibility)
         {
             // Inline functions and dynamic calls are XPath 3.0; only this kind reads them, so the other expressions stay XPath 2.0 (#1626).
             statics = statics.ToBuilder().WithVersion(XPathVersion.V31).Build();

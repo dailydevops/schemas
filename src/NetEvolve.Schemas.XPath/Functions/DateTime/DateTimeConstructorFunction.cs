@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.XPath.Functions.DateTime;
+namespace NetEvolve.Schemas.XPath.Functions.DateTime;
 
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.XPath.Api;
@@ -36,7 +36,9 @@ internal sealed class DateTimeConstructorFunction : DateTimeFunction
             return XPathEvaluationStatus.Ok;
         }
 
+        arguments[0][0].ThrowIfBeyondCap();
         _ = arguments[0][0].TryGetDateTime(out var date);
+        arguments[1][0].ThrowIfBeyondCap();
         _ = arguments[1][0].TryGetDateTime(out var time);
         var timezone = date.TimezoneOffsetMinutes;
         if (time.TimezoneOffsetMinutes is { } other)

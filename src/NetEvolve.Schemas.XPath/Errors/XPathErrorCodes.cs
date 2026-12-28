@@ -125,6 +125,7 @@ internal static class XPathErrorCodes
         "FODC0009",
         "Unsupported xsd-validation option of fn:doc or document."
     );
+    internal static readonly XPathErrorCode FODC0014 = Define("FODC0014", "The document is not valid.");
     internal static readonly XPathErrorCode FODT0001 = Define(
         "FODT0001",
         "Overflow or underflow in date or time operation."

@@ -88,7 +88,7 @@ internal sealed class ComputedNodeConstructorNode : ExecutableNode
         using var sink = new NodeConstructionSink(
             names,
             NodeConstructionOptions.Default,
-            context.WorkBudget,
+            context,
             context.Limits.MaxSequenceSize
         );
         switch (_kind)
@@ -132,7 +132,7 @@ internal sealed class ComputedNodeConstructorNode : ExecutableNode
         }
 
         var text = Join(content, context);
-        _ = context.WorkBudget?.Charge(1);
+        context.Charge(1);
         using var builder = new XmlTreeBuilder(names, null, false);
         if (text.Length == 0)
         {

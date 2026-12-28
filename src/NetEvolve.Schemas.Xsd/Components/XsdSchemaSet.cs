@@ -39,6 +39,9 @@ internal sealed class XsdSchemaSet
     /// <summary>Gets the XSD version the set was compiled for.</summary>
     public XsdVersion Version { get; }
 
+    /// <summary>Gets a value indicating whether the set was compiled with the big date, time, and duration types.</summary>
+    internal bool UnboundedTemporal { get; set; }
+
     /// <summary>Gets the number of registered components, those of the parent set included.</summary>
     public int Count { get; }
 
@@ -53,7 +56,7 @@ internal sealed class XsdSchemaSet
     {
         ArgumentNullException.ThrowIfNull(parent);
 
-        return new XsdSchemaSet(Version, _spaces, Count, parent, _namespaces);
+        return new XsdSchemaSet(Version, _spaces, Count, parent, _namespaces) { UnboundedTemporal = UnboundedTemporal };
     }
 
     /// <summary>Tests whether the set, or its parent, has a component in a namespace.</summary>

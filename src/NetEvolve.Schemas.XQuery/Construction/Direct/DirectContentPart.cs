@@ -2,14 +2,14 @@ namespace NetEvolve.Schemas.XQuery.Construction.Direct;
 
 using NetEvolve.Schemas.XPath.Compilation;
 
-/// <summary>A lowered piece of content or of an attribute value: text, an enclosed expression, or a nested element that the parent emits inline.</summary>
+/// <summary>A lowered piece of content or of an attribute value: text, an enclosed expression, or a nested element, comment, or processing instruction that the parent emits inline.</summary>
 internal sealed class DirectContentPart
 {
-    private DirectContentPart(string? text, ExecutableNode? enclosed, DirectElementNode? element)
+    private DirectContentPart(string? text, ExecutableNode? enclosed, DirectNestedNode? nested)
     {
         Text = text;
         Enclosed = enclosed;
-        Element = element;
+        Nested = nested;
     }
 
     /// <summary>Gets the literal text, or <see langword="null"/>.</summary>
@@ -18,8 +18,8 @@ internal sealed class DirectContentPart
     /// <summary>Gets the enclosed expression, or <see langword="null"/>.</summary>
     public ExecutableNode? Enclosed { get; }
 
-    /// <summary>Gets the nested element, or <see langword="null"/>.</summary>
-    public DirectElementNode? Element { get; }
+    /// <summary>Gets the nested node, or <see langword="null"/>.</summary>
+    public DirectNestedNode? Nested { get; }
 
     /// <summary>Creates a part of literal text.</summary>
     /// <param name="text">The text.</param>
@@ -31,8 +31,8 @@ internal sealed class DirectContentPart
     /// <returns>The part.</returns>
     public static DirectContentPart FromEnclosed(ExecutableNode node) => new(null, node, null);
 
-    /// <summary>Creates a part of a nested element.</summary>
-    /// <param name="element">The element.</param>
+    /// <summary>Creates a part of a nested node.</summary>
+    /// <param name="nested">The nested element, comment, or processing instruction.</param>
     /// <returns>The part.</returns>
-    public static DirectContentPart FromElement(DirectElementNode element) => new(null, null, element);
+    public static DirectContentPart FromNested(DirectNestedNode nested) => new(null, null, nested);
 }

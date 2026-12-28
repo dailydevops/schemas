@@ -85,6 +85,76 @@ public class XsdDateTimeFixedFormCharacterizationTests
     }
 
     [Test]
+    [Arguments("2024-05-17T13:45:30.1234567+05:30", 2024L, 5, 17, 13, 45, "30.1234567", 330)]
+    [Arguments("2024-05-17T13:45:30.1234567-05:30", 2024L, 5, 17, 13, 45, "30.1234567", -330)]
+    [Arguments("2024-05-17T13:45:30.1234567Z", 2024L, 5, 17, 13, 45, "30.1234567", 0)]
+    [Arguments("2024-05-17T13:45:30.1234567", 2024L, 5, 17, 13, 45, "30.1234567", null)]
+    [Arguments("2024-05-17T13:45:30.5Z", 2024L, 5, 17, 13, 45, "30.5", 0)]
+    [Arguments("2024-05-17T13:45:30.50Z", 2024L, 5, 17, 13, 45, "30.5", 0)]
+    [Arguments("2024-05-17T13:45:30.000", 2024L, 5, 17, 13, 45, "30", null)]
+    [Arguments("2024-05-17T13:45:00.000+14:00", 2024L, 5, 17, 13, 45, "0", 840)]
+    [Arguments("2024-05-17T13:45:00.001-14:00", 2024L, 5, 17, 13, 45, "0.001", -840)]
+    [Arguments("2024-05-17T13:45:59.999999999+00:00", 2024L, 5, 17, 13, 45, "59.999999999", 0)]
+    [Arguments("2024-05-17T13:45:59.12345678901234567", 2024L, 5, 17, 13, 45, "59.12345678901234567", null)]
+    [Arguments("2024-05-17T13:45:59.123456789012345678Z", 2024L, 5, 17, 13, 45, "59.123456789012345678", 0)]
+    [Arguments("2024-05-17T13:45:59.1234567890123456789Z", 2024L, 5, 17, 13, 45, "59.1234567890123456789", 0)]
+    [Arguments("2024-02-29T00:00:00.0Z", 2024L, 2, 29, 0, 0, "0", 0)]
+    [Arguments("2024-12-31T24:00:00.000", 2025L, 1, 1, 0, 0, "0", null)]
+    public async Task Parse_DateTime_AcceptsFractionForms(
+        string lexical,
+        long year,
+        int month,
+        int day,
+        int hour,
+        int minute,
+        string second,
+        int? offset
+    )
+    {
+        var result = XsdDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
+
+        await Assert.That(result.Success).IsTrue();
+        var value = result.Value;
+        await Assert.That(value.Year).IsEqualTo(year);
+        await Assert.That(value.Month).IsEqualTo(month);
+        await Assert.That(value.Day).IsEqualTo(day);
+        await Assert.That(value.Hour).IsEqualTo(hour);
+        await Assert.That(value.Minute).IsEqualTo(minute);
+        await Assert.That(value.Second.ToString()).IsEqualTo(second);
+        await Assert.That(value.TimezoneOffsetMinutes).IsEqualTo(offset);
+    }
+
+    [Test]
+    [Arguments("2024-05-17T13:45:30.", DatatypeError.InvalidLexicalForm, 20)]
+    [Arguments("2024-05-17T13:45:30.Z", DatatypeError.InvalidLexicalForm, 20)]
+    [Arguments("2024-05-17T13:45:30.1234567+05:3", DatatypeError.InvalidLexicalForm, 31)]
+    [Arguments("2024-05-17T13:45:30.1234567+0530", DatatypeError.InvalidLexicalForm, 30)]
+    [Arguments("2024-05-17T13:45:30.1234567+15:00", DatatypeError.InvalidLexicalForm, 33)]
+    [Arguments("2024-05-17T13:45:30.1234567+05:60", DatatypeError.InvalidLexicalForm, 33)]
+    [Arguments("2024-05-17T13:45:30.1234567z", DatatypeError.InvalidLexicalForm, 27)]
+    [Arguments("2024-05-17T13:45:30.1234567ZZ", DatatypeError.InvalidLexicalForm, 28)]
+    [Arguments("2024-05-17T13:45:30.12a4567", DatatypeError.InvalidLexicalForm, 22)]
+    [Arguments("2024-05-17T13:45:30,1234567", DatatypeError.InvalidLexicalForm, 19)]
+    [Arguments("2024-05-17T13:45:30..5", DatatypeError.InvalidLexicalForm, 20)]
+    [Arguments("2024-05-17T13:45:30.5.5", DatatypeError.InvalidLexicalForm, 21)]
+    [Arguments("2024-05-17T13:45:60.5", DatatypeError.InvalidLexicalForm, 17)]
+    [Arguments("2024-05-17T24:00:00.5", DatatypeError.InvalidLexicalForm, 17)]
+    [Arguments("2024-05-17T24:01:00.0", DatatypeError.InvalidLexicalForm, 17)]
+    [Arguments("2023-02-29T13:45:30.5", DatatypeError.InvalidLexicalForm, 10)]
+    [Arguments("2024-05-17T13:45:30.1234567 ", DatatypeError.InvalidLexicalForm, 27)]
+    public async Task Parse_DateTime_RejectsFractionForms(string lexical, DatatypeError error, int offset)
+    {
+        var result = XsdDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
+        var general = XsdDateTime.ParseGeneral(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
+
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Error).IsEqualTo(error);
+        await Assert.That(result.ErrorOffset).IsEqualTo(offset);
+        await Assert.That(general.Error).IsEqualTo(error);
+        await Assert.That(general.ErrorOffset).IsEqualTo(offset);
+    }
+
+    [Test]
     [Arguments("0000-01-01T00:00:00", XsdVersion.V10, false)]
     [Arguments("0000-01-01T00:00:00", XsdVersion.V11, true)]
     [Arguments("-0001-12-31T24:00:00", XsdVersion.V10, true)]
