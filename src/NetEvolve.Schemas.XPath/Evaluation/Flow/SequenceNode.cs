@@ -34,6 +34,9 @@ internal sealed class SequenceNode : ExecutableNode
         _location = location;
     }
 
+    /// <summary>Gets the operands, for a call that reads them without concatenating them (<c>CallNode</c>).</summary>
+    internal ExecutableNode[] OperandArray => _items;
+
     /// <inheritdoc />
     /// <exception cref="XPathException">The result has more items than the sequence size limit, or an operand raises an error.</exception>
     public override XdmSequence Evaluate(XPathEvaluationContext context)
