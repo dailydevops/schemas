@@ -355,7 +355,7 @@ internal sealed class LabeledRecordType
             {
                 castRecord = nested;
             }
-            else if (IsStructuredCastTarget(itemType))
+            else if (itemType is not null && IsStructuredCastTarget(itemType))
             {
                 typedCast = TypedCastPlan.Create(
                     itemType,
