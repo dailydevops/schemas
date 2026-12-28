@@ -125,6 +125,14 @@ public sealed class XPathEvaluationContext : IDisposable
             throw XPathLimitErrors.WorkBudget(budget.Limit);
         }
 
+        ObserveCancellation(units);
+    }
+
+    /// <summary>Counts units that were charged to the budget elsewhere and checks the token every 1,024 units.</summary>
+    /// <param name="units">The number of units.</param>
+    /// <exception cref="OperationCanceledException">The token is cancelled.</exception>
+    internal void ObserveCancellation(long units)
+    {
         if (CancellationToken.CanBeCanceled)
         {
             _unitsSinceCheck = (int)Math.Min(_unitsSinceCheck + units, int.MaxValue);
@@ -179,6 +187,9 @@ public sealed class XPathEvaluationContext : IDisposable
 
     /// <summary>Gets a value indicating whether a context value, an item or a sequence, is present.</summary>
     internal bool HasContextValue => Focus.Item is not null || Focus.Value is not null;
+
+    /// <summary>Gets a value indicating whether the context value is the empty sequence (a fixed focus over no item).</summary>
+    internal bool ContextValueIsEmpty => Focus.Value is { IsEmpty: true };
 
     /// <summary>Gets the context value as a sequence; <see langword="null"/> when the focus is absent.</summary>
     internal XdmSequence? ContextValue => Focus.Value ?? (Focus.Item is { } item ? XdmSequence.Create(item) : null);

@@ -137,13 +137,8 @@ public class GlobalSelfReferenceTests
     }
 
     [Test]
-    public async Task RecursiveInlineFunction_UnderXslt3_IsStillRejected()
-    {
-        // An inline function is not XPath 2.0, which the xslt3 binding reads in a variable value, so the self-reference never gets this far.
-        var failure = BuildFailure(Schema("xslt3", Depth, "exists($depth)"));
-
-        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
-    }
+    public async Task RecursiveInlineFunction_UnderXslt3_IsTheCircularityError() =>
+        await IsCircular("xslt3", Depth, "exists($depth)", "depth");
 
     [Test]
     public async Task SequenceConstructorOfAFunction_ReadingItself_StaysTheCircularityError() =>

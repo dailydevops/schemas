@@ -277,14 +277,19 @@ internal sealed partial class XsltModuleLinker
                 continue;
             }
 
-            // A static parameter is settled before any body compiles, so its value comes from the select attribute.
-            if (HasBody(with) && XsltGlobalCompile.IsStaticGlobal(parameter.Element))
+            // XTSE3012: a static parameter is settled before any body compiles, so its value comes from the select attribute.
+            if (
+                XsltGlobalCompile.IsStaticGlobal(parameter.Element)
+                && (HasBody(with) || !XsltElementReader.TryGetAttribute(with, "select", out _))
+            )
             {
-                ok = ReportUnsupported(
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"XTSE3012: The xsl:with-param '{written}' of xsl:use-package supplies a static parameter: it needs a select attribute and no sequence constructor.",
                     with,
-                    systemId,
-                    $"The xsl:with-param '{written}' of xsl:use-package with a sequence constructor is not supported for a static parameter: use the select attribute (#2900)."
+                    systemId
                 );
+                ok = false;
                 continue;
             }
 

@@ -48,6 +48,13 @@ internal abstract class NodeFunction : XPathFunction
             return true;
         }
 
+        // XPath 4.0: an empty context value (a pipeline over no item) is the empty sequence, as an empty argument.
+        if (invocation.Context.ContextValueIsEmpty)
+        {
+            node = default;
+            return false;
+        }
+
         var item = invocation.Context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
         return item.TryGetNode(out node) ? true : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
     }

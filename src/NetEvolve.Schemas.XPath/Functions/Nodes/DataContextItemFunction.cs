@@ -21,8 +21,9 @@ internal sealed class DataContextItemFunction : NodeFunction
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var item = invocation.Context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
-        invocation.Result = XPathAtomization.Atomize(XdmSequence.Create(item), invocation.Context.Annotations);
+        // XPath 4.0: the context value may be a sequence of any length, atomized as a whole.
+        var value = invocation.Context.ContextValue ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
+        invocation.Result = XPathAtomization.Atomize(value, invocation.Context.Annotations);
         return XPathEvaluationStatus.Ok;
     }
 }

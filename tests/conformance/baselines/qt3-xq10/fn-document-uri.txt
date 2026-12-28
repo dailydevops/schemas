@@ -1,4 +1,0 @@
-fn-document-uri/K2-DocumentURIFunc-1
-fn-document-uri/K2-DocumentURIFunc-3
-fn-document-uri/fn-document-uri-8
-fn-document-uri/fn-document-uri-9

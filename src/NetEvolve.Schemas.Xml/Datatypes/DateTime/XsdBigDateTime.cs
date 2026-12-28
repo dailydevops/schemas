@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
+using NetEvolve.Schemas.Xml.Datatypes.Ordering;
 
 /// <summary>
 /// A value of the date and time datatypes whose year may have more than 17 digits: the opt-in counterpart of <see cref="XsdDateTime"/>,
@@ -14,8 +15,8 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Limitations: only the lexical form, the equality, and the order on the timeline are defined so far (#409); the addition of
-/// an <see cref="Duration.XsdBigDuration"/> (internal; #2400), and the XPath functions do not use this type; the facets validate it through <see cref="Duration.BigTemporalDatatypes"/> (#2434). A fraction is still capped by the digit cap of
+/// Limitations: the lexical form, the equality, the order on the timeline, and the addition of an
+/// <see cref="Duration.XsdBigDuration"/> are defined (#409, #2400); the XPath functions do not use this type; the facets validate it through <see cref="Duration.BigTemporalDatatypes"/> (#2434). A fraction is still capped by the digit cap of
 /// <see cref="XsdDecimal"/> (DT0010), and it wins over a year beyond 17 digits.
 /// </para>
 /// <para>
@@ -116,6 +117,25 @@ public readonly struct XsdBigDateTime : IEquatable<XsdBigDateTime>
         // Only the rollover of 24:00:00 on December 31 moves the year, by one.
         return new(Normalize(parsed.Value, exact + (parsed.Value.Year - reduced)));
     }
+
+    /// <summary>
+    /// Compares two values on the timeline (XSD 1.1 Part 2, section 3.3.7.4): a value without timezone is incomparable to a zoned value
+    /// within 14 hours, and so are values of different kinds.
+    /// </summary>
+    /// <param name="left">The first value.</param>
+    /// <param name="right">The second value.</param>
+    /// <returns>The order of <paramref name="left"/> relative to <paramref name="right"/>.</returns>
+    public static XsdOrder Compare(in XsdBigDateTime left, in XsdBigDateTime right) =>
+        BigDateTimeTimeline.Compare(in left, in right);
+
+    /// <summary>Adds a duration to a <c>dateTime</c> (XSD 1.1 Part 2, appendix E.3.3): the months first with the day pinned to the month, then the seconds.</summary>
+    /// <param name="duration">The duration to add.</param>
+    /// <returns>The sum, with the timezone of this value.</returns>
+    /// <exception cref="InvalidOperationException">The value is not a <c>dateTime</c>.</exception>
+    public XsdBigDateTime Add(in Duration.XsdBigDuration duration) =>
+        Kind == XsdDateTimeKind.DateTime
+            ? BigDateTimeTimeline.Add(in duration, in this)
+            : throw new InvalidOperationException($"A duration is added to a dateTime, not to a {Kind}.");
 
     /// <summary>Gets the canonical lexical form: the year with at least four digits, the shortest fraction, and <c>Z</c> for a zero offset.</summary>
     /// <returns>The canonical form.</returns>

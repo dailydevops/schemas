@@ -1,8 +1,8 @@
 # Xslt1
 
 The default query bindings of Schematron: a schema without `queryBinding` and the names `xslt`, `xslt1`, `xslt1.1` (#71), and `xpath` evaluate their
-expressions in XPath 1.0 compatibility mode (ISO/IEC 19757-3:2016, Annex C; XPath 2.0, Appendix I). The names `xpath2`, `xslt2`, and
-`xslt3` keep the XPath 2.0 contract (design #137 AP-25).
+expressions in XPath 1.0 compatibility mode (ISO/IEC 19757-3:2016, Annex C; XPath 2.0, Appendix I). The names `xpath2` and `xslt2`
+keep the XPath 2.0 contract (design #137 AP-25); `xslt3` reads its expressions as XPath 3.1 (#3097).
 
 | File                    | Role                                                                                                                          |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |

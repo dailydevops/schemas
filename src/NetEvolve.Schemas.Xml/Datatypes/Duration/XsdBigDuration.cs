@@ -8,6 +8,7 @@ using System.Text;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
+using NetEvolve.Schemas.Xml.Datatypes.Ordering;
 
 /// <summary>
 /// A value of the duration datatypes whose year and month counts may have more than 17 digits: the opt-in counterpart of
@@ -16,7 +17,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 /// </summary>
 /// <remarks>
 /// Limitations: the lexical form, the equality, the partial order, and the addition to <see cref="XsdBigDateTime"/> are defined
-/// (#409, #2400; the order and the addition are internal so far); the facets validate it through <see cref="BigTemporalDatatypes"/> (#2434), and the XPath functions do not use it. The day, hour, minute, and second components
+/// (#409, #2400); the facets validate it through <see cref="BigTemporalDatatypes"/> (#2434), and the XPath functions do not use it. The day, hour, minute, and second components
 /// keep their cap of 17 digits, and the second fraction keeps the digit cap of <see cref="XsdDecimal"/>. A form within the cap
 /// is parsed by <see cref="XsdDuration"/> without any further allocation.
 /// </remarks>
@@ -57,6 +58,13 @@ public readonly struct XsdBigDuration : IEquatable<XsdBigDuration>
             ? ParseBeyondTheCap(lexical.ToString(), kind)
             : new(plain.Error, plain.ErrorOffset);
     }
+
+    /// <summary>Compares two durations by the partial order of XSD 1.1 Part 2, section 3.3.6.2.</summary>
+    /// <param name="left">The first value.</param>
+    /// <param name="right">The second value.</param>
+    /// <returns>The order of <paramref name="left"/> relative to <paramref name="right"/>, possibly <see cref="XsdOrder.Incomparable"/>.</returns>
+    public static XsdOrder Compare(in XsdBigDuration left, in XsdBigDuration right) =>
+        DurationOrder.Compare(in left, in right);
 
     // Each year or month number beyond 17 digits is read exactly and replaced by a single zero, which the unchanged scanner then
     // accepts; the rest of the form is validated as for XsdDuration. Another component beyond the cap keeps its error.

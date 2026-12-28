@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary>
 /// <c>key($name as xs:string, $value as xs:anyAtomicType*[, $top as node()]) as node()*</c> (XSLT 2.0, 16.3): the nodes of the key of the
 /// name whose key value is one of the values, in the document of the context node, or, with the third argument, in the subtree of
-/// <c>$top</c>. The function is visible only in a 2.0 static context under <see cref="XPathHostRequirements.Xslt20Host"/>.
+/// <c>$top</c>. The function is visible only under <see cref="XPathHostRequirements.Xslt20Host"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -44,8 +44,9 @@ internal sealed class KeyFunction : NodeFunction
             ]
         ) { }
 
-    /// <summary>Gets the language versions in which the function is visible: XPath 2.0, as the XSLT 2.0 host.</summary>
-    public override XPathVersionMask Versions => XPathVersionMask.V20;
+    /// <summary>Gets the language versions in which the function is visible: every version, so an XSLT host keeps it with XPath 3.x expressions.</summary>
+    public override XPathVersionMask Versions =>
+        XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31 | XPathVersionMask.V40;
 
     /// <summary>Gets the host flag: the function is visible only when the host sets <see cref="XPathHostRequirements.Xslt20Host"/>.</summary>
     public override XPathHostRequirements HostRequirements => XPathHostRequirements.Xslt20Host;
