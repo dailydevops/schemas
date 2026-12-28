@@ -133,7 +133,7 @@ internal static class ItemPatternParser
             ItemPatternKind.Atomic => ReadAtomic(text, ref i, pattern, out message, out errorOffset),
             ItemPatternKind.Array => ReadArray(text, ref i, pattern, out message, out errorOffset),
             ItemPatternKind.Record => ReadRecord(text, ref i, pattern, out message, out errorOffset),
-            _ => ReadJNode(text, ref i, out message, out errorOffset),
+            _ => ReadJNode(text, ref i, pattern, out message, out errorOffset),
         };
         if (!ok)
         {
@@ -376,19 +376,64 @@ internal static class ItemPatternParser
         return true;
     }
 
-    private static bool ReadJNode(string text, ref int i, out string message, out int errorOffset)
+    // jnode(S, P): S is * or a constant, P is a sequence pattern (draft, "JNode Patterns").
+    private static bool ReadJNode(
+        string text,
+        ref int i,
+        ItemPatternSyntax pattern,
+        out string message,
+        out int errorOffset
+    )
     {
         message = string.Empty;
         i += "jnode".Length;
         SkipTrivia(text, ref i);
         errorOffset = i;
-        var close = FindClosing(text, i);
+        var close = i < text.Length && text[i] == '(' ? FindClosing(text, i) : -1;
         if (close < 0)
         {
             message = "The jnode pattern is not closed.";
             return false;
         }
 
+        i++;
+        SkipTrivia(text, ref i);
+        if (i < close && text[i] == '*')
+        {
+            pattern.Wildcard = true;
+            i++;
+        }
+        else if (!ReadConstant(text, ref i, close, out var selector, out message, out errorOffset))
+        {
+            message =
+                "The jnode pattern needs a selector as its first argument: *, a string, a number, a QName literal (#name), true(), or false().";
+
+            return false;
+        }
+        else
+        {
+            pattern.Selector = selector;
+        }
+
+        SkipTrivia(text, ref i);
+        if (i >= close || text[i] != ',')
+        {
+            message = "The jnode pattern needs a sequence pattern as its second argument.";
+            errorOffset = i;
+            return false;
+        }
+
+        if (!TryParseSequence(text, i + 1, close, out var member, out message, out errorOffset))
+        {
+            if (string.Equals(message, "A sequence pattern is missing.", StringComparison.Ordinal))
+            {
+                message = "The jnode pattern needs a sequence pattern as its second argument.";
+            }
+
+            return false;
+        }
+
+        pattern.Member = member;
         i = close + 1;
         return true;
     }

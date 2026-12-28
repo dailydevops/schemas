@@ -24,12 +24,13 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
 {
     private readonly Dictionary<string, IDatatypeDescriptor> _builtIns = new(StringComparer.Ordinal);
 
-    internal DescriptorValueAssessor(XsdVersion version)
+    internal DescriptorValueAssessor(XsdVersion version, bool unboundedTemporal = false)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XsdVersion.V11);
 
-        var types = XsdBuiltInTypes.For(version);
+        UnboundedTemporal = unboundedTemporal;
+        var types = XsdBuiltInTypes.For(version, unboundedTemporal);
         for (var i = 0; i < types.Count; i++)
         {
             if (types[i] is XsdBuiltInType { Descriptor: { } descriptor } builtIn)
@@ -38,6 +39,9 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
             }
         }
     }
+
+    /// <summary>Gets a value indicating whether the built-in temporal types are the big ones.</summary>
+    internal bool UnboundedTemporal { get; }
 
     /// <inheritdoc />
     public DatatypeResult Assess(IXsdComponent simpleType, ReadOnlySpan<char> lexical, out int memberIndex)

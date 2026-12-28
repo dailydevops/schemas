@@ -146,7 +146,7 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
         {
             // xsl:record: the map is coerced to the labeled record type, which labels it, applies the defaults and the fixed fields, and checks the constraint.
             var value = XdmSequence.Create([XdmItem.FromFunction(merged)]);
-            if (!_recordType.TryConvert(in value, out var record, out var diagnostic))
+            if (!_recordType.TryConvert(in value, out var record, out var diagnostic, frame.Run))
             {
                 return frame.Fail(
                     new SchematronProblem(

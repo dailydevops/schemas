@@ -25,6 +25,7 @@ public sealed class XPathEvaluationContext : IDisposable
     private IXdmTypeAnnotationSource _annotations = UntypedAnnotationSource.Instance;
     private IXPathTypedDocument? _typedDocument;
     private TypedDocumentAnnotationSource? _typedSource;
+    private ValidatedTreeAnnotationSource? _validatedSource;
 
     /// <summary>Initializes a new instance of the <see cref="XPathEvaluationContext"/> class.</summary>
     public XPathEvaluationContext()
@@ -148,7 +149,10 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
     internal IXdmTypeAnnotationSource Annotations
     {
-        get => _typedSource ?? _annotations;
+        get =>
+            Host.DocumentValidator is null
+                ? UnvalidatedAnnotations
+                : _validatedSource ??= new ValidatedTreeAnnotationSource(this);
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -156,6 +160,9 @@ public sealed class XPathEvaluationContext : IDisposable
             _annotations = value;
         }
     }
+
+    /// <summary>Gets the source of the nodes that no validated tree annotates.</summary>
+    internal IXdmTypeAnnotationSource UnvalidatedAnnotations => _typedSource ?? _annotations;
 
     /// <summary>Gets or sets the typed document that supplies type annotations and typed values; <see langword="null"/> for untyped processing, which is the default. Stays through <see cref="Reset"/>.</summary>
     /// <remarks>While set, the typed document takes precedence over the internal annotation source.</remarks>

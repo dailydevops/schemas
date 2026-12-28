@@ -44,7 +44,7 @@ internal sealed class XsiTypeResolver
     private IDerivationCheck Derivation =>
         _derivation ??= new TypeDerivationCheck(
             _schema.Version,
-            new ValueSpace(new DescriptorValueAssessor(_schema.Version), _schema.Version)
+            new ValueSpace(new DescriptorValueAssessor(_schema.Version, _schema.UnboundedTemporal), _schema.Version)
         );
 
     /// <summary>Gets a value indicating whether a type is the other type or validly substitutable for it without limitation.</summary>

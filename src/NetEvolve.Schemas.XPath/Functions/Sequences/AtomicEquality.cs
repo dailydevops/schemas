@@ -86,7 +86,9 @@ internal static class AtomicEquality
                 _ = right.TryGetBoolean(out var b);
                 return a == b;
             case Family.Duration:
+                left.ThrowIfBeyondCap();
                 _ = left.TryGetDuration(out var x);
+                right.ThrowIfBeyondCap();
                 _ = right.TryGetDuration(out var y);
                 return x.Equals(y);
             case Family.Temporal:
@@ -149,6 +151,7 @@ internal static class AtomicEquality
                 _ = item.TryGetBoolean(out var truth);
                 return truth ? 1 : 2;
             case Family.Duration:
+                item.ThrowIfBeyondCap();
                 _ = item.TryGetDuration(out var duration);
                 return duration.GetHashCode();
             case Family.Temporal:

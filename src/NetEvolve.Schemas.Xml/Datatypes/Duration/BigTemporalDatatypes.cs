@@ -14,7 +14,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Ordering;
 /// Facets restrict them as for any <see cref="AtomicDescriptor{TValue}"/>: <c>BoundFacet&lt;TValue&gt;</c>, <c>EnumerationFacet&lt;TValue&gt;</c>, and
 /// <c>PatternFacet</c>, plus <see cref="Facets.Ordered.BigExplicitTimezoneFacet"/> for dateTime.
 /// <see cref="BuiltInDatatypes.For(XsdVersion, bool)"/> gives a registry with these types in place of the capped ones.
-/// Limitation: the XSD schema validation and the XPath functions still use the capped types.
+/// Limitation: the XPath functions still use the capped types.
 /// </remarks>
 public static class BigTemporalDatatypes
 {

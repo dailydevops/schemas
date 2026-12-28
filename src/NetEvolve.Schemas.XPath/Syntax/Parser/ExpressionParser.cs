@@ -595,12 +595,23 @@ internal ref partial struct ExpressionParser
         return expression;
     }
 
-    // XPath 3.1 [ArrowFunctionSpecifier]: an EQName, a variable reference, or a parenthesized expression.
+    // XPath 3.1 [ArrowFunctionSpecifier]: an EQName, a variable reference, or a parenthesized expression; XPath 4.0
+    // [RestrictedDynamicCall] adds a function item expression, a map constructor, and an array constructor.
     private SyntaxNode ParseArrowTarget()
     {
         var token = _current;
         switch (token.Kind)
         {
+            case XPathTokenKind.Name
+            or XPathTokenKind.QName
+            or XPathTokenKind.BracedName when _v40 && PeekKind() == XPathTokenKind.Hash:
+                return ParseNamedFunctionReference();
+            case XPathTokenKind.Function
+            or XPathTokenKind.Map
+            or XPathTokenKind.Array
+            or XPathTokenKind.LeftBrace
+            or XPathTokenKind.LeftBracket when _v40:
+                return ParsePrimary();
             case XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName:
                 if (token.Kind == XPathTokenKind.Name && IsReservedFunctionName(TextOf(token)))
                 {

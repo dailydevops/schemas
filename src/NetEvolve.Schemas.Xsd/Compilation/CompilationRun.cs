@@ -87,7 +87,8 @@ internal sealed class CompilationRun
         ValidationLimits limits,
         XsdSchemaSet? parent = null,
         Func<string, bool>? isProvided = null,
-        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None,
+        bool unboundedTemporal = false
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
@@ -101,8 +102,8 @@ internal sealed class CompilationRun
         _collector = new ValidationIssueCollector(limits);
         _reporter = new XsdIssueReporter(_collector);
         _isProvided = isProvided;
-        _registry = new ComponentRegistry(_reporter, parent);
-        XsdBuiltInTypes.Register(_registry, version);
+        _registry = new ComponentRegistry(_reporter, parent) { UnboundedTemporal = unboundedTemporal };
+        XsdBuiltInTypes.Register(_registry, version, unboundedTemporal);
         ErrorType.Register(_registry, version);
         _context = new BuildContext(version, _registry, _reporter, deviations)
         {
@@ -111,7 +112,7 @@ internal sealed class CompilationRun
                 .WithAnchorsInXsd((deviations & XsdSystemXmlSchemaDeviations.AcceptPatternAnchors) != 0),
         };
         _componentResolver = new ComponentResolver(version);
-        var values = new ValueSpace(new DescriptorValueAssessor(version), version);
+        var values = new ValueSpace(new DescriptorValueAssessor(version, unboundedTemporal), version);
         _derivation = new TypeDerivationCheck(version, values);
         _determinism =
             version == XsdVersion.V10
@@ -120,11 +121,13 @@ internal sealed class CompilationRun
                 )
                 : new DeterminismChecker11();
         _particleRestriction =
-            version == XsdVersion.V10 ? new ParticleRestriction(new TypeDerivationOk(version), values) : null;
+            version == XsdVersion.V10
+                ? new ParticleRestriction(new TypeDerivationOk(version, unboundedTemporal), values)
+                : null;
         _subsumption =
             version == XsdVersion.V10
                 ? null
-                : new ContentSubsumption(new TypeDerivationOk(version), values, registry: _registry);
+                : new ContentSubsumption(new TypeDerivationOk(version, unboundedTemporal), values, registry: _registry);
     }
 
     /// <summary>
@@ -350,7 +353,7 @@ internal sealed class CompilationRun
                     )
                 )
                 {
-                    units.Add(new UnitScope(unit, _version));
+                    units.Add(new UnitScope(unit, _version, _registry.UnboundedTemporal));
                 }
             }
         }

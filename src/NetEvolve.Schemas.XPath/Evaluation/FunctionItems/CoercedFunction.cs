@@ -38,11 +38,12 @@ internal sealed class CoercedFunction : XdmFunction
             converted[i] = FunctionConversion.Convert(
                 arguments[i],
                 Signature.Parameter(i).Conversion,
-                context.Annotations
+                context.Annotations,
+                context: context
             );
         }
 
         var result = FunctionInvoker.Call(_inner, context, converted, default(SourceSpan));
-        return FunctionConversion.Convert(result, Signature.Result.Conversion, context.Annotations);
+        return FunctionConversion.Convert(result, Signature.Result.Conversion, context.Annotations, context: context);
     }
 }

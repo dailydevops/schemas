@@ -70,7 +70,12 @@ internal sealed class PartialApplicationNode : ExecutableNode
                     conversion = named.RuntimeParameter(i);
                 }
 
-                fixedArguments[i] = FunctionConversion.Convert(value, conversion, context.Annotations);
+                fixedArguments[i] = FunctionConversion.Convert(
+                    value,
+                    conversion,
+                    context.Annotations,
+                    context: context
+                );
             }
         }
 

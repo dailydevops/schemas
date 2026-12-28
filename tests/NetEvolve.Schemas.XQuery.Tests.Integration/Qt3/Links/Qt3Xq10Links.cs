@@ -28,7 +28,6 @@ internal static class Qt3Xq10Links
         (@"^prod-TypeswitchExpr", 2795),
         (@"^prod-(OrderedExpr|UnorderedExpr|Pragma|ExtensionExpr|ValidateExpr|SchemaImport)", 2796),
         (@"^prod-Comp\w*Constructor", 2798),
-        (@"^prod-(DirCommentConstructor|DirPIConstructor|CDataSection)", 2800),
         (@"^prod-(DirElemConstructor|DirElemContent|DirAttributeList|DirectConstructor|DirElemContent)", 2799),
         (@"^prod-VarDecl", 2801),
         (@"^prod-FunctionDecl", 2802),
@@ -37,7 +36,6 @@ internal static class Qt3Xq10Links
 
     private static readonly (Regex Pattern, int Issue)[] QueryRules =
     [
-        (new Regex(@"<!--|<\?[A-Za-z]|<!\[CDATA\[", RegexOptions.CultureInvariant), 2800),
         (new Regex(@"\bdeclare\s+function\b", RegexOptions.CultureInvariant), 2802),
         (new Regex(@"\bdeclare\s+variable\b", RegexOptions.CultureInvariant), 2801),
         (new Regex(@"\bimport\s+module\b|\bmodule\s+namespace\b", RegexOptions.CultureInvariant), 2803),
@@ -66,7 +64,7 @@ internal static class Qt3Xq10Links
         [2918] = "A text constructor with an empty string does not yield a zero-length text node.",
         [3028] =
             "Left after the prolog settings reach constructed nodes: the case needs a schema type (XQTY0086, XPST0008), or an unusable xml:base to be answered as the URI or as empty.",
-        [3059] =
+        [3131] =
             "The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.",
         [2933] = "The case uses a direct constructor and fails for a gap of the engine outside the constructors.",
         [2873] = "The case calls fn:string-join with one argument, which XQuery 1.0 does not have.",
@@ -78,7 +76,6 @@ internal static class Qt3Xq10Links
             "Ordered and unordered expressions, pragmas, or the rejection of schema features are not implemented yet.",
         [2798] = "The computed constructors are not implemented yet.",
         [2799] = "The direct element and attribute constructors are not implemented yet.",
-        [2800] = "The direct comment, processing instruction, and CDATA section constructors are not implemented yet.",
         [2801] = "The global and external variable declarations are not implemented yet.",
         [2802] = "The user-defined functions are not implemented yet.",
         [2803] = "The library modules and import module are not implemented yet.",
@@ -113,7 +110,7 @@ internal static class Qt3Xq10Links
             code = Comments.Replace(code, " ");
         }
 
-        // A direct element case that also needs another slice, such as a prolog setter, a function declaration, or a direct comment, waits for that slice.
+        // A direct element case that also needs another slice, such as a prolog setter or a function declaration, waits for that slice.
         if (testSet.StartsWith("prod-Dir", StringComparison.Ordinal))
         {
             foreach (var (pattern, issue) in QueryRules)
@@ -179,10 +176,15 @@ internal static class Qt3Xq10Links
             or "prod-NameTest/K2-NameTest-87"
             or "prod-NameTest/K2-NameTest-88"
             or "prod-NameTest/K2-NameTest-89"
-            or "prod-NameTest/K2-NameTest-90" => 2933,
+            or "prod-NameTest/K2-NameTest-90"
+            or "prod-NameTest/K2-NameTest-21"
+            or "prod-NameTest/K2-NameTest-23"
+            or "prod-NameTest/K2-NameTest-30"
+            or "prod-NameTest/K2-NameTest-31"
+            or "app-CatalogCheck/Catalog012" => 2933,
             "misc-CombinedErrorCodes/XQTY0086_1"
             or "misc-CombinedErrorCodes/XQTY0086_2"
-            or "misc-CombinedErrorCodes/XQTY0086_3" => 3059,
+            or "misc-CombinedErrorCodes/XQTY0086_3" => 3131,
             "misc-StaticContext/static-context-1" => 3028,
             _ => null,
         };

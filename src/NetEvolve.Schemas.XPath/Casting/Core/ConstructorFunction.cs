@@ -83,7 +83,7 @@ internal sealed class ConstructorFunction : XPathFunction
                 this,
                 CastingLowerings.NamespacesFor(argument, statics, _table, _user?.BuiltIn ?? _target)
             )
-            : this;
+            : Unbounded(statics);
     }
 
     /// <summary>Binds the function to the static context of a function item, a named reference or <c>fn:function-lookup</c>.</summary>
@@ -99,8 +99,14 @@ internal sealed class ConstructorFunction : XPathFunction
 
         return _table.IsNamespaceSensitive(_user?.BuiltIn ?? _target)
             ? new ConstructorFunction(this, new StaticNamespaceContext(statics))
-            : this;
+            : Unbounded(statics);
     }
+
+    // A user-defined type keeps its own table, so it stays within the cap.
+    private ConstructorFunction Unbounded(XPathStaticContext statics) =>
+        statics.UnboundedTemporal && !_numeric && _user is null
+            ? new ConstructorFunction(Name, _target, _table.Unbounded)
+            : this;
 
     /// <inheritdoc />
     /// <remarks><c>xs:dateTimeStamp</c> and <c>xs:numeric</c> are types of XPath 3.1 alone, so their constructor functions are too.</remarks>

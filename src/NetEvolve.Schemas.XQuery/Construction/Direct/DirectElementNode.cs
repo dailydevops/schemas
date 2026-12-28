@@ -23,7 +23,7 @@ using NetEvolve.Schemas.XQuery.Errors;
 /// and its items go to the sink, which copies nodes and joins adjacent atomic values by one space. Every evaluation creates a node with a new identity,
 /// so the optimizer cannot fold it.
 /// </summary>
-internal sealed class DirectElementNode : ExecutableNode
+internal sealed class DirectElementNode : DirectNestedNode
 {
     private readonly DirectName _name;
     private readonly IReadOnlyList<DirectNamespaceDeclaration> _declarations;
@@ -89,7 +89,7 @@ internal sealed class DirectElementNode : ExecutableNode
     }
 
     // Writes this element, and the elements nested in it, to the sink.
-    internal void Emit(XQueryConstructionSink sink, XPathEvaluationContext context)
+    internal override void Emit(XQueryConstructionSink sink, XPathEvaluationContext context)
     {
         // The in-scope namespaces of a direct element are the declarations of the enclosing constructors, its own declarations, and the namespaces that its
         // name and attribute names need (3.7.1.3); the prefixes that only the name or attributes of the parent use are not in scope for a nested element.
@@ -115,9 +115,9 @@ internal sealed class DirectElementNode : ExecutableNode
             {
                 sink.Text(part.Text);
             }
-            else if (part.Element is not null)
+            else if (part.Nested is not null)
             {
-                part.Element.Emit(sink, context);
+                part.Nested.Emit(sink, context);
             }
             else
             {

@@ -12,13 +12,18 @@ internal sealed class XsltFunctionTable
 {
     private readonly Dictionary<(string Owner, XPathQName Name), XsltFunctionComponent[]> _byName;
 
-    internal XsltFunctionTable(Dictionary<(string Owner, XPathQName Name), XsltFunctionComponent[]> byName, int count)
+    internal XsltFunctionTable(
+        Dictionary<(string Owner, XPathQName Name), XsltFunctionComponent[]> byName,
+        int count,
+        int slotEnd = 0
+    )
     {
         ArgumentNullException.ThrowIfNull(byName);
         ArgumentOutOfRangeException.ThrowIfLessThan(count, 0);
 
         _byName = byName;
         Count = count;
+        SlotEnd = slotEnd;
         foreach (var overloads in byName.Values)
         {
             foreach (var function in overloads)

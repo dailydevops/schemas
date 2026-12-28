@@ -113,6 +113,20 @@ public class StaticTypeEnvironmentTests
     }
 
     [Test]
+    public async Task VariableType_MapWithChoiceKeyType_WidensTheKeyToAnyAtomicType()
+    {
+        var context = XPathStaticContext
+            .Default.ToBuilder()
+            .WithVersion(XPathVersion.V40)
+            .WithVariable(Name("m"), "map((xs:string | xs:integer), xs:integer)")
+            .Build();
+
+        var type = StaticTypeEnvironment.Create(context).VariableType(QName("m"));
+
+        await Assert.That(type.ToString()).IsEqualTo("map(xs:anyAtomicType, xs:integer)");
+    }
+
+    [Test]
     [Arguments("xs:integer", "xs:integer")]
     [Arguments("xs:integer*", "xs:integer*")]
     [Arguments("xs:integer+", "xs:integer+")]

@@ -25,6 +25,7 @@ internal abstract class DurationComponentFunction : DateTimeFunction
         var argument = invocation.Arguments[0];
         if (!argument.IsEmpty)
         {
+            argument[0].ThrowIfBeyondCap();
             _ = argument[0].TryGetDuration(out var value);
             invocation.Result = XdmSequence.Create(Extract(in value));
         }

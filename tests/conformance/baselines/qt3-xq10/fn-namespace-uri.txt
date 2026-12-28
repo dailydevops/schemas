@@ -1,4 +1,0 @@
-fn-namespace-uri/K2-NodeNamespaceURIFunc-1
-fn-namespace-uri/K2-NodeNamespaceURIFunc-2
-fn-namespace-uri/fn-namespace-uri-6
-fn-namespace-uri/fn-namespace-uri-8
