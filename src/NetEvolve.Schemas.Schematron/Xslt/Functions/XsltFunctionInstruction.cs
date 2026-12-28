@@ -288,7 +288,8 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
                     scope.Edition,
                     null,
                     scope.DefaultElementNamespace,
-                    scope.DefaultCollation
+                    scope.DefaultCollation,
+                    context.InRoleOf(element).Scope.SchemaRole
                 );
                 if (binding.TryCompile(select, QueryExpressionKind.Value, valueScope, out var value, out var found))
                 {

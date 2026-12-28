@@ -219,6 +219,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
 
     private static bool TryReadSource(XsltCompileContext context, XPathNode element, out MergeSource source)
     {
+        context = context.InRoleOf(element);
         source = null!;
         var ok = FlowCompile.TryReadConstant(context, element, "name", "xsl:merge-source", out var name);
         ok &= FlowCompile.TryReadChoice(
@@ -371,6 +372,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
 
     private static bool TryReadKey(XsltCompileContext context, XPathNode element, out XsltSortKey key)
     {
+        context = context.InRoleOf(element);
         key = null!;
         var ok = FlowCompile.TryReadChoice(context, element, "order", "xsl:merge-key", Orders, out var order);
         ok &= FlowCompile.TryReadConstant(context, element, "data-type", "xsl:merge-key", out var dataType);

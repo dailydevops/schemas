@@ -238,6 +238,8 @@ internal sealed class XsltSwitchInstruction : IXsltInstruction
         out int slotEnd
     )
     {
+        context = context.InRoleOf(element);
+        scope = scope.WithSchemaRole(context.Scope.SchemaRole);
         branch = null!;
         var ok = true;
         QueryExpression? test = null;
