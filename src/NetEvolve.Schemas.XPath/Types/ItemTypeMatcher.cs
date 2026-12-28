@@ -146,23 +146,16 @@ internal readonly struct ItemTypeMatcher
                 }
 
                 return new(ItemTypeKind.Record, default, default, fields);
-            case TypedMapTest { KeyType: ChoiceItemType keyChoice } choiceMap:
-                // Each key has to derive from one of the atomic types of the choice.
-                var keyTypes = new List<XdmTypeId>();
-                CollectKeyTypes(keyChoice, context, keyTypes);
-                return new(
-                    ItemTypeKind.Map,
-                    default,
-                    default,
-                    new MapChoiceKeys([.. keyTypes], SequenceTypeMatcher.Create(choiceMap.ValueType, context))
-                );
-            case TypedMapTest { KeyType: AtomicType keyAtomic } map:
-                return new(
-                    ItemTypeKind.Map,
-                    default,
-                    ResolveAtomic(keyAtomic.Name, context),
-                    SequenceTypeMatcher.Create(map.ValueType, context)
-                );
+            case TypedMapTest map:
+                // Before XPath 4.0 the key type is the name of an atomic type, which xs:numeric is not.
+                var key =
+                    context.Version >= XPathVersion.V40
+                        ? Bind(map.KeyType, context)
+                        : new(ItemTypeKind.Atomic, default, ResolveAtomic(((AtomicType)map.KeyType).Name, context));
+                var values = SequenceTypeMatcher.Create(map.ValueType, context);
+                return key._kind == ItemTypeKind.Atomic
+                    ? new(ItemTypeKind.Map, default, key._type, values)
+                    : new(ItemTypeKind.Map, default, default, new MapItemKeys(key, values));
             default:
                 throw XPathErrors.Exception(
                     XPathErrorCodes.XPST0003,
@@ -218,8 +211,8 @@ internal readonly struct ItemTypeMatcher
                 return item.TryGetFunction(out var candidate)
                     && candidate is XdmMap map
                     && (
-                        _detail is MapChoiceKeys choiceKeys
-                            ? map.AllMatch(choiceKeys.Keys, choiceKeys.Value, annotations)
+                        _detail is MapItemKeys keys
+                            ? map.AllMatch(keys.Key, keys.Value, annotations)
                             : _detail is not SequenceTypeMatcher value || map.AllMatch(_type, value, annotations)
                     );
             case ItemTypeKind.Record:
@@ -516,32 +509,17 @@ internal readonly struct ItemTypeMatcher
             : throw XPathErrors.Exception(XPathErrorCodes.XPST0003, test.Location.Offset, test.Location.Length);
 
     // The name of an atomic type must be an atomic built-in type.
-    private static void CollectKeyTypes(ChoiceItemType choice, XPathStaticContext context, List<XdmTypeId> types)
+    /// <summary>The matchers of a map test whose key type is not a single atomic type.</summary>
+    private sealed class MapItemKeys
     {
-        foreach (var alternative in choice.Alternatives)
+        public MapItemKeys(ItemTypeMatcher key, SequenceTypeMatcher value)
         {
-            if (alternative is ChoiceItemType nested)
-            {
-                CollectKeyTypes(nested, context, types);
-            }
-            else
-            {
-                types.Add(ResolveAtomic(((AtomicType)alternative).Name, context));
-            }
-        }
-    }
-
-    /// <summary>The key types of a map test whose key type is a choice of atomic types, and the matcher of its values.</summary>
-    private sealed class MapChoiceKeys
-    {
-        public MapChoiceKeys(XdmTypeId[] keys, SequenceTypeMatcher value)
-        {
-            Keys = keys;
+            Key = key;
             Value = value;
         }
 
-        /// <summary>Gets the atomic types, of which each key derives from at least one.</summary>
-        public XdmTypeId[] Keys { get; }
+        /// <summary>Gets the matcher of the keys.</summary>
+        public ItemTypeMatcher Key { get; }
 
         /// <summary>Gets the matcher of the values.</summary>
         public SequenceTypeMatcher Value { get; }

@@ -3,19 +3,15 @@ app-CatalogCheck/Catalog008	#2793	The FLWOR clauses for, let, where, return, and
 app-CatalogCheck/Catalog010	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog011	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog012	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-fn-count/cbcl-count-002	#2802	The user-defined functions are not implemented yet.
-fn-empty/cbcl-empty-func-001	#2802	The user-defined functions are not implemented yet.
-fn-exists/cbcl-exists-001	#2802	The user-defined functions are not implemented yet.
 fn-id/K2-SeqIDFunc-9	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-id/fn-id-24	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11	#2801	The global and external variable declarations are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11-6-0	#2801	The global and external variable declarations are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11-6-2	#2801	The global and external variable declarations are not implemented yet.
 fn-subsequence/fn-subsequence-mix-args-025	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-misc-CombinedErrorCodes/XQST0046_01	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-misc-CombinedErrorCodes/XQTY0086_1	#3059	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
-misc-CombinedErrorCodes/XQTY0086_2	#3059	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
-misc-CombinedErrorCodes/XQTY0086_3	#3059	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
+misc-CombinedErrorCodes/XQTY0086_1	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
+misc-CombinedErrorCodes/XQTY0086_2	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
+misc-CombinedErrorCodes/XQTY0086_3	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
 op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002	#2802	The user-defined functions are not implemented yet.
 prod-CastExpr/CastAs675	#2802	The user-defined functions are not implemented yet.
 prod-CompAttrConstructor/Constr-compattr-id-2	#2798	The computed constructors are not implemented yet.
@@ -40,10 +36,7 @@ prod-EmptyOrderDecl/emptyorderdecl-3	#2793	The FLWOR clauses for, let, where, re
 prod-EmptyOrderDecl/emptyorderdecl-4	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-EmptyOrderDecl/emptyorderdecl-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-ForClause/ForExprType009	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-NameTest/K2-NameTest-21	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-prod-NameTest/K2-NameTest-23	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 prod-NameTest/K2-NameTest-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-NodeTest/NodeTest013-2	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 prod-QuantifiedExpr/K-QuantExprWith-1	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-10	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-11	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.

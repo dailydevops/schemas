@@ -1,7 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Maps;
 
-using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Functions.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -20,21 +20,29 @@ internal sealed class MapForEachWithPositionFunction : Xpath4MapFunction
     {
         var map = RequireMap(invocation.Arguments[0]);
         var action = Callbacks.Require(invocation.Arguments[1], 3);
-        var results = new List<XdmItem>();
-        var call = new XdmSequence[3];
-        var entries = map.Entries();
-        for (var i = 0; i < entries.Length; i++)
+        var results = default(XdmItemList);
+        try
         {
-            call[0] = XdmSequence.Create(entries[i].Key);
-            call[1] = entries[i].Value;
-            call[2] = XdmSequence.Create(XdmItem.FromInteger(i + 1));
-            foreach (var item in Callbacks.Call(action, invocation.Context, call))
+            var call = new XdmSequence[3];
+            var entries = map.Entries();
+            for (var i = 0; i < entries.Length; i++)
             {
-                results.Add(item);
+                call[0] = XdmSequence.Create(entries[i].Key);
+                call[1] = entries[i].Value;
+                call[2] = XdmSequence.Create(XdmItem.FromInteger(i + 1));
+                foreach (var item in Callbacks.Call(action, invocation.Context, call))
+                {
+                    results.Add(item);
+                }
             }
+
+            invocation.Result = XdmSequence.Create(results.Items);
+        }
+        finally
+        {
+            results.Dispose();
         }
 
-        invocation.Result = XdmSequence.FromOwnedArray(results.ToArray());
         return XPathEvaluationStatus.Ok;
     }
 }

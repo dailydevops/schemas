@@ -9,6 +9,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Functions.Sequences;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -340,9 +341,19 @@ internal static class ArrayBodies
     /// <summary><c>array:flatten</c>: the items of the input with every array replaced, recursively, by its members.</summary>
     public static XPathEvaluationStatus Flatten(ref XPathFunctionCall invocation)
     {
-        var items = new List<XdmItem>();
-        Flatten(invocation.Arguments[0], items, invocation.Context.Limits, 1);
-        return Return(ref invocation, XdmSequence.FromOwnedArray(items.ToArray()));
+        var items = default(XdmItemList);
+        try
+        {
+            Flatten(invocation.Arguments[0], ref items, invocation.Context.Limits, 1);
+            return Return(
+                ref invocation,
+                items.Count == 0 ? XdmSequence.Empty : XdmSequence.FromOwnedArray(items.Items.ToArray())
+            );
+        }
+        finally
+        {
+            items.Dispose();
+        }
     }
 
     // A stable merge sort of the positions: equal keys keep their order, which array:sort and fn:sort require and Array.Sort does not give.
@@ -377,7 +388,7 @@ internal static class ArrayBodies
         Array.Copy(scratch, start, values, start, end - start);
     }
 
-    private static void Flatten(in XdmSequence sequence, List<XdmItem> items, XPathLimits limits, int depth)
+    private static void Flatten(in XdmSequence sequence, ref XdmItemList items, XPathLimits limits, int depth)
     {
         limits.ThrowIfTooDeep(depth, NoLocation);
         for (var i = 0; i < sequence.Count; i++)
@@ -387,7 +398,7 @@ internal static class ArrayBodies
             {
                 for (var member = 0; member < array!.Size; member++)
                 {
-                    Flatten(array[member], items, limits, depth + 1);
+                    Flatten(array[member], ref items, limits, depth + 1);
                 }
             }
             else

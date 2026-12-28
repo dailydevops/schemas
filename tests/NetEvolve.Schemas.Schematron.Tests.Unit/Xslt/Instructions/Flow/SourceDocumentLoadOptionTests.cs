@@ -186,6 +186,46 @@ public class SourceDocumentLoadOptionTests
     }
 
     [Test]
+    [Arguments("stable=\"maybe\"")]
+    [Arguments("stable=\"maybe\" streamable=\"yes\"")]
+    public async Task SourceDocument_InvalidStable_IsAStaticError(string attributes)
+    {
+        ArgumentNullException.ThrowIfNull(attributes);
+
+        var failure = BuildFailure(Schema("xslt4", Source(attributes, "r"), "v"));
+
+        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
+    public async Task SourceDocument_InvalidStableUnderXslt3_IsIgnored()
+    {
+        var validator = Builder(Schema("xslt3", Source("stable=\"maybe\"", "r"), "v"), "file:///schemas/source.sch")
+            .WithResolver(Resolver("<r>v</r>"))
+            .BuildNow();
+
+        await Assert.That(Validate(validator, "<doc/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    [Arguments("stable=\"yes\"")]
+    [Arguments("stable=\"yes\" strip-space=\"all\"")]
+    public async Task SourceDocument_Stable_TwoLoadsReturnTheSameNode(string attributes)
+    {
+        ArgumentNullException.ThrowIfNull(attributes);
+
+        var load =
+            $"<xsl:source-document href=\"data.xml\" {attributes}><xsl:sequence select=\".\"/></xsl:source-document>";
+        var function =
+            $"<xsl:function name=\"f:load\" as=\"node()\">{load}</xsl:function>"
+            + "<xsl:function name=\"f:run\" as=\"xs:string*\"><xsl:sequence select=\"string(f:load() is f:load())\"/></xsl:function>";
+
+        var validator = Build(function, "true", Resolver("<r>v</r>"));
+
+        await Assert.That(Validate(validator, "<doc/>").IsValid).IsTrue().Because(attributes);
+    }
+
+    [Test]
     public async Task MergeSource_XIncludeWithTrustExternal_MergesTheIncludedResource()
     {
         var validator = Build(

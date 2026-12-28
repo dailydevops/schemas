@@ -527,4 +527,45 @@ public class XmlInteropTests
         _ = Assert.Throws<XmlParseException>(() => XmlInterop.FromXmlReader(reader));
         await Task.CompletedTask;
     }
+
+    [Test]
+    public async Task FromXDocument_AttributesInTheXmlNamespace_UseTheReservedPrefix(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var built = new XDocument(
+            new XElement(
+                "a",
+                new XAttribute(XNamespace.Xml + "base", "urn:base"),
+                new XAttribute(XNamespace.Xml + "lang", "en")
+            )
+        );
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(LoadX("<a xml:base=\"urn:base\" xml:lang=\"en\"/>"));
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+        await Assert.That(XmlInterop.ToXDocument(tree.Document).ToString()).IsEqualTo(built.ToString());
+    }
+
+    [Test]
+    public async Task FromXmlDocument_AttributeInTheXmlNamespaceWithoutPrefix_UsesTheReservedPrefix(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var built = new XmlDocument();
+        var root = built.AppendChild(built.CreateElement("a"))!;
+        var attribute = built.CreateAttribute("lang", XNamespace.Xml.NamespaceName);
+        attribute.Value = "en";
+        _ = root.Attributes!.Append(attribute);
+
+        var tree = XmlInterop.FromXmlDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(LoadX("<a xml:lang=\"en\"/>"));
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+    }
 }

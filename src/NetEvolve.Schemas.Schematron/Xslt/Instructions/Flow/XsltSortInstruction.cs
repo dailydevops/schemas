@@ -94,6 +94,7 @@ internal sealed class XsltSortInstruction : IXsltInstruction
 
     private static bool TryRead(XsltCompileContext context, XPathNode element, bool isFirst, out XsltSortKey key)
     {
+        context = context.InRoleOf(element);
         key = null!;
         var ok = FlowCompile.TryReadChoiceTemplate(
             context,

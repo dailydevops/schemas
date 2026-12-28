@@ -64,7 +64,8 @@ internal sealed class XsltGlobalDeclaration : XsltExecutable
                 visible,
                 packages?.GlobalNamesOf(supply is null ? owner : supplyOwner),
                 Declaration.ParameterName,
-                supply is not null
+                supply is not null,
+                source.SchemaRole
             )
         );
     }

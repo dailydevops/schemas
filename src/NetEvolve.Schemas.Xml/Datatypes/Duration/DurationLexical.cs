@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Datatypes.Duration;
 
 using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
@@ -39,7 +40,7 @@ internal static class DurationLexical
             i++;
         }
 
-        if (i >= s.Length || s[i] != 'P')
+        if ((uint)i >= (uint)s.Length || s[i] != 'P')
         {
             return Fail(s, i, out errorOffset);
         }
@@ -48,7 +49,7 @@ internal static class DurationLexical
         var rank = 0;
         var inTime = false;
         var components = 0;
-        while (i < s.Length)
+        while ((uint)i < (uint)s.Length)
         {
             if (s[i] == 'T')
             {
@@ -67,60 +68,11 @@ internal static class DurationLexical
                 continue;
             }
 
-            var error = Component(s, ref i, kind, inTime, ref rank, ref parts, out errorOffset);
-            if (error != DatatypeError.None)
-            {
-                return error;
-            }
-
-            components++;
-        }
-
-        return components == 0 ? Fail(s, i, out errorOffset) : DatatypeError.None;
-    }
-
-    // One number with its designator; advances the index past the designator.
-    private static DatatypeError Component(
-        ReadOnlySpan<char> s,
-        ref int i,
-        DurationKind kind,
-        bool inTime,
-        ref int rank,
-        ref Parts parts,
-        out int errorOffset
-    )
-    {
-        errorOffset = 0;
-        var start = i;
-
-        // One walk over the digits accumulates the value; a component of more than 17 digits is rare and
-        // recomputes it after the leading zeros are trimmed, so a wrapped accumulator is never used.
-        long value = 0;
-        while (i < s.Length)
-        {
-            var digit = (uint)(s[i] - '0');
-            if (digit > 9)
-            {
-                break;
-            }
-
-            value = (value * 10) + digit;
-            i++;
-        }
-
-        if (i == start)
-        {
-            return Fail(s, i, out errorOffset);
-        }
-
-        var numberEnd = i;
-        var dot = -1;
-        if (i < s.Length && s[i] == '.')
-        {
-            dot = i++;
-            parts.FractionStart = i;
-            ulong fraction = 0;
-            while (i < s.Length)
+            // One walk over the digits accumulates the value; a component of more than 17 digits is rare and
+            // recomputes it after the leading zeros are trimmed, so a wrapped accumulator is never used.
+            var start = i;
+            long value = 0;
+            while ((uint)i < (uint)s.Length)
             {
                 var digit = (uint)(s[i] - '0');
                 if (digit > 9)
@@ -128,131 +80,158 @@ internal static class DurationLexical
                     break;
                 }
 
-                fraction = (fraction * 10) + digit;
+                value = (value * 10) + digit;
                 i++;
             }
 
-            parts.FractionLength = i - parts.FractionStart;
-            parts.FractionValue = fraction;
-            if (parts.FractionLength == 0)
+            if (i == start)
             {
                 return Fail(s, i, out errorOffset);
             }
+
+            var numberEnd = i;
+            var dot = -1;
+            var fractionLength = 0;
+            if (i < s.Length && s[i] == '.')
+            {
+                dot = i++;
+                var fractionStart = i;
+                ulong fraction = 0;
+                while ((uint)i < (uint)s.Length)
+                {
+                    var digit = (uint)(s[i] - '0');
+                    if (digit > 9)
+                    {
+                        break;
+                    }
+
+                    fraction = (fraction * 10) + digit;
+                    i++;
+                }
+
+                fractionLength = i - fractionStart;
+                parts.FractionStart = fractionStart;
+                parts.FractionLength = fractionLength;
+                parts.FractionValue = fraction;
+                if (fractionLength == 0)
+                {
+                    return Fail(s, i, out errorOffset);
+                }
+            }
+
+            if (i == s.Length)
+            {
+                return Fail(s, i, out errorOffset);
+            }
+
+            var next = Rank(s[i], inTime);
+            if (next <= rank)
+            {
+                return Fail(s, i, out errorOffset);
+            }
+
+            // A fraction is only allowed on the seconds.
+            if (dot >= 0 && next != 6)
+            {
+                return Fail(s, dot, out errorOffset);
+            }
+
+            if ((kind == DurationKind.YearMonth && next > 2) || (kind == DurationKind.DayTime && next < 3))
+            {
+                return Fail(s, i, out errorOffset);
+            }
+
+            if (numberEnd - start > MaxComponentDigits)
+            {
+                value = TrimLeadingZeros(s, start, numberEnd);
+                if (value < 0)
+                {
+                    errorOffset = start;
+                    return DatatypeError.YearOrComponentCap;
+                }
+            }
+
+            if (fractionLength > XsdDecimal.DefaultMaxDigits && next == 6)
+            {
+                errorOffset = parts.FractionStart + XsdDecimal.DefaultMaxDigits;
+                return DatatypeError.DigitCap;
+            }
+
+            switch (next)
+            {
+                case 1:
+                    parts.Years = value;
+                    break;
+                case 2:
+                    parts.Months = value;
+                    break;
+                case 3:
+                    parts.Days = value;
+                    break;
+                case 4:
+                    parts.Hours = value;
+                    break;
+                case 5:
+                    parts.Minutes = value;
+                    break;
+                default:
+                    parts.Seconds = value;
+                    break;
+            }
+
+            rank = next;
+            i++;
+            components++;
         }
 
-        if (i == s.Length)
-        {
-            return Fail(s, i, out errorOffset);
-        }
-
-        var next = inTime ? TimeRank(s[i]) : DateRank(s[i]);
-        if (next <= rank)
-        {
-            return Fail(s, i, out errorOffset);
-        }
-
-        // A fraction is only allowed on the seconds.
-        if (dot >= 0 && next != 6)
-        {
-            return Fail(s, dot, out errorOffset);
-        }
-
-        if ((kind == DurationKind.YearMonth && next > 2) || (kind == DurationKind.DayTime && next < 3))
-        {
-            return Fail(s, i, out errorOffset);
-        }
-
-        var error = Number(s, start, numberEnd, value, ref parts, next, out errorOffset);
-        if (error != DatatypeError.None)
-        {
-            return error;
-        }
-
-        rank = next;
-        i++;
-        return DatatypeError.None;
+        return components == 0 ? Fail(s, i, out errorOffset) : DatatypeError.None;
     }
 
-    private static DatatypeError Number(
-        ReadOnlySpan<char> s,
-        int start,
-        int end,
-        long value,
-        ref Parts parts,
-        int rank,
-        out int errorOffset
-    )
+    // A component of more than 17 digits: the value of the digits after the leading zeros, or -1 when more than 17
+    // remain. The value is returned, not passed out, so the caller's accumulator stays in a register.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static long TrimLeadingZeros(ReadOnlySpan<char> s, int start, int end)
     {
-        errorOffset = start;
-        if (end - start > MaxComponentDigits)
+        var significant = start;
+        while (significant < end - 1 && s[significant] == '0')
         {
-            var significant = start;
-            while (significant < end - 1 && s[significant] == '0')
-            {
-                significant++;
-            }
-
-            if (end - significant > MaxComponentDigits)
-            {
-                return DatatypeError.YearOrComponentCap;
-            }
-
-            value = 0;
-            for (var i = significant; i < end; i++)
-            {
-                value = (value * 10) + (s[i] - '0');
-            }
+            significant++;
         }
 
-        if (rank == 6 && parts.FractionLength > XsdDecimal.DefaultMaxDigits)
+        if (end - significant > MaxComponentDigits)
         {
-            errorOffset = parts.FractionStart + XsdDecimal.DefaultMaxDigits;
-            return DatatypeError.DigitCap;
+            return -1;
         }
 
-        switch (rank)
+        long value = 0;
+        for (var i = significant; i < end; i++)
         {
-            case 1:
-                parts.Years = value;
-                break;
-            case 2:
-                parts.Months = value;
-                break;
-            case 3:
-                parts.Days = value;
-                break;
-            case 4:
-                parts.Hours = value;
-                break;
-            case 5:
-                parts.Minutes = value;
-                break;
-            default:
-                parts.Seconds = value;
-                break;
+            value = (value * 10) + (s[i] - '0');
         }
 
-        return DatatypeError.None;
+        return value;
     }
 
-    private static int DateRank(char c) =>
-        c switch
-        {
-            'Y' => 1,
-            'M' => 2,
-            'D' => 3,
-            _ => 0,
-        };
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int Rank(char c, bool inTime) =>
+        inTime
+            ? c switch
+            {
+                'H' => 4,
+                'M' => 5,
+                'S' => 6,
+                _ => 0,
+            }
+            : c switch
+            {
+                'Y' => 1,
+                'M' => 2,
+                'D' => 3,
+                _ => 0,
+            };
 
-    private static int TimeRank(char c) =>
-        c switch
-        {
-            'H' => 4,
-            'M' => 5,
-            'S' => 6,
-            _ => 0,
-        };
-
+    // Cold: every rejection leaves the scan loop through here, so the loop itself stays small.
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private static DatatypeError Fail(ReadOnlySpan<char> s, int offset, out int errorOffset)
     {
         errorOffset = offset;

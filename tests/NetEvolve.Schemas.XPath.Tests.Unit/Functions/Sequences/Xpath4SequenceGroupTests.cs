@@ -207,6 +207,9 @@ public class Xpath4SequenceGroupTests
     [Arguments("duplicate-values((1, 'a', 1, 'a')) instance of xs:anyAtomicType+", "true")]
     // fn:starts-with-subsequence
     [Arguments("starts-with-subsequence((), ())", "true")]
+    // deep-equal, the default of the callback, compares function items that are neither maps nor arrays by equivalence (#3152)
+    [Arguments("starts-with-subsequence((upper-case#1, 2), upper-case#1)", "true")]
+    [Arguments("starts-with-subsequence((upper-case#1, 2), lower-case#1)", "false")]
     [Arguments("starts-with-subsequence(1 to 10, 1 to 5)", "true")]
     [Arguments("starts-with-subsequence(1 to 10, ())", "true")]
     [Arguments("starts-with-subsequence(1 to 10, 1 to 10)", "true")]
@@ -358,8 +361,6 @@ public class Xpath4SequenceGroupTests
     [Arguments("starts-with-subsequence((1, 2), 1, fn($x, $y) { error() })", "FOER0000")]
     [Arguments("ends-with-subsequence((1, 2), 2, fn($x, $y) { error() })", "FOER0000")]
     [Arguments("contains-subsequence((1, 2), 2, fn($x, $y) { error() })", "FOER0000")]
-    // deep-equal, the default of the callback, raises FOTY0015 for a function item that is not a map or an array
-    [Arguments("starts-with-subsequence((upper-case#1, 2), upper-case#1)", "FOTY0015")]
     public async Task Functions_RaiseTheErrorsOfTheDraft(string query, string code, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

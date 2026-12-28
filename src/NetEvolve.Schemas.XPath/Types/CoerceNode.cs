@@ -29,6 +29,6 @@ internal sealed class CoerceNode : ExecutableNode
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return _plan.Coerce(_operand.Evaluate(context), context.Annotations, context.Limits);
+        return _plan.Coerce(_operand.Evaluate(context), context.Annotations, context.Limits, context);
     }
 }

@@ -16,7 +16,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitations: a simple record type that is not <c>record(*)</c> is described as <c>item()</c>, so a labeled record type is a subtype of it; a kind test is compared by its kind and its names as written, so two element tests that name the same expanded name through
-/// different prefixes are not subtypes of each other; the numeric pseudo type of a built-in parameter is the union of the three primitive numeric types; a choice item type as the key type of a map test is described as <c>xs:anyAtomicType</c>.
+/// different prefixes are not subtypes of each other; the numeric pseudo type of a built-in parameter is the union of the three primitive numeric types; an enumeration type or a typed record test as the key type of a map test is described as <c>item()</c>.
 /// </remarks>
 internal sealed partial class SequenceTypeInfo
 {
@@ -29,6 +29,25 @@ internal sealed partial class SequenceTypeInfo
     private static readonly SequenceTypeInfo MapKey = FromParameter(
         new XPathParameterType(XPathItemType.AnyAtomic, Occurrence.ExactlyOne)
     );
+
+    // The keys of map(*) and of a record.
+    private static readonly SequenceTypeInfo[] AnyMapKeys = [MapKey];
+
+    private static readonly SequenceTypeInfo[] StringKeys =
+    [
+        new(
+            ItemKind.Atomic,
+            XdmTypeId.XsString,
+            null,
+            null,
+            Occurrence.ExactlyOne,
+            false,
+            new XPathParameterType(XPathItemType.String, Occurrence.ExactlyOne)
+        ),
+    ];
+
+    // The alternatives of the key type of a typed map test; null for every other type.
+    private readonly SequenceTypeInfo[]? _keys;
 
     private readonly ItemKind _kind;
     private readonly XdmTypeId _atomic;
@@ -54,9 +73,11 @@ internal sealed partial class SequenceTypeInfo
         XPathParameterType conversion,
         SequenceTypeInfo? memberType = null,
         LabeledRecordType? labeled = null,
-        JNodeKey? jnodeKey = null
+        JNodeKey? jnodeKey = null,
+        SequenceTypeInfo[]? keys = null
     )
     {
+        _keys = keys;
         _jnodeKey = jnodeKey;
         _memberType = memberType;
         _labeled = labeled;
@@ -120,7 +141,7 @@ internal sealed partial class SequenceTypeInfo
             item = parenthesized.Inner;
         }
 
-        item = NamedItemTypes.Expand(item, context, out context);
+        item = NamedItemTypes.Expand(item, context, out context)!;
 
         if (LabeledRecordTypes.TryResolve(item, context, out var labeled))
         {
@@ -167,17 +188,18 @@ internal sealed partial class SequenceTypeInfo
             case AnyMapTest:
                 return new(ItemKind.Map, default, null, null, syntax.Occurrence, false, conversion);
             case TypedMapTest map:
-                // A choice of key types is described by xs:anyAtomicType, which is wider than the choice.
-                var key = map.KeyType is ChoiceItemType ? AnyAtomic : ItemTypeMatcher.Bind(map.KeyType, context).Type;
+                var keys = new List<SequenceTypeInfo>();
+                AddKeyTypes(map.KeyType, context, keys);
                 return new(
                     ItemKind.Map,
-                    key,
+                    default,
                     null,
                     null,
                     syntax.Occurrence,
                     false,
                     conversion,
-                    Bind(map.ValueType, context)
+                    Bind(map.ValueType, context),
+                    keys: [.. keys]
                 );
             case AnyRecordTest:
                 return new(ItemKind.AnyRecord, default, null, null, syntax.Occurrence, false, conversion);
@@ -198,6 +220,35 @@ internal sealed partial class SequenceTypeInfo
                 return new(ItemKind.Any, default, null, null, syntax.Occurrence, false, conversion);
         }
     }
+
+    // The alternatives of the key type of a map test: a choice is flattened, any other item type is its only alternative.
+    private static void AddKeyTypes(ItemType item, XPathStaticContext context, List<SequenceTypeInfo> keys)
+    {
+        while (item is ParenthesizedItemType parenthesized)
+        {
+            item = parenthesized.Inner;
+        }
+
+        item = NamedItemTypes.Expand(item, context, out context)!;
+        if (item is ChoiceItemType choice)
+        {
+            foreach (var alternative in choice.Alternatives)
+            {
+                AddKeyTypes(alternative, context, keys);
+            }
+
+            return;
+        }
+
+        keys.Add(Bind(new SequenceType(item.Location, item, Occurrence.ExactlyOne), context));
+    }
+
+    // Keys are atomic values, so item() and xs:anyAtomicType admit every key type; otherwise each alternative of the key type
+    // has to be a subtype of one of the required alternatives.
+    private static bool KeysAreSubtype(SequenceTypeInfo[] keys, SequenceTypeInfo[] required) =>
+        Array.Exists(required, static other =>
+            other._kind == ItemKind.Any || (other._kind == ItemKind.Atomic && other._atomic == AnyAtomic)
+        ) || Array.TrueForAll(keys, key => Array.Exists(required, key.ItemIsSubtype));
 
     /// <summary>Describes the declared type of a parameter of a built-in function.</summary>
     /// <param name="parameter">The declared type.</param>
@@ -291,7 +342,7 @@ internal sealed partial class SequenceTypeInfo
                 return other._kind switch
                 {
                     ItemKind.Map => other._memberType is null
-                        || XdmTypes.IsDerivedFrom(_memberType is null ? AnyAtomic : _atomic, other._atomic)
+                        || KeysAreSubtype(_keys ?? AnyMapKeys, other._keys!)
                             && (_memberType ?? AnyItems).IsSubtypeOf(other._memberType),
                     ItemKind.Function => other.Function is null || AsFunction().IsSubtypeOf(other.Function),
                     _ => false,
@@ -330,8 +381,7 @@ internal sealed partial class SequenceTypeInfo
 
     // map(*), or a map test whose keys admit xs:string and whose values are item()*.
     private static bool IsAnyStringMap(SequenceTypeInfo map) =>
-        map._memberType is null
-        || (XdmTypes.IsDerivedFrom(XdmTypeId.XsString, map._atomic) && AnyItems.IsSubtypeOf(map._memberType));
+        map._memberType is null || (KeysAreSubtype(StringKeys, map._keys!) && AnyItems.IsSubtypeOf(map._memberType));
 
     // The signature of a map test or an array test taken as a function: function(xs:anyAtomicType) as V? or function(xs:integer) as X.
     // Only reached when a map or an array test is compared with a typed function test, so the signature is not cached.
@@ -353,7 +403,19 @@ internal sealed partial class SequenceTypeInfo
     }
 
     private SequenceTypeInfo WithOccurrence(Occurrence occurrence) =>
-        new(_kind, _atomic, _node, Function, occurrence, _emptySequence, Conversion, _memberType, _labeled, _jnodeKey);
+        new(
+            _kind,
+            _atomic,
+            _node,
+            Function,
+            occurrence,
+            _emptySequence,
+            Conversion,
+            _memberType,
+            _labeled,
+            _jnodeKey,
+            _keys
+        );
 
     private static bool IsNumeric(XdmTypeId type) =>
         XdmTypes.IsDerivedFrom(type, XdmTypeId.XsDecimal)
