@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Registration;
 
 /// <summary>
@@ -174,6 +175,12 @@ internal static class ComputedConstructorRegistration
                 return false;
             }
 
+            // Q{uri}local: the lexer reads it as one token only from XQuery 3.0 on, and guarantees both braces and the local name.
+            if (token.Kind == XPathTokenKind.BracedName)
+            {
+                return true;
+            }
+
             var colon = text.IndexOf(':');
             return colon < 0
                 ? IsNcName(text)
@@ -205,6 +212,23 @@ internal static class ComputedConstructorRegistration
         )
         {
             var text = parser.TextOf(token).ToString();
+            if (token.Kind == XPathTokenKind.BracedName)
+            {
+                // The target of a processing instruction is an NCName.
+                if (kind == ComputedConstructorKind.ProcessingInstruction)
+                {
+                    throw parser.Failure();
+                }
+
+                var close = text.AsSpan().IndexOf('}');
+                return new QualifiedName(
+                    token.Span,
+                    null,
+                    text.Substring(close + 1),
+                    PrologReader.Collapse(text.Substring(2, close - 2))
+                );
+            }
+
             var colon = text.AsSpan().IndexOf(':');
 
             // The target of a processing instruction is an NCName.

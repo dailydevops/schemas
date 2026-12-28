@@ -210,13 +210,23 @@ internal static class PrologProcessor
                 continue;
             }
 
-            // The default element namespace does not apply to an option name: the name needs a prefix that is in scope.
-            if (option.Prefix.Length == 0 || !builder.Namespaces.TryGetValue(option.Prefix, out var namespaceName))
+            // The default element namespace does not apply to an option name: the name needs a prefix that is in scope, or a namespace URI that is not empty.
+            string? namespaceName;
+            if (option.NamespaceUri is not null)
+            {
+                namespaceName = option.NamespaceUri.Length == 0 ? null : option.NamespaceUri;
+            }
+            else if (option.Prefix.Length == 0 || !builder.Namespaces.TryGetValue(option.Prefix, out namespaceName))
+            {
+                namespaceName = null;
+            }
+
+            if (namespaceName is null)
             {
                 throw XQueryErrors.CreateException(
                     PrologErrorCodes.UnboundPrefix,
-                    option.Prefix.Length == 0
-                        ? $"The option name '{option.LocalName}' needs a prefix."
+                    option.NamespaceUri is not null ? $"The option name '{option.LocalName}' is in no namespace."
+                        : option.Prefix.Length == 0 ? $"The option name '{option.LocalName}' needs a prefix."
                         : $"The prefix '{option.Prefix}' of the option name is not declared.",
                     option.NameSpan.Offset,
                     option.NameSpan.Length
@@ -226,9 +236,10 @@ internal static class PrologProcessor
             options.Add(new XQueryOption(namespaceName, option.LocalName, option.Value));
             if (string.Equals(namespaceName, OutputNamespace, StringComparison.Ordinal))
             {
+                var written = option.NamespaceUri is null ? option.Prefix + ':' : "Q{" + option.NamespaceUri + '}';
                 warnings.Add(
                     new PrologWarning(
-                        $"The serialization option '{option.Prefix}:{option.LocalName}' is ignored; the engine does not serialize.",
+                        $"The serialization option '{written}{option.LocalName}' is ignored; the engine does not serialize.",
                         option.Location
                     )
                 );

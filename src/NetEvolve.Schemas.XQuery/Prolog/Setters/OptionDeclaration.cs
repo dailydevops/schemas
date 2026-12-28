@@ -12,17 +12,29 @@ internal sealed class OptionDeclaration : PrologDeclaration
     /// <param name="localName">The local part of the option name.</param>
     /// <param name="value">The value of the option.</param>
     /// <param name="nameSpan">The offset and length of the option name in the query text.</param>
-    public OptionDeclaration(SourceSpan location, string prefix, string localName, string value, SourceSpan nameSpan)
+    /// <param name="namespaceUri">The URI of a <c>Q{uri}local</c> name, which then has no prefix; <see langword="null"/> for every other name.</param>
+    public OptionDeclaration(
+        SourceSpan location,
+        string prefix,
+        string localName,
+        string value,
+        SourceSpan nameSpan,
+        string? namespaceUri = null
+    )
         : base(location)
     {
         Prefix = prefix;
         LocalName = localName;
         Value = value;
         NameSpan = nameSpan;
+        NamespaceUri = namespaceUri;
     }
 
     /// <summary>Gets the prefix of the option name, the empty string when it has none.</summary>
     public string Prefix { get; }
+
+    /// <summary>Gets the URI of a <c>Q{uri}local</c> name, which then has no prefix; <see langword="null"/> for every other name.</summary>
+    public string? NamespaceUri { get; }
 
     /// <summary>Gets the local part of the option name.</summary>
     public string LocalName { get; }
