@@ -602,16 +602,18 @@ internal ref partial struct ExpressionParser
         }
 
         var start = Mark();
-        List<string>? keywords = null;
+        List<(string?, string?, string)>? keywords = null;
         do
         {
             var argument = ParseArgument();
 
-            // XPath 4.0: keyword arguments come last, and a name is used once.
+            // XPath 4.0: keyword arguments come last, and a name is used once. Two names that only expand to the same one
+            // are found at lowering, where the prefixes are known.
             if (argument is KeywordArgument keyword)
             {
                 keywords ??= [];
-                if (keywords.Contains(keyword.Name.LocalName))
+                var written = (keyword.Name.Prefix, keyword.Name.NamespaceUri, keyword.Name.LocalName);
+                if (keywords.Contains(written))
                 {
                     throw XPathErrors.Exception(
                         XPathErrorCodes.XPST0003,
@@ -620,7 +622,7 @@ internal ref partial struct ExpressionParser
                     );
                 }
 
-                keywords.Add(keyword.Name.LocalName);
+                keywords.Add(written);
             }
             else if (keywords is not null)
             {
@@ -640,8 +642,12 @@ internal ref partial struct ExpressionParser
 
     private Expression ParseArgument()
     {
-        // XPath 4.0 [KeywordArgument]: an NCName, ":=", and an expression.
-        if (_v40 && _current.Kind == XPathTokenKind.Name && PeekKind() == XPathTokenKind.ColonEqual)
+        // XPath 4.0 [KeywordArgument]: an EQName, ":=", and an expression.
+        if (
+            _v40
+            && _current.Kind is XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName
+            && PeekKind() == XPathTokenKind.ColonEqual
+        )
         {
             var nameToken = Advance();
             _ = Advance();

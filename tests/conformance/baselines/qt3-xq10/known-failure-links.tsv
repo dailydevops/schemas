@@ -16,9 +16,9 @@ misc-CombinedErrorCodes/XQST0046_01	#2933	The case uses a direct constructor and
 misc-CombinedErrorCodes/XQST0059_4	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0070_2	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0088_1	#2803	The library modules and import module are not implemented yet.
-misc-CombinedErrorCodes/XQTY0086_1	#3059	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
-misc-CombinedErrorCodes/XQTY0086_2	#3059	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
-misc-CombinedErrorCodes/XQTY0086_3	#3059	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
+misc-CombinedErrorCodes/XQTY0086_1	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
+misc-CombinedErrorCodes/XQTY0086_2	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
+misc-CombinedErrorCodes/XQTY0086_3	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
 op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002	#2802	The user-defined functions are not implemented yet.
 prod-CastExpr/CastAs675	#2802	The user-defined functions are not implemented yet.
 prod-CompAttrConstructor/Constr-compattr-id-2	#2798	The computed constructors are not implemented yet.
