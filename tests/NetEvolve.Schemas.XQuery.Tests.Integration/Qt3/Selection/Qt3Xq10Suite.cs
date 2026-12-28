@@ -5,19 +5,32 @@ using NetEvolve.Schemas.Conformance.Fetch;
 using NetEvolve.Schemas.Conformance.Manifest;
 using NetEvolve.Schemas.Conformance.Results;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Links;
 
-/// <summary>The pinned QT3 suite (the same manifest as the XPath runner) with the XQuery 1.0 selection and its baselines.</summary>
+/// <summary>The pinned QT3 suite (the same manifest as the XPath runner) with the XQuery selections of the language levels and their baselines.</summary>
 internal static class Qt3Xq10Suite
 {
     private static readonly SemaphoreSlim Gate = new(1, 1);
-    private static Qt3Xq10Selection? s_selection;
+    private static readonly Dictionary<XQueryVersion, Qt3Xq10Selection> Selections = [];
     private static string? s_root;
 
     public static string RepositoryRoot { get; } = FindRepositoryRoot();
 
-    public static string BaselineDirectory { get; } =
-        Path.Combine(RepositoryRoot, "tests", "conformance", "baselines", "qt3-xq10");
+    /// <summary>Gets the baseline directory of XQuery 1.0, which also holds the links of its entries.</summary>
+    public static string BaselineDirectory { get; } = BaselineDirectoryOf(XQueryVersion.V10);
+
+    /// <summary>Gets the baseline directory of a level.</summary>
+    /// <param name="level">The language level.</param>
+    /// <returns>The directory.</returns>
+    public static string BaselineDirectoryOf(XQueryVersion level) =>
+        Path.Combine(
+            RepositoryRoot,
+            "tests",
+            "conformance",
+            "baselines",
+            level == XQueryVersion.V30 ? "qt3-xq30" : "qt3-xq10"
+        );
 
     public static SuiteManifest Manifest { get; } = LoadManifest();
 
@@ -38,18 +51,29 @@ internal static class Qt3Xq10Suite
         }
     }
 
-    /// <summary>Gets the XQuery 1.0 selection of the fetched suite.</summary>
+    /// <summary>Gets the XQuery selection of a level of the fetched suite.</summary>
+    /// <param name="level">The language level.</param>
     /// <param name="cancellationToken">A token to cancel the fetch.</param>
     /// <returns>The selection.</returns>
-    public static async Task<Qt3Xq10Selection> GetSelectionAsync(CancellationToken cancellationToken)
+    public static async Task<Qt3Xq10Selection> GetSelectionAsync(
+        XQueryVersion level,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
         await Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            return s_selection ??= Qt3Xq10Selector.Select(
-                await FetchRootAsync(cancellationToken).ConfigureAwait(false)
-            );
+            if (!Selections.TryGetValue(level, out var selection))
+            {
+                selection = Qt3Xq10Selector.Select(
+                    await FetchRootAsync(cancellationToken).ConfigureAwait(false),
+                    level
+                );
+                Selections.Add(level, selection);
+            }
+
+            return selection;
         }
         finally
         {
@@ -58,16 +82,18 @@ internal static class Qt3Xq10Suite
     }
 
     /// <summary>Loads the baseline of every test set that has a file, keyed by test set name.</summary>
+    /// <param name="level">The language level.</param>
     /// <returns>The baselines.</returns>
-    public static Dictionary<string, KnownFailureBaseline> LoadBaselines()
+    public static Dictionary<string, KnownFailureBaseline> LoadBaselines(XQueryVersion level)
     {
+        var directory = BaselineDirectoryOf(level);
         var baselines = new Dictionary<string, KnownFailureBaseline>(StringComparer.Ordinal);
-        if (Directory.Exists(BaselineDirectory))
+        if (Directory.Exists(directory))
         {
-            foreach (var file in Directory.GetFiles(BaselineDirectory, "*.txt"))
+            foreach (var file in Directory.GetFiles(directory, "*.txt"))
             {
                 var name = Path.GetFileNameWithoutExtension(file);
-                baselines.Add(name, BaselineFiles.Load(BaselineDirectory, name));
+                baselines.Add(name, BaselineFiles.Load(directory, name));
             }
         }
         return baselines;
@@ -75,15 +101,17 @@ internal static class Qt3Xq10Suite
 
     /// <summary>
     /// Rewrites the baseline files with the baseline writer: one file per test set with included cases, none for any other set, each
-    /// listing the cases that do not pass with the engine, and the links file of the entries.
+    /// listing the cases that do not pass with the engine, and for XQuery 1.0 the links file of the entries.
     /// </summary>
     /// <param name="selection">The selection to record.</param>
     /// <param name="engine">The engine that decides which cases pass.</param>
-    public static void RegenerateBaselines(Qt3Xq10Selection selection, IQt3Engine engine)
+    /// <param name="level">The language level of the selection.</param>
+    public static void RegenerateBaselines(Qt3Xq10Selection selection, IQt3Engine engine, XQueryVersion level)
     {
-        if (Directory.Exists(BaselineDirectory))
+        var directory = BaselineDirectoryOf(level);
+        if (Directory.Exists(directory))
         {
-            foreach (var file in Directory.GetFiles(BaselineDirectory, "*.txt"))
+            foreach (var file in Directory.GetFiles(directory, "*.txt"))
             {
                 File.Delete(file);
             }
@@ -101,10 +129,13 @@ internal static class Qt3Xq10Suite
                     failing.Add(testCase);
                 }
             }
-            BaselineFiles.Save(BaselineDirectory, testSet, ids);
+            BaselineFiles.Save(directory, testSet, ids);
         }
 
-        Qt3Xq10Links.Write(failing);
+        if (level == XQueryVersion.V10)
+        {
+            Qt3Xq10Links.Write(failing);
+        }
     }
 
     private static SuiteManifest LoadManifest()

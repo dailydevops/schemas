@@ -36,7 +36,9 @@ public class Qt3Xq10EngineTests
     [Arguments(XQueryVersion.V10, CaseOutcome.Fail)]
     [Arguments(XQueryVersion.V30, CaseOutcome.Pass)]
     public async Task Evaluate_StringConcatenation_NeedsTheXQuery30Level(XQueryVersion level, CaseOutcome outcome) =>
-        await Assert.That(Run("'a' || 'b'", "<assert-string-value>ab</assert-string-value>", level: level)).IsEqualTo(outcome);
+        await Assert
+            .That(Run("'a' || 'b'", "<assert-string-value>ab</assert-string-value>", level: level))
+            .IsEqualTo(outcome);
 
     [Test]
     public async Task Evaluate_BodyOnlyQuery_ReturnsTheValueOfTheXPathExpression() =>

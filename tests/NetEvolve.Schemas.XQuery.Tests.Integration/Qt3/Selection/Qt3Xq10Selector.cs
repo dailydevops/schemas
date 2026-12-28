@@ -3,16 +3,22 @@ namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
 using System.Text.RegularExpressions;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+using NetEvolve.Schemas.XQuery.Api;
 
 /// <summary>
-/// Selects the XQuery 1.0 cases of the QT3 catalog. A case is an XQuery 1.0 case when it carries a spec dependency and every spec dependency
-/// (set level and case level, combined with AND) accepts <c>XQ10</c> or <c>XQ10+</c>; <c>satisfied="false"</c> negates. A case without a spec
+/// Selects the XQuery cases of the QT3 catalog for a language level. A case belongs to a level when it carries a spec dependency and every spec
+/// dependency (set level and case level, combined with AND) accepts the level: <c>XQ10</c> or <c>XQ10+</c> for XQuery 1.0, and <c>XQ30</c>,
+/// <c>XQ30+</c> or <c>XQ10+</c> for XQuery 3.0; <c>satisfied="false"</c> negates. A case without a spec
 /// dependency is not applicable, because the catalog does not say which language it is for. An included case is one that no entry of
 /// <see cref="Qt3Xq10Exclusions"/> removes; an excluded case carries the text of each entry that applies.
 /// </summary>
 internal static partial class Qt3Xq10Selector
 {
     private static readonly char[] Separators = [' ', '\t', '\r', '\n'];
+
+    private static readonly string[] XQuery10Tokens = ["XQ10", "XQ10+"];
+
+    private static readonly string[] XQuery30Tokens = ["XQ30", "XQ30+", "XQ10+"];
 
     private static readonly Regex Collection = CollectionPattern();
 
@@ -25,16 +31,20 @@ internal static partial class Qt3Xq10Selector
     [GeneratedRegex(@"(?<![\w.-])(?:fn:)?(?:uri-)?collection\s*\(", RegexOptions.CultureInvariant)]
     private static partial Regex CollectionPattern();
 
-    /// <summary>Reads the catalog of a suite directory and selects its XQuery 1.0 cases.</summary>
+    /// <summary>Reads the catalog of a suite directory and selects its XQuery cases of a level.</summary>
     /// <param name="suiteRoot">The suite directory that holds <c>catalog.xml</c>.</param>
+    /// <param name="level">The language level.</param>
     /// <returns>The selection.</returns>
-    public static Qt3Xq10Selection Select(string suiteRoot) => Select(Qt3CatalogReader.Read(suiteRoot));
+    public static Qt3Xq10Selection Select(string suiteRoot, XQueryVersion level = XQueryVersion.V10) =>
+        Select(Qt3CatalogReader.Read(suiteRoot), level);
 
-    /// <summary>Selects the XQuery 1.0 cases of the test sets.</summary>
+    /// <summary>Selects the XQuery cases of a level of the test sets.</summary>
     /// <param name="testSets">The test sets.</param>
+    /// <param name="level">The language level.</param>
     /// <returns>The selection.</returns>
-    public static Qt3Xq10Selection Select(IReadOnlyList<Qt3TestSet> testSets)
+    public static Qt3Xq10Selection Select(IReadOnlyList<Qt3TestSet> testSets, XQueryVersion level = XQueryVersion.V10)
     {
+        var accepted = level == XQueryVersion.V30 ? XQuery30Tokens : XQuery10Tokens;
         var selected = new List<Qt3Case>();
         var excluded = new List<Qt3Exclusion>();
         var notApplicable = 0;
@@ -42,7 +52,7 @@ internal static partial class Qt3Xq10Selector
         {
             foreach (var testCase in set.Cases)
             {
-                if (!IsXQuery10(set.Dependencies, testCase.Dependencies))
+                if (!IsOfLevel(set.Dependencies, testCase.Dependencies, accepted))
                 {
                     notApplicable++;
                     continue;
@@ -62,7 +72,8 @@ internal static partial class Qt3Xq10Selector
                     reasons.Add(Qt3Xq10Exclusions.Find("query", "year of 17 digits").Text);
                 }
 
-                if (Qt3Xq10Exclusions.TryFind("case", testCase.Id) is { } caseRule)
+                // The case exclusions are about functions that XQuery 1.0 lacks.
+                if (level == XQueryVersion.V10 && Qt3Xq10Exclusions.TryFind("case", testCase.Id) is { } caseRule)
                 {
                     reasons.Add(caseRule.Text);
                 }
@@ -82,7 +93,11 @@ internal static partial class Qt3Xq10Selector
         return new Qt3Xq10Selection(new Qt3Selection(selected, excluded), notApplicable);
     }
 
-    private static bool IsXQuery10(IReadOnlyList<Qt3Dependency> set, IReadOnlyList<Qt3Dependency> testCase)
+    private static bool IsOfLevel(
+        IReadOnlyList<Qt3Dependency> set,
+        IReadOnlyList<Qt3Dependency> testCase,
+        string[] accepted
+    )
     {
         var positive = false;
         foreach (var dependency in set.Concat(testCase))
@@ -93,7 +108,7 @@ internal static partial class Qt3Xq10Selector
             }
 
             var tokens = dependency.Value.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
-            if ((Array.IndexOf(tokens, "XQ10") >= 0 || Array.IndexOf(tokens, "XQ10+") >= 0) != dependency.Satisfied)
+            if (Array.Exists(tokens, t => Array.IndexOf(accepted, t) >= 0) != dependency.Satisfied)
             {
                 return false;
             }

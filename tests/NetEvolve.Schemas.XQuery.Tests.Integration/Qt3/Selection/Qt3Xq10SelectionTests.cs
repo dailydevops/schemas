@@ -7,11 +7,7 @@ using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner.Qt3Fixtures;
 /// <summary>The selection logic of the XQuery runner for both language levels, asserted on small catalog fixtures; no network.</summary>
 public class Qt3Xq10SelectionTests
 {
-    private static Qt3Xq10Selection Select(
-        string setBody,
-        XQueryVersion level = XQueryVersion.V10,
-        string set = "set"
-    )
+    private static Qt3Xq10Selection Select(string setBody, XQueryVersion level = XQueryVersion.V10, string set = "set")
     {
         using var temp = new TempDirectory();
         return Qt3Xq10Selector.Select(WriteSuite(temp, (set, setBody)), level);
@@ -97,11 +93,7 @@ public class Qt3Xq10SelectionTests
     [Arguments("treat-as-27")]
     public async Task Select_XQuery30_IncludesTheOneArgumentStringJoinCases(string name)
     {
-        var selection = Select(
-            TestCase(name, Dependency("spec", "XQ10+")),
-            XQueryVersion.V30,
-            "prod-TreatExpr"
-        );
+        var selection = Select(TestCase(name, Dependency("spec", "XQ10+")), XQueryVersion.V30, "prod-TreatExpr");
 
         await Assert.That(selection.Cases.Selected).HasSingleItem();
     }
