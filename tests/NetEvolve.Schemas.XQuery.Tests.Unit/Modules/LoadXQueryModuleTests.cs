@@ -1,8 +1,11 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Unit.Modules;
 
 using System;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XQuery.Api;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Modules.DynamicModuleFixture;
 
@@ -438,5 +441,127 @@ public class LoadXQueryModuleTests
                 )
             )
             .Throws<OperationCanceledException>();
+    }
+
+    private const string Escape = "urn:synthetic:dyn:escape";
+
+    [Test]
+    [Arguments("$m('functions')(QName('urn:synthetic:dyn:escape', 'ref'))(0)()(1)", "6")]
+    [Arguments("$m('functions')(QName('urn:synthetic:dyn:escape', 'inline'))(0)()(1)", "6")]
+    [Arguments("$m('functions')(QName('urn:synthetic:dyn:escape', 'inline-global'))(0)()(1)", "6")]
+    [Arguments("$m('functions')(QName('urn:synthetic:dyn:escape', 'partial'))(0)()(10)", "16")]
+    [Arguments("$m('variables')(QName('urn:synthetic:dyn:escape', 'held'))(1)", "6")]
+    [Arguments("$m('variables')(QName('urn:synthetic:dyn:escape', 'held-inline'))(1)", "6")]
+    public async Task Load_FunctionItemThatEscapesTheModule_KeepsTheVariablesOfItsModule(string call, string expected)
+    {
+        var resolver = Served().Add(Escape, EscapeModule);
+
+        await Assert
+            .That(
+                Run(
+                    $"declare variable $g := 100; let $m := load-xquery-module('urn:synthetic:dyn:escape') return {call}",
+                    resolver
+                )
+            )
+            .IsEqualTo((expected, string.Empty));
+    }
+
+    [Test]
+    public async Task Load_FunctionItemOfAStaticallyImportedModule_ReadsItsVariablesInsideALoadedModule()
+    {
+        var resolver = Served().Add(Escape, EscapeModule);
+
+        await Assert
+            .That(
+                Run(
+                    "import module namespace x = 'urn:synthetic:dyn:escape'; declare variable $g := 100; let $m := load-xquery-module('urn:synthetic:dyn:basic') return $m('functions')(QName('urn:synthetic:dyn:basic', 'apply'))(2)(x:plus#1, 1)",
+                    resolver
+                )
+            )
+            .IsEqualTo(("6", string.Empty));
+    }
+
+    [Test]
+    public async Task Load_FunctionItemOfOneLoadCalledInsideAFunctionOfAnother_ReadsItsOwnValues() =>
+        await Assert
+            .That(
+                Query(
+                    "let $q := QName('urn:synthetic:dyn:external', 'v'), $a := load-xquery-module('urn:synthetic:dyn:external', map{'variables': map{$q: 'a'}}), $b := load-xquery-module('urn:synthetic:dyn:external', map{'variables': map{$q: 'b'}}), $n := QName('urn:synthetic:dyn:external', 'shout'), $c := QName('urn:synthetic:dyn:external', 'call') return $b('functions')($c)(1)($a('functions')($n)(0))"
+                )
+            )
+            .IsEqualTo(("a!", string.Empty));
+
+    [Test]
+    public async Task Load_FunctionThatLoadsItsOwnModuleAndCallsItself_EndsWithTheRecursionLimit()
+    {
+        var resolver = new DynamicResolver().Add(
+            "urn:synthetic:dyn:rec",
+            "module namespace r = 'urn:synthetic:dyn:rec'; declare function r:go($n as xs:integer) as xs:integer { load-xquery-module('urn:synthetic:dyn:rec')('functions')(QName('urn:synthetic:dyn:rec', 'go'))(1)($n + 1) };"
+        );
+        (string Value, string Code) result = default;
+
+        // The limit must end the recursion before the stack of a small thread is spent.
+        var thread = new Thread(
+            () =>
+                result = Run(
+                    "load-xquery-module('urn:synthetic:dyn:rec')('functions')(QName('urn:synthetic:dyn:rec', 'go'))(1)(0)",
+                    resolver
+                ),
+            1024 * 1024
+        );
+        thread.Start();
+        thread.Join();
+
+        await Assert.That(result).IsEqualTo((string.Empty, "{urn:netevolve:schemas:xpath}XP0003"));
+    }
+
+    private sealed class CountingResolver : IXPathResourceResolver
+    {
+        public int Calls { get; private set; }
+
+        public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken)
+        {
+            Calls++;
+            return ResourceResult.Found(Encoding.UTF8.GetBytes("<d/>"), request.ResolvedUri ?? request.Reference);
+        }
+    }
+
+    private const string DocModule =
+        "module namespace d = 'urn:synthetic:dyn:doc'; declare variable $d:u as xs:string external; declare variable $d:d := doc($d:u);";
+
+    [Test]
+    public async Task Load_CountsTheExternalResourcesOfAllLoadsAgainstTheLimitOfTheEvaluation()
+    {
+        var resolver = new DynamicResolver().Add("urn:synthetic:dyn:doc", DocModule);
+        var documents = new CountingResolver();
+
+        var result = Run(
+            "for $i in 1 to 5 return count(load-xquery-module('urn:synthetic:dyn:doc', map{'variables': map{QName('urn:synthetic:dyn:doc', 'u'): 'urn:synthetic:doc:' || $i}})('variables')(QName('urn:synthetic:dyn:doc', 'd')))",
+            resolver,
+            configure: context =>
+            {
+                context.ResourceResolver = documents;
+                context.MaxExternalResources = 2;
+            }
+        );
+
+        await Assert.That(result).IsEqualTo((string.Empty, "FODC0002"));
+        await Assert.That(documents.Calls).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task Load_DocumentOfTheModuleIsTheDocumentOfTheCaller()
+    {
+        var resolver = new DynamicResolver().Add("urn:synthetic:dyn:doc", DocModule);
+        var documents = new CountingResolver();
+
+        var result = Run(
+            "doc('urn:synthetic:doc:x') is load-xquery-module('urn:synthetic:dyn:doc', map{'variables': map{QName('urn:synthetic:dyn:doc', 'u'): 'urn:synthetic:doc:x'}})('variables')(QName('urn:synthetic:dyn:doc', 'd'))",
+            resolver,
+            configure: context => context.ResourceResolver = documents
+        );
+
+        await Assert.That(result).IsEqualTo(("true", string.Empty));
+        await Assert.That(documents.Calls).IsEqualTo(1);
     }
 }

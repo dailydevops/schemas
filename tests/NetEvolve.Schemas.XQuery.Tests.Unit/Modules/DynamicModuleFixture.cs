@@ -26,13 +26,27 @@ internal static class DynamicModuleFixture
         "module namespace e = 'urn:synthetic:dyn:external';"
         + " declare variable $e:v as xs:string external;"
         + " declare variable $e:w := $e:v || '!';"
-        + " declare function e:shout() { $e:w };";
+        + " declare function e:shout() { $e:w };"
+        + " declare function e:call($f as function(*)) { $f() };";
+
+    public const string EscapeModule =
+        "module namespace x = 'urn:synthetic:dyn:escape';"
+        + " declare variable $x:k := 5;"
+        + " declare function x:plus($n as xs:integer) as xs:integer { $n + $x:k };"
+        + " declare function x:plus2($a as xs:integer, $b as xs:integer) as xs:integer { $a + $b + $x:k };"
+        + " declare function x:ref() { x:plus#1 };"
+        + " declare function x:inline() { function($n) { x:plus($n) } };"
+        + " declare function x:inline-global() { function($n) { $n + $x:k } };"
+        + " declare function x:partial() { x:plus2(?, 1) };"
+        + " declare variable $x:held := x:plus#1;"
+        + " declare variable $x:held-inline := function($n) { x:plus($n) };";
 
     /// <summary>Compiles at the 3.1 level with a resolver and runs the query; the value, or the code of the compile or of the run.</summary>
     public static (string Value, string Code) Run(
         string query,
         DynamicResolver? resolver,
         int maxModuleCount = 64,
+        Action<XQueryEvaluationContext>? configure = null,
         XQueryVersion version = XQueryVersion.V31,
         CancellationToken evaluationToken = default
     )
@@ -50,6 +64,7 @@ internal static class DynamicModuleFixture
         }
 
         using var context = new XQueryEvaluationContext { CancellationToken = evaluationToken };
+        configure?.Invoke(context);
         var result = expression.TryEvaluate(context);
         return result.Status == XPathEvaluationStatus.Ok
             ? (Render(result.Value), string.Empty)
