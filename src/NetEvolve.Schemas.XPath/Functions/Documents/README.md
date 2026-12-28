@@ -71,3 +71,17 @@ same map plus `base-uri` and applies it to every reference, and `doc` has the sa
 
 `use-xsi-schema-location` is accepted and has no effect: it applies only when XSD validation takes place on load, which is not offered
 (tracked in [#3145](https://github.com/dailydevops/schemas/issues/3145)).
+
+### `fn:parse-xml` with options (XPath 4.0)
+
+`fn:parse-xml($value, $options)` (a `V40` form; checked against qt4cg/qtspecs commit `f0c99407`) reads the same option map and shares the
+validator seam of `fn:doc`: `xsd-validation` takes `skip`, `strict`, `lax`, and `type …`. `strict` and `lax` validate the parsed tree with
+`XPathHostSlots.DocumentValidator`, so the nodes carry the schema defaults and types (FODC0009 without a validator and for `type …`,
+FODC0008 for any other value, FODC0014 when the document is not valid). `strip-space` is applied before the validation. `dtd-validation` and
+`xinclude` set to `true` are FODC0013, because the parser has no DTD validation and no XInclude for this function. Schema location hints
+(`use-xsi-schema-location`) are never fetched: the validator gets a resolver that denies every request, so a document that needs a hint is
+not valid.
+
+Limitations: the pinned draft defines `xsd-validation` for `fn:parse-xml` only, so `fn:parse-xml-fragment` has no options form here. The
+option `base-uri` and a binary `$value` of the draft are not supported yet (`base-uri` is XPTY0004). `trust-external` is read and has no
+effect. The result is not pooled; every call validates its own tree.
