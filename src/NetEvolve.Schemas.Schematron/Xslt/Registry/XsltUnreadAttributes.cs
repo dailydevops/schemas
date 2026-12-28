@@ -19,17 +19,6 @@ internal static class XsltUnreadAttributes
 {
     private static readonly Dictionary<string, string[]> ByElement = new(StringComparer.Ordinal)
     {
-        // The document load options (#2903); the loader behind document() takes no options. Full support follows the design of #2986.
-        ["source-document"] =
-        [
-            "dtd-validation",
-            "retain-location",
-            "strip-space",
-            "trust-external",
-            "use-xsi-schema-location",
-            "xinclude",
-        ],
-        ["merge-source"] = ["dtd-validation", "retain-location", "strip-space", "trust-external"],
         // The serialization parameters of XSLT 4.0 (#2906); the shared serializer does not know them yet.
         ["output"] =
         [

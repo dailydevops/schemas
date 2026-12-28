@@ -231,6 +231,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
         );
         ok &= FlowCompile.TryReadChoice(context, element, "streamable", "xsl:merge-source", YesNo, out _);
         ok &= CheckUnsupported(context, element);
+        ok &= XsltLoadOptions.TryRead(context, element, "xsl:merge-source", out var loadOptions);
 
         QueryExpression? select = null;
         if (XsltElementReader.TryGetAttribute(element, "select", out var selectText))
@@ -278,7 +279,12 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
                     QueryExpressionKind.Value,
                     out forEachSource
                 );
-                ok &= FlowCompile.TryCompileExpression(context, "document(.)", QueryExpressionKind.Value, out loader);
+                ok &= FlowCompile.TryCompileExpression(
+                    context,
+                    loadOptions is null ? "document(.)" : $"document(., {loadOptions})",
+                    QueryExpressionKind.Value,
+                    out loader
+                );
             }
         }
 
