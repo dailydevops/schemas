@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Xdm.Maps;
 
 using System;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Evaluation.Axes;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
@@ -127,38 +129,26 @@ internal sealed class XdmMap : XdmFunction
         return true;
     }
 
-    /// <summary>Determines whether every key and value match the types of a map test with a choice of key types.</summary>
-    /// <param name="keys">The types of which each key must derive from at least one.</param>
+    /// <summary>Determines whether every key and value match the types of a map test with any item type as the key type.</summary>
+    /// <param name="key">The type that each key must match.</param>
     /// <param name="value">The type that each value must match.</param>
     /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
     /// <returns><see langword="true"/> when every entry matches; also for a map without entries.</returns>
-    public bool AllMatch(XdmTypeId[] keys, SequenceTypeMatcher value, IXdmTypeAnnotationSource annotations)
+    public bool AllMatch(ItemTypeMatcher key, SequenceTypeMatcher value, IXdmTypeAnnotationSource annotations)
     {
-        ArgumentNullException.ThrowIfNull(keys);
         ArgumentNullException.ThrowIfNull(value);
 
+        XmlTree? tree = null;
+        XPathNodeMatcher bound = default;
         foreach (var entry in _entries.Entries())
         {
-            if (!DerivesFromAny(entry.Key.TypeId, keys) || !value.Matches(entry.Value, annotations))
+            if (!key.Matches(entry.Key, annotations, ref tree, ref bound) || !value.Matches(entry.Value, annotations))
             {
                 return false;
             }
         }
 
         return true;
-    }
-
-    private static bool DerivesFromAny(XdmTypeId type, XdmTypeId[] candidates)
-    {
-        foreach (var candidate in candidates)
-        {
-            if (XdmTypes.IsDerivedFrom(type, candidate))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>Determines whether the map is an instance of a simple record type (XPath 4.0, Record Types).</summary>
