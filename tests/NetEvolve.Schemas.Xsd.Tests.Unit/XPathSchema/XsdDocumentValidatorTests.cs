@@ -1,19 +1,20 @@
 namespace NetEvolve.Schemas.Xsd.Tests.Unit.XPathSchema;
 
 using System;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
-/// <summary>Pins strict <c>xsd-validation</c> of <c>fn:doc</c> against a compiled XSD (#3145, slice 2).</summary>
+/// <summary>Pins strict <c>xsd-validation</c> of a document load against a compiled XSD (#3145, slice 2).</summary>
 public class XsdDocumentValidatorTests
 {
-    private const string Uri = "http://example.test/doc.xml";
-
     private const string Schema = """
         <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
           <xs:simpleType name="Percent">
@@ -33,73 +34,80 @@ public class XsdDocumentValidatorTests
         .AddSchema(Schema.AsMemory(), "file:///s.xsd")
         .Build();
 
-    private static string Run(
-        string expression,
+    private static readonly XPathDocumentLoadOptions Strict = XPathDocumentLoadOptions.Default.WithXsdValidation(
+        XPathSchemaValidation.Strict
+    );
+
+    private static XPathValidatedDocument? Validate(
         string xml,
-        string options = "'xsd-validation': 'strict'",
+        XPathDocumentLoadOptions? options = null,
         IXsdValidator? validator = null
-    )
+    ) =>
+        (validator ?? Validator)
+            .ToXPathDocumentValidator()
+            .Validate(
+                XmlDocumentLoader.Load(xml.AsSpan(), null, new Uri("http://example.test/doc.xml")),
+                options ?? Strict,
+                null,
+                CancellationToken.None
+            );
+
+    [Test]
+    [Arguments("data(/root/n) instance of xs:integer")]
+    [Arguments("/root/n instance of element(*, Percent)")]
+    [Arguments("/root/@unit = 'pct'")]
+    public async Task Validate_AValidDocument_IsTypedAndDefaulted(string expression)
     {
+        var validated = Validate("<root><n>7</n></root>");
         var statics = XPathStaticContext
             .Default.ToBuilder()
-            .WithVersion(XPathVersion.V40)
             .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
             .WithSchemaProvider(Validator.ToXPathSchemaProvider())
             .Build();
-        var compiled = XPathExpression.TryCompile(
-            $"string((for $d in doc('{Uri}', map{{{options}}}) return {expression}))".AsSpan(),
-            statics,
-            XPathHostRequirements.None
-        );
-        using var context = new XPathEvaluationContext { ResourceResolver = new OneDocument(xml) };
-        context.Host.DocumentValidator = (validator ?? Validator).ToXPathDocumentValidator();
-        var outcome = compiled.Expression!.TryEvaluate(context);
-        if (outcome.Status != XPathEvaluationStatus.Ok)
-        {
-            return $"error:{outcome.Diagnostic.Code}";
-        }
+        using var context = new XPathEvaluationContext { TypedDocument = validated!.Types };
+        context.SetContextItem(XdmItem.FromNode(new XPathNode(validated.Document.Document)));
 
-        _ = outcome.Value[0].TryGetString(out var text);
-        return text!;
+        var value = XPathExpression.Compile(expression, statics).Evaluate(context);
+
+        await Assert.That(value[0].TryGetBoolean(out var result) && result).IsTrue();
     }
-
-    [Test]
-    [Arguments("data($d/root/n) instance of xs:integer")]
-    [Arguments("$d/root/n instance of element(*, Percent)")]
-    [Arguments("$d/root/@unit = 'pct'")]
-    public async Task Doc_WithAValidDocument_IsTypedAndDefaulted(string expression) =>
-        await Assert.That(Run(expression, "<root><n>7</n></root>")).IsEqualTo("true");
 
     [Test]
     [Arguments("<root><n>101</n></root>")]
     [Arguments("<other/>")]
-    public async Task Doc_WithAnInvalidDocument_RaisesFODC0014(string xml) =>
-        await Assert.That(Run("1", xml)).IsEqualTo("error:FODC0014");
+    public async Task Validate_AnInvalidDocument_ReturnsNull(string xml) => await Assert.That(Validate(xml)).IsNull();
 
     [Test]
-    [Arguments("'xsd-validation': 'lax'")]
-    [Arguments("'xsd-validation': 'strict', 'use-xsi-schema-location': true()")]
-    public async Task Doc_WithAModeThatIsNotSupportedYet_RaisesFODC0009(string options) =>
-        await Assert.That(Run("1", "<root><n>7</n></root>", options)).IsEqualTo("error:FODC0009");
+    public async Task Validate_AModeThatIsNotSupportedYet_RaisesFODC0009()
+    {
+        var lax = Assert.Throws<XPathException>(() =>
+            Validate("<root/>", XPathDocumentLoadOptions.Default.WithXsdValidation(XPathSchemaValidation.Lax))
+        );
+        var hints = Assert.Throws<XPathException>(() => Validate("<root/>", Strict.WithUseXsiSchemaLocation(true)));
+
+        await Assert.That(lax.Diagnostic.Code).IsEqualTo("FODC0009");
+        await Assert.That(hints.Diagnostic.Code).IsEqualTo("FODC0009");
+    }
 
     [Test]
-    public async Task Doc_WithHintsConfiguredOnTheBuilder_AsksNoResolver(CancellationToken cancellationToken)
+    public async Task Validate_WithHintsConfiguredOnTheBuilder_AsksNoResolver(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var resolver = new OneDocument("<x/>");
+        var resolver = new CountingResolver();
         var validator = await SchemaValidator
             .ForXsd()
             .WithResolver(resolver)
             .WithSchemaLocationHints(true)
             .AddSchema(Schema.AsMemory(), "file:///s.xsd")
             .BuildAsync(cancellationToken);
-        const string Xml =
+
+        var validated = Validate(
             "<root xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' "
-            + "xsi:noNamespaceSchemaLocation='http://example.test/other.xsd'><n>7</n></root>";
+                + "xsi:noNamespaceSchemaLocation='http://example.test/other.xsd'><n>7</n></root>",
+            validator: validator
+        );
 
-        var result = Run("$d/root/n", Xml, validator: validator);
-
-        await Assert.That(result).IsEqualTo("7");
+        await Assert.That(validated).IsNotNull();
         await Assert.That(resolver.Calls).IsEqualTo(0);
     }
 
@@ -111,7 +119,7 @@ public class XsdDocumentValidatorTests
         await Assert.That(exception.ParamName).IsEqualTo("validator");
     }
 
-    private sealed class OneDocument(string xml) : IXPathResourceResolver
+    private sealed class CountingResolver : IResourceResolver
     {
         internal int Calls { get; private set; }
 
@@ -119,7 +127,7 @@ public class XsdDocumentValidatorTests
         {
             cancellationToken.ThrowIfCancellationRequested();
             Calls++;
-            return ResourceResult.Found(Encoding.UTF8.GetBytes(xml), request.ResolvedUri ?? request.Reference);
+            return ResourceResult.NotFound("not found");
         }
     }
 }

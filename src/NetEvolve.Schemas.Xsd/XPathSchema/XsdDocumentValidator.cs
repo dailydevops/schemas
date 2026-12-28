@@ -33,7 +33,7 @@ internal sealed class XsdDocumentValidator : IXPathDocumentValidator
 
         if (options.XsdValidation != XPathSchemaValidation.Strict || options.UseXsiSchemaLocation)
         {
-            throw XPathErrors.Exception(XPathErrorCodes.FODC0009);
+            throw new XPathException("FODC0009", "Unsupported xsd-validation option of fn:doc or document.", null);
         }
 
         var validation = _tree.Validate(document.Document, false, cancellationToken);
