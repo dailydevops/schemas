@@ -1,7 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Strings;
 
-using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -25,16 +25,24 @@ internal sealed class GraphemesFunction : Xpath4TextFunction
         }
 
         invocation.Context.Charge(text.Length);
-        var parts = new List<XdmItem>();
-        var at = 0;
-        while (at < text.Length)
+        var parts = default(XdmItemList);
+        try
         {
-            var length = GraphemeBreak.ClusterLength(text.AsSpan(at));
-            parts.Add(XdmItem.FromString(text.Substring(at, length)));
-            at += length;
+            var at = 0;
+            while (at < text.Length)
+            {
+                var length = GraphemeBreak.ClusterLength(text.AsSpan(at));
+                parts.Add(XdmItem.FromString(text.Substring(at, length)));
+                at += length;
+            }
+
+            invocation.Result = XdmSequence.Create(parts.Items);
+        }
+        finally
+        {
+            parts.Dispose();
         }
 
-        invocation.Result = XdmSequence.FromOwnedArray(parts.ToArray());
         return XPathEvaluationStatus.Ok;
     }
 }
