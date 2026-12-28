@@ -40,7 +40,7 @@ internal sealed class XsltStreamedSourceExecutable(
             return tree.TryExecute(frame, sink);
         }
 
-        var pass = (frame.Run as IXsltFunctionRun)?.FunctionCalls is XsltFunctionHost { Accumulators: { } provider }
+        var pass = frame.Run is IXsltFunctionRun { FunctionCalls: XsltFunctionHost { Accumulators: { } provider } }
             ? provider.BeginStream(accumulators)
             : null;
         using var document = new StreamedDocumentReader(frame, run, absolute, depth, pass, location);
