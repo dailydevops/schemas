@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
@@ -16,7 +17,10 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Limitations: <c>streamable</c> is read and ignored, because the package has no streaming engine and no streamability analysis (#31);
-/// <c>use-accumulators</c>, <c>validation</c>, and <c>type</c> are the unsupported construct error. Under <c>xslt4</c> the six load
+/// <c>use-accumulators</c> and <c>type</c> are the unsupported construct error, and <c>validation</c> together with <c>type</c> is
+/// XTSE1505. <c>validation</c> with <c>preserve</c> or <c>strip</c> has no effect on a freshly loaded document; <c>strict</c> and
+/// <c>lax</c> need <c>xslt4</c> and exactly one <c>xsl:import-schema</c> without a <c>role</c>, and an invalid document is XTTE1510 or
+/// XTTE1515 (XTTE1512 is not told apart). Under <c>xslt4</c> the six load
 /// options (<see cref="XsltLoadOptions"/>) are the option map of <c>document()</c> (#2903, #2986); under <c>xslt3</c> they are ignored.
 /// <c>stable</c> of <c>xslt4</c> is validated and has no further effect, because <c>document()</c> returns the same node for the same URI
 /// and option set; under <c>xslt3</c> it is ignored.
@@ -24,6 +28,8 @@ using NetEvolve.Schemas.XPath.Api;
 internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
 {
     private static readonly string[] YesNo = ["yes", "no", "true", "false", "1", "0"];
+
+    private static readonly string[] Validations = ["strict", "lax", "preserve", "strip"];
 
     /// <inheritdoc />
     public XPathQName Name { get; } = new(XsltInstructionRegistry.Namespace, "source-document");
@@ -51,7 +57,22 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
             );
         }
 
-        foreach (var name in new[] { "use-accumulators", "validation", "type" })
+        if (
+            XsltElementReader.TryGetAttribute(element, "validation", out _)
+            && XsltElementReader.TryGetAttribute(element, "type", out _)
+        )
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "The xsl:source-document element has both a validation and a type attribute (XTSE1505).",
+                element,
+                "XTSE1505"
+            );
+            return false;
+        }
+
+        foreach (var name in new[] { "use-accumulators", "type" })
         {
             if (XsltElementReader.TryGetAttribute(element, name, out _))
             {
@@ -74,6 +95,35 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
         }
 
         ok &= XsltLoadOptions.TryRead(context, element, "xsl:source-document", out var options);
+        if (
+            !FlowCompile.TryReadChoice(
+                context,
+                element,
+                "validation",
+                "xsl:source-document",
+                Validations,
+                out var validation
+            )
+        )
+        {
+            return false;
+        }
+
+        string? invalidCode = null;
+        if (validation is "strict" or "lax")
+        {
+            if (!QueryBindingNames.IsXslt4(binding.Name) || XsltSchemaImports.ValidatorOf(element) is null)
+            {
+                return Unsupported(
+                    context,
+                    $"validation=\"{validation}\" of xsl:source-document needs the xslt4 query binding and exactly one xsl:import-schema without a role whose importer can validate."
+                );
+            }
+
+            invalidCode = validation is "strict" ? "XTTE1510" : "XTTE1515";
+            var entry = $"'xsd-validation': '{validation}'";
+            options = options is null ? $"map{{{entry}}}" : $"{options.Substring(0, options.Length - 1)}, {entry}}}";
+        }
         QueryExpression? select = null;
         if (XsltElementReader.TryGetAttribute(element, "href", out var href))
         {
@@ -110,7 +160,8 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
             slotEnd,
             null,
             null,
-            XsltElementResolver.LocationOf(element, null)
+            XsltElementResolver.LocationOf(element, null),
+            invalidCode
         );
         return true;
     }

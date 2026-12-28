@@ -78,6 +78,9 @@ internal sealed class XPathQueryRun
         }
     }
 
+    /// <summary>Gets the validator of the documents that are loaded with <c>xsd-validation</c>, or <see langword="null"/> for none.</summary>
+    internal IXPathDocumentValidator? DocumentValidator { get; set; }
+
     internal XPathQueryRun(QueryResources resources, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(resources);
@@ -603,6 +606,7 @@ internal sealed class XPathQueryRun
         context.Host.HostState = _functions;
         context.Host.Keys = _keys;
         context.Host.Documents = _documents;
+        context.Host.DocumentValidator = DocumentValidator;
     }
 
     private void SetFocus(XPathEvaluationContext context, in QueryFocus focus)
@@ -691,7 +695,8 @@ internal sealed class XPathQueryRun
     }
 
     // The codes that a failed load of the document functions ends in: fn:doc, the text functions, and document().
-    private static bool IsResourceError(string code) => code is "FODC0002" or "FODC0005" or "FOUT1170" or "XTRE1160";
+    private static bool IsResourceError(string code) =>
+        code is "FODC0002" or "FODC0005" or "FODC0014" or "FOUT1170" or "XTRE1160";
 
     // The loader of a run and the first breached limit, created together on the first load so that a run without a load carries one reference.
     private sealed class RunLoading(ResourceLoader loader)

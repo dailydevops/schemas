@@ -24,7 +24,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Errors: XTRE1160 for every reference that cannot be turned into a document: it is no URI reference or has a fragment identifier, it is
 /// relative against no base, the context has no resolver, or the resolver denies it, does not know it, or serves a resource that exceeds
-/// the size limit or is not well formed. The default resolver denies every URI, so nothing is accessed. The request limit of the core
+/// the size limit or is not well formed. A document that <c>xsd-validation</c> finds invalid is FODC0014. The default resolver denies every URI, so nothing is accessed. The request limit of the core
 /// (<c>MaxExternalResources</c>) is enforced by the shared pool and surfaces as the same error.
 /// </para>
 /// <para>
@@ -43,6 +43,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class XsltDocumentFunction : XPathFunction
 {
     private static readonly XPathErrorCode Xtre1160 = new("XTRE1160");
+    private static readonly XPathErrorCode Fodc0014 = new("FODC0014");
 
     private readonly string? _schemaBase;
     private readonly bool _withOptions;
@@ -142,8 +143,14 @@ internal sealed class XsltDocumentFunction : XPathFunction
         List<XPathNode> found
     )
     {
-        if (!DocumentLoading.TryLoad(context, uri, loadOptions, out var tree))
+        if (!DocumentLoading.TryLoad(context, uri, loadOptions, out var tree, out var invalid))
         {
+            if (invalid)
+            {
+                // XSLT 4.0 defines document() on fn:doc, so an invalid document has the code of that function.
+                throw Error(Fodc0014, XPathErrorKind.Dynamic, $"The document '{uri}' is not valid against the schema.");
+            }
+
             throw Error(Xtre1160, XPathErrorKind.Dynamic, $"The document '{uri}' cannot be retrieved.");
         }
 
