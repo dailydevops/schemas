@@ -20,6 +20,7 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
     private readonly AttributeValueTemplate? _separatorTemplate;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
+    private readonly string? _invalidCode;
 
     internal XsltForEachExecutable(
         QueryExpression select,
@@ -28,7 +29,8 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
         int slotEnd,
         string? separator,
         AttributeValueTemplate? separatorTemplate,
-        DocumentLocation location
+        DocumentLocation location,
+        string? invalidCode = null
     )
     {
         ArgumentNullException.ThrowIfNull(select);
@@ -41,6 +43,7 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
         _separator = separator;
         _separatorTemplate = separatorTemplate;
         _location = location;
+        _invalidCode = invalidCode;
         SlotEnd = XsltSortKey.MaxSlotEnd(keys, slotEnd);
         var slots = new SlotSet()
             .Add(select)
@@ -69,7 +72,19 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
         using var items = new ItemBuffer(frame.MaxSequenceLength);
         if (frame.Run.TryEvaluate(_select, frame.Focus, items) == QueryStatus.Problem)
         {
-            return QueryStatus.Problem;
+            // xsl:source-document: the FODC0014 of the load is the type error of its validation attribute.
+            return _invalidCode is not null && frame.Run.GetProblem() is { Constraint: "FODC0014" } invalid
+                ? frame.Fail(
+                    new SchematronProblem(
+                        invalid.Code,
+                        invalid.Message,
+                        invalid.Location,
+                        _invalidCode,
+                        invalid.ErrorNamespace,
+                        invalid.IsUncatchable
+                    )
+                )
+                : QueryStatus.Problem;
         }
 
         if (items.Overflow)

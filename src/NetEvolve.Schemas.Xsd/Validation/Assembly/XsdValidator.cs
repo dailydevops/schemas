@@ -42,7 +42,7 @@ internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
         _xpathProvider
         ?? Interlocked.CompareExchange(
             ref _xpathProvider,
-            new XsdXPathSchemaProvider(((ValidationCore)_core).Schema, _core.Assessor),
+            new XsdXPathSchemaProvider(((ValidationCore)_core).Schema, _core.Assessor, _tree),
             null
         )
         ?? _xpathProvider;

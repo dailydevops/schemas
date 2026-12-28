@@ -485,6 +485,8 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         return new XPathQueryRun(resources, cancellationToken)
         {
             ClearsGroupInTemplates = QueryBindingNames.IsXslt3OrLater(Name),
+            // The schema of xsl:import-schema validates the documents loaded with xsd-validation; only XSLT 4.0 has the option (#3145).
+            DocumentValidator = QueryBindingNames.IsXslt4(Name) ? _schemaProvider as IXPathDocumentValidator : null,
         };
     }
 

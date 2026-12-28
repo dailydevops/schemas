@@ -62,6 +62,14 @@ internal static class XsltSchemaImports
             : imported.Default;
     }
 
+    /// <summary>Gets the validator of <c>validation="strict|lax"</c>: the one schema that the build imported without a <c>role</c>.</summary>
+    /// <param name="element">The element of a stylesheet module.</param>
+    /// <returns>The validator, or <see langword="null"/> for none, several schemas, or an importer whose provider cannot validate.</returns>
+    internal static IXPathDocumentValidator? ValidatorOf(XPathNode element) =>
+        element.Tree is { } tree && Providers.TryGetValue(tree, out var imported)
+            ? imported.Default as IXPathDocumentValidator
+            : null;
+
     /// <summary>Imports every declaration of the linked modules.</summary>
     /// <param name="modules">The linked modules whose <c>use-when</c> conditions are applied.</param>
     /// <param name="settings">The settings of the build; the caller checked that an importer is registered.</param>
