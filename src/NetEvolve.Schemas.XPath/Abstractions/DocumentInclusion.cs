@@ -59,7 +59,7 @@ internal static class DocumentInclusion
         public void Add(in XIncludeProblem problem) { }
     }
 
-    private sealed class CountingResolver(
+    internal sealed class CountingResolver(
         IXPathResourceResolver inner,
         XPathDocumentLoadOptions options,
         Func<bool> reserveRequest

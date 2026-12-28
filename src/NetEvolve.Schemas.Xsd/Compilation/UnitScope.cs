@@ -10,7 +10,7 @@ using NetEvolve.Schemas.Xsd.SchemaDocuments;
 /// <summary>One schema unit with what the builders need to read it: its namespace scope, its defaults, and the element builders of that scope.</summary>
 internal sealed class UnitScope
 {
-    internal UnitScope(SchemaUnit unit, XsdVersion version = XsdVersion.V10)
+    internal UnitScope(SchemaUnit unit, XsdVersion version = XsdVersion.V10, bool unboundedTemporal = false)
     {
         ArgumentNullException.ThrowIfNull(unit);
 
@@ -20,8 +20,8 @@ internal sealed class UnitScope
             unit.EffectiveNamespace.Length > 0 && unit.Root.FindAttribute("targetNamespace") is null,
             unit.Root
         );
-        Particles = new ParticleBuilder(Scope);
-        Elements = new ElementDeclarationBuilder(Scope, version);
+        Particles = new ParticleBuilder(Scope, unboundedTemporal: unboundedTemporal);
+        Elements = new ElementDeclarationBuilder(Scope, version, unboundedTemporal);
         Groups = new ModelGroupDefinitionBuilder(Scope);
         Notations = new NotationDeclarationBuilder(Scope);
     }

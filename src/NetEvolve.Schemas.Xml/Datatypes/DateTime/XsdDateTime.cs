@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Datatypes.DateTime;
 
 using System;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
@@ -99,6 +100,28 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
         if (kind == XsdDateTimeKind.DateTime && TryParseFixedDateTime(lexical, out var fixedValue))
         {
             return new(fixedValue);
+        }
+
+        return ParseFractionOrGeneral(lexical, kind, version);
+    }
+
+    // The fraction fast path sits behind the fixed-width one, not beside it: a second call site would stop the JIT from inlining
+    // TryParseFixedDateTime into Parse, which slows the fixed forms.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static ParseResult<XsdDateTime> ParseFractionOrGeneral(
+        ReadOnlySpan<char> lexical,
+        XsdDateTimeKind kind,
+        XsdVersion version
+    )
+    {
+        if (
+            kind == XsdDateTimeKind.DateTime
+            && lexical.Length > 19
+            && lexical[19] == '.'
+            && TryParseFixedFractionDateTime(lexical, out var fractionValue)
+        )
+        {
+            return new(fractionValue);
         }
 
         return ParseGeneral(lexical, kind, version);
@@ -282,6 +305,138 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
             (int)h,
             (int)mi,
             XsdDecimal.FromInline(false, s, 0),
+            hasOffset,
+            offset
+        );
+        return true;
+    }
+
+    // Fast path for the dateTime YYYY-MM-DDThh:mm:ss.f with a fraction of 1 to 16 digits and no offset, Z, or +hh:mm. As the fixed
+    // path, it accepts only forms whose value does not depend on the version or on a cap; everything else (a longer fraction,
+    // hour 24, year 0000, an invalid field, a longer year) is left to the general scanner, which also reports every error.
+    // The two second digits and 16 fraction digits are 18 digits, which fit the inline mantissa of XsdDecimal.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool TryParseFixedFractionDateTime(ReadOnlySpan<char> text, out XsdDateTime value)
+    {
+        value = default;
+        if (text.Length is < 21 or > 51 || text[19] != '.')
+        {
+            return false;
+        }
+
+        var t = text.Slice(0, 19);
+        if (t[4] != '-' || t[7] != '-' || t[10] != 'T' || t[13] != ':' || t[16] != ':')
+        {
+            return false;
+        }
+
+        var y0 = (uint)(t[0] - '0');
+        var y1 = (uint)(t[1] - '0');
+        var y2 = (uint)(t[2] - '0');
+        var y3 = (uint)(t[3] - '0');
+        var mo = ((uint)(t[5] - '0') * 10) + (uint)(t[6] - '0');
+        var d = ((uint)(t[8] - '0') * 10) + (uint)(t[9] - '0');
+        var h = ((uint)(t[11] - '0') * 10) + (uint)(t[12] - '0');
+        var mi = ((uint)(t[14] - '0') * 10) + (uint)(t[15] - '0');
+        var s = ((uint)(t[17] - '0') * 10) + (uint)(t[18] - '0');
+
+        // A non-digit wraps to a large unsigned value, so the range checks reject it too.
+        if (
+            (y0 | y1 | y2 | y3) > 9
+            || (uint)(t[5] - '0') > 9
+            || (uint)(t[6] - '0') > 9
+            || (uint)(t[8] - '0') > 9
+            || (uint)(t[9] - '0') > 9
+            || (uint)(t[11] - '0') > 9
+            || (uint)(t[12] - '0') > 9
+            || (uint)(t[14] - '0') > 9
+            || (uint)(t[15] - '0') > 9
+            || (uint)(t[17] - '0') > 9
+            || (uint)(t[18] - '0') > 9
+        )
+        {
+            return false;
+        }
+
+        var year = (long)((y0 * 1000) + (y1 * 100) + (y2 * 10) + y3);
+        if (year == 0 || mo is < 1 or > 12 || d < 1 || h > 23 || mi > 59 || s > 59 || d > DaysInMonth(year, (int)mo))
+        {
+            return false;
+        }
+
+        var magnitude = (ulong)s;
+        var end = 20;
+        var limit = Math.Min(text.Length, 36);
+        while (end < limit)
+        {
+            var digit = (uint)(text[end] - '0');
+            if (digit > 9)
+            {
+                break;
+            }
+
+            magnitude = (magnitude * 10) + digit;
+            end++;
+        }
+
+        var scale = end - 20;
+        var tailLength = text.Length - end;
+        if (scale == 0 || tailLength > 6 || (tailLength != 0 && (uint)(text[end] - '0') <= 9 && end == 36))
+        {
+            return false;
+        }
+
+        var hasOffset = false;
+        var offset = 0;
+        if (tailLength != 0)
+        {
+            hasOffset = true;
+            if (tailLength == 1)
+            {
+                if (text[end] != 'Z')
+                {
+                    return false;
+                }
+            }
+            else if (tailLength == 6)
+            {
+                var sign = text[end];
+                if (
+                    (sign != '+' && sign != '-')
+                    || text[end + 3] != ':'
+                    || (uint)(text[end + 1] - '0') > 9
+                    || (uint)(text[end + 2] - '0') > 9
+                    || (uint)(text[end + 4] - '0') > 9
+                    || (uint)(text[end + 5] - '0') > 9
+                )
+                {
+                    return false;
+                }
+
+                var total = (((text[end + 1] - '0') * 10) + (text[end + 2] - '0')) * 60;
+                var om = ((text[end + 4] - '0') * 10) + (text[end + 5] - '0');
+                total += om;
+                if (om > 59 || total > MaxOffsetMinutes)
+                {
+                    return false;
+                }
+
+                offset = sign == '-' ? -total : total;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        value = new XsdDateTime(
+            XsdDateTimeKind.DateTime,
+            year,
+            (int)mo,
+            (int)d,
+            (int)h,
+            (int)mi,
+            XsdDecimal.FromInline(false, magnitude, scale),
             hasOffset,
             offset
         );

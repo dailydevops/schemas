@@ -56,6 +56,7 @@ public sealed class XPathStaticContext
         NamedItemTypes = builder.NamedItemTypes;
         LabeledRecordTypes = builder.LabeledRecordTypes;
         StaticTyping = builder.StaticTyping;
+        UnboundedTemporal = builder.UnboundedTemporal;
 
         // Resolved here, so the order of WithDefaultCollation, WithCollation, and WithBaseUri does not matter; an unknown URI is FOCH0002.
         DefaultCollation = _defaultCollationSource is null
@@ -77,6 +78,16 @@ public sealed class XPathStaticContext
 
     /// <summary>Gets the labeled record types that are in scope, which a host language declares; <see langword="null"/> when there are none.</summary>
     internal IXPathLabeledRecordTypes? LabeledRecordTypes { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether casts and comparisons of date, time, Gregorian, and duration values keep years and month counts of more
+    /// than 17 digits (<see cref="Xml.Datatypes.DateTime.XsdBigDateTime"/>, <see cref="Xml.Datatypes.Duration.XsdBigDuration"/>). Off by default.
+    /// </summary>
+    /// <remarks>
+    /// Limitation: the arithmetic and the functions on such a value raise FODT0001 or FODT0002, and <see cref="Xdm.Values.XdmItem.TryGetDateTime"/>
+    /// and <see cref="Xdm.Values.XdmItem.TryGetDuration"/> return <see langword="false"/> for it.
+    /// </remarks>
+    public bool UnboundedTemporal { get; }
 
     /// <summary>Gets a value indicating whether the optional XPath 2.0 Static Typing Feature is on; the default is <see langword="false"/>.</summary>
     /// <remarks>
@@ -281,6 +292,7 @@ public sealed class XPathStaticContext
             NamedItemTypes = source.NamedItemTypes;
             LabeledRecordTypes = source.LabeledRecordTypes;
             StaticTyping = source.StaticTyping;
+            UnboundedTemporal = source.UnboundedTemporal;
         }
 
         internal XPathVersion Version { get; private set; }
@@ -338,6 +350,17 @@ public sealed class XPathStaticContext
         public Builder WithXPath10Compatibility(bool enabled)
         {
             Compatibility = enabled;
+            return this;
+        }
+
+        internal bool UnboundedTemporal { get; private set; }
+
+        /// <summary>Opts casts and comparisons into the unbounded temporal types, see <see cref="XPathStaticContext.UnboundedTemporal"/>.</summary>
+        /// <param name="enabled">Whether values beyond 17 digits are kept.</param>
+        /// <returns>This builder.</returns>
+        public Builder WithUnboundedTemporal(bool enabled)
+        {
+            UnboundedTemporal = enabled;
             return this;
         }
 

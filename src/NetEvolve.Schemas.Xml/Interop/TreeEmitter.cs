@@ -13,14 +13,26 @@ internal sealed class TreeEmitter : IDisposable
 {
     internal const string XmlnsUri = "http://www.w3.org/2000/xmlns/";
 
+    private const string XmlUri = "http://www.w3.org/XML/1998/namespace";
+
     private readonly XmlTreeBuilder _builder;
     private readonly bool _allowDocumentType;
     private int _depth;
 
     internal TreeEmitter(XmlInteropOptions? options)
+        : this(options, null) { }
+
+    /// <summary>Initializes a new instance of the <see cref="TreeEmitter"/> class with a document URI.</summary>
+    /// <param name="options">The options, <see langword="null"/> for the defaults.</param>
+    /// <param name="documentUri">The document URI of the tree as written (the base URI of the nodes), or <see langword="null"/> for none.</param>
+    internal TreeEmitter(XmlInteropOptions? options, string? documentUri)
     {
         _allowDocumentType = options?.AllowDocumentType ?? false;
-        _builder = new XmlTreeBuilder { PreserveDtdNodes = options?.PreserveDtdNodes ?? false };
+        _builder = new XmlTreeBuilder
+        {
+            PreserveDtdNodes = options?.PreserveDtdNodes ?? false,
+            DocumentUriString = documentUri,
+        };
     }
 
     private XmlNameTable Names => _builder.Names;
@@ -63,8 +75,12 @@ internal sealed class TreeEmitter : IDisposable
     internal void NamespaceDeclaration(string prefix, string uri) =>
         _builder.NamespaceDeclaration(Names.Intern(prefix), Names.Intern(uri));
 
+    // An XmlDocument attribute built in code can be in the XML namespace without its reserved prefix.
     internal void Attribute(string prefix, string local, string namespaceUri, string value) =>
-        _builder.Attribute(NameOf(prefix, local, namespaceUri), value);
+        _builder.Attribute(
+            NameOf(string.Equals(namespaceUri, XmlUri, StringComparison.Ordinal) ? "xml" : prefix, local, namespaceUri),
+            value
+        );
 
     internal void EndAttributes() => _builder.EndAttributes();
 

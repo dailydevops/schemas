@@ -164,6 +164,7 @@ internal sealed class XsltTryInstruction : IXsltInstruction
         out int slotEnd
     )
     {
+        context = context.InRoleOf(catchNode);
         clause = null;
         var ok = TryReadErrors(context, catchNode, out var tests);
         var outer = context.Scope;

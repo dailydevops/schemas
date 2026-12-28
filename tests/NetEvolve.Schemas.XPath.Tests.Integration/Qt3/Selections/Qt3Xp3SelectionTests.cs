@@ -20,7 +20,6 @@ public class Qt3Xp3SelectionTests
         "DEF-46",
         "DEF-48",
         "DEF-49",
-        "DEF-69",
     ];
 
     private static Qt3Selection Select(Qt3SpecLevel level, string setDependencies, params string[] cases) =>
@@ -311,7 +310,6 @@ public class Qt3Xp3SelectionTests
             ["DEF-46"] = 58,
             ["DEF-48"] = 60,
             ["DEF-49"] = 61,
-            ["DEF-69"] = 81,
         };
         var used = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in Qt3Xp3Exclusions.All)
@@ -484,7 +482,6 @@ public class Qt3Xp3SelectionTests
     }
 
     [Test]
-    [Arguments("fn-default-language/default-language-006", "DEF-69 (#81)")]
     [Arguments("fn-sort/fn-sort-collation-4", "DEF-43 (#55)")]
     [Arguments("array-sort/array-sort-collation-5", "DEF-43 (#55)")]
     [Arguments("fn-function-lookup/fn-function-lookup-800", "DEF-43 (#55)")]

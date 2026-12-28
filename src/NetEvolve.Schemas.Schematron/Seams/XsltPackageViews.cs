@@ -7,7 +7,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// <summary>
 /// What each owner of declarations sees besides its own declarations (DEF-13, SCH-58). The owner of a declaration of the principal
 /// module and of the modules it includes or imports is the empty string; the owner of the declarations of a used package is the
-/// system identifier of the package document. The view of an owner lists the components of used packages that the owner accepted with
+/// system identifier of the package document, or, for the instance of a use with <c>xsl:override</c> or <c>xsl:with-param</c>, that system identifier with a use number (#2597). The view of an owner lists the components of used packages that the owner accepted with
 /// a visibility other than hidden; a component that is not in the view of an owner cannot be reached from the declarations of that
 /// owner. The view is the output of the linker; the binding and the template signatures of each owner are derived from it.
 /// </summary>

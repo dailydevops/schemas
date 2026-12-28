@@ -75,4 +75,18 @@ public class StaticTypePipelineTests
     [Arguments("(1, 2) -> ./a", "XPTY0019")]
     public async Task Infer_Pipeline_ANonNodeContextValue_RaisesTheStaticPathError(string expression, string code) =>
         await Assert.That(Code(expression)).IsEqualTo(code);
+
+    [Test]
+    [Arguments("a", "item()*")]
+    [Arguments("self::node()", "item()")]
+    [Arguments("..", "item()?")]
+    [Arguments("/", "item()")]
+    [Arguments("//a", "item()*")]
+    [Arguments("text()", "text()*")]
+    [Arguments("@x", "attribute(x)?")]
+    [Arguments("$e/a", "element(a)*")]
+    public async Task Infer_Version40_AStepThatMayStartAtAJNode_IsNotTypedAsXNodes(
+        string expression,
+        string expected
+    ) => await Assert.That(Infer(expression)).IsEqualTo(expected);
 }

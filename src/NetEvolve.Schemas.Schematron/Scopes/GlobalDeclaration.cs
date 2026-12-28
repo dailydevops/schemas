@@ -22,7 +22,8 @@ internal sealed class GlobalDeclaration
         string? visibleName = null,
         IReadOnlyDictionary<string, string>? view = null,
         string? parameterName = null,
-        bool isSupplied = false
+        bool isSupplied = false,
+        string? schemaRole = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -39,7 +40,11 @@ internal sealed class GlobalDeclaration
         ContentSource = contentSource;
         BaseUri = baseUri;
         IsSupplied = isSupplied;
+        SchemaRole = schemaRole;
     }
+
+    /// <summary>Gets the schema role of the element that gives <see cref="Value"/>, <see langword="null"/> for the unnamed role (#3079).</summary>
+    internal string? SchemaRole { get; }
 
     /// <summary>Gets a value indicating whether an <c>xsl:with-param</c> of an <c>xsl:use-package</c> supplies the value (#2900).</summary>
     internal bool IsSupplied { get; }

@@ -30,6 +30,9 @@ public readonly struct XsdBigDuration : IEquatable<XsdBigDuration>
         Seconds = seconds;
     }
 
+    // A value from its parts, which the caller keeps of one sign.
+    internal static XsdBigDuration From(BigInteger months, XsdDecimal seconds) => new(months, seconds);
+
     /// <summary>Gets the exact signed number of months: twelve per year.</summary>
     public BigInteger Months { get; }
 

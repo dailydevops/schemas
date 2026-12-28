@@ -97,7 +97,7 @@ internal sealed class UserFunction : XPathFunction
                 if (context.TailCall is not { } next)
                 {
                     return function._result is { } result
-                        ? FunctionConversion.Convert(value, result, context.Annotations, context.Limits)
+                        ? FunctionConversion.Convert(value, result, context.Annotations, context.Limits, context)
                         : value;
                 }
 

@@ -261,4 +261,138 @@ public class XsltPackageArchiveTests
             SchematronDiagnosticCodes.XsltUnsupported,
             "more.xsl"
         );
+
+    private static string IncludeOf(string href, string element = "include") => $"<xsl:{element} href=\"{href}\"/>";
+
+    private static string Part(string name) =>
+        $"<xsl:stylesheet version=\"3.0\" {Xsl} xmlns:f=\"urn:f\"><xsl:function name=\"f:{name}\"><xsl:sequence select=\"1\"/></xsl:function></xsl:stylesheet>";
+
+    private static string UsingPart(string name, string element = "include") =>
+        $"<xsl:package name=\"{Lib}\" package-version=\"1.0\" version=\"3.0\" {Xsl} xmlns:f=\"urn:f\">"
+        + $"{IncludeOf(name, element)}<xsl:function name=\"f:v\" visibility=\"public\"><xsl:sequence select=\"f:w()\"/></xsl:function></xsl:package>";
+
+    [Test]
+    [Arguments("include", "part.xsl", "part.xsl")]
+    [Arguments("import", "part.xsl", "part.xsl")]
+    [Arguments("include", "./part.xsl", "part.xsl")]
+    [Arguments("include", "sub/part.xsl", "sub/part.xsl")]
+    [Arguments("include", "sub/../part.xsl", "part.xsl")]
+    public async Task RelativeIncludeAndImport_ResolveInsideTheArchive(string element, string href, string entry)
+    {
+        var archive = Zip(("lib.xsl", UsingPart(href, element)), (entry, Part("w")));
+
+        await AssertPasses(Build(Location("lib.zip", "lib.xsl"), archive));
+    }
+
+    [Test]
+    public async Task RelativeIncludeFromAnEntryInADirectory_ResolvesAgainstThatDirectory() =>
+        await AssertPasses(
+            Build(
+                Location("lib.zip", "pkg/lib.xsl"),
+                Zip(
+                    ("pkg/lib.xsl", UsingPart("../shared/part.xsl")),
+                    ("shared/part.xsl", Part("w")),
+                    ("part.xsl", "not used")
+                )
+            )
+        );
+
+    [Test]
+    public async Task IncludeInAnIncludedEntry_ResolvesAgainstThatEntry() =>
+        await AssertPasses(
+            Build(
+                Location("lib.zip", "lib.xsl"),
+                Zip(
+                    ("lib.xsl", UsingPart("a/one.xsl")),
+                    ("a/one.xsl", $"<xsl:stylesheet version=\"3.0\" {Xsl}>{IncludeOf("two.xsl")}</xsl:stylesheet>"),
+                    ("a/two.xsl", Part("w"))
+                )
+            )
+        );
+
+    [Test]
+    [Arguments("../part.xsl")]
+    [Arguments("sub/../../part.xsl")]
+    [Arguments("../../lib.zip")]
+    public async Task RelativeIncludeAboveTheArchiveRoot_IsAnError(string href) =>
+        await AssertFails(
+            () =>
+                Build(
+                    Location("lib.zip", "lib.xsl"),
+                    Zip(("lib.xsl", UsingPart(href)), ("part.xsl", Part("w"))),
+                    files: new InMemoryResourceResolver().Add("file:///part.xsl", Encoding.UTF8.GetBytes(Part("w")))
+                ),
+            SchematronDiagnosticCodes.ModuleInvalid,
+            "archive root"
+        );
+
+    [Test]
+    [Arguments("/part.xsl")]
+    [Arguments("a\\part.xsl")]
+    [Arguments("a//part.xsl")]
+    [Arguments("part.zip!/part.xsl")]
+    [Arguments("a/")]
+    [Arguments(".")]
+    [Arguments("sub/..")]
+    public async Task UnsafeRelativeIncludeInAnArchive_IsAnError(string href) =>
+        await AssertFails(
+            () => Build(Location("lib.zip", "lib.xsl"), Zip(("lib.xsl", UsingPart(href)), ("part.xsl", Part("w")))),
+            SchematronDiagnosticCodes.ModuleInvalid,
+            "safe entry name"
+        );
+
+    [Test]
+    public async Task RelativeIncludeOfAMissingEntry_IsAnError_AndDoesNotLookNextToTheArchive() =>
+        await AssertFails(
+            () =>
+                Build(
+                    Location("lib.zip", "lib.xsl"),
+                    Zip(("lib.xsl", UsingPart("gone.xsl"))),
+                    files: new InMemoryResourceResolver().Add("file:///gone.xsl", Encoding.UTF8.GetBytes(Part("w")))
+                ),
+            CoreDiagnosticCodes.ResourceNotFound,
+            "gone.xsl"
+        );
+
+    [Test]
+    public async Task AbsoluteIncludeInAnArchive_GoesToTheResolver() =>
+        await AssertPasses(
+            Build(
+                Location("lib.zip", "lib.xsl"),
+                Zip(("lib.xsl", UsingPart("file:///outside.xsl"))),
+                files: new InMemoryResourceResolver().Add("file:///outside.xsl", Encoding.UTF8.GetBytes(Part("w")))
+            )
+        );
+
+    [Test]
+    public async Task RelativeIncludeEntry_IsReadUnderTheLimits() =>
+        await AssertFails(
+            () =>
+                Build(
+                    Location("lib.zip", "lib.xsl"),
+                    Zip(("lib.xsl", UsingPart("part.xsl")), ("part.xsl", Part("w") + new string(' ', 4_000))),
+                    ValidationLimits.Default.WithMaxResourceSize(3_000)
+                ),
+            CoreDiagnosticCodes.ResourceSizeLimitExceeded,
+            "inflates"
+        );
+
+    [Test]
+    public async Task RelativeArchiveLocationInAnArchivedPackage_FailsClosed() =>
+        await AssertFails(
+            () =>
+                Build(
+                    Location("lib.zip", "lib.xsl"),
+                    Zip(
+                        (
+                            "lib.xsl",
+                            Package(
+                                "<xsl:use-package name=\"urn:pkg:more\"><xsl:package-location href=\"more.zip\" path-in-archive=\"more.xsl\"/></xsl:use-package>"
+                            )
+                        )
+                    )
+                ),
+            SchematronDiagnosticCodes.XsltUnsupported,
+            "more.zip"
+        );
 }

@@ -233,6 +233,7 @@ internal sealed class XsltAccumulatorInstruction : IXsltInstruction
 
     private static XsltAccumulatorRule? TryReadRule(XsltCompileContext context, XPathNode element, List<string> names)
     {
+        context = context.InRoleOf(element);
         var ok = TryCompileMatch(context, element, out var match);
         ok &= TryReadPhase(context, element, out var atEnd);
         ok &= TryReadCapture(context, element, atEnd, out var capture);

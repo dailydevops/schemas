@@ -14,7 +14,7 @@ internal sealed class XsltRecordInfo
         XsltRecordTypeDeclaration declaration,
         IReadOnlyList<XsltRecordField> fields,
         LabeledRecordType type,
-        IReadOnlyList<XsltRecordExpression> expressions,
+        IReadOnlyList<(XsltRecordExpression Expression, bool Constraint)> expressions,
         IReadOnlyList<(XsltRecordField Own, XsltRecordField Base)> redeclarations
     )
     {
@@ -40,8 +40,8 @@ internal sealed class XsltRecordInfo
     /// <summary>Gets the labeled record type; its identity is the identity of the declaration.</summary>
     internal LabeledRecordType Type { get; }
 
-    /// <summary>Gets the initial values and the constraint that this declaration wrote itself, which the build compiles to report static errors.</summary>
-    internal IReadOnlyList<XsltRecordExpression> Expressions { get; }
+    /// <summary>Gets the initial values and the constraint that this declaration wrote itself, which the compile of the declaration compiles.</summary>
+    internal IReadOnlyList<(XsltRecordExpression Expression, bool Constraint)> Expressions { get; }
 
     /// <summary>Gets the fixed fields that this declaration redeclares, each with the base field that it replaces.</summary>
     internal IReadOnlyList<(XsltRecordField Own, XsltRecordField Base)> Redeclarations { get; }

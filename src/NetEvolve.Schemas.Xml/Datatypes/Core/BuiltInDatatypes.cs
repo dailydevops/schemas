@@ -37,7 +37,7 @@ public static partial class BuiltInDatatypes
     /// derived from them then have the big value types. <see langword="false"/> gives the registry of <see cref="For(XsdVersion)"/>.
     /// </param>
     /// <returns>The registry.</returns>
-    /// <remarks>Limitation: the XSD schema validation and XPath do not use the opt-in registry yet.</remarks>
+    /// <remarks>Limitation: XPath does not use the opt-in registry yet.</remarks>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is not a defined version.</exception>
     public static DatatypeRegistry For(XsdVersion version, bool unboundedTemporal)
     {
