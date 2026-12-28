@@ -56,13 +56,12 @@ internal static class AdaptiveSerialization
     )
     {
         limits.ThrowIfTooDeep(depth, NoLocation);
-        if (item.IsJNode)
+        if (item.TryGetJNode(out var jnode))
         {
-            // Limitation: decision 5 of #3011 serializes a JNode as its value under the adaptive method; that is slice 6.
-            throw SerializeErrors.NotSerializable();
+            // The value is written like an array member: one item stands for itself, any other length is parenthesized.
+            WriteMember(jnode.Value, output, parameters, limits, depth);
         }
-
-        if (item.TryGetFunction(out var function))
+        else if (item.TryGetFunction(out var function))
         {
             WriteFunction(function!, output, parameters, limits, depth);
         }

@@ -158,18 +158,50 @@ public class JNodeFunctionTests
     }
 
     [Test]
-    // Decision 5 of #3011 asks for the value under the JSON and adaptive methods; until slice 6 every method raises SENR0001.
+    // Decision 5 of #3011: SENR0001 under the XML, HTML, and text methods.
     [Arguments("serialize(jtree(1))")]
+    [Arguments("serialize(jtree(1), map { 'method': 'xml' })")]
+    [Arguments("serialize(jtree(1), map { 'method': 'html' })")]
     [Arguments("serialize(jtree(1), map { 'method': 'text' })")]
-    [Arguments("serialize(jtree(1), map { 'method': 'json' })")]
-    [Arguments("serialize(jtree(1), map { 'method': 'adaptive' })")]
-    [Arguments("serialize((1, jtree(1)), map { 'method': 'adaptive' })")]
-    [Arguments("serialize([ jtree(1) ], map { 'method': 'json' })")]
-    public async Task Serialize_OfAJNode_RaisesSenr0001UntilSliceSix(string query, CancellationToken cancellationToken)
+    [Arguments("serialize([ jtree(1) ], map { 'method': 'text' })")]
+    public async Task Serialize_OfAJNodeAsMarkupOrText_RaisesSenr0001(string query, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(MapFixture.Code(query, XPathVersion.V40)).IsEqualTo("SENR0001");
+    }
+
+    [Test]
+    // Decision 5 of #3011: a JNode is written as its value under the JSON and adaptive methods.
+    [Arguments("serialize(jtree(1), map { 'method': 'json' })", "1")]
+    [Arguments("serialize(jtree(()), map { 'method': 'json' })", "null")]
+    [Arguments("serialize(jtree(map { 'a': 1 }), map { 'method': 'json' })", "{\"a\":1}")]
+    [Arguments("serialize([ jtree([ 'x' ]) ], map { 'method': 'json' })", "[[\"x\"]]")]
+    [Arguments("serialize(jtree(map { 'a': (1, 2) })/a[false()], map { 'method': 'json' })", "null")]
+    [Arguments("serialize(jtree('x'), map { 'method': 'adaptive' })", "\"x\"")]
+    [Arguments("serialize(jtree([ 1 ]), map { 'method': 'adaptive' })", "[1]")]
+    [Arguments("serialize(jtree(()), map { 'method': 'adaptive' })", "()")]
+    [Arguments("serialize(jtree((1, 2)), map { 'method': 'adaptive' })", "(1,2)")]
+    [Arguments("serialize((1, jtree(2)), map { 'method': 'adaptive', 'item-separator': ';' })", "1;2")]
+    public async Task Serialize_OfAJNode_WritesItsValue(
+        string query,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Serialize_OfAJNodeWithTwoItemsAsJson_RaisesSere0023(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(MapFixture.Code("serialize(jtree((1, 2)), map { 'method': 'json' })", XPathVersion.V40))
+            .IsEqualTo("SERE0023");
     }
 
     [Test]
