@@ -473,15 +473,8 @@ public class ItemPatternXslt4Tests
         await AssertLabels(Tpl(".[1]", "P") + Other, "(1, 'a')", "PP");
 
     [Test]
-    public async Task NextMatch_OnAMapWithoutAFurtherRule_IsXTTE0510()
-    {
-        var result = Validate(Build(Principal("xslt4", Tpl("{*}", "<xsl:next-match/>"), "(map{})", "")), Instance);
-
-        await Assert.That(result.IsValid).IsFalse();
-        await Assert
-            .That(string.Join("|", result.Issues.Select(i => i.Message)).Contains("XTTE0510", StringComparison.Ordinal))
-            .IsTrue();
-    }
+    public async Task NextMatch_OnAMapWithoutAFurtherRule_ReachesTheBuiltInRule() =>
+        await AssertLabels(Tpl("{*}", "m<xsl:next-match/>"), "(map{})", "m");
 
     [Test]
     public async Task Array_WithAMemberPatternThatRaisesAnError_IsNoMatch() =>
@@ -565,15 +558,8 @@ public class ItemPatternXslt4Tests
     }
 
     [Test]
-    public async Task Item_WithoutAMatchingRule_IsXTTE0520()
-    {
-        var result = Validate(Build(Principal("xslt4", Tpl("atomic(xs:integer)", "I"), "('a')", "")), Instance);
-
-        await Assert.That(result.IsValid).IsFalse();
-        await Assert
-            .That(string.Join("|", result.Issues.Select(i => i.Message)).Contains("XTTE0520", StringComparison.Ordinal))
-            .IsTrue();
-    }
+    public async Task Item_WithoutAMatchingRule_GetsTheBuiltInRule() =>
+        await AssertLabels(Tpl("atomic(xs:integer)", "I"), "('a', 1, map{})", "aI");
 
     [Test]
     public async Task ItemPatterns_DoNotMatchNodes() =>

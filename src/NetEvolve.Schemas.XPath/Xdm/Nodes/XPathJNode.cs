@@ -32,7 +32,7 @@ public readonly struct XPathJNode : IEquatable<XPathJNode>
     /// <exception cref="InvalidOperationException">The structure is <see langword="default"/>.</exception>
     public XPathJNode? Parent => Node.Parent is { } parent ? new XPathJNode(parent) : null;
 
-    /// <summary>Gets the key (<c>jkey</c>): the key of the entry of a map, the one-based position in an array or a sequence; <see langword="null"/> for a root.</summary>
+    /// <summary>Gets the key (<c>jkey</c>): the key of the entry of a map, the one-based position in an array or a sequence; <see langword="null"/> for a root, unless the root is the copy that <c>xsl:copy</c> makes of a child.</summary>
     /// <exception cref="InvalidOperationException">The structure is <see langword="default"/>.</exception>
     public XdmItem? Key => Node.Key;
 

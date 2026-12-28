@@ -5,10 +5,12 @@ using System.Buffers;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Patterns;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -24,7 +26,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// the default priority of the best matching alternative of the pattern), then the last in declaration order; a tie of precedence and
 /// priority is the recoverable error XTRE0540, reported once per pair of templates and run through <see cref="Warn"/>. A node that no
 /// template matches gets the built-in rule of the default mode: an element or document applies the templates to its children, a text or
-/// attribute node copies its string value, and anything else produces nothing. The built-in rule counts against the same depth limit.
+/// attribute node copies its string value, and anything else produces nothing. Under <c>xslt4</c> an item that is no node has a built-in
+/// rule too: an array applies the templates to its members, and an atomic item is written as text. The built-in rule counts against the
+/// same depth limit.
 /// The depth counter is shared with the function caller of the run (design #150 EP-16).
 /// Limitation: the tunnel parameters pass through a stylesheet function
 /// that calls a template, where the specification starts the function with none.
@@ -72,6 +76,12 @@ internal sealed class XsltTemplateCaller
 
     /// <summary>Gets or sets the receiver of the warning for a recoverable error; <see langword="null"/> drops it.</summary>
     internal Action<SchematronProblem>? Warn { get; set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the binding is <c>xslt4</c>: then every item has a built-in rule, not only a node (XSLT 4.0
+    /// draft, "Built-in Template Rules").
+    /// </summary>
+    internal bool Xslt4 { get; set; }
 
     /// <summary>Gets the number of nested evaluations that are active now, of the whole run.</summary>
     internal int Depth => _depth.Current;
@@ -340,8 +350,8 @@ internal sealed class XsltTemplateCaller
         }
     }
 
-    // A node falls back to the built-in rule when no rule matches. Another item (an atomic value, a map, an array) has no built-in rule
-    // here (XTTE0520); a rule matches it by the pattern "." under every binding, and by an item pattern under xslt4.
+    // A node falls back to the built-in rule when no rule matches, and so does every other item under xslt4. Before XSLT 4.0 another item
+    // (an atomic value, a map, an array) has no built-in rule here (XTTE0520); a rule matches it by the pattern ".".
     private QueryStatus TryApplyTo(
         XsltFrame frame,
         ISequenceSink sink,
@@ -361,7 +371,7 @@ internal sealed class XsltTemplateCaller
         }
 
         var none = default(XPathNode);
-        return chosen is null
+        return chosen is null && !item.IsJNode && !Xslt4
             ? frame.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.EvaluationFailed,
@@ -497,7 +507,7 @@ internal sealed class XsltTemplateCaller
             return status;
         }
 
-        if (chosen is null && !item.IsNode)
+        if (chosen is null && !item.IsGNode && !Xslt4)
         {
             return frame.Fail(
                 new SchematronProblem(
@@ -687,18 +697,23 @@ internal sealed class XsltTemplateCaller
             );
         }
 
+        var item = frame.Focus.Item;
+        if (item.TryGetJNode(out var jnode))
+        {
+            return TryBuiltInForJNode(frame, sink, jnode, mode, arguments, location);
+        }
+
+        // A map, an array, or an atomic item that is not wrapped in a JNode reaches this point under xslt4 only.
+        if (!item.IsNode)
+        {
+            return TryBuiltInForItem(frame, sink, in item, mode, arguments, location);
+        }
+
         var container = node.Kind is XdmNodeKind.Document or XdmNodeKind.Element;
         switch (mode.OnNoMatch)
         {
             case XsltOnNoMatch.Fail:
-                return frame.Fail(
-                    new SchematronProblem(
-                        SchematronDiagnosticCodes.EvaluationFailed,
-                        $"No template matches a node in the mode '{_mode}', and its on-no-match is fail (XTDE0555).",
-                        location,
-                        "XTDE0555"
-                    )
-                );
+                return NoMatch(frame, location);
             case XsltOnNoMatch.DeepSkip:
                 return QueryStatus.Ok;
             case XsltOnNoMatch.ShallowSkip:
@@ -732,6 +747,132 @@ internal sealed class XsltTemplateCaller
         }
     }
 
+    private QueryStatus NoMatch(XsltFrame frame, DocumentLocation location) =>
+        frame.Fail(
+            new SchematronProblem(
+                SchematronDiagnosticCodes.EvaluationFailed,
+                $"No template matches a node in the mode '{_mode}', and its on-no-match is fail (XTDE0555).",
+                location,
+                "XTDE0555"
+            )
+        );
+
+    // The built-in rules for a JNode (XSLT 4.0 draft, "Built-in Template Rules"); the focus of the frame is the JNode.
+    private QueryStatus TryBuiltInForJNode(
+        XsltFrame frame,
+        ISequenceSink sink,
+        XPathJNode jnode,
+        XsltModeComponent mode,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
+    {
+        switch (mode.OnNoMatch)
+        {
+            case XsltOnNoMatch.Fail:
+                return NoMatch(frame, location);
+            case XsltOnNoMatch.DeepSkip:
+                return jnode.IsRoot ? TryApplyToContent(frame, sink, jnode, arguments, location) : QueryStatus.Ok;
+            case XsltOnNoMatch.DeepCopy:
+                sink.Item(frame.Focus.Item);
+                return ConstructionOutput.Surface(frame, sink, location);
+            case XsltOnNoMatch.ShallowCopy:
+                return new XsltCopyExecutable(
+                    new XsltBodyExecutable([new XsltBuiltInContentExecutable(this, arguments, location)]),
+                    location,
+                    0
+                ).TryExecute(frame, sink);
+            default:
+                return TryApplyToContent(frame, sink, jnode, arguments, location);
+        }
+    }
+
+    // The built-in rules for an item that is no node (XSLT 4.0 draft, "Built-in Template Rules"). xsl:copy returns such an item
+    // unchanged, so shallow-copy and deep-copy do the same.
+    private QueryStatus TryBuiltInForItem(
+        XsltFrame frame,
+        ISequenceSink sink,
+        in XdmItem item,
+        XsltModeComponent mode,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
+    {
+        switch (mode.OnNoMatch)
+        {
+            case XsltOnNoMatch.Fail:
+                return NoMatch(frame, location);
+            case XsltOnNoMatch.DeepSkip:
+                return QueryStatus.Ok;
+            case XsltOnNoMatch.DeepCopy:
+            case XsltOnNoMatch.ShallowCopy:
+                sink.Item(in item);
+                return ConstructionOutput.Surface(frame, sink, location);
+            default:
+                if (XdmArray.TryGet(in item, out var array))
+                {
+                    return TryApplyToMembers(frame, sink, array!, arguments, location);
+                }
+
+                // Text-only copy writes the text of an atomic item; a map or another function gives nothing.
+                if (mode.OnNoMatch == XsltOnNoMatch.TextOnlyCopy && AtomicText.TryGet(in item, out var text))
+                {
+                    sink.Text(text.AsSpan());
+                }
+
+                return QueryStatus.Ok;
+        }
+    }
+
+    // As select="?*": the items of all members, one after the other.
+    private QueryStatus TryApplyToMembers(
+        XsltFrame frame,
+        ISequenceSink sink,
+        XdmArray array,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
+    {
+        using var members = new ItemBuffer(frame.MaxSequenceLength);
+        for (var i = 0; i < array.Size && !members.Overflow; i++)
+        {
+            foreach (var member in array[i])
+            {
+                members.Item(in member);
+            }
+        }
+
+        return TryApplyToChildren(frame, sink, members, arguments, location);
+    }
+
+    /// <summary>Applies the templates of the current mode to the children of a JNode; the built-in rules do this.</summary>
+    /// <param name="frame">The frame of the caller.</param>
+    /// <param name="sink">The sink that receives the result.</param>
+    /// <param name="jnode">The JNode.</param>
+    /// <param name="arguments">The values that the built-in rule passes on.</param>
+    /// <param name="location">The location of the instruction.</param>
+    /// <returns>The status.</returns>
+    internal QueryStatus TryApplyToContent(
+        XsltFrame frame,
+        ISequenceSink sink,
+        XPathJNode jnode,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
+    {
+        using var children = new ItemBuffer(frame.MaxSequenceLength);
+        foreach (var child in jnode.Children())
+        {
+            children.Item(XdmItem.FromJNode(child));
+            if (children.Overflow)
+            {
+                break;
+            }
+        }
+
+        return TryApplyToChildren(frame, sink, children, arguments, location);
+    }
+
     private static QueryStatus PushCopy(
         XsltFrame frame,
         ISequenceSink sink,
@@ -761,17 +902,6 @@ internal sealed class XsltTemplateCaller
         bool attributes
     )
     {
-        if (_depth.IsExhausted)
-        {
-            return frame.Fail(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.EvaluationLimitStop,
-                    $"The limit of {_depth.Max} nested applications of templates was reached.",
-                    location
-                )
-            );
-        }
-
         using var children = new ItemBuffer(frame.MaxSequenceLength);
         for (
             var attribute = attributes ? node.Node.FirstAttribute : default;
@@ -785,6 +915,28 @@ internal sealed class XsltTemplateCaller
         for (var child = node.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
             children.Item(XdmItem.FromNode(new XPathNode(child)));
+        }
+
+        return TryApplyToChildren(frame, sink, children, arguments, location);
+    }
+
+    private QueryStatus TryApplyToChildren(
+        XsltFrame frame,
+        ISequenceSink sink,
+        ItemBuffer children,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
+    {
+        if (_depth.IsExhausted)
+        {
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationLimitStop,
+                    $"The limit of {_depth.Max} nested applications of templates was reached.",
+                    location
+                )
+            );
         }
 
         if (children.Overflow)
