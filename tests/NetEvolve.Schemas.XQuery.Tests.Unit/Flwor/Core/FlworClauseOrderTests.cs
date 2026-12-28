@@ -21,7 +21,7 @@ public class FlworClauseOrderTests
     [Arguments("for $i in (1, 2, 3) order by $i descending order by $i return $i", "1 2 3")]
     [Arguments(
         "for $a in (1, 2) for $b in (1, 2) order by $a descending for $c in (1, 2) order by $b return ($a, $b, $c)",
-        "2 1 1 1 1 1 2 1 2 1 1 2 2 2 1 1 2 2 2 1 1 2 2 2"
+        "2 1 1 2 1 2 1 1 1 1 1 2 2 2 1 2 2 2 1 2 1 1 2 2"
     )]
     [Arguments("let $x := 1 let $y := 2 let $x := $x + $y return $x", "3")]
     [Arguments("let $x := 3 where $x gt 2 for $i in (1, 2) return $x * $i", "3 6")]
@@ -69,8 +69,8 @@ public class FlworClauseOrderTests
     [Arguments("for $i allowing empty in (1 to 0) return 'x'", "x")]
     [Arguments("for $i allowing empty in () where empty($i) return 'e'", "e")]
     [Arguments("for $i in (1, 2), $j allowing empty in () return ($i, count($j))", "1 0 2 0")]
-    [Arguments("for $i allowing empty as xs:integer? in () return count($i)", "0")]
-    [Arguments("for $i allowing empty as xs:integer? at $p in (7) return ($i, $p)", "7 1")]
+    [Arguments("for $i as xs:integer? allowing empty in () return count($i)", "0")]
+    [Arguments("for $i as xs:integer? allowing empty at $p in (7) return ($i, $p)", "7 1")]
     [Arguments("for $i allowing empty in (for $x in () return $x) return 'x'", "x")]
     [Arguments(
         "for $i in (1, 2) for $j allowing empty in (if ($i eq 1) then () else 9) return ($i, count($j))",
@@ -101,7 +101,7 @@ public class FlworClauseOrderTests
         await Assert.That(Run30(query).Code).IsEqualTo("XPST0003");
 
     [Test]
-    [Arguments("for $i allowing empty as xs:integer in () return 1")]
+    [Arguments("for $i as xs:integer allowing empty in () return 1")]
     public async Task For_AllowingEmpty_WithATypeThatRefusesTheEmptySequence_RaisesXPTY0004(string query) =>
         await Assert.That(Run30(query).Code).IsEqualTo("XPTY0004");
 
