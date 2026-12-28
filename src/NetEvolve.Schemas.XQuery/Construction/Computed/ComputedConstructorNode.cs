@@ -136,7 +136,14 @@ internal sealed class ComputedConstructorNode : ExecutableNode
             return null;
         }
 
-        var text = Join(content, context);
+        // Atomization comes first: an array without items atomizes to the empty sequence, which yields no node, like the empty sequence.
+        var atoms = XPathAtomization.Atomize(content, context.Annotations);
+        if (atoms.IsEmpty)
+        {
+            return null;
+        }
+
+        var text = JoinAtoms(atoms);
         context.Charge(1);
         using var builder = new XmlTreeBuilder(names, null, false);
         if (text.Length == 0)
@@ -170,7 +177,11 @@ internal sealed class ComputedConstructorNode : ExecutableNode
             return string.Empty;
         }
 
-        var atoms = XPathAtomization.Atomize(content, context.Annotations);
+        return JoinAtoms(XPathAtomization.Atomize(content, context.Annotations));
+    }
+
+    private string JoinAtoms(XdmSequence atoms)
+    {
         var builder = new StringBuilder();
         for (var i = 0; i < atoms.Count; i++)
         {

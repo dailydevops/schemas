@@ -12,6 +12,7 @@ using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
+using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -269,8 +270,12 @@ internal sealed class XQueryConstructionSink : IDisposable
         );
     }
 
-    /// <summary>Adds an item of the content sequence: a node is copied, an atomic value becomes text.</summary>
+    /// <summary>
+    /// Adds an item of the content sequence: a node is copied, an atomic value becomes text, and an array is flattened into the items
+    /// of its members, recursively (XQuery 3.1, section 3.9.1.3).
+    /// </summary>
     /// <param name="item">The item.</param>
+    /// <exception cref="XQueryConstructionException"><c>XQTY0105</c>: the item is a function item that is no array, which includes a map.</exception>
     internal void Item(in XdmItem item)
     {
         if (item.TryGetNode(out var node))
@@ -279,7 +284,64 @@ internal sealed class XQueryConstructionSink : IDisposable
             return;
         }
 
+        if (item.Kind == XdmItemKind.Function)
+        {
+            Flatten(in item);
+            return;
+        }
+
         Atomic(in item);
+    }
+
+    // A work list instead of recursion, so that the nesting depth of an array does not limit the stack: each entry is an array with the
+    // position of its next member and the sequence of the member being read.
+    private void Flatten(in XdmItem array)
+    {
+        var pending = new Stack<(XdmArray Array, int Member, XdmSequence Items, int Position)>();
+        PushArray(pending, in array);
+        while (pending.Count > 0)
+        {
+            var (current, member, items, position) = pending.Pop();
+            if (position < items.Count)
+            {
+                pending.Push((current, member, items, position + 1));
+                var next = items[position];
+                if (next.Kind == XdmItemKind.Function)
+                {
+                    PushArray(pending, in next);
+                }
+                else
+                {
+                    Item(in next);
+                }
+
+                continue;
+            }
+
+            if (member + 1 < current.Size)
+            {
+                pending.Push((current, member + 1, current[member + 1], 0));
+            }
+        }
+    }
+
+    private static void PushArray(
+        Stack<(XdmArray Array, int Member, XdmSequence Items, int Position)> pending,
+        in XdmItem item
+    )
+    {
+        if (!XdmArray.TryGet(in item, out var array) || array is null)
+        {
+            throw new XQueryConstructionException(
+                "XQTY0105",
+                "The content sequence of an element or document constructor contains a function item."
+            );
+        }
+
+        if (array.Size > 0)
+        {
+            pending.Push((array, 0, array[0], 0));
+        }
     }
 
     /// <summary>Adds an atomic value as text; it is separated by one space from an atomic value right before it.</summary>

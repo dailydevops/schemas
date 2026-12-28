@@ -238,5 +238,6 @@ internal static class XQueryErrorCatalog
             "XQTY0086",
             "The typed value of a copied element or attribute node is namespace-sensitive when construction mode is preserve and copy-namespaces mode is no-preserve."
         ),
+        new("XQTY0105", "The content sequence in an element constructor contains a function item."),
     ];
 }
