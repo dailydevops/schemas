@@ -8,4 +8,7 @@ public enum XQueryVersion
 
     /// <summary>XQuery 3.0.</summary>
     V30 = 1,
+
+    /// <summary>XQuery 3.1.</summary>
+    V31 = 2,
 }

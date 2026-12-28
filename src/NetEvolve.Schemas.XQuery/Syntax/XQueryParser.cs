@@ -264,8 +264,12 @@ internal static class XQueryParser
 
         cursor.ExpectSeparator();
 
-        // An XQuery 3.0 processor accepts a module of version 1.0 as well.
-        if (version is not (null or "1.0") && !(version == "3.0" && cursor.Level == XQueryVersion.V30))
+        // A processor of a level accepts a module of every lower version as well.
+        if (
+            version is not (null or "1.0")
+            && !(version == "3.0" && cursor.Level >= XQueryVersion.V30)
+            && !(version == "3.1" && cursor.Level >= XQueryVersion.V31)
+        )
         {
             throw XQueryErrors.CreateException(
                 XQueryErrorCodes.UnsupportedVersion,
