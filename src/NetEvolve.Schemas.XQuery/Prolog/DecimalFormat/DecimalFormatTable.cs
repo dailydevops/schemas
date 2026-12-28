@@ -235,6 +235,9 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
 
                 format.ZeroDigit = value;
                 break;
+            case "exponent-separator":
+                format.ExponentSeparator = value;
+                break;
             case "digit":
                 format.Digit = value;
                 break;
@@ -257,12 +260,12 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
             ? !char.IsSurrogate(value[0])
             : value.Length == 2 && char.IsHighSurrogate(value[0]) && char.IsLowSurrogate(value[1]);
 
-    // The decimal separator, grouping separator, percent, per-mille, digit, and pattern separator differ from each other and from every character of the
+    // The decimal separator, grouping separator, percent, per-mille, digit, pattern separator (and, from XQuery 3.1, the exponent separator) differ from each other and from every character of the
     // digit family of the zero digit. The minus sign is free. Unspecified properties count with their defaults.
     private static void CheckDistinct(XPathDecimalFormat format, DecimalFormatDeclaration declaration)
     {
         var zero = char.ConvertToUtf32(format.ZeroDigit, 0);
-        var names = new[]
+        var names = new List<string>
         {
             "decimal-separator",
             "grouping-separator",
@@ -271,7 +274,7 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
             "digit",
             "pattern-separator",
         };
-        var codePoints = new[]
+        var codePoints = new List<int>
         {
             char.ConvertToUtf32(format.DecimalSeparator, 0),
             char.ConvertToUtf32(format.GroupingSeparator, 0),
@@ -280,14 +283,20 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
             char.ConvertToUtf32(format.Digit, 0),
             char.ConvertToUtf32(format.PatternSeparator, 0),
         };
-        for (var i = 0; i < codePoints.Length; i++)
+        if (declaration.HasExponentSeparator)
+        {
+            names.Add("exponent-separator");
+            codePoints.Add(char.ConvertToUtf32(format.ExponentSeparator, 0));
+        }
+
+        for (var i = 0; i < codePoints.Count; i++)
         {
             if (codePoints[i] >= zero && codePoints[i] < zero + DigitFamilySize)
             {
                 throw Distinct($"The value of '{names[i]}' is a digit of the family of 'zero-digit'.", declaration);
             }
 
-            for (var j = i + 1; j < codePoints.Length; j++)
+            for (var j = i + 1; j < codePoints.Count; j++)
             {
                 if (codePoints[i] == codePoints[j])
                 {
