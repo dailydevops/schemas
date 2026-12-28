@@ -99,4 +99,16 @@ public class BracedTypeNameTests
 
         await Assert.That(first.IsSubtypeOf(second)).IsFalse();
     }
+
+    [Test]
+    public async Task FunctionSubtype_EquatesBracedAndPrefixedNames()
+    {
+        var statics = Statics.ToBuilder().WithVersion(XPathVersion.V31).Build();
+        var braced = SequenceTypeInfo.Bind(Parse($"element(*, {X}string)"), statics);
+        var prefixed = SequenceTypeInfo.Bind(Parse("element(*, xs:string)"), statics);
+        var wildcard = SequenceTypeInfo.Bind(Parse("element()"), statics);
+
+        await Assert.That(prefixed.IsSubtypeOf(wildcard)).IsTrue();
+        await Assert.That(braced.IsSubtypeOf(wildcard)).IsTrue();
+    }
 }
