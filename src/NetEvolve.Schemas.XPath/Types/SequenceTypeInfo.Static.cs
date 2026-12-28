@@ -60,9 +60,13 @@ internal sealed partial class SequenceTypeInfo
 
                 return StaticItemType.Function(parameters, Function.Result.ToStaticType());
             case ItemKind.Map:
-                return _memberType is null || !XdmTypes.IsAtomic(_atomic)
+                // A key type that is not a single atomic type is widened to xs:anyAtomicType.
+                return _memberType is null
                     ? StaticItemType.AnyMap
-                    : StaticItemType.Map(_atomic, _memberType.ToStaticType());
+                    : StaticItemType.Map(
+                        _keys is { Length: 1 } && _keys[0]._kind == ItemKind.Atomic ? _keys[0]._atomic : AnyAtomic,
+                        _memberType.ToStaticType()
+                    );
             case ItemKind.Array:
                 return _memberType is null ? StaticItemType.AnyArray : StaticItemType.Array(_memberType.ToStaticType());
             default:

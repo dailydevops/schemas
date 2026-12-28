@@ -305,9 +305,10 @@ internal sealed class StaticTypeEnvironment
             case AnyFunctionTest:
                 return StaticItemType.AnyFunction;
             case TypedMapTest map:
-                // A choice of key types is widened to xs:anyAtomicType, the pessimistic answer of the static type.
+                // A key type that is not a single atomic type is widened to xs:anyAtomicType, the pessimistic answer of the static type.
+                var key = ConvertItem(map.KeyType);
                 return StaticItemType.Map(
-                    map.KeyType is AtomicType key ? ResolveAtomic(key.Name).AtomicType : XdmTypes.Get("anyAtomicType"),
+                    key.Kind == StaticItemKind.Atomic ? key.AtomicType : XdmTypes.Get("anyAtomicType"),
                     ConvertCore(map.ValueType)
                 );
             case AnyMapTest:
