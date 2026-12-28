@@ -19,6 +19,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 public class CollationKeyTests
 {
     private const string Codepoint = "http://www.w3.org/2005/xpath-functions/collation/codepoint";
+    private const string Uca = "http://www.w3.org/2013/collation/UCA";
     private const string Html = "http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive";
 
     [Test]
@@ -103,6 +104,16 @@ public class CollationKeyTests
     [Arguments("collation-key('abc', default-collation()) eq collation-key('abc')", "boolean:True")]
     [Arguments("collation-key('abc', '" + Html + "') eq collation-key('ABC', '" + Html + "')", "boolean:True")]
     [Arguments("collation-key('abc123', '" + Html + "') eq collation-key('ABC 123', '" + Html + "')", "boolean:False")]
+    [Arguments(
+        "collation-key('a', '" + Uca + "?strength=primary') eq collation-key('A', '" + Uca + "?strength=primary')",
+        "boolean:True"
+    )]
+    [Arguments("collation-key('a', '" + Uca + "') eq collation-key('A', '" + Uca + "')", "boolean:False")]
+    [Arguments(
+        "collation-key('e', '" + Uca + "?strength=secondary') eq collation-key('é', '" + Uca + "?strength=secondary')",
+        "boolean:False"
+    )]
+    [Arguments("collation-key('a', '" + Uca + "') instance of xs:base64Binary", "boolean:True")]
     [Arguments("collation-key('abc') instance of xs:base64Binary", "boolean:True")]
     [Arguments("collation-key('abc', '" + Html + "') instance of xs:base64Binary", "boolean:True")]
     [Arguments("collation-key('') instance of xs:base64Binary", "boolean:True")]

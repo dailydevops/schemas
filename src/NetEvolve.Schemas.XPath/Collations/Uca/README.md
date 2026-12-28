@@ -118,7 +118,9 @@ moves the case above the variant, so the variant keeps its order inside each cas
    with the Unicode version.
 5. Done: substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units.
 6. `lang` through embedded CLDR tailoring, `reorder`.
-7. `fn:collation-key` (#80, #2143) over the primary/secondary/tertiary key.
+7. Done: `fn:collation-key` (#80, #2143) over the level keys: the weights of every compared level (the secondary ones reversed with
+   `backwards=yes`), four octets each, a zero weight after each level, and at identical strength the code points of the canonical
+   decomposition; the keys compare octet by octet as `Compare` does, and equal strings give equal keys.
 
 ## License of the data
 
