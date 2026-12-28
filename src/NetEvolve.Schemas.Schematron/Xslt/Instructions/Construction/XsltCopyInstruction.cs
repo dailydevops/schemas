@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
 /// <c>xsl:copy</c> (XSLT 2.0 section 11.9.1): a shallow copy of the context item, or under <c>xslt3</c> and <c>xslt4</c> of the item
-/// of its <c>select</c> attribute (XSLT 3.0 section 11.9.1). An element or document node gets the content of the
+/// of its <see langword="select"/> attribute (XSLT 3.0 section 11.9.1). An element or document node gets the content of the
 /// sequence constructor (an element also the namespace nodes of the source); an attribute, namespace, text, comment, or processing
 /// instruction node is copied as it is, and an atomic value is returned, without running the content.
 /// </summary>

@@ -81,7 +81,7 @@ internal sealed class XsltTemplateCaller
     /// Gets a value indicating whether the binding is <c>xslt4</c>: then every item has a built-in rule, not only a node (XSLT 4.0
     /// draft, "Built-in Template Rules").
     /// </summary>
-    internal bool Xslt4 { get; init; }
+    internal bool Xslt4 { get; set; }
 
     /// <summary>Gets the number of nested evaluations that are active now, of the whole run.</summary>
     internal int Depth => _depth.Current;

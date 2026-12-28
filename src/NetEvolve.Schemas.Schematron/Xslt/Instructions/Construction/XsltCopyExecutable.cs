@@ -13,8 +13,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>xsl:copy</c>: copies the context item (XSLT 2.0 section 11.9.1), or the item of the <c>select</c> expression (XSLT 3.0). Without
-/// <c>select</c> and without a context item it is the dynamic error XPDY0002. A JNode, which only <c>xslt4</c> has, is copied as the XSLT 4.0 draft says (#2916).
+/// <c>xsl:copy</c>: copies the context item (XSLT 2.0 section 11.9.1), or the item of the <see langword="select"/> expression (XSLT 3.0). Without
+/// <see langword="select"/> and without a context item it is the dynamic error XPDY0002. A JNode, which only <c>xslt4</c> has, is copied as the XSLT 4.0 draft says (#2916).
 /// </summary>
 internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
