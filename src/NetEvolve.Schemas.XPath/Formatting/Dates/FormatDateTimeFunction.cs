@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Formatting.Dates;
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -133,8 +134,21 @@ internal sealed class FormatDateTimeFunction : XPathFunction
             throw DateFormatErrors.InvalidPicture(_xslt20, problem!);
         }
 
-        arguments[0][0].ThrowIfBeyondCap();
-        _ = arguments[0][0].TryGetDateTime(out var value);
+        // A value beyond the cap is formatted with its year reduced into the 400-year cycle of the calendar; the year itself and its
+        // era are written from the exact one.
+        XsdDateTime value;
+        BigInteger? beyondCap = null;
+        if (arguments[0][0].IsBeyondCap)
+        {
+            _ = arguments[0][0].TryGetBigTemporal(out var big);
+            value = big.Reduced;
+            beyondCap = big.Year;
+        }
+        else
+        {
+            _ = arguments[0][0].TryGetDateTime(out value);
+        }
+
         var prefix = string.Empty;
         DateCalendar selected = DateCalendarGregorian.Ad;
         var names = DateNamesRegistry.Default;
@@ -148,18 +162,25 @@ internal sealed class FormatDateTimeFunction : XPathFunction
             }
 
             var fallback = ResolveCalendar(Text(arguments[3]), out selected);
-            if (!fallback && value.Kind != XsdDateTimeKind.Time && !selected.Supports(value.Year))
+            if (
+                !fallback
+                && value.Kind != XsdDateTimeKind.Time
+                && (beyondCap is null ? !selected.Supports(value.Year) : !selected.IsGregorian)
+            )
             {
                 fallback = true;
                 selected = DateCalendarGregorian.Ad;
             }
 
             prefix += fallback ? "[Calendar: AD]" : string.Empty;
-            value = DatePlace.Apply(in value, Text(arguments[4]), out zoneName);
+            // The time zone data of a place does not reach beyond the cap.
+            value = beyondCap is null ? DatePlace.Apply(in value, Text(arguments[4]), out zoneName) : value;
         }
 
         invocation.Result = XdmSequence.Create(
-            XdmItem.FromString(prefix + DateFormatter.Format(in value, picture!, selected, names, _xslt20, zoneName))
+            XdmItem.FromString(
+                prefix + DateFormatter.Format(in value, picture!, selected, names, _xslt20, zoneName, beyondCap)
+            )
         );
         return XPathEvaluationStatus.Ok;
     }

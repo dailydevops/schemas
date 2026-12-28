@@ -26,6 +26,7 @@ internal sealed class FakeSchemaProvider : IXPathSchemaProvider
             XPathSchemaTypeVariety.Atomic,
             (text, _) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var v) && v <= 10
         ),
+        [new XPathQName(Ns, "Day")] = new("Day", "date", Xs, XPathSchemaTypeVariety.Atomic, (_, _) => true),
         [new XPathQName(Ns, "Code")] = new(
             "Code",
             "string",

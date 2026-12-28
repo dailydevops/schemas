@@ -125,7 +125,7 @@ internal sealed class CompatibilityGeneralComparisonNode : ExecutableNode
         }
         else
         {
-            ComparisonOperands.CastUntypedAtomic(ref left, ref right);
+            ComparisonOperands.CastUntypedAtomic(ref left, ref right, context.UnboundedTemporal);
 
             if (_collation is not null && TextComparison.TryCompare(_collation, _relation, left, right, out var holds))
             {

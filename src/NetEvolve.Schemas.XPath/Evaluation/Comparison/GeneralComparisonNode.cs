@@ -317,7 +317,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
 
     private bool Holds(XdmItem left, XdmItem right, XPathEvaluationContext context)
     {
-        ComparisonOperands.CastUntypedAtomic(ref left, ref right);
+        ComparisonOperands.CastUntypedAtomic(ref left, ref right, context.UnboundedTemporal);
 
         if (_collation is not null && TextComparison.TryCompare(_collation, _relation, left, right, out var holds))
         {

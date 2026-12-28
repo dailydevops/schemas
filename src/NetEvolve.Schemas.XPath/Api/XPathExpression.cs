@@ -28,11 +28,14 @@ public sealed class XPathExpression
 {
     private readonly CompiledExpression _compiled;
 
-    internal XPathExpression(CompiledExpression compiled)
+    private readonly bool _unboundedTemporal;
+
+    internal XPathExpression(CompiledExpression compiled, bool unboundedTemporal = false)
     {
         ArgumentNullException.ThrowIfNull(compiled);
 
         _compiled = compiled;
+        _unboundedTemporal = unboundedTemporal;
     }
 
     /// <summary>Gets the compiled expression; tests read the executable tree through it.</summary>
@@ -123,6 +126,7 @@ public sealed class XPathExpression
         ArgumentNullException.ThrowIfNull(context);
         context.ThrowIfDisposed();
 
+        var outer = Enter(context);
         try
         {
             return new XPathResult(XPathEvaluationStatus.Ok, _compiled.Evaluate(context), default);
@@ -130,6 +134,10 @@ public sealed class XPathExpression
         catch (XPathException failure)
         {
             return new XPathResult(XPathEvaluationStatus.Error, XdmSequence.Empty, failure.Diagnostic);
+        }
+        finally
+        {
+            context.UnboundedTemporal = outer;
         }
     }
 
@@ -144,7 +152,15 @@ public sealed class XPathExpression
         ArgumentNullException.ThrowIfNull(context);
         context.ThrowIfDisposed();
 
-        return _compiled.Evaluate(context);
+        var outer = Enter(context);
+        try
+        {
+            return _compiled.Evaluate(context);
+        }
+        finally
+        {
+            context.UnboundedTemporal = outer;
+        }
     }
 
     /// <summary>Evaluates the expression to its effective boolean value; never throws for dynamic errors.</summary>
@@ -163,6 +179,7 @@ public sealed class XPathExpression
         ArgumentNullException.ThrowIfNull(context);
         context.ThrowIfDisposed();
 
+        var outer = Enter(context);
         try
         {
             value = _compiled.EvaluateBoolean(context);
@@ -174,6 +191,10 @@ public sealed class XPathExpression
             value = false;
             diagnostic = failure.Diagnostic;
             return XPathEvaluationStatus.Error;
+        }
+        finally
+        {
+            context.UnboundedTemporal = outer;
         }
     }
 
@@ -191,6 +212,22 @@ public sealed class XPathExpression
         ArgumentNullException.ThrowIfNull(context);
         context.ThrowIfDisposed();
 
-        return _compiled.EvaluateBoolean(context);
+        var outer = Enter(context);
+        try
+        {
+            return _compiled.EvaluateBoolean(context);
+        }
+        finally
+        {
+            context.UnboundedTemporal = outer;
+        }
+    }
+
+    // Returns the setting to restore: an evaluation may run inside another one on the same context.
+    private bool Enter(XPathEvaluationContext context)
+    {
+        var outer = context.UnboundedTemporal;
+        context.UnboundedTemporal = _unboundedTemporal;
+        return outer;
     }
 }

@@ -86,8 +86,8 @@ public sealed class XPathStaticContext
     /// <remarks>
     /// Limitations: <see cref="Xdm.Values.XdmItem.TryGetDateTime"/> and <see cref="Xdm.Values.XdmItem.TryGetDuration"/> return
     /// <see langword="false"/> for such a value; read it with <see cref="Xdm.Values.XdmItem.TryGetBigDateTime"/> and
-    /// <see cref="Xdm.Values.XdmItem.TryGetBigDuration"/>. The formatting functions raise FODT0001 for it, and <c>fn:sum</c> and
-    /// <c>fn:avg</c> raise FODT0002 when durations within the cap add up to one beyond it.
+    /// <see cref="Xdm.Values.XdmItem.TryGetBigDuration"/>. Beyond the cap, the formatting functions fall back to the Gregorian calendar
+    /// for every other calendar and ignore the place argument.
     /// </remarks>
     public bool UnboundedTemporal { get; }
 

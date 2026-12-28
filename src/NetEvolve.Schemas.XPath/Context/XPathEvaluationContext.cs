@@ -176,6 +176,10 @@ public sealed class XPathEvaluationContext : IDisposable
         }
     }
 
+    // Set by XPathExpression for the run of an expression of a static context that opted into the unbounded temporal types (#2434),
+    // because the conversions and the aggregates at run time see the dynamic context only.
+    internal bool UnboundedTemporal { get; set; }
+
     internal XPathFocus Focus { get; private set; }
 
     /// <summary>Gets or sets the number of function items that are being called; a call of a function item recurses, so the depth is bounded by <see cref="XPathLimits.MaxRecursionDepth"/>.</summary>

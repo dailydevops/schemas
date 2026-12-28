@@ -32,6 +32,7 @@ internal static class DateFormatter
     /// <param name="names">The name tables of the language.</param>
     /// <param name="xslt20">Whether the XSLT 2.0 error codes apply.</param>
     /// <param name="zoneName">The abbreviated name of the time zone of the place, written by the name presentation instead of the offset.</param>
+    /// <param name="exactYear">The year of a value beyond the cap, whose <paramref name="value"/> holds the year of the 400-year cycle; Gregorian calendars only.</param>
     /// <returns>The text.</returns>
     /// <exception cref="Errors.XPathException">A component is not available for the type of the value (FOFD1350, XTDE1350).</exception>
     public static string Format(
@@ -40,7 +41,8 @@ internal static class DateFormatter
         DateCalendar calendar,
         DateNames names,
         bool xslt20,
-        string? zoneName = null
+        string? zoneName = null,
+        BigInteger? exactYear = null
     )
     {
         long days = 0,
@@ -75,7 +77,7 @@ internal static class DateFormatter
                 throw DateFormatErrors.ComponentNotAvailable(xslt20, marker.Component, TypeName(value.Kind));
             }
 
-            _ = builder.Append(Write(in value, marker, calendar, names, days, year, month, day, zoneName));
+            _ = builder.Append(Write(in value, marker, calendar, names, days, year, month, day, zoneName, exactYear));
         }
 
         return builder.ToString();
@@ -103,13 +105,14 @@ internal static class DateFormatter
         long year,
         int month,
         int day,
-        string? zoneName
+        string? zoneName,
+        BigInteger? exactYear
     )
     {
         switch (marker.Component)
         {
             case 'Y':
-                return Year(year, marker);
+                return Year(exactYear ?? year, marker);
             case 'M':
                 return marker.Name != DatePicture.NameStyle.None
                     ? Name(calendar.Months(names)[month - 1], calendar.MonthAbbreviations(names)?[month - 1], marker)
@@ -140,7 +143,7 @@ internal static class DateFormatter
             case 'f':
                 return Fraction(value, marker);
             case 'E':
-                return Name(calendar.Era(year, names), null, marker);
+                return Name(calendar.Era(exactYear is { } exact ? exact.Sign : year, names), null, marker);
             case 'C':
                 return Name(calendar.Designator, null, marker);
             default:
@@ -163,7 +166,7 @@ internal static class DateFormatter
             : text;
 
     // The year is written without its sign; a digit pattern with two or more digit signs and no width modifier keeps the rightmost digits.
-    private static string Year(long year, DatePicture.Marker marker)
+    private static string Year(BigInteger year, DatePicture.Marker marker)
     {
         var magnitude = BigInteger.Abs(year);
         var picture = marker.Integer!;
@@ -173,15 +176,15 @@ internal static class DateFormatter
             max = picture.DigitSigns;
         }
 
-        // A year is a long, which has at most 19 digits: a larger maximum keeps every digit, so the power is never computed for it.
+        // A maximum of at least as many digits as the year has keeps every digit, so the power is never computed for it.
         if (
             picture.Sequence
                 is not (IntegerSequence.WordsLower or IntegerSequence.WordsUpper or IntegerSequence.WordsTitle)
-            && max is > 0 and < 20
+            && max > 0
+            && max < magnitude.ToString(CultureInfo.InvariantCulture).Length
         )
         {
-            var limit = BigInteger.Pow(10, max);
-            magnitude %= limit;
+            magnitude %= BigInteger.Pow(10, max);
         }
 
         return Pad(IntegerFormatter.Format(magnitude, picture), marker);

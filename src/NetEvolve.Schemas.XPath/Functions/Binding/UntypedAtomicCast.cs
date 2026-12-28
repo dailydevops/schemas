@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitations: the target types an <see cref="XPathItemType"/> names are covered, and any other atomic type through its handle when the
-/// casting table has a row for it (<see cref="Cast(string, XdmTypeId)"/>); the XSD 1.0 lexical rules apply, as XPath 2.0 refers
+/// casting table has a row for it (<see cref="Cast(string, XdmTypeId, bool)"/>); the XSD 1.0 lexical rules apply, as XPath 2.0 refers
 /// to XML Schema 1.0; a lexical integer beyond 64 bits is exact, and a lexical form beyond the
 /// digit cap of the datatype layer (4,096 digits) is an implementation limit, not an invalid form: FOCA0003 for an integer, FOCA0001 for a
 /// decimal, a float, or a double. The first cast reads the casting table, which freezes it (<see cref="CastingCatalog"/>).
@@ -22,24 +22,28 @@ internal static class UntypedAtomicCast
     /// <summary>Casts a lexical form to a target type.</summary>
     /// <param name="lexical">The lexical form of the <c>xs:untypedAtomic</c> value.</param>
     /// <param name="target">The target type, an atomic type other than <see cref="XPathItemType.AnyAtomic"/> and <see cref="XPathItemType.UntypedAtomic"/>.</param>
+    /// <param name="unboundedTemporal">Whether a date, time, or duration beyond the cap is kept.</param>
     /// <returns>The item.</returns>
     /// <exception cref="System.ArgumentNullException"><paramref name="lexical"/> is <see langword="null"/>.</exception>
     /// <exception cref="XPathException">The lexical form is invalid for the type (FORG0001), an integer is beyond the digit cap (FOCA0003), a decimal, float, or double is beyond the digit cap (FOCA0001), or the target is not a cast target (XPTY0004).</exception>
-    public static XdmItem Cast(string lexical, XPathItemType target)
+    public static XdmItem Cast(string lexical, XPathItemType target, bool unboundedTemporal = false)
     {
         ArgumentNullException.ThrowIfNull(lexical);
 
-        return TypeOf(target) is { } type ? Cast(lexical, type) : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        return TypeOf(target) is { } type
+            ? Cast(lexical, type, unboundedTemporal)
+            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
     }
 
     /// <summary>Casts a lexical form to a target type by its handle.</summary>
     /// <param name="lexical">The lexical form of the <c>xs:untypedAtomic</c> value.</param>
     /// <param name="target">The handle of the target type, an atomic type that the casting table has a row for.</param>
+    /// <param name="unboundedTemporal">Whether a date, time, or duration beyond the cap is kept.</param>
     /// <returns>The item.</returns>
     /// <exception cref="System.ArgumentNullException"><paramref name="lexical"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="target"/> is <see langword="default"/>.</exception>
     /// <exception cref="XPathException">The cast fails with the error code of the casting table: FORG0001, FOCA0001, FOCA0003, or XPTY0004 when the target is not a cast target.</exception>
-    public static XdmItem Cast(string lexical, XdmTypeId target)
+    public static XdmItem Cast(string lexical, XdmTypeId target, bool unboundedTemporal = false)
     {
         ArgumentNullException.ThrowIfNull(lexical);
 
@@ -49,7 +53,12 @@ internal static class UntypedAtomicCast
             return XdmItem.FromString(lexical);
         }
 
-        var status = CastingCatalog.Default.Table.TryCast(XdmItem.FromUntypedAtomic(lexical), target, out var result);
+        var table = CastingCatalog.Default.Table;
+        var status = (unboundedTemporal ? table.Unbounded : table).TryCast(
+            XdmItem.FromUntypedAtomic(lexical),
+            target,
+            out var result
+        );
         return status == CastStatus.Ok ? result : throw XPathErrors.Exception(status.ToErrorCode());
     }
 
