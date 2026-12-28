@@ -19,6 +19,7 @@ internal sealed class XsltOutputInstruction : IXsltInstruction
 
     private static readonly string[] Booleans =
     [
+        "allow-duplicate-names",
         "byte-order-mark",
         "escape-uri-attributes",
         "include-content-type",
