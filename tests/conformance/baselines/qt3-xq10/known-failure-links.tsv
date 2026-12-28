@@ -12,7 +12,6 @@ fn-normalize-unicode/fn-normalize-unicode-11	#2801	The global and external varia
 fn-normalize-unicode/fn-normalize-unicode-11-6-0	#2801	The global and external variable declarations are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11-6-2	#2801	The global and external variable declarations are not implemented yet.
 fn-subsequence/fn-subsequence-mix-args-025	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-misc-CombinedErrorCodes/XQST0046_01	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 misc-CombinedErrorCodes/XQST0059_4	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0070_2	#2803	The library modules and import module are not implemented yet.
 misc-CombinedErrorCodes/XQST0088_1	#2803	The library modules and import module are not implemented yet.
