@@ -117,6 +117,15 @@ public class UcaCollationTests
     }
 
     [Test]
+    public async Task Compare_Han_CoreBeforeExtensionBeforeUnassigned()
+    {
+        // U+9FFF (core), U+3400 (extension A), U+20000 (extension B), U+3347A (unassigned, after the last unified ideograph).
+        await Assert.That(Collation.Compare("\u9FFF", "\u3400")).IsLessThan(0);
+        await Assert.That(Collation.Compare("\u3400", "\U00020000")).IsLessThan(0);
+        await Assert.That(Collation.Compare("\U00033479", "\U0003347A")).IsLessThan(0);
+    }
+
+    [Test]
     public async Task Compare_CodePointsWithoutEntry_FormATotalOrderThroughImplicitWeights()
     {
         await Assert.That(Collation.Compare("͸", "͹")).IsLessThan(0);

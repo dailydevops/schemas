@@ -156,9 +156,10 @@ public enum XsdSystemXmlSchemaDeviations
 
     /// <summary>
     /// Deviation from the standard: evaluates the <c>length</c>, <c>minLength</c>, and <c>maxLength</c> facets of a restriction of
-    /// <c>QName</c> or <c>NOTATION</c> against the lexical value, as <c>System.Xml.Schema</c> does, where Datatypes 1.0, 4.3.1.3 and
+    /// <c>QName</c> or <c>NOTATION</c> against the expanded name (<c>namespace:local</c>), as <c>System.Xml.Schema</c> does, where Datatypes 1.0, 4.3.1.3 and
     /// 3.2.18.1 make every value valid for them (an instance is valid by default).
     /// </summary>
+    /// <remarks>Default and fixed values of the schema are not measured.</remarks>
     EnforceLengthFacetsOnQName = 65536,
 
     /// <summary>
@@ -196,4 +197,22 @@ public enum XsdSystemXmlSchemaDeviations
     /// as literal characters (a value that does not contain them does not match by default).
     /// </summary>
     AcceptPatternAnchors = 8388608,
+
+    /// <summary>
+    /// Deviation from the standard: rejects an instance value of a list type with an enumeration when the value has more than one
+    /// item, or when the items are of a union type, as <c>System.Xml.Schema</c> does, even where the value is one of the enumerated
+    /// values (Datatypes 1.0, 4.3.5.4; the instance is valid by default).
+    /// </summary>
+    RejectListValueInEnumeration = 16777216,
+
+    /// <summary>
+    /// Deviation from the standard: reads the <c>pattern</c> facets of a restriction step as one .NET regular expression, translated
+    /// as <c>System.Xml.Schema</c> translates them, where Datatypes 1.0, appendix F defines another grammar (a pattern outside that
+    /// grammar is a schema error by default).
+    /// </summary>
+    /// <remarks>
+    /// The .NET engine backtracks and has no step limit, so a match ends after one second of wall-clock time and the value is then
+    /// invalid. Back references and nested quantifiers can reach that limit for every value: use the switch for trusted schemas only.
+    /// </remarks>
+    UseDotNetPatternDialect = 33554432,
 }

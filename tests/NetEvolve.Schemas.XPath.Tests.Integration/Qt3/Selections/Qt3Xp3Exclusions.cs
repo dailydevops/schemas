@@ -3,7 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Selections;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 
 /// <summary>
-/// The exclusion list of the XPath 3.0 and 3.1 selections: the deferred features of the issue (DEF-40 to DEF-49 and DEF-69)
+/// The exclusion list of the XPath 3.0 and 3.1 selections: the deferred features of the issue (DEF-40 to DEF-49)
 /// and the three rules the XPath 2.0 selection already has. The list is preliminary until XP-73 closes it.
 /// The dependencies <c>schemaImport</c> and <c>schemaValidation</c> are met: the runner registers the schemas of the environment and validates its sources (#2308).
 /// </summary>
@@ -54,13 +54,6 @@ internal static class Qt3Xp3Exclusions
             Qt3ExclusionKind.Dependency,
             "unicode-normalization-form FULLY-NORMALIZED",
             "a case for an implementation without the fully-normalized form of fn:normalize-unicode"
-        ),
-        new(
-            Qt3ExclusionKind.Dependency,
-            "default-language fr-CA",
-            "a default language other than the default of the engine",
-            "DEF-69",
-            81
         ),
         new(
             Qt3ExclusionKind.Dependency,
