@@ -587,11 +587,269 @@ public class ItemPatternXslt4Tests
     public async Task NodePatterns_StillMatchNodesAlongsideItemPatterns() =>
         await AssertLabels(Tpl("b", "B") + Tpl("atomic(xs:integer)", "I") + Other, "(b, 1)", "BI");
 
-    [Test]
-    public async Task Record_IsRejectedNamingIt() => await AssertRejected("record(f:point)", "record");
+    private const string Point =
+        "<xsl:record-type name=\"f:point\"><xsl:field name=\"x\" as=\"xs:integer\"/></xsl:record-type>";
+
+    private const string Point3 =
+        "<xsl:record-type name=\"f:point3\" extends=\"f:point\"><xsl:field name=\"z\" as=\"xs:integer\"/></xsl:record-type>";
+
+    private const string Other2 =
+        "<xsl:record-type name=\"f:other\"><xsl:field name=\"x\" as=\"xs:integer\"/></xsl:record-type>";
 
     [Test]
-    public async Task JNode_IsRejectedNamingIt() => await AssertRejected("jnode(*, .)", "jnode");
+    public async Task Record_MatchesLabeledRecordsOfTheTypeOnly() =>
+        await AssertLabels(
+            Point + Other2 + Tpl("record(f:point)", "P") + Other,
+            "(f:point(1), f:other(1), map{'x': 1}, 1)",
+            "Pooo"
+        );
+
+    [Test]
+    public async Task Record_MatchesSubtypes() =>
+        await AssertLabels(Point + Point3 + Tpl("record(f:point)", "P") + Other, "(f:point3(1, 2))", "P");
+
+    [Test]
+    public async Task Record_DoesNotMatchNodes() =>
+        await AssertLabels(Point + Tpl("record(f:point)", "P") + Other, "(b)", "o");
+
+    [Test]
+    public async Task Record_WithAPredicate_Filters() =>
+        await AssertLabels(
+            Point + Tpl("record(f:point)[?x gt 1]", "big") + Tpl("record(f:point)", "P"),
+            "(f:point(1), f:point(2))",
+            "Pbig"
+        );
+
+    [Test]
+    public async Task Record_Priority_PrefersTheMoreDerivedType() =>
+        await AssertLabels(
+            Point + Point3 + Tpl("record(f:point3)", "3") + Tpl("record(f:point)", "P") + Other,
+            "(f:point3(1, 2), f:point(1))",
+            "3P"
+        );
+
+    [Test]
+    public async Task Record_Priority_IsZeroForARootTypeAndQuarterForItsSubtype() =>
+        await AssertLabels(
+            Point
+                + Point3
+                + Tpl("record(f:point)", "P")
+                + Tpl("record(f:point3)", "3")
+                + Tpl("{*}", "M", " priority=\"0.1\""),
+            "(f:point3(1, 2), f:point(1))",
+            "3M"
+        );
+
+    [Test]
+    public async Task Record_InAMapEntry_Nests() =>
+        await AssertLabels(
+            Point + Tpl("{'p': record(f:point)}", "N") + Other,
+            "(map{'p': f:point(1)}, map{'p': map{'x': 1}})",
+            "No"
+        );
+
+    private const string Point4 =
+        "<xsl:record-type name=\"f:point4\" extends=\"f:point3\"><xsl:field name=\"w\" as=\"xs:integer\"/></xsl:record-type>";
+
+    [Test]
+    public async Task Record_Priority_GrowsWithEachLevelOfExtension() =>
+        await AssertLabels(
+            Point
+                + Point3
+                + Point4
+                + Tpl("record(f:point4)", "4")
+                + Tpl("record(f:point3)", "3")
+                + Tpl("{*}", "M", " priority=\"0.3\""),
+            "(f:point4(1, 2, 3), f:point3(1, 2))",
+            "4M"
+        );
+
+    [Test]
+    public async Task Record_NameWithoutAPrefix_IsRejectedWhenNotInScope() =>
+        await AssertRejected("record(point)", "point");
+
+    [Test]
+    public async Task Record_NameWithAnUnboundPrefix_IsRejectedNamingIt() =>
+        await AssertRejected("record(zz:point)", "zz:point");
+
+    [Test]
+    public async Task Record_WithAnInvalidPredicate_IsRejected()
+    {
+        var failure = BuildFailure(Principal("xslt4", Point + Tpl("record(f:point)[?x gt ]", "x"), "1", "x"));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task Record_InAKey_IsRejectedNamingIt()
+    {
+        var schema = Wrap(
+            Ns
+                + Point
+                + "<xsl:key name=\"k\" match=\"record(f:point)\" use=\"1\"/><pattern id=\"p\"><rule context=\"a\"><assert test=\"true()\">t</assert></rule></pattern>",
+            " queryBinding=\"xslt4\" schematronEdition=\"2025\" " + Xsl + " xmlns:f=\"urn:f\""
+        );
+        var text = string.Join("|", BuildFailure(schema).Issues.Select(i => i.Message));
+
+        await Assert.That(text.Contains("record", StringComparison.Ordinal)).IsTrue().Because(text);
+    }
+
+    [Test]
+    public async Task Record_UnknownType_IsRejectedNamingIt() => await AssertRejected("record(f:nothing)", "f:nothing");
+
+    [Test]
+    public async Task Record_OfAnItemTypeThatIsNotARecord_IsRejected() =>
+        await AssertRejected("record(xs:integer)", "record");
+
+    // ---- jnode patterns
+
+    private const string Tree = "jtree(map{'code': 'x', 'n': 1, 'list': [1, 2], 'tags': ['a']})";
+
+    // One child JNode of the tree by key.
+    private static string Child(string key) => Tree + "/*[jkey() = '" + key + "']";
+
+    [Test]
+    public async Task JNode_ConstantSelector_MatchesTheKeyAndTheValueType() =>
+        await AssertLabels(
+            Tpl("jnode('code', atomic(xs:string))", "C") + Tpl("jnode('n', atomic(xs:string))", "N") + Other,
+            "(" + Child("code") + ", " + Child("n") + ", " + Child("list") + ")",
+            "Coo"
+        );
+
+    [Test]
+    public async Task JNode_WildcardSelector_MatchesAnyKey() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:integer))", "I") + Tpl("jnode(*, array(atomic(xs:integer)))", "A") + Other,
+            "(" + Child("code") + ", " + Child("n") + ", " + Child("list") + ", " + Child("tags") + ")",
+            "oIAo"
+        );
+
+    [Test]
+    public async Task JNode_SequencePatternWithOccurrence_MatchesEveryItemOfTheValue() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:integer)+)", "P") + Other,
+            "(" + Child("code") + ", " + Child("n") + ")",
+            "oP"
+        );
+
+    [Test]
+    public async Task JNode_EmptySequence_MatchesAJNodeWithoutValue() =>
+        await AssertLabels(
+            Tpl("jnode('none', empty-sequence())", "E") + Other,
+            "(jtree(map{'none': ()})/*, jtree(map{'none': 1})/*)",
+            "Eo"
+        );
+
+    [Test]
+    public async Task JNode_MatchesNoOtherItem() =>
+        await AssertLabels(
+            Tpl("jnode(*, .*)", "J") + Other,
+            "(1, 'a', map{'code': 'x'}, [1], b, " + Child("n") + ")",
+            "oooooJ"
+        );
+
+    [Test]
+    public async Task JNode_ConstantSelector_NeverMatchesTheRoot() =>
+        await AssertLabels(Tpl("jnode('code', .*)", "C") + Other, Tree, "o");
+
+    [Test]
+    public async Task JNode_Predicate_IsEvaluatedWithTheJNodeAsContext() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:anyAtomicType))[jkey() = 'n']", "N") + Other,
+            "(" + Child("code") + ", " + Child("n") + ")",
+            "oN"
+        );
+
+    [Test]
+    public async Task JNode_PredicateError_IsNoMatch() =>
+        await AssertLabels(Tpl("jnode(*, .*)[xs:integer(jkey()) = 1]", "J") + Other, "jtree(map{'a': 1})/*", "o");
+
+    [Test]
+    public async Task JNode_DefaultPriority_ConstantSelectorBeatsWildcard() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:string))", "W") + Tpl("jnode('code', atomic(xs:string))", "K"),
+            Child("code"),
+            "K"
+        );
+
+    [Test]
+    public async Task JNode_DefaultPriority_PredicateWins() =>
+        await AssertLabels(
+            Tpl("jnode('code', atomic(xs:string))", "K") + Tpl("jnode(*, atomic(xs:string))[true()]", "P"),
+            Child("code"),
+            "P"
+        );
+
+    [Test]
+    public async Task JNode_Nested_MatchesAMapValue() =>
+        await AssertLabels(
+            Tpl("jnode(*, {'a', *})", "M") + Other,
+            "(jtree(map{'x': map{'a': 1}, 'y': map{'b': 1}})/*[jkey() = 'x'], jtree(map{'x': map{'a': 1}, 'y': map{'b': 1}})/*[jkey() = 'y'])",
+            "Mo"
+        );
+
+    [Test]
+    public async Task JNode_NumericSelector_MatchesAnArrayPosition() =>
+        await AssertLabels(
+            Tpl("jnode(2, atomic(xs:integer))", "T") + Other,
+            "(jtree([5, 6])/*[jkey() = 1], jtree([5, 6])/*[jkey() = 2])",
+            "oT"
+        );
+
+    [Test]
+    public async Task JNode_BooleanSelector_MatchesTheKey() =>
+        await AssertLabels(
+            Tpl("jnode(true(), .*)", "T") + Other,
+            "(jtree(map{true(): 1})/*, jtree(map{false(): 1})/*)",
+            "To"
+        );
+
+    [Test]
+    public async Task JNode_ValueOfTheWrongShape_IsNoMatch() =>
+        await AssertLabels(
+            Tpl("jnode(*, {'a'})", "M") + Tpl("jnode(*, atomic(xs:integer))", "I") + Other,
+            "(" + Child("n") + ", " + Child("list") + ", " + Child("code") + ")",
+            "Ioo"
+        );
+
+    [Test]
+    public async Task JNode_WithSeveralValues_FailsTheSingleOccurrence() =>
+        await AssertLabels(
+            Tpl("jnode(*, atomic(xs:integer))", "I") + Tpl("jnode(*, atomic(xs:integer)*)", "S") + Other,
+            "(" + Child("list") + ")",
+            "o"
+        );
+
+    [Test]
+    [Arguments("jnode(*, atomic(xs:nonesuch))", "nonesuch")]
+    [Arguments("jnode(*, .*)[", "jnode")]
+    [Arguments("jnode(*, .*)[$nope]", "XPST0008")]
+    [Arguments("jnode(*, {$k})", "map")]
+    [Arguments("jnode(*, a | atomic(xs:integer))", "atomic")]
+    public async Task JNode_WithAnInvalidPart_IsRejected(string match, string mention) =>
+        await AssertRejected(match, mention);
+
+    [Test]
+    public async Task JNode_OutsideOfAMatchAttribute_IsRejected()
+    {
+        var schema = Wrap(
+            Ns
+                + "<xsl:key name=\"k\" match=\"jnode(*, .)\" use=\"1\"/><pattern id=\"p\"><rule context=\"a\"><assert test=\"true()\">t</assert></rule></pattern>",
+            " queryBinding=\"xslt4\" schematronEdition=\"2025\" " + Xsl + " xmlns:f=\"urn:f\""
+        );
+        var text = string.Join("|", BuildFailure(schema).Issues.Select(i => i.Message));
+
+        await Assert.That(text.Contains("jnode", StringComparison.Ordinal)).IsTrue().Because(text);
+    }
+
+    [Test]
+    public async Task JNode_Xslt3_IsRejected() => await AssertRejected("jnode(*, .)", "", "xslt3");
+
+    [Test]
+    [Arguments("jnode(*)")]
+    [Arguments("jnode(a, .)")]
+    [Arguments("jnode(*, )")]
+    public async Task JNode_Malformed_IsRejected(string match) => await AssertRejected(match, "jnode");
 
     [Test]
     public async Task ItemPattern_InAKey_IsRejectedNamingIt()

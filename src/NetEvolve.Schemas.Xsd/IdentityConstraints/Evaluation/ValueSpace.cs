@@ -66,7 +66,8 @@ internal sealed class ValueSpace
 
         _assessor = assessor;
         _version = version;
-        var types = XsdBuiltInTypes.For(version);
+        UnboundedTemporal = assessor is DescriptorValueAssessor { UnboundedTemporal: true };
+        var types = XsdBuiltInTypes.For(version, UnboundedTemporal);
         for (var i = 0; i < types.Count; i++)
         {
             if (types[i] is XsdBuiltInType builtIn)
@@ -77,6 +78,9 @@ internal sealed class ValueSpace
 
         _string = _builtIns["string"];
     }
+
+    /// <summary>Gets a value indicating whether the built-in temporal types are the big ones, as the assessor states it.</summary>
+    internal bool UnboundedTemporal { get; }
 
     /// <summary>Replaces every <c>QName</c> and <c>NOTATION</c> in a value by its expanded name, <c>{namespace}local</c>, resolved with the namespace declarations in scope of the element that holds the value (Structures 3.11.4).</summary>
     /// <param name="type">The simple type of the value.</param>
@@ -215,6 +219,13 @@ internal sealed class ValueSpace
             case IDatatypeDescriptor<XsdDuration> durations:
                 var span = durations.Parse(lexical);
                 return span.Success ? span.Value.GetHashCode() : 0;
+            case IDatatypeDescriptor<XsdBigDateTime> bigDates:
+                // ponytail: beyond the cap all values of a kind share one bucket; hash the timeline instant when it gets public.
+                var capped = XsdDateTime.Parse(lexical.Trim(), bigDates.Parse(lexical).Value.Kind, XsdVersion.V11);
+                return capped.Success ? HashDateTime(capped.Value) : 0;
+            case IDatatypeDescriptor<XsdBigDuration> bigDurations:
+                var bigSpan = bigDurations.Parse(lexical);
+                return bigSpan.Success ? bigSpan.Value.GetHashCode() : 0;
             case IDatatypeDescriptor<XsdBinary> binaries:
                 var octets = binaries.Parse(lexical);
                 return octets.Success ? HashOctets(octets.Value.AsSpan()) : 0;
@@ -305,6 +316,10 @@ internal sealed class ValueSpace
                 return Same(dates, a, b);
             case IDatatypeDescriptor<XsdDuration> durations:
                 return Same(durations, a, b);
+            case IDatatypeDescriptor<XsdBigDateTime> bigDates:
+                return Same(bigDates, a, b);
+            case IDatatypeDescriptor<XsdBigDuration> bigDurations:
+                return Same(bigDurations, a, b);
             case IDatatypeDescriptor<XsdBinary> binaries:
                 return Same(binaries, a, b);
             case IDatatypeDescriptor<XsdString>:

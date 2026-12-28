@@ -24,7 +24,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// cannot be met (an <c>xi:include</c> target needs <c>trust-external</c>). The default resolver denies every URI, so nothing is accessed.
 /// The two-argument form (XPath 4.0 only) reads the option map into <see cref="XPathDocumentLoadOptions"/>
 /// (<see cref="DocumentLoadOptionReader"/>): XPTY0004 for an invalid key or value, FODC0008 for an <c>xsd-validation</c> value that is no
-/// mode, and FODC0009 for a mode that asks for validation.
+/// mode, FODC0009 for a mode that the host cannot validate (no
+/// <see cref="XPathHostSlots.DocumentValidator"/>, or a <c>type</c> mode), and FODC0014 when the document is not valid.
 /// </para>
 /// <para>
 /// Limitations: the document is loaded with the reader options the function holds, which are the secure defaults for the one in the
@@ -65,7 +66,7 @@ internal sealed class DocFunction : DocumentFunction
     public override XPathVersionMask Versions => _withOptions ? XPathVersionMask.V40 : XPathVersionMask.All;
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">The reference is no URI (FODC0005), the resource cannot be retrieved (FODC0002), or an option is invalid (XPTY0004, FODC0008) or unsupported (FODC0009).</exception>
+    /// <exception cref="XPathException">The reference is no URI (FODC0005), the resource cannot be retrieved (FODC0002), or an option is invalid (XPTY0004, FODC0008) or unsupported (FODC0009), or the document is not valid (FODC0014).</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var argument = invocation.Arguments[0];
@@ -94,7 +95,12 @@ internal sealed class DocFunction : DocumentFunction
         if (status != DocumentStatus.Loaded)
         {
             throw XPathErrors.Exception(
-                status == DocumentStatus.InvalidUri ? XPathErrorCodes.FODC0005 : XPathErrorCodes.FODC0002
+                status switch
+                {
+                    DocumentStatus.InvalidUri => XPathErrorCodes.FODC0005,
+                    DocumentStatus.Invalid => XPathErrorCodes.FODC0014,
+                    _ => XPathErrorCodes.FODC0002,
+                }
             );
         }
 

@@ -64,6 +64,9 @@ internal sealed class XsltRecordTypeDeclaration : XsltExecutable
     /// <summary>Gets the declaration element.</summary>
     internal XPathNode Element { get; }
 
+    /// <summary>Gets or sets the first slot above the local variables of the sequence constructors of the initial values, else zero.</summary>
+    internal int SlotEnd { get; set; }
+
     /// <summary>Gets the constructor functions: one for each number of arguments that the record accepts.</summary>
     internal IReadOnlyList<XsltFunctionComponent> Constructors { get; private set; } = NoConstructors;
 

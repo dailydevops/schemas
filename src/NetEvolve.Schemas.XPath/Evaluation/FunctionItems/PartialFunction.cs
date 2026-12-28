@@ -35,6 +35,47 @@ internal sealed class PartialFunction : XdmFunction
     }
 
     /// <inheritdoc />
+    /// <remarks>Both bind the same positions of equivalent functions, and the arguments they bind are identical.</remarks>
+    internal override bool IsRecognizablyEquivalent(XdmFunction other, XPathEvaluationContext context, int depth)
+    {
+        if (
+            other is not PartialFunction partial
+            || _fixed.Length != partial._fixed.Length
+            || _open.Length != partial._open.Length
+            || !(
+                ReferenceEquals(_target, partial._target)
+                || _target.IsRecognizablyEquivalent(partial._target, context, depth)
+            )
+        )
+        {
+            return false;
+        }
+
+        for (var i = 0; i < _open.Length; i++)
+        {
+            if (_open[i] != partial._open[i])
+            {
+                return false;
+            }
+        }
+
+        var next = 0;
+        for (var i = 0; i < _fixed.Length; i++)
+        {
+            if (next < _open.Length && _open[next] == i)
+            {
+                next++;
+            }
+            else if (!FunctionEquivalence.Identical(in _fixed[i], in partial._fixed[i], context, depth))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <inheritdoc />
     public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)
     {
         ArgumentNullException.ThrowIfNull(context);

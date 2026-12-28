@@ -60,8 +60,14 @@ URI, so nothing is read from a file system or a network.
 
 `fn:doc($source, $options)` reads the option map into `XPathDocumentLoadOptions`: `trust-external`, `dtd-validation`, `xinclude`,
 `use-xsi-schema-location`, `retain-location`, and `strip-space` (`all`, `none`, `conditional`). `stable` is accepted with either value and
-`xsd-validation` only as `skip` (FODC0009 for `strict`, `lax`, and `type …`; FODC0008 for any other value). An unknown key without a namespace or a value of the wrong type is XPTY0004; a key
+`xsd-validation` takes `skip`, `strict`, `lax`, and `type …` (FODC0008 for any other value). `strict` and `lax` need
+`XPathHostSlots.DocumentValidator` (FODC0009 without one, and for `type …`); a document that is not valid is FODC0014, and the failure is
+pooled. The pool keeps the annotated tree, and every context that holds a validator reads its types; `XPathEvaluationContext.TypedDocument`
+takes precedence for the nodes it annotates. Schema location hints go through the resolver only under `trust-external`. An unknown key without a namespace or a value of the wrong type is XPTY0004; a key
 that is an `xs:QName` in a namespace is ignored. Every option set has its own pooled document, an option never widens what the resolver
 serves, and `xinclude` fetches a target only under `trust-external`. A load that the options make impossible is FODC0002 (the draft's
 FODC0007, FODC0013, and FODC0016 are not told apart yet). Under the `xslt4` binding of Schematron, `document($uris, $options)` takes the
 same map plus `base-uri` and applies it to every reference, and `doc` has the same two-argument form; the other bindings are unchanged.
+
+`use-xsi-schema-location` is accepted and has no effect: it applies only when XSD validation takes place on load, which is not offered
+(tracked in [#3145](https://github.com/dailydevops/schemas/issues/3145)).

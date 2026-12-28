@@ -48,19 +48,20 @@ internal static class MapFixture
         return compiled;
     }
 
-    public static XdmSequence Evaluate(string expression)
+    public static XdmSequence Evaluate(string expression, XPathVersion version = XPathVersion.V31)
     {
-        var compiled = TryCompile(expression, out var diagnostic)
+        var compiled = TryCompile(expression, out var diagnostic, version)
             ?? throw new InvalidOperationException($"'{expression}' does not compile: {diagnostic.Code}");
         using var context = new XPathEvaluationContext();
         return compiled.Evaluate(context);
     }
 
     /// <summary>Evaluates an expression and describes the value: <c>()</c> for the empty sequence, otherwise the items.</summary>
-    public static string Run(string expression) => ArithmeticFixture.Describe(Evaluate(expression));
+    public static string Run(string expression, XPathVersion version = XPathVersion.V31) =>
+        ArithmeticFixture.Describe(Evaluate(expression, version));
 
     /// <summary>Compiles and evaluates an expression; the local name of the error code that either step raises, empty when none.</summary>
-    public static string Code(string expression, XPathVersion version = XPathVersion.V31)
+    public static string Code(string expression, XPathVersion version = XPathVersion.V31, XdmItem? contextItem = null)
     {
         var compiled = TryCompile(expression, out var diagnostic, version);
         if (compiled is null)
@@ -71,6 +72,11 @@ internal static class MapFixture
         using var context = new XPathEvaluationContext();
         try
         {
+            if (contextItem is { } item)
+            {
+                context.SetContextItem(item);
+            }
+
             _ = compiled.Evaluate(context);
             return string.Empty;
         }

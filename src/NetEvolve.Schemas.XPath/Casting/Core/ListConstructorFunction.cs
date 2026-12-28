@@ -85,7 +85,7 @@ internal sealed class ListConstructorFunction : XPathFunction
             }
         }
 
-        invocation.Result = XdmSequence.Create(items);
+        invocation.Result = XdmSequence.FromOwnedArray(items);
         return XPathEvaluationStatus.Ok;
     }
 }

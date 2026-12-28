@@ -248,7 +248,7 @@ public class Xpath4StringFunctionTests
     // Deviation from the example of the draft (true): this engine has no language tailoring, so a lang parameter is not recognized.
     [Arguments("collation-available('http://www.w3.org/2013/collation/UCA?lang=de')", "false")]
     [Arguments("collation(map { 'lang': 'de' }) => collation-available()", "false")]
-    [Arguments("collation-available('http://www.w3.org/2013/collation/UCA?numeric=yes')", "false")]
+    [Arguments("collation-available('http://www.w3.org/2013/collation/UCA?numeric=yes')", "true")]
     [Arguments("collation-available('http://www.w3.org/2005/xpath-functions/collation/codepoint')", "true")]
     [Arguments("collation-available('" + HtmlCollation + "')", "true")]
     [Arguments("collation-available('http://example.org/no-such-collation')", "false")]

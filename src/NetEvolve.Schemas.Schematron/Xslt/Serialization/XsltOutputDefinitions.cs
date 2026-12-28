@@ -23,7 +23,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Static errors: XTSE1560 (two declarations of one definition and one precedence give different values), XTSE1580 (two character
 /// maps of one name and one precedence), XTSE1590 (a reference to an undeclared character map), XTSE1600 (a character map that
 /// references itself). Only the parameters <c>method</c>, <c>item-separator</c>, <c>indent</c>, <c>omit-xml-declaration</c>,
-/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>use-character-maps</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, <c>doctype-system</c>, <c>encoding</c>, <c>normalization-form</c>, <c>byte-order-mark</c>, <c>html-version</c>, <c>include-content-type</c>, <c>media-type</c>, <c>escape-uri-attributes</c>, <c>json-node-output-method</c>, and <c>allow-duplicate-names</c> reach the serializer.
+/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>use-character-maps</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, <c>doctype-system</c>, <c>encoding</c>, <c>normalization-form</c>, <c>byte-order-mark</c>, <c>html-version</c>, <c>include-content-type</c>, <c>media-type</c>, <c>escape-uri-attributes</c>, <c>json-node-output-method</c>, and <c>allow-duplicate-names</c> reach the serializer,
+/// and so do the parameters of XSLT 4.0 <c>escape-solidus</c>, <c>json-lines</c>, <c>indent-unit</c>, <c>indent-attributes</c>, <c>line-ending</c>, <c>csv-separator</c>,
+/// <c>csv-quote-character</c>, and <c>csv-header</c> (#2989); the reader of the parameters ignores them under the 3.1 profile. <c>canonical</c> is not mapped (deferred).
 /// </remarks>
 internal sealed class XsltOutputDefinitions
 {
@@ -38,8 +40,15 @@ internal sealed class XsltOutputDefinitions
         "byte-order-mark",
         "include-content-type",
         "escape-uri-attributes",
+        "escape-solidus",
+        "json-lines",
+        "indent-attributes",
+        "csv-header",
         "allow-duplicate-names",
     ];
+
+    // The strings of XSLT 4.0 that are kept as written: a separator may be a space, and an indent unit is made of spaces.
+    private static readonly string[] Verbatim = ["indent-unit", "line-ending", "csv-separator", "csv-quote-character"];
 
     // The attributes whose values must not conflict (XTSE1560); the three list attributes are cumulative.
     private static readonly string[] Single =
@@ -47,15 +56,23 @@ internal sealed class XsltOutputDefinitions
         "allow-duplicate-names",
         "build-tree",
         "byte-order-mark",
+        "csv-header",
+        "csv-quote-character",
+        "csv-separator",
         "doctype-public",
         "doctype-system",
         "encoding",
+        "escape-solidus",
         "escape-uri-attributes",
         "html-version",
         "include-content-type",
         "indent",
+        "indent-attributes",
+        "indent-unit",
         "item-separator",
+        "json-lines",
         "json-node-output-method",
+        "line-ending",
         "media-type",
         "method",
         "normalization-form",
@@ -529,6 +546,10 @@ internal sealed class XsltOutputDefinitions
                     map = Put(map, attribute, XdmItem.FromDecimal(version.Value));
                 }
             }
+            else if (Array.IndexOf(Verbatim, attribute) >= 0)
+            {
+                map = Put(map, attribute, XdmItem.FromString(value));
+            }
             else if (Array.IndexOf(Flags, attribute) >= 0)
             {
                 map = Put(map, attribute, XdmItem.FromBoolean(value.Trim() is "yes" or "true" or "1"));
@@ -683,7 +704,14 @@ internal sealed class XsltOutputDefinitions
                 holder = item;
                 value = current;
             }
-            else if (item.Precedence == best && current.Trim() != value.Trim())
+            else if (
+                item.Precedence == best
+                && (
+                    Array.IndexOf(Verbatim, attribute) >= 0
+                        ? !string.Equals(current, value, StringComparison.Ordinal)
+                        : current.Trim() != value.Trim()
+                )
+            )
             {
                 Report(
                     problems,

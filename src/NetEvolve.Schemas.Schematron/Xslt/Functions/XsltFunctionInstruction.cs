@@ -142,14 +142,25 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
                         minArity = arity;
                     }
 
-                    parameters?.Add(
-                        new KeywordParameter(
-                            XsltElementReader.TryGetAttribute(new XPathNode(child), "name", out var parameterName)
-                                ? parameterName.Trim()
-                                : string.Empty,
-                            required
+                    // A name that does not expand takes the empty one, which no keyword matches; the compile reports it.
+                    var parameterName = default(XPathQName);
+                    if (
+                        parameters is not null
+                        && XsltElementReader.TryParseQName(
+                            XsltElementReader.NameOrEmpty(new XPathNode(child)).Trim(),
+                            out var prefix,
+                            out var local
                         )
-                    );
+                    )
+                    {
+                        var uri = string.Empty;
+                        if (prefix is null || TryResolve(new XPathNode(child), prefix, namespaces, out uri))
+                        {
+                            parameterName = new XPathQName(uri, local);
+                        }
+                    }
+
+                    parameters?.Add(new KeywordParameter(parameterName, required));
                 }
             }
             else if (
@@ -288,7 +299,8 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
                     scope.Edition,
                     null,
                     scope.DefaultElementNamespace,
-                    scope.DefaultCollation
+                    scope.DefaultCollation,
+                    context.InRoleOf(element).Scope.SchemaRole
                 );
                 if (binding.TryCompile(select, QueryExpressionKind.Value, valueScope, out var value, out var found))
                 {
@@ -428,29 +440,28 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
     )
     {
         // A failed parameter still takes its slot, so the slots of the later ones stay where the compile expects them.
+        // The slot is named by the expanded name, so a reference with any prefix of the namespace finds it (#3132).
+        var key = XsltSequenceConstructor.VariableKeyOf(element, context.Scope.Namespaces);
         if (!XsltParamInstruction.TryRead(context, element, names.Count, out var parameter))
         {
-            names.Add(XsltElementReader.NameOrEmpty(element));
+            names.Add(key);
             return false;
         }
 
-        foreach (var earlier in parameters)
+        var duplicate = names.IndexOf(key, context.Scope.VariableNames.Count) >= 0;
+        names.Add(key);
+        if (duplicate)
         {
-            if (string.Equals(earlier.Name, parameter.Name, StringComparison.Ordinal))
-            {
-                XsltProblems.Report(
-                    context.Problems,
-                    SchematronDiagnosticCodes.LetDuplicate,
-                    $"The function has two parameters named '{parameter.Name}'.",
-                    element,
-                    "XTSE0580"
-                );
-                names.Add(parameter.Name);
-                return false;
-            }
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.LetDuplicate,
+                $"The function has two parameters named '{parameter.Name}'.",
+                element,
+                "XTSE0580"
+            );
+            return false;
         }
 
-        names.Add(parameter.Name);
         parameters.Add(parameter);
         return true;
     }

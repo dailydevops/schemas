@@ -7,7 +7,7 @@ internal sealed class KeywordArgument : Expression
 {
     /// <summary>Initializes a new instance of the <see cref="KeywordArgument"/> class.</summary>
     /// <param name="location">The source location.</param>
-    /// <param name="name">The parameter name, without a prefix.</param>
+    /// <param name="name">The parameter name; its prefix is resolved at lowering.</param>
     /// <param name="value">The argument value.</param>
     public KeywordArgument(SourceSpan location, QualifiedName name, Expression value)
         : base(location)

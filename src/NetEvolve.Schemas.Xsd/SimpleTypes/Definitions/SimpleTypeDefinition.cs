@@ -95,7 +95,7 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
     /// <summary>Gets the name of the item or member type that no document declares, <see langword="default"/> when the type is complete (Structures 1.0, 5.3). A type with an absent component stands in as <c>anySimpleType</c> and is invalid where it is used.</summary>
     internal XPathQName AbsentTypeName { get; set; }
 
-    /// <summary>Gets or sets a value indicating whether the length facets of a QName or NOTATION restriction are evaluated (switch <c>EnforceLengthFacetsOnQName</c>); set before the first validation.</summary>
+    /// <summary>Gets or sets a value indicating whether the length facets of a QName or NOTATION restriction are evaluated (switch <c>EnforceLengthFacetsOnQName</c>); set before the first validation. The facets need the namespace of the name, so <c>QNameResolution</c> evaluates them.</summary>
     internal bool EnforceQNameLength { get; set; }
 
     /// <summary>Gets a value indicating whether the type has no name.</summary>
@@ -183,7 +183,8 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
     /// </summary>
     internal IDatatypeDescriptor? ValueDescriptor => Validator?.Atomic ?? Datatype;
 
-    private IDatatypeDescriptor? Datatype { get; }
+    /// <summary>Gets the datatype of the built-in root of the chain, <see langword="null"/> for a list or a union that the schema defines.</summary>
+    internal IDatatypeDescriptor? Datatype { get; }
 
     private int BuiltInFacets { get; }
 
@@ -471,8 +472,7 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
                 Variety,
                 Datatype,
                 Facets,
-                BuiltInFacets,
-                EnforceQNameLength
+                BuiltInFacets
             );
     }
 

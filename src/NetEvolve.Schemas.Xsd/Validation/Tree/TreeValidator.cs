@@ -2,10 +2,13 @@ namespace NetEvolve.Schemas.Xsd.Validation.Tree;
 
 using System;
 using System.Threading;
+using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 using NetEvolve.Schemas.Xsd.Validation.Assembly;
+using ValidationResult = NetEvolve.Schemas.ValidationResult;
 
 /// <summary>Validates a document or an element subtree of the document model and returns the annotated result (XSD-79, #361).</summary>
 internal sealed class TreeValidator
@@ -35,12 +38,53 @@ internal sealed class TreeValidator
         var issues = new TreeIssueLog();
         var result = _core.ValidateTree(node, table, issues, out var copy, cancellationToken);
 
-        return new XsdAnnotatedResult(
+        return Annotated(result, copy, table, issues);
+    }
+
+    /// <summary>Validates a loaded document, whose load options decide about hints and lax assessment instead of the builder.</summary>
+    /// <param name="node">The document node.</param>
+    /// <param name="hintResolver">The resolver of the schema location hints; <see langword="null"/> follows no hint and asks no resolver.</param>
+    /// <param name="laxRoot">Whether a root element without a declaration is accepted.</param>
+    /// <param name="cancellationToken">The caller's cancellation token.</param>
+    /// <returns>The annotated result.</returns>
+    internal XsdAnnotatedResult ValidateLoaded(
+        XmlNode node,
+        IResourceResolver? hintResolver,
+        bool laxRoot,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(node.Tree, nameof(node));
+
+        // The one core of a built validator; only a ValidationCore reaches the XPath document validator.
+        var core = (ValidationCore)_core;
+        var table = new AnnotationTable(core.Psvi);
+        var issues = new TreeIssueLog();
+        var result = core.ValidateLoadedTree(
+            node,
+            table,
+            issues,
+            hintResolver,
+            laxRoot,
+            out var copy,
+            cancellationToken
+        );
+
+        return Annotated(result, copy, table, issues);
+    }
+
+    private XsdAnnotatedResult Annotated(
+        ValidationResult result,
+        XmlDocumentTree copy,
+        AnnotationTable table,
+        TreeIssueLog issues
+    ) =>
+        new(
             result,
             copy,
             new AnnotationSource(table, copy, _core.Assessor, (_core as ValidationCore)?.Schema),
             issues,
             _provider?.Invoke()
         );
-    }
 }

@@ -28,6 +28,12 @@ internal sealed class XsltResultDocumentInstruction : IXsltInstruction
     /// <inheritdoc />
     public XsltPosition Position => XsltPosition.Instruction;
 
+    private static readonly string[] Names4 =
+    [
+        .. XsltResultDocumentExecutable.SerializationAttributes,
+        .. XsltResultDocumentExecutable.SerializationAttributes4,
+    ];
+
     /// <inheritdoc />
     public bool TryCompile(XsltCompileContext context, out XsltExecutable executable, out SchematronProblem problem)
     {
@@ -39,7 +45,8 @@ internal sealed class XsltResultDocumentInstruction : IXsltInstruction
         var ok = ConstructionCompile.CheckUnsupported(context, element, "xsl:result-document", "validation", "type");
         ok &= FlowCompile.TryReadTemplate(context, element, "href", out var href, out var template);
         var serialization = new List<(string Name, string? Constant, AttributeValueTemplate? Template)>();
-        foreach (var name in XsltResultDocumentExecutable.SerializationAttributes)
+        var xslt4 = string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal);
+        foreach (var name in xslt4 ? Names4 : XsltResultDocumentExecutable.SerializationAttributes)
         {
             ok &= FlowCompile.TryReadTemplate(context, element, name, out var constant, out var attribute);
             if (constant is not null || attribute is not null)

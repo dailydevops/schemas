@@ -548,7 +548,27 @@ internal ref partial struct ExpressionParser
                 ? new ParenthesizedExpression(Span(bodyStart), null)
                 : ParseExpr();
         Expect(XPathTokenKind.RightBrace);
-        return new InlineFunctionExpression(Span(start), parameters, returnType, body);
+        var inlineSpan = Span(start);
+        return new InlineFunctionExpression(inlineSpan, parameters, returnType, body, TokenForm(inlineSpan));
+    }
+
+    // The token sequence of a source range, one separator after every token, so that two inline functions that differ only in white space or
+    // comments have the same form (Data Model 4.0, function equivalence: "defined using the same sequence of lexical tokens").
+    private readonly string TokenForm(SourceSpan span)
+    {
+        var lexer = new XPathLexer(_text, _version, span.Offset);
+        var form = new StringBuilder();
+        while (true)
+        {
+            var token = lexer.Next();
+            if (token.Kind == XPathTokenKind.EndOfInput || token.Span.Offset >= span.Offset + span.Length)
+            {
+                return form.ToString();
+            }
+
+            var text = _text.Slice(token.Span.Offset, token.Span.Length).ToString();
+            _ = form.Append(text).Append('\u0001');
+        }
     }
 
     // XPath 4.0 focus function: function { E } is function($Z as item()*) as item()* { $Z -> (E) }, with $Z a name nobody can write.
@@ -568,7 +588,7 @@ internal ref partial struct ExpressionParser
             name,
             new SequenceType(span, new AnyItemType(span), Occurrence.ZeroOrMore)
         );
-        return new InlineFunctionExpression(span, [parameter], null, mapped);
+        return new InlineFunctionExpression(span, [parameter], null, mapped, TokenForm(span));
     }
 
     // [48] ArgumentList; in 3.0 an argument may be the placeholder "?".
@@ -582,16 +602,18 @@ internal ref partial struct ExpressionParser
         }
 
         var start = Mark();
-        List<string>? keywords = null;
+        List<(string?, string?, string)>? keywords = null;
         do
         {
             var argument = ParseArgument();
 
-            // XPath 4.0: keyword arguments come last, and a name is used once.
+            // XPath 4.0: keyword arguments come last, and a name is used once. Two names that only expand to the same one
+            // are found at lowering, where the prefixes are known.
             if (argument is KeywordArgument keyword)
             {
                 keywords ??= [];
-                if (keywords.Contains(keyword.Name.LocalName))
+                var written = (keyword.Name.Prefix, keyword.Name.NamespaceUri, keyword.Name.LocalName);
+                if (keywords.Contains(written))
                 {
                     throw XPathErrors.Exception(
                         XPathErrorCodes.XPST0003,
@@ -600,7 +622,7 @@ internal ref partial struct ExpressionParser
                     );
                 }
 
-                keywords.Add(keyword.Name.LocalName);
+                keywords.Add(written);
             }
             else if (keywords is not null)
             {
@@ -620,8 +642,12 @@ internal ref partial struct ExpressionParser
 
     private Expression ParseArgument()
     {
-        // XPath 4.0 [KeywordArgument]: an NCName, ":=", and an expression.
-        if (_v40 && _current.Kind == XPathTokenKind.Name && PeekKind() == XPathTokenKind.ColonEqual)
+        // XPath 4.0 [KeywordArgument]: an EQName, ":=", and an expression.
+        if (
+            _v40
+            && _current.Kind is XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName
+            && PeekKind() == XPathTokenKind.ColonEqual
+        )
         {
             var nameToken = Advance();
             _ = Advance();

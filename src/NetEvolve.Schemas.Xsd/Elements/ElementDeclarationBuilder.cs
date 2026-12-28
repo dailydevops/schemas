@@ -34,12 +34,19 @@ internal sealed class ElementDeclarationBuilder : IComponentBuilder
     private readonly SchemaNamespaceScope _scope;
     private TypeAlternativeBuilder? _alternatives;
     private readonly XsdVersion _version;
+    private readonly bool _unboundedTemporal;
 
     /// <summary>Initializes a new instance of the <see cref="ElementDeclarationBuilder"/> class.</summary>
     /// <param name="scope">The namespace the schema document contributes to.</param>
     /// <param name="version">The XSD version: under 1.1 a global declaration is affiliated with every head of its <c>substitutionGroup</c>, in 1.0 with the first.</param>
-    internal ElementDeclarationBuilder(SchemaNamespaceScope scope, XsdVersion version = XsdVersion.V10)
+    /// <param name="unboundedTemporal">Whether the type alternatives keep date, time, and duration values beyond the cap.</param>
+    internal ElementDeclarationBuilder(
+        SchemaNamespaceScope scope,
+        XsdVersion version = XsdVersion.V10,
+        bool unboundedTemporal = false
+    )
     {
+        _unboundedTemporal = unboundedTemporal;
         _scope = scope;
         _version = version;
     }
@@ -174,7 +181,14 @@ internal sealed class ElementDeclarationBuilder : IComponentBuilder
         Built.Add(node, declaration);
 
         // The alternatives are an XSD 1.1 construct; the strict 1.0 gate rejects them before any builder runs.
-        if (TypeTable.FromSyntax(node, _alternatives ??= new TypeAlternativeBuilder(_scope), reporter) is { } table)
+        if (
+            TypeTable.FromSyntax(
+                node,
+                _alternatives ??= new TypeAlternativeBuilder(_scope, _unboundedTemporal),
+                reporter
+            ) is
+            { } table
+        )
         {
             declaration.BindTypeTable(table);
         }

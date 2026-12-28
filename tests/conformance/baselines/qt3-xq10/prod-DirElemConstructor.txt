@@ -1,2 +1,0 @@
-prod-DirElemConstructor/K2-DirectConElem-1
-prod-DirElemConstructor/K2-DirectConElem-2

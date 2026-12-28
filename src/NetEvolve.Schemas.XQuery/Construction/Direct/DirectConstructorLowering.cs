@@ -246,7 +246,7 @@ internal static class DirectConstructorLowering
             lowered.Add(
                 part.IsEnclosed
                     ? DirectContentPart.FromEnclosed(executable)
-                    : DirectContentPart.FromElement((DirectElementNode)executable)
+                    : DirectContentPart.FromNested((DirectNestedNode)executable)
             );
         }
 

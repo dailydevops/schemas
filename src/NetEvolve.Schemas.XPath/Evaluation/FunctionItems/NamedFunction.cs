@@ -61,6 +61,20 @@ internal sealed class NamedFunction : XdmFunction
         );
     }
 
+    /// <inheritdoc />
+    /// <remarks>Both come from a named function reference or a lookup that resolved to the same function with the same arity, under the same focus.</remarks>
+    internal override bool IsRecognizablyEquivalent(XdmFunction other, XPathEvaluationContext context, int depth) =>
+        other is NamedFunction named
+        && ReferenceEquals(_function, named._function)
+        && Arity == named.Arity
+        && SameFocus(in _focus, in named._focus);
+
+    private static bool SameFocus(in XPathFocus first, in XPathFocus second) =>
+        first.Position == second.Position
+        && first.Size == second.Size
+        && first.Item.Equals(second.Item)
+        && Nullable.Equals(first.Value, second.Value);
+
     /// <summary>Gets the conversion that a direct call applies to an argument.</summary>
     /// <param name="index">The zero-based position of the argument.</param>
     /// <returns>

@@ -173,7 +173,7 @@ fn-default-language/default-language-002	spec XP31+ XQ31+: applies to another XP
 fn-default-language/default-language-003	spec XP31+ XQ31+: applies to another XPath version	
 fn-default-language/default-language-004	spec XP31+ XQ31+: applies to another XPath version	
 fn-default-language/default-language-005	spec XP31+ XQ31+: applies to another XPath version	
-fn-default-language/default-language-006	spec XP31+ XQ31+: applies to another XPath version; default-language fr-CA: a default language other than the default of the engine: DEF-69 (#81)	DEF-69
+fn-default-language/default-language-006	spec XP31+ XQ31+: applies to another XPath version	
 fn-doc-available/K2-SeqDocAvailableFunc-1a	spec XP31+ XQ31+: applies to another XPath version	
 fn-doc-available/cbcl-doc-available-002a	spec XP31+ XQ31+: applies to another XPath version	
 fn-doc-available/cbcl-doc-available-004	spec XP31+ XQ31+: applies to another XPath version	

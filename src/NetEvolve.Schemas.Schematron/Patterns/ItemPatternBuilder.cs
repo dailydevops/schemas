@@ -16,9 +16,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// as XPath expressions that run with the item as the context item, and nested patterns are compiled by the pattern matcher itself.
 /// </summary>
 /// <remarks>
-/// Limitation: the form <c>record(N)</c> needs a labeled record type in the static context. The XPath engine can hold labeled record
-/// types (#2985), but the XSLT host declares none (<c>xsl:record-type</c> is not supported), so the form is rejected naming it;
-/// <c>jnode(...)</c> needs JNodes, which the engine does not have. An atomic pattern that names an <c>xsl:item-type</c>, or a list or
+/// Limitation: the name in <c>record(N)</c> must be a
+/// labeled record type of the static context (<c>xsl:record-type</c>). An atomic pattern that names an <c>xsl:item-type</c>, or a list or
 /// union type of an imported schema, gets the priority 0, because only the depth of a built-in atomic type is known to the host.
 /// </remarks>
 internal sealed class ItemPatternBuilder(
@@ -31,6 +30,7 @@ internal sealed class ItemPatternBuilder(
 )
 {
     private const string MapNamespace = "http://www.w3.org/2005/xpath-functions/map";
+    private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
     private const string ArrayNamespace = "http://www.w3.org/2005/xpath-functions/array";
     private const string SchemaNamespace = "http://www.w3.org/2001/XMLSchema";
 
@@ -43,19 +43,19 @@ internal sealed class ItemPatternBuilder(
         switch (syntax.Kind)
         {
             case ItemPatternKind.Record:
-                problem = Unsupported(
-                    $"The record pattern 'record({syntax.Name})' needs a labeled record type, and the XSLT host has none: xsl:record-type is not supported yet.",
-                    syntax.Offset,
-                    "record"
-                );
-                return false;
+                if (!TryBuildRecord(syntax, out alternative, out problem))
+                {
+                    return false;
+                }
+
+                break;
             case ItemPatternKind.JNode:
-                problem = Unsupported(
-                    "The jnode pattern is not supported: the engine has no JNodes.",
-                    syntax.Offset,
-                    "jnode"
-                );
-                return false;
+                if (!TryBuildJNode(syntax, out alternative, out problem))
+                {
+                    return false;
+                }
+
+                break;
             case ItemPatternKind.AnyItem:
                 if (!TryBuildAny(syntax, out alternative, out problem))
                 {
@@ -171,6 +171,64 @@ internal sealed class ItemPatternBuilder(
         return true;
     }
 
+    private bool TryBuildRecord(
+        ItemPatternSyntax syntax,
+        out PatternAlternative? alternative,
+        out SchematronProblem problem
+    )
+    {
+        alternative = null;
+        var name = (syntax.Name ?? string.Empty).Trim();
+        var colon = name.AsSpan().IndexOf(':');
+        var qualified = new NetEvolve.Schemas.XPath.Syntax.Tree.QualifiedName(
+            default,
+            colon < 0 ? null : name.Substring(0, colon),
+            colon < 0 ? name : name.Substring(colon + 1)
+        );
+        if (!TryResolveRecord(name, qualified, out var type, out var test))
+        {
+            problem = Unsupported(
+                $"The record pattern names '{name}', which is not a labeled record type in scope (xsl:record-type).",
+                syntax.Offset,
+                "record"
+            );
+            return false;
+        }
+
+        _ = _slots.Add(test);
+        if (!TryCompilePredicates(syntax, out var predicates, out problem))
+        {
+            return false;
+        }
+
+        // Draft, "Default Priority for Record Patterns": 0.5 - 2^-(N+1) for N levels of extension, so 0 for a root type.
+        var levels = 0;
+        for (var baseType = type.BaseType; baseType is not null; baseType = baseType.BaseType)
+        {
+            levels++;
+        }
+
+        var priority = predicates.Length > 0 ? 0.5m : 0.5m - (1m / (1L << Math.Min(levels + 1, 60)));
+        alternative = new RecordPatternAlternative(priority, test, predicates);
+        return true;
+    }
+
+    // The labeled record types of xsl:record-type live in the static context of the binding, not in the bare one of the matcher.
+    private bool TryResolveRecord(
+        string name,
+        NetEvolve.Schemas.XPath.Syntax.Tree.QualifiedName qualified,
+        out LabeledRecordType type,
+        out QueryExpression test
+    )
+    {
+        type = null!;
+        test = null!;
+        return binding is IStaticContextBinding host
+            && host.TryGetStaticContext(scope, out var statics)
+            && LabeledRecordTypes.TryResolve(qualified, statics, out type)
+            && binding.TryCompile(". instance of " + name, QueryExpressionKind.Boolean, scope, out test, out _);
+    }
+
     private bool TryBuildMap(
         ItemPatternSyntax syntax,
         out PatternAlternative? alternative,
@@ -254,6 +312,68 @@ internal sealed class ItemPatternBuilder(
             : syntax.Entries.Count > 0 ? 0m
             : -0.25m;
         alternative = new MapPatternAlternative(priority, gate, matchers.ToArray(), predicates);
+        return true;
+    }
+
+    private bool TryBuildJNode(
+        ItemPatternSyntax syntax,
+        out PatternAlternative? alternative,
+        out SchematronProblem problem
+    )
+    {
+        alternative = null;
+        if (!TryBuildSequence(syntax.Member!, out var member, out problem))
+        {
+            return false;
+        }
+
+        // The key test is fn:atomic-equal on the key; a root JNode has no key, so it matches no constant selector.
+        var source = syntax.Selector is { } selector
+            ? "if (. instance of jnode()) then (exists(Q{"
+                + FunctionNamespace
+                + "}jkey(.)) and Q{"
+                + FunctionNamespace
+                + "}atomic-equal(Q{"
+                + FunctionNamespace
+                + "}jkey(.), "
+                + selector.Text
+                + ")) else false()"
+            : ". instance of jnode()";
+        if (
+            !binding.TryCompile(source, QueryExpressionKind.Boolean, scope, out var shape, out problem)
+            || !binding.TryCompile(
+                "Q{" + FunctionNamespace + "}jvalue(.)",
+                QueryExpressionKind.Value,
+                scope,
+                out var value,
+                out problem
+            )
+        )
+        {
+            problem = problem.At(locator.Locate(syntax.Offset));
+            return false;
+        }
+
+        _ = _slots.Add(shape);
+        _ = _slots.Add(value);
+        if (!TryCompilePredicates(syntax, out var predicates, out problem))
+        {
+            return false;
+        }
+
+        // Draft, "Default Priority for JNode Patterns": +1 with a predicate, else the maximum of +0.5 for a constant selector, +0.5 for
+        // empty-sequence(), and the default priority of the contained pattern.
+        var priority = member!.Priority;
+        if (predicates.Length > 0)
+        {
+            priority = 1m;
+        }
+        else if (syntax.Selector is not null || syntax.Member!.IsEmpty)
+        {
+            priority = Math.Max(priority, 0.5m);
+        }
+
+        alternative = new JNodePatternAlternative(priority, shape, value, member, predicates);
         return true;
     }
 
