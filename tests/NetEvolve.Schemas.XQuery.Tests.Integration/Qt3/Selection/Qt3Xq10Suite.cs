@@ -29,7 +29,12 @@ internal static class Qt3Xq10Suite
             "tests",
             "conformance",
             "baselines",
-            level == XQueryVersion.V30 ? "qt3-xq30" : "qt3-xq10"
+            level switch
+            {
+                XQueryVersion.V31 => "qt3-xq31",
+                XQueryVersion.V30 => "qt3-xq30",
+                _ => "qt3-xq10",
+            }
         );
 
     public static SuiteManifest Manifest { get; } = LoadManifest();

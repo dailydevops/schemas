@@ -25,6 +25,14 @@ public class Qt3Xq10BaselineRegenerationTests
     public async Task Baseline_RegenerateXQuery30(CancellationToken cancellationToken) =>
         await Regenerate(XQueryVersion.V30, cancellationToken);
 
+    /// <summary>The same for XQuery 3.1: it rewrites <c>tests/conformance/baselines/qt3-xq31</c>.</summary>
+    /// <param name="cancellationToken">A token to cancel the fetch.</param>
+    /// <returns>A task that completes when the files are written.</returns>
+    [Test]
+    [Explicit]
+    public async Task Baseline_RegenerateXQuery31(CancellationToken cancellationToken) =>
+        await Regenerate(XQueryVersion.V31, cancellationToken);
+
     private static async Task Regenerate(XQueryVersion level, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

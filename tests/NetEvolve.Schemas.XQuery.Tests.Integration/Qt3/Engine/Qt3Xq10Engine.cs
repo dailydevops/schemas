@@ -54,6 +54,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
     private readonly XQueryVersion _level;
     private readonly ConcurrentDictionary<string, Lazy<XmlDocumentTree>> _documents = new(StringComparer.Ordinal);
 
+    // The expressions of the harness (assertions, parameter selects) run under the latest level that the run uses: 3.0 for the levels 1.0 and 3.0, so
+    // their results do not move, and 3.1 for the XQuery 3.1 run.
+    private XQueryVersion AssertionLevel => _level == XQueryVersion.V31 ? XQueryVersion.V31 : XQueryVersion.V30;
+
     /// <summary>Initializes a new instance of the <see cref="Qt3Xq10Engine"/> class.</summary>
     /// <param name="suiteRoot">The directory of the QT3 suite, <c>catalog.xml</c> inside.</param>
     /// <param name="level">The language level of the queries.</param>
@@ -127,7 +131,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             query,
             statics,
             Qt3Xq10ModuleResolver.ForCase(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name),
-            version: isAssertion ? XQueryVersion.V30 : _level
+            version: isAssertion ? AssertionLevel : _level
         );
         if (!compiled.Success)
         {
@@ -248,7 +252,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         {
             if (parameter.Select is not null)
             {
-                var select = XQueryCompiler.TryCompile(parameter.Select, statics, version: XQueryVersion.V30);
+                var select = XQueryCompiler.TryCompile(parameter.Select, statics, version: AssertionLevel);
                 variables.Add((VariableName(parameter.Name, environment), Copy(select.Program!.Evaluate(context))));
             }
         }
