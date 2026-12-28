@@ -199,7 +199,12 @@ public class LanguageLevel31Tests
     }
 
     [Test]
-    public async Task V10_StaysTheDefault() => await Assert.That(default(XQueryVersion)).IsEqualTo(XQueryVersion.V10);
+    public async Task V10_StaysTheDefault()
+    {
+        var unset = default(XQueryVersion);
+
+        _ = await Assert.That(unset).IsEqualTo(XQueryVersion.V10);
+    }
 
     private static (string Value, string Code) Run31(string query) => RunAt(query, XQueryVersion.V31);
 
