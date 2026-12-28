@@ -433,10 +433,27 @@ namespace NetEvolve.Schemas.XPath.Errors
 }
 namespace NetEvolve.Schemas.XPath.Interop
 {
+    public sealed class XPathNavigatorImport
+    {
+        public NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode Root { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlTree Tree { get; }
+        public bool TryGetSourceNavigator(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node, out System.Xml.XPath.XPathNavigator? source) { }
+    }
+    public sealed class XPathNavigatorImportOptions
+    {
+        public bool KeepSourceMap { get; }
+        public NetEvolve.Schemas.ValidationLimits Limits { get; }
+        public int MaxNodes { get; }
+        public static NetEvolve.Schemas.XPath.Interop.XPathNavigatorImportOptions Default { get; }
+        public NetEvolve.Schemas.XPath.Interop.XPathNavigatorImportOptions WithKeepSourceMap(bool value) { }
+        public NetEvolve.Schemas.XPath.Interop.XPathNavigatorImportOptions WithLimits(NetEvolve.Schemas.ValidationLimits value) { }
+        public NetEvolve.Schemas.XPath.Interop.XPathNavigatorImportOptions WithMaxNodes(int value) { }
+    }
     public static class XPathNavigatorInterop
     {
         public static System.Xml.XPath.XPathNavigator CreateNavigator(this NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node) { }
         public static System.Xml.XPath.XPathNavigator CreateNavigator(this NetEvolve.Schemas.Xml.Contracts.XmlTree tree) { }
+        public static NetEvolve.Schemas.XPath.Interop.XPathNavigatorImport Import(System.Xml.XPath.XPathNavigator source, NetEvolve.Schemas.XPath.Interop.XPathNavigatorImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
     }
     public sealed class XPathTreeNavigator : System.Xml.XPath.XPathNavigator
     {
