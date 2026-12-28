@@ -1,2 +1,0 @@
-app-Demos/currencysvg
-app-Demos/sudoku

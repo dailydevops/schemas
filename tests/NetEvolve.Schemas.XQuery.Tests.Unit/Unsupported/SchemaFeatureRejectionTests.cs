@@ -42,6 +42,23 @@ public class SchemaFeatureRejectionTests
     public async Task ImportSchema_WithAndWithoutAPrefix_IsXQST0009(string query) =>
         await Assert.That(Run(query).Code).IsEqualTo("XQST0009");
 
+    // The target namespace and every location hint are URI literals, so a value outside the lexical space of xs:anyURI is XQST0046 before the missing feature.
+    [Test]
+    [Arguments("import schema \"urn:x\" at \"%gg\"; 1")]
+    [Arguments("import schema \"urn:x\" at \"a.xsd\", \"%gg\"; 1")]
+    [Arguments("import schema namespace p = \"urn:x\" at \"%gg\"; 1")]
+    [Arguments("import schema default element namespace \"urn:x\" at \"%gg\"; 1")]
+    [Arguments("import schema \"http://www.w3.org/\" at \"%gg\"; 1")]
+    [Arguments("import schema \"%gg\"; 1")]
+    public async Task ImportSchema_WithAnInvalidUri_IsXQST0046(string query) =>
+        await Assert.That(Run(query).Code).IsEqualTo("XQST0046");
+
+    [Test]
+    [Arguments("import schema \"urn:x\" at \"  x.xsd  \"; 1")]
+    [Arguments("import schema \"urn:x\" at \"\"; 1")]
+    public async Task ImportSchema_WithAValidOrEmptyHint_IsStillXQST0009(string query) =>
+        await Assert.That(Run(query).Code).IsEqualTo("XQST0009");
+
     [Test]
     public async Task ValidateAndImportSchema_AreRejectedAtCompileTime()
     {

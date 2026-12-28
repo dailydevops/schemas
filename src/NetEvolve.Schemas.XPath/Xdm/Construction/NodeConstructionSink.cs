@@ -6,6 +6,7 @@ using System.Globalization;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Casting.Core;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -48,7 +49,7 @@ internal sealed class NodeConstructionSink : IDisposable
 
     private readonly XmlTreeBuilder _builder;
     private readonly NodeConstructionOptions _options;
-    private readonly XPathWorkBudget? _budget;
+    private readonly XPathEvaluationContext? _context;
     private readonly int _maxNodeCount;
     private readonly List<Frame> _frames = [];
     private readonly List<(XmlSymbol Prefix, XmlSymbol Uri)> _scope = [];
@@ -67,12 +68,12 @@ internal sealed class NodeConstructionSink : IDisposable
     /// <summary>Initializes a new instance of the <see cref="NodeConstructionSink"/> class.</summary>
     /// <param name="names">The name table of the new tree.</param>
     /// <param name="options">The <c>copy-namespaces</c> modes.</param>
-    /// <param name="budget">The work budget of the run, charged one unit per node, or <see langword="null"/> for none.</param>
+    /// <param name="context">The context of the run, whose work budget is charged one unit per node and whose token is checked, or <see langword="null"/> for none.</param>
     /// <param name="maxNodeCount">The most nodes the tree may hold (an attribute and a namespace declaration count).</param>
     internal NodeConstructionSink(
         XmlNameTable names,
         NodeConstructionOptions options,
-        XPathWorkBudget? budget = null,
+        XPathEvaluationContext? context = null,
         int maxNodeCount = int.MaxValue
     )
     {
@@ -80,7 +81,7 @@ internal sealed class NodeConstructionSink : IDisposable
 
         _builder = new XmlTreeBuilder(names, null, false);
         _options = options;
-        _budget = budget;
+        _context = context;
         _maxNodeCount = maxNodeCount;
     }
 
@@ -838,12 +839,14 @@ internal sealed class NodeConstructionSink : IDisposable
             );
         }
 
-        if (_budget is { } budget && !budget.Charge(1))
+        if (_context?.WorkBudget is { } budget && !budget.Charge(1))
         {
             throw new NodeConstructionException(
                 NodeConstructionException.WorkBudgetExceeded,
                 "The work budget of the evaluation is exhausted."
             );
         }
+
+        _context?.ObserveCancellation(1);
     }
 }

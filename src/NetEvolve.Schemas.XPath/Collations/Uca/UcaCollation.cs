@@ -12,16 +12,17 @@ using NetEvolve.Schemas.XPath.Errors;
 /// secondary strength. Code points without an entry get their implicit weights, so the order is total.
 /// </summary>
 /// <remarks>
-/// Limitations of this slice: the quaternary level has no weights (the variable
-/// elements are non-ignorable), no normalization is applied (a precomposed letter has its own entry; a decomposed sequence of a base
+/// Limitations of this slice: normalization is applied only with <c>normalization=yes</c> (otherwise a precomposed letter has its own entry; a decomposed sequence of a base
 /// letter and a combining mark of a contraction is not combined), the Han ideographs share the weights of the unassigned range, and the
-/// substring operations need collation units and raise FOCH0004. Nothing here allocates.
+/// substring operations need collation units and raise FOCH0004. Only <c>normalization=yes</c> and <c>backwards=yes</c> allocate.
 /// </remarks>
 internal sealed class UcaCollation : XPathCollation
 {
     private readonly DucetTable _table;
     private readonly UcaStrength _strength;
     private readonly UcaLevel[] _levels;
+    private readonly bool _normalization;
+    private readonly UcaOptions _options;
 
     /// <summary>Initializes a new instance of the <see cref="UcaCollation"/> class.</summary>
     /// <param name="uri">The absolute URI that names the collation, with its parameters.</param>
@@ -29,6 +30,8 @@ internal sealed class UcaCollation : XPathCollation
     /// <param name="strength">The highest level that is compared; primary when omitted.</param>
     /// <param name="caseLevel">Whether a case-only level is compared after the secondary level (primary strength: after the primary level).</param>
     /// <param name="caseFirst">Which case sorts first: at the case level with <paramref name="caseLevel"/>, otherwise at the tertiary level.</param>
+    /// <param name="normalization">Whether the strings are put in canonical decomposition before the collation elements are read (<c>normalization=yes</c>).</param>
+    /// <param name="options">How variable elements, digits, and the secondary weights count.</param>
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> or <paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="strength"/> is not a defined strength.</exception>
     public UcaCollation(
@@ -36,7 +39,9 @@ internal sealed class UcaCollation : XPathCollation
         DucetTable table,
         UcaStrength strength = UcaStrength.Primary,
         bool caseLevel = false,
-        UcaCaseFirst caseFirst = UcaCaseFirst.Off
+        UcaCaseFirst caseFirst = UcaCaseFirst.Off,
+        bool normalization = false,
+        UcaOptions options = default
     )
         : base(uri)
     {
@@ -48,11 +53,13 @@ internal sealed class UcaCollation : XPathCollation
 
         _table = table;
         _strength = strength;
-        _levels = Levels(strength, caseLevel, caseFirst);
+        _normalization = normalization;
+        _options = options;
+        _levels = Levels(strength, caseLevel, caseFirst, options.Alternate == UcaAlternate.Shifted);
     }
 
-    // The levels in the order they are compared. The quaternary level has no weights with alternate=non-ignorable, so it adds none.
-    private static UcaLevel[] Levels(UcaStrength strength, bool caseLevel, UcaCaseFirst caseFirst)
+    // The levels in the order they are compared. The quaternary level has weights only with alternate=shifted.
+    private static UcaLevel[] Levels(UcaStrength strength, bool caseLevel, UcaCaseFirst caseFirst, bool shifted)
     {
         var upperFirst = caseFirst == UcaCaseFirst.Upper;
         var levels = new List<UcaLevel> { UcaLevel.Primary };
@@ -75,6 +82,11 @@ internal sealed class UcaCollation : XPathCollation
             );
         }
 
+        if (shifted && strength >= UcaStrength.Quaternary)
+        {
+            levels.Add(UcaLevel.Quaternary);
+        }
+
         return [.. levels];
     }
 
@@ -85,9 +97,18 @@ internal sealed class UcaCollation : XPathCollation
         ArgumentNullException.ThrowIfNull(first);
         ArgumentNullException.ThrowIfNull(second);
 
+        if (_normalization)
+        {
+            first = CanonicalDecomposition.Decompose(first);
+            second = CanonicalDecomposition.Decompose(second);
+        }
+
         foreach (var level in _levels)
         {
-            var result = CompareLevel(first, second, level);
+            var result =
+                _options.Backwards && level == UcaLevel.Secondary
+                    ? CompareBackwards(first, second, level)
+                    : CompareLevel(first, second, level);
             if (result != 0)
             {
                 return result;
@@ -119,8 +140,8 @@ internal sealed class UcaCollation : XPathCollation
 
     private int CompareLevel(string first, string second, UcaLevel level)
     {
-        var left = new UcaLevelReader(first.AsSpan(), _table, level);
-        var right = new UcaLevelReader(second.AsSpan(), _table, level);
+        var left = new UcaLevelReader(first.AsSpan(), _table, level, _options);
+        var right = new UcaLevelReader(second.AsSpan(), _table, level, _options);
         while (true)
         {
             var hasLeft = left.TryNext(out var a);
@@ -137,16 +158,51 @@ internal sealed class UcaCollation : XPathCollation
         }
     }
 
+    // backwards=yes: the weights of the level compare from the last to the first; this allocates the two weight lists.
+    private int CompareBackwards(string first, string second, UcaLevel level)
+    {
+        var left = Weights(first, level);
+        var right = Weights(second, level);
+        var i = left.Count - 1;
+        var j = right.Count - 1;
+        for (; i >= 0 && j >= 0; i--, j--)
+        {
+            if (left[i] != right[j])
+            {
+                return left[i] < right[j] ? -1 : 1;
+            }
+        }
+
+        return i >= 0 ? 1 : (j >= 0 ? -1 : 0);
+    }
+
+    private List<int> Weights(string value, UcaLevel level)
+    {
+        var weights = new List<int>(value.Length);
+        var reader = new UcaLevelReader(value.AsSpan(), _table, level, _options);
+        while (reader.TryNext(out var weight))
+        {
+            weights.Add(weight);
+        }
+
+        return weights;
+    }
+
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
     public override int GetHashCode(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
 
+        if (_normalization)
+        {
+            value = CanonicalDecomposition.Decompose(value);
+        }
+
         var hash = 17;
         foreach (var level in _levels)
         {
-            var reader = new UcaLevelReader(value.AsSpan(), _table, level);
+            var reader = new UcaLevelReader(value.AsSpan(), _table, level, _options);
             while (reader.TryNext(out var weight))
             {
                 hash = unchecked((hash * 31) + weight);

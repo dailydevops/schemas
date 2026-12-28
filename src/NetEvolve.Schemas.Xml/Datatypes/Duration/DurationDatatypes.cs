@@ -40,7 +40,7 @@ internal static class DurationDatatypes
         public XsdDuration Map(ReadOnlySpan<char> normalized, WhitespaceMode mode, XsdVersion version)
         {
             _ = DurationLexical.Scan(normalized, DurationKind.Duration, out var parts, out _);
-            return XsdDuration.Map(normalized, parts);
+            return XsdDuration.Map(normalized, ref parts);
         }
 
         public DatatypeError TryMap(
@@ -52,7 +52,7 @@ internal static class DurationDatatypes
         )
         {
             var error = DurationLexical.Scan(normalized, DurationKind.Duration, out var parts, out errorOffset);
-            value = error == DatatypeError.None ? XsdDuration.Map(normalized, parts) : default;
+            value = error == DatatypeError.None ? XsdDuration.Map(normalized, ref parts) : default;
             return error;
         }
 

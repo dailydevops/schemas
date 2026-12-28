@@ -786,6 +786,11 @@ fn-document-uri/K2-DocumentURIFunc-9	spec XQ10+	a case for another language or v
 fn-document-uri/K2-DocumentURIFunc-10	spec XQ10+	a case for another language or version than XPath 2.0	
 fn-document-uri/K2-DocumentURIFunc-11	spec XQ10+	a case for another language or version than XPath 2.0	
 fn-document-uri/fn-document-uri-0-ok	spec XQ30+	a case for another language or version than XPath 2.0	
+fn-element-with-id/fn-element-with-id-1	spec XP30+: fn:element-with-id exists from XPath 3.0	a case for another language or version than XPath 2.0	
+fn-element-with-id/fn-element-with-id-2	spec XP30+: fn:element-with-id exists from XPath 3.0	a case for another language or version than XPath 2.0	
+fn-element-with-id/fn-element-with-id-3	spec XP30+: fn:element-with-id exists from XPath 3.0	a case for another language or version than XPath 2.0	
+fn-element-with-id/fn-element-with-id-4	spec XP30+: fn:element-with-id exists from XPath 3.0	a case for another language or version than XPath 2.0	
+fn-element-with-id/fn-element-with-id-5	spec XP30+: fn:element-with-id exists from XPath 3.0	a case for another language or version than XPath 2.0	
 fn-empty/cbcl-empty-func-001	spec XQ10+	a case for another language or version than XPath 2.0	
 fn-empty/cbcl-empty-func-004	spec XQ10+	a case for another language or version than XPath 2.0	
 fn-ends-with/fn-ends-with-17	spec XP31 XQ31	a case for another language or version than XPath 2.0	

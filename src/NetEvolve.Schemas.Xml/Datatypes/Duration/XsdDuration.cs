@@ -58,15 +58,15 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
     {
         var error = DurationLexical.Scan(lexical, kind, out var parts, out var offset);
         return error == DatatypeError.None
-            ? new ParseResult<XsdDuration>(Map(lexical, parts))
+            ? new ParseResult<XsdDuration>(Map(lexical, ref parts))
             : new ParseResult<XsdDuration>(error, offset);
     }
 
     /// <summary>Maps a form that passed the lexical scan.</summary>
-    internal static XsdDuration Map(ReadOnlySpan<char> lexical, DurationLexical.Parts p)
+    internal static XsdDuration Map(ReadOnlySpan<char> lexical, ref DurationLexical.Parts p)
     {
         var months = (p.Years * 12) + p.Months;
-        if (TryMapInline(p, out var inline))
+        if (TryMapInline(ref p, out var inline))
         {
             return new XsdDuration(p.Negative ? -months : months, inline);
         }
@@ -88,7 +88,7 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
     }
 
     // The common case: the second count and its fraction fit 64 bits, so no BigInteger is built.
-    private static bool TryMapInline(DurationLexical.Parts p, out XsdDecimal seconds)
+    private static bool TryMapInline(ref DurationLexical.Parts p, out XsdDecimal seconds)
     {
         seconds = default;
         const long Limit = 1_000_000_000_000;

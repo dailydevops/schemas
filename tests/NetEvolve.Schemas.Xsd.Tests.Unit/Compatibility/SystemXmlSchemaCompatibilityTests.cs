@@ -1372,6 +1372,218 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(BaselineInstanceErrors(schema, instance)).IsNotEmpty();
     }
 
+    [Test]
+    [Arguments("xs:string", "<e>a b</e>")]
+    [Arguments("u", "<e>a</e>")]
+    [Arguments("u", "<e>a b</e>")]
+    public async Task ListValueInEnumeration_DefaultAccepts_SwitchAndBaselineReject(
+        string itemType,
+        string instance,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = ListValueEnumeration(itemType, "e");
+
+        await Assert.That(IsValid(schema, instance, XsdSystemXmlSchemaDeviations.None, cancellationToken)).IsTrue();
+        await Assert
+            .That(
+                IsValid(schema, instance, XsdSystemXmlSchemaDeviations.RejectListValueInEnumeration, cancellationToken)
+            )
+            .IsFalse();
+        await Assert.That(BaselineInstanceErrors(schema, instance)).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task ListValueInEnumeration_Attribute_SwitchAndBaselineReject(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = ListValueEnumeration("xs:string", "attribute");
+        const string Instance = "<e v=\"a b\"/>";
+
+        await Assert.That(IsValid(schema, Instance, XsdSystemXmlSchemaDeviations.None, cancellationToken)).IsTrue();
+        await Assert
+            .That(
+                IsValid(schema, Instance, XsdSystemXmlSchemaDeviations.RejectListValueInEnumeration, cancellationToken)
+            )
+            .IsFalse();
+        await Assert.That(BaselineInstanceErrors(schema, Instance)).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task ListValueInEnumeration_OneItem_SwitchAndBaselineAccept(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = ListValueEnumeration("xs:string", "e");
+        const string Instance = "<e> c </e>";
+
+        await Assert
+            .That(
+                IsValid(schema, Instance, XsdSystemXmlSchemaDeviations.RejectListValueInEnumeration, cancellationToken)
+            )
+            .IsTrue();
+        await Assert.That(BaselineInstanceErrors(schema, Instance)).IsEmpty();
+    }
+
+    private static string ListValueEnumeration(string itemType, string kind)
+    {
+        var value = itemType == "u" ? "a" : "c";
+        var declaration =
+            kind == "attribute"
+                ? "<xs:element name=\"e\"><xs:complexType><xs:attribute name=\"v\" type=\"t\"/></xs:complexType></xs:element>"
+                : "<xs:element name=\"e\" type=\"t\"/>";
+        return $"""
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:simpleType name="u"><xs:union memberTypes="xs:int xs:string"/></xs:simpleType>
+              <xs:simpleType name="l"><xs:list itemType="{itemType}"/></xs:simpleType>
+              <xs:simpleType name="t">
+                <xs:restriction base="l"><xs:enumeration value="a b"/><xs:enumeration value="{value}"/></xs:restriction>
+              </xs:simpleType>
+              {declaration}
+            </xs:schema>
+            """;
+    }
+
+    private static bool IsValid(
+        string schema,
+        string instance,
+        XsdSystemXmlSchemaDeviations deviations,
+        CancellationToken cancellationToken
+    ) =>
+        SchemaValidator
+            .ForXsd()
+            .WithVersion(XsdVersion.V10)
+            .WithSystemXmlSchemaCompatibility(deviations)
+            .AddSchema(schema.AsMemory())
+            .Build()
+            .Validate(instance.AsSpan(), "urn:test:i.xml", cancellationToken)
+            .IsValid;
+
+    [Test]
+    [Arguments("<xs:pattern value='(a)\\2'/>", "aa")]
+    [Arguments("<xs:pattern value='a\\Z'/>", "a")]
+    [Arguments("<xs:pattern value='(?i)a'/>", "A")]
+    [Arguments("<xs:pattern value='a+?(?=b)b'/>", "aab")]
+    [Arguments("<xs:pattern value=')('/>", "")]
+    public async Task DotNetPattern_DefaultIsASchemaError_SwitchAndBaselineAccept(
+        string patterns,
+        string value,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = PatternElement(patterns);
+        var instance = $"<e>{value}</e>";
+
+        await Assert.That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert
+            .That(IsValid(schema, instance, XsdSystemXmlSchemaDeviations.UseDotNetPatternDialect, cancellationToken))
+            .IsTrue();
+        await Assert.That(BaselineInstanceErrors(schema, instance)).IsEmpty();
+    }
+
+    // System.Xml.Schema wraps the patterns of a step in groups, which shifts the numbers of back references and binds anchors.
+    [Test]
+    [Arguments("<xs:pattern value='a'/><xs:pattern value='b'/>", "b")]
+    [Arguments("<xs:pattern value='a'/><xs:pattern value='b'/>", "ab")]
+    [Arguments("<xs:pattern value='(x)\\1'/><xs:pattern value='y'/>", "xx")]
+    [Arguments("<xs:pattern value='a|(b)\\1'/>", "bb")]
+    [Arguments("<xs:pattern value='a|b'/>", "ax")]
+    [Arguments("<xs:pattern value='(a)\\1'/>", "aa")]
+    [Arguments("<xs:pattern value='\\i\\c*\\d\\w'/>", "n:1x")]
+    [Arguments("<xs:pattern value='a\\\\d'/>", "a\\d")]
+    public async Task DotNetPattern_Switch_GivesTheBaselineVerdict(
+        string patterns,
+        string value,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = PatternElement(patterns);
+        var instance = $"<e>{value}</e>";
+
+        await Assert
+            .That(IsValid(schema, instance, XsdSystemXmlSchemaDeviations.UseDotNetPatternDialect, cancellationToken))
+            .IsEqualTo(BaselineInstanceErrors(schema, instance).Count == 0);
+    }
+
+    [Test]
+    public async Task DotNetPattern_Switch_RejectsWhatTheRegexEngineRejects() =>
+        await Assert
+            .That(
+                Builds(
+                    PatternElement("<xs:pattern value='a{2,1}'/>"),
+                    XsdVersion.V10,
+                    XsdSystemXmlSchemaDeviations.UseDotNetPatternDialect
+                )
+            )
+            .IsFalse();
+
+    [Test]
+    [Timeout(60_000)]
+    public async Task DotNetPattern_CatastrophicBacktracking_EndsAsInvalid(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = PatternElement("<xs:pattern value='(a+)+b'/>");
+        var instance = $"<e>{new string('a', 64)}</e>";
+
+        await Assert
+            .That(IsValid(schema, instance, XsdSystemXmlSchemaDeviations.UseDotNetPatternDialect, cancellationToken))
+            .IsFalse();
+    }
+
+    private static string PatternElement(string patterns) => $"""
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:element name="e">
+            <xs:simpleType><xs:restriction base="xs:string">{patterns}</xs:restriction></xs:simpleType>
+          </xs:element>
+        </xs:schema>
+        """;
+
+    // System.Xml.Schema measures "namespace:local", so "urn:t:a" has the length 7 whatever the prefix is.
+    [Test]
+    [Arguments("<xs:length value='7'/>", "<e xmlns:p='urn:t'>p:a</e>")]
+    [Arguments("<xs:length value='3'/>", "<e xmlns:p='urn:t'>p:a</e>")]
+    [Arguments("<xs:length value='1'/>", "<e>a</e>")]
+    [Arguments("<xs:maxLength value='5'/>", "<e xmlns:b='urn:long:namespace'>b:a</e>")]
+    [Arguments("<xs:enumeration value='p:a'/><xs:length value='3'/>", "<e xmlns:p='urn:t'>p:a</e>")]
+    public async Task LengthFacetOnQName_Switch_MeasuresTheExpandedName(
+        string facets,
+        string instance,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = $"""
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:t">
+              <xs:element name="e">
+                <xs:simpleType><xs:restriction base="xs:QName">{facets}</xs:restriction></xs:simpleType>
+              </xs:element>
+            </xs:schema>
+            """;
+
+        await Assert
+            .That(IsValid(schema, instance, XsdSystemXmlSchemaDeviations.EnforceLengthFacetsOnQName, cancellationToken))
+            .IsEqualTo(BaselineInstanceErrors(schema, instance).Count == 0);
+    }
+
+    [Test]
+    public async Task LengthFacetOnQName_EnumerationOfADerivedType_SwitchAndBaselineRejectTheSchema()
+    {
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:t">
+              <xs:simpleType name="t"><xs:restriction base="xs:QName"><xs:length value="7"/></xs:restriction></xs:simpleType>
+              <xs:simpleType name="u"><xs:restriction base="t"><xs:enumeration value="p:abc"/></xs:restriction></xs:simpleType>
+            </xs:schema>
+            """;
+
+        await Assert.That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsTrue();
+        await Assert
+            .That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.EnforceLengthFacetsOnQName))
+            .IsFalse();
+        await Assert.That(BaselineAccepts(Schema)).IsFalse();
+    }
+
     private static List<string> BaselineInstanceErrors(string schema, string instance)
     {
         var errors = new List<string>();

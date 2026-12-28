@@ -1,4 +1,0 @@
-prod-CompTextConstructor/K2-ConText-10
-prod-CompTextConstructor/K2-ConText-7
-prod-CompTextConstructor/K2-ConText-8
-prod-CompTextConstructor/K2-ConText-9

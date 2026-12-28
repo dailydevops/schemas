@@ -133,6 +133,7 @@ internal sealed class FormatDateTimeFunction : XPathFunction
             throw DateFormatErrors.InvalidPicture(_xslt20, problem!);
         }
 
+        arguments[0][0].ThrowIfBeyondCap();
         _ = arguments[0][0].TryGetDateTime(out var value);
         var prefix = string.Empty;
         DateCalendar selected = DateCalendarGregorian.Ad;

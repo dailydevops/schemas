@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using NetEvolve.Schemas;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
@@ -32,7 +33,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// components it accepted only when an <c>xsl:expose</c> says so; <c>xsl:expose</c> may also raise a private component of the package.
 /// </para>
 /// <para>
-/// <c>xsl:override</c> replaces a public function or named template of a package that is used once, for the package too (#2344).
+/// <c>xsl:override</c> replaces a public function or named template of a package, for the package too (#2344). A use with <c>xsl:override</c> or <c>xsl:with-param</c> reads the package again under an owner key of its own, with every package it uses, so two packages may use one package with different overrides (#2597); a plain use shares one instance.
 /// A template rule (<c>match</c>, with or without a <c>name</c> that also overrides the named template) in an <c>xsl:override</c> is added to every public mode it names, which must all belong to one package, at a higher precedence than its rules.
 /// A function, named template, variable, parameter, or attribute set with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
 /// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). xsl:output is accepted and ignored. Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
@@ -52,9 +53,11 @@ internal sealed partial class XsltModuleLinker
     private readonly IXsltPackageResolver? _packageResolver;
     private readonly IReadOnlyList<Model.SchematronNamespace> _namespaces;
     private readonly Dictionary<string, Package?> _packages = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, int> _uses = new(StringComparer.Ordinal);
     private readonly HashSet<string> _overridden = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _supplied = new(StringComparer.Ordinal);
+
+    // The number of the last package instance that a specialized use got, and whether the next package that is loaded is such an instance (#2597).
+    private int _instances;
+    private bool _isolateNext;
 
     // The attribute sets that an xsl:override replaces, as owner and component key: a declaration of the using module that is homonymous with one is XTSE3055.
     private readonly HashSet<string> _overriddenSets = new(StringComparer.Ordinal);
@@ -84,6 +87,18 @@ internal sealed partial class XsltModuleLinker
 
         internal string Id { get; set; } = string.Empty;
 
+        // The system identifier of the package document; Id differs from it for an instance of a specialized use (#2597).
+        internal string SystemId { get; set; } = string.Empty;
+
+        // The components that the package declares itself, in all of its modules; registered when every level has its rank.
+        internal List<(
+            XsltPackageComponent Component,
+            Level Level,
+            XPathNode Item,
+            string SystemId,
+            bool IsParameter
+        )> Own { get; } = [];
+
         // The top-level xsl:param declarations of the package itself, by component key (#2900).
         internal Dictionary<string, PackageParameter> Parameters { get; } = new(StringComparer.Ordinal);
     }
@@ -105,7 +120,7 @@ internal sealed partial class XsltModuleLinker
     private HashSet<string> _parameterKeys = [];
 
     // Handles one xsl:use-package of the module of an owner; into holds the components of the package that is being read, or null for the principal module.
-    private void UsePackage(XPathNode element, string owner, string? systemId, Package? into, int depth)
+    private void UsePackage(XPathNode element, string owner, string? systemId, Package? into, int depth, bool isolated)
     {
         if (!XsltElementReader.TryGetAttribute(element, "name", out var name))
         {
@@ -145,6 +160,8 @@ internal sealed partial class XsltModuleLinker
             return;
         }
 
+        // A use with xsl:override or xsl:with-param, and every use inside such an instance, gets a package instance of its own (#2597).
+        _isolateNext = isolated || overrides.Count > 0 || supplies.Count > 0;
         if (!TryLoadPackage(element, name, text, pattern, systemId, depth, locations, out var package))
         {
             return;
@@ -159,17 +176,9 @@ internal sealed partial class XsltModuleLinker
         var accepted = Accept(package, accepts, systemId);
         var overridden =
             overrides.Count > 0 || supplied || accepted?.Exists(c => c.Visibility == XsltVisibility.Abstract) == true;
-        if (accepted is null || !TrackUses(accepted, overridden, package.Id, element, systemId))
+        if (accepted is null)
         {
             return;
-        }
-
-        if (supplied)
-        {
-            foreach (var parameter in package.Parameters.Values)
-            {
-                _ = _supplied.Add(parameter.Owner);
-            }
         }
 
         if (overridden && !ApplyOverrides(overrides, element, accepted, systemId, into is not null))
@@ -268,14 +277,19 @@ internal sealed partial class XsltModuleLinker
                 continue;
             }
 
-            // A static parameter is settled before any body compiles, so its value comes from the select attribute.
-            if (HasBody(with) && XsltGlobalCompile.IsStaticGlobal(parameter.Element))
+            // XTSE3012: a static parameter is settled before any body compiles, so its value comes from the select attribute.
+            if (
+                XsltGlobalCompile.IsStaticGlobal(parameter.Element)
+                && (HasBody(with) || !XsltElementReader.TryGetAttribute(with, "select", out _))
+            )
             {
-                ok = ReportUnsupported(
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"XTSE3012: The xsl:with-param '{written}' of xsl:use-package supplies a static parameter: it needs a select attribute and no sequence constructor.",
                     with,
-                    systemId,
-                    $"The xsl:with-param '{written}' of xsl:use-package with a sequence constructor is not supported for a static parameter: use the select attribute (#2900)."
+                    systemId
                 );
+                ok = false;
                 continue;
             }
 
@@ -298,43 +312,6 @@ internal sealed partial class XsltModuleLinker
         }
 
         return ok;
-    }
-
-    // A package has one instance per build, so an overridden package may be used only once (a per-use instance is a follow-up of #2344).
-    private bool TrackUses(
-        List<AcceptedComponent> accepted,
-        bool overrides,
-        string direct,
-        XPathNode element,
-        string? systemId
-    )
-    {
-        var owners = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var component in accepted)
-        {
-            _ = owners.Add(component.Owner);
-        }
-
-        foreach (var owner in owners)
-        {
-            // An owner that reaches this use through a re-export of the used package is the same instance, not a further use.
-            _ = _uses.TryGetValue(owner, out var count);
-            if (string.Equals(owner, direct, StringComparison.Ordinal))
-            {
-                _uses[owner] = ++count;
-            }
-
-            if (_overridden.Contains(owner) || _supplied.Contains(owner) || (overrides && count > 1))
-            {
-                return ReportUnsupported(
-                    element,
-                    systemId,
-                    "A package that is overridden by an xsl:override or given a value by an xsl:with-param must be used by exactly one xsl:use-package: a second use of the package is not supported."
-                );
-            }
-        }
-
-        return true;
     }
 
     // Each override is placed under the owner of the component it replaces, one import level above the package, so the tables and the views find it.
@@ -635,6 +612,7 @@ internal sealed partial class XsltModuleLinker
     // The declaration that an override replaces moves to the owner of the originals of its package, where only xsl:original reaches it (#2344).
     private void MoveOriginal(string owner, XsltComponentKind kind, string key)
     {
+        var highest = -1;
         for (var i = 0; i < _placements.Count; i++)
         {
             var placement = _placements[i];
@@ -645,20 +623,29 @@ internal sealed partial class XsltModuleLinker
                 && XsltPackageComponent.KeyOf(kind, found.Name, found.Arity) == key
             )
             {
-                _placements[i] = new Placement(
-                    placement.Element,
-                    placement.SystemId,
-                    placement.Level,
-                    XsltPackageViews.OriginalOf(owner)
-                );
-
                 // An attribute set may be declared several times in a package; the override replaces all of them (3.5.3.3).
-                if (kind != XsltComponentKind.AttributeSet)
+                if (kind == XsltComponentKind.AttributeSet)
                 {
-                    return;
+                    MoveTo(i, XsltPackageViews.OriginalOf(owner));
+                }
+                else if (highest < 0 || placement.Level.Rank > _placements[highest].Level.Rank)
+                {
+                    highest = i;
                 }
             }
         }
+
+        // xsl:original reaches the declaration of the highest import precedence.
+        if (highest >= 0)
+        {
+            MoveTo(highest, XsltPackageViews.OriginalOf(owner));
+        }
+    }
+
+    private void MoveTo(int index, string owner)
+    {
+        var placement = _placements[index];
+        _placements[index] = new Placement(placement.Element, placement.SystemId, placement.Level, owner);
     }
 
     // The original of a package sees what the package sees: the components of its used packages and its own components, by name.
@@ -845,14 +832,19 @@ internal sealed partial class XsltModuleLinker
         List<SchematronProblem>? skipped,
         XsltPackageVersionPattern? pattern,
         string? versionText,
-        out Package package
+        out Package package,
+        string? archiveEntry = null
     )
     {
         package = null!;
+        var isolate = _isolateNext;
         var location = XsltElementResolver.LocationOf(element, systemId);
-        var reference = new ModuleReference(ModuleKind.XsltPackage, href, systemId, location);
-        var key = UriReference.Resolve(reference.Href, reference.BaseUri).Uri;
-        if (pattern is null && key is not null && _packages.TryGetValue(key, out var cached))
+
+        var reference = new ModuleReference(ModuleKind.XsltPackage, href, systemId, location, archiveEntry);
+
+        // The cache is keyed by the system identifier; an entry of an archive has its own, known only after the load.
+        var key = archiveEntry is null ? UriReference.Resolve(reference.Href, reference.BaseUri).Uri : null;
+        if (!isolate && pattern is null && key is not null && _packages.TryGetValue(key, out var cached))
         {
             package = cached!;
             return cached is not null ? Fetch.Found : Fetch.Failed;
@@ -893,15 +885,36 @@ internal sealed partial class XsltModuleLinker
             return Fetch.Failed;
         }
 
-        if (!_packages.TryGetValue(loaded.SystemId, out var read))
+        // An instance of a specialized use is read again outside the cache, under an owner key of its own; the system identifier stays the base URI of its declarations.
+        Package? read;
+        if (isolate)
         {
             _ = _activePackages.Add(loaded.SystemId);
-            read = TryReadPackage(in loaded, name, in reference, depth, out var result) ? result : null;
+            read = TryReadPackage(
+                in loaded,
+                name,
+                in reference,
+                depth,
+                InstanceOwner(loaded.SystemId),
+                out var instance
+            )
+                ? instance
+                : null;
+            _ = _activePackages.Remove(loaded.SystemId);
+        }
+        else if (!_packages.TryGetValue(loaded.SystemId, out read))
+        {
+            _ = _activePackages.Add(loaded.SystemId);
+            read = TryReadPackage(in loaded, name, in reference, depth, loaded.SystemId, out var result)
+                ? result
+                : null;
             _ = _activePackages.Remove(loaded.SystemId);
             _packages.Add(loaded.SystemId, read);
         }
 
-        if (key is not null)
+        // The packages that were read above set the flag for their own uses: the next location of this use starts from its own value.
+        _isolateNext = isolate;
+        if (key is not null && !isolate)
         {
             _packages[key] = read;
         }
@@ -981,15 +994,20 @@ internal sealed partial class XsltModuleLinker
         return false;
     }
 
+    // The owner of the declarations of the package is the system identifier of the document, or a key of its own for an instance of a specialized use (#2597).
+    private string InstanceOwner(string systemId) =>
+        string.Concat(systemId, "\u0002", (++_instances).ToString(CultureInfo.InvariantCulture));
+
     private bool TryReadPackage(
         in LoadedModule loaded,
         string name,
         in ModuleReference reference,
         int depth,
+        string owner,
         out Package package
     )
     {
-        package = new Package { Id = loaded.SystemId };
+        package = new Package { Id = owner, SystemId = loaded.SystemId };
         var root = loaded.Root.Node.FirstChild;
         while (!root.IsEmpty && root.Kind != XmlNodeKind.Element)
         {
@@ -1047,15 +1065,25 @@ internal sealed partial class XsltModuleLinker
             }
         }
 
-        var level = new Level { First = _rank + 1 };
         var exposes = new List<XPathNode>();
         var ok = !_failed;
-        foreach (var item in items)
+        var id = loaded.SystemId;
+        var read = package;
+        Walk(new Module(id, Seal(items, id)), new Level { First = _rank + 1 }, (item, systemId, level) =>
         {
-            ok &= ReadDeclaration(item, loaded.SystemId, package, level, exposes, depth);
-        }
+            if (_placements.Count >= MaxPlacements)
+            {
+                ReportPlacementLimit(item, systemId);
+                ok = false;
+                return false;
+            }
 
-        level.Rank = ++_rank;
+            ok &= ReadDeclaration(item, systemId!, read, level, exposes, depth);
+            return true;
+        });
+        ok &= !_failed;
+        ok &= RegisterOwn(read);
+
         foreach (var expose in exposes)
         {
             ok &= Expose(expose, package, loaded.SystemId);
@@ -1066,7 +1094,7 @@ internal sealed partial class XsltModuleLinker
             if (
                 component.Ceiling == XsltVisibility.Abstract
                 && component.Exported != XsltVisibility.Abstract
-                && !string.Equals(component.Owner, loaded.SystemId, StringComparison.Ordinal)
+                && !string.Equals(component.Owner, owner, StringComparison.Ordinal)
             )
             {
                 Report(
@@ -1093,18 +1121,37 @@ internal sealed partial class XsltModuleLinker
     {
         if (XsltElementReader.IsXslt(item.Node, "use-package"))
         {
-            UsePackage(item, systemId, systemId, package, depth + 1);
+            UsePackage(
+                item,
+                package.Id,
+                systemId,
+                package,
+                depth + 1,
+                !string.Equals(package.Id, package.SystemId, StringComparison.Ordinal)
+            );
             return !_failed;
         }
 
         if (XsltElementReader.IsXslt(item.Node, "expose"))
         {
+            if (!string.Equals(systemId, package.SystemId, StringComparison.Ordinal))
+            {
+                Report(
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    "The xsl:expose element is only allowed as a child of xsl:package, not in an included or imported module.",
+                    item,
+                    systemId,
+                    StructureConstraint
+                );
+                return false;
+            }
+
             exposes.Add(item);
             return true;
         }
 
         // A named mode is a component; the declaration is placed below like every other mode.
-        if (XsltElementReader.IsXslt(item.Node, "mode") && !ReadMode(item, systemId, package))
+        if (XsltElementReader.IsXslt(item.Node, "mode") && !ReadMode(item, systemId, package, level))
         {
             return false;
         }
@@ -1129,7 +1176,7 @@ internal sealed partial class XsltModuleLinker
                 return false;
             }
 
-            _placements.Add(new Placement(item, systemId, level, systemId));
+            _placements.Add(new Placement(item, systemId, level, package.Id));
             return true;
         }
 
@@ -1186,53 +1233,32 @@ internal sealed partial class XsltModuleLinker
 
         if (TryReadComponent(item, kind, out var component))
         {
-            var key = XsltPackageComponent.KeyOf(kind, component.Name, component.Arity);
             if (isVariable)
             {
-                GlobalViewOf(systemId)[XsltPackageViews.GlobalKey(systemId, component.Name)] = VariableKey.Of(
+                GlobalViewOf(package.Id)[XsltPackageViews.GlobalKey(package.Id, component.Name)] = VariableKey.Of(
                     component.Name.NamespaceName,
                     component.Name.LocalName
                 );
             }
 
-            // XSLT 3.0 10.2.2: every declaration that makes up one attribute set of a package carries the same visibility.
-            // An absent attribute counts as private; an explicit private is not told apart from it (the lenient reading).
-            if (
-                kind == XsltComponentKind.AttributeSet
-                && package.Components.TryGetValue(key, out var first)
-                && first.Exported != visibility
-            )
-            {
-                Report(
-                    SchematronDiagnosticCodes.AttributeInvalid,
-                    $"The attribute set '{component.Name.LocalName}' is declared with different visibility values in one package (XSLT 3.0 10.2.2).",
-                    item,
-                    systemId
-                );
-                ok = false;
-            }
-
-            if (!package.Components.ContainsKey(key))
-            {
-                package.Components.Add(
-                    key,
+            package.Own.Add(
+                (
                     new XsltPackageComponent(
                         kind,
                         component.Name,
                         component.Arity,
-                        systemId,
+                        package.Id,
                         visibility,
                         isParameter ? XsltVisibility.Private
                             : visibility is XsltVisibility.Final or XsltVisibility.Abstract ? visibility
                             : XsltVisibility.Public
-                    )
-                );
-            }
-
-            if (isParameter && !package.Parameters.ContainsKey(key))
-            {
-                package.Parameters.Add(key, new PackageParameter(item, systemId));
-            }
+                    ),
+                    level,
+                    item,
+                    systemId,
+                    isParameter
+                )
+            );
         }
 
         if (_placements.Count >= MaxPlacements)
@@ -1244,7 +1270,55 @@ internal sealed partial class XsltModuleLinker
         // An abstract component has no body: the override of the using package is the only declaration.
         if (!isAbstract)
         {
-            _placements.Add(new Placement(item, systemId, level, systemId));
+            _placements.Add(new Placement(item, systemId, level, package.Id));
+        }
+
+        return ok;
+    }
+
+    // Of the declarations of one component the one of the highest import precedence counts, also over an accepted component of
+    // that name; within one level the first one counts.
+    private bool RegisterOwn(Package package)
+    {
+        var ok = true;
+        var ranks = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var (component, level, item, systemId, isParameter) in package.Own)
+        {
+            var key = component.Key;
+            var known = ranks.TryGetValue(key, out var rank);
+
+            // XSLT 3.0 10.2.2: every declaration that makes up one attribute set of a package carries the same visibility.
+            // An absent attribute counts as private; an explicit private is not told apart from it (the lenient reading).
+            if (
+                known
+                && component.Kind == XsltComponentKind.AttributeSet
+                && package.Components[key].Exported != component.Exported
+            )
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The attribute set '{component.Name.LocalName}' is declared with different visibility values in one package (XSLT 3.0 10.2.2).",
+                    item,
+                    systemId
+                );
+                ok = false;
+            }
+
+            if (known && rank >= level.Rank)
+            {
+                continue;
+            }
+
+            ranks[key] = level.Rank;
+            package.Components[key] = component;
+            if (isParameter)
+            {
+                package.Parameters[key] = new PackageParameter(item, package.Id);
+            }
+            else
+            {
+                _ = package.Parameters.Remove(key);
+            }
         }
 
         return ok;
@@ -1691,7 +1765,7 @@ internal sealed partial class XsltModuleLinker
 
     // A named mode of a package is a component whose visibility decides whether a using module merges its matching templates into its own mode of that name (#2344).
     // The unnamed mode and an abstract mode are not supported.
-    private bool ReadMode(XPathNode item, string systemId, Package package)
+    private bool ReadMode(XPathNode item, string systemId, Package package, Level level)
     {
         if (!TryReadVisibility(item, systemId, out var visibility))
         {
@@ -1718,21 +1792,22 @@ internal sealed partial class XsltModuleLinker
             return true; // The declaration reports the invalid name when it compiles.
         }
 
-        var key = XsltPackageComponent.KeyOf(XsltComponentKind.Mode, name, 0);
-        if (!package.Components.ContainsKey(key))
-        {
-            package.Components.Add(
-                key,
+        package.Own.Add(
+            (
                 new XsltPackageComponent(
                     XsltComponentKind.Mode,
                     name,
                     0,
-                    systemId,
+                    package.Id,
                     visibility,
                     visibility == XsltVisibility.Final ? XsltVisibility.Final : XsltVisibility.Public
-                )
-            );
-        }
+                ),
+                level,
+                item,
+                systemId,
+                false
+            )
+        );
 
         return true;
     }

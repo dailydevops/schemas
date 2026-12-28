@@ -62,7 +62,64 @@ internal sealed class UserFunction : XPathFunction
         return XPathEvaluationStatus.Ok;
     }
 
+    /// <summary>
+    /// Whether a call of <paramref name="callee"/> in tail position of this function may run after the body has returned: it is a user function, and no
+    /// conversion to the result type of this function is left to do after it.
+    /// </summary>
+    /// <param name="callee">The called function.</param>
+    /// <returns><see langword="true"/> when the call may be deferred.</returns>
+    public bool CanDefer(XPathFunction callee) =>
+        callee is UserFunction function && (_result is null || IsSameType(_result, function._result));
+
+    // Two kind tests have matchers of their own, so they never count as the same type; such a call is just not deferred.
+    private static bool IsSameType(XPathParameterType? first, XPathParameterType? second) =>
+        first is { } a
+        && second is { } b
+        && a.ItemType == b.ItemType
+        && a.Occurrence == b.Occurrence
+        && a.AtomicTypeId.Equals(b.AtomicTypeId)
+        && ReferenceEquals(a.Matcher, b.Matcher)
+        && ReferenceEquals(a.UserCast, b.UserCast);
+
     private XdmSequence Run(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)
+    {
+        var callDepth = context.CallDepth;
+        var frameDepth = context.FrameDepth;
+        var focus = context.Focus;
+        var function = this;
+        try
+        {
+            // The trampoline: a call in tail position comes back as a pending call and runs here, after the frames of its caller are gone. It still
+            // counts toward the call depth, so endless recursion ends as before; only the frame cost of the finished caller is released.
+            while (true)
+            {
+                var value = function.EvaluateBody(context, arguments, frameDepth);
+                if (context.TailCall is not { } next)
+                {
+                    return function._result is { } result
+                        ? FunctionConversion.Convert(value, result, context.Annotations, context.Limits, context)
+                        : value;
+                }
+
+                context.TailCall = null;
+                function = (UserFunction)next.Function;
+                arguments = next.Arguments;
+            }
+        }
+        finally
+        {
+            context.TailCall = null;
+            context.RestoreFocus(focus);
+            context.CallDepth = callDepth;
+            context.FrameDepth = frameDepth;
+        }
+    }
+
+    private XdmSequence EvaluateBody(
+        XPathEvaluationContext context,
+        ReadOnlySpan<XdmSequence> arguments,
+        long frameDepth
+    )
     {
         var expression = _body.Expression
             ?? throw XPathErrors.Exception(
@@ -76,19 +133,17 @@ internal sealed class UserFunction : XPathFunction
         // A call nests the evaluation of its body, and the body can call again, so the depth of the calls and the levels they take are bounded like the
         // calls of a function item, and a depth that the stack cannot carry is the same breach.
         var depth = ++context.CallDepth;
-        var cost = 1L + expression.Compiled.Depth;
-        context.FrameDepth += cost;
+        context.FrameDepth = frameDepth + 1L + expression.Compiled.Depth;
+        context.Limits.ThrowIfTooDeep(depth, span);
+        context.Limits.ThrowIfTooManyFrames(context.FrameDepth, span);
+
         var variables = context.Variables;
         var count = _parameterNames.Length;
         var previous = count == 0 ? [] : new XdmSequence[count];
         var shadowed = count == 0 ? [] : new bool[count];
-        var focus = context.Focus;
         var bound = 0;
         try
         {
-            context.Limits.ThrowIfTooDeep(depth, span);
-            context.Limits.ThrowIfTooManyFrames(context.FrameDepth, span);
-
             // The body sees its parameters and the global variables, never the variables of the caller; the previous value of a name is put back on exit.
             for (; bound < count; bound++)
             {
@@ -98,14 +153,10 @@ internal sealed class UserFunction : XPathFunction
 
             // The body has no focus (XQuery 1.0, section 4.15).
             context.RestoreFocus(default);
-            var value = expression.Evaluate(context);
-            return _result is { } result
-                ? FunctionConversion.Convert(value, result, context.Annotations, context.Limits)
-                : value;
+            return expression.Evaluate(context);
         }
         finally
         {
-            context.RestoreFocus(focus);
             for (var i = bound - 1; i >= 0; i--)
             {
                 if (shadowed[i])
@@ -117,9 +168,6 @@ internal sealed class UserFunction : XPathFunction
                     variables.Remove(_parameterNames[i]);
                 }
             }
-
-            context.CallDepth--;
-            context.FrameDepth -= cost;
         }
     }
 }

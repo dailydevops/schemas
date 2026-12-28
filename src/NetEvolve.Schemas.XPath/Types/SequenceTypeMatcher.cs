@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
@@ -58,13 +59,15 @@ internal sealed class SequenceTypeMatcher
     /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
     /// <param name="limits">The limits that bound the nesting of arrays to atomize.</param>
     /// <param name="coerced">The converted value; <see langword="default"/> when this is no labeled record type or the value is not a sequence of maps of an allowed length.</param>
+    /// <param name="context">The evaluation context of the initial values and constraints, <see langword="null"/> for none.</param>
     /// <returns><see langword="true"/> when the matcher is a labeled record type and the value could be converted.</returns>
     /// <exception cref="XPathException">A map cannot be coerced to the record type (XPTY0004), or its integrity constraint fails (XPDY0157).</exception>
     public bool TryCoerceRecord(
         in XdmSequence value,
         IXdmTypeAnnotationSource annotations,
         XPathLimits? limits,
-        out XdmSequence coerced
+        out XdmSequence coerced,
+        XPathEvaluationContext? context = null
     )
     {
         coerced = default;
@@ -83,7 +86,7 @@ internal sealed class SequenceTypeMatcher
                 return false;
             }
 
-            items[i] = XdmItem.FromFunction(type.Coerce(map, annotations, limits));
+            items[i] = XdmItem.FromFunction(type.Coerce(map, annotations, limits, context));
         }
 
         coerced = XdmSequence.FromOwnedArray(items);
@@ -157,6 +160,66 @@ internal sealed class SequenceTypeMatcher
         }
 
         return true;
+    }
+
+    /// <summary>Applies the coercion rule for JNodes (XPath 4.0, Coercion Rules): a JNode that does not match the item type is replaced by the items of its value.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
+    /// <param name="replaced">The value with each such JNode replaced; <see langword="default"/> when no JNode was replaced.</param>
+    /// <returns><see langword="true"/> when at least one JNode was replaced.</returns>
+    public bool TryReplaceJNodes(in XdmSequence value, IXdmTypeAnnotationSource annotations, out XdmSequence replaced)
+    {
+        replaced = default;
+        if (_emptySequence)
+        {
+            return false;
+        }
+
+        var count = value.Count;
+        var found = false;
+        for (var i = 0; i < count; i++)
+        {
+            found |= value[i].IsJNode;
+        }
+
+        if (!found)
+        {
+            return false;
+        }
+
+        XmlTree? tree = null;
+        XPathNodeMatcher bound = default;
+        var items = default(XdmItemList);
+        try
+        {
+            var changed = false;
+            for (var i = 0; i < count; i++)
+            {
+                var item = value[i];
+                if (item.IsJNode && !_item.Matches(item, annotations, ref tree, ref bound))
+                {
+                    _ = item.TryGetJNode(out var jnode);
+                    items.AddRange(jnode.Value);
+                    changed = true;
+                }
+                else
+                {
+                    items.Add(item);
+                }
+            }
+
+            if (changed)
+            {
+                // One copy from the pooled list into the exact result array, which the sequence then owns.
+                replaced = items.Count == 0 ? XdmSequence.Empty : XdmSequence.FromOwnedArray(items.Items.ToArray());
+            }
+
+            return changed;
+        }
+        finally
+        {
+            items.Dispose();
+        }
     }
 
     private bool CountMatches(int count) =>

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 using System;
 using System.Buffers;
 using NetEvolve.Schemas.XPath.Casting.Core;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
@@ -33,13 +34,15 @@ internal static class FunctionConversion
     /// <param name="type">The expected type.</param>
     /// <param name="source">The annotation source that supplies typed values.</param>
     /// <param name="limits">The limits that bound the nesting of arrays to atomize; the defaults when <see langword="null"/>.</param>
+    /// <param name="context">The evaluation context of the initial values and constraints of a labeled record type, <see langword="null"/> for none.</param>
     /// <returns>The converted argument; the argument itself when nothing changes.</returns>
     /// <exception cref="XPathException">The argument does not match the type (XPTY0004), or an <c>xs:untypedAtomic</c> value cannot be cast (FORG0001, FOCA0001, FOCA0003).</exception>
     public static XdmSequence Convert(
         in XdmSequence argument,
         XPathParameterType type,
         IXdmTypeAnnotationSource source,
-        XPathLimits? limits = null
+        XPathLimits? limits = null,
+        XPathEvaluationContext? context = null
     )
     {
         // item()* takes every sequence as it is, so a lazy argument is not read here: fn:count, fn:exists, and fn:empty read it themselves.
@@ -52,15 +55,26 @@ internal static class FunctionConversion
         if (type.Matcher is { } matcher)
         {
             // A function item that is no instance of a function test is coerced to it when the arity agrees (XPath 3.0, 3.1.5.2).
+            // A JNode that is not an instance is replaced by the items of its value first (XPath 4.0, Coercion Rules).
+            if (!matcher.Matches(argument, source) && matcher.TryReplaceJNodes(argument, source, out var replaced))
+            {
+                return Convert(replaced, type, source, limits);
+            }
+
             return matcher.Matches(argument) ? argument
                 : matcher.TryCoerce(argument, out var coerced) ? coerced
-                : matcher.TryCoerceRecord(argument, source, limits, out var record) ? record
+                : matcher.TryCoerceRecord(argument, source, limits, out var record, context) ? record
                 : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
         // An atomic type is checked after the atomization, which flattens an array into the values of its members (XPath 3.1, 3.1.5.2).
         if (type.ItemType is not (XPathItemType.Item or XPathItemType.Node))
         {
+            if (type.RejectsJNode)
+            {
+                XPathAtomization.ThrowIfJNode(in argument);
+            }
+
             var atomic = XPathAtomization.Atomize(argument, source, limits);
             return !MatchesOccurrence(atomic.Count, type.Occurrence)
                     ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)

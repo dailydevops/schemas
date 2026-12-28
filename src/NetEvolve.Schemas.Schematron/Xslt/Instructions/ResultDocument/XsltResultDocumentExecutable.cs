@@ -44,6 +44,19 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
         "doctype-system",
     ];
 
+    /// <summary>Gets the serialization attributes that XSLT 4.0 adds; they are read under <c>xslt4</c> only (#2989).</summary>
+    internal static string[] SerializationAttributes4 { get; } =
+    [
+        "escape-solidus",
+        "json-lines",
+        "indent-unit",
+        "indent-attributes",
+        "line-ending",
+        "csv-separator",
+        "csv-quote-character",
+        "csv-header",
+    ];
+
     internal XsltResultDocumentExecutable(
         string? href,
         AttributeValueTemplate? template,
@@ -118,7 +131,14 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
             var map = XdmMap.Empty;
             foreach (var (name, constant, attribute) in _serialization)
             {
-                var flag = name is "indent" or "omit-xml-declaration";
+                var flag =
+                    name
+                    is "indent"
+                        or "omit-xml-declaration"
+                        or "escape-solidus"
+                        or "json-lines"
+                        or "indent-attributes"
+                        or "csv-header";
                 if (
                     FlowTemplate.TryResolve(
                         frame,

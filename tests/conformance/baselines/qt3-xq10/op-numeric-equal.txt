@@ -1,4 +1,0 @@
-op-numeric-equal/K2-NumericEqual-1
-op-numeric-equal/K2-NumericEqual-2
-op-numeric-equal/K2-NumericEqual-3
-op-numeric-equal/K2-NumericEqual-4

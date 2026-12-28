@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -24,6 +25,7 @@ public sealed class XPathEvaluationContext : IDisposable
     private IXdmTypeAnnotationSource _annotations = UntypedAnnotationSource.Instance;
     private IXPathTypedDocument? _typedDocument;
     private TypedDocumentAnnotationSource? _typedSource;
+    private ValidatedTreeAnnotationSource? _validatedSource;
 
     /// <summary>Initializes a new instance of the <see cref="XPathEvaluationContext"/> class.</summary>
     public XPathEvaluationContext()
@@ -124,6 +126,14 @@ public sealed class XPathEvaluationContext : IDisposable
             throw XPathLimitErrors.WorkBudget(budget.Limit);
         }
 
+        ObserveCancellation(units);
+    }
+
+    /// <summary>Counts units that were charged to the budget elsewhere and checks the token every 1,024 units.</summary>
+    /// <param name="units">The number of units.</param>
+    /// <exception cref="OperationCanceledException">The token is cancelled.</exception>
+    internal void ObserveCancellation(long units)
+    {
         if (CancellationToken.CanBeCanceled)
         {
             _unitsSinceCheck = (int)Math.Min(_unitsSinceCheck + units, int.MaxValue);
@@ -139,7 +149,10 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
     internal IXdmTypeAnnotationSource Annotations
     {
-        get => _typedSource ?? _annotations;
+        get =>
+            Host.DocumentValidator is null
+                ? UnvalidatedAnnotations
+                : _validatedSource ??= new ValidatedTreeAnnotationSource(this);
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -147,6 +160,9 @@ public sealed class XPathEvaluationContext : IDisposable
             _annotations = value;
         }
     }
+
+    /// <summary>Gets the source of the nodes that no validated tree annotates.</summary>
+    internal IXdmTypeAnnotationSource UnvalidatedAnnotations => _typedSource ?? _annotations;
 
     /// <summary>Gets or sets the typed document that supplies type annotations and typed values; <see langword="null"/> for untyped processing, which is the default. Stays through <see cref="Reset"/>.</summary>
     /// <remarks>While set, the typed document takes precedence over the internal annotation source.</remarks>
@@ -168,6 +184,9 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <summary>Gets or sets the number of evaluation levels that the calls of function items in progress have taken: one per call plus the depth of its body. The call depth and the depth of the bodies multiply, so this sum is bounded as well.</summary>
     internal long FrameDepth { get; set; }
 
+    /// <summary>Gets or sets the call in tail position that the running function body left behind, with its converted arguments; the caller of the body runs it.</summary>
+    internal (XPathFunction Function, XdmSequence[] Arguments)? TailCall { get; set; }
+
     /// <summary>Gets the context item; <see langword="null"/> when the focus is absent.</summary>
     /// <exception cref="XPathException">The context value is a sequence that is not a single item (XPTY0004).</exception>
     internal XdmItem? ContextItem =>
@@ -175,6 +194,9 @@ public sealed class XPathEvaluationContext : IDisposable
 
     /// <summary>Gets a value indicating whether a context value, an item or a sequence, is present.</summary>
     internal bool HasContextValue => Focus.Item is not null || Focus.Value is not null;
+
+    /// <summary>Gets a value indicating whether the context value is the empty sequence (a fixed focus over no item).</summary>
+    internal bool ContextValueIsEmpty => Focus.Value is { IsEmpty: true };
 
     /// <summary>Gets the context value as a sequence; <see langword="null"/> when the focus is absent.</summary>
     internal XdmSequence? ContextValue => Focus.Value ?? (Focus.Item is { } item ? XdmSequence.Create(item) : null);
@@ -280,6 +302,21 @@ public sealed class XPathEvaluationContext : IDisposable
         Focus = new XPathFocus(item, position, position, _lazySize);
     }
 
+    /// <summary>
+    /// Sets a focus with a position and a size but without a context item (XSLT 4.0, the condition of <c>merge-when</c>): the context
+    /// item stays absent, <c>fn:position</c> and <c>fn:last</c> answer.
+    /// </summary>
+    /// <param name="position">The one-based position.</param>
+    /// <param name="size">The size, at least <paramref name="position"/>.</param>
+    internal void SetPositionWithoutItem(int position, int size)
+    {
+        ThrowIfDisposed();
+        ArgumentOutOfRangeException.ThrowIfLessThan(position, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(size, position);
+
+        Focus = new XPathFocus(null, position, size);
+    }
+
     /// <summary>Clears the focus, the variables, and the host slots; the resource resolver and the limits stay.</summary>
     /// <exception cref="ObjectDisposedException">The context is disposed.</exception>
     public void Reset()
@@ -289,6 +326,7 @@ public sealed class XPathEvaluationContext : IDisposable
         Focus = default;
         CallDepth = 0;
         FrameDepth = 0;
+        TailCall = null;
         _currentDateTime = null;
         Variables.Clear();
         Host.Clear();

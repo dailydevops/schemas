@@ -113,7 +113,9 @@ public class SchemaRoleTests
             _ = files.Add("file:///module.xsl", Encoding.UTF8.GetBytes(module));
         }
 
-        return (importer, Pipeline.PipelineFixture.Builder(schema).WithResolver(files).WithSchemaImporter(importer));
+        var options = new SchematronCompileOptions(allowDynamicEvaluation: true);
+        var builder = SchemaValidator.ForSchematron(schema.AsSpan(), SchemaSystemId, options);
+        return (importer, builder.WithResolver(files).WithSchemaImporter(importer));
     }
 
     private static bool Compiles(string schema, string? module = null)
@@ -256,25 +258,82 @@ public class SchemaRoleTests
         await Assert.That(Compiles(schema, wrong)).IsFalse();
     }
 
-    // The parent compiles these children in its own scope, so a schema-role on one of them would have no effect; it is rejected.
+    // The parent compiles these children in its own scope (#3079); each has the only schema-role of its stylesheet, and it declares
+    // the element that the expression of the child needs.
     [Test]
-    [Arguments("<xsl:choose><xsl:when test=\"true()\" schema-role=\"red\">1</xsl:when></xsl:choose>", "xsl:when")]
-    [Arguments("<xsl:choose><xsl:otherwise schema-role=\"red\">1</xsl:otherwise></xsl:choose>", "xsl:otherwise")]
-    [Arguments("<xsl:for-each select=\"1\"><xsl:sort select=\".\" schema-role=\"red\"/>1</xsl:for-each>", "xsl:sort")]
+    [Arguments("<xsl:choose><xsl:when test=\"{E}\" {R}>1</xsl:when></xsl:choose>")]
     [Arguments(
-        "<xsl:apply-templates select=\"()\"><xsl:with-param name=\"p\" select=\"1\" schema-role=\"red\"/></xsl:apply-templates>",
-        "xsl:with-param"
+        "<xsl:choose><xsl:when test=\"false()\"/><xsl:otherwise {R}><xsl:sequence select=\"{E}\"/></xsl:otherwise></xsl:choose>"
     )]
-    [Arguments("<xsl:try>1<xsl:catch schema-role=\"red\">2</xsl:catch></xsl:try>", "xsl:catch")]
-    public async Task SchemaRole_OnAChildThatTheParentCompiles_IsReportedAsUnsupported(string body, string element)
+    [Arguments("<xsl:switch select=\"1\"><xsl:when test=\"{E}\" {R}>1</xsl:when></xsl:switch>")]
+    [Arguments(
+        "<xsl:switch select=\"1\"><xsl:when test=\"1\">1</xsl:when><xsl:otherwise {R} select=\"{E}\"/></xsl:switch>"
+    )]
+    [Arguments("<xsl:for-each select=\"1\"><xsl:sort select=\"{E}\" {R}/>1</xsl:for-each>")]
+    [Arguments("<xsl:for-each-group select=\"1\" group-by=\".\"><xsl:sort select=\"{E}\" {R}/></xsl:for-each-group>")]
+    [Arguments("<xsl:perform-sort select=\"1\"><xsl:sort select=\"{E}\" {R}/></xsl:perform-sort>")]
+    [Arguments(
+        "<xsl:apply-templates select=\"()\"><xsl:with-param name=\"p\" select=\"{E}\" {R}/></xsl:apply-templates>"
+    )]
+    [Arguments("<xsl:next-match><xsl:with-param name=\"p\" select=\"{E}\" {R}/></xsl:next-match>")]
+    [Arguments("<xsl:apply-imports><xsl:with-param name=\"p\" select=\"{E}\" {R}/></xsl:apply-imports>")]
+    [Arguments("<xsl:evaluate xpath=\"'1'\"><xsl:with-param name=\"p\" select=\"{E}\" {R}/></xsl:evaluate>")]
+    [Arguments("<xsl:iterate select=\"1\"><xsl:param name=\"p\" select=\"{E}\" {R}/>1</xsl:iterate>")]
+    [Arguments(
+        "<xsl:iterate select=\"1\"><xsl:param name=\"p\" select=\"1\"/><xsl:next-iteration><xsl:with-param name=\"p\" select=\"{E}\" {R}/></xsl:next-iteration></xsl:iterate>"
+    )]
+    [Arguments("<xsl:iterate select=\"1\"><xsl:on-completion {R} select=\"{E}\"/>1</xsl:iterate>")]
+    [Arguments("<xsl:try><xsl:sequence select=\"1\"/><xsl:catch {R} select=\"{E}\"/></xsl:try>")]
+    [Arguments(
+        "<xsl:analyze-string select=\"'a'\" regex=\"a\"><xsl:matching-substring {R} select=\"{E}\"/></xsl:analyze-string>"
+    )]
+    [Arguments(
+        "<xsl:analyze-string select=\"'a'\" regex=\"a\"><xsl:non-matching-substring {R} select=\"{E}\"/></xsl:analyze-string>"
+    )]
+    [Arguments(
+        "<xsl:merge><xsl:merge-source select=\"{E}\" {R}><xsl:merge-key select=\"1\"/></xsl:merge-source><xsl:merge-action><xsl:sequence select=\"1\"/></xsl:merge-action></xsl:merge>"
+    )]
+    [Arguments(
+        "<xsl:merge><xsl:merge-source select=\"1\"><xsl:merge-key select=\"{E}\" {R}/></xsl:merge-source><xsl:merge-action><xsl:sequence select=\"1\"/></xsl:merge-action></xsl:merge>"
+    )]
+    public async Task SchemaRole_OnAChildThatTheParentCompiles_IsAppliedToItsExpressions(string body)
     {
-        var (_, builder) = Create(Schema(Red() + Function(string.Empty, body)));
+        ArgumentNullException.ThrowIfNull(body);
 
-        var failure = Capture(() => _ = builder.BuildNow());
+        var text = body.Replace("{E}", "(1) instance of schema-element(t:red)", StringComparison.Ordinal);
+        var red = text.Replace("{R}", "schema-role=\"red\"", StringComparison.Ordinal);
+        var none = text.Replace("{R}", string.Empty, StringComparison.Ordinal);
 
-        var issue = failure.Issues.Single();
-        await Assert.That(issue.Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert.That(issue.Message).Contains("schema-role").And.Contains(element);
+        await Assert.That(Errors(Schema(Red() + Function(string.Empty, red)))).IsEmpty();
+        await Assert.That(Errors(Schema(Red() + Function(string.Empty, none)))).IsNotEmpty();
+    }
+
+    private static string[] Errors(string schema)
+    {
+        var (_, builder) = Create(schema);
+        try
+        {
+            _ = builder.BuildNow();
+            return [];
+        }
+        catch (SchemaCompilationException failure)
+        {
+            return [.. failure.Issues.Select(issue => issue.Message)];
+        }
+    }
+
+    [Test]
+    [Arguments("variable")]
+    [Arguments("param")]
+    public async Task SchemaRole_OnAGlobalValue_IsAppliedToItsSelect(string kind)
+    {
+        // The value of a global is compiled when the schema uses it or not, so the build shows whether the role was applied.
+        var global = $"<xsl:{kind} name=\"v\" select=\"(1) instance of schema-element(t:red)\" {{R}}/>";
+        var red = global.Replace("{R}", "schema-role=\"red\"", StringComparison.Ordinal);
+        var blue = global.Replace("{R}", "schema-role=\"blue\"", StringComparison.Ordinal);
+
+        await Assert.That(Errors(Schema(Red() + Blue() + red))).IsEmpty();
+        await Assert.That(Errors(Schema(Red() + Blue() + blue))).IsNotEmpty();
     }
 
     // Every child below carries a schema-role that does not declare t:red and an expression that needs it: the build must fail,
@@ -405,19 +464,6 @@ public class SchemaRoleTests
         );
         var issue = failure.Issues.Single(found => found.Constraint == "XTSE4045");
         await Assert.That(issue.Message).Contains("green");
-    }
-
-    [Test]
-    public async Task SchemaRole_OnTheSelectOfAGlobalVariable_IsReportedAsUnsupported()
-    {
-        var global = "<xsl:variable name=\"v\" select=\"1\" schema-role=\"red\"/>";
-        var (_, builder) = Create(Schema(Red() + global));
-
-        var failure = Capture(() => _ = builder.BuildNow());
-
-        var issue = failure.Issues.Single();
-        await Assert.That(issue.Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert.That(issue.Message).Contains("red");
     }
 
     [Test]

@@ -6,6 +6,7 @@ using System.Globalization;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Casting.Core;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -48,7 +49,7 @@ internal sealed class XQueryConstructionSink : IDisposable
 
     private readonly XmlTreeBuilder _builder;
     private readonly XQueryConstructionOptions _options;
-    private readonly XPathWorkBudget? _budget;
+    private readonly XPathEvaluationContext? _context;
     private readonly int _maxNodeCount;
     private readonly List<Frame> _frames = [];
     private readonly List<(XmlSymbol Prefix, XmlSymbol Uri)> _scope = [];
@@ -67,13 +68,13 @@ internal sealed class XQueryConstructionSink : IDisposable
     /// <summary>Initializes a new instance of the <see cref="XQueryConstructionSink"/> class.</summary>
     /// <param name="names">The name table of the new tree.</param>
     /// <param name="options">The <c>copy-namespaces</c> modes.</param>
-    /// <param name="budget">The work budget of the run, charged one unit per node, or <see langword="null"/> for none.</param>
+    /// <param name="context">The context of the run, whose work budget is charged one unit per node and whose token is checked, or <see langword="null"/> for none.</param>
     /// <param name="maxNodeCount">The most nodes the tree may hold (an attribute and a namespace declaration count).</param>
     /// <param name="baseUri">The base URI of the new tree (the static base URI of the query), or <see langword="null"/> for none.</param>
     internal XQueryConstructionSink(
         XmlNameTable names,
         XQueryConstructionOptions options,
-        XPathWorkBudget? budget = null,
+        XPathEvaluationContext? context = null,
         int maxNodeCount = int.MaxValue,
         string? baseUri = null
     )
@@ -82,7 +83,7 @@ internal sealed class XQueryConstructionSink : IDisposable
 
         _builder = new XmlTreeBuilder(names, null, false) { BaseUriString = baseUri };
         _options = options;
-        _budget = budget;
+        _context = context;
         _maxNodeCount = maxNodeCount;
     }
 
@@ -123,6 +124,18 @@ internal sealed class XQueryConstructionSink : IDisposable
     {
         CheckName(name, "XQDY0096");
         StartElementCore(name, true);
+    }
+
+    /// <summary>
+    /// Starts an element that does not inherit the namespaces of its parent: its in-scope namespaces are the ones that it declares and the ones that its name and
+    /// attribute names need. A direct constructor nested in another one uses this, because the prefixes that only the parent's name or attributes use are not in scope for it.
+    /// </summary>
+    /// <param name="name">The name of the element.</param>
+    /// <exception cref="XQueryConstructionException"><c>XQDY0096</c>: the name uses the <c>xmlns</c> prefix or a reserved namespace wrongly.</exception>
+    internal void StartIsolatedElement(XmlName name)
+    {
+        CheckName(name, "XQDY0096");
+        StartElementCore(name, false);
     }
 
     /// <summary>Ends the open element.</summary>
@@ -845,12 +858,14 @@ internal sealed class XQueryConstructionSink : IDisposable
             );
         }
 
-        if (_budget is { } budget && !budget.Charge(1))
+        if (_context?.WorkBudget is { } budget && !budget.Charge(1))
         {
             throw new XQueryConstructionException(
                 XQueryConstructionException.WorkBudgetExceeded,
                 "The work budget of the evaluation is exhausted."
             );
         }
+
+        _context?.ObserveCancellation(1);
     }
 }

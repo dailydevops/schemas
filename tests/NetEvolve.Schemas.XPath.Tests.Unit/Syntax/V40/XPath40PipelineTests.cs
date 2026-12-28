@@ -95,4 +95,43 @@ public class XPath40PipelineTests
         await Assert
             .That(FunctionItemFixture.Run("(10, 20) ! (((1, 2) -> count(.)) + .)", version: XPathVersion.V40))
             .IsEqualTo("integer:12, integer:22");
+
+    // XPath 4.0: a function whose argument defaults to the context value uses the whole context value of the pipeline.
+    [Test]
+    [Arguments("(1, 2, 3) -> data()", "integer:1, integer:2, integer:3")]
+    [Arguments("(1, 2, 3) -> data() -> string-join(.) -> string-length(.)", "integer:3")]
+    [Arguments("() -> data()", "()")]
+    [Arguments("() -> string()", "string:")]
+    [Arguments("() -> name()", "string:")]
+    [Arguments("() -> local-name()", "string:")]
+    [Arguments("() -> namespace-uri()", "kind:AnyUri")]
+    [Arguments("(1, 2) ! (. * 2) -> data() -> sum(.)", "integer:6")]
+    public async Task Evaluate_Pipeline_ContextDefaultingFunction_UsesTheWholeContextValue(
+        string expression,
+        string expected
+    ) => await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("(1, 2) -> name()")]
+    [Arguments("(1, 2) -> string()")]
+    public async Task Evaluate_Pipeline_ContextDefaultingFunction_WithTwoItems_RaisesXPTY0004(string expression) =>
+        await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPTY0004");
+
+    [Test]
+    [Arguments("(1, 2, 3) => fn { sum(.) }()", "integer:6")]
+    [Arguments("(1, 2, 3) => function { count(.) }()", "integer:3")]
+    [Arguments("(1, 2, 3) =!> fn { . * 2 }()", "integer:2, integer:4, integer:6")]
+    [Arguments("(1, 2, 3) => function($s) { sum($s) }()", "integer:6")]
+    public async Task Evaluate_ArrowWithAnInlineFunctionTarget_AppliesTheFunction(string expression, string expected) =>
+        await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("(1, 2, 3) => fn { sum(.) }()")]
+    [Arguments("(1, 2, 3) => function($s) { sum($s) }()")]
+    public async Task Parse_ArrowWithAnInlineFunctionTarget_InVersion31_FailsWithXPST0003(string text)
+    {
+        var diagnostic = Diagnose(text, XPathVersion.V31);
+
+        await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0003);
+    }
 }

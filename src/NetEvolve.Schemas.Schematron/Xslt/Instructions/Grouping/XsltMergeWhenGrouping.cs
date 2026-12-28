@@ -8,15 +8,11 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>merge-when</c> (XSLT 4.0): every item starts as a group of its own, keyed by its position. The groups are compared pairwise in
-/// the order (1,2), (1,3) ... (1,n), (2,3) ... with <c>$group-a</c> and <c>$group-b</c>; the focus is absent (see the remarks), the position of the
-/// first group, and the number of groups. A true effective boolean value merges the second group into the first, in population order
+/// the order (1,2), (1,3) ... (1,n), (2,3) ... with <c>$group-a</c> and <c>$group-b</c>. The focus has no context item; its position is the one of the
+/// first group of the pair, and its size is the number of groups. A true effective boolean value merges the second group into the first, in population order
 /// with the keys in ascending order, and the comparison starts again. It ends when no pair merges or one group is left. The grouping
 /// key of a group is the sequence of the positions of its items.
 /// </summary>
-/// <remarks>
-/// Limitation: the seam of the binding (<see cref="QueryFocus"/>) cannot carry a context position or size without a context item, so the
-/// focus is absent altogether and <c>position()</c> and <c>last()</c> in the condition are the dynamic error XPDY0002.
-/// </remarks>
 internal sealed class XsltMergeWhenGrouping : XsltGrouping
 {
     private readonly QueryExpression _condition;
@@ -70,13 +66,12 @@ internal sealed class XsltMergeWhenGrouping : XsltGrouping
                 for (var a = 0; a < clusters.Count - 1 && !merged; a++)
                 {
                     run.SetValue(_firstSlot, XsltSplitWhenGrouping.Sequence(items, clusters[a]));
+                    var focus = QueryFocus.WithoutItem(a + 1, clusters.Count);
                     for (var b = a + 1; b < clusters.Count; b++)
                     {
                         frame.CancellationToken.ThrowIfCancellationRequested();
                         run.SetValue(_secondSlot, XsltSplitWhenGrouping.Sequence(items, clusters[b]));
-                        if (
-                            run.TryEvaluateBoolean(_condition, default(QueryFocus), out var join) == QueryStatus.Problem
-                        )
+                        if (run.TryEvaluateBoolean(_condition, in focus, out var join) == QueryStatus.Problem)
                         {
                             return QueryStatus.Problem;
                         }

@@ -5,7 +5,6 @@ prod-CastableExpr.composite/castable-array-004
 prod-CastableExpr.composite/castable-array-007
 prod-CastableExpr.composite/castable-array-008
 prod-CastableExpr.composite/castable-array-012
-prod-CastableExpr.composite/castable-array-013
 prod-CastableExpr.composite/castable-array-014
 prod-CastableExpr.composite/castable-array-016
 prod-CastableExpr.composite/castable-array-017
@@ -19,5 +18,3 @@ prod-CastableExpr.composite/castable-map-007
 prod-CastableExpr.composite/castable-map-008
 prod-CastableExpr.composite/castable-record-002
 prod-CastableExpr.composite/castable-record-003
-prod-CastableExpr.composite/castable-record-007
-prod-CastableExpr.composite/castable-record-008

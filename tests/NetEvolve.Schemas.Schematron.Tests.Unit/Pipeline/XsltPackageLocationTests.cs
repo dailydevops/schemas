@@ -214,18 +214,6 @@ public class XsltPackageLocationTests
         );
 
     [Test]
-    public async Task PathInArchive_IsRejectedByName() =>
-        await AssertFails(
-            Use(Location("lib.zip", " path-in-archive=\"lib.xsl\"")),
-            Files(("lib.zip", "x")),
-            "path-in-archive"
-        );
-
-    [Test]
-    public async Task ArchiveType_IsRejectedByName() =>
-        await AssertFails(Use(Location("lib.zip", " archive-type=\"zip\"")), Files(("lib.zip", "x")), "archive-type");
-
-    [Test]
     public async Task FormatOtherThanXslt_IsRejectedByName() =>
         await AssertFails(Use(Location("lib.sef", " format=\"vendor:sef\"")), Files(("lib.sef", "x")), "format");
 

@@ -5,7 +5,6 @@ prod-CastExpr.composite/cast-array-004
 prod-CastExpr.composite/cast-array-007
 prod-CastExpr.composite/cast-array-008
 prod-CastExpr.composite/cast-array-012
-prod-CastExpr.composite/cast-array-013
 prod-CastExpr.composite/cast-array-014
 prod-CastExpr.composite/cast-array-016
 prod-CastExpr.composite/cast-array-017
@@ -29,5 +28,3 @@ prod-CastExpr.composite/cast-map-908
 prod-CastExpr.composite/cast-map-909
 prod-CastExpr.composite/cast-record-002
 prod-CastExpr.composite/cast-record-003
-prod-CastExpr.composite/cast-record-007
-prod-CastExpr.composite/cast-record-008

@@ -9,6 +9,7 @@ URI, so nothing is read from a file system or a network.
 | Function                      | Arity | Versions                              | Result type                | Notes                                                                                    |
 | ----------------------------- | ----- | ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
 | `fn:doc`                      | 1     | 2.0, 3.0, 3.1                         | `document-node()?`         | pooled per evaluation context; FODC0002, FODC0005                                        |
+| `fn:doc`                      | 2     | 4.0                                   | `document-node()?`         | option map (see below); XPTY0004, FODC0002, FODC0005, FODC0008, FODC0009                        |
 | `fn:doc-available`            | 1     | 2.0, 3.0, 3.1                         | `xs:boolean`               | `false` for every condition of FODC0002 and for a reference that is no URI               |
 | `fn:collection`               | 0..1  | 2.0, 3.0, 3.1                         | `node()*`                  | declared or resolver-listed collections; FODC0002, FODC0004 (DEF-49, #61)                |
 | `fn:uri-collection`           | 0..1  | 3.0, 3.1                              | `xs:anyURI*`               | the member URIs, nothing loaded; FODC0002, FODC0004 (DEF-49, #61)                        |
@@ -54,3 +55,19 @@ URI, so nothing is read from a file system or a network.
   atomic values, each of `xs:IDREF` or a type derived from it (a list type counts per item, a union type by its accepting member; an empty
   or nilled value does not). Without annotations only the DTD attributes of type IDREF and IDREFS are found.
 - The XSLT `document()` function is SCH-63; the HTTP resolver is DEF-53 (#65); `fn:json-doc` is DEF-44 (#56).
+
+## Load options (XPath 4.0)
+
+`fn:doc($source, $options)` reads the option map into `XPathDocumentLoadOptions`: `trust-external`, `dtd-validation`, `xinclude`,
+`use-xsi-schema-location`, `retain-location`, and `strip-space` (`all`, `none`, `conditional`). `stable` is accepted with either value and
+`xsd-validation` takes `skip`, `strict`, `lax`, and `type …` (FODC0008 for any other value). `strict` and `lax` need
+`XPathHostSlots.DocumentValidator` (FODC0009 without one, and for `type …`); a document that is not valid is FODC0014, and the failure is
+pooled. The pool keeps the annotated tree, and every context that holds a validator reads its types; `XPathEvaluationContext.TypedDocument`
+takes precedence for the nodes it annotates. Schema location hints go through the resolver only under `trust-external`. An unknown key without a namespace or a value of the wrong type is XPTY0004; a key
+that is an `xs:QName` in a namespace is ignored. Every option set has its own pooled document, an option never widens what the resolver
+serves, and `xinclude` fetches a target only under `trust-external`. A load that the options make impossible is FODC0002 (the draft's
+FODC0007, FODC0013, and FODC0016 are not told apart yet). Under the `xslt4` binding of Schematron, `document($uris, $options)` takes the
+same map plus `base-uri` and applies it to every reference, and `doc` has the same two-argument form; the other bindings are unchanged.
+
+`use-xsi-schema-location` is accepted and has no effect: it applies only when XSD validation takes place on load, which is not offered
+(tracked in [#3145](https://github.com/dailydevops/schemas/issues/3145)).

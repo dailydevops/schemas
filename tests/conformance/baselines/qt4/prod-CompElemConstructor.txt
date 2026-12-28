@@ -1,5 +1,4 @@
 prod-CompElemConstructor/Constr-compelem-compname-26
-prod-CompElemConstructor/Constr-compelem-compname-28
 prod-CompElemConstructor/Constr-compelem-eqname-1
 prod-CompElemConstructor/Constr-compelem-eqname-2
 prod-CompElemConstructor/Constr-compelem-name-20

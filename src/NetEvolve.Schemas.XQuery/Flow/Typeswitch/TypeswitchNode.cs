@@ -4,6 +4,7 @@ using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -26,6 +27,17 @@ internal sealed class TypeswitchNode : ExecutableNode
         _operand = operand;
         _cases = cases;
         _default = @default;
+    }
+
+    /// <inheritdoc />
+    public override void MarkTailCalls(Predicate<XPathFunction> canDefer)
+    {
+        foreach (var branch in _cases)
+        {
+            branch.Result.MarkTailCalls(canDefer);
+        }
+
+        _default.Result.MarkTailCalls(canDefer);
     }
 
     /// <inheritdoc />

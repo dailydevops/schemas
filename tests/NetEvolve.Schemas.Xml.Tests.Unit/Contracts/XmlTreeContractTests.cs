@@ -43,6 +43,26 @@ public class XmlTreeContractTests
     private static XmlNode Node(Sample sample, int index) => new(sample.Tree, index);
 
     [Test]
+    public async Task UriStrings_TreeWithUriHooksOnly_AreTheOriginalStrings()
+    {
+        var sample = Build();
+        sample.Tree.BaseUriValue = new Uri("HTTP://Example.test/base");
+        sample.Tree.DocumentUriValue = new Uri("doc.xml", UriKind.Relative);
+
+        await Assert.That(Node(sample, sample.A).BaseUriString).IsEqualTo("HTTP://Example.test/base");
+        await Assert.That(Node(sample, 0).DocumentUriString).IsEqualTo("doc.xml");
+    }
+
+    [Test]
+    public async Task UriStrings_TreeWithoutUris_AreNull()
+    {
+        var sample = Build();
+
+        await Assert.That(Node(sample, sample.A).BaseUriString).IsNull();
+        await Assert.That(Node(sample, 0).DocumentUriString).IsNull();
+    }
+
+    [Test]
     public async Task Document_IsIndexZeroAndHasNoParent()
     {
         var sample = Build();
@@ -277,6 +297,9 @@ public class XmlTreeContractTests
         nameof(XmlNode.Tree),
         nameof(XmlNode.Index),
         nameof(XmlNode.IsEmpty),
+        // Read through an internal hook that falls back to the Uri hook; the UriStrings_* tests cover them.
+        nameof(XmlNode.BaseUriString),
+        nameof(XmlNode.DocumentUriString),
         nameof(XmlNode.TryCopyStringValue),
         nameof(Equals),
         nameof(GetHashCode),

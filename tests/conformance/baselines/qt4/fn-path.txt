@@ -23,7 +23,6 @@ fn-path/path061
 fn-path/path062
 fn-path/path063
 fn-path/path064
-fn-path/path065
 fn-path/path069
 fn-path/path070
 fn-path/path071

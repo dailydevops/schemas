@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Model;
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -44,8 +45,7 @@ public sealed class XmlDocumentTree : XmlTree
     private readonly byte[] _kinds;
     private readonly int[] _parents;
     private readonly int[] _ends;
-    private readonly int[] _firstChildren;
-    private readonly int[] _firstAttributes;
+    private readonly int[]? _lateAttributes; // first attribute row per row; only for a tree that holds an attribute after content of its element
     private readonly XmlName[] _names;
     private readonly int[] _textStarts; // length + 1; text-buffer offset when the row was appended
     private readonly int[] _otherStarts; // length + 1; value-buffer offset when the row was appended
@@ -82,8 +82,7 @@ public sealed class XmlDocumentTree : XmlTree
         byte[] kinds,
         int[] parents,
         int[] ends,
-        int[] firstChildren,
-        int[] firstAttributes,
+        int[]? lateAttributes,
         XmlName[] nodeNames,
         int[] textStarts,
         int[] otherStarts,
@@ -117,8 +116,7 @@ public sealed class XmlDocumentTree : XmlTree
         _kinds = kinds;
         _parents = parents;
         _ends = ends;
-        _firstChildren = firstChildren;
-        _firstAttributes = firstAttributes;
+        _lateAttributes = lateAttributes;
         _names = nodeNames;
         _textStarts = textStarts;
         _otherStarts = otherStarts;
@@ -269,10 +267,10 @@ public sealed class XmlDocumentTree : XmlTree
     {
         if (!_hasMarkup)
         {
-            return _firstChildren[index];
+            return FirstContent(index);
         }
 
-        return IsMarkup(KindOf(index)) ? NoNode : Visible(_firstChildren[index], index);
+        return IsMarkup(KindOf(index)) ? NoNode : Visible(FirstContent(index), index);
     }
 
     /// <inheritdoc />
@@ -293,7 +291,7 @@ public sealed class XmlDocumentTree : XmlTree
     }
 
     /// <inheritdoc />
-    protected internal override int GetFirstInterchangeChild(int index) => _firstChildren[index];
+    protected internal override int GetFirstInterchangeChild(int index) => FirstContent(index);
 
     /// <inheritdoc />
     protected internal override int GetNextInterchangeSibling(int index) =>
@@ -307,6 +305,40 @@ public sealed class XmlDocumentTree : XmlTree
 
     /// <inheritdoc />
     protected internal override string? GetSystemId(int index) => index == _doctypeRow ? _doctypeSystemId : null;
+
+    // The first row after the namespace rows of a row: an element owns them directly behind its own row.
+    private int AfterNamespaces(int index)
+    {
+        var row = index + 1;
+        if ((_kinds[index] & OwnerFlag) != 0)
+        {
+            while (row < _kinds.Length && KindOf(row) == XmlNodeKind.Namespace && _parents[row] == index)
+            {
+                row++;
+            }
+        }
+
+        return row;
+    }
+
+    // The first row below a row that is not a namespace or attribute row of it. Rows follow document order, so the rows
+    // of a subtree are [index, _ends[index]) and the namespace and attribute rows of an element lead its content.
+    private int FirstContent(int index)
+    {
+        var end = _ends[index];
+        if (index + 1 >= end)
+        {
+            return NoNode;
+        }
+
+        var row = AfterNamespaces(index);
+        while (row < end && KindOf(row) == XmlNodeKind.Attribute && _parents[row] == index)
+        {
+            row++;
+        }
+
+        return row < end ? row : NoNode;
+    }
 
     private int InterchangeNext(int index)
     {
@@ -406,7 +438,16 @@ public sealed class XmlDocumentTree : XmlTree
     }
 
     /// <inheritdoc />
-    protected internal override int GetFirstAttribute(int index) => _firstAttributes[index];
+    protected internal override int GetFirstAttribute(int index)
+    {
+        if (_lateAttributes is { } late)
+        {
+            return late[index];
+        }
+
+        var row = AfterNamespaces(index);
+        return row < _kinds.Length && KindOf(row) == XmlNodeKind.Attribute && _parents[row] == index ? row : NoNode;
+    }
 
     /// <inheritdoc />
     protected internal override int GetNextAttribute(int index) => Adjacent(index, XmlNodeKind.Attribute);
@@ -565,12 +606,37 @@ public sealed class XmlDocumentTree : XmlTree
     {
         if (UriReference.IsAbsolute(value))
         {
-            // Usable when System.Uri accepts it; one beyond its length limit is kept as written.
-            return value.Length > 65000 || UriReference.TryCreateAbsolute(value) is not null ? value : baseUri;
+            // A value that starts with a scheme is kept as written, also when System.Uri rejects it (a backslash, an unbalanced bracket):
+            // Functions and Operators 1.0, 14.5 allow the value unchanged or the empty sequence, never the base of the parent.
+            return value;
         }
 
-        return UriReference.IsAbsolute(baseUri) ? UriReference.Resolve(value, baseUri).Uri ?? baseUri : baseUri;
+        if (!UriReference.IsAbsolute(baseUri))
+        {
+            return baseUri;
+        }
+
+        // A percent sign that starts no escape ("%gg") is escaped as "%25", as an escape of a disallowed character would be (Functions and Operators 1.0, 14.5).
+        // A value that still cannot be resolved, or an unusable base, gives the base of the parent.
+        return UriReference.Resolve(EscapeStrayPercents(value), baseUri).Uri ?? baseUri;
     }
+
+    // The value with every percent sign that is not followed by two hexadecimal digits written as "%25".
+    private static string EscapeStrayPercents(string value)
+    {
+        var builder = new StringBuilder(value.Length + 8);
+        for (var i = 0; i < value.Length; i++)
+        {
+            _ =
+                value[i] == '%' && !(i + 2 < value.Length && IsHex(value[i + 1]) && IsHex(value[i + 2]))
+                    ? builder.Append("%25")
+                    : builder.Append(value[i]);
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool IsHex(char c) => c is (>= '0' and <= '9') or (>= 'a' and <= 'f') or (>= 'A' and <= 'F');
 
     private XmlNodeKind KindOf(int index) => (XmlNodeKind)(_kinds[index] & KindMask);
 
@@ -587,7 +653,7 @@ public sealed class XmlDocumentTree : XmlTree
             return null;
         }
 
-        for (var attribute = _firstAttributes[element]; attribute != NoNode; attribute = GetNextAttribute(attribute))
+        for (var attribute = GetFirstAttribute(element); attribute != NoNode; attribute = GetNextAttribute(attribute))
         {
             var name = _names[attribute];
             if (name.Local == _xmlBaseLocal && name.NamespaceUri == _xmlNamespace)

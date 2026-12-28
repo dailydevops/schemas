@@ -122,6 +122,7 @@ internal sealed class XsltIterateInstruction : IXsltInstruction
         List<QueryExpression> inits
     )
     {
+        context = context.InRoleOf(element);
         var outer = context.Scope;
         var ok = XsltElementReader.TryReadVariableName(context.Problems, element, "xsl:param", out var name);
         var key = XsltSequenceConstructor.VariableKeyOf(element, outer.Namespaces);
@@ -214,6 +215,7 @@ internal sealed class XsltIterateInstruction : IXsltInstruction
         out XsltBodyExecutable? body
     )
     {
+        context = context.InRoleOf(element);
         select = null;
         body = null;
         var outer = context.Scope;

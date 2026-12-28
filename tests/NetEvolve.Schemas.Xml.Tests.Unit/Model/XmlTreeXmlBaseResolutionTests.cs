@@ -30,6 +30,37 @@ public class XmlTreeXmlBaseResolutionTests
 
     [Test]
     [Arguments("http://[")]
+    [Arguments("http:\\\\h\\p")]
+    public async Task BaseUri_AbsoluteXmlBaseUnusableAsUri_HasNoUri(string xmlBase, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var tree = XmlDocumentLoader.Load($"<e xml:base=\"{xmlBase}\"/>".AsSpan(), null, new Uri("http://h/a/b"));
+
+        // The Uri view cannot hold the value; it is not replaced by the base of the parent (the string form keeps it as written).
+        await Assert.That(tree.Document.FirstChild.BaseUri).IsNull();
+    }
+
+    [Test]
+    [Arguments("%gg", "http://h/a/%25gg")]
+    [Arguments("a%g/b%", "http://h/a/a%25g/b%25")]
+    [Arguments("a%41", "http://h/a/a%41")]
+    [Arguments("a%4", "http://h/a/a%254")]
+    [Arguments("a%4g", "http://h/a/a%254g")]
+    public async Task BaseUri_XmlBaseWithAStrayPercentSign_EscapesIt(
+        string xmlBase,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var tree = XmlDocumentLoader.Load($"<e xml:base=\"{xmlBase}\"/>".AsSpan(), null, new Uri("http://h/a/b"));
+
+        await Assert.That(tree.Document.FirstChild.BaseUri?.OriginalString).IsEqualTo(expected);
+    }
+
+    [Test]
     [Arguments("%zz:")]
     public async Task BaseUri_UnusableXmlBase_KeepsTheDocumentBase(string xmlBase, CancellationToken cancellationToken)
     {

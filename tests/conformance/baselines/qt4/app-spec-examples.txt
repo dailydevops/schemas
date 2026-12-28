@@ -94,8 +94,6 @@ app-spec-examples/fo-test-fn-deep-equal-017
 app-spec-examples/fo-test-fn-deep-equal-018
 app-spec-examples/fo-test-fn-deep-equal-019
 app-spec-examples/fo-test-fn-deep-equal-020
-app-spec-examples/fo-test-fn-deep-equal-021
-app-spec-examples/fo-test-fn-deep-equal-022
 app-spec-examples/fo-test-fn-distinct-ordered-nodes-001
 app-spec-examples/fo-test-fn-distinct-ordered-nodes-002
 app-spec-examples/fo-test-fn-divide-decimals-001
@@ -144,12 +142,8 @@ app-spec-examples/fo-test-fn-is-NaN-001
 app-spec-examples/fo-test-fn-is-NaN-002
 app-spec-examples/fo-test-fn-is-NaN-003
 app-spec-examples/fo-test-fn-is-NaN-004
-app-spec-examples/fo-test-fn-jkey-003
 app-spec-examples/fo-test-fn-json-to-xml-004
-app-spec-examples/fo-test-fn-jtree-003
-app-spec-examples/fo-test-fn-jtree-005
 app-spec-examples/fo-test-fn-jtree-006
-app-spec-examples/fo-test-fn-jvalue-003
 app-spec-examples/fo-test-fn-load-xquery-module-001
 app-spec-examples/fo-test-fn-location-001
 app-spec-examples/fo-test-fn-location-002
@@ -286,7 +280,6 @@ app-spec-examples/fo-test-fn-starts-with-005
 app-spec-examples/fo-test-fn-starts-with-006
 app-spec-examples/fo-test-fn-starts-with-007
 app-spec-examples/fo-test-fn-starts-with-008
-app-spec-examples/fo-test-fn-string-007
 app-spec-examples/fo-test-fn-substring-after-004
 app-spec-examples/fo-test-fn-substring-after-005
 app-spec-examples/fo-test-fn-substring-after-006
@@ -331,7 +324,6 @@ app-spec-examples/fo-test-fn-update-011
 app-spec-examples/fo-test-fn-update-012
 app-spec-examples/fo-test-fn-year-from-dateTime-006
 app-spec-examples/fo-test-fn-year-from-dateTime-007
-app-spec-examples/fo-test-map-build-013
 app-spec-examples/fo-test-map-merge-008
 app-spec-examples/fo-test-math-cosh-001
 app-spec-examples/fo-test-math-cosh-002

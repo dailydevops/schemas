@@ -2,12 +2,25 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 
 /// <summary>
 /// Selects the XPath 2.0 cases. Only declared catalog dependencies filter; set-level and case-level dependencies
-/// are combined with AND. The schemaImport and schemaValidation cases are selected: the engine registers the schemas of the environment and validates its sources (XSD 1.0 only). Limitation: XSD 1.1 and XML 1.1 cases and the features no package covers yet are excluded. The static typing
+/// are combined with AND. The one exception is <see cref="LaterVersionCases"/>. The schemaImport and schemaValidation cases are selected: the engine registers the schemas of the environment and validates its sources (XSD 1.0 only). Limitation: XSD 1.1 and XML 1.1 cases and the features no package covers yet are excluded. The static typing
 /// profile (<c>staticTyping: true</c>) treats the dependency <c>feature staticTyping</c> as met and selects only the cases that carry it.
 /// </summary>
 internal static class Qt3Selector
 {
     private static readonly char[] Separators = [' ', '\t', '\r', '\n'];
+
+    // The catalog admits these cases for XPath 2.0, but they call fn:element-with-id, which exists from XPath 3.0 on.
+    // Excluded here, so the XPath 3.0 tier records them.
+    private const string ElementWithIdReason = "spec XP30+: fn:element-with-id exists from XPath 3.0";
+
+    private static readonly HashSet<string> LaterVersionCases = new(StringComparer.Ordinal)
+    {
+        "fn-element-with-id/fn-element-with-id-1",
+        "fn-element-with-id/fn-element-with-id-2",
+        "fn-element-with-id/fn-element-with-id-3",
+        "fn-element-with-id/fn-element-with-id-4",
+        "fn-element-with-id/fn-element-with-id-5",
+    };
 
     public static Qt3Selection Select(IReadOnlyList<Qt3TestSet> testSets, bool staticTyping = false)
     {
@@ -22,6 +35,11 @@ internal static class Qt3Selector
             {
                 reasons.RemoveRange(setReasons, reasons.Count - setReasons);
                 CollectUnmet(testCase.Dependencies, reasons, staticTyping);
+                if (LaterVersionCases.Contains(testCase.Id))
+                {
+                    reasons.Add(ElementWithIdReason);
+                }
+
                 if (staticTyping && !CarriesStaticTyping(set, testCase))
                 {
                     continue;

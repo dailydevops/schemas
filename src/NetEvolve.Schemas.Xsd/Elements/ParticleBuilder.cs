@@ -26,10 +26,11 @@ internal sealed class ParticleBuilder
 
     /// <summary>Initializes a new instance of the <see cref="ParticleBuilder"/> class.</summary>
     /// <param name="scope">The namespace the schema document contributes to.</param>
-    internal ParticleBuilder(SchemaNamespaceScope scope)
+    /// <param name="unboundedTemporal">Whether the type alternatives keep date, time, and duration values beyond the cap.</param>
+    internal ParticleBuilder(SchemaNamespaceScope scope, bool unboundedTemporal = false)
     {
         _scope = scope;
-        _elements = new ElementDeclarationBuilder(scope);
+        _elements = new ElementDeclarationBuilder(scope, unboundedTemporal: unboundedTemporal);
     }
 
     /// <summary>Builds the model group of a <c>sequence</c>, <c>choice</c>, or <c>all</c> node.</summary>

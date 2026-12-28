@@ -11,8 +11,8 @@ using System.Collections.Concurrent;
 /// A URI resolves only when this slice honors every parameter exactly; otherwise the lookup finds nothing and the registry raises FOCH0002.
 /// There is no silent fallback to other behavior: <c>fallback=yes</c>, the default of the specification, only lets a parameter whose name is
 /// unknown be ignored, never a known parameter with an unsupported value. The strengths primary, secondary, tertiary (the default of
-/// the specification), and quaternary (the same as tertiary while the variable elements are non-ignorable) are supported, with
-/// <c>caseLevel</c> and <c>caseFirst</c>; <c>identical</c> compares the canonical decomposition as a last level. The collations are cached by URI, up to <see cref="CacheLimit"/>, so a
+/// the specification), and quaternary (the same as tertiary unless <c>alternate=shifted</c>) are supported, with
+/// <c>caseLevel</c>, <c>caseFirst</c>, <c>alternate</c>, <c>maxVariable</c>, <c>numeric</c>, and <c>backwards</c>; <c>identical</c> compares the canonical decomposition as a last level. The collations are cached by URI, up to <see cref="CacheLimit"/>, so a
 /// URI in a hot expression is parsed once and a flood of distinct URIs cannot grow the cache.
 /// </remarks>
 internal static class UcaCollationFactory
@@ -38,13 +38,22 @@ internal static class UcaCollationFactory
             return true;
         }
 
-        if (!TryParse(uri, out var strength, out var caseLevel, out var caseFirst))
+        if (
+            !TryParse(
+                uri,
+                out var strength,
+                out var caseLevel,
+                out var caseFirst,
+                out var normalization,
+                out var options
+            )
+        )
         {
             collation = null;
             return false;
         }
 
-        collation = new UcaCollation(uri, DucetTable.Shared, strength, caseLevel, caseFirst);
+        collation = new UcaCollation(uri, DucetTable.Shared, strength, caseLevel, caseFirst, normalization, options);
         if (Cache.Count < CacheLimit)
         {
             collation = Cache.GetOrAdd(uri, collation);
@@ -56,8 +65,17 @@ internal static class UcaCollationFactory
     /// <summary>Empties the cache, so a test that depends on its content does not depend on the tests that ran before.</summary>
     internal static void ClearCache() => Cache.Clear();
 
-    private static bool TryParse(string uri, out UcaStrength strength, out bool caseLevel, out UcaCaseFirst caseFirst)
+    private static bool TryParse(
+        string uri,
+        out UcaStrength strength,
+        out bool caseLevel,
+        out UcaCaseFirst caseFirst,
+        out bool normalization,
+        out UcaOptions options
+    )
     {
+        options = default;
+        normalization = false;
         strength = UcaStrength.Tertiary;
         caseLevel = false;
         caseFirst = UcaCaseFirst.Off;
@@ -107,6 +125,8 @@ internal static class UcaCollationFactory
                     ref strength,
                     ref caseLevel,
                     ref caseFirst,
+                    ref normalization,
+                    ref options,
                     ref fallbackNo,
                     ref unknown
                 )
@@ -127,6 +147,8 @@ internal static class UcaCollationFactory
         ref UcaStrength strength,
         ref bool caseLevel,
         ref UcaCaseFirst caseFirst,
+        ref bool normalization,
+        ref UcaOptions options,
         ref bool fallbackNo,
         ref bool unknown
     )
@@ -189,12 +211,27 @@ internal static class UcaCollationFactory
 
         if (Is(name, "alternate"))
         {
-            return Mark(ref seen, ParameterSet.Alternate) && Is(value, "non-ignorable");
+            var known = true;
+            if (Is(value, "shifted"))
+            {
+                options = options with { Alternate = UcaAlternate.Shifted };
+            }
+            else if (Is(value, "blanked"))
+            {
+                options = options with { Alternate = UcaAlternate.Blanked };
+            }
+            else
+            {
+                known = Is(value, "non-ignorable");
+            }
+
+            return Mark(ref seen, ParameterSet.Alternate) && known;
         }
 
         if (Is(name, "normalization"))
         {
-            return Mark(ref seen, ParameterSet.Normalization) && Is(value, "no");
+            normalization = Is(value, "yes");
+            return Mark(ref seen, ParameterSet.Normalization) && (normalization || Is(value, "no"));
         }
 
         if (Is(name, "caseLevel"))
@@ -205,18 +242,37 @@ internal static class UcaCollationFactory
 
         if (Is(name, "numeric"))
         {
-            return Mark(ref seen, ParameterSet.Numeric) && Is(value, "no");
+            options = options with { Numeric = Is(value, "yes") };
+            return Mark(ref seen, ParameterSet.Numeric) && (options.Numeric || Is(value, "no"));
         }
 
         if (Is(name, "backwards"))
         {
-            return Mark(ref seen, ParameterSet.Backwards) && Is(value, "no");
+            options = options with { Backwards = Is(value, "yes") };
+            return Mark(ref seen, ParameterSet.Backwards) && (options.Backwards || Is(value, "no"));
         }
 
         if (Is(name, "maxVariable"))
         {
-            return Mark(ref seen, ParameterSet.MaxVariable)
-                && (Is(value, "space") || Is(value, "punct") || Is(value, "symbol") || Is(value, "currency"));
+            var known = true;
+            if (Is(value, "space"))
+            {
+                options = options with { MaxVariable = UcaMaxVariable.Space };
+            }
+            else if (Is(value, "symbol"))
+            {
+                options = options with { MaxVariable = UcaMaxVariable.Symbol };
+            }
+            else if (Is(value, "currency"))
+            {
+                options = options with { MaxVariable = UcaMaxVariable.Currency };
+            }
+            else
+            {
+                known = Is(value, "punct");
+            }
+
+            return Mark(ref seen, ParameterSet.MaxVariable) && known;
         }
 
         if (Is(name, "lang") || Is(name, "reorder") || Is(name, "version"))

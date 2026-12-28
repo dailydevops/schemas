@@ -91,7 +91,7 @@ internal sealed class XsltVariableContentExecutable : XsltExecutable, IXsltSlotR
         }
 
         var value = items.Result;
-        if (_type is { } type && !type.TryConvert(in value, out value, out var diagnostic))
+        if (_type is { } type && !type.TryConvert(in value, out value, out var diagnostic, run))
         {
             return frame.Fail(
                 new SchematronProblem(

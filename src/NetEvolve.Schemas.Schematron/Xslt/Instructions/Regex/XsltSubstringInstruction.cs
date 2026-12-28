@@ -50,6 +50,7 @@ internal sealed class XsltSubstringInstruction : IXsltInstruction
         ArgumentNullException.ThrowIfNull(context);
 
         body = null!;
+        context = context.InRoleOf(element);
         slotEnd = context.Scope.VariableNames.Count;
         if (
             string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal)

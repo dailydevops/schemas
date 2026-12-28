@@ -17,8 +17,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// Errors: XPDY0002 when there is no context item and XPTY0004 when it is no node. Without annotations in the evaluation context only the
 /// attributes of DTD type IDREF or IDREFS are returned (<see cref="IdIndex"/>); with them a node is an IDREF by the <c>is-idrefs</c> accessor
-/// (<see cref="ElementIdIndex"/>), so elements of type <c>xs:IDREF</c> are returned too. FODC0001 is never raised because every tree is
-/// rooted in a document node.
+/// (<see cref="ElementIdIndex"/>), so elements of type <c>xs:IDREF</c> are returned too. FODC0001 is raised when the root of the node
+/// is not a document node.
 /// </remarks>
 internal sealed class IdRefFunction : IdentifierFunction
 {
@@ -37,7 +37,7 @@ internal sealed class IdRefFunction : IdentifierFunction
     /// <exception cref="XPathException">The call has no second argument and the context item is absent (XPDY0002) or not a node (XPTY0004).</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        _ = TryGetNode(ref invocation, 1, out var node);
+        var node = GetRootedNode(ref invocation);
         var annotations = invocation.Context.Annotations;
         var index = annotations is UntypedAnnotationSource ? null : ElementIdIndex.For(node.Tree!, annotations);
         var untyped = index is null ? IdIndex.For(node.Tree!) : null;

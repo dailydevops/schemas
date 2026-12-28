@@ -231,6 +231,12 @@ internal static class XDocumentImporter
             return string.Empty;
         }
 
+        // Bound implicitly, so no declaration names it and no other prefix may.
+        if (string.Equals(uri, XNamespace.Xml.NamespaceName, StringComparison.Ordinal))
+        {
+            return "xml";
+        }
+
         for (var e = element; e is not null; e = e.Parent)
         {
             for (var a = e.FirstAttribute; a is not null; a = a.NextAttribute)

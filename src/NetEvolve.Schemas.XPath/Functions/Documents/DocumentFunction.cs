@@ -94,14 +94,39 @@ internal abstract class DocumentFunction : NodeFunction
         string reference,
         XPathDocumentLoadOptions loadOptions,
         out XmlDocumentTree? tree
+    ) => Load(context, reference, _staticBaseUri, _options, loadOptions, out tree);
+
+    /// <summary>Gets the document of a reference under the options of the load; the one loader that <c>fn:doc</c> and <c>document()</c> share.</summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="reference">The reference as written.</param>
+    /// <param name="staticBaseUri">The base URI that a relative reference resolves against, <see langword="null"/> for none.</param>
+    /// <param name="readerOptions">The reader options; <see cref="XmlReaderOptions.Default"/> are the secure defaults.</param>
+    /// <param name="loadOptions">The options of the load.</param>
+    /// <param name="tree">The document when the result is <see cref="DocumentStatus.Loaded"/>.</param>
+    /// <returns>The status.</returns>
+    /// <exception cref="XPathException">The options ask for validation and the context holds no validator (FODC0009).</exception>
+    internal static DocumentStatus Load(
+        XPathEvaluationContext context,
+        string reference,
+        string? staticBaseUri,
+        XmlReaderOptions readerOptions,
+        XPathDocumentLoadOptions loadOptions,
+        out XmlDocumentTree? tree
     )
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reference);
+        ArgumentNullException.ThrowIfNull(readerOptions);
         ArgumentNullException.ThrowIfNull(loadOptions);
 
         tree = null;
-        var status = ResourceUris.Resolve(reference, _staticBaseUri, out var absolute);
+        var validator = context.Host.DocumentValidator;
+        if (loadOptions.XsdValidation != XPathSchemaValidation.Skip && validator is null)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FODC0009);
+        }
+
+        var status = ResourceUris.Resolve(reference, staticBaseUri, out var absolute);
         if (status == ResourceUriStatus.Invalid)
         {
             return DocumentStatus.InvalidUri;
@@ -114,8 +139,20 @@ internal abstract class DocumentFunction : NodeFunction
 
         tree = DocumentPool
             .For(context)
-            .GetDocument(resolver, reference, _staticBaseUri, absolute!, _options, loadOptions);
-        return tree is null ? DocumentStatus.Unavailable : DocumentStatus.Loaded;
+            .GetDocument(
+                resolver,
+                reference,
+                staticBaseUri,
+                absolute!,
+                readerOptions,
+                loadOptions,
+                validator,
+                context.CancellationToken,
+                out var invalid
+            );
+        return tree is not null ? DocumentStatus.Loaded
+            : invalid ? DocumentStatus.Invalid
+            : DocumentStatus.Unavailable;
     }
 
     /// <summary>Looks up a collection: the argument, or the default collection of the context for the empty one.</summary>

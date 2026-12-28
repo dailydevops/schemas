@@ -159,7 +159,7 @@ internal sealed class XsltNextIterationInstruction : IXsltInstruction
             ?? throw new InvalidOperationException(
                 "The compiler of the context gave no query binding for an expression."
             );
-        var scope = context.Scope;
+        var scope = context.InRoleOf(element).Scope;
         var valueScope = new QueryStaticScope(
             scope.Namespaces,
             scope.VariableNames,

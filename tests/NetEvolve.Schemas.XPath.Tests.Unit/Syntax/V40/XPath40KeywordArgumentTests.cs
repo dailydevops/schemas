@@ -57,6 +57,47 @@ public class XPath40KeywordArgumentTests
         await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPTY0004");
 
     [Test]
+    [Arguments("substring(value := ?, start := 3)('hello')", "string:llo")]
+    [Arguments("substring(?, start := 3)('hello')", "string:llo")]
+    [Arguments("substring('hello', start := ?)(4)", "string:lo")]
+    [Arguments("substring(start := ?, value := ?)('hello', 2)", "string:ello")]
+    [Arguments("substring(start := ?, value := ?, length := ?)('hello', 2, 3)", "string:ell")]
+    [Arguments("contains(substring := ?, value := ?)('abc', 'b')", "boolean:True")]
+    [Arguments("contains(substring := ?, value := 'abc')('c')", "boolean:True")]
+    [Arguments("abs(value := ?)(-4)", "integer:4")]
+    [Arguments("function-arity(substring(start := ?, value := ?))", "integer:2")]
+    public async Task Evaluate_KeywordPlaceholder_BuildsAPartialFunctionInParameterOrder(
+        string expression,
+        string expected
+    ) => await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("substring(value := ?, start := 1)")]
+    [Arguments("abs(value := ?)")]
+    public async Task Parse_KeywordPlaceholder_InVersion40_IsACall(string text) =>
+        await Assert.That(Tree(text, XPathVersion.V40)).StartsWith("FunctionCall(");
+
+    [Test]
+    [Arguments("substring(value := ?, start := 1)")]
+    [Arguments("abs(value := ?)")]
+    public async Task Parse_KeywordPlaceholder_InVersion31_FailsWithXPST0003(string text) =>
+        await Assert.That(Diagnose(text, XPathVersion.V31).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+
+    [Test]
+    [Arguments("abs(value := ? + 1)")]
+    [Arguments("abs(value := ?, value := ?)")]
+    public async Task Parse_KeywordPlaceholder_OtherShapes_FailWithXPST0003(string text) =>
+        await Assert.That(Diagnose(text, XPathVersion.V40).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+
+    [Test]
+    [Arguments("abs(foo := ?)", "XPST0017")]
+    [Arguments("let $f := function($a) { $a } return $f(b := ?)", "XPST0003")]
+    public async Task Evaluate_KeywordPlaceholder_UnknownNameOrDynamicCall_RaisesTheError(
+        string expression,
+        string code
+    ) => await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo(code);
+
+    [Test]
     [Arguments("local:contains('a', substring := 'a')", "XPST0017")]
     [Arguments("nosuch:contains('a', substring := 'a')", "XPST0081")]
     [Arguments("let $f := function($a) { $a } return $f(?, b := 1)", "XPST0003")]
@@ -82,4 +123,44 @@ public class XPath40KeywordArgumentTests
         var type = new StaticTypeInferrer(StaticTypeEnvironment.Create(statics)).Infer(syntax!).ToString();
         await Assert.That(type).IsEqualTo("item()*");
     }
+
+    [Test]
+    [Arguments("f(p:b := 2)")]
+    [Arguments("f(Q{urn:t}b := 2)")]
+    [Arguments("f(p:b := 1, q:b := 2)")]
+    public async Task Parse_QNameKeyword_InVersion40_IsACall(string text) =>
+        await Assert.That(Tree(text, XPathVersion.V40)).StartsWith("FunctionCall(");
+
+    [Test]
+    [Arguments("f(p:b := 2)", XPathVersion.V31)]
+    [Arguments("f(Q{urn:t}b := 2)", XPathVersion.V31)]
+    [Arguments("f(p:b := 1, p:b := 2)", XPathVersion.V40)]
+    [Arguments("f(Q{urn:t}b := 1, Q{urn:t}b := 2)", XPathVersion.V40)]
+    public async Task Parse_QNameKeyword_OlderVersionOrSameName_FailsWithXPST0003(string text, XPathVersion version) =>
+        await Assert.That(Diagnose(text, version).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+
+    [Test]
+    [Arguments("contains('abc', Q{}substring := 'b')", "boolean:True")]
+    [Arguments("(function($local:a, $a) { $local:a - $a })(a := 3, local:a := 10)", "integer:7")]
+    [Arguments("(function($Q{urn:t}a, $a) { $Q{urn:t}a - $a })(a := 3, Q{urn:t}a := 10)", "integer:7")]
+    [Arguments(
+        "(function($local:a) { $local:a })(Q{http://www.w3.org/2005/xquery-local-functions}a := 5)",
+        "integer:5"
+    )]
+    public async Task Evaluate_QNameKeyword_BindsByExpandedName(string expression, string expected) =>
+        await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("contains('abc', local:substring := 'b')", "XPST0017")]
+    [Arguments("contains('abc', Q{urn:t}substring := 'b')", "XPST0017")]
+    [Arguments("contains('abc', nosuch:substring := 'b')", "XPST0081")]
+    [Arguments("(function($a) { $a })(nosuch:a := 1)", "XPST0081")]
+    [Arguments("(function($a) { $a })(local:a := 1)", "XPTY0004")]
+    [Arguments("contains(value := 'a', Q{}value := 'b')", "XPST0003")]
+    [Arguments(
+        "(function($local:a) { 1 })(local:a := 1, Q{http://www.w3.org/2005/xquery-local-functions}a := 2)",
+        "XPST0003"
+    )]
+    public async Task Evaluate_QNameKeyword_Mismatch_RaisesTheError(string expression, string code) =>
+        await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo(code);
 }

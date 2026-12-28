@@ -1,8 +1,10 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Flow;
 
+using System;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -39,6 +41,13 @@ internal sealed class IfNode : ExecutableNode
 
     /// <summary>Gets the branch taken when the condition is false.</summary>
     public ExecutableNode Else => _else;
+
+    /// <inheritdoc />
+    public override void MarkTailCalls(Predicate<XPathFunction> canDefer)
+    {
+        _then.MarkTailCalls(canDefer);
+        _else.MarkTailCalls(canDefer);
+    }
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The condition has no effective boolean value (FORG0006), or an evaluated operand raises an error.</exception>

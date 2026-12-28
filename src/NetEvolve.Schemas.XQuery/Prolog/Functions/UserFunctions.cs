@@ -215,6 +215,7 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 throw new XPathException(compiled.Diagnostic);
             }
 
+            compiled.Expression!.Compiled.Root.MarkTailCalls(function.CanDefer);
             function.Body.Expression = compiled.Expression;
         }
     }
