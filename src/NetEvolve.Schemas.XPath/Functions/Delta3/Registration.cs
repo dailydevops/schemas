@@ -40,6 +40,7 @@ internal static class Registration
         builder.Add(new ContainsTokenFunction());
         builder.Add(new CollationKeyFunction());
         builder.Add(new ParseXmlFunction());
+        builder.Add(new ParseXmlFunction(true));
         builder.Add(new ParseXmlFragmentFunction());
         builder.Add(new SerializeFunction(withParameters: false));
         builder.Add(new SerializeFunction(withParameters: true));
