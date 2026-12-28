@@ -167,7 +167,7 @@ The namespace `NetEvolve.Schemas.XPath.Interop` connects the library tree with `
 var source = new XmlDocument();
 source.LoadXml("<order><line/><line/></order>");
 
-var import = XPathNavigatorInterop.Import(source.CreateNavigator()!);
+var import = XPathNavigatorInterop.Import(source.CreateNavigator()!, null, CancellationToken.None);
 var expression = XPathExpression.Compile("count(//line)");
 
 using var context = new XPathEvaluationContext();

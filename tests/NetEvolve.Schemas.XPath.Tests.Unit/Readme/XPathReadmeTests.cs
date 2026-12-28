@@ -144,13 +144,14 @@ public class XPathReadmeTests
     }
 
     [Test]
-    public async Task NavigatorSample_CountsTheNodesOfTheImportedDocument()
+    public async Task NavigatorSample_CountsTheNodesOfTheImportedDocument(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         // <sample>
         var source = new XmlDocument();
         source.LoadXml("<order><line/><line/></order>");
 
-        var import = XPathNavigatorInterop.Import(source.CreateNavigator()!);
+        var import = XPathNavigatorInterop.Import(source.CreateNavigator()!, null, CancellationToken.None);
         var expression = XPathExpression.Compile("count(//line)");
 
         using var context = new XPathEvaluationContext();

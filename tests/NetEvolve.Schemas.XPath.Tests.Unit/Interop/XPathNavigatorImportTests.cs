@@ -115,8 +115,8 @@ public class XPathNavigatorImportTests
             .Throws<XmlParseException>();
         var nodes = await Assert.That(() => Import(navigator, options.WithMaxNodes(3))).Throws<XmlParseException>();
 
-        await Assert.That(depth!.Diagnostic.Code).IsEqualTo(XmlErrorCodes.XML1102);
-        await Assert.That(nodes!.Diagnostic.Code).IsEqualTo(XmlErrorCodes.XML1108);
+        await Assert.That(depth!.Diagnostic!.Code).IsEqualTo(XmlErrorCodes.XML1102);
+        await Assert.That(nodes!.Diagnostic!.Code).IsEqualTo(XmlErrorCodes.XML1108);
         await Assert.That(Import(navigator, options.WithMaxNodes(4)).Tree).IsNotNull();
     }
 
