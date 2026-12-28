@@ -36,6 +36,8 @@ internal static class StreamedSourcePlan
             // The streamed reader does not apply the XSLT 4.0 load options; the tree loads through document().
             || !XsltLoadOptions.TryRead(context, element, "xsl:source-document", out var options)
             || options is not null
+            // Nor does it validate the document against the imported schema.
+            || XsltElementReader.TryGetAttribute(element, "validation", out _)
             || !new StreamabilityInstructionAnalyzer(isInstruction)
                 .AnalyzeBody(element, StreamPosture.Striding)
                 .IsStreamable
