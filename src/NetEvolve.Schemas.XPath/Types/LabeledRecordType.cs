@@ -300,11 +300,7 @@ internal sealed class LabeledRecordType
         try
         {
             var status = plan.TryCast(in single, context ?? own!, out var cast);
-            return status == CastStatus.Ok && cast.Count == 1
-                ? cast[0]
-                : throw XPathErrors.Exception(
-                    status == CastStatus.Ok ? XPathErrorCodes.XPTY0004 : status.ToErrorCode()
-                );
+            return status == CastStatus.Ok ? cast[0] : throw XPathErrors.Exception(status.ToErrorCode());
         }
         finally
         {
@@ -386,14 +382,9 @@ internal sealed class LabeledRecordType
         return bound;
     }
 
-    // A choice, enumeration, map, array, or simple record type; a name that stands for one has been expanded by now.
+    // A choice, enumeration, map, array, or simple record type; a name that stands for one and the parentheses around it have been expanded by now.
     private static bool IsStructuredCastTarget(ItemType? item)
     {
-        while (item is ParenthesizedItemType parenthesized)
-        {
-            item = parenthesized.Inner;
-        }
-
         return item
             is ChoiceItemType
                 or EnumerationType

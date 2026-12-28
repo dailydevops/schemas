@@ -98,6 +98,13 @@ internal static class LabeledRecordFixture
         );
     }
 
+    /// <summary>Gets a declared type by its local name.</summary>
+    public static LabeledRecordType TypeNamed(string name)
+    {
+        _ = Types.TryGet(new XPathQName(Uri, name), out var type);
+        return type;
+    }
+
     public static XdmSequence Evaluate(string expression)
     {
         var compiled = TryCompile(expression, out var diagnostic)

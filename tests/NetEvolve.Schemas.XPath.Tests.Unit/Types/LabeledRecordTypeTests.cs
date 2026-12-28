@@ -1,6 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Types;
 
 using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>Labeled record types of XPath 4.0 (Record Types): nominal matching, subtyping, coercion, cast, and <c>but with</c>.</summary>
 public class LabeledRecordTypeTests
@@ -257,6 +260,22 @@ public class LabeledRecordTypeTests
         string expression,
         string expected
     ) => await Assert.That(LabeledRecordFixture.Run(expression)).IsEqualTo(expected);
+
+    // The cast works without an evaluation context, as a host calls it when it has none.
+    [Test]
+    public async Task Cast_WithoutAnEvaluationContext_CastsAStructuredFieldValue()
+    {
+        var key = XdmItem.FromString("c");
+        var value = XdmSequence.Create(XdmItem.FromString("true"));
+        var source = XdmMap.Empty.Put(in key, value);
+
+        var record = LabeledRecordFixture
+            .TypeNamed("with-choice")
+            .Cast(source, UntypedAnnotationSource.Instance, limits: null);
+
+        _ = record.TryGet(in key, out var cast);
+        await Assert.That(cast[0].TryGetBoolean(out var flag) && flag).IsTrue();
+    }
 
     [Test]
     public async Task Cast_EmptyOperandWithTheOptionalMarker_IsTheEmptySequence() =>
