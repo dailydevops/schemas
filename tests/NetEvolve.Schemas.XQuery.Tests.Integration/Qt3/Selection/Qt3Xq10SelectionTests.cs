@@ -1,15 +1,20 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
 
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+using NetEvolve.Schemas.XQuery.Api;
 using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner.Qt3Fixtures;
 
-/// <summary>The selection logic of the XQuery 1.0 runner, asserted on small catalog fixtures; no network.</summary>
+/// <summary>The selection logic of the XQuery runner for both language levels, asserted on small catalog fixtures; no network.</summary>
 public class Qt3Xq10SelectionTests
 {
-    private static Qt3Xq10Selection Select(string setBody)
+    private static Qt3Xq10Selection Select(
+        string setBody,
+        XQueryVersion level = XQueryVersion.V10,
+        string set = "set"
+    )
     {
         using var temp = new TempDirectory();
-        return Qt3Xq10Selector.Select(WriteSuite(temp, ("set", setBody)));
+        return Qt3Xq10Selector.Select(WriteSuite(temp, (set, setBody)), level);
     }
 
     private static Qt3Xq10Selection SelectCase(string dependencies, string result = "<assert-true/>") =>
@@ -35,6 +40,70 @@ public class Qt3Xq10SelectionTests
         await Assert.That(selection.Cases.Selected.Count).IsEqualTo(selected ? 1 : 0);
         await Assert.That(selection.NotApplicable).IsEqualTo(selected ? 0 : 1);
         await Assert.That(selection.Cases.Excluded).IsEmpty();
+    }
+
+    [Test]
+    [Arguments("XQ30", true)]
+    [Arguments("XQ30+", true)]
+    [Arguments("XQ10+", true)]
+    [Arguments("XQ10 XQ30", true)]
+    [Arguments("XP30+ XQ30+", true)]
+    [Arguments("XQ10", false)]
+    [Arguments("XQ31", false)]
+    [Arguments("XQ31+", false)]
+    [Arguments("XP20+", false)]
+    [Arguments("XP30+", false)]
+    [Arguments("XT30+", false)]
+    public async Task Select_SpecToken_SelectsOnlyXQuery30(string spec, bool selected)
+    {
+        var selection = Select(TestCase("c1", Dependency("spec", spec)), XQueryVersion.V30);
+
+        await Assert.That(selection.Cases.Selected.Count).IsEqualTo(selected ? 1 : 0);
+        await Assert.That(selection.NotApplicable).IsEqualTo(selected ? 0 : 1);
+        await Assert.That(selection.Cases.Excluded).IsEmpty();
+    }
+
+    [Test]
+    [Arguments("higherOrderFunctions")]
+    [Arguments("moduleImport")]
+    public async Task Select_XQuery30_IncludesTheOptionalFeature(string feature)
+    {
+        var selection = Select(
+            TestCase("c1", Dependency("spec", "XQ30+") + Dependency("feature", feature)),
+            XQueryVersion.V30
+        );
+
+        await Assert.That(selection.Cases.Selected).HasSingleItem();
+    }
+
+    [Test]
+    [Arguments("schemaImport")]
+    [Arguments("staticTyping")]
+    [Arguments("serialization")]
+    [Arguments("non_unicode_codepoint_collation")]
+    public async Task Select_XQuery30_KeepsTheExclusions(string feature)
+    {
+        var selection = Select(
+            TestCase("c1", Dependency("spec", "XQ30+") + Dependency("feature", feature)),
+            XQueryVersion.V30
+        );
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+    }
+
+    [Test]
+    [Arguments("treat-as-26")]
+    [Arguments("treat-as-27")]
+    public async Task Select_XQuery30_IncludesTheOneArgumentStringJoinCases(string name)
+    {
+        var selection = Select(
+            TestCase(name, Dependency("spec", "XQ10+")),
+            XQueryVersion.V30,
+            "prod-TreatExpr"
+        );
+
+        await Assert.That(selection.Cases.Selected).HasSingleItem();
     }
 
     [Test]

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Engine;
 
 using NetEvolve.Schemas.Conformance.Results;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+using NetEvolve.Schemas.XQuery.Api;
 using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner.Qt3Fixtures;
 
 /// <summary>The XQuery engine behind the runner seam, on hand-written catalog fragments; no network.</summary>
@@ -10,7 +11,12 @@ public class Qt3Xq10EngineTests
     private const string Environment =
         "<environment name=\"e\"><namespace prefix=\"p\" uri=\"urn:p\"/><source role=\".\" file=\"doc.xml\"/></environment>";
 
-    private static CaseOutcome Run(string query, string assertion, string? document = null)
+    private static CaseOutcome Run(
+        string query,
+        string assertion,
+        string? document = null,
+        XQueryVersion level = XQueryVersion.V10
+    )
     {
         using var directory = new TempDirectory();
         var body =
@@ -23,8 +29,14 @@ public class Qt3Xq10EngineTests
         }
 
         var testCase = Qt3CatalogReader.Read(root)[0].Cases[0];
-        return Qt3Runner.Run(testCase, new Qt3Xq10Engine(root)).Outcome;
+        return Qt3Runner.Run(testCase, new Qt3Xq10Engine(root, level)).Outcome;
     }
+
+    [Test]
+    [Arguments(XQueryVersion.V10, CaseOutcome.Fail)]
+    [Arguments(XQueryVersion.V30, CaseOutcome.Pass)]
+    public async Task Evaluate_StringConcatenation_NeedsTheXQuery30Level(XQueryVersion level, CaseOutcome outcome) =>
+        await Assert.That(Run("'a' || 'b'", "<assert-string-value>ab</assert-string-value>", level: level)).IsEqualTo(outcome);
 
     [Test]
     public async Task Evaluate_BodyOnlyQuery_ReturnsTheValueOfTheXPathExpression() =>
@@ -119,7 +131,7 @@ public class Qt3Xq10EngineTests
         var root = WriteSuite(directory, sets);
 
         var testCase = Qt3CatalogReader.Read(root).Single(set => set.Name == testSet).Cases[0];
-        return Qt3Runner.Run(testCase, new Qt3Xq10Engine(root)).Outcome;
+        return Qt3Runner.Run(testCase, new Qt3Xq10Engine(root, XQueryVersion.V10)).Outcome;
     }
 
     [Test]
