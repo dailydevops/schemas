@@ -248,8 +248,16 @@ public class XsltUsePackageWithParamTests
         await AssertPasses(StaticParam, Use(string.Empty), "f:p() = '9'", configure: b => b.WithParameter("p", "9"));
 
     [Test]
-    public async Task WithParam_ForAStaticParameter_WithContent_IsRejectedAndNamed() =>
-        await AssertFails(StaticParam, Use("<xsl:with-param name=\"p\">5</xsl:with-param>"), "xsl:with-param 'p'");
+    public async Task WithParam_ForAStaticParameter_WithContent_IsXtse3012() =>
+        await AssertFails(
+            StaticParam,
+            Use("<xsl:with-param name=\"p\">5</xsl:with-param>"),
+            "XTSE3012: The xsl:with-param 'p'"
+        );
+
+    [Test]
+    public async Task WithParam_ForAStaticParameter_WithoutASelect_IsXtse3012() =>
+        await AssertFails(StaticParam, Use("<xsl:with-param name=\"p\"/>"), "XTSE3012: The xsl:with-param 'p'");
 
     [Test]
     public async Task WithParam_WithContent_GivesTheValue() =>
