@@ -149,7 +149,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
     /// <inheritdoc />
     /// <exception cref="XPathException">
-    /// The context item is absent (XPDY0002), an axis step or the leading slash finds an atomic value (XPTY0020), the root is not a
+    /// The context item is absent (XPDY0002), an axis step finds an atomic value (XPTY0020), the leading slash finds one (XPTY0020, XPTY0004 under XPath 4.0), the root is not a
     /// document node (XPDY0050), a step before the last delivers an atomic value (XPTY0019), or the last step delivers nodes and
     /// atomic values (XPTY0018).
     /// </exception>
@@ -368,7 +368,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         }
         else
         {
-            start = GetRoot(context);
+            start = GetRoot(context, NotANode());
         }
 
         // Axes stay inside one tree, so one binding per step serves every node of the walk.
@@ -547,21 +547,25 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var item = context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
         if (item.IsNode)
         {
-            return XdmItem.FromNode(GetRoot(context));
+            return XdmItem.FromNode(GetRoot(context, NotANode()));
         }
 
         return JNodePaths.TryGetOrigin(item, _implicitJTree, out var origin)
             ? JNodePaths.ToItem(JNodeAxisWalker.Root(origin))
-            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0020);
+            : throw XPathErrors.Exception(NotANode());
     }
 
+    // XPath 4.0 raises XPTY0004 where the leading slash meets an item that is neither a node, a map nor an array (absolute path
+    // expressions: "Otherwise, a type error is raised"); the versions before it raise XPTY0020. The lowering sets the flag under V40 only.
+    private XPathErrorCode NotANode() => _implicitJTree ? XPathErrorCodes.XPTY0004 : XPathErrorCodes.XPTY0020;
+
     // fn:root(.) treat as document-node() (XPath 2.0, 3.2, leading slash).
-    private static XPathNode GetRoot(XPathEvaluationContext context)
+    private static XPathNode GetRoot(XPathEvaluationContext context, XPathErrorCode notANode)
     {
         var item = context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
         if (!item.TryGetNode(out var root))
         {
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0020);
+            throw XPathErrors.Exception(notANode);
         }
 
         for (var parent = root.Parent(); !parent.IsEmpty(); parent = root.Parent())
