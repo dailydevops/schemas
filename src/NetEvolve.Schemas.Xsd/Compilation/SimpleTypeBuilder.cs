@@ -227,7 +227,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
                 step,
                 facts,
                 _context.Version,
-                check.CompiledPattern,
+                check.Pattern,
                 _context.PatternLimits,
                 (_context.Deviations & XsdSystemXmlSchemaDeviations.EnumerateUnprefixedQNameWithoutNamespace) != 0
             ),
