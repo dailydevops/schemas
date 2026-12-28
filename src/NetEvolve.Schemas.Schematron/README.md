@@ -373,13 +373,13 @@ The builder that `ForSchematron` returns takes the options of a build:
 
 ### Writing result documents
 
-`xsl:result-document` in a validation run is off by default and fails the build (`NES3204`). `WithResultDocumentWriter(writer, limits)` enables it in the content of a `property` ([#2717](https://github.com/dailydevops/schemas/issues/2717)). Properties are built when a finding that references them is reported, so a document is produced only when an assertion or report fires. The resolver of `WithResolver` never grants write access.
+`xsl:result-document` in a validation run is off by default and fails the build (`NES3204`). `WithResultDocumentWriter(writer, limits)` enables it in the content of a `property` ([#2717](https://github.com/dailydevops/schemas/issues/2717)). Properties are built when a finding that references them is reported, so a document is produced only when an assertion or report fires. The instruction can stand in the property itself or in a template that the property reaches through `xsl:call-template` or `xsl:apply-templates`; `xsl:apply-templates` in a property needs a schema with at least one top-level XSLT declaration. The resolver of `WithResolver` never grants write access.
 
 The package ships `SandboxedFileSystemResultDocumentWriter(outputDirectory)`; any other target implements `ISchematronResultDocumentWriter`.
 
 - The library serializes with `xsl:output`, `format`, and `use-character-maps` as `fn:transform` does; the writer only stores bytes.
 - `href` must be a plain relative path: no scheme, authority, leading slash, backslash, colon, percent sign, query, fragment, control character, or `.`, `..`, or empty segment. It is rejected, never normalized.
-- The same path twice in one run (ignoring case) is `XTDE1490`; `xsl:result-document` in temporary output state (variables, functions, keys, accumulators, attribute, comment, or message content) is `XTDE1480`. `SchematronResultDocumentLimits` bounds the count (64) and the total size (16 MiB) of one run.
+- The same path twice in one run (ignoring case) is `XTDE1490`; `xsl:result-document` in temporary output state (variables, parameters, functions, keys, accumulators, sort and merge keys, `xsl:value-of`, attribute, comment, processing instruction, namespace, or message content) is `XTDE1480`. `SchematronResultDocumentLimits` bounds the count (64) and the total size (16 MiB) of one run.
 - The documents are handed to the writer only after the run completed without a dynamic error, a limit, or cancellation. A writer failure is the error issue `NES3504`; the remaining documents are not written and written ones stay. A read of a written path in the same run sees the previous state (`XTDE1500` is not detected).
 - `SandboxedFileSystemResultDocumentWriter` writes only below its root, refuses every symbolic link or junction below it and names that Windows would change, writes through a temporary file, and does not overwrite unless `allowOverwrite` is set.
 
