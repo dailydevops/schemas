@@ -26,6 +26,25 @@ public class SourceDocumentTypeTests
         </xs:schema>
         """;
 
+    // No global element: the constraints below are reachable through the named type only.
+    private const string Constrained = """
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:complexType name="refs">
+            <xs:sequence>
+              <xs:element name="a" maxOccurs="unbounded"><xs:complexType><xs:attribute name="id" type="xs:ID"/><xs:attribute name="to" type="xs:IDREF"/></xs:complexType></xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:complexType name="keyed">
+            <xs:sequence>
+              <xs:element name="r">
+                <xs:complexType><xs:sequence><xs:element name="item" maxOccurs="unbounded"><xs:complexType><xs:attribute name="k" type="xs:string"/></xs:complexType></xs:element></xs:sequence></xs:complexType>
+                <xs:unique name="u"><xs:selector xpath="item"/><xs:field xpath="@k"/></xs:unique>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:schema>
+        """;
+
     private const string Import = "<xsl:import-schema schema-location=\"types.xsd\"/>";
 
     private static SchematronValidatorBuilder Builder(
@@ -84,6 +103,7 @@ public class SourceDocumentTypeTests
     [Arguments("type=\"positive\"", "<n>0</n>", "f:load() = 'XTTE1540'")]
     [Arguments("type=\"xs:integer\"", "<n>5</n>", "f:load() = 'true'")]
     [Arguments("type=\"xs:integer\"", "<n>x</n>", "f:load() = 'XTTE1540'")]
+    [Arguments("type=\"xs:IDREF\"", "<n>missing</n>", "f:load() = 'XTTE1540'")]
     public async Task Type_AssessesTheDocumentElementAgainstASimpleType(
         string attributes,
         string document,
@@ -91,6 +111,24 @@ public class SourceDocumentTypeTests
     ) =>
         await Assert
             .That(IsValid(Builder(attributes, test: test, select: "string(data(*) instance of xs:integer)"), document))
+            .IsTrue()
+            .Because(test);
+
+    [Test]
+    [Arguments("refs", "<root><a id=\"x\"/><a id=\"y\" to=\"x\"/></root>", "f:load() = '2'")]
+    [Arguments("refs", "<root><a id=\"x\"/><a id=\"x\"/></root>", "f:load() = 'XTTE1540'")]
+    [Arguments("refs", "<root><a id=\"x\" to=\"missing\"/></root>", "f:load() = 'XTTE1540'")]
+    [Arguments("keyed", "<root><r><item k=\"1\"/><item k=\"2\"/></r></root>", "f:load() = '2'")]
+    [Arguments("keyed", "<root><r><item k=\"1\"/><item k=\"1\"/></r></root>", "f:load() = 'XTTE1540'")]
+    public async Task Type_ChecksTheConstraintsThatOnlyTheTypeReaches(string type, string document, string test) =>
+        await Assert
+            .That(
+                IsValid(
+                    Builder($"type=\"{type}\"", test: test, select: "string(count(descendant::*[not(*)]))"),
+                    document,
+                    Constrained
+                )
+            )
             .IsTrue()
             .Because(test);
 
@@ -198,9 +236,13 @@ public class SourceDocumentTypeTests
     }
 
     [Test]
-    public async Task Type_WithAnUnknownType_IsXTSE1520()
+    [Arguments("nope")]
+    [Arguments("p:listType")]
+    [Arguments("not a name")]
+    public async Task Type_WithAnUnusableName_IsXTSE1520(string name)
     {
-        var builder = Builder("type=\"nope\"");
+        ArgumentNullException.ThrowIfNull(name);
+        var builder = Builder($"type=\"{name}\"");
 
         var failure = await Assert.That(() => IsValid(builder, "<root/>")).Throws<SchemaCompilationException>();
 
