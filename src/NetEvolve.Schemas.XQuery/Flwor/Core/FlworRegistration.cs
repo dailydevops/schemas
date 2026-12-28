@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Registration;
@@ -14,7 +15,8 @@ using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
 /// The feature file of the FLWOR expression (XQuery 1.0, section 3.8): its module initializer stages the handler that reads
-/// <c>(for | let)+ where? return</c>, the parsers of the clauses, and the lowering. A later clause (<c>order by</c>) registers a parser of its own.
+/// <c>(for | let)+ where? order by? return</c> under XQuery 1.0 and an initial <see langword="for"/> or <see langword="let"/> clause followed by any number of clauses in any order under
+/// XQuery 3.0 (section 3.12), the parsers of the clauses, and the lowering. A later clause (<c>order by</c>, <c>count</c>) registers a parser of its own.
 /// </summary>
 /// <remarks>
 /// The XPath 2.0 lexer does not know the keywords of a FLWOR expression: after an operand <see langword="for"/>, <see langword="let"/>, <see langword="where"/>, <see langword="as"/>, and <c>at</c> are
@@ -110,9 +112,12 @@ internal static class FlworRegistration
             var start = parser.Current.Span.Offset;
             var clauses = new List<FlworCoreClause>();
             var rank = FlworCoreClause.BindingRank;
+
+            // XQuery 3.0 takes the clauses after the initial one in any order and any number; XQuery 1.0 keeps the fixed order.
+            var fixedOrder = LanguageLevel.Of(parser.Version) < XQueryVersion.V30;
             while (TryClause(ref parser, out var clause))
             {
-                if (clause.Rank < rank || (clause.Rank == rank && rank != FlworCoreClause.BindingRank))
+                if (fixedOrder && (clause.Rank < rank || (clause.Rank == rank && rank != FlworCoreClause.BindingRank)))
                 {
                     throw XQueryErrors.CreateException(
                         XQueryErrorCodes.Syntax,
@@ -166,10 +171,24 @@ internal static class FlworRegistration
             var start = parser.Current.Span.Offset;
             _ = TakeWord(ref parser, "for");
             var bindings = new List<VariableBinding>();
+            var allowingEmpty = new List<bool>();
             do
             {
                 var bindingStart = parser.Current.Span.Offset;
                 ReadVariable(ref parser, out var name, out var type);
+
+                // XQuery 3.0: AllowingEmpty ::= "allowing" "empty", between the type declaration and the positional variable.
+                var empty = false;
+                if (LanguageLevel.Of(parser.Version) >= XQueryVersion.V30 && TakeWord(ref parser, "allowing"))
+                {
+                    if (!TakeWord(ref parser, "empty"))
+                    {
+                        throw parser.Failure();
+                    }
+
+                    empty = true;
+                }
+
                 QualifiedName? position = null;
                 if (TakeWord(ref parser, "at"))
                 {
@@ -184,9 +203,10 @@ internal static class FlworRegistration
 
                 var source = parser.ParseNestedExprSingle();
                 bindings.Add(new VariableBinding(parser.SpanFrom(bindingStart), name, source, type, position));
+                allowingEmpty.Add(empty);
             } while (TakeComma(ref parser));
 
-            clause = new ForClause(parser.SpanFrom(start), bindings);
+            clause = new ForClause(parser.SpanFrom(start), bindings, allowingEmpty);
             return true;
         }
     }
