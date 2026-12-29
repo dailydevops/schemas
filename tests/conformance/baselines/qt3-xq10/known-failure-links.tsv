@@ -10,7 +10,6 @@ misc-CombinedErrorCodes/XQTY0086_1	#3131	The case needs a source validated again
 misc-CombinedErrorCodes/XQTY0086_2	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
 misc-CombinedErrorCodes/XQTY0086_3	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
 op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002	#2802	The user-defined functions are not implemented yet.
-prod-CastExpr/CastAs675	#2802	The user-defined functions are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-54	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-55	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-56	#2798	The computed constructors are not implemented yet.
