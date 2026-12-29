@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 
 /// <summary>
 /// A function that a query declares (XQuery 1.0, section 4.15): the name, one parameter type per argument, and the result type. The call path of the
@@ -140,6 +141,8 @@ internal sealed class UserFunction : XPathFunction
         context.Limits.ThrowIfTooDeep(depth, span);
         context.Limits.ThrowIfTooManyFrames(context.FrameDepth, span);
 
+        // The body runs with the decimal formats of its own module, not with those of the module that called it.
+        using var formats = DecimalFormatScope.Enter(context, _body.Formats);
         var variables = context.Variables;
         var count = _parameterNames.Length;
         var previous = count == 0 ? [] : new XdmSequence[count];

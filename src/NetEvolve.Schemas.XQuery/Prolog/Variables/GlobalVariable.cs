@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Prolog.Variables;
 
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 
 /// <summary>A global variable of a module after its declaration was compiled: the expanded name, the host slot that references to it read, and how its value comes about.</summary>
 internal sealed class GlobalVariable
@@ -43,4 +44,7 @@ internal sealed class GlobalVariable
 
     /// <summary>Gets the compiled initializing expression, <see langword="null"/> for an external variable.</summary>
     public XPathExpression? Initializer { get; internal set; }
+
+    /// <summary>Gets the decimal formats of the module that declares the variable, <see langword="null"/> when it declares none; the initializer runs with them.</summary>
+    public DecimalFormatTable? Formats { get; internal set; }
 }

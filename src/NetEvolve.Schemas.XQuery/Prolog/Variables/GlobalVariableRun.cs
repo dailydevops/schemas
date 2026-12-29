@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 
 /// <summary>
 /// The state of one evaluation of a module with global variables. A variable is computed when it is first read and kept for the rest of the
@@ -113,6 +114,7 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
                 _context.RestoreFocus(in _initialFocus);
                 try
                 {
+                    using var formats = DecimalFormatScope.Enter(_context, variable.Formats);
                     value = initializer.Evaluate(_context);
                 }
                 finally
