@@ -25,7 +25,8 @@ public class Qt3Xq10ConformanceTests
     /// <summary>The test sets are the baseline files, so discovery needs no download; a missing file fails the baseline test.</summary>
     public static IEnumerable<Func<(XQueryVersion, string)>> TestSets()
     {
-        foreach (var level in Enum.GetValues<XQueryVersion>())
+        // Only the levels with a QT3 selection and baselines of their own, not every value of the enum.
+        foreach (var level in new[] { XQueryVersion.V10, XQueryVersion.V30 })
         {
             foreach (var name in Qt3Xq10Suite.LoadBaselines(level).Keys.OrderBy(name => name, StringComparer.Ordinal))
             {
