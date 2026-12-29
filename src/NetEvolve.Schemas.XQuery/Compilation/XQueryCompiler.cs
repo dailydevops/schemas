@@ -19,8 +19,8 @@ using XQueryVersion = NetEvolve.Schemas.XQuery.Api.XQueryVersion;
 internal static class XQueryCompiler
 {
     private static readonly object Gate = new();
-    private static readonly LoweringRegistry?[] Registries = new LoweringRegistry?[2];
-    private static readonly int[] RegistryVersions = new int[2];
+    private static readonly LoweringRegistry?[] Registries = new LoweringRegistry?[3];
+    private static readonly int[] RegistryVersions = new int[3];
 
     /// <summary>Compiles a main module without throwing for a static error.</summary>
     /// <param name="query">The query text.</param>

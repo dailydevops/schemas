@@ -12,27 +12,68 @@ internal static class LanguageLevel
     /// <param name="version">The XPath version.</param>
     /// <returns>The level.</returns>
     public static XQueryVersion Of(XPathVersion version) =>
-        version >= XPathVersion.V30 ? XQueryVersion.V30 : XQueryVersion.V10;
+        version >= XPathVersion.V31 ? XQueryVersion.V31
+        : version >= XPathVersion.V30 ? XQueryVersion.V30
+        : XQueryVersion.V10;
 
     /// <summary>Gets the version of the XPath grammar and function library of a level.</summary>
     /// <param name="level">The level.</param>
     /// <returns>The XPath version.</returns>
     public static XPathVersion ToXPath(this XQueryVersion level) =>
-        level == XQueryVersion.V30 ? XPathVersion.V30 : XPathVersion.V20;
+        level switch
+        {
+            XQueryVersion.V31 => XPathVersion.V31,
+            XQueryVersion.V30 => XPathVersion.V30,
+            _ => XPathVersion.V20,
+        };
+
+    // The prefixes that the static context of XQuery 3.1 knows without a declaration (section "Static Context").
+    private static readonly (string Prefix, string Namespace)[] Predeclared31 =
+    [
+        ("map", "http://www.w3.org/2005/xpath-functions/map"),
+        ("array", "http://www.w3.org/2005/xpath-functions/array"),
+        ("math", "http://www.w3.org/2005/xpath-functions/math"),
+    ];
 
     /// <summary>Gets a static context of a level.</summary>
     /// <param name="context">The static context of the caller.</param>
     /// <param name="level">The level.</param>
-    /// <returns>The context itself when it has the XPath version of the level already, otherwise a copy that does.</returns>
+    /// <returns>The context itself when it has the XPath version of the level and its predeclared namespaces already, otherwise a copy that does. A prefix that the caller bound stays as it is.</returns>
     public static XPathStaticContext Apply(XPathStaticContext context, XQueryVersion level)
     {
-        if (context.Version == level.ToXPath())
+        var missing = level >= XQueryVersion.V31 && HasMissingPrefix(context);
+        if (context.Version == level.ToXPath() && !missing)
         {
             return context;
         }
 
-        var result = context.ToBuilder().WithVersion(level.ToXPath()).Build();
+        var builder = context.ToBuilder().WithVersion(level.ToXPath());
+        if (missing)
+        {
+            foreach (var (prefix, namespaceName) in Predeclared31)
+            {
+                if (!context.TryResolveNamespace(prefix, out _))
+                {
+                    _ = builder.WithNamespace(prefix, namespaceName);
+                }
+            }
+        }
+
+        var result = builder.Build();
         DirectConstructorSettings.Copy(context, result);
         return result;
+    }
+
+    private static bool HasMissingPrefix(XPathStaticContext context)
+    {
+        foreach (var (prefix, _) in Predeclared31)
+        {
+            if (!context.TryResolveNamespace(prefix, out _))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
