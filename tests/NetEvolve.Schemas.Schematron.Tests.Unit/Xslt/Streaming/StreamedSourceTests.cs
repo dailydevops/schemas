@@ -177,6 +177,7 @@ public class StreamedSourceTests
     [Arguments("<xsl:sequence select=\"sum(l:list/l:i/@n, 7)\"/>")]
     [Arguments("<xsl:sequence select=\"sum(l:list/l:i/@n) + 1\"/>")]
     [Arguments("<xsl:value-of select=\"count(l:list/l:i)\" separator=\",\"/>")]
+    [Arguments("<xsl:value-of><xsl:sequence select=\"count(l:list/l:i)\"/></xsl:value-of>")]
     public async Task Fallback_OtherShapes_HaveTheResultOfTheTree(string body) =>
         await Assert
             .That(Run(body, SchematronStreamingMode.Fallback))

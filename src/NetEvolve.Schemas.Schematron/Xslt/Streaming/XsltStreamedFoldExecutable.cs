@@ -52,9 +52,9 @@ internal sealed class XsltStreamedFoldExecutable : XsltExecutable, IXsltStreamed
         var isValueOf = XsltElementReader.IsXslt(instruction.Node, "value-of");
         if (
             !(isValueOf || XsltElementReader.IsXslt(instruction.Node, "sequence"))
-            // Any further attribute could change what the select means.
-            || !instruction.Node.FirstAttribute.NextAttribute.IsEmpty
             || !XsltElementReader.TryGetAttribute(instruction, "select", out var select)
+            // Any further attribute could change what the select means. An instruction without any attribute has no first one.
+            || !instruction.Node.FirstAttribute.NextAttribute.IsEmpty
             || !StreamabilityAnalyzer.TryGetFold(select, out var name, out var path)
             || !StreamabilityAnalyzer.TryGetBurstDepth(path, out depth, allowAttribute: true)
         )
