@@ -138,6 +138,25 @@ internal static class StreamabilityAnalyzer
         return TryParse(text, out var tree, out var failure) ? new Walker(true).AnalyzePattern(tree!) : failure;
     }
 
+    // A streamed node is atomized: its value is known at the start tag only for an attribute. The elements of a crawling sequence can
+    // nest, so their string values overlap and cannot be read in one pass.
+    internal static StreamAnalysis Atomize(StreamAnalysis analysis)
+    {
+        if (!analysis.IsStreamable || analysis.Posture == StreamPosture.Grounded)
+        {
+            return analysis;
+        }
+
+        if (analysis.IsLeaf)
+        {
+            return StreamAnalysis.Streamable(StreamPosture.Grounded, analysis.Sweep);
+        }
+
+        return analysis.Posture == StreamPosture.Crawling
+            ? StreamAnalysis.NotStreamable("the string values of crawling elements overlap")
+            : StreamAnalysis.Streamable(StreamPosture.Grounded, StreamSweep.Consuming);
+    }
+
     private static bool TryParse(string text, out Expression? tree, out StreamAnalysis failure)
     {
         if (XPathParser.TryParse(text.AsSpan(), XPathVersion.V31, out tree, out _) && tree is not null)
@@ -228,25 +247,6 @@ internal static class StreamabilityAnalyzer
 
         private static StreamAnalysis Context(Focus focus) =>
             StreamAnalysis.Streamable(focus.Posture, StreamSweep.Motionless, focus.IsLeaf);
-
-        // A streamed node is atomized: its value is known at the start tag only for an attribute. The elements of a crawling sequence can
-        // nest, so their string values overlap and cannot be read in one pass.
-        private static StreamAnalysis Atomize(StreamAnalysis analysis)
-        {
-            if (!analysis.IsStreamable || analysis.Posture == StreamPosture.Grounded)
-            {
-                return analysis;
-            }
-
-            if (analysis.IsLeaf)
-            {
-                return Grounded(analysis.Sweep);
-            }
-
-            return analysis.Posture == StreamPosture.Crawling
-                ? StreamAnalysis.NotStreamable("the string values of crawling elements overlap")
-                : Grounded(StreamSweep.Consuming);
-        }
 
         private StreamAnalysis AtomizeAll(IReadOnlyList<Expression> operands, Focus focus)
         {

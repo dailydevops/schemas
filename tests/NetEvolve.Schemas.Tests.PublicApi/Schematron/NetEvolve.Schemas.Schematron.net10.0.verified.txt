@@ -109,6 +109,7 @@ namespace NetEvolve.Schemas.Schematron
         public bool AllowDynamicEvaluation { get; }
         public int MaxCompiledExpressionCache { get; }
         public int MaxDynamicExpressionLength { get; }
+        public NetEvolve.Schemas.Schematron.SchematronStreamingMode Streaming { get; init; }
         public static NetEvolve.Schemas.Schematron.SchematronCompileOptions Default { get; }
     }
     public static class SchematronDiagnosticCodes
@@ -225,6 +226,12 @@ namespace NetEvolve.Schemas.Schematron
         public bool IsTruncated { get; }
         public NetEvolve.Schemas.DiagnosticCode StopCode { get; }
         public int SuppressedEvaluationErrors { get; }
+    }
+    public enum SchematronStreamingMode
+    {
+        Off = 0,
+        Fallback = 1,
+        Strict = 2,
     }
     public sealed class XsltPackageCandidate
     {

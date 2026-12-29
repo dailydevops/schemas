@@ -8,6 +8,10 @@
     <ProjectReference Include="../NetEvolve.Schemas.XQuery/NetEvolve.Schemas.XQuery.csproj" />
     <ProjectReference Include="../NetEvolve.Schemas.DependencyInjection/NetEvolve.Schemas.DependencyInjection.csproj" />
   </ItemGroup>
+  <!-- netstandard has no IsExternalInit; SchematronCompileOptions.Streaming is an init property. -->
+  <ItemGroup>
+    <Compile Include="../Shared/IsExternalInit/IsExternalInit.cs" Link="Polyfills/IsExternalInit.cs" />
+  </ItemGroup>
   <!-- The format registration extensions (AddXxxValidator, namespace Microsoft.Extensions.DependencyInjection) live in this package (#1054). -->
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />

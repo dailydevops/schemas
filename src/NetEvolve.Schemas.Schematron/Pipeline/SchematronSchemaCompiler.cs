@@ -19,6 +19,7 @@ using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Serialization;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming;
 using NetEvolve.Schemas.Schematron.Xslt.Transform;
 
 /// <summary>
@@ -151,6 +152,11 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
         if (settings.ResultDocumentWriter is not null)
         {
             extensions = Xslt.Instructions.ResultDocument.Registration.Wrap(extensions);
+        }
+
+        if (settings.CompileOptions.Streaming == SchematronStreamingMode.Strict)
+        {
+            extensions = new XsltStrictStreamingRegistry(extensions);
         }
 
         var binding = new CompilingBinding(
