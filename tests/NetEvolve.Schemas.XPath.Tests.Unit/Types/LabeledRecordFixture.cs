@@ -62,6 +62,12 @@ internal static class LabeledRecordFixture
             Field("hi", "xs:integer")
         );
         _ = Types.Add("measure", null, Field("v", "xs:double"));
+        _ = Types.Add("with-map", null, Field("m", "map(xs:string, xs:integer)"));
+        _ = Types.Add("with-array", null, Field("a", "array(xs:integer)"));
+        _ = Types.Add("with-choice", null, Field("c", "(xs:integer | xs:boolean)"));
+        _ = Types.Add("with-enum", null, Field("e", "enum('red', 'green')"));
+        _ = Types.Add("with-record", null, Field("r", "record(x as xs:integer)"));
+        _ = Types.Add("with-items", null, Field("m", "map(xs:string, xs:integer)*"));
         // The prefix q is bound only in the context of the field, as for a field that a derived type inherits from another module.
         _ = Types.Add(
             "own-context",
@@ -90,6 +96,13 @@ internal static class LabeledRecordFixture
             Field("n", "xs:integer"),
             Field("b", "xs:string?")
         );
+    }
+
+    /// <summary>Gets a declared type by its local name.</summary>
+    public static LabeledRecordType TypeNamed(string name)
+    {
+        _ = Types.TryGet(new XPathQName(Uri, name), out var type);
+        return type;
     }
 
     public static XdmSequence Evaluate(string expression)
