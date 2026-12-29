@@ -20,7 +20,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// type does not match a map, and the annotations of a map are not part of the model. The entries keep their insertion order: a replaced entry keeps
 /// its place, a removed key that is added again goes to the end.
 /// </remarks>
-internal sealed class XdmMap : XdmFunction
+internal class XdmMap : XdmFunction
 {
     private static readonly FunctionSignature MapSignature = new(
         [SequenceTypeInfo.FromParameter(new XPathParameterType(XPathItemType.AnyAtomic, Occurrence.ExactlyOne))],
@@ -29,12 +29,8 @@ internal sealed class XdmMap : XdmFunction
 
     private readonly HamtMap _entries;
 
-    private XdmMap(HamtMap entries, LabeledRecordType? label = null)
-        : base(null, MapSignature)
-    {
-        _entries = entries;
-        Label = label;
-    }
+    private XdmMap(HamtMap entries)
+        : base(null, MapSignature) => _entries = entries;
 
     /// <summary>Gets the map without entries.</summary>
     public static XdmMap Empty { get; } = new(HamtMap.Empty);
@@ -44,7 +40,7 @@ internal sealed class XdmMap : XdmFunction
     /// Only the coercion and cast rules of a labeled record type set it; every operation that derives another map delivers a map without a label, because
     /// the result need not satisfy the type any more.
     /// </summary>
-    public LabeledRecordType? Label { get; }
+    public virtual LabeledRecordType? Label => null;
 
     /// <summary>Gets the number of entries.</summary>
     public int Count => _entries.Count;
@@ -87,7 +83,7 @@ internal sealed class XdmMap : XdmFunction
     {
         ArgumentNullException.ThrowIfNull(label);
 
-        return new(_entries, label);
+        return new LabeledMap(_entries, label);
     }
 
     /// <summary>Returns the map with an entry; an entry with the same key is replaced.</summary>
@@ -189,5 +185,11 @@ internal sealed class XdmMap : XdmFunction
 
         var key = FunctionConversion.Convert(arguments[0], Signature.Parameter(0).Conversion, context.Annotations);
         return _entries.TryGet(key[0], out var value) ? value : default;
+    }
+
+    // A record carries its type in a subclass, so that every other map does not pay for the field.
+    private sealed class LabeledMap(HamtMap entries, LabeledRecordType label) : XdmMap(entries)
+    {
+        public override LabeledRecordType Label => label;
     }
 }

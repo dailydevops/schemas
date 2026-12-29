@@ -14,30 +14,19 @@ using System.Collections.Generic;
 /// a function test that names a narrower result type does not match such a function. Under XPath 4.0 the same holds for a parameter type of a built-in
 /// function that the registration does not declare: it is approximated and stays contravariant, so a function test that names the exact type still matches.
 /// </remarks>
-internal sealed class FunctionSignature
+internal class FunctionSignature
 {
     private readonly SequenceTypeInfo[] _parameters;
-    private readonly bool[]? _approximate;
 
     /// <summary>Initializes a new instance of the <see cref="FunctionSignature"/> class.</summary>
     /// <param name="parameters">The parameter types.</param>
     /// <param name="result">The result type.</param>
     /// <exception cref="ArgumentNullException"><paramref name="parameters"/> or <paramref name="result"/> is <see langword="null"/>.</exception>
     /// <param name="resultMatcher">The matcher of the result type of a function test; it decides the values of a map or an array.</param>
-    /// <param name="invariantParameters">
-    /// <see langword="true"/> when this signature is a function test bound under XPath 4.0: a function item matches it only if its parameter
-    /// types equal the parameter types of the test.
-    /// </param>
-    /// <param name="approximateParameters">
-    /// The zero-based positions of the parameters whose type is only an approximation, as the registration of a built-in function declares
-    /// no precise type for them; these keep the contravariant rule under XPath 4.0. <see langword="null"/> when every type is exact.
-    /// </param>
     public FunctionSignature(
         IReadOnlyList<SequenceTypeInfo> parameters,
         SequenceTypeInfo result,
-        SequenceTypeMatcher? resultMatcher = null,
-        bool invariantParameters = false,
-        IReadOnlyCollection<int>? approximateParameters = null
+        SequenceTypeMatcher? resultMatcher = null
     )
     {
         ArgumentNullException.ThrowIfNull(parameters);
@@ -53,22 +42,13 @@ internal sealed class FunctionSignature
 
         Result = result;
         ResultMatcher = resultMatcher;
-        InvariantParameters = invariantParameters;
-        if (approximateParameters is { Count: > 0 })
-        {
-            _approximate = new bool[_parameters.Length];
-            foreach (var position in approximateParameters)
-            {
-                _approximate[position] = true;
-            }
-        }
     }
 
     /// <summary>
     /// Gets a value that tells whether a function item matches this signature, as a function test, only when its parameter types are
     /// subtypes of the parameter types here and the other way round (XPath 4.0); otherwise the parameter types are contravariant.
     /// </summary>
-    public bool InvariantParameters { get; }
+    public virtual bool InvariantParameters => false;
 
     /// <summary>Gets the matcher of the result type of a function test; <see langword="null"/> for a signature that is not bound from a test.</summary>
     public SequenceTypeMatcher? ResultMatcher { get; }
@@ -129,11 +109,7 @@ internal sealed class FunctionSignature
         {
             if (
                 !test._parameters[i].IsSubtypeOf(_parameters[i])
-                || (
-                    test.InvariantParameters
-                    && !(_approximate?[i] ?? false)
-                    && !_parameters[i].IsSubtypeOf(test._parameters[i])
-                )
+                || (test.InvariantParameters && !IsApproximate(i) && !_parameters[i].IsSubtypeOf(test._parameters[i]))
             )
             {
                 return false;
@@ -142,4 +118,9 @@ internal sealed class FunctionSignature
 
         return Result.IsSubtypeOf(test.Result);
     }
+
+    /// <summary>Whether a parameter type is only an approximation of the declared one, which invariance does not apply to.</summary>
+    /// <param name="index">The zero-based position of the parameter.</param>
+    /// <returns><see langword="false"/> for every signature but a <see cref="QualifiedFunctionSignature"/>.</returns>
+    private protected virtual bool IsApproximate(int index) => false;
 }

@@ -340,12 +340,11 @@ internal readonly struct ItemTypeMatcher
             parameters[i] = SequenceTypeInfo.Bind(test.ParameterTypes[i], context);
         }
 
-        return new FunctionSignature(
-            parameters,
-            SequenceTypeInfo.Bind(test.ReturnType, context),
-            SequenceTypeMatcher.Create(test.ReturnType, context),
-            context.Version >= XPathVersion.V40
-        );
+        var result = SequenceTypeInfo.Bind(test.ReturnType, context);
+        var matcher = SequenceTypeMatcher.Create(test.ReturnType, context);
+        return context.Version >= XPathVersion.V40
+            ? new QualifiedFunctionSignature(parameters, result, matcher, invariantParameters: true)
+            : new FunctionSignature(parameters, result, matcher);
     }
 
     private static ItemTypeMatcher BindKindTest(KindTest test, XPathStaticContext context)

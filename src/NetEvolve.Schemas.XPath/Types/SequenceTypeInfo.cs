@@ -179,11 +179,11 @@ internal sealed partial class SequenceTypeInfo
                     parameters[i] = Bind(typed.ParameterTypes[i], context);
                 }
 
-                var signature = new FunctionSignature(
-                    parameters,
-                    Bind(typed.ReturnType, context),
-                    invariantParameters: context.Version >= XPathVersion.V40
-                );
+                var result = Bind(typed.ReturnType, context);
+                var signature =
+                    context.Version >= XPathVersion.V40
+                        ? new QualifiedFunctionSignature(parameters, result, invariantParameters: true)
+                        : new FunctionSignature(parameters, result);
                 return new(ItemKind.Function, default, null, signature, syntax.Occurrence, false, conversion);
             case AnyMapTest:
                 return new(ItemKind.Map, default, null, null, syntax.Occurrence, false, conversion);
