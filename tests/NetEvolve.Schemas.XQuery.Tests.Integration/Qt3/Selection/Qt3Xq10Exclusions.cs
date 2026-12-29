@@ -11,6 +11,9 @@ internal static class Qt3Xq10Exclusions
     private const string XPathRunner = "rule of the XPath runner";
     private const string YearLimit = "decision of #889";
     private const string StringJoinArity = "decision of #2873";
+    private const string PinnedUnicode = "decision of #3292";
+    private const string PinnedUnicodeReason =
+        "the case expects no decomposition for code points unassigned in an old Unicode version; the pinned Unicode version is newer and decomposes some of them";
     private const string NameRules =
         "the name rules of the engine, XML 1.0 fifth edition, as in the XPath package (#2799)";
 
@@ -49,6 +52,9 @@ internal static class Qt3Xq10Exclusions
             "the case needs the one-argument fn:string-join of XPath 3.0; XQuery 1.0 has only the two-argument form",
             StringJoinArity
         ),
+        new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11", PinnedUnicodeReason, PinnedUnicode),
+        new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11-6-0", PinnedUnicodeReason, PinnedUnicode),
+        new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11-6-2", PinnedUnicodeReason, PinnedUnicode),
         new("feature", "namespace-axis", "the namespace axis is not implemented", XPathRunner),
         new(
             "feature",

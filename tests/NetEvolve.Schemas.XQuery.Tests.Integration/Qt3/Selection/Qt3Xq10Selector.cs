@@ -85,6 +85,12 @@ internal static partial class Qt3Xq10Selector
                     reasons.Add(caseRule.Text);
                 }
 
+                // Named cases only: other cases with a unicode-version dependency hold with the pinned version.
+                if (Qt3Xq10Exclusions.TryFind("unicode-version", testCase.Id) is { } unicodeRule)
+                {
+                    reasons.Add(unicodeRule.Text);
+                }
+
                 if (reasons.Count == 0)
                 {
                     selected.Add(testCase);
