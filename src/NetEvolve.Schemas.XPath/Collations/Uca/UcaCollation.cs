@@ -225,6 +225,68 @@ internal sealed class UcaCollation : XPathCollation
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// The key is the weights of every compared level in level order, each weight as four octets (most significant first), and four zero
+    /// octets after each level (a weight is never zero, so a shorter level sorts first); at identical strength the code points of the
+    /// canonical decomposition follow, four octets each. Compared octet by octet, the keys follow <see cref="Compare"/>, and equal strings
+    /// give equal keys.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    public override bool TryGetCollationKey(string value, out byte[]? key)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        if (_normalization)
+        {
+            value = CanonicalDecomposition.Decompose(value);
+        }
+
+        var octets = new List<byte>(value.Length * 12);
+        foreach (var level in _levels)
+        {
+            if (_options.Backwards && level == UcaLevel.Secondary)
+            {
+                var weights = Weights(value, level);
+                for (var i = weights.Count - 1; i >= 0; i--)
+                {
+                    AppendOctets(octets, weights[i]);
+                }
+            }
+            else
+            {
+                var reader = new UcaLevelReader(value.AsSpan(), _table, level, _options);
+                while (reader.TryNext(out var weight))
+                {
+                    AppendOctets(octets, weight);
+                }
+            }
+
+            AppendOctets(octets, 0);
+        }
+
+        if (_strength == UcaStrength.Identical)
+        {
+            var decomposed = CanonicalDecomposition.Decompose(value);
+            var index = 0;
+            while (index < decomposed.Length)
+            {
+                AppendOctets(octets, CanonicalDecomposition.ReadCodePoint(decomposed, ref index));
+            }
+        }
+
+        key = octets.ToArray();
+        return true;
+    }
+
+    private static void AppendOctets(List<byte> octets, int value)
+    {
+        octets.Add((byte)(value >> 24));
+        octets.Add((byte)(value >> 16));
+        octets.Add((byte)(value >> 8));
+        octets.Add((byte)value);
+    }
+
+    /// <inheritdoc />
     public override bool StartsWith(ReadOnlySpan<char> text, ReadOnlySpan<char> value)
     {
         var wanted = Search(value);
