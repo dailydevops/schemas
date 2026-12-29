@@ -49,6 +49,27 @@ public class MergeCompileTests
     }
 
     [Test]
+    public async Task MergeSource_WithType_IsTheUnsupportedConstructError()
+    {
+        var source =
+            "<xsl:merge-source for-each-source=\"'a.xml'\" select=\"(1, 2)\" type=\"xs:string\"><xsl:merge-key select=\".\"/></xsl:merge-source>";
+
+        await Assert.That(Compile(Merge(source + Action))).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+    }
+
+    [Test]
+    [Arguments("preserve")]
+    [Arguments("strip")]
+    public async Task MergeSource_WithValidationWithoutForEachSource_IsAttributeInvalid(string validation)
+    {
+        ArgumentNullException.ThrowIfNull(validation);
+        var source =
+            $"<xsl:merge-source select=\"(1, 2)\" validation=\"{validation}\"><xsl:merge-key select=\".\"/></xsl:merge-source>";
+
+        await Assert.That(Compile(Merge(source + Action))).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
     [Arguments("data-type=\"decimal\"")]
     [Arguments("collation=\"urn:other\"")]
     [Arguments("lang=\"en\"")]

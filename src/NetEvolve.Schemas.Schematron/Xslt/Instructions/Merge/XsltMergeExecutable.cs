@@ -165,7 +165,19 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
                 == QueryStatus.Problem
             )
             {
-                return QueryStatus.Problem;
+                // validation: the FODC0014 of the load is the type error of the attribute.
+                return source.InvalidCode is not null && frame.Run.GetProblem() is { Constraint: "FODC0014" } invalid
+                    ? frame.Fail(
+                        new SchematronProblem(
+                            invalid.Code,
+                            invalid.Message,
+                            invalid.Location,
+                            source.InvalidCode,
+                            invalid.ErrorNamespace,
+                            invalid.IsUncatchable
+                        )
+                    )
+                    : QueryStatus.Problem;
             }
 
             for (var d = 0; d < documents.Count; d++)
