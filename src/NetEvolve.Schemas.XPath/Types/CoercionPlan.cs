@@ -157,7 +157,7 @@ internal sealed class CoercionPlan
         // A JNode that is not an instance is replaced by the items of its value, which are then coerced (XPath 4.0, Coercion Rules).
         if (_matcher.TryReplaceJNodes(value, annotations, out var replaced))
         {
-            return Coerce(replaced, annotations, limits);
+            return Coerce(replaced, annotations, limits, context);
         }
 
         if (_shape == Shape.Plain)
@@ -238,7 +238,13 @@ internal sealed class CoercionPlan
         var result = XdmMap.Empty;
         foreach (var entry in map.Entries())
         {
-            var converted = FunctionConversion.Convert(XdmSequence.Create(entry.Key), _key, annotations, limits);
+            var converted = FunctionConversion.Convert(
+                XdmSequence.Create(entry.Key),
+                _key,
+                annotations,
+                limits,
+                context
+            );
             var key = converted[0];
             if (result.TryGetEntry(in key, out _))
             {

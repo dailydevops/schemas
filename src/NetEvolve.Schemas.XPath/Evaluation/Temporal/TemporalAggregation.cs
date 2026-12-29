@@ -18,7 +18,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal static class TemporalAggregation
 {
-    private static readonly ArithmeticOperatorTable Arithmetic = CreateArithmetic();
+    private static readonly ArithmeticOperatorTable Arithmetic = CreateArithmetic(false);
+
+    private static readonly ArithmeticOperatorTable UnboundedArithmetic = CreateArithmetic(true);
 
     private static readonly ComparisonOperatorTable Comparison = CreateComparison();
 
@@ -86,7 +88,8 @@ internal static class TemporalAggregation
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (Arithmetic.TryGetContextual(@operator, left.TypeId, right.TypeId, out var implementation))
+        var table = context.UnboundedTemporal ? UnboundedArithmetic : Arithmetic;
+        if (table.TryGetContextual(@operator, left.TypeId, right.TypeId, out var implementation))
         {
             result = implementation!(left, right, context);
             return true;
@@ -96,10 +99,10 @@ internal static class TemporalAggregation
         return false;
     }
 
-    private static ArithmeticOperatorTable CreateArithmetic()
+    private static ArithmeticOperatorTable CreateArithmetic(bool unboundedTemporal)
     {
         var table = new ArithmeticOperatorTable();
-        TemporalOperators.Register(table);
+        TemporalOperators.Register(table, unboundedTemporal);
         return table;
     }
 

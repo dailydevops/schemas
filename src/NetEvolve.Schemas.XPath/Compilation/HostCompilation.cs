@@ -45,7 +45,7 @@ internal static class HostCompilation
             context.HasRecursionDepth ? XPathLimits.Default.WithMaxRecursionDepth(context.MaxRecursionDepth) : null,
             optimizations
         )
-            ? new XPathCompileResult(new XPathExpression(compiled!), default)
+            ? new XPathCompileResult(new XPathExpression(compiled!, context.UnboundedTemporal), default)
             : new XPathCompileResult(null, diagnostic);
     }
 }

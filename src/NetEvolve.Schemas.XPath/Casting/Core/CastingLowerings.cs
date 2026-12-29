@@ -65,7 +65,7 @@ internal static class CastingLowerings
                     );
                 }
 
-                var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, table, out var user);
+                var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, casts, out var user);
                 return new CastNode(
                     context.Lower(node.Operand),
                     target,
@@ -103,7 +103,7 @@ internal static class CastingLowerings
                     );
                 }
 
-                var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, table, out var user);
+                var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, casts, out var user);
                 return new CastableNode(
                     context.Lower(node.Operand),
                     target,

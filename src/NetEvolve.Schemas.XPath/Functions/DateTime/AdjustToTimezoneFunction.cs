@@ -59,11 +59,12 @@ internal abstract class AdjustToTimezoneFunction : DateTimeFunction
                     : throw XPathErrors.Exception(XPathErrorCodes.FODT0003);
         }
 
-        if (arguments[0][0].IsBeyondCap)
+        // Opted in, a value within the cap may leave it, so it takes the same route.
+        if (arguments[0][0].IsBeyondCap || invocation.Context.UnboundedTemporal)
         {
-            // The calendar repeats every 400 years: the reduced value is moved and the year follows it.
+            // The calendar repeats every 400 years: the value with its year reduced into the cycle is moved and the year follows it.
             _ = arguments[0][0].TryGetBigTemporal(out var big);
-            var reduced = big.Reduced;
+            var reduced = big.Kind == XsdDateTimeKind.Time ? big.Reduced : InCycle(in big);
             var moved = DateTimeValues.Adjust(in reduced, timezone);
             var year = big.Year + (moved.Year - reduced.Year);
             invocation.Result = XdmSequence.Create(XdmItem.FromBigTemporal(XsdBigDateTime.Normalize(moved, year)));
@@ -74,4 +75,16 @@ internal abstract class AdjustToTimezoneFunction : DateTimeFunction
         invocation.Result = XdmSequence.Create(XdmItem.FromDateTime(DateTimeValues.Adjust(in value, timezone)));
         return XPathEvaluationStatus.Ok;
     }
+
+    private static XsdDateTime InCycle(in XsdBigDateTime value) =>
+        XsdDateTime.Create(
+            value.Kind,
+            400 + XsdBigDateTime.ReduceToCycle(value.Year),
+            value.Month,
+            value.Day,
+            value.Hour,
+            value.Minute,
+            value.Second,
+            value.TimezoneOffsetMinutes
+        );
 }

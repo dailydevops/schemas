@@ -47,10 +47,17 @@ internal sealed class UserAtomicCast
     /// <param name="source">The value.</param>
     /// <param name="namespaces">The namespaces that resolve the prefix of a lexical form, <see langword="null"/> when the operand may not be cast from its lexical form.</param>
     /// <param name="result">The converted value, <see langword="default"/> unless the status is <see cref="CastStatus.Ok"/>.</param>
+    /// <param name="unboundedTemporal">Whether a date, time, or duration beyond the cap is kept.</param>
     /// <returns>The status; a lexical form that the type does not accept is <see cref="CastStatus.InvalidLexical"/> (FORG0001).</returns>
-    public CastStatus TryCast(in XdmItem source, INamespaceContext? namespaces, out XdmItem result)
+    public CastStatus TryCast(
+        in XdmItem source,
+        INamespaceContext? namespaces,
+        out XdmItem result,
+        bool unboundedTemporal = false
+    )
     {
         result = default;
+        var table = unboundedTemporal ? _table.Unbounded : _table;
         var effective = XdmUserTypes.BuiltInAncestor(source.TypeId);
         var text = ReadText(in source, effective);
         XdmItem value;
@@ -66,7 +73,7 @@ internal sealed class UserAtomicCast
                 effective == XdmTypeId.UntypedAtomic
                     ? XdmItem.FromUntypedAtomic(normalized)
                     : XdmItem.FromString(normalized);
-            var status = _table.TryCast(in normalizedSource, BuiltIn, namespaces, out value);
+            var status = table.TryCast(in normalizedSource, BuiltIn, namespaces, out value);
             if (status != CastStatus.Ok)
             {
                 return status;
@@ -74,14 +81,14 @@ internal sealed class UserAtomicCast
         }
         else
         {
-            var status = _table.TryCast(in source, BuiltIn, namespaces, out value);
+            var status = table.TryCast(in source, BuiltIn, namespaces, out value);
             if (status != CastStatus.Ok)
             {
                 return status;
             }
 
             if (
-                _table.TryCast(in value, XdmTypeId.XsString, out var canonical) != CastStatus.Ok
+                table.TryCast(in value, XdmTypeId.XsString, out var canonical) != CastStatus.Ok
                 || !canonical.TryGetString(out var form)
                 || !_type.TryValidate(form!, out _)
             )

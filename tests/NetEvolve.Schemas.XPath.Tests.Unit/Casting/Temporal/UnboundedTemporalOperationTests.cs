@@ -6,6 +6,7 @@ using System.Threading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Tests.Unit.Schema;
 
 /// <summary>Arithmetic, functions, and equality of values beyond the 17-digit cap, opted in on the static context (#2434).</summary>
 public class UnboundedTemporalOperationTests
@@ -97,6 +98,35 @@ public class UnboundedTemporalOperationTests
     [Arguments($"map:contains(map {{ {Date}: 'a' }}, xs:date('{Year}-01-01'))", "false")]
     [Arguments($"sum(({Span}, xs:yearMonthDuration('P1Y')))", $"P{Next}Y")]
     [Arguments($"max(({Date}, xs:date('2000-01-01Z')))", $"{Year}-01-01Z")]
+    // Formatting functions.
+    [Arguments($"format-date({Date}, '[Y] [M] [D]')", $"{Year} 1 1")]
+    [Arguments($"format-date({Date}, '[Y0001] [E]')", "6789 ad")]
+    [Arguments($"format-date(xs:date('-{Year}-03-04'), '[Y] [E]')", $"{Year} bc")]
+    [Arguments($"format-date(xs:date('{Year}-03-04'), '[FNn] [d] [W] [w] [MNn]')", "Saturday 63 9 1 March")]
+    [Arguments(
+        $"format-dateTime(xs:dateTime('{Year}-03-04T05:06:07Z'), '[Y]-[H]:[m]', 'en', 'OS', ())",
+        $"[Calendar: AD]{Year}-5:06"
+    )]
+    [Arguments(
+        $"format-dateTime(xs:dateTime('{Year}-03-04T05:06:07Z'), '[Y] [H] [Z]', 'en', 'AD', 'America/New_York')",
+        $"{Year} 5 +00:00"
+    )]
+    // Aggregates that leave the cap.
+    [Arguments($"sum((xs:dayTimeDuration('P{Max}D'), xs:dayTimeDuration('P{Max}D')))", "P199999999999999998D")]
+    [Arguments($"avg((xs:dayTimeDuration('P{Max}D'), xs:dayTimeDuration('P{Max}D')))", $"P{Max}D")]
+    [Arguments($"sum((xs:yearMonthDuration('P{Max}Y'), xs:yearMonthDuration('P1Y')))", "P100000000000000000Y")]
+    [Arguments($"avg(({Span}, {Span}))", $"P{Year}Y")]
+    // A timezone move across the cap.
+    [Arguments(
+        $"adjust-dateTime-to-timezone(xs:dateTime('{Max}-12-31T23:00:00Z'), xs:dayTimeDuration('PT2H'))",
+        "100000000000000000-01-01T01:00:00+02:00"
+    )]
+    // Implicit conversion of untyped values.
+    [Arguments($"year-from-date(xs:untypedAtomic('{Year}-01-01'))", Year)]
+    [Arguments($"years-from-duration(xs:untypedAtomic('P{Year}Y'))", Year)]
+    [Arguments($"xs:untypedAtomic('{Year}-01-01Z') = {Date}", "true")]
+    [Arguments($"{Span} = xs:untypedAtomic('P{Year}Y')", "true")]
+    [Arguments($"(function($d as xs:date) {{ year-from-date($d) }})(xs:untypedAtomic('{Year}-01-01'))", Year)]
     // One instant on both sides of the cap.
     [Arguments(
         $"count(distinct-values((xs:dateTime('100000000000000000-01-01T00:00:00+01:00'), xs:dateTime('{Max}-12-31T23:00:00Z'))))",
@@ -120,6 +150,8 @@ public class UnboundedTemporalOperationTests
     [Test]
     [Arguments($"xs:date('{Max}-12-31') + xs:dayTimeDuration('P1D')", "FODT0001")]
     [Arguments($"xs:yearMonthDuration('P{Max}Y') * 100", "FODT0002")]
+    [Arguments($"sum((xs:dayTimeDuration('P{Max}D'), xs:dayTimeDuration('P{Max}D')))", "FODT0002")]
+    [Arguments($"year-from-date(xs:untypedAtomic('{Year}-01-01'))", "FODT0001")]
     public async Task Default_KeepsTheCap(string expression, string code, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -128,7 +160,6 @@ public class UnboundedTemporalOperationTests
     }
 
     [Test]
-    [Arguments($"format-date({Date}, '[Y]')", "FODT0001")]
     [Arguments($"{Span} * xs:double('INF')", "FODT0002")]
     [Arguments($"{Span} div 0", "FODT0002")]
     [Arguments($"adjust-date-to-timezone({Date}, xs:dayTimeDuration('P1D') * 1e30)", "FODT0003")]
@@ -137,6 +168,55 @@ public class UnboundedTemporalOperationTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(Run(expression, OptedIn)).Contains(code);
+    }
+
+    [Test]
+    [Arguments($"year-from-date('{Year}-01-01' cast as ex:Day)", Year)]
+    [Arguments($"year-from-date(ex:Day('{Year}-01-01'))", Year)]
+    [Arguments($"year-from-date(function-lookup(xs:QName('ex:Day'), 1)('{Year}-01-01'))", Year)]
+    public async Task OptedIn_CastsToSchemaTypes(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var context = OptedIn
+            .ToBuilder()
+            .WithNamespace("ex", FakeSchemaProvider.Ns)
+            .WithSchemaProvider(new FakeSchemaProvider())
+            .Build();
+
+        await Assert.That(Run(expression, context)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("xs:date('2000-03-01') + xs:dayTimeDuration('P1D') gt xs:date('2000-03-01')")]
+    [Arguments("sum((xs:dayTimeDuration('P1D'), xs:dayTimeDuration('P2D')))")]
+    [Arguments("format-date(xs:date('2000-03-01'), '[Y]-[M]-[D]')")]
+    public async Task OptedIn_AllocatesNoMoreWithinTheCap(string expression, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var plain = OptedIn.ToBuilder().WithUnboundedTemporal(false).Build();
+
+        var expected = Allocated(Compile(expression, plain));
+        var actual = Allocated(Compile(expression, OptedIn));
+
+        await Assert.That(actual).IsLessThanOrEqualTo(expected);
+    }
+
+    private static long Allocated(XPathExpression expression)
+    {
+        using var scope = new XPathEvaluationContext();
+        // Warm up the pools and the lazy tables, then measure one evaluation on this thread.
+        for (var i = 0; i < 50; i++)
+        {
+            _ = expression.Evaluate(scope);
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        _ = expression.Evaluate(scope);
+        return GC.GetAllocatedBytesForCurrentThread() - before;
     }
 
     [Test]
