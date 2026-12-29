@@ -2,8 +2,6 @@ app-CatalogCheck/Catalog004	#2793	The FLWOR clauses for, let, where, return, and
 app-CatalogCheck/Catalog008	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog010	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog011	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-fn-id/K2-SeqIDFunc-9	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-fn-id/fn-id-24	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11	#2801	The global and external variable declarations are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11-6-0	#2801	The global and external variable declarations are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11-6-2	#2801	The global and external variable declarations are not implemented yet.
@@ -13,8 +11,6 @@ misc-CombinedErrorCodes/XQTY0086_2	#3131	The case needs a source validated again
 misc-CombinedErrorCodes/XQTY0086_3	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
 op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002	#2802	The user-defined functions are not implemented yet.
 prod-CastExpr/CastAs675	#2802	The user-defined functions are not implemented yet.
-prod-CompAttrConstructor/Constr-compattr-id-2	#2798	The computed constructors are not implemented yet.
-prod-CompAttrConstructor/K2-ComputeConAttr-48	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-54	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-55	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-56	#2798	The computed constructors are not implemented yet.

@@ -1,5 +1,3 @@
-prod-CompAttrConstructor/Constr-compattr-id-2
-prod-CompAttrConstructor/K2-ComputeConAttr-48
 prod-CompAttrConstructor/K2-ComputeConAttr-54
 prod-CompAttrConstructor/K2-ComputeConAttr-55
 prod-CompAttrConstructor/K2-ComputeConAttr-56

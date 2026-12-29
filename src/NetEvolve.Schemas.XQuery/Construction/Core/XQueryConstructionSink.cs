@@ -3,7 +3,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
@@ -168,7 +171,7 @@ internal sealed class XQueryConstructionSink : IDisposable
         ArgumentNullException.ThrowIfNull(value);
 
         CheckName(name, "XQDY0044");
-        AddAttribute(name, value.AsSpan());
+        AddAttribute(name, (IsXmlId(name) ? NormalizeId(value) : value).AsSpan());
     }
 
     /// <summary>Declares a namespace on the open element, as a namespace declaration attribute of a direct constructor does.</summary>
@@ -448,7 +451,7 @@ internal sealed class XQueryConstructionSink : IDisposable
             Charge();
             _rootStarted = true;
             _rootDone = true;
-            _builder.Attribute(name, value);
+            WriteAttribute(name, value);
             return;
         }
 
@@ -616,7 +619,7 @@ internal sealed class XQueryConstructionSink : IDisposable
 
         for (var i = 0; i < _attributes.Count; i++)
         {
-            _builder.Attribute(_attributes[i].Name, _attributes[i].Value.AsSpan());
+            WriteAttribute(_attributes[i].Name, _attributes[i].Value.AsSpan());
         }
 
         _builder.EndAttributes();
@@ -731,6 +734,46 @@ internal sealed class XQueryConstructionSink : IDisposable
 
     private bool IsXml(XmlSymbol uri) =>
         string.Equals(_builder.Names.GetString(uri), XmlNamespace, StringComparison.Ordinal);
+
+    // xml:id processing (sections 3.7.1.1 and 3.7.3.2): leading and trailing whitespace dropped, each run of whitespace inside one space.
+    private static string NormalizeId(string value)
+    {
+        var builder = new StringBuilder(value.Length);
+        var pending = false;
+        foreach (var c in value)
+        {
+            if (c is ' ' or '\t' or '\r' or '\n')
+            {
+                pending = builder.Length > 0;
+                continue;
+            }
+
+            if (pending)
+            {
+                _ = builder.Append(' ');
+                pending = false;
+            }
+
+            _ = builder.Append(c);
+        }
+
+        return builder.ToString();
+    }
+
+    private bool IsXmlId(XmlName name) =>
+        !name.NamespaceUri.IsEmpty
+        && IsXml(name.NamespaceUri)
+        && string.Equals(_builder.Names.GetString(name.Local), "id", StringComparison.Ordinal);
+
+    // The tree has no type information; the DTD type ID gives an xml:id attribute its is-id property, only for an NCName value.
+    private void WriteAttribute(XmlName name, ReadOnlySpan<char> value)
+    {
+        _builder.Attribute(name, value);
+        if (IsXmlId(name) && XmlNames.IsNCName(value))
+        {
+            _builder.AttributeInfo(new ValidationAttributeInfo(default, default, DtdAttributeType.Id, true, default));
+        }
+    }
 
     private void CheckName(XmlName name, string code)
     {
