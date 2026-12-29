@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Syntax;
 
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Errors;
 
 /// <summary>
@@ -16,11 +17,16 @@ internal sealed class PrologCursor
     /// <summary>Initializes a new instance of the <see cref="PrologCursor"/> class.</summary>
     /// <param name="text">The query text.</param>
     /// <param name="position">The offset where reading starts.</param>
-    public PrologCursor(string text, int position)
+    /// <param name="level">The language level of the module.</param>
+    public PrologCursor(string text, int position, XQueryVersion level = XQueryVersion.V10)
     {
+        Level = level;
         Text = text;
         _position = position;
     }
+
+    /// <summary>Gets the language level of the module; a declaration parser reads expressions with its grammar.</summary>
+    public XQueryVersion Level { get; }
 
     /// <summary>Gets the whole query text.</summary>
     public string Text { get; }

@@ -92,5 +92,6 @@
     public enum XQueryVersion
     {
         V10 = 0,
+        V30 = 1,
     }
 }

@@ -4,15 +4,22 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Registration;
 
 /// <summary>The extension of the XPath parser for XQuery: it asks the registered handlers, in order, and the first that takes the construct wins.</summary>
 internal sealed class XQueryParserExtension : IExpressionParserExtension, IRejectsNamespaceAxis, IDecodesStringLiterals
 {
-    private readonly IReadOnlyList<IExprSingleHandler> _exprSingleHandlers = XQueryExtensions.ExprSingleHandlers.Items;
-    private readonly IReadOnlyList<IPrimaryExpressionHandler> _primaryHandlers = XQueryExtensions
-        .PrimaryExpressionHandlers
-        .Items;
+    private readonly IReadOnlyList<IExprSingleHandler> _exprSingleHandlers;
+    private readonly IReadOnlyList<IPrimaryExpressionHandler> _primaryHandlers;
+
+    /// <summary>Initializes a new instance of the <see cref="XQueryParserExtension"/> class.</summary>
+    /// <param name="level">The language level; handlers of a later level are not asked.</param>
+    public XQueryParserExtension(XQueryVersion level)
+    {
+        _exprSingleHandlers = XQueryExtensions.ExprSingleHandlers.For(level);
+        _primaryHandlers = XQueryExtensions.PrimaryExpressionHandlers.For(level);
+    }
 
     /// <inheritdoc/>
     public string DecodeStringLiteral(ReadOnlySpan<char> literal, int offset) =>

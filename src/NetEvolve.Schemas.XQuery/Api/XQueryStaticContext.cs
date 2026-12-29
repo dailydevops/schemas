@@ -74,7 +74,7 @@ public sealed class XQueryStaticContext
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is not a defined version.</exception>
         public Builder WithVersion(XQueryVersion version)
         {
-            ArgumentOutOfRangeException.ThrowIfNotEqual((int)version, (int)XQueryVersion.V10);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)version, (uint)XQueryVersion.V30);
 
             _version = version;
             return this;

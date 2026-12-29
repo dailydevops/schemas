@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Syntax.Parser;
 
 using System;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -13,6 +14,9 @@ internal ref partial struct ExpressionParser
 
     /// <summary>Gets the whole text the parser reads.</summary>
     public readonly ReadOnlySpan<char> Text => _text;
+
+    /// <summary>Gets the language version of the grammar.</summary>
+    public readonly XPathVersion Version => _version;
 
     /// <summary>Gets the span from an offset to the end of the last consumed token.</summary>
     /// <param name="start">The start offset.</param>

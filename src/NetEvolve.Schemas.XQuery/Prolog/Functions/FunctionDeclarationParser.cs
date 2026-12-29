@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -15,7 +16,7 @@ using NetEvolve.Schemas.XQuery.Syntax;
 /// body, which holds the nodes of the registered features.
 /// </summary>
 /// <remarks>
-/// The XPath 2.0 lexer does not know the braces or <c>external</c>: a brace arrives as an error token and <c>external</c> as a name, so the parser matches
+/// The XPath lexer of level 1.0 does not know the braces or <c>external</c>: a brace arrives as an error token and <c>external</c> as a name, so the parser matches
 /// them by their text and restarts the lexer behind them, as the computed constructors and <c>declare variable</c> do.
 /// </remarks>
 internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
@@ -35,9 +36,9 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
         cursor.SkipBlanks();
         var parser = new ExpressionParser(
             cursor.Text.AsSpan(),
-            XPathVersion.V20,
+            cursor.Level.ToXPath(),
             XPathParser.MaxNestingDepth,
-            new XQueryParserExtension(),
+            new XQueryParserExtension(cursor.Level),
             cursor.Position
         );
         parser.Expect(XPathTokenKind.LeftParen);
@@ -117,11 +118,7 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
 
     private static bool TakeWord(ref ExpressionParser parser, string word)
     {
-        if (
-            parser.Current.Kind
-                is not (XPathTokenKind.Name or XPathTokenKind.For or XPathTokenKind.Return or XPathTokenKind.In)
-            || !parser.TextOf(parser.Current).SequenceEqual(word.AsSpan())
-        )
+        if (!parser.TextOf(parser.Current).SequenceEqual(word.AsSpan()))
         {
             return false;
         }
