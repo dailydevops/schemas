@@ -7,7 +7,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XQuery.Construction.Core;
 
 /// <summary>
-/// The prolog settings that direct constructors read, kept per static context. The prolog setter <c>declare boundary-space</c> calls
+/// The prolog settings that direct constructors and <c>order by</c> read, kept per static context. The prolog setter <c>declare boundary-space</c> calls
 /// <see cref="SetBoundarySpace"/> on the context it builds; a context derived inside a constructor takes the setting over with <see cref="Inherit"/>.
 /// </summary>
 internal static class DirectConstructorSettings
@@ -16,6 +16,28 @@ internal static class DirectConstructorSettings
     private static readonly ConditionalWeakTable<XPathStaticContext, DirectNamespaceDeclaration[]> Enclosing = new();
     private static readonly ConditionalWeakTable<XPathStaticContext, StrongBox<XQueryConstructionOptions>> CopyModes =
         new();
+    private static readonly ConditionalWeakTable<XPathStaticContext, StrongBox<bool>> EmptyOrders = new();
+
+    /// <summary>Sets the default order of empty sequences of a static context (<c>declare default order</c>).</summary>
+    /// <param name="context">The static context.</param>
+    /// <param name="emptyGreatest">Whether the default is <c>empty greatest</c>.</param>
+    public static void SetEmptyGreatest(XPathStaticContext context, bool emptyGreatest)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        _ = EmptyOrders.Remove(context);
+        EmptyOrders.Add(context, new StrongBox<bool>(emptyGreatest));
+    }
+
+    /// <summary>Gets whether an empty ordering key is the greatest value by default.</summary>
+    /// <param name="context">The static context.</param>
+    /// <returns><see langword="false"/>, which is <c>empty least</c>, when none was set.</returns>
+    public static bool GetEmptyGreatest(XPathStaticContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        return EmptyOrders.TryGetValue(context, out var box) && box.Value;
+    }
 
     /// <summary>Sets the boundary-space policy of a static context.</summary>
     /// <param name="context">The static context.</param>
@@ -71,6 +93,7 @@ internal static class DirectConstructorSettings
     {
         SetBoundarySpace(derived, GetBoundarySpace(source));
         SetCopyNamespaces(derived, GetCopyNamespaces(source));
+        SetEmptyGreatest(derived, GetEmptyGreatest(source));
     }
 
     /// <summary>Gets the namespace declarations of the direct constructors that enclose the code of a static context.</summary>

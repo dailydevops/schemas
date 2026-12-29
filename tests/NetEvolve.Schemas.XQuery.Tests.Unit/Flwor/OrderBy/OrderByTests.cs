@@ -97,6 +97,43 @@ public class OrderByTests
         await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
+    [Arguments("declare default order empty greatest; ", "2 3 1")]
+    [Arguments("declare default order empty least; ", "1 2 3")]
+    [Arguments("", "1 2 3")]
+    public async Task OrderBy_DeclaredDefaultOrder_AppliesToASpecWithoutOne(string prolog, string expected) =>
+        await Assert
+            .That(
+                Run(prolog + "for $i at $p in (3, 1, 2) let $k := (if ($p eq 1) then () else $p) order by $k return $p")
+            )
+            .IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments(
+        "declare default order empty greatest; for $p in (1, 2, 3) order by (if ($p eq 1) then () else $p) empty least return $p",
+        "1 2 3"
+    )]
+    [Arguments(
+        "declare default order empty greatest; for $p in (1, 2, 3) order by (if ($p eq 1) then () else $p) descending return $p",
+        "1 3 2"
+    )]
+    [Arguments(
+        "declare default order empty greatest; declare function local:f() { for $p in (1, 2) order by (if ($p eq 1) then () else $p) return $p }; local:f()",
+        "2 1"
+    )]
+    [Arguments(
+        "declare default order empty greatest; declare variable $v := for $p in (1, 2) order by (if ($p eq 1) then () else $p) return $p; $v",
+        "2 1"
+    )]
+    [Arguments(
+        "declare default order empty greatest; string(<a>{ for $p in (1, 2) order by (if ($p eq 1) then () else $p) return $p }</a>)",
+        "2 1"
+    )]
+    public async Task OrderBy_DeclaredDefaultOrder_ReachesEveryBody_AndASpecOverridesIt(
+        string query,
+        string expected
+    ) => await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
     [Arguments("for $x at $p in (2, xs:double(\"NaN\"), 1) order by $x empty least return $p", "2 3 1")]
     [Arguments("for $x at $p in (2, xs:double(\"NaN\"), 1) order by $x empty greatest return $p", "3 1 2")]
     [Arguments("for $x at $p in (2, xs:double(\"NaN\"), 1) order by $x descending empty least return $p", "1 3 2")]

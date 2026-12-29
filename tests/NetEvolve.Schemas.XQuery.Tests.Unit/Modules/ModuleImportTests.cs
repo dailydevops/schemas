@@ -302,4 +302,25 @@ public class ModuleImportTests
                 )
             )
             .IsEqualTo((string.Empty, "XPST0003"));
+
+    [Test]
+    [Arguments("declare default order empty greatest; ", "", "2 1 | 1 2")]
+    [Arguments("", "declare default order empty greatest; ", "1 2 | 2 1")]
+    public async Task Import_DefaultOrderOfEmptySequences_IsThatOfTheDeclaringModule(
+        string libraryOrder,
+        string mainOrder,
+        string expected
+    )
+    {
+        const string sort = "for $p in (1, 2) order by (if ($p eq 1) then () else $p) return $p";
+        var resolver = new InMemoryModuleResolver().Add(
+            Lib,
+            "lib.xq",
+            Library("l", Lib, libraryOrder + "declare function l:sort() { " + sort + " };")
+        );
+
+        var result = Run($"import module namespace l = \"{Lib}\"; {mainOrder}(l:sort(), \"|\", {sort})", resolver);
+
+        await Assert.That(result).IsEqualTo((expected, string.Empty));
+    }
 }
