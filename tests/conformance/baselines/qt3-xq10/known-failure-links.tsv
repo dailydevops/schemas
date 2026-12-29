@@ -10,8 +10,6 @@ op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from
 prod-CompAttrConstructor/K2-ComputeConAttr-54	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-55	#2798	The computed constructors are not implemented yet.
 prod-CompAttrConstructor/K2-ComputeConAttr-56	#2798	The computed constructors are not implemented yet.
-prod-CopyNamespacesDecl/K2-CopyNamespacesProlog-9	#2801	The global and external variable declarations are not implemented yet.
-prod-CopyNamespacesDecl/copynamespace-18	#2801	The global and external variable declarations are not implemented yet.
 prod-DirElemContent/Constr-cont-constrmod-10	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent/Constr-cont-constrmod-9	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent/Constr-cont-nsmode-10	#2799	The direct element and attribute constructors are not implemented yet.
