@@ -14,7 +14,7 @@ internal sealed class Xslt30ConfinedResolver : IXPathResourceResolver
     public Xslt30ConfinedResolver(string root)
     {
         var full = Path.GetFullPath(root);
-        _root = full.EndsWith(Path.DirectorySeparatorChar) ? full : full + Path.DirectorySeparatorChar;
+        _root = full[^1] == Path.DirectorySeparatorChar ? full : full + Path.DirectorySeparatorChar;
     }
 
     public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken)
