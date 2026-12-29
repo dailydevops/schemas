@@ -362,6 +362,37 @@ public class Qt3Xq10SelectionTests
     }
 
     [Test]
+    [Arguments("fn-normalize-unicode-11", "5.2", XQueryVersion.V10)]
+    [Arguments("fn-normalize-unicode-11-6-0", "6.0", XQueryVersion.V10)]
+    [Arguments("fn-normalize-unicode-11-6-2", "6.2", XQueryVersion.V30)]
+    [Arguments("fn-normalize-unicode-11", "5.2", XQueryVersion.V31)]
+    public async Task Select_NormalizeUnicodeCaseOfAnOldUnicodeVersion_IsExcluded(
+        string name,
+        string version,
+        XQueryVersion level
+    )
+    {
+        var selection = Select(
+            TestCase(name, Dependency("spec", "XQ10+") + Dependency("unicode-version", version)),
+            level,
+            "fn-normalize-unicode"
+        );
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("pinned Unicode");
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("#3292");
+    }
+
+    [Test]
+    public async Task Select_OtherCaseWithAUnicodeVersionDependency_StaysSelected()
+    {
+        var selection = SelectCase(Dependency("spec", "XQ10+") + Dependency("unicode-version", "6.2"));
+
+        await Assert.That(selection.Cases.Selected).HasSingleItem();
+    }
+
+    [Test]
     public async Task Select_OtherTreatAsCase_StaysSelected()
     {
         using var temp = new TempDirectory();
