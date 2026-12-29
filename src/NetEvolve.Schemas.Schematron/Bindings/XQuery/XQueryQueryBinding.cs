@@ -6,10 +6,11 @@ using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 
 /// <summary>
-/// The binding of the name <c>xquery</c> (XQuery 1.0; design #2292, decision D9). Every expression of the schema (<c>test</c>,
+/// The binding of the names <c>xquery</c> (XQuery 1.0; design #2292, decision D9) and <c>xquery3</c> (XQuery 3.0, #3251). Every expression of the schema (<c>test</c>,
 /// <see langword="select"/>, <c>path</c>, <c>subject</c>, the <see langword="value"/> of a <see langword="let"/>, and the dynamic attributes) is the body of an XQuery
 /// main module without a prolog. The <c>ns</c> declarations of the schema are the namespaces of the static context, and the
 /// <see langword="let"/> variables are external variables of it, bound by slot as the XPath bindings bind them.
@@ -34,7 +35,27 @@ internal sealed class XQueryQueryBinding : IQueryBinding, ICollationBinding
     private static readonly XPathErrorCode SyntaxError = new("XPST0003");
     private static readonly XPathErrorCode UndeclaredVariable = new("XPST0008");
 
-    private readonly XPathQueryBinding _inner = new("xquery", allowsXsltInstructions: false);
+    private readonly XPathQueryBinding _inner;
+    private readonly XQueryVersion _level;
+
+    /// <summary>Initializes a new instance of the <see cref="XQueryQueryBinding"/> class for XQuery 1.0 under the name <c>xquery</c>.</summary>
+    public XQueryQueryBinding()
+        : this("xquery", XQueryVersion.V10) { }
+
+    /// <summary>Initializes a new instance of the <see cref="XQueryQueryBinding"/> class.</summary>
+    /// <param name="name">The canonical lower-case name.</param>
+    /// <param name="level">The language level of every expression.</param>
+    public XQueryQueryBinding(string name, XQueryVersion level)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        _level = level;
+        _inner = new XPathQueryBinding(
+            name,
+            allowsXsltInstructions: false,
+            version: level == XQueryVersion.V10 ? null : level.ToXPath()
+        );
+    }
 
     public string Name => _inner.Name;
 
@@ -69,7 +90,7 @@ internal sealed class XQueryQueryBinding : IQueryBinding, ICollationBinding
             return false;
         }
 
-        var result = XQueryCompiler.TryCompile(text, statics);
+        var result = XQueryCompiler.TryCompile(text, statics, version: _level);
         if (!result.Success)
         {
             expression = null!;

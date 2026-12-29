@@ -62,9 +62,10 @@ public class SchematronReadmeTests
         "xslt1.1",
         "stx",
         "xquery",
+        "xquery3",
     ];
 
-    private static readonly string[] OtherBindings = ["xquery3", "xquery31", "xquery4"];
+    private static readonly string[] OtherBindings = ["xquery31", "xquery4"];
 
     [Test]
     public async Task Xpath4Row_IsMarkedAsBasedOnThePinnedDraft(CancellationToken cancellationToken)

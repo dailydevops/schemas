@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Bindings.Xslt1;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XQuery.Api;
 
 /// <summary>
 /// Resolves the <c>queryBinding</c> of a schema to a registered <see cref="IQueryBinding"/>. Names compare without regard to
@@ -57,6 +58,7 @@ internal sealed class QueryBindingRegistry
             .. Registration.Create(extension),
             new StxQueryBinding(),
             new XQueryQueryBinding(),
+            new XQueryQueryBinding("xquery3", XQueryVersion.V30),
             new XPathQueryBinding("xpath2", allowsXsltInstructions: false, extension: extension),
             new XPathQueryBinding(
                 "xpath3",
