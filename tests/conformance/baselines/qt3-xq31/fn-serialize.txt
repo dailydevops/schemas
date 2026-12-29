@@ -5,7 +5,6 @@ fn-serialize/serialize-xml-007
 fn-serialize/serialize-xml-007b
 fn-serialize/serialize-xml-009
 fn-serialize/serialize-xml-009b
-fn-serialize/serialize-xml-013
 fn-serialize/serialize-xml-014
 fn-serialize/serialize-xml-014b
 fn-serialize/serialize-xml-015
