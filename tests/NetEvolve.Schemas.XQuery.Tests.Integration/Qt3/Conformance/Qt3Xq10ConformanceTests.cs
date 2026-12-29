@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Engine;
 using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
 
 /// <summary>
-/// The QT3 XQuery 1.0 and 3.0 runs: one test per level and test set that has a baseline file; it fails on any regression and on any
+/// The QT3 XQuery 1.0, 3.0 and 3.1 runs: one test per level and test set that has a baseline file; it fails on any regression and on any
 /// unexpected pass. The rate of each level is one row of the job summary, <see cref="LabelOf"/>. These tests download the suite, so they run in the conformance job only.
 /// </summary>
 [Explicit]
@@ -20,7 +20,12 @@ public class Qt3Xq10ConformanceTests
     /// <param name="level">The language level.</param>
     /// <returns>The label.</returns>
     internal static string LabelOf(XQueryVersion level) =>
-        level == XQueryVersion.V30 ? "NetEvolve.Schemas.XQuery XQuery 3.0" : "NetEvolve.Schemas.XQuery XQuery 1.0";
+        level switch
+        {
+            XQueryVersion.V31 => "NetEvolve.Schemas.XQuery XQuery 3.1",
+            XQueryVersion.V30 => "NetEvolve.Schemas.XQuery XQuery 3.0",
+            _ => "NetEvolve.Schemas.XQuery XQuery 1.0",
+        };
 
     /// <summary>The test sets are the baseline files, so discovery needs no download; a missing file fails the baseline test.</summary>
     public static IEnumerable<Func<(XQueryVersion, string)>> TestSets()
@@ -62,6 +67,7 @@ public class Qt3Xq10ConformanceTests
     [Test]
     [Arguments(XQueryVersion.V10)]
     [Arguments(XQueryVersion.V30)]
+    [Arguments(XQueryVersion.V31)]
     public async Task TestSetsWithoutIncludedCases_AreReportedAsSkipped(
         XQueryVersion level,
         CancellationToken cancellationToken
@@ -97,6 +103,7 @@ public class Qt3Xq10ConformanceTests
     [Test]
     [Arguments(XQueryVersion.V10)]
     [Arguments(XQueryVersion.V30)]
+    [Arguments(XQueryVersion.V31)]
     public async Task Run_Counts_AreStated(XQueryVersion level, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -117,6 +124,7 @@ public class Qt3Xq10ConformanceTests
     [Test]
     [Arguments(XQueryVersion.V10)]
     [Arguments(XQueryVersion.V30)]
+    [Arguments(XQueryVersion.V31)]
     public async Task Baseline_ListsOnlyIncludedCases_EachOnceInItsOwnFile(
         XQueryVersion level,
         CancellationToken cancellationToken

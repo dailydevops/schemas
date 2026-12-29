@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XQuery.Api;
 /// <summary>
 /// Selects the XQuery cases of the QT3 catalog for a language level. A case belongs to a level when it carries a spec dependency and every spec
 /// dependency (set level and case level, combined with AND) accepts the level: <c>XQ10</c> or <c>XQ10+</c> for XQuery 1.0, and <c>XQ30</c>,
-/// <c>XQ30+</c> or <c>XQ10+</c> for XQuery 3.0; <c>satisfied="false"</c> negates. A case without a spec
+/// <c>XQ30+</c> or <c>XQ10+</c> for XQuery 3.0, and <c>XQ31</c>, <c>XQ31+</c>, <c>XQ30+</c> or <c>XQ10+</c> for XQuery 3.1; <c>satisfied="false"</c> negates. A case without a spec
 /// dependency is not applicable, because the catalog does not say which language it is for. An included case is one that no entry of
 /// <see cref="Qt3Xq10Exclusions"/> removes; an excluded case carries the text of each entry that applies.
 /// </summary>
@@ -19,6 +19,8 @@ internal static partial class Qt3Xq10Selector
     private static readonly string[] XQuery10Tokens = ["XQ10", "XQ10+"];
 
     private static readonly string[] XQuery30Tokens = ["XQ30", "XQ30+", "XQ10+"];
+
+    private static readonly string[] XQuery31Tokens = ["XQ31", "XQ31+", "XQ30+", "XQ10+"];
 
     private static readonly Regex Collection = CollectionPattern();
 
@@ -44,7 +46,12 @@ internal static partial class Qt3Xq10Selector
     /// <returns>The selection.</returns>
     public static Qt3Xq10Selection Select(IReadOnlyList<Qt3TestSet> testSets, XQueryVersion level = XQueryVersion.V10)
     {
-        var accepted = level == XQueryVersion.V30 ? XQuery30Tokens : XQuery10Tokens;
+        var accepted = level switch
+        {
+            XQueryVersion.V31 => XQuery31Tokens,
+            XQueryVersion.V30 => XQuery30Tokens,
+            _ => XQuery10Tokens,
+        };
         var selected = new List<Qt3Case>();
         var excluded = new List<Qt3Exclusion>();
         var notApplicable = 0;
