@@ -1,4 +1,3 @@
-prod-FunctionDecl/K-FunctionProlog-12b
 prod-FunctionDecl/function-decl-reserved-function-names-002
 prod-FunctionDecl/function-decl-reserved-function-names-004
 prod-FunctionDecl/function-decl-reserved-function-names-006
