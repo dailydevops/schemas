@@ -200,7 +200,7 @@ public class PropertyCopyOfParseTests
     [Test]
     public async Task OtherXsltElement_InAProperty_IsStillMisplaced()
     {
-        var (_, problems) = Parse(null, Xsl("apply-templates", 3, 20, A("select", "a")));
+        var (_, problems) = Parse(null, Xsl("apply-imports", 3, 20));
 
         await Assert.That(problems.Count).IsEqualTo(1);
         await Assert.That(problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);

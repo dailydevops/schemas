@@ -85,9 +85,13 @@ internal sealed class XsltValueOfExecutable : XsltExecutable, IXsltSlotReader, I
         }
 
         using var join = new JoinSink(sink, separator);
+        // Temporary output state: no result document from inside the value (XTDE1480).
+        var documents = frame.ResultDocuments;
+        frame.ResultDocuments = null;
         var status = _select is not null
             ? frame.Run.TryEvaluate(_select, frame.Focus, join)
             : _body!.TryExecute(frame, join);
+        frame.ResultDocuments = documents;
         if (status == QueryStatus.Problem)
         {
             return QueryStatus.Problem;

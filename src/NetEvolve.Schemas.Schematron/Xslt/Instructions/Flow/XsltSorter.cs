@@ -234,6 +234,9 @@ internal static class XsltSorter
 
         var outer = frame.Focus;
         frame.Focus = focus;
+        // Temporary output state: no result document from inside a sort or merge key (XTDE1480).
+        var documents = frame.ResultDocuments;
+        frame.ResultDocuments = null;
         try
         {
             return sort.Body!.TryExecute(frame, buffer);
@@ -241,6 +244,7 @@ internal static class XsltSorter
         finally
         {
             frame.Focus = outer;
+            frame.ResultDocuments = documents;
         }
     }
 

@@ -205,6 +205,56 @@ public class ResultDocumentWriterTests
     }
 
     [Test]
+    public async Task Validate_InACalledNamedTemplate_WritesTheDocument()
+    {
+        var (_, writer) = Run(
+            Schema(
+                "<xsl:call-template name=\"t\"/>",
+                "<xsl:template name=\"t\">" + Document("out.xml") + "</xsl:template>"
+            )
+        );
+
+        _ = await Assert.That(writer.Documents.Count).IsEqualTo(1);
+        _ = await Assert.That(writer.Documents[0].Path).IsEqualTo("out.xml");
+    }
+
+    [Test]
+    public async Task Validate_InAnAppliedTemplateRule_WritesTheDocument()
+    {
+        var (_, writer) = Run(
+            Schema(
+                "<xsl:apply-templates select=\".\"><xsl:with-param name=\"n\" select=\"'out.xml'\"/></xsl:apply-templates>",
+                "<xsl:template match=\"a\"><xsl:param name=\"n\"/>" + Document("{$n}") + "</xsl:template>"
+            )
+        );
+
+        _ = await Assert.That(writer.Documents.Count).IsEqualTo(1);
+        _ = await Assert.That(writer.Documents[0].Path).IsEqualTo("out.xml");
+    }
+
+    [Test]
+    public async Task Build_WithAnUnknownTemplateInAProperty_Fails()
+    {
+        var failure = BuildFailure(Schema("<xsl:call-template name=\"missing\"/>"));
+
+        _ = await Assert.That(failure.Message).Contains("NES3006");
+    }
+
+    [Test]
+    [Arguments("<xsl:value-of>{0}</xsl:value-of>")]
+    [Arguments("<xsl:for-each select=\".\"><xsl:sort>{0}</xsl:sort></xsl:for-each>")]
+    public async Task Validate_InTemporaryOutputState_IsXtde1480(string wrapper)
+    {
+        ArgumentNullException.ThrowIfNull(wrapper);
+        var property = wrapper.Replace("{0}", Document("out.xml"), StringComparison.Ordinal);
+
+        var (result, writer) = Run(Schema(property));
+
+        _ = await Assert.That(Codes(result)).Contains("XTDE1480");
+        _ = await Assert.That(writer.Documents).IsEmpty();
+    }
+
+    [Test]
     public async Task Validate_WithAFailingWriter_ReportsAnError()
     {
         var (result, _) = Run(Schema(Document("out.xml")), failure: new InvalidOperationException("no"));
