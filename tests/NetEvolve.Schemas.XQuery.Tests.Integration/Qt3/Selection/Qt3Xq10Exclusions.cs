@@ -41,6 +41,12 @@ internal static class Qt3Xq10Exclusions
             YearLimit
         ),
         new(
+            "limit-case",
+            "op-subtract-yearMonthDuration-from-dateTime/cbcl-subtract-yearMonthDuration-from-dateTime-002",
+            "the result year has 17 digits and is within the year limit of 17 digits, a documented limitation; the case expects FODT0001 for a smaller implementation-defined range",
+            YearLimit
+        ),
+        new(
             "case",
             "prod-TreatExpr/treat-as-26",
             "the case needs the one-argument fn:string-join of XPath 3.0; XQuery 1.0 has only the two-argument form",

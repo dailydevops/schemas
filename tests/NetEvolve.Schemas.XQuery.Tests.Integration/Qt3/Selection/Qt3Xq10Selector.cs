@@ -79,6 +79,12 @@ internal static partial class Qt3Xq10Selector
                     reasons.Add(Qt3Xq10Exclusions.Find("query", "year of 17 digits").Text);
                 }
 
+                // The year of this case differs from the pattern above, and other cases that use it pass, so it is named by id.
+                if (Qt3Xq10Exclusions.TryFind("limit-case", testCase.Id) is { } limitRule)
+                {
+                    reasons.Add(limitRule.Text);
+                }
+
                 // The case exclusions are about functions that XQuery 1.0 lacks.
                 if (level == XQueryVersion.V10 && Qt3Xq10Exclusions.TryFind("case", testCase.Id) is { } caseRule)
                 {

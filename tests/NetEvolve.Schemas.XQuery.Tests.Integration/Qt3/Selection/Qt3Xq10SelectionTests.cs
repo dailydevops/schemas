@@ -338,6 +338,31 @@ public class Qt3Xq10SelectionTests
     }
 
     [Test]
+    [Arguments(XQueryVersion.V10)]
+    [Arguments(XQueryVersion.V30)]
+    [Arguments(XQueryVersion.V31)]
+    public async Task Select_OverflowCaseWithinTheYearLimit_IsExcludedAtEveryLevel(XQueryVersion level)
+    {
+        using var temp = new TempDirectory();
+        var selection = Qt3Xq10Selector.Select(
+            WriteSuite(
+                temp,
+                (
+                    "op-subtract-yearMonthDuration-from-dateTime",
+                    Dependency("spec", "XQ10+")
+                        + "<test-case name=\"cbcl-subtract-yearMonthDuration-from-dateTime-002\"><test>xs:dateTime('-25252734927766554-05-12T12:59:00') + xs:yearMonthDuration('-P3214267297Y')</test><result><error code=\"FODT0001\"/></result></test-case>"
+                )
+            ),
+            level
+        );
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("17 digits");
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("#889");
+    }
+
+    [Test]
     [Arguments("treat-as-26")]
     [Arguments("treat-as-27")]
     public async Task Select_TreatAsCaseWithOneArgumentStringJoin_IsExcludedAsAnXPath30Function(string name)
