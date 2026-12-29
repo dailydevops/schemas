@@ -445,6 +445,7 @@ internal ref struct XPathLexer
 
                 // Outside a sequence type, a "?" of XPath 3.1 starts a lookup: the next token is its key specifier.
                 _lookupKey = _v31 && !_inType;
+                EndTypeAfterIndicator();
                 return Emit(XPathTokenKind.Question, start, 1, true);
             case '=':
                 if (_v40 && Peek(start + 1) == '!' && Peek(start + 2) == '>')
@@ -461,7 +462,9 @@ internal ref struct XPathLexer
                     ? Emit(XPathTokenKind.Arrow, start, 2, false)
                     : Emit(XPathTokenKind.Equal, start, 1, false);
             case '+':
-                return Emit(XPathTokenKind.Plus, start, 1, _inType && _afterOperand);
+                var indicator = _inType && _afterOperand;
+                EndTypeAfterIndicator();
+                return Emit(XPathTokenKind.Plus, start, 1, indicator);
             case '*':
                 return Star(start);
             default:
@@ -530,7 +533,9 @@ internal ref struct XPathLexer
         if (_afterOperand)
         {
             // A multiplication, or an occurrence indicator while a sequence type is being read.
-            return Emit(XPathTokenKind.Star, start, 1, _inType);
+            var indicator = _inType;
+            EndTypeAfterIndicator();
+            return Emit(XPathTokenKind.Star, start, 1, indicator);
         }
 
         if (Peek(start + 1) == ':')
@@ -543,6 +548,16 @@ internal ref struct XPathLexer
         }
 
         return Emit(XPathTokenKind.Wildcard, start, 1, true);
+    }
+
+    // A sequence type takes at most one occurrence indicator, so one at the level of the type ends it: a following
+    // "*" or "+" is an operator. Inside parentheses the type goes on.
+    private void EndTypeAfterIndicator()
+    {
+        if (_depth == _typeDepth)
+        {
+            _inType = false;
+        }
     }
 
     private readonly XPathTokenKind OperatorKeyword(ReadOnlySpan<char> word) =>

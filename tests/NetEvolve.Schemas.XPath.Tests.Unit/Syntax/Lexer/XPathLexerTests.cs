@@ -47,6 +47,10 @@ public class XPathLexerTests
     )]
     [Arguments("(a instance of xs:integer*) and b", "LeftParen Name Instance Of QName Star RightParen And Name")]
     [Arguments("a instance of xs:integer and b * c", "Name Instance Of QName And Name Star Name")]
+    [Arguments("a instance of xs:integer* * *", "Name Instance Of QName Star Star Wildcard")]
+    [Arguments("a instance of xs:integer+ * *", "Name Instance Of QName Plus Star Wildcard")]
+    [Arguments("a instance of xs:integer? * *", "Name Instance Of QName Question Star Wildcard")]
+    [Arguments("a instance of xs:integer* + *", "Name Instance Of QName Star Plus Wildcard")]
     [Arguments(
         "a[. instance of xs:integer] * if (1) then 2 else 3",
         "Name LeftBracket Dot Instance Of QName RightBracket Star If LeftParen IntegerLiteral RightParen Then IntegerLiteral Else IntegerLiteral"
