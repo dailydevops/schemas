@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Types.StaticTypes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -358,6 +359,19 @@ internal sealed partial class StaticTypeInferrer
 
         return true;
     }
+
+    /// <summary>Gets a value indicating whether a literal argument can never convert to the declared type of a parameter.</summary>
+    /// <param name="environment">The static type environment.</param>
+    /// <param name="literal">The argument expression; any expression that is not a literal gives <see langword="false"/>.</param>
+    /// <param name="declared">The declared parameter type.</param>
+    /// <returns><see langword="true"/> when the literal is a static type error for the parameter (XPTY0004).</returns>
+    internal static bool IsLiteralTypeError(
+        StaticTypeEnvironment environment,
+        Expression literal,
+        SequenceTypeInfo declared
+    ) =>
+        literal is StringLiteral or IntegerLiteral or DecimalLiteral or DoubleLiteral
+        && !CanConvert(new StaticTypeInferrer(environment).Infer(literal), declared.ToStaticType());
 
     private static bool IsFunctionItem(StaticItemType item) =>
         item.Kind is StaticItemKind.Function or StaticItemKind.Map or StaticItemKind.Array;
