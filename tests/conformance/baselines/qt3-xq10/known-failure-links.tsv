@@ -17,7 +17,6 @@ prod-DirElemContent/Constr-cont-nsmode-7	#2799	The direct element and attribute 
 prod-DirElemContent/Constr-cont-nsmode-8	#2799	The direct element and attribute constructors are not implemented yet.
 prod-DirElemContent/K2-DirectConElemContent-35	#2933	Documented deviation (decision of #2933): the default construction mode is implementation-defined and stays strip; the case expects preserve.
 prod-ForClause/ForExprType009	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-NameTest/K2-NameTest-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-1	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-10	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 prod-QuantifiedExpr/K-QuantExprWith-11	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
