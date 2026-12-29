@@ -128,6 +128,7 @@ internal static class PrologProcessor
                 : Construction.Direct.BoundarySpaceMode.Strip
         );
         DirectConstructorSettings.SetCopyNamespaces(staticContext, copyNamespaces);
+        DirectConstructorSettings.SetEmptyGreatest(staticContext, emptyOrder == EmptyOrderMode.Greatest);
         return new PrologResult(
             staticContext,
             new PrologSettings(boundarySpace, construction, ordering, emptyOrder, copyNamespaces, options, warnings)

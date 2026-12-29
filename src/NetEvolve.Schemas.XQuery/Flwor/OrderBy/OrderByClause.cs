@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Flwor.Core;
 
@@ -86,7 +87,7 @@ internal sealed class OrderByClause : FlworCoreClause
             specs[i] = new OrderByStage.Spec(
                 context.Lower(spec.Key),
                 spec.Descending,
-                spec.EmptyGreatest ?? OrderByDefaults.EmptyGreatest,
+                spec.EmptyGreatest ?? DirectConstructorSettings.GetEmptyGreatest(context.StaticContext),
                 ResolveCollation(context, spec)
             );
         }
