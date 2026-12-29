@@ -1,4 +1,3 @@
-misc-HigherOrderFunctions/function-item-5
 misc-HigherOrderFunctions/hof-011
 misc-HigherOrderFunctions/hof-012
 misc-HigherOrderFunctions/hof-013
