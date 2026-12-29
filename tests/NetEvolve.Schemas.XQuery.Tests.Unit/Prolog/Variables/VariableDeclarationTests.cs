@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
@@ -104,6 +105,43 @@ public class VariableDeclarationTests
     [Arguments("declare variable $a := (1, for $i in (1, 2) return $a); 1")]
     public async Task VariableThatDependsOnItself_IsAnXQST0054(string query) =>
         await Assert.That(Run(query)).IsEqualTo((string.Empty, "XQST0054"));
+
+    [Test]
+    [Arguments("declare variable $v := local:f(); declare function local:f() { $v }; 1")]
+    [Arguments(
+        "declare variable $v := local:f(); declare function local:f() { local:g($v) }; declare function local:g($a) { 1 }; true()"
+    )]
+    [Arguments(
+        "declare variable $v := local:f(); declare function local:f() { local:g() }; declare function local:g() { local:f(), $v }; 1"
+    )]
+    [Arguments(
+        "declare variable $v := local:f(); declare variable $w := local:g(); declare function local:f() { $w }; declare function local:g() { $v }; 1"
+    )]
+    public async Task VariableThatDependsOnItselfThroughAFunction_IsAnXQST0054(string query) =>
+        await Assert.That(Run(query)).IsEqualTo((string.Empty, "XQST0054"));
+
+    [Test]
+    [Arguments("declare variable $v := local:f(1); declare function local:f($v) { $v }; $v")]
+    [Arguments("declare variable $v := local:f(); declare function local:f() { let $v := 1 return $v }; $v")]
+    [Arguments(
+        "declare variable $v := local:f(2); declare function local:f($n) { if ($n eq 1) then 1 else local:f($n - 1) }; $v"
+    )]
+    [Arguments("declare variable $v := 1; declare function local:f() { $v }; declare variable $w := local:f(); $w")]
+    public async Task FunctionThatDoesNotLeadBackToTheVariable_IsNoCycle(string query) =>
+        await Assert.That(Run(query)).IsEqualTo(("1", string.Empty));
+
+    [Test]
+    public async Task CycleThroughAFunction_InXQuery30_IsNoStaticError() =>
+        await Assert
+            .That(
+                XQueryCompiler
+                    .TryCompile(
+                        "declare variable $v := local:f(); declare function local:f() { $v }; 1",
+                        version: XQueryVersion.V30
+                    )
+                    .Success
+            )
+            .IsTrue();
 
     [Test]
     public async Task Initializer_ThatBindsItsOwnName_IsNoSelfReference() =>

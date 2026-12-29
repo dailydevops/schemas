@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XQuery.Prolog.Variables;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
@@ -38,6 +39,9 @@ internal sealed class GlobalVariable
 
     /// <summary>Gets the host slot that a reference to the variable reads.</summary>
     public int Slot => GlobalVariables.SlotBase + SlotOffset + Index;
+
+    /// <summary>Gets the host variable slots and the functions that the initializing expression reads.</summary>
+    public HashSet<object> References { get; } = [];
 
     /// <summary>Gets the matcher of the declared type, <see langword="null"/> when the declaration has none.</summary>
     public SequenceTypeMatcher? Type { get; internal set; }

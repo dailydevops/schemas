@@ -46,8 +46,3 @@ prod-QuantifiedExpr/quantexpr-65	#2793	The FLWOR clauses for, let, where, return
 prod-VarDecl.external/extvardeclwithouttype-24	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl.external/extvardeclwithtype-24	#2801	The global and external variable declarations are not implemented yet.
 prod-VarDecl/K-InternalVariablesWith-15a	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-17	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K2-InternalVariablesWithout-1	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K2-InternalVariablesWithout-6	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K2-InternalVariablesWithout-7	#2801	The global and external variable declarations are not implemented yet.
-prod-VarDecl/K2-InternalVariablesWithout-8	#2801	The global and external variable declarations are not implemented yet.

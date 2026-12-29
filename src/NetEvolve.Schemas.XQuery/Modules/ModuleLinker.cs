@@ -95,6 +95,7 @@ internal sealed class ModuleLinker
             var context = Linked(unit);
             var globals = GlobalVariables.Compile(unit.Variables, unit.Source, context, registry, imported);
             unit.Functions?.CompileBodies(unit.Variables, unit.Source, context, registry, imported, hostNames);
+            GlobalVariables.CheckCycles(unit.Variables, context);
             hostScope ??= unit.Functions;
             bodyContext ??= globals.BodyContext;
             parts.Add(globals);

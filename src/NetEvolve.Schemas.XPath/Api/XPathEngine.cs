@@ -227,6 +227,7 @@ internal static class XPathEngine
 
         var arity = node.Arguments.Count;
         var function = named ?? FunctionItemLowerings.Resolve(node.Name, arity, node.Location, context, activeHost);
+        context.References?.Add(function);
 
         // A placeholder makes the call a partial function application: the result is a function item (XPath 3.0, 3.1.8).
         if (FunctionItemLowerings.HasPlaceholder(node.Arguments))

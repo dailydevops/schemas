@@ -24,6 +24,7 @@ internal static class ExpressionCompiler
     /// <param name="diagnostic">The diagnostic, <see langword="default"/> on success.</param>
     /// <param name="limits">The limits the lowering recurses under; <see langword="null"/> for <see cref="XPathLimits.Default"/>.</param>
     /// <param name="optimizations">The rewrites applied to each lowered node; none by default.</param>
+    /// <param name="references">Receives the host variable slots and the functions that the tree reads; <see langword="null"/> collects nothing.</param>
     /// <returns><see langword="true"/> when the tree compiled; a tree deeper than <see cref="XPathLimits.MaxRecursionDepth"/> does not.</returns>
     public static bool TryCompile(
         Expression syntax,
@@ -33,7 +34,8 @@ internal static class ExpressionCompiler
         out CompiledExpression? compiled,
         out XPathDiagnostic diagnostic,
         XPathLimits? limits = null,
-        XPathOptimizations optimizations = XPathOptimizations.None
+        XPathOptimizations optimizations = XPathOptimizations.None,
+        ICollection<object>? references = null
     )
     {
         ArgumentNullException.ThrowIfNull(syntax);
@@ -67,6 +69,7 @@ internal static class ExpressionCompiler
             }
 
             var lowering = LoweringContext.Rent(context, registry, limits, optimizations);
+            lowering.References = references;
             try
             {
                 var root = lowering.Lower(syntax);

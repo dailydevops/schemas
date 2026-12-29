@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Compilation;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation.Optimization;
 using NetEvolve.Schemas.XPath.Context;
@@ -20,6 +21,7 @@ internal static class HostCompilation
     /// <param name="context">The static context.</param>
     /// <param name="registry">The lowerings, usually <see cref="XPathEngine.CreateRegistry"/> plus the host's own.</param>
     /// <param name="optimizations">The rewrites of the optimization stage; every rewrite by default.</param>
+    /// <param name="references">Receives the host variable slots and the functions that the tree reads; <see langword="null"/> collects nothing.</param>
     /// <returns>The compiled expression, or the diagnostic.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     public static XPathCompileResult TryCompile(
@@ -27,7 +29,8 @@ internal static class HostCompilation
         string source,
         XPathStaticContext context,
         LoweringRegistry registry,
-        XPathOptimizations optimizations = XPathOptimizations.All
+        XPathOptimizations optimizations = XPathOptimizations.All,
+        ICollection<object>? references = null
     )
     {
         ArgumentNullException.ThrowIfNull(syntax);
@@ -43,7 +46,8 @@ internal static class HostCompilation
             out var compiled,
             out var diagnostic,
             context.HasRecursionDepth ? XPathLimits.Default.WithMaxRecursionDepth(context.MaxRecursionDepth) : null,
-            optimizations
+            optimizations,
+            references
         )
             ? new XPathCompileResult(new XPathExpression(compiled!, context.UnboundedTemporal), default)
             : new XPathCompileResult(null, diagnostic);
