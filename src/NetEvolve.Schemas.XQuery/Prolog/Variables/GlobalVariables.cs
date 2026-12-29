@@ -312,7 +312,8 @@ internal sealed class GlobalVariables
         }
     }
 
-    // A variable that is not in scope is XPST0008, unless the declaration it names is the variable itself or depends on it: that is a cycle (XQST0054).
+    // A variable that is not in scope is XPST0008, the variable itself included (XQuery 1.0, section 4.14), unless the declaration it names depends on the
+    // variable: that is a cycle (XQST0054).
     /// <summary>Joins the variables of the modules of a program: the run of an evaluation computes them all from one table.</summary>
     /// <param name="parts">The variables of each module in slot order, the main module first.</param>
     /// <param name="bodyContext">The static context of the body of the main module.</param>
@@ -350,12 +351,12 @@ internal sealed class GlobalVariables
 
         foreach (var other in variables)
         {
-            if (other.Index < variable.Index || other.Name != expanded)
+            if (other.Index <= variable.Index || other.Name != expanded)
             {
                 continue;
             }
 
-            if (other.Index == variable.Index || DependsOn(other, variable, variables, context, []))
+            if (DependsOn(other, variable, variables, context, []))
             {
                 return XQueryErrors.CreateDiagnostic(
                     "XQST0054",

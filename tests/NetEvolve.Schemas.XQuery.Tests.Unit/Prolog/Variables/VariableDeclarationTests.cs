@@ -101,10 +101,11 @@ public class VariableDeclarationTests
 
     [Test]
     [Arguments("declare variable $a := $a; 1")]
+    [Arguments("declare variable $var1 := $var1; true()")]
     [Arguments("declare variable $a := $a + 1; $a")]
     [Arguments("declare variable $a := (1, for $i in (1, 2) return $a); 1")]
-    public async Task VariableThatDependsOnItself_IsAnXQST0054(string query) =>
-        await Assert.That(Run(query)).IsEqualTo((string.Empty, "XQST0054"));
+    public async Task VariableThatReferencesItselfInItsInitializer_IsAnXPST0008(string query) =>
+        await Assert.That(Run(query)).IsEqualTo((string.Empty, "XPST0008"));
 
     [Test]
     [Arguments("declare variable $v := local:f(); declare function local:f() { $v }; 1")]
