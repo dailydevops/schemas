@@ -12,6 +12,8 @@ public class ErrorCatalogTests
     [Arguments("XQST0090", XPathErrorKind.Static)]
     [Arguments("XQDY0025", XPathErrorKind.Dynamic)]
     [Arguments("XQDY0044", XPathErrorKind.Dynamic)]
+    [Arguments("XQDY0101", XPathErrorKind.Dynamic)]
+    [Arguments("XQDY0102", XPathErrorKind.Dynamic)]
     [Arguments("XQTY0024", XPathErrorKind.Type)]
     [Arguments("XQTY0030", XPathErrorKind.Type)]
     public async Task CreateDiagnostic_CataloguedCode_CarriesTheCodeAndTheKindOfItsFamily(
