@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
 
@@ -89,6 +90,31 @@ public class FunctionDeclarationTests
     [Arguments("declare default function namespace \"urn:synthetic\"; declare function f() { 3 }; f()", "3")]
     public async Task Call_OfAnUnprefixedName_UsesTheDefaultFunctionNamespace(string query, string expected) =>
         await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("xs:QName", "xs:untypedAtomic(\"xml:space\")", XQueryVersion.V10, "XPTY0004")]
+    [Arguments("xs:QName", "xs:untypedAtomic(\"xml:space\")", XQueryVersion.V30, "XPTY0117")]
+    [Arguments("xs:QName", "xs:untypedAtomic(\"xml:space\")", XQueryVersion.V31, "XPTY0117")]
+    [Arguments("xs:QName?", "<e>local</e>", XQueryVersion.V10, "XPTY0004")]
+    [Arguments("xs:NOTATION", "<e>local</e>", XQueryVersion.V31, "XPTY0117")]
+    public async Task Call_WithAnUntypedArgumentForANamespaceSensitiveType_RaisesATypeError(
+        string type,
+        string argument,
+        XQueryVersion version,
+        string expected
+    )
+    {
+        var compiled = XQueryCompiler.TryCompile(
+            $"declare function local:f($q as {type}) {{ $q }}; local:f({argument})",
+            version: version
+        );
+        await Assert.That(compiled.Success).IsTrue();
+        using var context = new XPathEvaluationContext();
+
+        var failure = Assert.Throws<XPathException>(() => _ = compiled.Program!.Evaluate(context));
+
+        await Assert.That(LocalCode(failure.Diagnostic.Code)).IsEqualTo(expected);
+    }
 
     [Test]
     public async Task Call_OverloadedByArity_PicksTheFunctionOfTheNumberOfArguments() =>

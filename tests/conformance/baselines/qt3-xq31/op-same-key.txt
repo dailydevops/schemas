@@ -8,4 +8,3 @@ op-same-key/same-key-017
 op-same-key/same-key-018
 op-same-key/same-key-019
 op-same-key/same-key-020
-op-same-key/same-key-024

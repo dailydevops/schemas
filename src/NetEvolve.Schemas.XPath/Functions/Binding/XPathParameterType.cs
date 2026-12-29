@@ -42,6 +42,7 @@ internal readonly struct XPathParameterType
         AtomicTypeId = AtomicTypeOf(itemType);
         Matcher = null;
         UserCast = null;
+        UntypedError = null;
     }
 
     private XPathParameterType(
@@ -50,9 +51,11 @@ internal readonly struct XPathParameterType
         XdmTypeId atomicType,
         SequenceTypeMatcher? matcher,
         UserAtomicCast? userCast = null,
-        bool rejectsJNode = false
+        bool rejectsJNode = false,
+        XPathErrorCode? untypedError = null
     )
     {
+        UntypedError = untypedError;
         RejectsJNode = rejectsJNode;
         ItemType = itemType;
         Occurrence = occurrence;
@@ -75,6 +78,13 @@ internal readonly struct XPathParameterType
 
     /// <summary>Gets the cast to the user-defined atomic type of a schema provider that the parameter names; <see langword="null"/> for every other type.</summary>
     internal UserAtomicCast? UserCast { get; }
+
+    /// <summary>
+    /// Gets the type error of an <c>xs:untypedAtomic</c> argument when the expected type is namespace-sensitive (<c>xs:QName</c>,
+    /// <c>xs:NOTATION</c>, or derived from one), which the function conversion rules never cast to: XPTY0004 up to XPath 2.0 and XQuery
+    /// 1.0, XPTY0117 later; <see langword="null"/> for every other type.
+    /// </summary>
+    internal XPathErrorCode? UntypedError { get; }
 
     /// <summary>Gets a value indicating whether an argument that is a JNode is an error instead of being atomized: the key of a map (decision 4 of #3011).</summary>
     internal bool RejectsJNode { get; }
@@ -154,7 +164,10 @@ internal readonly struct XPathParameterType
                     occurrence,
                     atomic,
                     null,
-                    userCast
+                    userCast,
+                    untypedError: !IsNamespaceSensitive(atomic) ? null
+                        : original.Version < XPathVersion.V30 ? XPathErrorCodes.XPTY0004
+                        : XPathErrorCodes.XPTY0117
                 );
             default:
                 // A kind test, or empty-sequence() with no item type: the matcher binds both and checks the occurrence itself.
@@ -162,6 +175,12 @@ internal readonly struct XPathParameterType
                 var indicator = syntax.ItemType is null ? Occurrence.ZeroOrOne : occurrence;
                 return new(XPathItemType.Other, indicator, default, matcher);
         }
+    }
+
+    private static bool IsNamespaceSensitive(XdmTypeId type)
+    {
+        var builtIn = type.Value >= XdmUserTypes.FirstHandle ? XdmUserTypes.BuiltInAncestor(type) : type;
+        return builtIn == XdmTypes.Get("QName") || builtIn == XdmTypes.Get("NOTATION");
     }
 
     private static XdmTypeId AtomicTypeOf(XPathItemType itemType) =>

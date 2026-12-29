@@ -36,7 +36,7 @@ internal static class FunctionConversion
     /// <param name="limits">The limits that bound the nesting of arrays to atomize; the defaults when <see langword="null"/>.</param>
     /// <param name="context">The evaluation context of the initial values and constraints of a labeled record type, <see langword="null"/> for none.</param>
     /// <returns>The converted argument; the argument itself when nothing changes.</returns>
-    /// <exception cref="XPathException">The argument does not match the type (XPTY0004), or an <c>xs:untypedAtomic</c> value cannot be cast (FORG0001, FOCA0001, FOCA0003).</exception>
+    /// <exception cref="XPathException">The argument does not match the type (XPTY0004), an <c>xs:untypedAtomic</c> value is expected to be a namespace-sensitive type (XPTY0004, XPTY0117 from XPath 3.0), or it cannot be cast (FORG0001, FOCA0001, FOCA0003).</exception>
     public static XdmSequence Convert(
         in XdmSequence argument,
         XPathParameterType type,
@@ -185,6 +185,11 @@ internal static class FunctionConversion
             if (itemType == XPathItemType.UntypedAtomic)
             {
                 return item;
+            }
+
+            if (target.UntypedError is { } error)
+            {
+                throw XPathErrors.Exception(error);
             }
 
             _ = item.TryGetUntypedAtomic(out var lexical);

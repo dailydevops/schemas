@@ -1,8 +1,3 @@
-prod-CastExpr/CastAs675a
-prod-CastExpr/CastAsNamespaceSensitiveType-1
-prod-CastExpr/CastAsNamespaceSensitiveType-2
-prod-CastExpr/CastAsNamespaceSensitiveType-4
-prod-CastExpr/CastAsNamespaceSensitiveType-5
 prod-CastExpr/K-SeqExprCast-4a
 prod-CastExpr/K-SeqExprCast-5a
 prod-CastExpr/K-SeqExprCast-7a
