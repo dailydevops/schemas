@@ -5,7 +5,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
+using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming;
 using NetEvolve.Schemas.Testing.Fakes;
+using NetEvolve.Schemas.XPath.Api;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
@@ -72,6 +75,16 @@ public class StreamingModeTests
     )]
     [Arguments("<xsl:variable name=\"n\" select=\"count(list/i)\"/><xsl:sequence select=\"$n\"/>")]
     [Arguments("<xsl:element name=\"a\"><xsl:attribute name=\"n\" select=\"count(list/i)\"/></xsl:element>")]
+    [Arguments("<xsl:text>x</xsl:text><!-- note --><a>plain</a>")]
+    [Arguments("<x:a xmlns:x=\"urn:x\" n=\"{{literal}}\"/>")]
+    [Arguments("<xsl:value-of><xsl:sequence select=\"count(list/i)\"/></xsl:value-of>")]
+    [Arguments("<xsl:variable name=\"v\"><a/></xsl:variable>")]
+    [Arguments("<xsl:comment>note</xsl:comment><xsl:processing-instruction name=\"p\" select=\"1\"/>")]
+    [Arguments("<xsl:namespace name=\"p\" select=\"'urn:p'\"/>")]
+    [Arguments("<xsl:choose><!-- note --><xsl:when test=\"true()\"><a/></xsl:when></xsl:choose>")]
+    [Arguments(
+        "<xsl:iterate select=\"list/i\"><xsl:on-completion><a/></xsl:on-completion><xsl:break select=\"1\"/></xsl:iterate>"
+    )]
     public async Task Strict_StreamableBody_Compiles(string body)
     {
         ArgumentNullException.ThrowIfNull(body);
@@ -96,6 +109,12 @@ public class StreamingModeTests
     [Arguments("<xsl:for-each-group select=\"list/i\" group-adjacent=\"@n\"><a/></xsl:for-each-group>")]
     [Arguments("<xsl:apply-templates select=\"list\"/>")]
     [Arguments("<a xsl:expand-text=\"yes\">{list}</a>")]
+    [Arguments("<a>{list}</a>")]
+    [Arguments("<a n=\"}\"/>")]
+    [Arguments("<xsl:copy-of select=\"list\" validation=\"strip\"/>")]
+    [Arguments("<xsl:for-each select=\"reverse(list/i)\"><a/></xsl:for-each>")]
+    [Arguments("<xsl:for-each select=\"list/i\"><xsl:sequence select=\"reverse(.)\"/></xsl:for-each>")]
+    [Arguments("<xsl:choose><xsl:when test=\"true()\"/><xsl:sequence select=\"1\"/></xsl:choose>")]
     public async Task Strict_BodyOutsideTheSubset_IsXTSE3430(string body)
     {
         ArgumentNullException.ThrowIfNull(body);
@@ -140,6 +159,7 @@ public class StreamingModeTests
     [Arguments("<xsl:accumulator-rule match=\"i\" select=\"count(x)\"/>", "0")]
     [Arguments("<xsl:accumulator-rule match=\"i\"><xsl:sequence select=\"string(.)\"/></xsl:accumulator-rule>", "0")]
     [Arguments("<xsl:accumulator-rule match=\"i\" select=\"1\"/>", "count(.//i)")]
+    [Arguments("<xsl:accumulator-rule match=\"i\" capture=\"yes\" select=\"1\"/>", "0")]
     public async Task Strict_AccumulatorThatReadsBeyondItsNode_IsXTSE3430(string rule, string initial)
     {
         var failure = Capture(() => _ = Builder(Accumulator(rule, initial), SchematronStreamingMode.Strict).BuildNow());
@@ -170,5 +190,61 @@ public class StreamingModeTests
         var validator = Builder(function, SchematronStreamingMode.Strict).BuildNow();
 
         await Assert.That(validator).IsNotNull();
+    }
+
+    [Test]
+    [Arguments("xslt3", "true", true)]
+    [Arguments("xslt3", "1", true)]
+    [Arguments("xslt3", "no", false)]
+    [Arguments("xslt2", "yes", false)]
+    public async Task Strict_ChecksOnlyStreamableConstructsOfXslt3(string binding, string streamable, bool fails)
+    {
+        var accumulator =
+            $"<xsl:accumulator name=\"c\" initial-value=\"0\" streamable=\"{streamable}\">"
+            + "<xsl:accumulator-rule match=\"i\" select=\"$value + number(.)\"/></xsl:accumulator>";
+        var schema = Wrap(
+            accumulator
+                + "<pattern id=\"p\"><rule context=\"doc\"><assert test=\"true()\">Failed.</assert></rule></pattern>",
+            $" queryBinding=\"{binding}\" schematronEdition=\"2025\" {Xsl}"
+        );
+        var codes = Array.Empty<string?>();
+
+        try
+        {
+            _ = SchemaValidator
+                .ForSchematron(
+                    schema.AsSpan(),
+                    SchemaSystemId,
+                    new SchematronCompileOptions { Streaming = SchematronStreamingMode.Strict }
+                )
+                .BuildNow();
+        }
+        catch (SchemaCompilationException exception)
+        {
+            codes = exception.Issues.Select(i => i.Constraint).ToArray();
+        }
+
+        await Assert.That(codes.Contains("XTSE3430")).IsEqualTo(fails);
+    }
+
+    [Test]
+    public async Task StrictRegistry_WrapsTheStreamingInstructions()
+    {
+        var inner = XsltRegistryCatalog.Shared.Default;
+        var registry = new XsltStrictStreamingRegistry(inner);
+        var name = new XPathQName("http://www.w3.org/1999/XSL/Transform", "source-document");
+        var unknown = new XPathQName("urn:x", "unknown");
+
+        var found = registry.TryGet(in name, out var instruction);
+        var missing = registry.TryGet(in unknown, out _);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(found).IsTrue();
+            await Assert.That(missing).IsFalse();
+            await Assert.That(instruction.Name).IsEqualTo(name);
+            await Assert.That(instruction.Position.ToString()).IsNotEmpty();
+            await Assert.That(registry.IsAvailable(in name)).IsEqualTo(inner.IsAvailable(in name));
+        }
     }
 }
