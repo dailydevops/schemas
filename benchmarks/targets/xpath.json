@@ -15,7 +15,7 @@
     "name": "XPathBooleanBenchmarks.EvaluateThenReduce",
     "meanNs": 72207.1,
     "allocatedBytes": 11674,
-    "baselineRatio": 10.0
+    "baselineRatio": 8.62
   },
   {
     "name": "XPathNotBooleanBenchmarks.EvaluateNotAndBoolean",
@@ -25,8 +25,8 @@
   {
     "name": "XPathComparisonBenchmarks.EvaluateComparisons",
     "meanNs": 42327,
-    "allocatedBytes": 5680,
-    "baselineRatio": 1.84
+    "allocatedBytes": 2711,
+    "baselineRatio": 1.12
   },
   {
     "name": "XPathComparisonExtendedBenchmarks.EvaluateExtended",
@@ -67,7 +67,7 @@
     "name": "XPathCompileBenchmarks.CompileCompatible",
     "meanNs": 10665,
     "allocatedBytes": 11947,
-    "baselineRatio": 3.04
+    "baselineRatio": 2.79
   },
   {
     "name": "XPathCompileExtendedBenchmarks.CompileExtended",
@@ -100,7 +100,7 @@
     "name": "XPathPredicateBenchmarks.EvaluatePredicates",
     "meanNs": 52800,
     "allocatedBytes": 3273,
-    "baselineRatio": 1.34
+    "baselineRatio": 0.75
   },
   {
     "name": "XPathPositionalRangeBenchmarks.EvaluatePositionalRanges",
