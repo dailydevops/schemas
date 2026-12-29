@@ -7,6 +7,11 @@
     <ProjectReference Include="../../src/NetEvolve.Schemas.Schematron/NetEvolve.Schemas.Schematron.csproj" SetTargetFramework="$(LibraryLegTargetFramework)" />
     <ProjectReference Include="../NetEvolve.Schemas.Conformance/NetEvolve.Schemas.Conformance.csproj" />
   </ItemGroup>
+  <!-- The memory test of the streaming benchmark uses the same generator and schema as the benchmark; both are plain BCL code. -->
+  <ItemGroup>
+    <Compile Include="../../benchmarks/NetEvolve.Schemas.Benchmarks/Schematron/Streaming/GeneratedListStream.cs" LinkBase="Benchmarks/Streaming" />
+    <Compile Include="../../benchmarks/NetEvolve.Schemas.Benchmarks/Schematron/Streaming/StreamingBenchmarkInput.cs" LinkBase="Benchmarks/Streaming" />
+  </ItemGroup>
   <!-- The registration tests build a real container (#1054). -->
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
