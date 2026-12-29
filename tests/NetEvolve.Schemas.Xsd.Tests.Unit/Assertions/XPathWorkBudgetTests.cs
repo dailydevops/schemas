@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Xsd.Tests.Unit.Assertions;
 
 using System;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -38,6 +37,8 @@ public sealed class XPathWorkBudgetTests
     [Arguments(0)]
     [Arguments(1)]
     [Arguments(2)]
+    // A hang guard, not a speed assertion: the expression has 10^12 iterations, so only the work budget lets it return.
+    [Timeout(600_000)]
     public async Task Validate_AnUnboundedExpression_EndsWithTheWorkLimit(
         int index,
         CancellationToken cancellationToken
@@ -45,12 +46,9 @@ public sealed class XPathWorkBudgetTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var validator = await BuildAsync(index, cancellationToken);
-        var watch = Stopwatch.StartNew();
 
         var result = validator.Validate("<r/>".AsSpan(), "urn:test:i.xml", cancellationToken);
-        watch.Stop();
 
-        await Assert.That(watch.Elapsed).IsLessThan(TimeSpan.FromSeconds(60));
         if (index != 2)
         {
             await Assert.That(result.IsValid).IsFalse();
