@@ -715,4 +715,90 @@ public class StreamedGroupingTests
 
         await Assert.That(Run(declarations, SchematronStreamingMode.Fallback, A, B)).IsEqualTo(expected);
     }
+
+    [Test]
+    [Arguments(
+        "<xsl:for-each-group select=\"list/i[number(@n) idiv 0 = 1]\" group-adjacent=\"@g\"><g/></xsl:for-each-group>"
+    )]
+    [Arguments("<xsl:for-each-group select=\"list/i\" group-adjacent=\"number(@n) idiv 0\"><g/></xsl:for-each-group>")]
+    [Arguments(
+        "<xsl:for-each-group select=\"list/i\" group-starting-with=\"i[number(@n) idiv 0 = 1]\"><g/></xsl:for-each-group>"
+    )]
+    [Arguments(
+        "<xsl:for-each-group select=\"list/i\" group-ending-with=\"i[number(@n) idiv 0 = 1]\"><g/></xsl:for-each-group>"
+    )]
+    [Arguments(
+        "<xsl:fork><xsl:for-each-group select=\"list/i\" group-adjacent=\"number(@n) idiv 0\"><g/></xsl:for-each-group></xsl:fork>"
+    )]
+    [Arguments(
+        "<xsl:fork><xsl:sequence select=\"sum(list/i/@g)\"/><xsl:sequence select=\"count(list/i)\"/></xsl:fork>"
+    )]
+    public async Task DynamicError_HasTheCodeOfTheTree(string body)
+    {
+        var expected = Constraints(Source(body), SchematronStreamingMode.Off);
+
+        await Assert.That(expected).IsNotEmpty();
+        await Assert.That(Constraints(Source(body), SchematronStreamingMode.Fallback)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments(
+        "for-each-source=\"('a.xml', 'b.xml')\" select=\"list/i[number(@n) idiv 0 = 1]\" streamable=\"yes\"",
+        "@n",
+        "<m/>"
+    )]
+    [Arguments(
+        "for-each-source=\"('a.xml', 'b.xml')\" select=\"list/i\" streamable=\"yes\"",
+        "number(@n) idiv 0",
+        "<m/>"
+    )]
+    [Arguments(
+        "for-each-source=\"('a.xml', 'b.xml')\" select=\"list/i\" streamable=\"yes\"",
+        "@n",
+        "<xsl:sequence select=\"1 idiv 0\"/>"
+    )]
+    [Arguments("for-each-source=\"string(1 idiv 0)\" select=\"list/i\" streamable=\"yes\"", "@n", "<m/>")]
+    [Arguments("for-each-source=\"'a.xml#part'\" select=\"list/i\" streamable=\"yes\"", "@n", "<m/>")]
+    [Arguments("for-each-source=\"'a.xml'\" select=\"list/i\" streamable=\"yes\"", "(@n, @s)", "<m/>")]
+    public async Task Merge_DynamicError_HasTheCodeOfTheTree(string source, string key, string action)
+    {
+        var declarations = Merge(source, $"<xsl:merge-key select=\"{key}\"/>", action);
+        var expected = Constraints(declarations, SchematronStreamingMode.Off);
+
+        await Assert.That(Constraints(declarations, SchematronStreamingMode.Fallback)).IsEqualTo(expected);
+    }
+
+    // Constructs that strict streaming rejects, and the other modes evaluate on a tree.
+    [Test]
+    [Arguments("<a/><xsl:for-each-group select=\"list/i\" group-adjacent=\"@g\"><g/></xsl:for-each-group>")]
+    [Arguments("<a/><xsl:fork><xsl:sequence select=\"count(list/i)\"/></xsl:fork>")]
+    [Arguments("<xsl:fork xpath-default-namespace=\"urn:x\"><xsl:sequence select=\"count(list/i)\"/></xsl:fork>")]
+    [Arguments("<xsl:fork/>")]
+    [Arguments("<xsl:fork><xsl:value-of select=\"count(list/i)\"/></xsl:fork>")]
+    [Arguments("<xsl:for-each-group select=\"list/i\" group-adjacent=\"string(.)\"><g/></xsl:for-each-group>")]
+    [Arguments("<xsl:for-each-group select=\".//i\" group-adjacent=\"@g\"><g/></xsl:for-each-group>")]
+    [Arguments(
+        "<xsl:for-each-group select=\"list/i\" group-adjacent=\"@g\" group-starting-with=\"i\"><g/></xsl:for-each-group>"
+    )]
+    [Arguments("<xsl:for-each-group select=\"list/i\" group-starting-with=\"i[2]\"><g/></xsl:for-each-group>")]
+    [Arguments(
+        "<xsl:for-each-group select=\"list/i\" group-adjacent=\"@g\"><xsl:apply-templates select=\"current-group()\"/></xsl:for-each-group>"
+    )]
+    [Arguments(
+        "<xsl:for-each-group select=\"list/i\" group-adjacent=\"@g\"><xsl:iterate select=\"current-group()\"><xsl:on-completion select=\".\"/></xsl:iterate></xsl:for-each-group>"
+    )]
+    [Arguments("<xsl:apply-templates select=\".//i\"/>")]
+    [Arguments("<xsl:apply-templates select=\"reverse(list)\"/>")]
+    public async Task Strict_OutsideTheSubset_IsXTSE3430(string body) =>
+        await Assert.That(StrictCodes(Source(body))).Contains("XTSE3430");
+
+    [Test]
+    [Arguments("<xsl:merge-key select=\"@n\"><a/></xsl:merge-key>", "<m/>")]
+    [Arguments("<xsl:merge-key>text</xsl:merge-key>", "<m/>")]
+    [Arguments("<xsl:merge-key select=\"position()\"/>", "<m/>")]
+    [Arguments("<xsl:merge-key select=\"@n\" order=\"{'ascending'}\"/>", "<m/>")]
+    [Arguments("text<xsl:merge-key select=\"@n\"/>", "<m/>")]
+    [Arguments("<xsl:merge-key select=\"@n\"/>", "<m n=\"{accumulator-before('c')}\"/>")]
+    public async Task Strict_MergeOutsideTheSubset_IsXTSE3430(string key, string action) =>
+        await Assert.That(StrictCodes(Merge(key: key, action: action))).Contains("XTSE3430");
 }
