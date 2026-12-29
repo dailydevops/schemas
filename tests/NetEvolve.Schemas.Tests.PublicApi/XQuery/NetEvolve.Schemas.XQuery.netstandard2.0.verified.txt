@@ -1,1 +1,96 @@
-﻿
+﻿namespace NetEvolve.Schemas.XQuery.Api
+{
+    public interface IXQueryModuleResolver
+    {
+        bool TryResolve(string targetNamespace, string? locationHint, System.Threading.CancellationToken cancellationToken, out string? moduleSource);
+    }
+    public readonly struct XQueryCompileResult : System.IEquatable<NetEvolve.Schemas.XQuery.Api.XQueryCompileResult>
+    {
+        public NetEvolve.Schemas.XPath.Errors.XPathDiagnostic Diagnostic { get; }
+        public NetEvolve.Schemas.XQuery.Api.XQueryExpression? Expression { get; }
+        public bool Success { get; }
+        public bool Equals(NetEvolve.Schemas.XQuery.Api.XQueryCompileResult other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public static bool operator !=(NetEvolve.Schemas.XQuery.Api.XQueryCompileResult left, NetEvolve.Schemas.XQuery.Api.XQueryCompileResult right) { }
+        public static bool operator ==(NetEvolve.Schemas.XQuery.Api.XQueryCompileResult left, NetEvolve.Schemas.XQuery.Api.XQueryCompileResult right) { }
+    }
+    public sealed class XQueryEvaluationContext : System.IDisposable
+    {
+        public XQueryEvaluationContext() { }
+        public bool AllowExternalEntities { get; set; }
+        public System.Collections.Generic.IDictionary<string, System.Collections.Generic.IReadOnlyList<string>> AvailableCollections { get; }
+        public System.Threading.CancellationToken CancellationToken { get; set; }
+        public string? DefaultCollection { get; set; }
+        public int MaxExternalResources { get; set; }
+        public int MaxRecursionDepth { get; set; }
+        public NetEvolve.Schemas.XPath.Abstractions.IXPathResourceResolver? ResourceResolver { get; set; }
+        public NetEvolve.Schemas.XPath.Context.XPathVariables Variables { get; }
+        public NetEvolve.Schemas.XPath.Limits.XPathWorkBudget? WorkBudget { get; set; }
+        public void Dispose() { }
+        public void Reset() { }
+        public void SetContextItem(in NetEvolve.Schemas.XPath.Xdm.Values.XdmItem item, int position = 1, int size = 1) { }
+    }
+    public sealed class XQueryException : System.Exception
+    {
+        public XQueryException() { }
+        public XQueryException(NetEvolve.Schemas.XPath.Errors.XPathDiagnostic diagnostic) { }
+        public XQueryException(string message) { }
+        public XQueryException(string message, System.Exception innerException) { }
+        public string Code { get; }
+        public NetEvolve.Schemas.XPath.Errors.XPathDiagnostic Diagnostic { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence? ErrorObject { get; }
+    }
+    public sealed class XQueryExpression
+    {
+        public string Source { get; }
+        public NetEvolve.Schemas.XQuery.Api.XQueryVersion Version { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence Evaluate(NetEvolve.Schemas.XQuery.Api.XQueryEvaluationContext context) { }
+        public NetEvolve.Schemas.XQuery.Api.XQueryResult TryEvaluate(NetEvolve.Schemas.XQuery.Api.XQueryEvaluationContext context) { }
+        public static NetEvolve.Schemas.XQuery.Api.XQueryExpression Compile(string query, NetEvolve.Schemas.XQuery.Api.XQueryStaticContext? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public static NetEvolve.Schemas.XQuery.Api.XQueryCompileResult TryCompile(string query, NetEvolve.Schemas.XQuery.Api.XQueryStaticContext? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public readonly struct XQueryResult : System.IEquatable<NetEvolve.Schemas.XQuery.Api.XQueryResult>
+    {
+        public NetEvolve.Schemas.XPath.Errors.XPathDiagnostic Diagnostic { get; }
+        public NetEvolve.Schemas.XPath.Api.XPathEvaluationStatus Status { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence Value { get; }
+        public bool Equals(NetEvolve.Schemas.XQuery.Api.XQueryResult other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public static bool operator !=(NetEvolve.Schemas.XQuery.Api.XQueryResult left, NetEvolve.Schemas.XQuery.Api.XQueryResult right) { }
+        public static bool operator ==(NetEvolve.Schemas.XQuery.Api.XQueryResult left, NetEvolve.Schemas.XQuery.Api.XQueryResult right) { }
+    }
+    public sealed class XQueryStaticContext
+    {
+        public System.Uri? BaseUri { get; }
+        public string? DefaultElementNamespace { get; }
+        public int MaxModuleCount { get; }
+        public int MaxRecursionDepth { get; }
+        public NetEvolve.Schemas.XQuery.Api.IXQueryModuleResolver? ModuleResolver { get; }
+        public NetEvolve.Schemas.XQuery.Api.XQueryVersion Version { get; }
+        public static NetEvolve.Schemas.XQuery.Api.XQueryStaticContext Default { get; }
+        public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder ToBuilder() { }
+        public sealed class Builder
+        {
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext Build() { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithBaseUri(System.Uri? uri) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithBaseUri(string? uri) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithCollation(NetEvolve.Schemas.XPath.Api.XPathCollation collation) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithDefaultCollation(string uri) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithDefaultElementNamespace(string? namespaceName) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithFunction(NetEvolve.Schemas.XPath.Api.XPathHostFunction function) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithLibrary(NetEvolve.Schemas.XPath.Api.XPathFunctionLibrary library) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithMaxModuleCount(int count) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithMaxRecursionDepth(int depth) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithModuleResolver(NetEvolve.Schemas.XQuery.Api.IXQueryModuleResolver? resolver) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithNamespace(string prefix, string namespaceName) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithVariable(NetEvolve.Schemas.XPath.Api.XPathQName name, string? declaredType = null) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithVersion(NetEvolve.Schemas.XQuery.Api.XQueryVersion version) { }
+        }
+    }
+    public enum XQueryVersion
+    {
+        V10 = 0,
+    }
+}

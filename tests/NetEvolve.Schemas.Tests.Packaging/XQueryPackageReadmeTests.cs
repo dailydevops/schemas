@@ -53,7 +53,7 @@ public sealed class XQueryPackageReadmeTests
         var section = readme[heading..];
         await Assert.That(section).Contains("| Feature | Status |");
         await Assert.That(section).Contains("| --- | --- |");
-        await Assert.That(section).Contains("| XQuery 1.0 | Not implemented |");
+        await Assert.That(section).Contains("| XQuery 1.0 | Implemented");
     }
 
     private static async Task<string> Evaluate(string root, CancellationToken cancellationToken)
