@@ -1,37 +1,12 @@
 fn-subsequence/fn-subsequence-mix-args-025	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
-misc-CombinedErrorCodes/XQTY0086_1	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
-misc-CombinedErrorCodes/XQTY0086_2	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
-misc-CombinedErrorCodes/XQTY0086_3	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
-prod-DirElemContent/Constr-cont-constrmod-10	#2799	The direct element and attribute constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-constrmod-9	#2799	The direct element and attribute constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-nsmode-10	#2799	The direct element and attribute constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-nsmode-7	#2799	The direct element and attribute constructors are not implemented yet.
-prod-DirElemContent/Constr-cont-nsmode-8	#2799	The direct element and attribute constructors are not implemented yet.
+misc-CombinedErrorCodes/XQTY0086_1	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
+misc-CombinedErrorCodes/XQTY0086_2	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
+misc-CombinedErrorCodes/XQTY0086_3	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
+prod-DirElemContent/Constr-cont-constrmod-10	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
+prod-DirElemContent/Constr-cont-constrmod-9	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
+prod-DirElemContent/Constr-cont-nsmode-10	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
+prod-DirElemContent/Constr-cont-nsmode-7	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
+prod-DirElemContent/Constr-cont-nsmode-8	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
 prod-DirElemContent/K2-DirectConElemContent-35	#2933	Documented deviation (decision of #2933): the default construction mode is implementation-defined and stays strip; the case expects preserve.
-prod-ForClause/ForExprType009	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-1	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-10	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-11	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-12	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-13	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-14	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-15	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-16	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-17	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-18	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-2	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-21	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-22	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-23	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-24	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-3	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-4	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-5	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-6	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/K-QuantExprWith-9	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/quantexpr-61	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/quantexpr-62	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/quantexpr-63	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/quantexpr-64	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-QuantifiedExpr/quantexpr-65	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-prod-VarDecl/K-InternalVariablesWith-15a	#2801	The global and external variable declarations are not implemented yet.
+prod-ForClause/ForExprType009	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
+prod-VarDecl/K-InternalVariablesWith-15a	#3289	A variable that references itself raises XQST0054 where XPST0008 is expected.
