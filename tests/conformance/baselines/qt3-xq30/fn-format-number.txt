@@ -7,8 +7,6 @@ fn-format-number/numberformat11
 fn-format-number/numberformat12
 fn-format-number/numberformat13
 fn-format-number/numberformat14
-fn-format-number/numberformat154
-fn-format-number/numberformat155
 fn-format-number/numberformat16
 fn-format-number/numberformat18
 fn-format-number/numberformat19
@@ -27,5 +25,4 @@ fn-format-number/numberformat82
 fn-format-number/numberformat83
 fn-format-number/numberformat87
 fn-format-number/numberformat88
-fn-format-number/numberformat901err
 fn-format-number/numberformat905err
