@@ -1,5 +1,0 @@
-misc-HigherOrderFunctions/hof-011
-misc-HigherOrderFunctions/hof-012
-misc-HigherOrderFunctions/hof-013
-misc-HigherOrderFunctions/hof-037
-misc-HigherOrderFunctions/hof-038
