@@ -1,4 +1,1 @@
-prod-DirAttributeList/Constr-attr-enclexpr-10
-prod-DirAttributeList/Constr-attr-enclexpr-11
-prod-DirAttributeList/Constr-attr-enclexpr-12
 prod-DirAttributeList/K2-DirectConElemAttr-6a
