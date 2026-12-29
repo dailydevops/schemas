@@ -2,20 +2,20 @@
   {
     "name": "DocumentLoadBenchmarks.LoadDocument",
     "meanNs": 167212.5,
-    "allocatedBytes": 97563,
-    "baselineRatio": 1.4
+    "allocatedBytes": 83011,
+    "baselineRatio": 0.99
   },
   {
     "name": "StreamLoadBenchmarks.LoadStream",
     "meanNs": 161537.9,
-    "allocatedBytes": 97964,
-    "baselineRatio": 0.87
+    "allocatedBytes": 83413,
+    "baselineRatio": 0.69
   },
   {
     "name": "StreamLoadBenchmarks.LoadSpan",
     "meanNs": 161729.8,
-    "allocatedBytes": 97563,
-    "baselineRatio": 0.87
+    "allocatedBytes": 83011,
+    "baselineRatio": 0.66
   },
   {
     "name": "DocumentWriteBenchmarks.WriteDocument",
@@ -32,37 +32,37 @@
   {
     "name": "SyncStreamLoadBenchmarks.LoadStreamBlocking",
     "meanNs": 189856.5,
-    "allocatedBytes": 99992,
-    "baselineRatio": 1.59
+    "allocatedBytes": 85646,
+    "baselineRatio": 1.34
   },
   {
     "name": "SyncStreamLoadBenchmarks.LoadSyncStream",
     "meanNs": 159622.3,
-    "allocatedBytes": 97744,
-    "baselineRatio": 1.33
+    "allocatedBytes": 83389,
+    "baselineRatio": 1.0
   },
   {
     "name": "Xml11LoadBenchmarks.LoadDocument11",
     "meanNs": 156866.3,
-    "allocatedBytes": 97368,
-    "baselineRatio": 1.32
+    "allocatedBytes": 83011,
+    "baselineRatio": 0.92
   },
   {
     "name": "Xml11LoadBenchmarks.LoadDocument11LineEnds",
     "meanNs": 237787.3,
-    "allocatedBytes": 98968,
-    "baselineRatio": 2.03
+    "allocatedBytes": 84618,
+    "baselineRatio": 1.51
   },
   {
     "name": "Xml11LoadBenchmarks.LoadDocument11RestrictedReferences",
     "meanNs": 181310.2,
-    "allocatedBytes": 98568,
-    "baselineRatio": 1.52
+    "allocatedBytes": 84216,
+    "baselineRatio": 1.15
   },
   {
     "name": "Xml11LoadBenchmarks.LoadStream11",
     "meanNs": 164495.6,
-    "allocatedBytes": 97768,
-    "baselineRatio": 1.37
+    "allocatedBytes": 83413,
+    "baselineRatio": 0.98
   }
 ]
