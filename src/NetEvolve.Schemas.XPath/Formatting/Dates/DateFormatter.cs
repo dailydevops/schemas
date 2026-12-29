@@ -176,12 +176,13 @@ internal static class DateFormatter
             max = picture.DigitSigns;
         }
 
-        // A maximum of at least as many digits as the year has keeps every digit, so the power is never computed for it.
+        // A maximum of at least as many digits as the year has keeps every digit, so the power is never computed for it. A small power
+        // is cheaper than the string that counts the digits, which only a maximum beyond the digits of a long needs.
         if (
             picture.Sequence
                 is not (IntegerSequence.WordsLower or IntegerSequence.WordsUpper or IntegerSequence.WordsTitle)
             && max > 0
-            && max < magnitude.ToString(CultureInfo.InvariantCulture).Length
+            && (max < 20 || max < magnitude.ToString(CultureInfo.InvariantCulture).Length)
         )
         {
             magnitude %= BigInteger.Pow(10, max);
