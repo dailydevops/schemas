@@ -241,4 +241,75 @@ public class StreamedModeTests
 
     private static string Codes(SchematronValidatorBuilder builder) =>
         string.Join(" ", Capture(() => _ = builder.BuildNow()).Issues.Select(i => i.Constraint));
+
+    private static string Codes(string declarations, SchematronStreamingMode mode, string content) =>
+        string.Join(
+            " ",
+            Validate(Builder(declarations, mode, "<xsl:apply-templates mode=\"s\"/>", content).BuildNow(), "<doc/>")
+                .Issues.Select(i => i.Constraint)
+        );
+
+    [Test]
+    [Arguments("l:i")]
+    [Arguments("g")]
+    [Arguments("text()")]
+    [Arguments("comment()")]
+    [Arguments("processing-instruction()")]
+    public async Task FailingTemplate_HasTheCodeOfTheTree(string match)
+    {
+        var declarations = Mode() + Template(match, "<xsl:sequence select=\"1 idiv 0\"/>");
+        var expected = Codes(declarations, SchematronStreamingMode.Off, List);
+
+        await Assert.That(expected).Contains("FOAR0001");
+        await Assert.That(Codes(declarations, SchematronStreamingMode.Fallback, List)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("text-only-copy", "<l><g></l>")]
+    [Arguments("deep-skip", "<l><g><x></g></l>")]
+    [Arguments("shallow-copy", "<l><g n=\"1\">text")]
+    [Arguments("shallow-skip", "<!DOCTYPE l><l/>")]
+    public async Task MalformedDocument_Fails(string onNoMatch, string content) =>
+        await Assert
+            .That(Run(Mode(onNoMatch), SchematronStreamingMode.Fallback, content: content))
+            .Contains("is not available");
+
+    [Test]
+    public async Task MissingDocument_ReportsXtre1160()
+    {
+        var validator = SchemaValidator
+            .ForSchematron(
+                Wrap(
+                        "<ns prefix=\"f\" uri=\"urn:f\"/>"
+                            + Mode()
+                            + "<xsl:function name=\"f:run\" as=\"item()*\"><xsl:source-document href=\"missing.xml\" streamable=\"yes\">"
+                            + "<xsl:apply-templates mode=\"s\"/></xsl:source-document></xsl:function>"
+                            + "<pattern id=\"p\"><rule context=\"doc\"><assert test=\"empty(f:run())\">no</assert></rule></pattern>",
+                        $" queryBinding=\"xslt3\" schematronEdition=\"2025\" {Xsl} xmlns:f=\"urn:f\""
+                    )
+                    .AsSpan(),
+                SchemaSystemId
+            )
+            .WithResolver(new InMemoryResourceResolver())
+            .BuildNow();
+
+        await Assert.That(Validate(validator, "<doc/>").Issues.Select(i => i.Constraint)).Contains("XTRE1160");
+    }
+
+    [Test]
+    [Arguments("<xsl:mode streamable=\"maybe\"/>", "xslt3")]
+    [Arguments("<xsl:mode streamable=\"yes\"/>", "xslt2")]
+    [Arguments("<xsl:mode use-accumulators=\"#all\"/>", "xslt2")]
+    [Arguments("<xsl:mode use-accumulators=\"nope\"/>", "xslt3")]
+    public async Task InvalidStreamingAttributeOfAMode_FailsTheBuild(string mode, string binding)
+    {
+        var schema = Wrap(
+            mode + "<pattern id=\"p\"><rule context=\"doc\"><assert test=\"true()\">no</assert></rule></pattern>",
+            $" queryBinding=\"{binding}\" schematronEdition=\"2025\" {Xsl}"
+        );
+
+        var failure = Capture(() => _ = SchemaValidator.ForSchematron(schema.AsSpan(), SchemaSystemId).BuildNow());
+
+        await Assert.That(failure.Issues).IsNotEmpty();
+    }
 }
