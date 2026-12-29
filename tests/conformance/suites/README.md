@@ -360,4 +360,4 @@ though the commit is unchanged; re-pin by downloading the archive for the same c
   catalog-driven selection does not take them.
 - **Baseline:** `tests/conformance/baselines/xslt30-streaming/<test-set>.txt` lists every included case of one test set that does not pass, as
   `<test-set>/<case-name>`. A case that passes but is still listed fails the run. Regenerate the files with the baseline writer
-  (`Xslt30ConformanceTests.Baseline_Regenerate`, explicit) after a deliberate change; it also prints the most frequent failure reasons.
+  (`Xslt30BaselineRegenerationTests.Baseline_Regenerate`, explicit) after a deliberate change; it also prints the most frequent failure reasons.
