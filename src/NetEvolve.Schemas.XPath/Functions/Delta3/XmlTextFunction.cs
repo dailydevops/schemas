@@ -114,7 +114,7 @@ internal abstract class XmlTextFunction : Delta3Function
     }
 
     // The parser has no DTD validation and no XInclude processor for this function: asking for either is FODC0013 (14.9.1), and asking
-    // for XSD validation without a validator in the context is FODC0009.
+    // for XSD validation without a validator in the context, or for validation against a named type, is FODC0009.
     private static void RequireSupported(XPathEvaluationContext context, XPathDocumentLoadOptions loadOptions)
     {
         if (loadOptions.DtdValidation || loadOptions.XInclude)
@@ -122,7 +122,11 @@ internal abstract class XmlTextFunction : Delta3Function
             throw XPathErrors.Exception(XPathErrorCodes.FODC0013);
         }
 
-        if (loadOptions.XsdValidation != XPathSchemaValidation.Skip && context.Host.DocumentValidator is null)
+        // A type load is not supported by this function; without this it would reach the validator as a plain strict one.
+        if (
+            loadOptions.XsdType is not null
+            || (loadOptions.XsdValidation != XPathSchemaValidation.Skip && context.Host.DocumentValidator is null)
+        )
         {
             throw XPathErrors.Exception(XPathErrorCodes.FODC0009);
         }
