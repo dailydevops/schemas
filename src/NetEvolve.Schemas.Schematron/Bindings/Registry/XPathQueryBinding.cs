@@ -17,6 +17,7 @@ using NetEvolve.Schemas.XPath.Types;
 /// names <c>xslt</c>, <c>xslt1</c>, and <c>xpath</c> use the same implementation with XPath 1.0 compatibility mode on (SCH-16, #310).
 /// The host of <c>xslt3</c> also sets <c>XPathHostRequirements.Xslt30Host</c>, so the
 /// <c>format-number</c> function of an XPath 2.0 context follows Functions and Operators 3.1 and reads the exponent separator (AP-25 amendment, #836).
+/// The names <c>xpath4</c> and <c>xslt4</c> are based on the XPath 4.0 draft, which is not a W3C Recommendation, in the state of the pinned qt4cg/qtspecs commit <c>f0c99407</c> (#50).
 /// </summary>
 /// <remarks>
 /// <para>
