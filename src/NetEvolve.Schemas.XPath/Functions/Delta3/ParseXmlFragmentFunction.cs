@@ -22,7 +22,7 @@ internal sealed class ParseXmlFragmentFunction : XmlTextFunction
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
     /// <param name="options">The reader options, <see langword="null"/> for the secure defaults.</param>
     public ParseXmlFragmentFunction(StaticBase staticBaseUri = default, XmlReaderOptions? options = null)
-        : base("parse-xml-fragment", staticBaseUri, options) { }
+        : base("parse-xml-fragment", false, staticBaseUri, options) { }
 
     /// <inheritdoc />
     protected override XmlDocumentTree Parse(string text, XmlReaderOptions options)

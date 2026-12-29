@@ -16,7 +16,14 @@ internal sealed class ParseXmlFunction : XmlTextFunction
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
     /// <param name="options">The reader options, <see langword="null"/> for the secure defaults.</param>
     public ParseXmlFunction(StaticBase staticBaseUri = default, XmlReaderOptions? options = null)
-        : base("parse-xml", staticBaseUri, options) { }
+        : this(false, staticBaseUri, options) { }
+
+    /// <summary>Initializes a new instance of the <see cref="ParseXmlFunction"/> class.</summary>
+    /// <param name="withOptions"><see langword="true"/> for the two-argument form with the option map, which exists from XPath 4.0 on.</param>
+    /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
+    /// <param name="options">The reader options, <see langword="null"/> for the secure defaults.</param>
+    public ParseXmlFunction(bool withOptions, StaticBase staticBaseUri = default, XmlReaderOptions? options = null)
+        : base("parse-xml", withOptions, staticBaseUri, options) { }
 
     /// <inheritdoc />
     protected override XmlDocumentTree Parse(string text, XmlReaderOptions options) =>

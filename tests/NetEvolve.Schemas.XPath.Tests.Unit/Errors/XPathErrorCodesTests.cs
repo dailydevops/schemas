@@ -106,6 +106,7 @@ public class XPathErrorCodesTests
         "FOHA0001",
         "FODC0008",
         "FODC0009",
+        "FODC0013",
         "FODC0014",
         "FORG0011",
         "FORG0012",

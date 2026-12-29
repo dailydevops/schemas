@@ -40,6 +40,7 @@ internal static class Registration
         builder.Add(new ContainsTokenFunction());
         builder.Add(new CollationKeyFunction());
         builder.Add(new ParseXmlFunction());
+        builder.Add(new ParseXmlFunction(true));
         builder.Add(new ParseXmlFragmentFunction());
         builder.Add(new SerializeFunction(withParameters: false));
         builder.Add(new SerializeFunction(withParameters: true));
@@ -89,6 +90,7 @@ internal static class Registration
         builder.Declare("contains-token", "xs:boolean");
         builder.Declare("collation-key", "xs:base64Binary");
         builder.Declare("parse-xml", "document-node(element())?");
+        builder.DeclareParameter("parse-xml", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("parse-xml-fragment", "document-node()?");
         builder.Declare("serialize", "xs:string");
         builder.Declare("environment-variable", "xs:string?");
