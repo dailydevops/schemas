@@ -8,8 +8,8 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
 /// <c>xsl:array</c> and <c>xsl:array-member</c> under <c>xslt4</c> (XSLT 4.0 draft, section "Array Construction", pinned at commit
-/// f0c99407a0db5b0f23fe892f2c6a66602aaece49): the real XPath evaluator and the public builder. No XSLT instruction produces a JNode yet (slice 6 of #3011), so
-/// <c>xsl:array-member</c> is only valid below <c>xsl:array</c>.
+/// f0c99407a0db5b0f23fe892f2c6a66602aaece49): the real XPath evaluator and the public builder. <c>xsl:array-member</c> returns a root JNode and
+/// is only valid below <c>xsl:array</c>.
 /// </summary>
 public class ArrayTests
 {
@@ -105,6 +105,27 @@ public class ArrayTests
         await AssertHolds(
             "<xsl:array><xsl:array-member select=\"[1, 2]\"/><xsl:sequence select=\"[3]\"/></xsl:array>",
             "array:size($a) = 2 and array:size(array:get($a, 1)) = 2 and array:size(array:get($a, 2)) = 1"
+        );
+
+    [Test]
+    public async Task Array_SelectOfJNodes_HasTheValuesOfTheJNodesAsMembers() =>
+        await AssertHolds(
+            "<xsl:array select=\"jtree(['a', 'b'])/child::*\"/>",
+            "array:size($a) = 2 and array:get($a, 1) = 'a' and array:get($a, 2) = 'b' and not(array:get($a, 1) instance of jnode())"
+        );
+
+    [Test]
+    public async Task Array_ContentOfJNodes_HasTheValuesOfTheJNodesAsMembers() =>
+        await AssertHolds(
+            "<xsl:array><xsl:sequence select=\"jtree([[1, 2], 3])/child::*\"/></xsl:array>",
+            "array:size($a) = 2 and array:get($a, 1) instance of array(*) and array:size(array:get($a, 1)) = 2 and not(array:get($a, 2) instance of jnode())"
+        );
+
+    [Test]
+    public async Task Array_ForEachMemberOfOneJNode_IsTheValueOfTheJNode() =>
+        await AssertHolds(
+            "<xsl:array for-each=\"1 to 2\" select=\"jtree([10, 20])/child::*[. = 10 * current()]\"/>",
+            "array:size($a) = 2 and array:get($a, 1) instance of xs:integer and array:get($a, 2) = 20"
         );
 
     [Test]
