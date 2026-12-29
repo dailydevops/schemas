@@ -54,11 +54,10 @@ internal sealed class NamedFunction : XdmFunction
             parameters[i] = declared ?? SequenceTypeInfo.FromParameter(function.ParameterTypeAt(i));
         }
 
-        return new FunctionSignature(
-            parameters,
-            function.DeclaredResult(arity) ?? BuiltInResultTypes.Of(function),
-            approximateParameters: approximate
-        );
+        var result = function.DeclaredResult(arity) ?? BuiltInResultTypes.Of(function);
+        return approximate is null
+            ? new FunctionSignature(parameters, result)
+            : new QualifiedFunctionSignature(parameters, result, approximateParameters: approximate);
     }
 
     /// <inheritdoc />

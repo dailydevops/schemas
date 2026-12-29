@@ -13,14 +13,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary>The executable form of an inline function expression (XPath 3.0, 3.1.7): one function item that holds the closure.</summary>
 internal sealed class FunctionItemNode : ExecutableNode
 {
-    private readonly FunctionSignature _signature;
-    private readonly XPathQName[] _parameters;
-    private readonly ExecutableNode _body;
     private readonly XPathQName[] _free;
     private readonly int[] _freeSlots;
-    private readonly int _bodyDepth;
-    private readonly string? _form;
-    private readonly object? _statics;
 
     /// <summary>Initializes a new instance of the <see cref="FunctionItemNode"/> class.</summary>
     /// <param name="signature">The signature.</param>
@@ -48,15 +42,33 @@ internal sealed class FunctionItemNode : ExecutableNode
         ArgumentNullException.ThrowIfNull(free);
         ArgumentNullException.ThrowIfNull(freeSlots);
 
-        _signature = signature;
-        _parameters = parameters;
-        _body = body;
+        Signature = signature;
+        Parameters = parameters;
+        Body = body;
         _free = free;
         _freeSlots = freeSlots;
-        _bodyDepth = bodyDepth;
-        _form = form;
-        _statics = statics;
+        BodyDepth = bodyDepth;
+        Form = form;
+        Statics = statics;
     }
+
+    /// <summary>Gets the signature of the function; its arity is the number of parameters.</summary>
+    public FunctionSignature Signature { get; }
+
+    /// <summary>Gets the expanded names of the parameters.</summary>
+    public XPathQName[] Parameters { get; }
+
+    /// <summary>Gets the body.</summary>
+    public ExecutableNode Body { get; }
+
+    /// <summary>Gets the depth of the body tree.</summary>
+    public int BodyDepth { get; }
+
+    /// <summary>Gets the token sequence of the expression; <see langword="null"/> when unknown.</summary>
+    public string? Form { get; }
+
+    /// <summary>Gets the static context the expression was compiled under.</summary>
+    public object? Statics { get; }
 
     /// <inheritdoc />
     public override XdmSequence Evaluate(XPathEvaluationContext context)
@@ -94,11 +106,9 @@ internal sealed class FunctionItemNode : ExecutableNode
             System.Array.Resize(ref values, count);
         }
 
-        var function = new InlineFunction(_signature, _parameters, _body, names, values, _bodyDepth, _form, _statics);
-        if (late is not null)
-        {
-            function.AddLateBound(variables, late);
-        }
+        var function = late is null
+            ? new InlineFunction(this, names, values)
+            : new LateBoundInlineFunction(this, names, values, new LateBoundVariables(variables, late));
 
         return XdmSequence.Create(XdmItem.FromFunction(function));
     }

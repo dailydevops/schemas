@@ -40,6 +40,17 @@ internal sealed class FormatNumberFunction : XPathFunction
 {
     private const int InitialLength = 256;
 
+    // Pictures of the default decimal format, per rule set (indexed by NumberPictureRules); a host format is read on every call.
+    private static readonly PictureCache<NumberPicture>[] Pictures = [new(), new(), new(), new()];
+
+    private static readonly PictureCache<NumberPicture>.Parser[] Parsers =
+    [
+        DefaultParser(NumberPictureRules.Xslt20),
+        DefaultParser(NumberPictureRules.Xpath31),
+        DefaultParser(NumberPictureRules.Xpath30),
+        DefaultParser(NumberPictureRules.Xpath40),
+    ];
+
     private readonly bool _xslt20;
     private readonly bool _xslt30;
     private readonly INamespaceContext _namespaces;
@@ -145,9 +156,12 @@ internal sealed class FormatNumberFunction : XPathFunction
 
         var format = ResolveFormat(invocation.Context, arguments, rules);
         _ = arguments[1][0].TryGetString(out var text);
-        if (!NumberPictureParser.TryParse(text!, format, rules, out var picture, out var problem))
+        var valid = ReferenceEquals(format, DecimalFormatModel.Default)
+            ? Pictures[(int)rules].TryGet(text!, Parsers[(int)rules], out var picture, out var problem)
+            : NumberPictureParser.TryParse(text!, format, rules, out picture, out problem);
+        if (!valid)
         {
-            throw FormatNumberErrors.InvalidPicture(_xslt20, problem);
+            throw FormatNumberErrors.InvalidPicture(_xslt20, problem!);
         }
 
         var number = arguments[0].IsEmpty ? XdmItem.FromDouble(double.NaN) : arguments[0][0];
@@ -165,6 +179,10 @@ internal sealed class FormatNumberFunction : XPathFunction
 
         return XPathEvaluationStatus.Ok;
     }
+
+    private static PictureCache<NumberPicture>.Parser DefaultParser(NumberPictureRules rules) =>
+        (string text, out NumberPicture? picture, out string? problem) =>
+            NumberPictureParser.TryParse(text, DecimalFormatModel.Default, rules, out picture, out problem);
 
     private DecimalFormatModel ResolveFormat(
         XPathEvaluationContext context,

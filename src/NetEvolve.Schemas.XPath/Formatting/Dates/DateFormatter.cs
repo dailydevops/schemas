@@ -223,6 +223,12 @@ internal static class DateFormatter
             zero = '0';
         }
 
+        // ASCII digits without a grouping separator are written as they are.
+        if (zero == '0' && pattern is null or { Separators.Count: 0 })
+        {
+            return digits;
+        }
+
         var builder = new StringBuilder(digits.Length * 2);
         for (var i = 0; i < digits.Length; i++)
         {
