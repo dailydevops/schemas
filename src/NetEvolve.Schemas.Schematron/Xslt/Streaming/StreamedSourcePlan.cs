@@ -38,6 +38,7 @@ internal static class StreamedSourcePlan
             || options is not null
             // Nor does it validate the document against the imported schema.
             || XsltElementReader.TryGetAttribute(element, "validation", out _)
+            || XsltElementReader.TryGetAttribute(element, "type", out _)
             || !new StreamabilityInstructionAnalyzer(isInstruction)
                 .AnalyzeBody(element, StreamPosture.Striding)
                 .IsStreamable
