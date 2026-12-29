@@ -246,7 +246,7 @@ public class StreamingModeTests
     public async Task StrictRegistry_WrapsTheStreamingInstructions()
     {
         var inner = XsltRegistryCatalog.Shared.Default;
-        var registry = new XsltStrictStreamingRegistry(inner);
+        var registry = new XsltStreamingRegistry(inner, true);
         var name = new XPathQName("http://www.w3.org/1999/XSL/Transform", "source-document");
         var unknown = new XPathQName("urn:x", "unknown");
 

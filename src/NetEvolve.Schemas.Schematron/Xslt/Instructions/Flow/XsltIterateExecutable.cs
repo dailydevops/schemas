@@ -4,6 +4,8 @@ using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming.Interop;
 
 /// <summary>
 /// <c>xsl:iterate</c>: evaluates <see langword="select"/> into a bounded buffer, binds the initial parameter values with the focus of
@@ -12,7 +14,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 /// a focus. Every iteration is a cancellation point (design #150 EP-16), and the focus of the caller and the signal channel of an
 /// enclosing loop are restored when the loop ends, also when it fails.
 /// </summary>
-internal sealed class XsltIterateExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
+internal sealed class XsltIterateExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots, IXsltStreamedLoop
 {
     private readonly QueryExpression _select;
     private readonly int[] _parameterSlots;
@@ -62,6 +64,56 @@ internal sealed class XsltIterateExecutable : XsltExecutable, IXsltSlotReader, I
     /// <inheritdoc />
     public int SlotEnd { get; }
 
+    internal QueryExpression Select => _select;
+
+    /// <inheritdoc />
+    public QueryStatus TryExecuteStreamed(XsltFrame frame, ISequenceSink sink, StreamedDocumentReader document)
+    {
+        if (TryBindInitial(frame) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        var outer = frame.Focus;
+        var outerIteration = frame.Iteration;
+        var iteration = new XsltIteration(_parameterSlots.Length);
+        frame.Iteration = iteration;
+        try
+        {
+            var position = 0;
+            while (document.MoveNext(out var burst))
+            {
+                using var items = new ItemBuffer(frame.MaxSequenceLength);
+                if (frame.Run.TryEvaluate(_select, burst, items) == QueryStatus.Problem)
+                {
+                    return QueryStatus.Problem;
+                }
+
+                for (var i = 0; i < items.Count; i++)
+                {
+                    var item = items.Get(i);
+                    frame.Focus = QueryFocus.ForItem(in item, ++position, -1, items);
+                    if (RunBody(frame, sink, iteration) == QueryStatus.Problem)
+                    {
+                        return QueryStatus.Problem;
+                    }
+
+                    if (iteration.Broke)
+                    {
+                        return QueryStatus.Ok;
+                    }
+                }
+            }
+
+            return document.Failed ? QueryStatus.Problem : Complete(frame, sink);
+        }
+        finally
+        {
+            frame.Focus = outer;
+            frame.Iteration = outerIteration;
+        }
+    }
+
     /// <inheritdoc />
     internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)
     {
@@ -85,12 +137,9 @@ internal sealed class XsltIterateExecutable : XsltExecutable, IXsltSlotReader, I
             );
         }
 
-        for (var i = 0; i < _parameterSlots.Length; i++)
+        if (TryBindInitial(frame) == QueryStatus.Problem)
         {
-            if (frame.Run.TryBindVariable(_parameterSlots[i], _initialValues[i], frame.Focus) == QueryStatus.Problem)
-            {
-                return QueryStatus.Problem;
-            }
+            return QueryStatus.Problem;
         }
 
         var outer = frame.Focus;
@@ -104,8 +153,7 @@ internal sealed class XsltIterateExecutable : XsltExecutable, IXsltSlotReader, I
                 frame.CancellationToken.ThrowIfCancellationRequested();
                 var item = items.Get(i);
                 frame.Focus = QueryFocus.ForItem(in item, i + 1, -1, items);
-                iteration.Reset();
-                if (_body.TryExecute(frame, sink) == QueryStatus.Problem)
+                if (RunBody(frame, sink, iteration) == QueryStatus.Problem)
                 {
                     return QueryStatus.Problem;
                 }
@@ -113,11 +161,6 @@ internal sealed class XsltIterateExecutable : XsltExecutable, IXsltSlotReader, I
                 if (iteration.Broke)
                 {
                     return QueryStatus.Ok;
-                }
-
-                if (TryBindNext(frame, iteration) == QueryStatus.Problem)
-                {
-                    return QueryStatus.Problem;
                 }
             }
 
@@ -128,6 +171,31 @@ internal sealed class XsltIterateExecutable : XsltExecutable, IXsltSlotReader, I
             frame.Focus = outer;
             frame.Iteration = outerIteration;
         }
+    }
+
+    private QueryStatus TryBindInitial(XsltFrame frame)
+    {
+        for (var i = 0; i < _parameterSlots.Length; i++)
+        {
+            if (frame.Run.TryBindVariable(_parameterSlots[i], _initialValues[i], frame.Focus) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+        }
+
+        return QueryStatus.Ok;
+    }
+
+    // One iteration: the body and, unless it broke out of the loop, the new parameter values.
+    private QueryStatus RunBody(XsltFrame frame, ISequenceSink sink, XsltIteration iteration)
+    {
+        iteration.Reset();
+        if (_body.TryExecute(frame, sink) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        return iteration.Broke ? QueryStatus.Ok : TryBindNext(frame, iteration);
     }
 
     // A parameter that next-iteration did not supply keeps its value (and without xsl:next-iteration none changes).

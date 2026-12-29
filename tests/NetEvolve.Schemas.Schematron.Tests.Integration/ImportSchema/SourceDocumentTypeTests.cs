@@ -53,7 +53,8 @@ public class SourceDocumentTypeTests
         string binding = "xslt4",
         string test = "f:load() = '4'",
         string select = "string(sum(*/i))",
-        string body = ""
+        string body = "",
+        string? content = null
     )
     {
         var schema = $$"""
@@ -65,7 +66,8 @@ public class SourceDocumentTypeTests
               {{declarations}}
               <xsl:function name="f:load">
                 <xsl:try>
-                  <xsl:source-document href="doc.xml" {{attributes}}><xsl:sequence select="{{select}}"/></xsl:source-document>
+                  <xsl:source-document href="doc.xml" {{attributes}}>{{content
+                ?? $"<xsl:sequence select=\"{select}\"/>"}}</xsl:source-document>
                   <xsl:catch errors="*" select="local-name-from-QName($err:code)"/>
                 </xsl:try>
               </xsl:function>
@@ -97,6 +99,16 @@ public class SourceDocumentTypeTests
         string document,
         string test
     ) => await Assert.That(IsValid(Builder(attributes, test: test), document)).IsTrue().Because(test);
+
+    [Test]
+    public async Task Type_OfAStreamableSourceDocument_IsNotSkipped()
+    {
+        const string attributes = "streamable=\"yes\" type=\"listType\"";
+        const string content = "<xsl:for-each select=\"root/i\"><xsl:sequence select=\"string(.)\"/></xsl:for-each>";
+        var builder = Builder(attributes, test: "f:load() = 'XTTE1540'", content: content);
+
+        await Assert.That(IsValid(builder, "<root><i>x</i></root>")).IsTrue();
+    }
 
     [Test]
     [Arguments("type=\"positive\"", "<n>5</n>", "f:load() = 'true'")]

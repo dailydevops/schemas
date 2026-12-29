@@ -5,6 +5,26 @@ using NetEvolve.Schemas.Schematron.Xslt.Streaming;
 public class StreamabilityAnalyzerTests
 {
     [Test]
+    [Arguments("snapshot(item)")]
+    [Arguments("copy-of(item/part)")]
+    public async Task Expression_Copies_AreGroundedAndConsuming(string text)
+    {
+        var result = StreamabilityAnalyzer.AnalyzeExpression(text, StreamPosture.Striding);
+
+        await Assert.That(result.IsStreamable).IsTrue();
+        await Assert.That(result.Posture).IsEqualTo(StreamPosture.Grounded);
+        await Assert.That(result.Sweep).IsEqualTo(StreamSweep.Consuming);
+    }
+
+    [Test]
+    public async Task Expression_CopyOfCrawlingElements_IsNotStreamable()
+    {
+        var result = StreamabilityAnalyzer.AnalyzeExpression("snapshot(.//item)", StreamPosture.Striding);
+
+        await Assert.That(result.IsStreamable).IsFalse();
+    }
+
+    [Test]
     [Arguments("1")]
     [Arguments("'text'")]
     [Arguments("1.5e0")]
@@ -468,4 +488,24 @@ public class StreamabilityAnalyzerTests
             .Throws<ArgumentNullException>();
         await Assert.That(() => StreamabilityAnalyzer.AnalyzePattern(null!)).Throws<ArgumentNullException>();
     }
+
+    [Test]
+    [Arguments("(")]
+    [Arguments("/a/b")]
+    [Arguments("a//b")]
+    [Arguments("a/@b")]
+    public async Task TryGetBurstDepth_OtherThanChildNames_IsFalse(string select)
+    {
+        var found = StreamabilityAnalyzer.TryGetBurstDepth(select, out var depth);
+
+        await Assert.That(found).IsFalse();
+        await Assert.That(depth).IsZero();
+    }
+
+    [Test]
+    [Arguments("(", false)]
+    [Arguments("()", true)]
+    [Arguments("a", false)]
+    public async Task IsContextFree_AcceptsLiteralsAndVariables(string select, bool expected) =>
+        await Assert.That(StreamabilityAnalyzer.IsContextFree(select)).IsEqualTo(expected);
 }
