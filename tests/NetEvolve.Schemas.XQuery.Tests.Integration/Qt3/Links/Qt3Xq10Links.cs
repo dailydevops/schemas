@@ -183,7 +183,6 @@ internal static class Qt3Xq10Links
             or "prod-NameTest/K2-NameTest-23"
             or "prod-NameTest/K2-NameTest-30"
             or "prod-NameTest/K2-NameTest-31"
-            or "app-CatalogCheck/Catalog012"
             or "fn-id/K2-SeqIDFunc-4"
             or "fn-id/K2-SeqIDFunc-5"
             or "fn-id/K2-SeqIDFunc-6"

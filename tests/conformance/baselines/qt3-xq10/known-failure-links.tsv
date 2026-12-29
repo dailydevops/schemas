@@ -2,7 +2,6 @@ app-CatalogCheck/Catalog004	#2793	The FLWOR clauses for, let, where, return, and
 app-CatalogCheck/Catalog008	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog010	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 app-CatalogCheck/Catalog011	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-app-CatalogCheck/Catalog012	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 fn-id/K2-SeqIDFunc-9	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-id/fn-id-24	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-normalize-unicode/fn-normalize-unicode-11	#2801	The global and external variable declarations are not implemented yet.
