@@ -206,4 +206,35 @@ public class StreamedAccumulatorTests
 
     private static string Codes(SchematronValidatorBuilder builder) =>
         string.Join(" ", Capture(() => _ = builder.BuildNow()).Issues.Select(i => i.Constraint));
+
+    // An error of the initial value or of a rule ends the run, whether the node is above, in, or outside a burst.
+    [Test]
+    [Arguments("1 idiv 0", "l:i", "$value", "start")]
+    [Arguments("0", "/", "1 idiv 0", "start")]
+    [Arguments("0", "l:list", "1 idiv 0", "start")]
+    [Arguments("0", "l:list", "1 idiv 0", "end")]
+    [Arguments("0", "comment()", "1 idiv 0", "start")]
+    [Arguments("0", "text()", "1 idiv 0", "end")]
+    [Arguments("0", "l:i", "1 idiv 0", "start")]
+    [Arguments("0", "l:i", "1 idiv 0", "end")]
+    [Arguments("0", "g", "1 idiv 0", "start")]
+    public async Task FailingRule_FailsTheStreamedRun(string initial, string match, string select, string phase)
+    {
+        var accumulator =
+            $"<xsl:accumulator name=\"c\" initial-value=\"{initial}\" streamable=\"yes\">{Rule(match, select, phase)}</xsl:accumulator>";
+
+        var issues = Validate(
+            Builder(
+                    accumulator,
+                    Each("l:list/g/l:i", Both),
+                    SchematronStreamingMode.Fallback,
+                    List,
+                    "use-accumulators=\"#all\""
+                )
+                .BuildNow(),
+            "<doc/>"
+        ).Issues;
+
+        await Assert.That(issues.Select(i => i.Constraint)).Contains("FOAR0001");
+    }
 }
