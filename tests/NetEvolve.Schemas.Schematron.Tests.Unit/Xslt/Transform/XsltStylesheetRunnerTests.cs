@@ -108,6 +108,20 @@ public class XsltStylesheetRunnerTests
         await Assert.That(same).IsFalse();
     }
 
+    // A message is a diagnostic, not an error: fn:transform has no channel for it, wherever it is raised.
+    [Test]
+    [Arguments("<xsl:template match=\"/\"><xsl:message>m</xsl:message>x</xsl:template>")]
+    [Arguments(
+        "<xsl:function name=\"xsl2:f\" xmlns:xsl2=\"urn:f\"><xsl:message>m</xsl:message><xsl:sequence select=\"'x'\"/></xsl:function>"
+            + "<xsl:template match=\"/\" xmlns:g=\"urn:f\"><xsl:value-of select=\"g:f()\"/></xsl:template>"
+    )]
+    [Arguments(
+        "<xsl:accumulator name=\"c\" initial-value=\"0\"><xsl:accumulator-rule match=\"a\"><xsl:message>m</xsl:message><xsl:sequence select=\"1\"/></xsl:accumulator-rule></xsl:accumulator>"
+            + "<xsl:template match=\"a\"><xsl:if test=\"accumulator-after('c') = 1\">x</xsl:if></xsl:template>"
+    )]
+    public async Task Message_DoesNotFailTheTransform(string body) =>
+        await Assert.That(Run(Stylesheet(body), "<a/>")).IsEqualTo("x");
+
     [Test]
     public async Task StylesheetNode_ApplyTemplatesToTheSourceNode_BuildsTheResultDocument() =>
         await Assert

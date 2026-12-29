@@ -31,7 +31,7 @@ internal static class XsltRunWiring
     /// <param name="matcher">The pattern matcher of the build.</param>
     /// <param name="binding">The binding of the build.</param>
     /// <param name="assertions"><see langword="true"/> to evaluate <c>xsl:assert</c>.</param>
-    /// <param name="messages">The sink of <c>xsl:message</c>.</param>
+    /// <param name="messages">The sink of <c>xsl:message</c>; <see langword="null"/> drops the messages.</param>
     /// <param name="warn">Receives a recoverable error of the templates (XTRE0540); <see langword="null"/> drops it.</param>
     /// <param name="cancellationToken">The token of the run.</param>
     /// <param name="dynamic">What the EXSLT Dynamic functions need (#68), or <see langword="null"/> when the build has none.</param>
@@ -42,7 +42,7 @@ internal static class XsltRunWiring
         IPatternMatcher matcher,
         IQueryBinding binding,
         bool assertions,
-        EvaluationMessages messages,
+        IXsltMessageSink? messages,
         Action<SchematronProblem>? warn,
         CancellationToken cancellationToken,
         DynamicFunctionHost? dynamic = null
@@ -73,7 +73,10 @@ internal static class XsltRunWiring
                     new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
                     callDepth,
                     cancellationToken
-                );
+                )
+                {
+                    Messages = messages,
+                };
             }
 
             // Always present, so that xsl:apply-templates runs the built-in rules also in a schema without a template. A recoverable

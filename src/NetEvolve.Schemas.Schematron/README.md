@@ -231,7 +231,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:otherwise` | child of `xsl:choose` | 1 | Under `xslt4`, `select` as for `xsl:when`. |
 | `xsl:for-each` | instruction | 1 | |
 | `xsl:sort` | child of `xsl:for-each` and `xsl:for-each-group` | 1 | `data-type` is `text` or `number` (a QName value is not supported); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
-| `xsl:message` | instruction | 1 | The output does not reach the validation result ([#683](https://github.com/dailydevops/schemas/issues/683)). |
+| `xsl:message` | instruction | 1 | Every message is an information issue of the validation result and does not change its validity ([#683](https://github.com/dailydevops/schemas/issues/683)). `fn:transform` drops the output. |
 | `xsl:assert` | instruction | 1 | Off by default, as XSLT 3.0 allows: the instruction does nothing and its `test` is not evaluated. `WithXsltAssertions(true)` (`EnableXsltAssertions`) turns it on; a false `test` then fails the evaluation with its `error-code` (an attribute value template) or `XTMM9001`, and the message is built like the one of `xsl:message` ([#27](https://github.com/dailydevops/schemas/issues/27)). |
 | `xsl:perform-sort` | instruction | 5 | The keys are the `xsl:sort` children, as for `xsl:for-each`; the input is the `select` attribute or a sequence constructor. |
 | `xsl:where-populated` | instruction | 5 | Drops the items that are deemed empty (an element or document without children, another node with a zero-length string value), XSLT 3.0 section 8.4.1. An `xsl:attribute` or `xsl:namespace` in the body is not supported yet (#814). |

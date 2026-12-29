@@ -13,7 +13,6 @@ using NetEvolve.Schemas.Schematron.Loading.Inclusion;
 using NetEvolve.Schemas.Schematron.Patterns;
 using NetEvolve.Schemas.Schematron.Phases;
 using NetEvolve.Schemas.Schematron.Pipeline;
-using NetEvolve.Schemas.Schematron.Results.Mapping;
 using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
@@ -585,8 +584,6 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         var plan = compiled.Plan;
         var binding = compiled.Binding;
         var cancellationToken = context.CancellationToken;
-        var collector = new ValidationIssueCollector(_limits);
-        var events = new IssueMapper(collector, null);
         using var run = binding.BeginRun(
             new QueryResources(resolver, _limits, context.DefaultLanguage),
             cancellationToken
@@ -628,11 +625,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             new PatternMatcher(binding),
             binding,
             assertions: false,
-            new EvaluationMessages(collector),
+            messages: null, // fn:transform has no channel for xsl:message
             warn: null,
             cancellationToken
         );
-        _ = events;
         _ = document;
         if (run is not IXsltFunctionRun { FunctionCalls: XsltFunctionHost { Templates: { } caller } host })
         {
@@ -669,11 +665,6 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         {
             problems.Add(frame.TakeProblem());
             return null;
-        }
-
-        foreach (var issue in collector.ToResult().Issues)
-        {
-            problems.Add(new SchematronProblem(issue.Code, issue.Message, issue.Location, issue.Constraint));
         }
 
         return problems.HasProblems ? null : items.Result;

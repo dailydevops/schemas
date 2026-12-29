@@ -154,6 +154,7 @@ internal static class ValidationRun
         {
             GlobalContents = program.XsltTables?.GlobalContents,
             CancellationToken = cancellationToken,
+            Messages = messages,
         };
         var resultDocuments = program.ResultDocuments is { } writing ? new ResultDocumentBuffer(writing) : null;
         embedded.ResultDocuments = resultDocuments;

@@ -182,6 +182,9 @@ internal sealed class EmbeddedContent : IEmbeddedContent
     /// <summary>Gets or sets the token that the body of a global checks; the default is not cancelable.</summary>
     internal CancellationToken CancellationToken { get; set; }
 
+    /// <summary>Gets or sets the sink of <c>xsl:message</c> of the property content and the globals; <see langword="null"/> drops the messages.</summary>
+    internal IXsltMessageSink? Messages { get; set; }
+
     /// <summary>Gets or sets the channel of <c>xsl:result-document</c> of the property content, or <see langword="null"/> without a writer.</summary>
     internal IXsltResultDocuments? ResultDocuments { get; set; }
 
@@ -206,7 +209,7 @@ internal sealed class EmbeddedContent : IEmbeddedContent
         }
 
         // The slots the body reads are bound first, from inside the evaluation of this slot, so that a read of the slot itself is a cycle.
-        var frame = new XsltFrame(run, CancellationToken) { Focus = XsltFunctionFocus.None };
+        var frame = new XsltFrame(run, CancellationToken) { Focus = XsltFunctionFocus.None, Messages = Messages };
         if (binder.EnsureBound(content.SchemaSlots) == QueryStatus.Problem)
         {
             problem = run.GetProblem();
@@ -249,7 +252,12 @@ internal sealed class EmbeddedContent : IEmbeddedContent
 
         // The slots of the rule that the instruction reads are bound first; the instruction runs with the focus of the rule context node.
         var compiled = (XsltPropertyContent)content;
-        var frame = new XsltFrame(run, CancellationToken) { Focus = focus, ResultDocuments = ResultDocuments };
+        var frame = new XsltFrame(run, CancellationToken)
+        {
+            Focus = focus,
+            Messages = Messages,
+            ResultDocuments = ResultDocuments,
+        };
         if (binder.EnsureBound(compiled.ReferencedSlots) == QueryStatus.Problem)
         {
             problem = run.GetProblem();
