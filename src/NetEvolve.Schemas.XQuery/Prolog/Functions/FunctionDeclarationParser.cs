@@ -32,7 +32,7 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
             return false;
         }
 
-        var localName = PrologReader.ReadQName(cursor, out var nameSpan, out var prefix);
+        var localName = PrologReader.ReadEQName(cursor, out var nameSpan, out var prefix, out var namespaceUri);
         cursor.SkipBlanks();
         var parser = new ExpressionParser(
             cursor.Text.AsSpan(),
@@ -105,7 +105,8 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
             nameSpan,
             parameters,
             returnType,
-            body
+            body,
+            namespaceUri
         );
         return true;
     }

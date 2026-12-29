@@ -44,6 +44,11 @@ internal static class ComputedConstructorLowering
             return new ComputedName(string.Empty, null, name.LocalName);
         }
 
+        if (name.NamespaceUri is not null)
+        {
+            return new ComputedName(name.NamespaceUri, null, name.LocalName);
+        }
+
         if (name.Prefix is null)
         {
             var space =

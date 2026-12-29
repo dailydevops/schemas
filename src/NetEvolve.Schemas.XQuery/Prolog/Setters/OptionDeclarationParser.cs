@@ -19,7 +19,7 @@ internal sealed class OptionDeclarationParser : IPrologDeclarationParser
             return false;
         }
 
-        var local = PrologReader.ReadQName(cursor, out var nameSpan, out var prefix);
+        var local = PrologReader.ReadEQName(cursor, out var nameSpan, out var prefix, out var namespaceUri);
         var value = cursor.ReadStringLiteral();
         cursor.ExpectSeparator();
         declaration = new OptionDeclaration(
@@ -27,7 +27,8 @@ internal sealed class OptionDeclarationParser : IPrologDeclarationParser
             prefix,
             local,
             value,
-            nameSpan
+            nameSpan,
+            namespaceUri
         );
         return true;
     }

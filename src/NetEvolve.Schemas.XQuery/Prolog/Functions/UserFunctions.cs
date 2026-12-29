@@ -258,7 +258,11 @@ internal sealed class UserFunctions : IXPathFunctionResolver
     )
     {
         string namespaceName;
-        if (function.Prefix is null)
+        if (function.NamespaceUri is not null)
+        {
+            namespaceName = function.NamespaceUri;
+        }
+        else if (function.Prefix is null)
         {
             namespaceName = context.DefaultFunctionNamespace;
         }

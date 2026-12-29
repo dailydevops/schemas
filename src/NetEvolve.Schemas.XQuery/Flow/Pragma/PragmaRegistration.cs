@@ -3,10 +3,12 @@ namespace NetEvolve.Schemas.XQuery.Flow.Pragma;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -47,11 +49,19 @@ internal static class PragmaRegistration
         foreach (var pragma in node.Pragmas)
         {
             // The name has no default namespace, and a prefix bound to the empty namespace names nothing.
+            var namespaceUri = pragma.NamespaceUri;
             if (
-                pragma.Prefix is not { } prefix
-                || !context.StaticContext.TryResolveNamespace(prefix, out var namespaceUri)
-                || string.IsNullOrEmpty(namespaceUri)
+                namespaceUri is null
+                && (
+                    pragma.Prefix is not { } prefix
+                    || !context.StaticContext.TryResolveNamespace(prefix, out namespaceUri)
+                )
             )
+            {
+                namespaceUri = null;
+            }
+
+            if (string.IsNullOrEmpty(namespaceUri))
             {
                 throw XQueryErrors.CreateException(
                     "XPST0081",
@@ -82,7 +92,7 @@ internal static class PragmaRegistration
             var position = start;
             do
             {
-                pragmas.Add(ReadPragma(text, ref position, cursor));
+                pragmas.Add(ReadPragma(text, ref position, cursor, parser.Version >= XPathVersion.V30));
                 cursor.Reset(position);
                 cursor.SkipBlanks();
                 position = cursor.Position;
@@ -119,7 +129,7 @@ internal static class PragmaRegistration
             offset >= 0 && offset + 1 < text.Length && text[offset] == '(' && text[offset + 1] == '#';
 
         // Pragma ::= "(#" S? QName (S PragmaContents)? "#)"; the contents are free text up to the first "#)".
-        private static PragmaName ReadPragma(string text, ref int position, PrologCursor cursor)
+        private static PragmaName ReadPragma(string text, ref int position, PrologCursor cursor, bool uriQualified)
         {
             var begin = position;
             var index = begin + 2;
@@ -129,6 +139,11 @@ internal static class PragmaRegistration
             }
 
             var nameStart = index;
+            if (uriQualified && index + 1 < text.Length && text[index] == 'Q' && text[index + 1] == '{')
+            {
+                return ReadUriQualifiedPragma(text, ref position, cursor, begin, index);
+            }
+
             while (index < text.Length && IsNameChar(text[index]))
             {
                 index++;
@@ -153,6 +168,49 @@ internal static class PragmaRegistration
 
             position = end + 2;
             return new PragmaName(new SourceSpan(begin, position - begin), prefix, local);
+        }
+
+        // Q{uri}local (XQuery 3.0): the braces hold no braces and the local name follows without blanks.
+        private static PragmaName ReadUriQualifiedPragma(
+            string text,
+            ref int position,
+            PrologCursor cursor,
+            int begin,
+            int nameStart
+        )
+        {
+            var close = text.IndexOfAny(['{', '}'], nameStart + 2);
+            if (close < 0 || text[close] == '{')
+            {
+                throw cursor.Failure("A pragma starts with a QName.", nameStart);
+            }
+
+            var index = close + 1;
+            while (index < text.Length && IsNameChar(text[index]) && text[index] != ':')
+            {
+                index++;
+            }
+
+            var local = text.Substring(close + 1, index - close - 1);
+            if (!IsNCName(local))
+            {
+                throw cursor.Failure("A pragma starts with a QName.", nameStart);
+            }
+
+            if (index < text.Length && text[index] != '#' && !IsBlank(text[index]))
+            {
+                throw cursor.Failure("A pragma name is followed by white space or the end of the pragma.", index);
+            }
+
+            var end = text.IndexOf("#)", index, StringComparison.Ordinal);
+            if (end < 0)
+            {
+                throw cursor.Failure("A pragma is closed by '#)'.", begin);
+            }
+
+            position = end + 2;
+            var uri = PrologReader.Collapse(text.Substring(nameStart + 2, close - nameStart - 2));
+            return new PragmaName(new SourceSpan(begin, position - begin), null, local, uri);
         }
 
         private static bool TrySplit(string name, out string? prefix, out string local)

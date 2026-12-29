@@ -18,6 +18,7 @@ internal sealed class FunctionDeclaration : PrologDeclaration
     /// <param name="parameters">The parameters in order.</param>
     /// <param name="returnType">The declared result type, <see langword="null"/> for <c>item()*</c>.</param>
     /// <param name="body">The function body, <see langword="null"/> for an external function.</param>
+    /// <param name="namespaceUri">The URI of a <c>Q{uri}local</c> name, which then has no prefix; <see langword="null"/> for every other name.</param>
     public FunctionDeclaration(
         SourceSpan location,
         string? prefix,
@@ -25,11 +26,13 @@ internal sealed class FunctionDeclaration : PrologDeclaration
         SourceSpan nameSpan,
         IReadOnlyList<FunctionParameter> parameters,
         SequenceType? returnType,
-        Expression? body
+        Expression? body,
+        string? namespaceUri = null
     )
         : base(location)
     {
         Prefix = prefix;
+        NamespaceUri = namespaceUri;
         LocalName = localName;
         NameSpan = nameSpan;
         Parameters = parameters;
@@ -39,6 +42,9 @@ internal sealed class FunctionDeclaration : PrologDeclaration
 
     /// <summary>Gets the prefix of the function name, <see langword="null"/> when it has none.</summary>
     public string? Prefix { get; }
+
+    /// <summary>Gets the URI of a <c>Q{uri}local</c> name, which then has no prefix; <see langword="null"/> for every other name.</summary>
+    public string? NamespaceUri { get; }
 
     /// <summary>Gets the local part of the function name.</summary>
     public string LocalName { get; }
