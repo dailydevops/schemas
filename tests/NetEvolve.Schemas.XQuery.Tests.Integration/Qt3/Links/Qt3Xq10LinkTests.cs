@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Links;
 
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
 
 /// <summary>Every baseline entry links an open issue that will fix it; these tests need no network and run in the default set.</summary>
@@ -9,7 +10,7 @@ public class Qt3Xq10LinkTests
     public async Task Baseline_EveryEntry_LinksAKnownOpenIssue(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var ids = Qt3Xq10Suite.LoadBaselines().Values.SelectMany(baseline => baseline.Ids).ToList();
+        var ids = Qt3Xq10Suite.LoadBaselines(XQueryVersion.V10).Values.SelectMany(baseline => baseline.Ids).ToList();
         var links = Qt3Xq10Links.ParseLinks(await File.ReadAllTextAsync(Qt3Xq10Links.LinksPath, cancellationToken));
         var open = Qt3Xq10Links.ParseIssues(
             await File.ReadAllTextAsync(Qt3Xq10Links.OpenIssuesPath, cancellationToken)

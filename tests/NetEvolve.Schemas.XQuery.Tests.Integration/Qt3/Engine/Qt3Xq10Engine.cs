@@ -12,12 +12,13 @@ using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
 using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QName;
 
 /// <summary>
-/// The XQuery 1.0 engine behind the runner seam: it loads the environment of a case through the Xml package, compiles the query as a main
+/// The XQuery engine of one language level behind the runner seam: it loads the environment of a case through the Xml package, compiles the query as a main
 /// module through the XQuery compile entry, evaluates it, and turns the sequence into the items of an <see cref="EngineResult"/>.
 /// </summary>
 /// <remarks>
@@ -25,7 +26,7 @@ using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QN
 /// The static context declares the prefixes of XQuery 1.0 that the library does not predeclare itself (<c>xs</c>, <c>xsi</c>, <c>fn</c>) and the
 /// bindings of the environment; <c>math</c>, <c>map</c> and <c>array</c> are not declared, so a use is the static error of the specification.
 /// The expression of an assertion (<c>$result</c> is bound) is an XPath expression of the test harness, not an XQuery query: it is compiled
-/// with the XPath engine under the latest version, like the assertions of the XPath runner.
+/// under the latest language level, like the assertions of the XPath runner.
 /// </para>
 /// <para>
 /// An <c>xs:boolean</c> item is a <see cref="bool"/>, an <c>xs:string</c> item a <see cref="string"/>, every other item an
@@ -46,32 +47,43 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
 
     private static readonly XPathQName Result = new(string.Empty, "result");
     private static readonly SemaphoreSlim Gate = new(1, 1);
-    private static Qt3Xq10Engine? s_shared;
+    private static readonly Dictionary<XQueryVersion, Qt3Xq10Engine> Shared = [];
 
     private readonly Qt3EnvironmentCatalog _environments;
     private readonly string _suiteRoot;
+    private readonly XQueryVersion _level;
     private readonly ConcurrentDictionary<string, Lazy<XmlDocumentTree>> _documents = new(StringComparer.Ordinal);
 
     /// <summary>Initializes a new instance of the <see cref="Qt3Xq10Engine"/> class.</summary>
     /// <param name="suiteRoot">The directory of the QT3 suite, <c>catalog.xml</c> inside.</param>
-    public Qt3Xq10Engine(string suiteRoot)
+    /// <param name="level">The language level of the queries.</param>
+    public Qt3Xq10Engine(string suiteRoot, XQueryVersion level)
     {
+        _level = level;
         _suiteRoot = suiteRoot;
         _environments = new Qt3EnvironmentCatalog(suiteRoot);
     }
 
     /// <summary>Gets the engine for the pinned suite, shared by all tests so that a source document loads once.</summary>
+    /// <param name="level">The language level of the queries.</param>
     /// <param name="cancellationToken">A token to cancel the fetch.</param>
     /// <returns>The engine.</returns>
-    public static async Task<Qt3Xq10Engine> GetSharedAsync(CancellationToken cancellationToken)
+    public static async Task<Qt3Xq10Engine> GetSharedAsync(XQueryVersion level, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         await Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            return s_shared ??= new Qt3Xq10Engine(
-                await Qt3Xq10Suite.GetRootAsync(cancellationToken).ConfigureAwait(false)
-            );
+            if (!Shared.TryGetValue(level, out var engine))
+            {
+                engine = new Qt3Xq10Engine(
+                    await Qt3Xq10Suite.GetRootAsync(cancellationToken).ConfigureAwait(false),
+                    level
+                );
+                Shared.Add(level, engine);
+            }
+
+            return engine;
         }
         finally
         {
@@ -109,12 +121,13 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         var isAssertion = testCase.ResultVariable is not null;
         var statics = Statics(environment, isAssertion);
 
-        // The expression of an assertion is compiled under the latest version, like the assertions of the XPath runner.
+        // The expression of an assertion is compiled under the latest level, like the assertions of the XPath runner.
         // The engine reads no module file itself: the runner serves the modules that the case and its environment list, and nothing else.
         var compiled = XQueryCompiler.TryCompile(
             query,
-            isAssertion ? statics.ToBuilder().WithVersion(XPathVersion.V31).Build() : statics,
-            Qt3Xq10ModuleResolver.ForCase(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name)
+            statics,
+            Qt3Xq10ModuleResolver.ForCase(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name),
+            version: isAssertion ? XQueryVersion.V30 : _level
         );
         if (!compiled.Success)
         {
@@ -235,10 +248,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         {
             if (parameter.Select is not null)
             {
-                var select = XQueryCompiler.TryCompile(
-                    parameter.Select,
-                    statics.ToBuilder().WithVersion(XPathVersion.V31).Build()
-                );
+                var select = XQueryCompiler.TryCompile(parameter.Select, statics, version: XQueryVersion.V30);
                 variables.Add((VariableName(parameter.Name, environment), Copy(select.Program!.Evaluate(context))));
             }
         }

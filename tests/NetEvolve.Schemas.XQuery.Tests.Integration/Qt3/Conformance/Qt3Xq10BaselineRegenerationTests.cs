@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Conformance;
 
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Engine;
 using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
 
@@ -13,13 +14,28 @@ public class Qt3Xq10BaselineRegenerationTests
     /// <returns>A task that completes when the files are written.</returns>
     [Test]
     [Explicit]
-    public async Task Baseline_Regenerate(CancellationToken cancellationToken)
+    public async Task Baseline_Regenerate(CancellationToken cancellationToken) =>
+        await Regenerate(XQueryVersion.V10, cancellationToken);
+
+    /// <summary>The same for XQuery 3.0: it rewrites <c>tests/conformance/baselines/qt3-xq30</c>.</summary>
+    /// <param name="cancellationToken">A token to cancel the fetch.</param>
+    /// <returns>A task that completes when the files are written.</returns>
+    [Test]
+    [Explicit]
+    public async Task Baseline_RegenerateXQuery30(CancellationToken cancellationToken) =>
+        await Regenerate(XQueryVersion.V30, cancellationToken);
+
+    private static async Task Regenerate(XQueryVersion level, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var selection = await Qt3Xq10Suite.GetSelectionAsync(cancellationToken);
+        var selection = await Qt3Xq10Suite.GetSelectionAsync(level, cancellationToken);
 
-        Qt3Xq10Suite.RegenerateBaselines(selection, await Qt3Xq10Engine.GetSharedAsync(cancellationToken));
+        Qt3Xq10Suite.RegenerateBaselines(
+            selection,
+            await Qt3Xq10Engine.GetSharedAsync(level, cancellationToken),
+            level
+        );
 
-        await Assert.That(Qt3Xq10Suite.LoadBaselines().Count).IsEqualTo(selection.Cases.SelectedTestSets.Count);
+        await Assert.That(Qt3Xq10Suite.LoadBaselines(level).Count).IsEqualTo(selection.Cases.SelectedTestSets.Count);
     }
 }
