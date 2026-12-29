@@ -68,6 +68,16 @@ public class XPath40TypedBindingTests
     }
 
     [Test]
+    [Arguments("some $x as xs:integer in 1 satisfies $x")]
+    [Arguments("every $x as xs:integer in 1 satisfies $x")]
+    public async Task Parse_TypedQuantified_InVersion20_FailsWithXPST0003(string text)
+    {
+        var diagnostic = Diagnose(text, XPathVersion.V20);
+
+        await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0003);
+    }
+
+    [Test]
     public async Task Parse_UntypedBindings_AreUnchangedInVersion40() =>
         await Assert
             .That(Tree("for $i in $s return $i", XPathVersion.V40))
