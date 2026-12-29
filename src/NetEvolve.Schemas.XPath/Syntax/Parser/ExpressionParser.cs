@@ -411,7 +411,7 @@ internal ref partial struct ExpressionParser
     private QuantifiedExpression ParseQuantified()
     {
         var keyword = Advance();
-        var bindings = ParseBindings(XPathTokenKind.In);
+        var bindings = ParseBindings(XPathTokenKind.In, typed: _extension is ITypesQuantifiedBindings);
         Expect(XPathTokenKind.Satisfies);
         var satisfies = ParseExprSingle();
         return new QuantifiedExpression(
@@ -423,11 +423,12 @@ internal ref partial struct ExpressionParser
     }
 
     // [5] SimpleForClause and the binding list of [6]. XPath 4.0 adds "as SequenceType" to every binding (VarNameAndType) and
-    // "at $position" to the binding of a for expression (PositionalVar).
+    // "at $position" to the binding of a for expression (PositionalVar). A typed host has the declaration in every version.
     private List<VariableBinding> ParseBindings(
         XPathTokenKind separator,
         bool allowPosition = false,
-        bool single = false
+        bool single = false,
+        bool typed = false
     )
     {
         List<VariableBinding> bindings = [];
@@ -436,7 +437,7 @@ internal ref partial struct ExpressionParser
             var start = _current.Span.Offset;
             Expect(XPathTokenKind.Dollar);
             var name = ParseVariableName();
-            var type = _v40 && Accept(XPathTokenKind.As) ? ParseSequenceType() : null;
+            var type = _v40 || typed ? ParseDeclaredType() : null;
             QualifiedName? position = null;
             if (allowPosition && _v40 && Accept(XPathTokenKind.AtKeyword))
             {
@@ -450,6 +451,20 @@ internal ref partial struct ExpressionParser
         } while (!single && Accept(XPathTokenKind.Comma));
 
         return bindings;
+    }
+
+    // Before XPath 3.0 the lexer reads "as" after a variable as a name, so it restarts there to read it as in "cast as".
+    private SequenceType? ParseDeclaredType()
+    {
+        if (IsName(_current, "as"))
+        {
+            _lexer = new XPathLexer(_text, _version, _current.Span.Offset, afterOperand: true);
+            _lexer.ExpectTypeKeyword();
+            _hasPeeked = false;
+            _current = _lexer.Next();
+        }
+
+        return Accept(XPathTokenKind.As) ? ParseSequenceType() : null;
     }
 
     // [7] IfExpr
