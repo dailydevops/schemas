@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Compilation;
+using NetEvolve.Schemas.XQuery.Prolog.Annotations;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -27,7 +28,13 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
         declaration = null;
         cursor.SkipBlanks();
         var start = cursor.Position;
-        if (!cursor.TryReadWord("declare") || !cursor.TryReadWord("function"))
+        if (!cursor.TryReadWord("declare"))
+        {
+            return false;
+        }
+
+        var annotations = AnnotationReader.Read(cursor);
+        if (!cursor.TryReadWord("function"))
         {
             return false;
         }
@@ -106,7 +113,8 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
             parameters,
             returnType,
             body,
-            namespaceUri
+            namespaceUri,
+            annotations
         );
         return true;
     }

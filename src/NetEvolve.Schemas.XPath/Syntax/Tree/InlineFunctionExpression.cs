@@ -13,20 +13,26 @@ internal sealed class InlineFunctionExpression : Expression
     /// <param name="returnType">Gets the declared return type, or <see langword="null"/> when there is none.</param>
     /// <param name="body">Gets the body.</param>
     /// <param name="form">The token sequence of the expression; <see langword="null"/> when the parser did not record it.</param>
+    /// <param name="annotations">The annotations in front of the function (XQuery 3.0), none when it has none.</param>
     public InlineFunctionExpression(
         SourceSpan location,
         IReadOnlyList<FunctionParameter> parameters,
         SequenceType? returnType,
         Expression body,
-        string? form = null
+        string? form = null,
+        IReadOnlyList<Annotation>? annotations = null
     )
         : base(location)
     {
         _form = form;
+        Annotations = annotations ?? [];
         Parameters = NodeList.Copy(parameters);
         ReturnType = returnType;
         Body = body;
     }
+
+    /// <summary>Gets the annotations in front of the function (XQuery 3.0), empty when it has none.</summary>
+    public IReadOnlyList<Annotation> Annotations { get; }
 
     /// <summary>Gets the parameters.</summary>
     public IReadOnlyList<FunctionParameter> Parameters { get; }

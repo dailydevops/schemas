@@ -9,19 +9,25 @@ internal sealed class TypedFunctionTest : ItemType
     /// <param name="location">The source location.</param>
     /// <param name="parameterTypes">Gets the parameter types.</param>
     /// <param name="returnType">Gets the return type.</param>
+    /// <param name="annotations">The annotation assertions in front of the test (XQuery 3.0), none when it has none.</param>
     /// <param name="parameterNames">The names of the parameters (XPath 4.0), one entry per parameter, <see langword="null"/> for an unnamed one; <see langword="null"/> when no parameter has a name.</param>
     public TypedFunctionTest(
         SourceSpan location,
         IReadOnlyList<SequenceType> parameterTypes,
         SequenceType returnType,
-        IReadOnlyList<QualifiedName?>? parameterNames = null
+        IReadOnlyList<QualifiedName?>? parameterNames = null,
+        IReadOnlyList<Annotation>? annotations = null
     )
         : base(location)
     {
+        Annotations = annotations ?? [];
         ParameterTypes = NodeList.Copy(parameterTypes);
         ReturnType = returnType;
         ParameterNames = parameterNames is null ? null : [.. parameterNames];
     }
+
+    /// <summary>Gets the annotation assertions in front of the test (XQuery 3.0), empty when it has none.</summary>
+    public IReadOnlyList<Annotation> Annotations { get; }
 
     /// <summary>Gets the parameter names (XPath 4.0), one entry per parameter with <see langword="null"/> for an unnamed one, or <see langword="null"/> when no parameter has a name. The names do not take part in matching.</summary>
     public IReadOnlyList<QualifiedName?>? ParameterNames { get; }

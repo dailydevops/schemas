@@ -46,6 +46,9 @@ internal sealed class UserFunction : XPathFunction
     /// <summary>Gets the declaration.</summary>
     public FunctionDeclaration Declaration { get; }
 
+    /// <summary>Gets a value indicating whether the function is <c>%private</c>: a module that imports its module does not see it (XQuery 3.0, section 4.15).</summary>
+    public bool IsPrivate { get; internal set; }
+
     /// <summary>Gets the expanded names of the parameters.</summary>
     public XPathQName[] ParameterNames => _parameterNames;
 

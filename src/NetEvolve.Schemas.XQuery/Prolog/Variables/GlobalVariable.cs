@@ -20,6 +20,9 @@ internal sealed class GlobalVariable
     /// <summary>Gets the declaration.</summary>
     public VariableDeclaration Declaration { get; }
 
+    /// <summary>Gets a value indicating whether the variable is <c>%private</c>: a module that imports its module does not see it (XQuery 3.0, section 4.14).</summary>
+    public bool IsPrivate { get; internal set; }
+
     /// <summary>Gets the expanded name.</summary>
     public XPathQName Name { get; }
 

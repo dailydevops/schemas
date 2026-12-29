@@ -4,5 +4,3 @@ misc-HigherOrderFunctions/hof-012
 misc-HigherOrderFunctions/hof-013
 misc-HigherOrderFunctions/hof-037
 misc-HigherOrderFunctions/hof-038
-misc-HigherOrderFunctions/xqhof2
-misc-HigherOrderFunctions/xqhof3

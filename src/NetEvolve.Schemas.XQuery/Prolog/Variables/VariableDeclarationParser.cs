@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Compilation;
+using NetEvolve.Schemas.XQuery.Prolog.Annotations;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -24,7 +25,13 @@ internal sealed class VariableDeclarationParser : IPrologDeclarationParser
         declaration = null;
         cursor.SkipBlanks();
         var start = cursor.Position;
-        if (!cursor.TryReadWord("declare") || !cursor.TryReadWord("variable"))
+        if (!cursor.TryReadWord("declare"))
+        {
+            return false;
+        }
+
+        var annotations = AnnotationReader.Read(cursor);
+        if (!cursor.TryReadWord("variable"))
         {
             return false;
         }
@@ -59,7 +66,13 @@ internal sealed class VariableDeclarationParser : IPrologDeclarationParser
         // The parser stops at the first token that cannot continue the expression; the separator is the prolog's to read.
         cursor.Reset(parser.Current.Span.Offset);
         cursor.ExpectSeparator();
-        declaration = new VariableDeclaration(new SourceSpan(start, cursor.Position - start), name, type, initializer);
+        declaration = new VariableDeclaration(
+            new SourceSpan(start, cursor.Position - start),
+            name,
+            type,
+            initializer,
+            annotations
+        );
         return true;
     }
 
