@@ -108,6 +108,22 @@ public class PrologConstructionSettingsTests
     }
 
     [Test]
+    public async Task NoInherit_KeepsTheBoundaryWhenTheTreeIsCopiedAgain()
+    {
+        var (node, _) = EvalNode(
+            "declare copy-namespaces preserve, no-inherit; "
+                + "let $e1 := <e1 xmlns:a=\"urn:a\"/> let $e2 := <e2 xmlns:b=\"urn:b\">{$e1}</e2> "
+                + "return <e3 xmlns:c=\"urn:c\">{$e2}</e3>"
+        );
+
+        var e1 = node!.Value.FirstChild.FirstChild;
+
+        await Assert.That(e1.InScope()).Contains("a=urn:a");
+        await Assert.That(e1.InScope()).DoesNotContain("b=urn:b");
+        await Assert.That(e1.InScope()).DoesNotContain("c=urn:c");
+    }
+
+    [Test]
     [Arguments("comment { \"c\" }")]
     [Arguments("processing-instruction t { \"d\" }")]
     [Arguments("attribute n { \"v\" }")]

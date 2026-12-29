@@ -756,7 +756,7 @@ internal sealed class XQueryConstructionSink : IDisposable
         }
     }
 
-    // Copies an element and its descendants without recursion; the descendants of a copied element inherit as usual.
+    // Copies an element and its descendants without recursion.
     private void CopySubtree(XmlNode root)
     {
         var node = root;
@@ -806,9 +806,13 @@ internal sealed class XQueryConstructionSink : IDisposable
 
     private void EnterCopiedElement(XmlNode element, bool isRoot)
     {
-        var inherit = !isRoot || _frames.Count == 0 || _options.InheritNamespaces;
+        var declares = _options.PreserveNamespaces && (isRoot || OwnsNamespaces(element));
+
+        // Under no-inherit a descendant with namespaces of its own takes exactly those: it may lack some of its parent's,
+        // because it was copied with no-inherit before. One that shares the namespaces of its parent has nothing to lose.
+        var inherit = _frames.Count == 0 || _options.InheritNamespaces || (!isRoot && !declares);
         StartElementCore(MapName(element), inherit);
-        if (_options.PreserveNamespaces && (isRoot || OwnsNamespaces(element)))
+        if (declares)
         {
             var names = element.Tree!.Names;
             for (var ns = element.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
