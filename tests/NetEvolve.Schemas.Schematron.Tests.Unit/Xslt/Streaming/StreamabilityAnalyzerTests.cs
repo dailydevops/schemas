@@ -488,4 +488,24 @@ public class StreamabilityAnalyzerTests
             .Throws<ArgumentNullException>();
         await Assert.That(() => StreamabilityAnalyzer.AnalyzePattern(null!)).Throws<ArgumentNullException>();
     }
+
+    [Test]
+    [Arguments("(")]
+    [Arguments("/a/b")]
+    [Arguments("a//b")]
+    [Arguments("a/@b")]
+    public async Task TryGetBurstDepth_OtherThanChildNames_IsFalse(string select)
+    {
+        var found = StreamabilityAnalyzer.TryGetBurstDepth(select, out var depth);
+
+        await Assert.That(found).IsFalse();
+        await Assert.That(depth).IsZero();
+    }
+
+    [Test]
+    [Arguments("(", false)]
+    [Arguments("()", true)]
+    [Arguments("a", false)]
+    public async Task IsContextFree_AcceptsLiteralsAndVariables(string select, bool expected) =>
+        await Assert.That(StreamabilityAnalyzer.IsContextFree(select)).IsEqualTo(expected);
 }

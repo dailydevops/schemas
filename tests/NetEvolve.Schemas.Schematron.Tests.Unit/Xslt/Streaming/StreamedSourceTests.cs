@@ -4,7 +4,9 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Testing.Fakes;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
@@ -19,7 +21,7 @@ public class StreamedSourceTests
 
     private const string List =
         "<?pi x?><l:list xmlns:l=\"urn:l\" k=\"v\">\n <!-- c -->\n <l:i n=\"1\">1<s>a</s></l:i>\n <other n=\"9\"/>\n"
-        + " <l:i n=\"2\"><![CDATA[3]]></l:i>\n <l:i n=\"3\"/>\n</l:list>";
+        + " <l:i n=\"2\"><![CDATA[3]]></l:i>\n <l:i n=\"3\"><t xmlns=\"urn:t\"><?p y?></t></l:i>\n</l:list>";
 
     // The rendering of every result item: its name, value, n attribute, and the k attribute of its parent (snapshot keeps ancestors).
     private const string Render =
@@ -35,13 +37,14 @@ public class StreamedSourceTests
         string test,
         SchematronStreamingMode mode,
         InMemoryResourceResolver resolver,
-        string binding = "xslt3"
+        string binding = "xslt3",
+        string href = "list.xml"
     ) =>
         SchemaValidator
             .ForSchematron(
                 Wrap(
                         "<ns prefix=\"f\" uri=\"urn:f\"/><ns prefix=\"l\" uri=\"urn:l\"/>"
-                            + Source(body)
+                            + Source(body, href)
                             + $"<pattern id=\"p\"><rule context=\"doc\"><assert test=\"{test}\">[<value-of select=\"{Render}\"/>]</assert></rule></pattern>",
                         $" queryBinding=\"{binding}\" schematronEdition=\"2025\" {Xsl} xmlns:f=\"urn:f\" xmlns:l=\"urn:l\""
                     )
@@ -118,6 +121,10 @@ public class StreamedSourceTests
     [Arguments("<xsl:for-each select=\"l:list/l:i[2]\"><xsl:sequence select=\"string(@n)\"/></xsl:for-each>")]
     [Arguments("<xsl:for-each select=\".//s\"><xsl:sequence select=\"name()\"/></xsl:for-each>")]
     [Arguments("<xsl:sequence select=\"sum(l:list/l:i/@n)\"/>")]
+    [Arguments("<xsl:for-each select=\"l:list/l:i\"><xsl:sequence select=\"string(@n)\"/></xsl:for-each>text")]
+    [Arguments(
+        "<xsl:iterate select=\"l:list/l:i\"><xsl:param name=\"t\" select=\"count(l:list)\"/><xsl:sequence select=\"$t\"/></xsl:iterate>"
+    )]
     public async Task Fallback_OtherShapes_HaveTheResultOfTheTree(string body) =>
         await Assert
             .That(Run(body, SchematronStreamingMode.Fallback))
@@ -288,5 +295,134 @@ public class StreamedSourceTests
         var issues = Validate(validator, "<doc/>").Issues;
 
         await Assert.That(issues.Select(i => i.Constraint)).Contains("XTRE1160");
+    }
+
+    // An error of the loop itself, of its body, or of its parameters ends the streamed run with the code of the tree.
+    [Test]
+    [Arguments("<xsl:for-each select=\"list/i[number(@n) idiv 0 = 1]\"><a/></xsl:for-each>")]
+    [Arguments("<xsl:for-each select=\"list/i\"><xsl:sequence select=\"number(@n) idiv 0\"/></xsl:for-each>")]
+    [Arguments("<xsl:iterate select=\"list/i[number(@n) idiv 0 = 1]\"><a/></xsl:iterate>")]
+    [Arguments("<xsl:iterate select=\"list/i\"><xsl:sequence select=\"number(@n) idiv 0\"/></xsl:iterate>")]
+    [Arguments(
+        "<xsl:iterate select=\"list/i\"><xsl:param name=\"t\" select=\"'a'\" as=\"xs:integer\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"/><a/></xsl:iterate>"
+    )]
+    [Arguments("<xsl:copy-of select=\"list/i[number(@n) idiv 0 = 1]\"/>")]
+    public async Task Streamed_DynamicError_HasTheCodeOfTheTree(string body)
+    {
+        string?[] Codes(SchematronStreamingMode mode)
+        {
+            var validator = Builder(body, "false()", mode, Resolver("<list><i n=\"1\"/></list>")).BuildNow();
+            return Validate(validator, "<doc/>").Issues.Select(i => i.Constraint).ToArray();
+        }
+
+        var expected = Codes(SchematronStreamingMode.Off);
+
+        await Assert.That(expected).IsNotEmpty();
+        await Assert.That(Codes(SchematronStreamingMode.Fallback)).IsEquivalentTo(expected);
+    }
+
+    // A reference that cannot be streamed keeps the result of the tree evaluation.
+    [Test]
+    [Arguments("list.xml#part")]
+    [Arguments("{1 idiv 0}")]
+    public async Task Fallback_UnstreamableReference_HasTheResultOfTheTree(string href)
+    {
+        string Result(SchematronStreamingMode mode)
+        {
+            var validator = Builder(Each, "false()", mode, Resolver("<list><i n=\"1\"/></list>"), href: href)
+                .BuildNow();
+            return string.Join("\n", Validate(validator, "<doc/>").Issues.Select(i => i.Message));
+        }
+
+        await Assert.That(Result(SchematronStreamingMode.Fallback)).IsEqualTo(Result(SchematronStreamingMode.Off));
+    }
+
+    [Test]
+    public async Task Streamed_OverTheRequestLimit_Fails()
+    {
+        var validator = Builder(
+                Each,
+                "count((f:run(), f:run())) = 0",
+                SchematronStreamingMode.Fallback,
+                Resolver("<list><i n=\"1\"/></list>")
+            )
+            .WithLimits(ValidationLimits.Default.WithMaxExternalResources(1))
+            .BuildNow();
+
+        var messages = string.Join("\n", Validate(validator, "<doc/>").Issues.Select(i => i.Message));
+
+        await Assert.That(messages).Contains("More than 1 external resources are referenced.");
+    }
+
+    [Test]
+    public async Task Streamed_StripSpace_AppliesToTheBursts()
+    {
+        const string body = "<xsl:for-each select=\"list/i\"><xsl:sequence select=\"count(node())\"/></xsl:for-each>";
+
+        string Result(SchematronStreamingMode mode)
+        {
+            var builder = SchemaValidator
+                .ForSchematron(
+                    Wrap(
+                            "<ns prefix=\"f\" uri=\"urn:f\"/><xsl:strip-space elements=\"*\"/>"
+                                + Source(body)
+                                + $"<pattern id=\"p\"><rule context=\"doc\"><assert test=\"false()\">[<value-of select=\"{Render}\"/>]</assert></rule></pattern>",
+                            $" queryBinding=\"xslt3\" schematronEdition=\"2025\" {Xsl} xmlns:f=\"urn:f\""
+                        )
+                        .AsSpan(),
+                    SchemaSystemId,
+                    new SchematronCompileOptions { Streaming = mode }
+                )
+                .WithResolver(Resolver("<list><i> <a/> </i></list>"));
+            return string.Join("\n", Validate(builder.BuildNow(), "<doc/>").Issues.Select(i => i.Message));
+        }
+
+        await Assert.That(Result(SchematronStreamingMode.Fallback)).IsEqualTo(Result(SchematronStreamingMode.Off));
+    }
+
+    // A stream of unknown length reaches the size limit only while it is read.
+    [Test]
+    [Arguments("<list>", "<i/></list>")]
+    [Arguments("<list/><!--", "-->")]
+    [Arguments("<?xml version=\"1.1\"?><list>", "</list>")]
+    public async Task Streamed_UnseekableResourceOverTheSizeLimit_Fails(string head, string tail)
+    {
+        var content = Encoding.UTF8.GetBytes(head + new string(' ', 20_000) + tail);
+        var validator = SchemaValidator
+            .ForSchematron(
+                Wrap(
+                        "<ns prefix=\"f\" uri=\"urn:f\"/>"
+                            + Source(Each)
+                            + "<pattern id=\"p\"><rule context=\"doc\"><assert test=\"empty(f:run())\">no</assert></rule></pattern>",
+                        $" queryBinding=\"xslt3\" schematronEdition=\"2025\" {Xsl} xmlns:f=\"urn:f\""
+                    )
+                    .AsSpan(),
+                SchemaSystemId
+            )
+            .WithResolver(new UnseekableResolver(content))
+            .WithLimits(ValidationLimits.Default.WithMaxResourceSize(10_000))
+            .BuildNow();
+
+        var messages = string.Join("\n", Validate(validator, "<doc/>").Issues.Select(i => i.Message));
+
+        await Assert.That(messages).Contains("larger than 10000 bytes");
+    }
+
+    private sealed class UnseekableResolver(byte[] content) : IResourceResolver
+    {
+#pragma warning disable CA2000 // The result owns the stream.
+        public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken) =>
+            ResourceResult.Found(new Unseekable(content), request.ResolvedUri);
+#pragma warning restore CA2000
+
+        public ValueTask<ResourceResult> ResolveAsync(
+            ResourceRequest request,
+            CancellationToken cancellationToken = default
+        ) => new(Resolve(in request, cancellationToken));
+    }
+
+    private sealed class Unseekable(byte[] content) : MemoryStream(content)
+    {
+        public override bool CanSeek => false;
     }
 }
