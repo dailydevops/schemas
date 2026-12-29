@@ -765,11 +765,11 @@ internal sealed class XQueryConstructionSink : IDisposable
         && IsXml(name.NamespaceUri)
         && string.Equals(_builder.Names.GetString(name.Local), "id", StringComparison.Ordinal);
 
-    // The tree has no type information; the DTD type ID gives an xml:id attribute its is-id property.
+    // The tree has no type information; the DTD type ID gives an xml:id attribute its is-id property, only for an NCName value.
     private void WriteAttribute(XmlName name, ReadOnlySpan<char> value)
     {
         _builder.Attribute(name, value);
-        if (IsXmlId(name))
+        if (IsXmlId(name) && XmlNames.IsNCName(value))
         {
             _builder.AttributeInfo(new ValidationAttributeInfo(default, default, DtdAttributeType.Id, true, default));
         }

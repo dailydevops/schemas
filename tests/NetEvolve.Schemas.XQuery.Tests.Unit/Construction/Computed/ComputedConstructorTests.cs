@@ -297,6 +297,7 @@ public class ComputedConstructorTests
     [Arguments("count(document { <r><e xml:id=\"a\"/></r> }/id(\"a\"))", "1")]
     [Arguments("count(document { <r>{ <e xml:id=\"a\"/> }</r> }/id(\"a\"))", "1")]
     [Arguments("count(document { <r><e id=\"a\"/></r> }/id(\"a\"))", "0")]
+    [Arguments("count(document { <r><e xml:id=\"789x\"/></r> }/id(\"789x\"))", "0")]
     public async Task XmlId_Constructed_IsNormalizedAndAnId(string query, string expected) =>
         await Assert.That(Eval(query, WithPrefixes())).IsEqualTo((expected, string.Empty));
 }
