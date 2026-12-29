@@ -289,4 +289,14 @@ public class ComputedConstructorTests
         );
         await Assert.That(failure.Diagnostic.Code).IsEqualTo("{urn:netevolve:schemas:xpath}XP0010");
     }
+
+    [Test]
+    [Arguments("string-length(string(attribute xml:id {\" a  b \"}))", "3")]
+    [Arguments("string(element e { attribute xml:id {\"  a \"} }/@xml:id)", "a")]
+    [Arguments("count(document { element r { element e { attribute xml:id {\" a \"} } } }/id(\"a\"))", "1")]
+    [Arguments("count(document { <r><e xml:id=\"a\"/></r> }/id(\"a\"))", "1")]
+    [Arguments("count(document { <r>{ <e xml:id=\"a\"/> }</r> }/id(\"a\"))", "1")]
+    [Arguments("count(document { <r><e id=\"a\"/></r> }/id(\"a\"))", "0")]
+    public async Task XmlId_Constructed_IsNormalizedAndAnId(string query, string expected) =>
+        await Assert.That(Eval(query, WithPrefixes())).IsEqualTo((expected, string.Empty));
 }
