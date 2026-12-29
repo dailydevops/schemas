@@ -54,8 +54,13 @@ public class XPath3FunctionItemBenchmarks
         $"let $m := {LargeMap} return (1 to 1000) ! $m(string(.))",
         1000
     );
+
+    // The keys are multiples of 2^15 on purpose: a collision in the root of the map's hash trie allocates one more node and fails the
+    // allocation gate. The hash of an integer key does not change between processes and these four differ first in bit 15 or 16, so
+    // the seeded mix (an odd multiplication, then h ^ (h >> 15)) puts them into different root slots for every seed. String keys
+    // cannot do that, because .NET randomizes their hash per process.
     private readonly (CompiledExpression Expression, int Expected) _mapPutSmall = Compile(
-        "let $m := map{'a': 1, 'b': 2, 'c': 3} return map:size(map:put($m, 'd', 4))",
+        "let $m := map{32768: 1, 65536: 2, 98304: 3} return map:size(map:put($m, 131072, 4))",
         1
     );
     private readonly (CompiledExpression Expression, int Expected) _mapPutLarge = Compile(
