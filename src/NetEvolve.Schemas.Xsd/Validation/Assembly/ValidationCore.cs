@@ -146,7 +146,17 @@ internal sealed class ValidationCore : IValidationCore
         out XmlDocumentTree copy,
         CancellationToken cancellationToken
     ) =>
-        ValidateTree(node, annotations, issues, _hintResolver, _skipMalformedHints, false, out copy, cancellationToken);
+        ValidateTree(
+            node,
+            annotations,
+            issues,
+            _hintResolver,
+            _skipMalformedHints,
+            false,
+            null,
+            out copy,
+            cancellationToken
+        );
 
     /// <summary>A tree run for a document load, whose options decide about hints and lax assessment instead of the builder.</summary>
     /// <param name="node">The node.</param>
@@ -154,6 +164,7 @@ internal sealed class ValidationCore : IValidationCore
     /// <param name="issues">The log of the issues.</param>
     /// <param name="hintResolver">The resolver of the schema location hints; <see langword="null"/> follows no hints. An unusable hint is always an issue.</param>
     /// <param name="laxRoot">Whether a root element without a declaration is assessed lax without an issue.</param>
+    /// <param name="rootType">The type that the root element is assessed against instead of a declaration, or <see langword="null"/> for none.</param>
     /// <param name="copy">The annotated copy.</param>
     /// <param name="cancellationToken">The caller's cancellation token.</param>
     /// <returns>The result.</returns>
@@ -163,12 +174,23 @@ internal sealed class ValidationCore : IValidationCore
         TreeIssueLog issues,
         IResourceResolver? hintResolver,
         bool laxRoot,
+        IXsdComponent? rootType,
         out XmlDocumentTree copy,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return ValidateTree(node, annotations, issues, hintResolver, false, laxRoot, out copy, cancellationToken);
+        return ValidateTree(
+            node,
+            annotations,
+            issues,
+            hintResolver,
+            false,
+            laxRoot,
+            rootType,
+            out copy,
+            cancellationToken
+        );
     }
 
     private ValidationResult ValidateTree(
@@ -178,6 +200,7 @@ internal sealed class ValidationCore : IValidationCore
         IResourceResolver? hintResolver,
         bool skipMalformedHints,
         bool laxRoot,
+        IXsdComponent? rootType,
         out XmlDocumentTree copy,
         CancellationToken cancellationToken
     )
@@ -194,6 +217,7 @@ internal sealed class ValidationCore : IValidationCore
         {
             SkipMalformedHints = skipMalformedHints,
             LaxRoot = laxRoot,
+            RootType = rootType,
         };
         copy = run.PumpTree(node, issues, defaults);
 
@@ -292,6 +316,8 @@ internal sealed class ValidationCore : IValidationCore
         internal bool SkipMalformedHints { get; set; }
 
         internal bool LaxRoot { get; set; }
+
+        internal IXsdComponent? RootType { get; set; }
 
         internal void Pump<TReader>(TReader reader)
             where TReader : IXmlReader, IXmlPositionSource
@@ -397,6 +423,7 @@ internal sealed class ValidationCore : IValidationCore
                 AcceptXmlnsQNamePrefix = _core._acceptXmlnsQNamePrefix,
                 AcceptRootWithoutDeclaration = _core._acceptRootWithoutDeclaration,
                 LaxRoot = LaxRoot,
+                RootType = RootType,
                 IgnoreXsiInIdentityFields = _core._ignoreXsiInIdentityFields,
                 RejectListValueInEnumeration = _core._rejectListValueInEnumeration,
             };

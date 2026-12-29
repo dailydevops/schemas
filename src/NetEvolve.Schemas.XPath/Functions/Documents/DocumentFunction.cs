@@ -126,6 +126,20 @@ internal abstract class DocumentFunction : NodeFunction
             throw XPathErrors.Exception(XPathErrorCodes.FODC0009);
         }
 
+        if (loadOptions.XsdType is { } type)
+        {
+            // A validator that cannot assess a type never gets the load as a plain strict one.
+            if (validator is not IXPathTypedDocumentValidator typed)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.FODC0009);
+            }
+
+            if (!typed.HasType(type.NamespaceName, type.LocalName))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.FODC0008);
+            }
+        }
+
         var status = ResourceUris.Resolve(reference, staticBaseUri, out var absolute);
         if (status == ResourceUriStatus.Invalid)
         {

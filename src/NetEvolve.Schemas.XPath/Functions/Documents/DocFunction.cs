@@ -24,8 +24,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// cannot be met (an <c>xi:include</c> target needs <c>trust-external</c>). The default resolver denies every URI, so nothing is accessed.
 /// The two-argument form (XPath 4.0 only) reads the option map into <see cref="XPathDocumentLoadOptions"/>
 /// (<see cref="DocumentLoadOptionReader"/>): XPTY0004 for an invalid key or value, FODC0008 for an <c>xsd-validation</c> value that is no
-/// mode, FODC0009 for a mode that the host cannot validate (no
-/// <see cref="XPathHostSlots.DocumentValidator"/>, or a <c>type</c> mode), and FODC0014 when the document is not valid.
+/// mode (or a <c>type</c> that the schema does not define), FODC0009 for a mode that the host cannot validate (no
+/// <see cref="XPathHostSlots.DocumentValidator"/>, or a <c>type</c> mode for a validator that cannot assess a type), and FODC0014 when the
+/// document is not valid.
 /// </para>
 /// <para>
 /// Limitations: the document is loaded with the reader options the function holds, which are the secure defaults for the one in the

@@ -23,7 +23,10 @@ public class DocumentSchemaValidationTests
     private static DocumentsHarness.FakeResolver Resolver() =>
         new DocumentsHarness.FakeResolver().Add(Uri, "<r>7</r>").Add(Part, "<s/>");
 
-    private static XPathEvaluationContext Context(FakeValidator? validator, IXPathResourceResolver? resolver = null)
+    private static XPathEvaluationContext Context(
+        IXPathDocumentValidator? validator,
+        IXPathResourceResolver? resolver = null
+    )
     {
         var context = new XPathEvaluationContext { ResourceResolver = resolver ?? Resolver() };
         context.Host.DocumentValidator = validator;
@@ -153,6 +156,76 @@ public class DocumentSchemaValidationTests
     }
 
     [Test]
+    public async Task WithXsdType_ImpliesStrictAndSeparatesThePoolKey()
+    {
+        var one = XPathDocumentLoadOptions.Default.WithXsdType(new XPathQName("urn:x", "t"));
+        var other = XPathDocumentLoadOptions.Default.WithXsdType(new XPathQName("urn:x", "u"));
+        var strict = XPathDocumentLoadOptions.Default.WithXsdValidation(XPathSchemaValidation.Strict);
+
+        await Assert.That(one.XsdValidation).IsEqualTo(XPathSchemaValidation.Strict);
+        await Assert.That(one.CacheKey).IsNotEqualTo(strict.CacheKey);
+        await Assert.That(one.CacheKey).IsNotEqualTo(other.CacheKey);
+        await Assert.That(one.WithXsdType(new XPathQName("urn:x", "t"))).IsSameReferenceAs(one);
+        await Assert.That(one.WithXsdValidation(XPathSchemaValidation.Strict).XsdType).IsNull();
+        await Assert.That(one.WithXsdValidation(XPathSchemaValidation.Skip).CacheKey).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task Doc_WithATypeAndAValidatorThatCannotAssessTypes_IsFODC0009AndNeverStrict()
+    {
+        var validator = new FakeValidator();
+        using var context = Context(validator);
+
+        var result = Run($"doc('{Uri}', map{{'xsd-validation': 'type Q{{urn:x}}t'}})", context);
+
+        await Assert.That(result).IsEqualTo("error:FODC0009");
+        await Assert.That(validator.Modes).IsEmpty();
+    }
+
+    [Test]
+    [Arguments("type t")]
+    [Arguments("type")]
+    [Arguments("type Q{urn:x}")]
+    [Arguments("type Q{urn:x}a:b")]
+    [Arguments("type Q{http://www.w3.org/2001/XMLSchema}untyped")]
+    [Arguments("type Q{http://www.w3.org/2001/XMLSchema}untypedAtomic")]
+    public async Task Doc_WithAMalformedTypeMode_IsFODC0008(string mode)
+    {
+        using var context = Context(new TypedValidator());
+
+        await Assert.That(Run($"doc('{Uri}', map{{'xsd-validation': '{mode}'}})", context)).IsEqualTo("error:FODC0008");
+    }
+
+    [Test]
+    public async Task Doc_WithATypeTheSchemaDoesNotDefine_IsFODC0008()
+    {
+        var validator = new TypedValidator();
+        using var context = Context(validator);
+
+        var result = Run($"doc('{Uri}', map{{'xsd-validation': 'type Q{{urn:x}}nope'}})", context);
+
+        await Assert.That(result).IsEqualTo("error:FODC0008");
+        await Assert.That(validator.Types).IsEmpty();
+    }
+
+    [Test]
+    public async Task Doc_WithATypeAndATypedValidator_PassesTheTypeAndPoolsPerType()
+    {
+        var validator = new TypedValidator();
+        using var context = Context(validator);
+        const string Known = "doc('" + Uri + "', map{'xsd-validation': 'type Q{urn:x}t'})";
+        const string Another = "doc('" + Uri + "', map{'xsd-validation': 'type Q{urn:x}u'})";
+
+        _ = Run(Known, context);
+        _ = Run(Known, context);
+        await Assert.That(string.Join("|", validator.Types)).IsEqualTo("Q{urn:x}t");
+
+        _ = Run(Another, context);
+        _ = Run(Strict, context);
+        await Assert.That(string.Join("|", validator.Types)).IsEqualTo("Q{urn:x}t|Q{urn:x}u|");
+    }
+
+    [Test]
     public async Task Clear_EmptiesTheSlot()
     {
         using var context = Context(new FakeValidator());
@@ -195,6 +268,27 @@ public class DocumentSchemaValidationTests
             }
 
             return Valid ? Last = new XPathValidatedDocument(document, new FakeTypes(XdmItem.FromInteger(7))) : null;
+        }
+    }
+
+    // A validator that can assess types; it knows the types t and u of urn:x and records the type of every validation.
+    private sealed class TypedValidator : IXPathTypedDocumentValidator
+    {
+        internal List<string?> Types { get; } = [];
+
+        public bool HasType(string namespaceName, string localName) =>
+            namespaceName == "urn:x" && localName is "t" or "u";
+
+        public XPathValidatedDocument? Validate(
+            XmlDocumentTree document,
+            XPathDocumentLoadOptions options,
+            IResourceResolver? hintResolver,
+            CancellationToken cancellationToken
+        )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Types.Add(options.XsdType is { } type ? $"Q{{{type.NamespaceName}}}{type.LocalName}" : null);
+            return new XPathValidatedDocument(document, new FakeTypes(XdmItem.FromInteger(7)));
         }
     }
 

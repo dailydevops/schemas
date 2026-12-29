@@ -5,8 +5,11 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// <c>xsl:source-document</c> (XSLT 3.0 section 18.1): a required <c>href</c> attribute value template and a sequence constructor that
@@ -17,8 +20,10 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Limitations: <c>streamable</c> is read and ignored, because the package has no streaming engine and no streamability analysis (#31);
-/// <c>use-accumulators</c> and <c>type</c> are the unsupported construct error, and <c>validation</c> together with <c>type</c> is
-/// XTSE1505. <c>validation</c> with <c>preserve</c> or <c>strip</c> has no effect on a freshly loaded document; <c>strict</c> and
+/// <c>use-accumulators</c> is the unsupported construct error, and <c>validation</c> together with <c>type</c> is XTSE1505. <c>type</c>
+/// needs <c>xslt4</c> and exactly one <c>xsl:import-schema</c> without a <c>role</c>; it validates the document element against that type
+/// (XTTE1540), a type that the schema does not define is XTSE1520, and
+/// <c>xs:untyped</c> is <c>validation="strip"</c> while <c>xs:untypedAtomic</c> is unsupported. <c>validation</c> with <c>preserve</c> or <c>strip</c> has no effect on a freshly loaded document; <c>strict</c> and
 /// <c>lax</c> need <c>xslt4</c> and exactly one <c>xsl:import-schema</c> without a <c>role</c>, and an invalid document is XTTE1510 or
 /// XTTE1515 (XTTE1512 is not told apart). Under <c>xslt4</c> the six load
 /// options (<see cref="XsltLoadOptions"/>) are the option map of <c>document()</c> (#2903, #2986); under <c>xslt3</c> they are ignored.
@@ -72,7 +77,7 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
             return false;
         }
 
-        foreach (var name in new[] { "use-accumulators", "type" })
+        foreach (var name in new[] { "use-accumulators" })
         {
             if (XsltElementReader.TryGetAttribute(element, name, out _))
             {
@@ -124,6 +129,14 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
             var entry = $"'xsd-validation': '{validation}'";
             options = options is null ? $"map{{{entry}}}" : $"{options.Substring(0, options.Length - 1)}, {entry}}}";
         }
+        if (XsltElementReader.TryGetAttribute(element, "type", out var typeText))
+        {
+            if (!TryReadType(context, element, binding.Name, typeText, ref options, out invalidCode))
+            {
+                return false;
+            }
+        }
+
         QueryExpression? select = null;
         if (XsltElementReader.TryGetAttribute(element, "href", out var href))
         {
@@ -163,6 +176,86 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
             XsltElementResolver.LocationOf(element, null),
             invalidCode
         );
+        return true;
+    }
+
+    // type: the document element is validated against a named type of the schema (XTTE1540). xs:untyped is validation="strip"; xs:untypedAtomic
+    // validates as xs:string and keeps the node untyped, which the loader cannot do, so it is unsupported.
+    private static bool TryReadType(
+        XsltCompileContext context,
+        XPathNode element,
+        string binding,
+        string typeText,
+        ref string? options,
+        out string? invalidCode
+    )
+    {
+        invalidCode = null;
+        var trimmed = typeText.Trim();
+        XPathQName name;
+        if (
+            !trimmed.StartsWith("Q{", StringComparison.Ordinal)
+            && XsltElementReader.TryParseQName(trimmed, out var prefix, out var local)
+            && prefix is null
+        )
+        {
+            // An unprefixed name is in the default namespace for elements and types (xpath-default-namespace).
+            var defaultNamespace = context.Scope.DefaultElementNamespace;
+            name = new XPathQName(
+                string.IsNullOrEmpty(defaultNamespace)
+                || string.Equals(defaultNamespace, QueryStaticScope.AnyElementNamespace, StringComparison.Ordinal)
+                    ? string.Empty
+                    : defaultNamespace!,
+                local
+            );
+        }
+        else if (
+            !XsltItemTypeInstruction.TryExpandName(element, trimmed, out name, out var failure, "the type attribute")
+        )
+        {
+            // Whatever is wrong with the name (no EQName, an unbound prefix), the draft makes it the static error XTSE1520.
+            XsltProblems.Report(context.Problems, failure.Code, $"{failure.Message} (XTSE1520)", element, "XTSE1520");
+            return false;
+        }
+
+        const string SchemaNamespace = "http://www.w3.org/2001/XMLSchema";
+        if (string.Equals(name.NamespaceName, SchemaNamespace, StringComparison.Ordinal))
+        {
+            if (name.LocalName == "untyped")
+            {
+                return true;
+            }
+
+            if (name.LocalName == "untypedAtomic")
+            {
+                return Unsupported(context, "type=\"xs:untypedAtomic\" of xsl:source-document is not supported.");
+            }
+        }
+
+        if (!QueryBindingNames.IsXslt4(binding) || XsltSchemaImports.ValidatorOf(element) is not { } validator)
+        {
+            return Unsupported(
+                context,
+                "The type attribute of xsl:source-document needs the xslt4 query binding and exactly one xsl:import-schema without a role whose importer can validate."
+            );
+        }
+
+        if (validator is not IXPathTypedDocumentValidator typed || !typed.HasType(name.NamespaceName, name.LocalName))
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.AttributeInvalid,
+                $"The type '{trimmed}' of xsl:source-document is not a type definition of the imported schema (XTSE1520).",
+                element,
+                "XTSE1520"
+            );
+            return false;
+        }
+
+        invalidCode = "XTTE1540";
+        var entry =
+            $"'xsd-validation': 'type Q{{{string.Join("''", name.NamespaceName.Split('\''))}}}{name.LocalName}'";
+        options = options is null ? $"map{{{entry}}}" : $"{options.Substring(0, options.Length - 1)}, {entry}}}";
         return true;
     }
 
