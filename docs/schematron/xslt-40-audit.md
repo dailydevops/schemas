@@ -21,7 +21,7 @@ All elements that only XSLT 4.0 has are implemented under `xslt4`. Under `xslt3`
 | `xsl:record-type`, `xsl:field` | partial: `visibility` does not limit use of the name | [#2886](https://github.com/dailydevops/schemas/issues/2886), [#2901](https://github.com/dailydevops/schemas/issues/2901) |
 | `xsl:item-type` | partial: `visibility` does not limit use of the name | [#2887](https://github.com/dailydevops/schemas/issues/2887), [#2901](https://github.com/dailydevops/schemas/issues/2901) |
 | `xsl:note` | supported | [#2888](https://github.com/dailydevops/schemas/issues/2888) |
-| `xsl:package-location` | partial: `format` other than `xslt` is rejected, and so is a relative location inside an archived package | [#2889](https://github.com/dailydevops/schemas/issues/2889), [#3078](https://github.com/dailydevops/schemas/issues/3078) |
+| `xsl:package-location` | partial: `format` other than `xslt` is rejected | [#2889](https://github.com/dailydevops/schemas/issues/2889), [#3078](https://github.com/dailydevops/schemas/issues/3078) |
 
 ## Changes to existing constructs
 
