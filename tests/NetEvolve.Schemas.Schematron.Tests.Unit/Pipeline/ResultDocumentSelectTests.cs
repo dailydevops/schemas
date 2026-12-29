@@ -82,4 +82,19 @@ public class ResultDocumentSelectTests
 
         _ = await Assert.That(writer.Documents[0].Text).IsEqualTo("c");
     }
+
+    [Test]
+    public async Task Validate_WithSelectOverTheSequenceLimit_ReportsTheLimitAndWritesNothing()
+    {
+        var (result, writer) = Run(Schema("<xsl:result-document href=\"out\" select=\"1 to 1000001\"/>"));
+
+        _ = await Assert
+            .That(
+                result.Issues.Any(issue =>
+                    issue.Message.Contains("xsl:result-document has more than", StringComparison.Ordinal)
+                )
+            )
+            .IsTrue();
+        _ = await Assert.That(writer.Documents).IsEmpty();
+    }
 }
