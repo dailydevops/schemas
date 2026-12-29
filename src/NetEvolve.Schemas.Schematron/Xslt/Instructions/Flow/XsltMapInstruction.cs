@@ -135,7 +135,7 @@ internal sealed class XsltMapInstruction : IXsltInstruction
         return true;
     }
 
-    private static bool HasContent(XmlNode first)
+    internal static bool HasContent(XmlNode first)
     {
         for (var child = first; !child.IsEmpty; child = child.NextSibling)
         {

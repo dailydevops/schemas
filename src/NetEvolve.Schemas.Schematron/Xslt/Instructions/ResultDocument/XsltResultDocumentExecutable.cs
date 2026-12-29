@@ -13,7 +13,8 @@ using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>xsl:result-document</c>: builds a document from the content in a private tree and hands it to the result channel of the frame.
+/// <c>xsl:result-document</c>: builds a document from the content in a private tree, or evaluates the XSLT 4.0 <see langword="select"/>
+/// attribute, and hands the raw result to the result channel of the frame.
 /// The result of the instruction is the empty sequence.
 /// </summary>
 internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
@@ -27,7 +28,8 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
     private readonly Selection _selection;
     private readonly string? _href;
     private readonly AttributeValueTemplate? _template;
-    private readonly XsltBodyExecutable _body;
+    private readonly XsltBodyExecutable? _body;
+    private readonly QueryExpression? _select;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
 
@@ -62,23 +64,25 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
     internal XsltResultDocumentExecutable(
         string? href,
         AttributeValueTemplate? template,
-        XsltBodyExecutable body,
+        XsltBodyExecutable? body,
+        QueryExpression? select,
         List<(string Name, string? Constant, AttributeValueTemplate? Template)> serialization,
         Selection selection,
         DocumentLocation location,
         int slotEnd
     )
     {
-        ArgumentNullException.ThrowIfNull(body);
-
         _href = href;
         _template = template;
         _body = body;
+        _select = select;
         _serialization = [.. serialization];
         _selection = selection;
         _location = location;
         SlotEnd = slotEnd;
-        var slots = new SlotSet().Add(body).Add(template is null ? default : template.ReferencedSlots);
+        var slots = (select is null ? new SlotSet().Add(body!) : new SlotSet().Add(select)).Add(
+            template is null ? default : template.ReferencedSlots
+        );
         foreach (var (_, _, attribute) in _serialization)
         {
             slots = slots.Add(attribute is null ? default : attribute.ReferencedSlots);
@@ -121,8 +125,7 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
             return QueryStatus.Problem;
         }
 
-        var items = new ItemSequenceSink(new SpanInterningNameTable(MaxDistinctNames));
-        if (ElementConstruction.ConstructDocument(frame, items, _location, _body) == QueryStatus.Problem)
+        if (!TryEvaluateRaw(frame, out var raw))
         {
             return QueryStatus.Problem;
         }
@@ -190,7 +193,7 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
 
         return documents.TryAdd(
             href ?? string.Empty,
-            items.Result[0],
+            raw,
             parameters,
             format,
             _selection.CharacterMaps,
@@ -200,6 +203,44 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
         )
             ? QueryStatus.Ok
             : frame.Fail(refused);
+    }
+
+    // The raw result of XSLT 4.0: the value of select, or else the document that the content constructs.
+    private bool TryEvaluateRaw(XsltFrame frame, out XdmSequence raw)
+    {
+        raw = XdmSequence.Empty;
+        if (_select is null)
+        {
+            var items = new ItemSequenceSink(new SpanInterningNameTable(MaxDistinctNames));
+            if (ElementConstruction.ConstructDocument(frame, items, _location, _body!) == QueryStatus.Problem)
+            {
+                return false;
+            }
+
+            raw = items.Result;
+            return true;
+        }
+
+        using var found = new ItemBuffer(frame.MaxSequenceLength);
+        if (frame.Run.TryEvaluate(_select, frame.Focus, found) == QueryStatus.Problem)
+        {
+            return false;
+        }
+
+        if (found.Overflow)
+        {
+            _ = frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationLimitStop,
+                    $"The select of xsl:result-document has more than the limit of {frame.MaxSequenceLength} items.",
+                    _location
+                )
+            );
+            return false;
+        }
+
+        raw = found.ToSequence();
+        return true;
     }
 
     /// <summary>The attributes of the instruction that select the output definition and its character maps.</summary>

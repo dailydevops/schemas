@@ -68,7 +68,34 @@ internal sealed class XsltResultDocumentInstruction : IXsltInstruction
             }
         }
 
-        ok &= FlowCompile.TryCompileBody(context, element.Node.FirstChild, out var body, out var slotEnd);
+        // select is new in XSLT 4.0; under another binding the content stays the result.
+        QueryExpression? select = null;
+        XsltBodyExecutable? body = null;
+        var slotEnd = 0;
+        if (
+            string.Equals(context.Binding?.Name, "xslt4", StringComparison.Ordinal)
+            && XsltElementReader.TryGetAttribute(element, "select", out var selectText)
+        )
+        {
+            if (XsltMapInstruction.HasContent(element.Node.FirstChild))
+            {
+                FlowCompile.Report(
+                    context,
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    "The xsl:result-document element has either a select attribute or a sequence constructor, not both.",
+                    element,
+                    "XTSE3185"
+                );
+                return false;
+            }
+
+            ok &= FlowCompile.TryCompileExpression(context, selectText, QueryExpressionKind.Value, out select);
+        }
+        else
+        {
+            ok &= FlowCompile.TryCompileBody(context, element.Node.FirstChild, out body, out slotEnd);
+        }
+
         if (!ok)
         {
             return false;
@@ -78,6 +105,7 @@ internal sealed class XsltResultDocumentInstruction : IXsltInstruction
             href,
             template,
             body,
+            select,
             serialization,
             new XsltResultDocumentExecutable.Selection(element, format, formatTemplate, characterMaps, context.Owner),
             XsltElementResolver.LocationOf(element, null),
