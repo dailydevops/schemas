@@ -1,6 +1,5 @@
 su-shallow-descent/su-shallow-descent-002
 su-shallow-descent/su-shallow-descent-003
-su-shallow-descent/su-shallow-descent-101
 su-shallow-descent/su-shallow-descent-901
 su-shallow-descent/su-shallow-descent-902
 su-shallow-descent/su-shallow-descent-903

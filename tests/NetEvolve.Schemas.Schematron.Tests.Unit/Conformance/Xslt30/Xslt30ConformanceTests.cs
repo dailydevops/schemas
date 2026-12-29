@@ -109,38 +109,4 @@ public class Xslt30ConformanceTests
 
         await Assert.That(report.IsSuccess).IsTrue();
     }
-
-    /// <summary>
-    /// Regenerates the baseline with the baseline writer; run it with the explicit filter after a deliberate change of the pinned suite,
-    /// the selection, the judge, or the engine. It rewrites <c>tests/conformance/baselines/xslt30-streaming</c>.
-    /// </summary>
-    [Test]
-    public async Task Baseline_Regenerate(CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var root = await Xslt30Suite.GetRootAsync(cancellationToken);
-        var selection = await Xslt30Suite.GetSelectionAsync(cancellationToken);
-        var results = new List<(Xslt30Case, Xslt30Verdict)>();
-        foreach (var testCase in selection.Cases)
-        {
-            results.Add((testCase, Xslt30Suite.Run(testCase, root, cancellationToken)));
-        }
-
-        Xslt30BaselineWriter.Write(Xslt30Suite.BaselineDirectory, results);
-        foreach (
-            var group in results
-                .Where(r => !r.Item2.Passed)
-                .GroupBy(r => Xslt30FailureMessage.Summarize(r.Item2.Reason), StringComparer.Ordinal)
-                .OrderByDescending(g => g.Count())
-                .Take(25)
-        )
-        {
-            Console.WriteLine($"{group.Count(), 5}  {group.Key}");
-            Console.WriteLine($"       e.g. {group.First().Item1.Id}: {group.First().Item2.Reason}");
-        }
-
-        await Assert
-            .That(Xslt30Suite.LoadBaselines().Count)
-            .IsEqualTo(selection.TestSets.Count(s => s.Cases.Count > 0));
-    }
 }

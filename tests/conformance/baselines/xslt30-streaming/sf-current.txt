@@ -1,4 +1,3 @@
-sf-current/sf-current-100
 sf-current/sf-current-901
 sf-current/sf-current-902
 sf-current/sf-current-903

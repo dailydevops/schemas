@@ -6,9 +6,10 @@ using NetEvolve.Schemas.Schematron;
 
 /// <summary>
 /// A streamed <c>xsl:source-document</c> against the same document read on a tree, for a document of <see cref="Items"/> items that a
-/// stream generates while it is read, so the input is never held. The allocation of the streamed run grows with the number of items only by
-/// the garbage of the reader (the figure per item is the target); the tree run allocates the whole tree besides. The bound on the live heap, which
-/// an allocation total cannot show, is checked by <c>StreamedMemoryTests</c> in the Schematron unit tests with the same generator.
+/// stream generates while it is read, so the input is never held. The total allocation is linear in the input in both modes, and the streamed
+/// run allocates more of it (the garbage of the reader, about 2.9 KB per item, against about 0.3 KB for the tree) and takes about six times as long
+/// in this slice; what it gains is a live heap that does not follow the input. That bound cannot be seen in an allocation total, so it is checked by
+/// <c>StreamedMemoryTests</c> in the Schematron unit tests, with the same generator.
 /// </summary>
 #pragma warning disable CA1515 // BenchmarkDotNet requires public benchmark classes
 public class StreamedSourceMemoryBenchmarks

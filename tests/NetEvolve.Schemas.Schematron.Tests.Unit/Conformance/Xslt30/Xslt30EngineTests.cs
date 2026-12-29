@@ -103,4 +103,98 @@ public class Xslt30EngineTests
             .That(() => Xslt30Engine.Run(testCase, fixture.Root, cancelled.Token))
             .Throws<OperationCanceledException>();
     }
+
+    private static bool Holds(Xslt30Observation observation, string xpath) =>
+        Xslt30Judge
+            .Judge(
+                System.Xml.Linq.XElement.Parse(
+                    $"<result xmlns=\"{Xslt30Fixture.CatalogNamespace}\"><assert>{xpath}</assert></result>"
+                ),
+                observation
+            )
+            .Passed;
+
+    [Test]
+    public async Task Run_WithoutInitialTemplateModeOrSource_RunsTheDefaultInitialTemplate(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var fixture = new Xslt30Fixture();
+        var path = fixture.Write(
+            "s.xsl",
+            $"<xsl:stylesheet version=\"3.0\" {Xsl}><xsl:template name=\"xsl:initial-template\"><out>default</out></xsl:template></xsl:stylesheet>"
+        );
+
+        var observation = Xslt30Engine.Run(
+            new Xslt30Case
+            {
+                TestSet = "s",
+                Name = "c",
+                StylesheetFile = path,
+            },
+            fixture.Root,
+            cancellationToken
+        );
+
+        await Assert.That(observation.Succeeded).IsTrue().Because(observation.Message);
+        await Assert.That(Holds(observation, "/out = 'default'")).IsTrue();
+    }
+
+    [Test]
+    public async Task Run_PassesAStaticParameterOfTheCase_NotItsDefault(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var fixture = new Xslt30Fixture();
+        var path = fixture.Write(
+            "s.xsl",
+            $"<xsl:stylesheet version=\"3.0\" {Xsl}><xsl:param name=\"p\" static=\"yes\" select=\"'default'\"/>"
+                + "<xsl:template name=\"main\"><out><xsl:value-of select=\"$p\"/></out></xsl:template></xsl:stylesheet>"
+        );
+        var given = new Xslt30Param("p", "'given'", true, new System.Collections.Generic.Dictionary<string, string>());
+
+        var observation = Xslt30Engine.Run(
+            new Xslt30Case
+            {
+                TestSet = "s",
+                Name = "c",
+                StylesheetFile = path,
+                InitialTemplate = "main",
+                Params = [given],
+            },
+            fixture.Root,
+            cancellationToken
+        );
+
+        await Assert.That(observation.Succeeded).IsTrue().Because(observation.Message);
+        await Assert.That(Holds(observation, "/out = 'given'")).IsTrue();
+    }
+
+    [Test]
+    public async Task Run_LoadsAContextDocumentWithADocumentTypeDeclaration(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var fixture = new Xslt30Fixture();
+        var path = fixture.Write(
+            "s.xsl",
+            $"<xsl:stylesheet version=\"3.0\" {Xsl}><xsl:template match=\"/\"><out><xsl:value-of select=\"count(//i)\"/></out></xsl:template></xsl:stylesheet>"
+        );
+        var data = fixture.Write("d.xml", "<!DOCTYPE list [<!ELEMENT list (i*)>]><list><i/><i/></list>");
+
+        var observation = Xslt30Engine.Run(
+            new Xslt30Case
+            {
+                TestSet = "s",
+                Name = "c",
+                StylesheetFile = path,
+                InitialMode = "#default",
+                ContextSource = new Xslt30Source(".", data, false),
+            },
+            fixture.Root,
+            cancellationToken
+        );
+
+        await Assert.That(observation.Succeeded).IsTrue().Because(observation.Message);
+        await Assert.That(Holds(observation, "/out = 2")).IsTrue();
+    }
 }

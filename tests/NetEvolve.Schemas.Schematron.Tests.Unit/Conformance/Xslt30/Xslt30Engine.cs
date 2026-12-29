@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Xslt.Transform;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -92,10 +93,27 @@ internal static class Xslt30Engine
             );
         }
 
+        // Without an initial template, a mode, or a source, the default initial template runs (XSLT 3.0, 2.3).
+        if (testCase.InitialTemplate is null && testCase.InitialMode is null && testCase.ContextSource?.File is null)
+        {
+            map = map.Put(
+                XdmItem.FromString("initial-template"),
+                XdmSequence.Create(XdmItem.FromString("Q{http://www.w3.org/1999/XSL/Transform}initial-template"))
+            );
+        }
+
         if (testCase.ContextSource?.File is { } contextFile)
         {
             var node = XdmItem.FromNode(
-                new XPathNode(XmlDocumentLoader.LoadFromMemory(File.ReadAllBytes(contextFile)).Document)
+                new XPathNode(
+                    XmlDocumentLoader
+                        .LoadFromMemory(
+                            File.ReadAllBytes(contextFile),
+                            XmlReaderOptions.Default.WithDtdProcessing(true),
+                            new Uri(contextFile)
+                        )
+                        .Document
+                )
             );
             map = map.Put(XdmItem.FromString("global-context-item"), XdmSequence.Create(node));
             if (testCase.InitialTemplate is null)
@@ -104,19 +122,22 @@ internal static class Xslt30Engine
             }
         }
 
-        var parameters = testCase.Params.Where(p => !p.IsStatic).ToList();
-        if (parameters.Count > 0)
-        {
-            var values = XdmMap.Empty;
-            foreach (var parameter in parameters)
-            {
-                values = values.Put(QName(parameter.Name, parameter.Namespaces), Evaluate(parameter));
-            }
+        map = WithParams(map, "stylesheet-params", testCase.Params.Where(p => !p.IsStatic));
+        map = WithParams(map, "static-params", testCase.Params.Where(p => p.IsStatic));
+        return map.ToSequence();
+    }
 
-            map = map.Put(XdmItem.FromString("stylesheet-params"), values.ToSequence());
+    private static XdmMap WithParams(XdmMap map, string key, IEnumerable<Xslt30Param> parameters)
+    {
+        var values = XdmMap.Empty;
+        var any = false;
+        foreach (var parameter in parameters)
+        {
+            values = values.Put(QName(parameter.Name, parameter.Namespaces), Evaluate(parameter));
+            any = true;
         }
 
-        return map.ToSequence();
+        return any ? map.Put(XdmItem.FromString(key), values.ToSequence()) : map;
     }
 
     // A lexical QName with a prefix becomes the EQName Q{uri}local; an unprefixed name has no namespace.

@@ -65,6 +65,6 @@ The core (`NetEvolve.Schemas`) and `NetEvolve.Schemas.DependencyInjection` packa
 
 `StreamedSourceMemoryBenchmarks` validates with a function that sums a large document read by `xsl:source-document streamable="yes"`, once with the
 streamed read (`Fallback`) and once on a tree (`Off`), for 10,000 and 100,000 items. A stream generates the document while it is read, so the input is
-never held. The targets are allocation budgets: the total allocation is linear in the input in both modes, so it cannot show that streaming bounds the
-memory. The bound on the live heap is checked by `StreamedMemoryTests` (Schematron unit tests), which samples the heap with a full collection from inside
+never held. The targets are allocation budgets: the total allocation is linear in the input in both modes (the streamed run allocates about ten times more, the
+garbage of the reader), so it cannot show that streaming bounds the memory. The bound on the live heap is checked by `StreamedMemoryTests` (Schematron unit tests), which samples the heap with a full collection from inside
 the stream at the same two sizes. The benchmark has no `System.Xml` baseline, so the targets carry no `baselineRatio`.

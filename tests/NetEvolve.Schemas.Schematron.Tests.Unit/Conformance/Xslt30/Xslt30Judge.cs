@@ -102,7 +102,7 @@ internal static class Xslt30Judge
         }
 
         var code = (string?)assertion.Attribute("code") ?? "*";
-        return code == "*" || observation.Codes.Contains(code, StringComparer.Ordinal)
+        return (code == "*" && observation.IsSpecifiedError) || observation.Codes.Contains(code, StringComparer.Ordinal)
             ? new Xslt30Verdict(true, null)
             : new Xslt30Verdict(
                 false,

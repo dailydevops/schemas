@@ -351,8 +351,13 @@ though the commit is unchanged; re-pin by downloading the archive for the same c
   the documents it loads are served as streams by a resolver that reaches the suite folder and nothing else. The document of a source with the role `.`
   is read to a tree and given as the global context item.
 - **Assertions:** `assert-xml` (canonical text, attribute order ignored), `assert` (XPath 3.1 with the result document as the context item and `$result`),
-  `assert-string-value`, `error` (the code must be one the runner names), `all-of`, and `any-of`. Every other kind (`assert-message`,
-  `assert-result-document`, the serialization assertions) fails with a reason and is never counted as a pass. A case with a package does not run.
+  `assert-string-value`, `error`, `all-of`, and `any-of`. An `error` assertion passes only when the runner names the expected code in its message
+  (`; XTSE3430: ...` or `(XTDE0040)`); `code="*"` accepts only a failure that carries a code of the specifications, never a case that did not run, a
+  limit, an unexpected exception, or a not-supported diagnostic. Every other assertion kind (`assert-message`, `assert-result-document`, the
+  serialization assertions) fails with a reason and is never counted as a pass. A case with a package does not run, and a case without an initial
+  template, mode, or source runs the default initial template. Static parameters are passed as `static-params`.
+- **Not selected:** the sets `sf-map-new` (12 cases) and `sx-PathExpr` (1 case) lie under `tests/strm` but are not listed in `catalog.xml`, so the
+  catalog-driven selection does not take them.
 - **Baseline:** `tests/conformance/baselines/xslt30-streaming/<test-set>.txt` lists every included case of one test set that does not pass, as
   `<test-set>/<case-name>`. A case that passes but is still listed fails the run. Regenerate the files with the baseline writer
   (`Xslt30ConformanceTests.Baseline_Regenerate`, explicit) after a deliberate change; it also prints the most frequent failure reasons.
