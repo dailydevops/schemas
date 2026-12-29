@@ -1,6 +1,4 @@
 fn-parse-xml/parse-xml-001
-fn-parse-xml/parse-xml-002
-fn-parse-xml/parse-xml-003
 fn-parse-xml/parse-xml-008b
 fn-parse-xml/parse-xml-009b
 fn-parse-xml/parse-xml-010b

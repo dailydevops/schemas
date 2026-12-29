@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Compatibility;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Compilation.Optimization;
+using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
@@ -237,6 +238,27 @@ internal static class XPathEngine
         for (var i = 0; i < arity; i++)
         {
             arguments[i] = context.Lower(node.Arguments[i]);
+        }
+
+        // A literal that cannot convert to an explicitly declared parameter type fails before any other argument is evaluated, so a
+        // wrong options argument is reported as XPTY0004 and not hidden behind a dynamic error of an earlier argument.
+        for (var i = 0; i < arity; i++)
+        {
+            if (
+                function.DeclaredParameter(i) is { } declared
+                && StaticTypeInferrer.IsLiteralTypeError(
+                    StaticTypeEnvironment.Create(statics),
+                    node.Arguments[i],
+                    declared
+                )
+            )
+            {
+                throw XPathErrors.Exception(
+                    XPathErrorCodes.XPTY0004,
+                    node.Arguments[i].Location.Offset,
+                    node.Arguments[i].Location.Length
+                );
+            }
         }
 
         // The built-in focus and constant functions need no call protocol; a host function of the same name is a HostFunctionAdapter and never matches.
