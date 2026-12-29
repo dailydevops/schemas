@@ -374,6 +374,20 @@ public class Qt3EngineTests
     }
 
     [Test]
+    public async Task Read_PrefixedParam_UsesTheNamespaceDeclaredOnTheElement()
+    {
+        var read = Qt3EnvironmentReader.Read(
+            XElement.Parse(
+                $"<environment xmlns=\"{Catalog}\"><param name=\"t:x\" xmlns:t=\"urn:t\" select=\"2\"/><param name=\"u:y\"/></environment>"
+            ),
+            "."
+        );
+
+        await Assert.That(read.Params[0].Name).IsEqualTo("Q{urn:t}x");
+        await Assert.That(read.Params[1].Name).IsEqualTo("u:y");
+    }
+
+    [Test]
     public async Task Read_DecimalFormat_KeepsNameAndTheGivenProperties()
     {
         var read = Qt3EnvironmentReader.Read(
