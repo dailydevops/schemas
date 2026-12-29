@@ -314,6 +314,26 @@ public class ParseXmlFunctionTests
         await Assert.That(resolver.Calls).IsEqualTo(0);
     }
 
+    [Test]
+    [Arguments("parse-xml(unparsed-text('missing.xml'), '###/atomic.xml')")]
+    [Arguments("parse-xml(unparsed-text('missing.xml'), 'file:/test/atomic.xml')")]
+    public async Task ParseXml_WithAStringAsOptions_ReportsTheTypeErrorBeforeTheFirstArgumentIsRead(
+        string query,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var statics = XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V40).Build();
+        var compiled = XPathExpression.TryCompile(query, statics, XPathEngine.AllSlots);
+        using var context = new XPathEvaluationContext();
+        var code = compiled.Expression is { } expression
+            ? expression.TryEvaluate(context).Diagnostic.Code
+            : compiled.Diagnostic.Code;
+
+        await Assert.That(code).IsEqualTo("XPTY0004");
+    }
+
     private const string ExternalEntityQuery =
         "parse-xml(\"<!DOCTYPE a [<!ELEMENT a (#PCDATA)><!ENTITY foo SYSTEM 'foo.entity'>]><a>&foo;</a>\")";
 
