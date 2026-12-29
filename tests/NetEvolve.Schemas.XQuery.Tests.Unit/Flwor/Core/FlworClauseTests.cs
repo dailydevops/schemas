@@ -68,6 +68,8 @@ public class FlworClauseTests
     [Arguments("let $v as xs:decimal := 100 return $v", "100")]
     [Arguments("let $v as xs:string := \"s\", $w as xs:integer := 2 return ($v, $w)", "s 2")]
     [Arguments("for $v (: type follows :) as (: the type :) xs:integer in (1) return $v", "1")]
+    [Arguments("some $v as xs:integer in (1, 2) satisfies $v eq 2", "true")]
+    [Arguments("every $v as xs:integer* in (1, 2), $w as xs:string in \"a\" satisfies $v gt 0", "true")]
     public async Task Flwor_DeclaredType_IsParsedAndAccepted(string query, string expected) =>
         await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
 
@@ -80,6 +82,8 @@ public class FlworClauseTests
     [Arguments("for $v as xs:string in (\"a\", 1) return $v")]
     [Arguments("for $v as xs:integer in (1, \"a\") return $v")]
     [Arguments("for $v as xs:integer at $p in (1, 2.5) return $v")]
+    [Arguments("some $v as xs:string in (1, 2) satisfies true()")]
+    [Arguments("every $v as xs:double in 1 satisfies true()")]
     public async Task Flwor_DeclaredType_FailingTheMatch_RaisesXPTY0004(string query) =>
         await Assert.That(Run(query).Code).IsEqualTo("XPTY0004");
 
