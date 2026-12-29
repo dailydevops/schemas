@@ -1,6 +1,4 @@
 prod-ExtensionExpr/K-ExtensionExpression-4a
-prod-ExtensionExpr/pragma-no-namespace-001
-prod-ExtensionExpr/pragma-no-namespace-002
 prod-ExtensionExpr/pragma-no-namespace-003
 prod-ExtensionExpr/pragma-no-namespace-004
 prod-ExtensionExpr/pragma-no-namespace-005
