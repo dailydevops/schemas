@@ -31,7 +31,11 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// a missing entry counts as not found.
 /// </para>
 /// <para>
-/// Limitations: relative references inside an archived package fail; a <c>format</c> other than <c>xslt</c> is reported as
+/// A relative <c>xsl:package-location</c>, <c>xsl:include</c>, or <c>xsl:import</c> inside an archived package is resolved inside the
+/// archive by the module loader.
+/// </para>
+/// <para>
+/// Limitations: an archive inside an archive fails; a <c>format</c> other than <c>xslt</c> is reported as
 /// <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> naming the attribute. A shadow attribute (<c>_href</c>) reads the static
 /// parameters and variables declared before it in its package. <c>use-when</c> is evaluated without static parameters, like the one of
 /// <c>xsl:include</c>.

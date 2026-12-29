@@ -1,10 +1,12 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Testing.Fakes;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
@@ -60,7 +62,8 @@ public class XsltPackageArchiveTests
         byte[]? archive,
         ValidationLimits? limits = null,
         InMemoryResourceResolver? files = null,
-        string before = ""
+        string before = "",
+        IXsltPackageResolver? packages = null
     )
     {
         files ??= new InMemoryResourceResolver();
@@ -80,6 +83,11 @@ public class XsltPackageArchiveTests
         if (limits is not null)
         {
             builder = builder.WithLimits(limits);
+        }
+
+        if (packages is not null)
+        {
+            builder = builder.WithPackageResolver(packages);
         }
 
         return builder.Build();
@@ -254,25 +262,6 @@ public class XsltPackageArchiveTests
             "entries"
         );
 
-    [Test]
-    public async Task RelativeReferenceInAnArchivedPackage_FailsClosed() =>
-        await AssertFails(
-            () =>
-                Build(
-                    Location("lib.zip", "lib.xsl"),
-                    Zip(
-                        (
-                            "lib.xsl",
-                            Package(
-                                "<xsl:use-package name=\"urn:pkg:more\"><xsl:package-location href=\"more.xsl\"/></xsl:use-package>"
-                            )
-                        )
-                    )
-                ),
-            SchematronDiagnosticCodes.XsltUnsupported,
-            "more.xsl"
-        );
-
     private static string IncludeOf(string href, string element = "include") => $"<xsl:{element} href=\"{href}\"/>";
 
     private static string Part(string name) =>
@@ -388,22 +377,143 @@ public class XsltPackageArchiveTests
             "inflates"
         );
 
+    private const string More = "urn:pkg:more";
+
+    private static string MorePackage() =>
+        $"<xsl:package name=\"{More}\" package-version=\"1.0\" version=\"3.0\" {Xsl} xmlns:f=\"urn:f\">"
+        + "<xsl:function name=\"f:w\" visibility=\"public\"><xsl:sequence select=\"1\"/></xsl:function></xsl:package>";
+
+    private static string UsingMore(string locations) =>
+        $"<xsl:package name=\"{Lib}\" package-version=\"1.0\" version=\"3.0\" {Xsl} xmlns:f=\"urn:f\">"
+        + $"<xsl:use-package name=\"{More}\">{locations}</xsl:use-package>"
+        + "<xsl:function name=\"f:v\" visibility=\"public\"><xsl:sequence select=\"f:w()\"/></xsl:function></xsl:package>";
+
+    private static string LocationOf(string href) => $"<xsl:package-location href=\"{href}\"/>";
+
+    private static InMemoryResourceResolver Decoy(string uri) =>
+        new InMemoryResourceResolver().Add(uri, Encoding.UTF8.GetBytes(MorePackage()));
+
     [Test]
-    public async Task RelativeArchiveLocationInAnArchivedPackage_FailsClosed() =>
+    [Arguments("lib.xsl", "more.xsl", "more.xsl")]
+    [Arguments("lib.xsl", "./more.xsl", "more.xsl")]
+    [Arguments("lib.xsl", "sub/more.xsl", "sub/more.xsl")]
+    [Arguments("lib.xsl", "sub/../more.xsl", "more.xsl")]
+    [Arguments("pkg/lib.xsl", "more.xsl", "pkg/more.xsl")]
+    [Arguments("pkg/lib.xsl", "../shared/more.xsl", "shared/more.xsl")]
+    public async Task RelativePackageLocation_ResolvesInsideTheArchive(string lib, string href, string entry) =>
+        await AssertPasses(
+            Build(Location("lib.zip", lib), Zip((lib, UsingMore(LocationOf(href))), (entry, MorePackage())))
+        );
+
+    [Test]
+    [Arguments("../more.xsl")]
+    [Arguments("sub/../../more.xsl")]
+    [Arguments("../../lib.zip")]
+    public async Task RelativePackageLocationAboveTheArchiveRoot_IsAnError_WithoutFallback(string href) =>
+        await AssertFails(
+            () =>
+                Build(
+                    Location("lib.zip", "lib.xsl"),
+                    Zip(("lib.xsl", UsingMore(LocationOf(href) + LocationOf("more.xsl"))), ("more.xsl", MorePackage())),
+                    files: Decoy("file:///more.xsl")
+                ),
+            SchematronDiagnosticCodes.ModuleInvalid,
+            "archive root"
+        );
+
+    [Test]
+    [Arguments("")]
+    [Arguments("/more.xsl")]
+    [Arguments("a\\more.xsl")]
+    [Arguments("a//more.xsl")]
+    [Arguments("a/")]
+    [Arguments("more.zip!/more.xsl")]
+    public async Task UnsafeRelativePackageLocationInAnArchive_IsAnError(string href) =>
+        await AssertFails(
+            () =>
+                Build(
+                    Location("lib.zip", "lib.xsl"),
+                    Zip(("lib.xsl", UsingMore(LocationOf(href))), ("more.xsl", MorePackage()))
+                ),
+            SchematronDiagnosticCodes.ModuleInvalid,
+            "not a safe"
+        );
+
+    [Test]
+    public async Task MissingEntry_IsSkipped_ForTheNextLocation() =>
+        await AssertPasses(
+            Build(
+                Location("lib.zip", "lib.xsl"),
+                Zip(
+                    ("lib.xsl", UsingMore(LocationOf("gone.xsl") + LocationOf("more.xsl"))),
+                    ("more.xsl", MorePackage())
+                )
+            )
+        );
+
+    [Test]
+    public async Task RelativePackageLocationOfAMissingEntry_DoesNotLookNextToTheArchive() =>
+        await AssertFails(
+            () =>
+                Build(
+                    Location("lib.zip", "lib.xsl"),
+                    Zip(("lib.xsl", UsingMore(LocationOf("gone.xsl")))),
+                    files: Decoy("file:///gone.xsl")
+                ),
+            CoreDiagnosticCodes.ResourceNotFound,
+            "gone.xsl"
+        );
+
+    [Test]
+    public async Task AbsolutePackageLocationInAnArchive_GoesToTheResolver() =>
+        await AssertPasses(
+            Build(
+                Location("lib.zip", "lib.xsl"),
+                Zip(("lib.xsl", UsingMore(LocationOf("file:///outside.xsl")))),
+                files: Decoy("file:///outside.xsl")
+            )
+        );
+
+    [Test]
+    public async Task RelativeArchiveInsideAnArchive_FailsClosed() =>
+        await AssertFails(
+            () => Build(Location("lib.zip", "lib.xsl"), Zip(("lib.xsl", UsingMore(Location("more.zip", "more.xsl"))))),
+            SchematronDiagnosticCodes.XsltUnsupported,
+            "more.zip"
+        );
+
+    [Test]
+    public async Task RelativePackageLocationEntry_IsReadUnderTheLimits() =>
         await AssertFails(
             () =>
                 Build(
                     Location("lib.zip", "lib.xsl"),
                     Zip(
-                        (
-                            "lib.xsl",
-                            Package(
-                                "<xsl:use-package name=\"urn:pkg:more\"><xsl:package-location href=\"more.zip\" path-in-archive=\"more.xsl\"/></xsl:use-package>"
-                            )
-                        )
-                    )
+                        ("lib.xsl", UsingMore(LocationOf("more.xsl"))),
+                        ("more.xsl", MorePackage() + new string(' ', 4_000))
+                    ),
+                    ValidationLimits.Default.WithMaxResourceSize(3_000)
+                ),
+            CoreDiagnosticCodes.ResourceSizeLimitExceeded,
+            "inflates"
+        );
+
+    private sealed class HostPackages(string location) : IXsltPackageResolver
+    {
+        public IReadOnlyList<XsltPackageCandidate> GetCandidates(string packageName, CancellationToken token) =>
+            packageName == More ? [new XsltPackageCandidate("1.0", location)] : [];
+    }
+
+    [Test]
+    public async Task RelativeLocationOfTheHostResolver_IsNotResolvedInTheArchive() =>
+        await AssertFails(
+            () =>
+                Build(
+                    Location("lib.zip", "lib.xsl"),
+                    Zip(("lib.xsl", UsingMore("")), ("more.xsl", MorePackage())),
+                    packages: new HostPackages("more.xsl")
                 ),
             SchematronDiagnosticCodes.XsltUnsupported,
-            "more.zip"
+            "more.xsl"
         );
 }
