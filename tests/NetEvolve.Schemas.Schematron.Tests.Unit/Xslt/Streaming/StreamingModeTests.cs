@@ -115,6 +115,21 @@ public class StreamingModeTests
     [Arguments("<xsl:for-each select=\"reverse(list/i)\"><a/></xsl:for-each>")]
     [Arguments("<xsl:for-each select=\"list/i\"><xsl:sequence select=\"reverse(.)\"/></xsl:for-each>")]
     [Arguments("<xsl:choose><xsl:when test=\"true()\"/><xsl:sequence select=\"1\"/></xsl:choose>")]
+    [Arguments("<xsl:text xpath-default-namespace=\"urn:x\">x</xsl:text>")]
+    [Arguments("<xsl:value-of select=\"1\" xpath-default-namespace=\"urn:x\"/>")]
+    [Arguments("<xsl:sequence select=\"1\" xpath-default-namespace=\"urn:x\"/>")]
+    [Arguments("<xsl:comment select=\"1\" xpath-default-namespace=\"urn:x\"/>")]
+    [Arguments("<xsl:if test=\"1\" xpath-default-namespace=\"urn:x\"/>")]
+    [Arguments("<xsl:choose xpath-default-namespace=\"urn:x\"><xsl:when test=\"1\"/></xsl:choose>")]
+    [Arguments("<xsl:for-each select=\"list\" xpath-default-namespace=\"urn:x\"/>")]
+    [Arguments("<xsl:variable name=\"v\" select=\"1\" xpath-default-namespace=\"urn:x\"/>")]
+    [Arguments(
+        "<xsl:iterate select=\"list/i\"><xsl:on-completion select=\"1\" xpath-default-namespace=\"urn:x\"/><a/></xsl:iterate>"
+    )]
+    [Arguments(
+        "<xsl:iterate select=\"list/i\"><xsl:break select=\"1\" xpath-default-namespace=\"urn:x\"/></xsl:iterate>"
+    )]
+    [Arguments("<xsl:iterate select=\"list/i\"><xsl:next-iteration xpath-default-namespace=\"urn:x\"/></xsl:iterate>")]
     public async Task Strict_BodyOutsideTheSubset_IsXTSE3430(string body)
     {
         ArgumentNullException.ThrowIfNull(body);
