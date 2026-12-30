@@ -33,6 +33,22 @@ internal sealed class SliceFunction : Xpath4SequenceFunction
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var input = invocation.Arguments[0];
+        if (
+            input.IsUnreadLazy
+            && TryReadIncrementally(
+                input,
+                IntegerAt(invocation.Arguments, 1),
+                IntegerAt(invocation.Arguments, 2),
+                IntegerAt(invocation.Arguments, 3),
+                invocation.Context,
+                out var incremental
+            )
+        )
+        {
+            invocation.Result = incremental;
+            return XPathEvaluationStatus.Ok;
+        }
+
         var count = input.Count;
         if (count == 0)
         {
@@ -63,6 +79,103 @@ internal sealed class SliceFunction : Xpath4SequenceFunction
         }
 
         return XPathEvaluationStatus.Ok;
+    }
+
+    // An unread lazy input is read only as far as the slice needs (#3390) when no bound counts from the end: such a bound, and the default
+    // start of a negative step, are positions from the end, which only the whole input gives. Every other slice is decided from the first
+    // items: a bounded one by the prefix up to its highest position, an open-ended forward one as the result is read.
+    private static bool TryReadIncrementally(
+        in XdmSequence input,
+        long start,
+        long end,
+        long step,
+        XPathEvaluationContext context,
+        out XdmSequence result
+    )
+    {
+        result = default;
+        if (start < 0 || end < 0 || (step < 0 && start == 0))
+        {
+            return false;
+        }
+
+        var first = start == 0 ? 1 : start;
+        if (end == 0 && step >= 0)
+        {
+            result = XdmSequence.FromLazy(OpenEnded(input, first, step, context));
+            return true;
+        }
+
+        // The highest position that is selected, or the first one for a slice that reads backwards. The positions of such a slice do not depend on
+        // the size of the input as long as the input has that many items; when it has fewer, the prefix is the whole input.
+        var reach = step < 0 ? start : (step == 0 ? Math.Max(first, end) : end);
+        var prefix = default(XdmItemList);
+        try
+        {
+            using (var cursor = input.Open())
+            {
+                for (long read = 0; read < reach && cursor.MoveNext(); read++)
+                {
+                    prefix.Add(cursor.Current);
+                }
+            }
+
+            var buffered = prefix.ToSequence();
+            var selected = default(XdmItemList);
+            try
+            {
+                foreach (var position in Positions(buffered.Count, start, end, step, context))
+                {
+                    selected.Add(buffered[position]);
+                }
+
+                result = selected.ToSequence();
+            }
+            finally
+            {
+                selected.Dispose();
+            }
+        }
+        finally
+        {
+            prefix.Dispose();
+        }
+
+        return true;
+    }
+
+    // A slice that runs forward to the end of the input: the items from the first position on, every step-th one. Without a step the input
+    // gives it: an input that has fewer items than the first position reads backward (the bounds are then in the wrong order), which selects the last item.
+    private static IEnumerable<XdmItem> OpenEnded(
+        XdmSequence input,
+        long first,
+        long step,
+        XPathEvaluationContext context
+    )
+    {
+        var stride = step == 0 ? 1 : step;
+        long position = 0;
+        var next = first;
+        var last = default(XdmItem);
+        using var cursor = input.Open();
+        while (cursor.MoveNext())
+        {
+            position++;
+            last = cursor.Current;
+            if (position == next)
+            {
+                context.Charge(1);
+                yield return last;
+                next += stride;
+            }
+        }
+
+        // The input ended before the first position, so its count is known now.
+        if (step == 0 && position is > 0 && position < first)
+        {
+            context.Charge(1);
+            yield return last;
+        }
     }
 
     /// <summary>Gives the zero-based positions that a slice selects, in the order of the result; <c>array:slice</c> selects its members the same way.</summary>
