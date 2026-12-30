@@ -227,6 +227,10 @@ internal static class XQueryErrorCatalog
         ),
         new("XQST0093", "Import a module M1 if there exists a sequence of modules M1 ..."),
         new(
+            "XQST0094",
+            "The name of a grouping variable without an expression must be equal to the name of a variable binding that is in scope (XQuery 3.0)."
+        ),
+        new(
             "XQST0097",
             "A decimal format declaration gives a character property a value that is not a single character, or gives zero-digit a character that is not a Unicode digit with the value zero."
         ),

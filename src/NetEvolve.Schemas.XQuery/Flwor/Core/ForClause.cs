@@ -9,7 +9,10 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XQuery.Errors;
 
-/// <summary>A <see langword="for"/> clause (XQuery 1.0, section 3.8.1): <c>for $v as T at $p in E, ...</c>; each binding has the optional type of the items and the optional positional variable.</summary>
+/// <summary>
+/// A <see langword="for"/> clause (XQuery 1.0, section 3.8.1): <c>for $v as T at $p in E, ...</c>; each binding has the optional type of the items and the optional positional variable.
+/// Under XQuery 3.0 (section 3.12.2) a binding may also say <c>allowing empty</c>, which keeps the tuple when the source is empty.
+/// </summary>
 internal sealed class ForClause : FlworCoreClause
 {
     // XQST0089: a for variable and its positional variable do not have distinct names.
@@ -18,8 +21,25 @@ internal sealed class ForClause : FlworCoreClause
     /// <summary>Initializes a new instance of the <see cref="ForClause"/> class.</summary>
     /// <param name="location">The offset and length of the clause in the query text.</param>
     /// <param name="bindings">The bindings in source order, at least one.</param>
-    public ForClause(SourceSpan location, IReadOnlyList<VariableBinding> bindings)
-        : base(location) => Bindings = bindings;
+    /// <param name="allowingEmpty">For each binding whether it says <c>allowing empty</c>; <see langword="null"/> when none does.</param>
+    public ForClause(
+        SourceSpan location,
+        IReadOnlyList<VariableBinding> bindings,
+        IReadOnlyList<bool>? allowingEmpty = null
+    )
+        : base(location)
+    {
+        Bindings = bindings;
+        _allowingEmpty = allowingEmpty;
+    }
+
+    // Parallel to the bindings; XPath's VariableBinding is shared with the XPath grammars, so the flag lives with the clause.
+    private readonly IReadOnlyList<bool>? _allowingEmpty;
+
+    /// <summary>Gets a value indicating whether the binding at the index says <c>allowing empty</c>.</summary>
+    /// <param name="index">The index of the binding.</param>
+    /// <returns><see langword="true"/> when it does.</returns>
+    public bool IsAllowingEmpty(int index) => _allowingEmpty is { } flags && flags[index];
 
     /// <summary>Gets the bindings in source order.</summary>
     public IReadOnlyList<VariableBinding> Bindings { get; }
@@ -58,9 +78,10 @@ internal sealed class ForClause : FlworCoreClause
             return;
         }
 
-        foreach (var binding in Bindings)
+        for (var i = 0; i < Bindings.Count; i++)
         {
-            into.Add(new ForClause(binding.Location, [binding]));
+            var binding = Bindings[i];
+            into.Add(new ForClause(binding.Location, [binding], [IsAllowingEmpty(i)]));
         }
     }
 
@@ -98,7 +119,15 @@ internal sealed class ForClause : FlworCoreClause
                     }
                 }
 
-                return new ForStage(name, position, itemType, source, lowerRest(), binding.Location);
+                return new ForStage(
+                    name,
+                    position,
+                    itemType,
+                    source,
+                    lowerRest(),
+                    binding.Location,
+                    IsAllowingEmpty(0)
+                );
             }
             finally
             {

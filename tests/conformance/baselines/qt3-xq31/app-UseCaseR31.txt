@@ -1,8 +1,3 @@
-app-UseCaseR31/UseCaseR31-001
-app-UseCaseR31/UseCaseR31-002
-app-UseCaseR31/UseCaseR31-003
-app-UseCaseR31/UseCaseR31-004
-app-UseCaseR31/UseCaseR31-015
 app-UseCaseR31/UseCaseR31-016
 app-UseCaseR31/UseCaseR31-028
 app-UseCaseR31/UseCaseR31-030

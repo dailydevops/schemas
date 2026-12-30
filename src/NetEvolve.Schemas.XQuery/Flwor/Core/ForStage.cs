@@ -14,6 +14,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// The <see langword="for"/> stage (XQuery 1.0, section 3.8.1): the variable takes each item of the source in turn, the positional variable its one-based
 /// position, and the stages after run once for each. Each item is charged to the work budget and the cancellation token is checked as the
 /// XPath <see langword="for"/> expression does, so an unbounded loop ends with the same limit error; a range as source is counted through, not built.
+/// With <c>allowing empty</c> (XQuery 3.0, section 3.12.2) an empty source gives one tuple, the variable bound to the empty sequence and the positional variable to 0.
 /// </summary>
 internal sealed class ForStage : FlworStage
 {
@@ -23,6 +24,7 @@ internal sealed class ForStage : FlworStage
     private readonly ExecutableNode _source;
     private readonly FlworStage _next;
     private readonly SourceSpan _binding;
+    private readonly bool _allowingEmpty;
 
     /// <summary>Initializes a new instance of the <see cref="ForStage"/> class.</summary>
     /// <param name="name">The expanded name of the variable.</param>
@@ -31,13 +33,15 @@ internal sealed class ForStage : FlworStage
     /// <param name="source">The expression whose items the variable takes.</param>
     /// <param name="next">The stage after this one.</param>
     /// <param name="binding">The location of the binding, reported with XPTY0004.</param>
+    /// <param name="allowingEmpty">Whether an empty source gives one tuple with the variable bound to the empty sequence.</param>
     public ForStage(
         XPathQName name,
         XPathQName? position,
         SequenceTypeMatcher? itemType,
         ExecutableNode source,
         FlworStage next,
-        SourceSpan binding
+        SourceSpan binding,
+        bool allowingEmpty = false
     )
         : base(binding)
     {
@@ -47,6 +51,7 @@ internal sealed class ForStage : FlworStage
         _source = source;
         _next = next;
         _binding = binding;
+        _allowingEmpty = allowingEmpty;
     }
 
     /// <inheritdoc />
@@ -88,6 +93,14 @@ internal sealed class ForStage : FlworStage
             }
 
             var count = items.Count;
+            if (count == 0 && _allowingEmpty)
+            {
+                context.Charge(1);
+                BindEmpty(context);
+                _next.Run(context, run);
+                return;
+            }
+
             for (var i = 0; i < count; i++)
             {
                 context.Charge(1);
@@ -102,6 +115,22 @@ internal sealed class ForStage : FlworStage
             {
                 Restore(variables, restoredPosition, positionShadowed, previousPosition);
             }
+        }
+    }
+
+    // The empty sequence is the value of the variable and must match the declared type (XPTY0004); the position is 0.
+    private void BindEmpty(XPathEvaluationContext context)
+    {
+        if (_itemType is not null && !_itemType.Matches(XdmSequence.Empty, context.Annotations))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _binding.Offset, _binding.Length);
+        }
+
+        var variables = context.Variables;
+        variables.Set(_name, XdmSequence.Empty);
+        if (_position is { } positionName)
+        {
+            variables.Set(positionName, XdmItem.FromInteger(0));
         }
     }
 

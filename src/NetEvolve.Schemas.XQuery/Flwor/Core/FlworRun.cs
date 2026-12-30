@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XQuery.Flwor.Core;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 
@@ -20,6 +21,19 @@ internal sealed class FlworRun
     /// <summary>The work that a stage defers to the end of the tuple stream (<c>order by</c> buffers the tuples and sorts them), or <see langword="null"/>; the first stage runs it once the stream has ended.</summary>
     public Action<XPathEvaluationContext>? EndOfStream;
 
-    /// <summary>The state of the stage that defers work to the end of the stream.</summary>
+    /// <summary>The state of the stage that defers work to the end of the stream; the evaluation clears it before it runs the deferred work, so the stages after that stage start with none.</summary>
     public object? StageState;
+
+    private Dictionary<FlworStage, long>? _counters;
+
+    /// <summary>Counts one more tuple for a stage (<c>count</c>), so the stage itself holds no state and a compiled query stays safe for concurrent evaluation.</summary>
+    /// <param name="stage">The stage that counts.</param>
+    /// <returns>The number of tuples the stage has seen in this evaluation, this one included.</returns>
+    public long NextCount(FlworStage stage)
+    {
+        _counters ??= [];
+        _ = _counters.TryGetValue(stage, out var count);
+        _counters[stage] = ++count;
+        return count;
+    }
 }
