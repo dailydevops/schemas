@@ -64,9 +64,8 @@ public class SchematronReadmeTests
         "xquery",
         "xquery3",
         "xquery31",
+        "xquery4",
     ];
-
-    private static readonly string[] OtherBindings = ["xquery4"];
 
     [Test]
     public async Task Xpath4Row_IsMarkedAsBasedOnThePinnedDraft(CancellationToken cancellationToken)
@@ -96,6 +95,25 @@ public class SchematronReadmeTests
 
         await Assert.That(source.Contains("f0c99407", StringComparison.Ordinal)).IsTrue();
         await Assert.That(source.Contains("not a W3C Recommendation", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test]
+    public async Task Xquery4Row_IsMarkedAsBasedOnThePinnedDraft(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string? row = null;
+        foreach (var line in ReadmeSamples.ReadText(Readme).Split('\n'))
+        {
+            if (line.StartsWith("| `xquery4` |", StringComparison.Ordinal))
+            {
+                row = line;
+            }
+        }
+
+        await Assert.That(row).IsNotNull();
+        await Assert.That(row!.Contains("draft", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(row.Contains("f0c99407", StringComparison.Ordinal)).IsTrue();
     }
 
     [Test]
@@ -415,32 +433,6 @@ public class SchematronReadmeTests
                 .That(async () => await SchemaValidator.ForSchematron(Binding(name)).BuildAsync(cancellationToken))
                 .ThrowsNothing();
             await Assert.That(Row(readme, $"`{name}`")![1]).StartsWith("supported");
-        }
-
-        foreach (var name in OtherBindings)
-        {
-            var failure = await Failure(Binding(name), cancellationToken);
-
-            await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.BindingUnsupported);
-            await Assert.That(Row(readme, $"`{name}`")![1]).DoesNotStartWith("supported");
-        }
-    }
-
-    [Test]
-    public async Task Bindings_ReadmeNamesTheWorkPackageOrTheDeferralOfEveryOtherName()
-    {
-        var readme = ReadmeSamples.ReadText(Readme);
-
-        foreach (var name in OtherBindings)
-        {
-            var status = Row(readme, $"`{name}`")![1];
-            var hasId =
-                status.StartsWith("planned", StringComparison.Ordinal)
-                    && status.Contains("SCH-21", StringComparison.Ordinal)
-                || status.StartsWith("deferred", StringComparison.Ordinal)
-                    && status.Contains("DEF-", StringComparison.Ordinal);
-
-            await Assert.That(hasId).IsTrue().Because(name);
         }
     }
 

@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Xml.Text.Unicode;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Formatting.Numbers;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
@@ -179,21 +180,23 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
 
         foreach (var property in declaration.Properties)
         {
-            Apply(result, property);
+            Apply(result, property, declaration.AllowsRenditions);
         }
 
         CheckDistinct(result, declaration);
         return result;
     }
 
-    private static void Apply(XPathDecimalFormat format, DecimalFormatProperty property)
+    private static void Apply(XPathDecimalFormat format, DecimalFormatProperty property, bool allowsRenditions)
     {
         var value = property.Value;
-        if (property.Name is not ("infinity" or "NaN") && !IsSingleCharacter(value))
+        if (!IsValidValue(property.Name, value, allowsRenditions))
         {
             throw Failure(
                 DecimalFormatErrorCodes.InvalidValue,
-                $"The value of '{property.Name}' is not a single character.",
+                allowsRenditions
+                    ? $"The value of '{property.Name}' is not valid."
+                    : $"The value of '{property.Name}' is not a single character.",
                 property.Span.Offset,
                 property.Span.Length
             );
@@ -253,6 +256,17 @@ internal sealed class DecimalFormatTable : IXPathDecimalFormatProvider
         UnicodeTables.GetCategory(candidate) == UnicodeGeneralCategory.Nd
         && UnicodeTables.GetCategory(candidate - 1) != UnicodeGeneralCategory.Nd
         && UnicodeTables.GetCategory(candidate + DigitFamilySize - 1) == UnicodeGeneralCategory.Nd;
+
+    // XQuery 4.0: the separators, percent and per-mille may be "marker:rendition", and the minus sign any string that is not empty.
+    private static bool IsValidValue(string name, string value, bool allowsRenditions) =>
+        name switch
+        {
+            "infinity" or "NaN" => true,
+            "minus-sign" when allowsRenditions => value.Length > 0,
+            "zero-digit" or "digit" or "pattern-separator" => IsSingleCharacter(value),
+            _ when allowsRenditions => DecimalFormatModel.IsMarkerForm(value),
+            _ => IsSingleCharacter(value),
+        };
 
     // One Unicode code point: a single UTF-16 code unit that is no surrogate, or a surrogate pair.
     private static bool IsSingleCharacter(string value) =>

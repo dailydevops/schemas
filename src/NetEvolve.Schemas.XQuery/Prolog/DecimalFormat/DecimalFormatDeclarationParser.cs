@@ -89,7 +89,8 @@ internal sealed class DecimalFormatDeclarationParser : IPrologDeclarationParser
             namespaceName,
             nameSpan,
             properties,
-            cursor.Level >= XQueryVersion.V31
+            cursor.Level >= XQueryVersion.V31,
+            cursor.Level >= XQueryVersion.V40
         );
         return true;
     }

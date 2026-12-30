@@ -96,7 +96,6 @@ misc-BuiltInKeywords/Keywords-fn-normalize-space-1
 misc-BuiltInKeywords/Keywords-fn-normalize-unicode-1
 misc-BuiltInKeywords/Keywords-fn-op-1
 misc-BuiltInKeywords/Keywords-fn-pad-string-1
-misc-BuiltInKeywords/Keywords-fn-parse-QName-1
 misc-BuiltInKeywords/Keywords-fn-parse-csv-1
 misc-BuiltInKeywords/Keywords-fn-parse-html-1
 misc-BuiltInKeywords/Keywords-fn-parse-json-1

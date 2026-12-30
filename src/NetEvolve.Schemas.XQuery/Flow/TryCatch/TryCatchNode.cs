@@ -112,7 +112,7 @@ internal sealed class TryCatchNode : ExecutableNode
     }
 
     // A code that the engine itself raises for a limit has the namespace of the engine and its kind; the range size is the one limit with a code of the standard namespace.
-    private static bool IsCaught(XPathException exception)
+    internal static bool IsCaught(XPathException exception)
     {
         var diagnostic = exception.Diagnostic;
         var code = diagnostic.QName;

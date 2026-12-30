@@ -80,7 +80,7 @@ internal sealed class ForStage : FlworStage
                         _next.Run(context, run);
 
                         // The comparison comes before the increment, so a range that ends at long.MaxValue does not overflow.
-                        if (value == last)
+                        if (run.Stopped || value == last)
                         {
                             return;
                         }
@@ -106,6 +106,10 @@ internal sealed class ForStage : FlworStage
                 context.Charge(1);
                 Bind(context, items[i], i + 1);
                 _next.Run(context, run);
+                if (run.Stopped)
+                {
+                    return;
+                }
             }
         }
         finally
