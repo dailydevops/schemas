@@ -48,7 +48,6 @@ misc-BuiltInKeywords/Keywords-fn-current-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-data-1
 misc-BuiltInKeywords/Keywords-fn-day-from-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-days-in-month-1
-misc-BuiltInKeywords/Keywords-fn-decode-from-uri-1
 misc-BuiltInKeywords/Keywords-fn-deep-equal-1
 misc-BuiltInKeywords/Keywords-fn-distinct-values-1
 misc-BuiltInKeywords/Keywords-fn-divide-decimals-1

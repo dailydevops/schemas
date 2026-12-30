@@ -173,6 +173,10 @@ internal static class XPathErrorCodes
     );
     internal static readonly XPathErrorCode FORG0011 = Define("FORG0011", "Invalid radix in fn:parse-integer.");
     internal static readonly XPathErrorCode FORG0012 = Define("FORG0012", "Invalid input of fn:parse-integer.");
+    internal static readonly XPathErrorCode FOUR0001 = Define(
+        "FOUR0001",
+        "The authority of a URI has an open square bracket without a closing one."
+    );
     internal static readonly XPathErrorCode FORX0001 = Define("FORX0001", "Invalid regular expression flags.");
     internal static readonly XPathErrorCode FORX0002 = Define("FORX0002", "Invalid regular expression.");
     internal static readonly XPathErrorCode FORX0003 = Define(

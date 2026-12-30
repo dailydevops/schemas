@@ -18,7 +18,6 @@ app-spec-examples/fo-test-fn-build-dateTime-001
 app-spec-examples/fo-test-fn-build-dateTime-002
 app-spec-examples/fo-test-fn-build-dateTime-003
 app-spec-examples/fo-test-fn-build-dateTime-004
-app-spec-examples/fo-test-fn-build-uri-001
 app-spec-examples/fo-test-fn-civil-timezone-003
 app-spec-examples/fo-test-fn-civil-timezone-004
 app-spec-examples/fo-test-fn-collation-available-001
@@ -71,10 +70,6 @@ app-spec-examples/fo-test-fn-days-in-month-002
 app-spec-examples/fo-test-fn-days-in-month-003
 app-spec-examples/fo-test-fn-days-in-month-004
 app-spec-examples/fo-test-fn-days-in-month-005
-app-spec-examples/fo-test-fn-decode-from-uri-001
-app-spec-examples/fo-test-fn-decode-from-uri-002
-app-spec-examples/fo-test-fn-decode-from-uri-003
-app-spec-examples/fo-test-fn-decode-from-uri-004
 app-spec-examples/fo-test-fn-deep-equal-009
 app-spec-examples/fo-test-fn-deep-equal-010
 app-spec-examples/fo-test-fn-deep-equal-012
@@ -162,16 +157,6 @@ app-spec-examples/fo-test-fn-parse-csv-015
 app-spec-examples/fo-test-fn-parse-csv-016
 app-spec-examples/fo-test-fn-parse-json-004
 app-spec-examples/fo-test-fn-parse-json-009
-app-spec-examples/fo-test-fn-parse-uri-001
-app-spec-examples/fo-test-fn-parse-uri-002
-app-spec-examples/fo-test-fn-parse-uri-003
-app-spec-examples/fo-test-fn-parse-uri-004
-app-spec-examples/fo-test-fn-parse-uri-005
-app-spec-examples/fo-test-fn-parse-uri-006
-app-spec-examples/fo-test-fn-parse-uri-007
-app-spec-examples/fo-test-fn-parse-uri-008
-app-spec-examples/fo-test-fn-parse-uri-009
-app-spec-examples/fo-test-fn-parse-uri-010
 app-spec-examples/fo-test-fn-parse-xml-fragment-005
 app-spec-examples/fo-test-fn-parts-of-dateTime-001
 app-spec-examples/fo-test-fn-parts-of-dateTime-002
