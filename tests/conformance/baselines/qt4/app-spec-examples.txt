@@ -101,8 +101,6 @@ app-spec-examples/fo-test-fn-ends-with-004
 app-spec-examples/fo-test-fn-ends-with-005
 app-spec-examples/fo-test-fn-ends-with-006
 app-spec-examples/fo-test-fn-ends-with-007
-app-spec-examples/fo-test-fn-expanded-QName-001
-app-spec-examples/fo-test-fn-expanded-QName-002
 app-spec-examples/fo-test-fn-format-integer-011
 app-spec-examples/fo-test-fn-format-integer-012
 app-spec-examples/fo-test-fn-format-integer-013
@@ -157,10 +155,6 @@ app-spec-examples/fo-test-fn-node-type-annotation-001
 app-spec-examples/fo-test-fn-node-type-annotation-002
 app-spec-examples/fo-test-fn-node-type-annotation-003
 app-spec-examples/fo-test-fn-node-type-annotation-004
-app-spec-examples/fo-test-fn-parse-QName-001
-app-spec-examples/fo-test-fn-parse-QName-002
-app-spec-examples/fo-test-fn-parse-QName-003
-app-spec-examples/fo-test-fn-parse-QName-004
 app-spec-examples/fo-test-fn-parse-QName-005
 app-spec-examples/fo-test-fn-parse-csv-001
 app-spec-examples/fo-test-fn-parse-csv-002

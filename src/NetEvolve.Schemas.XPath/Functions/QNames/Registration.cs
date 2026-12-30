@@ -44,6 +44,9 @@ internal static class Registration
         builder.Add(new ResolveUriFunction());
         builder.Add(new BaseUriFunction());
         builder.Add(new StaticBaseUriFunction());
+        builder.Add(new ParseQNameFunction());
+        builder.Add(new ExpandedNameStringFunction());
+        builder.Add(new InScopeNamespacesFunction());
         builder.Add(new UriEscapingFunction("encode-for-uri", UriEscaping.EncodeForUri));
         builder.Add(new UriEscapingFunction("iri-to-uri", UriEscaping.IriToUri));
         builder.Add(new UriEscapingFunction("escape-html-uri", UriEscaping.EscapeHtmlUri));
@@ -59,6 +62,9 @@ internal static class Registration
         builder.Declare("resolve-uri", "xs:anyURI?");
         builder.Declare("base-uri", "xs:anyURI?");
         builder.Declare("static-base-uri", "xs:anyURI?");
+        builder.Declare("parse-QName", "xs:QName?");
+        builder.Declare("expanded-QName", "xs:string?");
+        builder.Declare("in-scope-namespaces", "map((xs:NCName | enum('')), xs:anyURI)");
         builder.Declare("encode-for-uri", "xs:string");
         builder.Declare("iri-to-uri", "xs:string");
         builder.Declare("escape-html-uri", "xs:string");

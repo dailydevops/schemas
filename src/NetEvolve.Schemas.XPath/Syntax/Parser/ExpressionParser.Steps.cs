@@ -1013,7 +1013,7 @@ internal ref partial struct ExpressionParser
 
     // XPath 3.0/3.1 section 2: the URI of a URIQualifiedName is whitespace normalized like xs:anyURI
     // (whiteSpace=collapse): leading and trailing whitespace is removed, inner runs collapse to one space.
-    private static string NormalizeBracedUri(ReadOnlySpan<char> uri)
+    internal static string NormalizeBracedUri(ReadOnlySpan<char> uri)
     {
         var trimmed = uri;
         while (trimmed.Length > 0 && IsUriWhitespace(trimmed[0]))

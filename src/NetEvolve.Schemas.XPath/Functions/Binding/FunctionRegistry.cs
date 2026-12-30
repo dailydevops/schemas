@@ -148,7 +148,10 @@ internal sealed class FunctionRegistry
     }
 
     private static XPathFunction BindCore(XPathFunction candidate, XPathStaticContext context) =>
-        candidate is ICollationAware
+        // parse-QName resolves a prefix with the namespaces of the static context.
+        candidate is ParseQNameFunction
+            ? new ParseQNameFunction(new StaticNamespaceContext(context))
+        : candidate is ICollationAware
         && (
             context.StaticBase.Text is not null
             || !ReferenceEquals(context.Collations, CollationRegistry.Default)
