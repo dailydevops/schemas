@@ -38,7 +38,9 @@ internal static class Registration
         builder.Add(new DocAvailableFunction());
         builder.Add(new DocAvailableFunction(true));
         builder.Add(new CollectionFunction());
+        builder.Add(new CollectionFunction(true));
         builder.Add(new UriCollectionFunction());
+        builder.Add(new UriCollectionFunction(true));
 
         // The XPath 4.0 forms come first: a 4.0 static context also matches the version mask of 3.1, and the first match wins.
         builder.Add(new UnparsedTextFunction(true));
@@ -61,7 +63,9 @@ internal static class Registration
         builder.Declare("doc-available", "xs:boolean");
         builder.DeclareParameter("doc-available", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("collection", "item()*");
+        builder.DeclareParameter("collection", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("uri-collection", "xs:anyURI*");
+        builder.DeclareParameter("uri-collection", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("unparsed-text", "xs:string?");
         builder.Declare("unparsed-text-available", "xs:boolean");
         builder.Declare("unparsed-text-lines", "xs:string*");
