@@ -24,7 +24,7 @@ public class ParseXmlSchemaValidationTests
 {
     private const string Strict = "parse-xml('<r>7</r>', map{'xsd-validation': 'strict'})";
 
-    private static XPathEvaluationContext Context(FakeValidator? validator)
+    private static XPathEvaluationContext Context(IXPathDocumentValidator? validator)
     {
         var context = new XPathEvaluationContext();
         context.Host.DocumentValidator = validator;
@@ -90,7 +90,7 @@ public class ParseXmlSchemaValidationTests
     }
 
     [Test]
-    public async Task ParseXml_WithATypeMode_RaisesFODC0009()
+    public async Task ParseXml_WithATypeModeAndAValidatorThatCannotAssessTypes_RaisesFODC0009()
     {
         var validator = new FakeValidator();
         using var context = Context(validator);
@@ -99,6 +99,112 @@ public class ParseXmlSchemaValidationTests
 
         await Assert.That(result).IsEqualTo("error:FODC0009");
         await Assert.That(validator.Modes).IsEmpty();
+    }
+
+    [Test]
+    public async Task ParseXml_WithATypeModeAndNoValidator_RaisesFODC0009()
+    {
+        using var context = Context(null);
+
+        var result = Run("parse-xml('<r/>', map{'xsd-validation': 'type Q{urn:synthetic}t'})", context);
+
+        await Assert.That(result).IsEqualTo("error:FODC0009");
+    }
+
+    [Test]
+    public async Task ParseXml_WithAKnownType_HandsTheTypeToTheValidator()
+    {
+        var validator = new FakeTypedValidator();
+        using var context = Context(validator);
+
+        var result = Run("string(parse-xml('<r>7</r>', map{'xsd-validation': 'type Q{urn:synthetic}t'}))", context);
+
+        await Assert.That(result).IsEqualTo("7");
+        await Assert.That(validator.Types).IsEquivalentTo(new[] { ("urn:synthetic", "t") });
+        await Assert.That(validator.Hints).IsNull();
+    }
+
+    [Test]
+    public async Task ParseXml_WithAKnownType_ReadsTheTypesOfTheDocument()
+    {
+        using var context = Context(new FakeTypedValidator());
+
+        var result = Run(
+            "data(parse-xml('<r>7</r>', map{'xsd-validation': 'type Q{urn:synthetic}t'})/r) instance of xs:integer",
+            context
+        );
+
+        await Assert.That(result).IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task ParseXml_WithAnUnknownType_RaisesFODC0008BeforeTheValidatorRuns()
+    {
+        var validator = new FakeTypedValidator();
+        using var context = Context(validator);
+
+        var result = Run("parse-xml('<r/>', map{'xsd-validation': 'type Q{urn:synthetic}nope'})", context);
+
+        await Assert.That(result).IsEqualTo("error:FODC0008");
+        await Assert.That(validator.Types).IsEmpty();
+    }
+
+    [Test]
+    public async Task ParseXml_WithATypeAndAnInvalidDocument_RaisesFODC0014()
+    {
+        using var context = Context(new FakeTypedValidator { Valid = false });
+
+        var result = Run("parse-xml('<r/>', map{'xsd-validation': 'type Q{urn:synthetic}t'})", context);
+
+        await Assert.That(result).IsEqualTo("error:FODC0014");
+    }
+
+    [Test]
+    public async Task ParseXml_WithATypeAndMalformedContent_RaisesFODC0006BeforeTheValidatorRuns()
+    {
+        var validator = new FakeTypedValidator();
+        using var context = Context(validator);
+
+        var result = Run("parse-xml('<r>', map{'xsd-validation': 'type Q{urn:synthetic}t'})", context);
+
+        await Assert.That(result).IsEqualTo("error:FODC0006");
+        await Assert.That(validator.Types).IsEmpty();
+    }
+
+    [Test]
+    public async Task ParseXml_WithATypeAndTheEmptyValue_GivesTheEmptySequenceWithoutValidating()
+    {
+        var validator = new FakeTypedValidator();
+        using var context = Context(validator);
+
+        var result = Run("count(parse-xml((), map{'xsd-validation': 'type Q{urn:synthetic}t'}))", context);
+
+        await Assert.That(result).IsEqualTo("0");
+        await Assert.That(validator.Types).IsEmpty();
+    }
+
+    [Test]
+    public async Task ParseXml_WithATypeAndHintsRequested_HandsOverAResolverThatDenies()
+    {
+        var validator = new FakeTypedValidator { Request = "http://example.test/part.xsd" };
+        using var context = Context(validator);
+
+        _ = Run(
+            "parse-xml('<r/>', map{'xsd-validation': 'type Q{urn:synthetic}t', 'use-xsi-schema-location': true()})",
+            context
+        );
+
+        await Assert.That(validator.HintStatus).IsEqualTo(ResourceStatus.Denied);
+    }
+
+    [Test]
+    public async Task ParseXmlFragment_WithATypeMode_StaysXPTY0004()
+    {
+        using var context = Context(new FakeTypedValidator());
+
+        var result = Run("parse-xml-fragment('<r/>', map{'xsd-validation': 'type Q{urn:synthetic}t'})", context);
+
+        await Assert.That(result).IsEqualTo("error:XPTY0004");
     }
 
     [Test]
@@ -195,7 +301,28 @@ public class ParseXmlSchemaValidationTests
         await Assert.That(result).IsEqualTo("error:XPTY0004");
     }
 
-    private sealed class FakeValidator : IXPathDocumentValidator
+    private sealed class FakeTypedValidator : FakeValidatorBase, IXPathTypedDocumentValidator
+    {
+        internal List<(string Namespace, string Name)> Types { get; } = [];
+
+        public bool HasType(string namespaceName, string localName) =>
+            namespaceName == "urn:synthetic" && localName == "t";
+
+        protected override void Record(XPathDocumentLoadOptions options)
+        {
+            if (options.XsdType is { } type)
+            {
+                Types.Add((type.NamespaceName, type.LocalName));
+            }
+        }
+    }
+
+    private sealed class FakeValidator : FakeValidatorBase
+    {
+        protected override void Record(XPathDocumentLoadOptions options) { }
+    }
+
+    private abstract class FakeValidatorBase : IXPathDocumentValidator
     {
         internal bool Valid { get; init; } = true;
 
@@ -207,6 +334,8 @@ public class ParseXmlSchemaValidationTests
 
         internal ResourceStatus? HintStatus { get; private set; }
 
+        protected abstract void Record(XPathDocumentLoadOptions options);
+
         public XPathValidatedDocument? Validate(
             XmlDocumentTree document,
             XPathDocumentLoadOptions options,
@@ -216,6 +345,7 @@ public class ParseXmlSchemaValidationTests
         {
             cancellationToken.ThrowIfCancellationRequested();
             Modes.Add(options.XsdValidation);
+            Record(options);
             Hints = hintResolver;
             if (Request is not null && hintResolver is not null)
             {

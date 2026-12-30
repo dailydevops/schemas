@@ -387,6 +387,38 @@ public class Qt3Xq10SelectionTests
     }
 
     [Test]
+    [Arguments("fn-subsequence", "fn-subsequence-mix-args-025", "XQ10+", "simple map")]
+    [Arguments("prod-DirElemContent", "K2-DirectConElemContent-35", "XQ10", "construction mode")]
+    public async Task Select_DocumentedDeviationOfXQuery10_IsExcluded(
+        string set,
+        string name,
+        string spec,
+        string reason
+    )
+    {
+        var selection = Select(TestCase(name, Dependency("spec", spec)), set: set);
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.Cases.Excluded).HasSingleItem();
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains(reason);
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("#2933");
+    }
+
+    [Test]
+    [Arguments(XQueryVersion.V30)]
+    [Arguments(XQueryVersion.V31)]
+    public async Task Select_SimpleMapCaseAfterXQuery10_StaysSelected(XQueryVersion level)
+    {
+        var selection = Select(
+            TestCase("fn-subsequence-mix-args-025", Dependency("spec", "XQ10+")),
+            level,
+            "fn-subsequence"
+        );
+
+        await Assert.That(selection.Cases.Selected).HasSingleItem();
+    }
+
+    [Test]
     [Arguments("fn-normalize-unicode-11", "5.2", XQueryVersion.V10)]
     [Arguments("fn-normalize-unicode-11-6-0", "6.0", XQueryVersion.V10)]
     [Arguments("fn-normalize-unicode-11-6-2", "6.2", XQueryVersion.V30)]

@@ -1,4 +1,2 @@
-fn-subsequence/fn-subsequence-mix-args-025	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 prod-DirElemContent/Constr-cont-constrmod-10	#3397	A node copied under construction preserve does not keep its type annotation, so the copy is untyped.
 prod-DirElemContent/Constr-cont-constrmod-9	#3397	A node copied under construction preserve does not keep its type annotation, so the copy is untyped.
-prod-DirElemContent/K2-DirectConElemContent-35	#2933	Documented deviation (decision of #2933): the default construction mode is implementation-defined and stays strip; the case expects preserve.

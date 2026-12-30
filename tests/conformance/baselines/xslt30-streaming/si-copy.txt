@@ -32,7 +32,6 @@ si-copy/si-copy-049
 si-copy/si-copy-050
 si-copy/si-copy-051
 si-copy/si-copy-052
-si-copy/si-copy-200
 si-copy/si-copy-901
 si-copy/si-copy-902
 si-copy/si-copy-903

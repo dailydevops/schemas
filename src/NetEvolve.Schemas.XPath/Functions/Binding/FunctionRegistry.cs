@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Functions.Csv;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Functions.QNames;
+using NetEvolve.Schemas.XPath.Functions.SchemaValidation;
 using NetEvolve.Schemas.XPath.Functions.TypeAnnotations;
 using NetEvolve.Schemas.XPath.Types;
 
@@ -195,6 +196,7 @@ internal sealed class FunctionRegistry
             ),
             TransformFunction => new TransformFunction(context.StaticBase),
             DocFunction doc => new DocFunction(doc.TakesOptions, doc.IsVersion40, context.StaticBase),
+            XsdValidatorFunction => new XsdValidatorFunction(context.StaticBase),
             DocAvailableFunction available => new DocAvailableFunction(
                 available.TakesOptions,
                 available.IsVersion40,

@@ -65,7 +65,6 @@ internal static class Qt3Xq10Links
         [3028] =
             "Left after the prolog settings reach constructed nodes: the case needs a schema type (XQTY0086, XPST0008), or an unusable xml:base to be answered as the URI or as empty.",
         [3397] = "A node copied under construction preserve does not keep its type annotation, so the copy is untyped.",
-        [2933] = "The case uses a direct constructor and fails for a gap of the engine outside the constructors.",
         [2873] = "The case calls fn:string-join with one argument, which XQuery 1.0 does not have.",
         [2790] = "The main module body, the version declaration, or a string literal is not handled yet.",
         [2793] = "The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.",
@@ -150,13 +149,6 @@ internal static class Qt3Xq10Links
         return null;
     }
 
-    // Cases that stay failing on purpose; the reason replaces the one of the linked issue.
-    private static readonly Dictionary<string, string> Deviations = new(StringComparer.Ordinal)
-    {
-        ["prod-DirElemContent/K2-DirectConElemContent-35"] =
-            "Documented deviation (decision of #2933): the default construction mode is implementation-defined and stays strip; the case expects preserve.",
-    };
-
     // Cases that fail for a named defect, whatever construct their query uses.
     private static int? DefectOf(string caseId) =>
         caseId switch
@@ -167,28 +159,6 @@ internal static class Qt3Xq10Links
             "prod-DirElemContent/Constr-cont-attr-7"
             or "prod-DirElemContent/Constr-cont-attr-8"
             or "fn-idref/fn-idref-dtd-8" => 2917,
-            "misc-CombinedErrorCodes/XQST0046_01"
-            or "prod-NodeTest/NodeTest013-2"
-            or "fn-subsequence/fn-subsequence-mix-args-025"
-            or "prod-DirElemContent/K2-DirectConElemContent-35"
-            or "prod-NameTest/K2-NameTest-69"
-            or "prod-NameTest/K2-NameTest-70"
-            or "prod-NameTest/K2-NameTest-74"
-            or "prod-NameTest/K2-NameTest-75"
-            or "prod-NameTest/K2-NameTest-87"
-            or "prod-NameTest/K2-NameTest-88"
-            or "prod-NameTest/K2-NameTest-89"
-            or "prod-NameTest/K2-NameTest-90"
-            or "prod-NameTest/K2-NameTest-21"
-            or "prod-NameTest/K2-NameTest-23"
-            or "prod-NameTest/K2-NameTest-30"
-            or "prod-NameTest/K2-NameTest-31"
-            or "fn-id/K2-SeqIDFunc-4"
-            or "fn-id/K2-SeqIDFunc-5"
-            or "fn-id/K2-SeqIDFunc-6"
-            or "fn-id/K2-SeqIDFunc-7"
-            or "fn-id/fn-id-4"
-            or "fn-idref/fn-idref-4" => 2933,
             "misc-CombinedErrorCodes/XQST0046_09" => 3065,
             "prod-DirElemContent/Constr-cont-constrmod-9" or "prod-DirElemContent/Constr-cont-constrmod-10" => 3397,
             "misc-StaticContext/static-context-1" => 3028,
@@ -211,7 +181,7 @@ internal static class Qt3Xq10Links
                     : testCase.Query;
             if (IssueFor(testCase.Id, query) is { } issue)
             {
-                lines.Add((testCase.Id, issue, Deviations.GetValueOrDefault(testCase.Id) ?? Reasons[issue]));
+                lines.Add((testCase.Id, issue, Reasons[issue]));
             }
             else if (XPathLinks().TryGetValue(testCase.Id, out var link))
             {

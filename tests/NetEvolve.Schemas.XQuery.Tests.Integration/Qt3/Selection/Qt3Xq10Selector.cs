@@ -88,7 +88,7 @@ internal static partial class Qt3Xq10Selector
                     reasons.Add(limitRule.Text);
                 }
 
-                // The case exclusions are about functions that XQuery 1.0 lacks.
+                // The case exclusions hold for XQuery 1.0 only: missing 3.0 features and documented deviations.
                 if (level == XQueryVersion.V10 && Qt3Xq10Exclusions.TryFind("case", testCase.Id) is { } caseRule)
                 {
                     reasons.Add(caseRule.Text);

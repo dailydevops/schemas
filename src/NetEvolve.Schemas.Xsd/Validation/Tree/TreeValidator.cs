@@ -42,19 +42,21 @@ internal sealed class TreeValidator
         return Annotated(result, copy, table, issues);
     }
 
-    /// <summary>Validates a loaded document, whose load options decide about hints and lax assessment instead of the builder.</summary>
-    /// <param name="node">The document node.</param>
+    /// <summary>Validates a loaded document or an element, whose load options decide about hints and lax assessment instead of the builder.</summary>
+    /// <param name="node">The document node, or the element that roots the subtree.</param>
     /// <param name="hintResolver">The resolver of the schema location hints; <see langword="null"/> follows no hint and asks no resolver.</param>
     /// <param name="laxRoot">Whether a root element without a declaration is accepted.</param>
     /// <param name="rootType">The type that the document element is validated against instead of a declaration, or <see langword="null"/> for none.</param>
     /// <param name="cancellationToken">The caller's cancellation token.</param>
+    /// <param name="detachElement">Whether the copy of an element node is a fragment whose root is the parentless element.</param>
     /// <returns>The annotated result.</returns>
     internal XsdAnnotatedResult ValidateLoaded(
         XmlNode node,
         IResourceResolver? hintResolver,
         bool laxRoot,
         IXsdComponent? rootType,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool detachElement = false
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -72,7 +74,8 @@ internal sealed class TreeValidator
             laxRoot,
             rootType,
             out var copy,
-            cancellationToken
+            cancellationToken,
+            detachElement
         );
 
         return Annotated(result, copy, table, issues);

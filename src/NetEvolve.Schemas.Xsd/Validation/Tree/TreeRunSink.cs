@@ -31,6 +31,7 @@ internal sealed class TreeRunSink : IXmlSink
     private readonly TreeIssueLog _log;
     private readonly TreeDefaults _defaults;
     private readonly XmlTree? _source;
+    private readonly bool _detached;
     private int[] _open = new int[16];
     private bool[] _elementOnly = new bool[16];
     private int _depth;
@@ -44,13 +45,15 @@ internal sealed class TreeRunSink : IXmlSink
     /// <param name="log">The log that receives the element ordinal of every issue.</param>
     /// <param name="defaults">The sink that the annotation listener of the validator run reports to, which keeps the defaults for the copy.</param>
     /// <param name="source">The tree that is pumped; null for none; its entity declarations reach the validator as a document type declaration (#1667).</param>
+    /// <param name="detached">Whether the copy has no document node: the pumped element is the parentless root of the copy, a fragment.</param>
     internal TreeRunSink(
         IXmlSink inner,
         XmlTreeBuilder copy,
         ValidationIssueCollector collector,
         TreeIssueLog log,
         TreeDefaults defaults,
-        XmlTree? source = null
+        XmlTree? source = null,
+        bool detached = false
     )
     {
         ArgumentNullException.ThrowIfNull(inner);
@@ -65,6 +68,7 @@ internal sealed class TreeRunSink : IXmlSink
         _log = log;
         _defaults = defaults;
         _source = source;
+        _detached = detached;
     }
 
     /// <inheritdoc />
@@ -74,8 +78,12 @@ internal sealed class TreeRunSink : IXmlSink
     public void StartDocument(in XmlDeclaration declaration)
     {
         _inner.StartDocument(in declaration);
-        _copy.StartDocument(in declaration);
-        EmitDeclarations();
+        if (!_detached)
+        {
+            _copy.StartDocument(in declaration);
+            EmitDeclarations();
+        }
+
         Observe();
     }
 
@@ -83,7 +91,11 @@ internal sealed class TreeRunSink : IXmlSink
     public void EndDocument()
     {
         _inner.EndDocument();
-        _copy.EndDocument();
+        if (!_detached)
+        {
+            _copy.EndDocument();
+        }
+
         Observe();
     }
 

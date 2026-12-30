@@ -167,6 +167,7 @@ internal sealed class ValidationCore : IValidationCore
     /// <param name="rootType">The type that the root element is assessed against instead of a declaration, or <see langword="null"/> for none.</param>
     /// <param name="copy">The annotated copy.</param>
     /// <param name="cancellationToken">The caller's cancellation token.</param>
+    /// <param name="detachElement">Whether the copy of an element node is a fragment whose root is the parentless element, instead of a document that holds it.</param>
     /// <returns>The result.</returns>
     internal ValidationResult ValidateLoadedTree(
         XmlNode node,
@@ -176,7 +177,8 @@ internal sealed class ValidationCore : IValidationCore
         bool laxRoot,
         IXsdComponent? rootType,
         out XmlDocumentTree copy,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool detachElement = false
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -189,7 +191,8 @@ internal sealed class ValidationCore : IValidationCore
             laxRoot,
             rootType,
             out copy,
-            cancellationToken
+            cancellationToken,
+            detachElement
         );
     }
 
@@ -202,7 +205,8 @@ internal sealed class ValidationCore : IValidationCore
         bool laxRoot,
         IXsdComponent? rootType,
         out XmlDocumentTree copy,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool detachElement = false
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -219,7 +223,7 @@ internal sealed class ValidationCore : IValidationCore
             LaxRoot = laxRoot,
             RootType = rootType,
         };
-        copy = run.PumpTree(node, issues, defaults);
+        copy = run.PumpTree(node, issues, defaults, detachElement);
 
         return collector.ToResult();
     }
@@ -358,14 +362,22 @@ internal sealed class ValidationCore : IValidationCore
 
         // The model-to-sink pump drives the same sink as a reader does, so a tree run has no validator of its own (design #146 DP-11).
         // The pump emits no document events for an element, so a subtree run adds them: the listeners need the begin of the run.
-        internal XmlDocumentTree PumpTree(XmlNode node, TreeIssueLog issues, TreeDefaults defaults)
+        internal XmlDocumentTree PumpTree(XmlNode node, TreeIssueLog issues, TreeDefaults defaults, bool detach)
         {
             var inner = CreateSink();
             var builder = new XmlTreeBuilder(inner.Names, node.DocumentUriString);
             try
             {
-                var sink = new TreeRunSink(inner, builder, _collector, issues, defaults, node.Tree!);
                 var isElement = node.Kind == XmlNodeKind.Element;
+                var sink = new TreeRunSink(
+                    inner,
+                    builder,
+                    _collector,
+                    issues,
+                    defaults,
+                    node.Tree!,
+                    isElement && detach
+                );
                 if (isElement)
                 {
                     sink.StartDocument(default);

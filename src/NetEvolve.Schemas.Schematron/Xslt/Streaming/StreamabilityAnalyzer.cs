@@ -620,9 +620,10 @@ internal static class StreamabilityAnalyzer
             var name = call.Name.LocalName;
             var arguments = call.Arguments;
             // A grounded copy of each node that the argument selects.
-            if (name is "snapshot" or "copy-of" && arguments.Count == 1)
+            if (name is "snapshot" or "copy-of" && arguments.Count <= 1)
             {
-                var copied = Analyze(arguments[0], focus);
+                // The zero-argument form copies the context item, as copy-of(.) does.
+                var copied = arguments.Count == 0 ? Context(focus) : Analyze(arguments[0], focus);
                 return !copied.IsStreamable ? copied
                     : copied.Posture == StreamPosture.Crawling && !copied.IsLeaf
                         ? StreamAnalysis.NotStreamable($"the subtrees of crawling elements overlap in {name}")

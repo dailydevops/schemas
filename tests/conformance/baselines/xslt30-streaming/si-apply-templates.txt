@@ -1,4 +1,3 @@
 si-apply-templates/si-apply-templates-002
-si-apply-templates/si-apply-templates-003
 si-apply-templates/si-apply-templates-010
 si-apply-templates/si-apply-templates-011
