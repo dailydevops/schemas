@@ -1,14 +1,11 @@
-app-Demos/build-order
 app-Demos/calculator
 app-Demos/diff-markup
-app-Demos/diff-unified
 app-Demos/fun-babel
 app-Demos/fun-dense
 app-Demos/fun-functions
 app-Demos/fun-glyph-forge
 app-Demos/fun-labyrinth
 app-Demos/fun-ouroboros
-app-Demos/life
 app-Demos/mandelbrot-anonymous
 app-Demos/mandelbrot-complex
 app-Demos/mandelbrot-compose

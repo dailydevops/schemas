@@ -47,7 +47,6 @@ misc-BuiltInKeywords/Keywords-fn-current-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-data-1
 misc-BuiltInKeywords/Keywords-fn-day-from-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-days-in-month-1
-misc-BuiltInKeywords/Keywords-fn-decode-from-uri-1
 misc-BuiltInKeywords/Keywords-fn-deep-equal-1
 misc-BuiltInKeywords/Keywords-fn-distinct-values-1
 misc-BuiltInKeywords/Keywords-fn-divide-decimals-1
@@ -73,7 +72,6 @@ misc-BuiltInKeywords/Keywords-fn-in-scope-namespaces-1
 misc-BuiltInKeywords/Keywords-fn-in-scope-prefixes-1
 misc-BuiltInKeywords/Keywords-fn-index-of-1
 misc-BuiltInKeywords/Keywords-fn-invisible-xml-1
-misc-BuiltInKeywords/Keywords-fn-is-NaN-1
 misc-BuiltInKeywords/Keywords-fn-jkey-1
 misc-BuiltInKeywords/Keywords-fn-json-doc-1
 misc-BuiltInKeywords/Keywords-fn-json-to-xml-1
@@ -96,7 +94,6 @@ misc-BuiltInKeywords/Keywords-fn-normalize-space-1
 misc-BuiltInKeywords/Keywords-fn-normalize-unicode-1
 misc-BuiltInKeywords/Keywords-fn-op-1
 misc-BuiltInKeywords/Keywords-fn-pad-string-1
-misc-BuiltInKeywords/Keywords-fn-parse-QName-1
 misc-BuiltInKeywords/Keywords-fn-parse-csv-1
 misc-BuiltInKeywords/Keywords-fn-parse-html-1
 misc-BuiltInKeywords/Keywords-fn-parse-json-1
@@ -159,8 +156,4 @@ misc-BuiltInKeywords/Keywords-map-merge-1
 misc-BuiltInKeywords/Keywords-map-put-1
 misc-BuiltInKeywords/Keywords-map-remove-1
 misc-BuiltInKeywords/Keywords-map-size-1
-misc-BuiltInKeywords/Keywords-math-cosh-1
-misc-BuiltInKeywords/Keywords-math-e-1
 misc-BuiltInKeywords/Keywords-math-pow-1
-misc-BuiltInKeywords/Keywords-math-sinh-1
-misc-BuiltInKeywords/Keywords-math-tanh-1

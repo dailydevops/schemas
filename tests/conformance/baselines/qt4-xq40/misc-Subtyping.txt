@@ -60,7 +60,6 @@ misc-Subtyping/subtyping-115
 misc-Subtyping/subtyping-116
 misc-Subtyping/subtyping-117
 misc-Subtyping/subtyping-130
-misc-Subtyping/subtyping-131
 misc-Subtyping/subtyping-132
 misc-Subtyping/subtyping-133
 misc-Subtyping/subtyping-150

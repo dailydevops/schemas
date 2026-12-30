@@ -119,7 +119,6 @@ fn-deep-equal/deep-equal-40-timezones-006
 fn-deep-equal/deep-equal-40-timezones-007
 fn-deep-equal/deep-equal-40-timezones-008
 fn-deep-equal/deep-equal-40-type-annotations-002
-fn-deep-equal/deep-equal-40-type-annotations-004
 fn-deep-equal/deep-equal-40-type-annotations-005
 fn-deep-equal/deep-equal-40-unordered-000
 fn-deep-equal/deep-equal-40-unordered-001
