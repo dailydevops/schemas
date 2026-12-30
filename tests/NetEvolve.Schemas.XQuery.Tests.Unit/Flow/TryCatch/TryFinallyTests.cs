@@ -164,6 +164,17 @@ public class TryFinallyTests
         await Assert.That(() => compiled.Program!.Evaluate(context)).Throws<OperationCanceledException>();
     }
 
+    [Test]
+    public async Task Finally_HostException_IsNotReplaced() =>
+        await Assert
+            .That(() =>
+                Run(
+                    "try { try { message(\"x\") } finally { error() } } catch * { 0 }",
+                    static context => context.Host.Trace = static (_, _) => throw new InvalidOperationException("host")
+                )
+            )
+            .Throws<InvalidOperationException>();
+
     private static (string Value, string Code) Run(
         string query,
         Action<XPathEvaluationContext>? configure = null,
