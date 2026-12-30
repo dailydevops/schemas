@@ -44,11 +44,9 @@ misc-BuiltInKeywords/Keywords-fn-csv-to-xml-1
 misc-BuiltInKeywords/Keywords-fn-current-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-data-1
 misc-BuiltInKeywords/Keywords-fn-day-from-dateTime-1
-misc-BuiltInKeywords/Keywords-fn-days-in-month-1
 misc-BuiltInKeywords/Keywords-fn-deep-equal-1
 misc-BuiltInKeywords/Keywords-fn-distinct-values-1
 misc-BuiltInKeywords/Keywords-fn-divide-decimals-1
-misc-BuiltInKeywords/Keywords-fn-duration-to-seconds-1
 misc-BuiltInKeywords/Keywords-fn-element-to-map-1
 misc-BuiltInKeywords/Keywords-fn-element-to-map-plan-1
 misc-BuiltInKeywords/Keywords-fn-ends-with-1
@@ -116,7 +114,6 @@ misc-BuiltInKeywords/Keywords-fn-timezone-from-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-trace-1
 misc-BuiltInKeywords/Keywords-fn-transform-1
 misc-BuiltInKeywords/Keywords-fn-trim-space-1
-misc-BuiltInKeywords/Keywords-fn-unix-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-update-1
 misc-BuiltInKeywords/Keywords-fn-xml-to-json-1
 misc-BuiltInKeywords/Keywords-fn-year-from-dateTime-1
