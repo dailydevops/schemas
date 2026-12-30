@@ -37,14 +37,14 @@ the two.
 | Quantified assertions | `^`, `$`, `\b`, `\B`, and the lookaround assertions cannot be followed by a quantifier (`FORX0002`)                                        |
 
 A lookbehind is limited, as the draft says, to alternatives of single-character constructs, so every alternative has a fixed length; anything else
-in it, such as a group, a quantifier, or an anchor, is `FORX0002`. A pattern with an assertion runs on the backtracking machine of the Xml package
-under its step ceiling (`XP0007` when it is reached); one budget covers the assertions nested in a search. A lookahead is matched once and keeps the
+in it, such as a group, a quantifier, or an anchor, is `FORX0002`. A pattern with a lookaround assertion runs on the backtracking machine of the Xml package
+under its step ceiling (`XP0007` when it is reached); one budget covers the assertions nested in a search. A word boundary is a zero-width test of the linear
+simulation, like an anchor, and has the larger ceiling of that simulation. A lookahead is matched once and keeps the
 captures of the first way that works; the captures of a negative assertion are undone. `fn:matches`, `fn:regex`, and `fn:matching-segments` share the
 syntax under XPath 4.0; `fn:analyze-string` keeps the XPath 3.1 syntax for now.
 
 Not part of this slice, and still in the QT4 baselines: named capture groups, `\k<name>`, and `$<name>` in the replacement; the flag `c` (comments); the
-properties `\p{Script=...}`; the hyphen rules inside character classes of XSD 1.1; and the `fn:replace` field of the record of `fn:regex`, which takes a
-replacement string only.
+properties `\p{Script=...}`; the hyphen rules inside character classes of XSD 1.1.
 
 ## The match-segment iterator
 
@@ -87,7 +87,7 @@ and returns the `fn:compiled-regex-record` of the pinned draft (qt4cg/qtspecs co
 `matches`, `tokenize`, `replace`, `analyze-string`, and `matching-segments`. The last five are function items over the compiled pattern. There is no regex item kind and no public API.
 
 - FORX0002 (pattern) and FORX0001 (flags) are raised by the call of `fn:regex`.
-- `replace` takes a replacement string only; the draft also allows a replacement function, which this field does not support (the function `fn:replace` does).
+- `replace` is the XPath 4.0 `fn:replace` over the compiled pattern: the replacement is a string, a node, the empty sequence, or a function item.
 
 ## fn:matching-segments (XPath 4.0)
 

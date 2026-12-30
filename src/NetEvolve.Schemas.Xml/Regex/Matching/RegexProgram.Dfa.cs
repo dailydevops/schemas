@@ -157,6 +157,7 @@ public sealed partial class RegexProgram
                 case Opcode.Mark:
                 case Opcode.Progress:
                 case Opcode.BackRef:
+                case Opcode.Word:
                     return false;
                 case Opcode.AssertStart when instruction.A != 0:
                 case Opcode.AssertEnd when instruction.A != 0:

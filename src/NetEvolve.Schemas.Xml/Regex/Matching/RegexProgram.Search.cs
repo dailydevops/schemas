@@ -59,7 +59,7 @@ public sealed partial class RegexProgram
         out long steps
     ) => Search(input, startIndex, StepCeiling(limits), out index, out length, out steps);
 
-    // The ceiling that applies to this program: the backtracking steps for a pattern with a back reference, else the NFA steps.
+    // The ceiling that applies to this program: the backtracking steps for a pattern with a back reference or a lookaround assertion, else the NFA steps.
     internal long StepCeiling(RegexStepLimits? limits)
     {
         var effective = limits ?? RegexStepLimits.Default;
@@ -215,6 +215,7 @@ public sealed partial class RegexProgram
                     break;
                 case Opcode.AssertStart when StartHolds(input, position, instruction.A != 0):
                 case Opcode.AssertEnd when EndHolds(input, position, instruction.A != 0):
+                case Opcode.Word when WordHolds(input, position, instruction):
                     pending[top++] = pc + 1;
                     break;
                 default:

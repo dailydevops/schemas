@@ -184,6 +184,15 @@ public class Xpath40RegexAssertionTests
     }
 
     [Test]
+    [Arguments("matches($t, '\\bfoo\\b')", "false")]
+    [Arguments("string-length(replace($t, '\\bfox\\b', 'x'))", "800000")]
+    [Arguments("count(tokenize($t, '\\b'))", "400000")]
+    public async Task WordBoundary_OnLongText_RunsOnTheLinearSimulation(string expression, string expected) =>
+        await Assert
+            .That(Run("let $t := string-join(for $i in 1 to 100000 return 'lorem fox ') return " + expression))
+            .IsEqualTo(expected);
+
+    [Test]
     public async Task Assertion_ErrorOfThePattern_ComesFromTheCallOfRegexToo()
     {
         await Assert.That(Code("regex('(?<=a+)b')")).IsEqualTo("FORX0002");

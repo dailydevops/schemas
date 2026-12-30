@@ -106,6 +106,26 @@ public class Xpath40RegexRulesTests
         await Assert.That(Run(expression)).IsEqualTo(expected);
 
     [Test]
+    [Arguments("replace('abc', 'b', parse-xml('<r>x</r>')/r)", "axc")]
+    [Arguments("replace('abc', 'b', parse-xml('<r a=\"y\"/>')/r/@a)", "ayc")]
+    [Arguments("replace('abc', 'b', xs:untypedAtomic('u'))", "auc")]
+    [Arguments("replace('abc', 'b', xs:anyURI('u'))", "auc")]
+    [Arguments("replace('abc', '(b)', parse-xml('<r>[$1]</r>')/r)", "a[b]c")]
+    [Arguments("regex('b')?replace('abc', fn{'x'})", "axc")]
+    [Arguments("regex('b')?replace('abc', parse-xml('<r>x</r>')/r)", "axc")]
+    public async Task Replace_Replacement_ConvertsLikeAString(string expression, string expected) =>
+        await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("replace('abc', 'b', (1, 2))", "XPTY0004")]
+    [Arguments("replace('abc', 'b', ('x', 'y'))", "XPTY0004")]
+    [Arguments("replace('abc', 'b', true())", "XPTY0004")]
+    [Arguments("replace('abc', 'b', 1.5)", "XPTY0004")]
+    [Arguments("replace('abc', 'b', (fn{'x'}, fn{'y'}))", "XPTY0004")]
+    public async Task Replace_Replacement_OfAnotherTypeOrCardinality_IsATypeError(string expression, string expected) =>
+        await Assert.That(MapFixture.Code(expression, XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
     [Arguments("replace('abc', 'b', function($k, $g) { $k instance of xs:untypedAtomic })", "atruec")]
     [Arguments("replace('abc', '(b)', function($k, $g) { $g?1 instance of xs:untypedAtomic })", "atruec")]
     [Arguments("replace('abc', 'b', function($k, $g) { $g instance of map(*) })", "atruec")]

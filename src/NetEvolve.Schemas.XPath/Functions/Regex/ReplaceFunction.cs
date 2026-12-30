@@ -66,7 +66,7 @@ internal sealed class ReplaceFunction : BoundRegexFunction
         }
         else
         {
-            callback = ReadReplacement(invocation.Arguments[2], out replacement);
+            callback = ReadReplacement(invocation.Arguments[2], invocation.Context, out replacement);
         }
 
         var literal = Cache.IsLiteral(operations);
@@ -87,8 +87,13 @@ internal sealed class ReplaceFunction : BoundRegexFunction
     private static XPathParameterType ReplacementType(XPathVersionMask versions) =>
         versions == XPathVersionMask.V40 ? new(XPathItemType.Item, Occurrence.ZeroOrOne) : OneString;
 
-    // The replacement of XPath 4.0 is a string (an xs:untypedAtomic or xs:anyURI is taken as one), a function item, or the empty sequence, which is the empty string.
-    private static XdmFunction? ReadReplacement(in XdmSequence argument, out string text)
+    // The replacement of XPath 4.0 is a function item, the empty sequence (the empty string), or a value that converts to xs:string as the
+    // function conversion rules do for xs:string?: a node is atomized, an xs:untypedAtomic is cast, an xs:anyURI is promoted, anything else is XPTY0004.
+    private static XdmFunction? ReadReplacement(
+        in XdmSequence argument,
+        XPathEvaluationContext context,
+        out string text
+    )
     {
         text = string.Empty;
         if (argument.IsEmpty)
@@ -96,19 +101,25 @@ internal sealed class ReplaceFunction : BoundRegexFunction
             return null;
         }
 
-        var item = argument[0];
-        if (item.TryGetFunction(out var function))
+        if (argument.Count > 1)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        if (argument[0].TryGetFunction(out var function))
         {
             return function;
         }
 
-        if (item.TryGetString(out var value) || item.TryGetUntypedAtomic(out value) || item.TryGetAnyUri(out value))
-        {
-            text = value!;
-            return null;
-        }
-
-        throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        var converted = FunctionConversion.Convert(
+            argument,
+            OptionalString,
+            context.Annotations,
+            context.Limits,
+            context
+        );
+        text = Text(converted);
+        return null;
     }
 
     private static string Replace(
