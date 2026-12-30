@@ -1,10 +1,13 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Lookup;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
@@ -75,10 +78,56 @@ internal sealed class LookupNode : ExecutableNode
             _ => XPathAtomization.Atomize(_key!.Evaluate(context), context.Annotations, context.Limits),
         };
 
+        // An operand that nobody has read (fn:generate, a range) is looked up item by item as the result is read, so a consumer that needs
+        // the first items of an unbounded source gets them (#3390). The keys were evaluated above, once; only the operand is deferred.
+        if (_operand is not null && operand.IsUnreadLazy && !IsRange(_operand))
+        {
+            return XdmSequence.FromLazy(Stream(operand, keys, context));
+        }
+
         var results = new XdmItemList(context.Limits.MaxSequenceSize, _location);
         try
         {
             LookupItems(in operand, in keys, context, ref results, depth: 0);
+
+            return results.ToSequence();
+        }
+        finally
+        {
+            results.Dispose();
+        }
+    }
+
+    // A range is a lazy sequence too, but a bounded one that is cheap to read at once: it keeps the eager result and its errors where they were.
+    private static bool IsRange(ExecutableNode operand) => operand is RangeNode;
+
+    private IEnumerable<XdmItem> Stream(XdmSequence operand, XdmSequence keys, XPathEvaluationContext context)
+    {
+        var limit = context.Limits.MaxSequenceSize;
+        long produced = 0;
+        using var cursor = operand.Open();
+        while (cursor.MoveNext())
+        {
+            var found = LookupOne(cursor.Current, keys, context);
+            for (var i = 0; i < found.Count; i++)
+            {
+                if (++produced > limit)
+                {
+                    throw XPathLimitErrors.SequenceSize(limit, _location);
+                }
+
+                yield return found[i];
+            }
+        }
+    }
+
+    private XdmSequence LookupOne(XdmItem item, XdmSequence keys, XPathEvaluationContext context)
+    {
+        var results = new XdmItemList(context.Limits.MaxSequenceSize, _location);
+        try
+        {
+            var single = XdmSequence.Create(item);
+            LookupItems(in single, in keys, context, ref results, depth: 0);
 
             return results.ToSequence();
         }
