@@ -60,10 +60,12 @@ internal sealed class CivilTimezoneFunction : DateTimeFunction
         _ = placeItem.TryGetString(out var text);
         var place = text!;
 
-        // A rooted or relative path is no IANA name; some platforms would read it as a file.
+        // A rooted or relative path is no IANA name; some platforms would read it as a file. A name with a space is a Windows zone
+        // name, which some platforms resolve and report as an IANA name.
         if (
             place.Length > 0
             && place[0] != '/'
+            && place.AsSpan().IndexOf(' ') < 0
             && place.IndexOf("..", StringComparison.Ordinal) < 0
             && DatePlace.TryFind(place, out var zone, out _, out _)
 #if NET
