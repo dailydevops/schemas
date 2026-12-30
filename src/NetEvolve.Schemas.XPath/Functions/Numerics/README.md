@@ -9,6 +9,9 @@ registration file (`Registration.cs`) stages the group into the default catalog;
 | `fn:abs`, `fn:ceiling`, `fn:floor`            | 1     | the type of the argument                       | an `xs:untypedAtomic` value is read as `xs:double`; the empty sequence stays empty    |
 | `fn:round`                                    | 1     | the type of the argument                       | a tie goes toward positive infinity: 2.5 gives 3, -2.5 gives -2                       |
 | `fn:round-half-to-even`                       | 1..2  | the type of the argument                       | a tie goes to the even neighbor; the precision is the number of fraction digits kept  |
+| `fn:round` (XPath 4.0)                         | 1..3  | the type of the argument                       | the precision and the rounding mode may be the empty sequence (0 and `'half-to-ceiling'`)  |
+| `fn:is-NaN` (XPath 4.0)                       | 1     | `xs:boolean`                                   | `true` for the `xs:float` or `xs:double` NaN only; nothing is cast                    |
+| `fn:divide-decimals` (XPath 4.0)              | 2..3  | `fn:division-record`                           | the quotient cut off toward zero at the precision, and the exact remainder; FOAR0001  |
 | `fn:number`                                   | 0..1  | `xs:double`                                    | NaN for the empty sequence and for a value that cannot be converted; no argument: `.` |
 | `fn:true`, `fn:false`                          | 0     | `xs:boolean`                                   |                                                                                       |
 | `fn:boolean`, `fn:not`                        | 1     | `xs:boolean`                                   | wrappers over the effective boolean value of `XPathAtomization`                       |
@@ -26,6 +29,21 @@ registration file (`Registration.cs`) stages the group into the default catalog;
   which is wrong for 0.49999999999999994. A float is rounded as a double and narrowed again, which is exact.
 - `fn:round-half-to-even` with a float or a double casts to `xs:decimal` through the exact binary value, rounds, and casts back, as
   the specification states: 0.125 rounded to two digits is 0.12, and the float nearest to -0.05 rounded to one digit is -0.1.
+- `fn:round` under XPath 4.0 (Functions and Operators 4.0, qt4cg/qtspecs commit f0c99407; #3332) is a `V40` overload of two or three arguments that
+  the registry resolves before the XPath 3.0 and 3.1 form, which stays as it is (no third argument, and an empty precision is XPTY0004). The mode is
+  one of the nine names `floor`, `ceiling`, `toward-zero`, `away-from-zero`, `half-to-floor`, `half-to-ceiling` (the default), `half-toward-zero`,
+  `half-away-from-zero`, and `half-to-even`; any other value is XPTY0004. A float or a double goes through its exact decimal value for every mode, so
+  `round(0.125e0, 2, 'half-to-floor')` is 0.12 and `round(35.425e0, 2)` is 35.42, and a zero result keeps the sign of the argument. A value that is
+  closer to zero than a tenth of the unit gives the mode's answer without a power of ten of the size of the unit, so a precision of -2^31 is cheap; a
+  decimal or an integer result with more than 4,096 digits is FOAR0002, where a double result beyond its range is an infinity.
+- `fn:is-NaN` takes `xs:anyAtomicType` exactly once, so an array is atomized, the empty sequence and a sequence of two items are XPTY0004, and a map or a function
+  item is FOTY0013. An `xs:untypedAtomic` value and the string `"NaN"` are not cast and give `false`.
+- `fn:divide-decimals` gives a map labeled with the built-in record type `fn:division-record`. The quotient is the multiple of ten to the power of minus the
+  precision that is the furthest from zero whose product with the divisor does not exceed the value; the remainder is the exact difference. The precision is
+  adjusted to the range from -2^30 to 100,000 fraction digits, as the draft allows for an implementation limit; a precision below the digits of the value
+  gives a zero quotient without building a power of ten of that size.
+- `math:e`, `math:sinh`, `math:cosh`, and `math:tanh` (XPath 4.0) come from `System.Math`, so their last bit is that of the platform math library, as for
+  `math:exp` and `math:log`.
 - The functions allocate nothing for the 64-bit integer, float, and double paths, nor for an argument that the
   function leaves as it is; a decimal that changes and an integer beyond 64 bits allocate, as the data model documents.
 
