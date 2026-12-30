@@ -86,13 +86,13 @@ internal static class BinaryBitwise
             return BinaryArguments.Result(octets);
         }
 
-        var amount = (int)by;
+        var amount = (long)by;
         var source = value.AsSpan();
         for (var i = 0L; i < bits; i++)
         {
             // A positive amount moves the bits to the left: the bit at i comes from i + amount.
             var from = i + amount;
-            if (from >= 0 && from < bits && Bit(source, (int)from))
+            if (from >= 0 && from < bits && Bit(source, from))
             {
                 octets[(int)(i / 8)] |= (byte)(0x80 >> (int)(i % 8));
             }
@@ -119,11 +119,11 @@ internal static class BinaryBitwise
         }
 
         // The rotation is cyclic modulo the bit length, so the amount is reduced as a big integer first.
-        var amount = (int)(((by % bits) + bits) % bits);
+        var amount = (long)(((by % bits) + bits) % bits);
         var source = value.AsSpan();
         for (var i = 0L; i < bits; i++)
         {
-            if (Bit(source, (int)((i + amount) % bits)))
+            if (Bit(source, (i + amount) % bits))
             {
                 octets[(int)(i / 8)] |= (byte)(0x80 >> (int)(i % 8));
             }
@@ -151,7 +151,7 @@ internal static class BinaryBitwise
             throw BinaryErrors.OutOfRange();
         }
 
-        return XdmSequence.Create(XdmItem.FromBoolean(Bit(value.AsSpan(), (int)index)));
+        return XdmSequence.Create(XdmItem.FromBoolean(Bit(value.AsSpan(), (long)index)));
     }
 
     // bin:set-bits($value as (xs:hexBinary | xs:base64Binary)?, $indices as xs:integer*, $set as xs:boolean)
@@ -203,7 +203,8 @@ internal static class BinaryBitwise
         return XdmSequence.Create(XdmItem.FromInteger(count));
     }
 
-    private static bool Bit(ReadOnlySpan<byte> octets, int index) => (octets[index / 8] & (0x80 >> (index % 8))) != 0;
+    private static bool Bit(ReadOnlySpan<byte> octets, long index) =>
+        (octets[(int)(index / 8)] & (0x80 >> (int)(index % 8))) != 0;
 
     private static int BitCount(byte value)
     {

@@ -3,7 +3,9 @@ namespace NetEvolve.Schemas.XPath.Functions.Binary;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Functions.Strings;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -93,6 +95,17 @@ internal static class BinaryText
         catch (DecoderFallbackException)
         {
             throw BinaryErrors.Conversion("The octets are not valid in the encoding.");
+        }
+
+        // An xs:string holds XML characters only, so a decoded character that XML does not allow (U+0000, U+FFFE) is a conversion error.
+        var characters = text.AsSpan();
+        var index = 0;
+        while (index < characters.Length)
+        {
+            if (!XmlCharClass.IsChar(CodePoints.Next(characters, ref index)))
+            {
+                throw BinaryErrors.Conversion("The octets decode to a character that XML does not allow.");
+            }
         }
 
         return XdmSequence.Create(XdmItem.FromString(text));

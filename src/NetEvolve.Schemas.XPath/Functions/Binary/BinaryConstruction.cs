@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Binary;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -17,6 +18,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 internal static class BinaryConstruction
 {
+    private static readonly XdmTypeId UnsignedByte = XdmTypes.Get("unsignedByte");
+
     /// <summary>Selects a range of a value and checks it.</summary>
     /// <param name="length">The length of the value in octets.</param>
     /// <param name="offset">The zero-based offset.</param>
@@ -152,7 +155,7 @@ internal static class BinaryConstruction
         var items = new XdmItem[span.Length];
         for (var i = 0; i < items.Length; i++)
         {
-            items[i] = XdmItem.FromInteger(span[i]);
+            items[i] = XdmItem.FromInteger(span[i]).WithTypeId(UnsignedByte);
         }
 
         return XdmSequence.FromOwnedArray(items);
@@ -354,9 +357,50 @@ internal static class BinaryConstruction
             return XdmSequence.Create(XdmItem.FromInteger(offset));
         }
 
-        context.Charge(value.Length - offset);
-        var index = value.AsSpan().Slice(offset).IndexOf(search.AsSpan());
+        // The search is linear (Knuth, Morris, and Pratt), so the work that is charged is the work that is done.
+        context.Charge((long)(value.Length - offset) + search.Length);
+        var index = Search(value.AsSpan().Slice(offset), search.AsSpan());
         return index < 0 ? XdmSequence.Empty : XdmSequence.Create(XdmItem.FromInteger(offset + index));
+    }
+
+    // The position of the first occurrence of the pattern, or -1.
+    private static int Search(ReadOnlySpan<byte> text, ReadOnlySpan<byte> pattern)
+    {
+        var fallback = new int[pattern.Length];
+        for (int i = 1, matched = 0; i < pattern.Length; i++)
+        {
+            while (matched > 0 && pattern[i] != pattern[matched])
+            {
+                matched = fallback[matched - 1];
+            }
+
+            if (pattern[i] == pattern[matched])
+            {
+                matched++;
+            }
+
+            fallback[i] = matched;
+        }
+
+        for (int i = 0, matched = 0; i < text.Length; i++)
+        {
+            while (matched > 0 && text[i] != pattern[matched])
+            {
+                matched = fallback[matched - 1];
+            }
+
+            if (text[i] == pattern[matched])
+            {
+                matched++;
+            }
+
+            if (matched == pattern.Length)
+            {
+                return i - pattern.Length + 1;
+            }
+        }
+
+        return -1;
     }
 
     // The equivalent of replace($value, '[_\s]', ''): the XML white space characters and, for the numeric constructors, the underscore go.

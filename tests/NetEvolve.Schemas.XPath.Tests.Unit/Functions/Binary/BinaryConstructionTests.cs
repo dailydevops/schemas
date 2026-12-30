@@ -41,6 +41,7 @@ public class BinaryConstructionTests
     [Arguments("bin:to-octets(bin:hex('1122AAFF'))", "integer:17, integer:34, integer:170, integer:255")]
     [Arguments("bin:to-octets(bin:hex(''))", "()")]
     [Arguments("bin:to-octets(())", "()")]
+    [Arguments("bin:to-octets(bin:hex('0102')) instance of xs:unsignedByte+", "boolean:True")]
     [Arguments("bin:to-octets(xs:hexBinary('0AFF'))", "integer:10, integer:255")]
     [Arguments("bin:from-octets((17, 34, 170, 255))", "b64:1122AAFF")]
     [Arguments("bin:from-octets(())", "b64:")]
@@ -86,6 +87,35 @@ public class BinaryConstructionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(BinaryHarness.Code(expression)).IsEqualTo(BinaryHarness.Err(code));
+    }
+
+    [Test]
+    // An untyped value is cast to xs:hexBinary first, and to xs:base64Binary when that fails (the item coercion rules for a choice type).
+    [Arguments("bin:length(xs:untypedAtomic('AA'))", "integer:1")]
+    [Arguments("bin:length(xs:untypedAtomic('AAAA'))", "integer:2")]
+    [Arguments("bin:length(xs:untypedAtomic('TWFu'))", "integer:3")]
+    [Arguments("bin:length(xs:untypedAtomic(' 0AFF '))", "integer:2")]
+    [Arguments("bin:length(parse-xml('<a>0AFF</a>')/a)", "integer:2")]
+    [Arguments("bin:join((xs:untypedAtomic('AA'), xs:untypedAtomic('TWFu')))", "b64:AA4D616E")]
+    [Arguments("bin:to-octets(xs:untypedAtomic('0AFF'))", "integer:10, integer:255")]
+    public async Task UntypedArguments_AreCastToABinaryType(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(BinaryHarness.Run(expression)).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task UntypedArguments_ThatAreNoBinaryValue_AreACastError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(BinaryHarness.Code("bin:length(xs:untypedAtomic('ZZZ!'))")).IsEqualTo("FORG0001");
+        await Assert.That(BinaryHarness.Code("bin:join((bin:hex('AA'), xs:untypedAtomic('!')))")).IsEqualTo("FORG0001");
     }
 
     [Test]
@@ -146,6 +176,13 @@ public class BinaryConstructionTests
     [Arguments("bin:find(bin:hex('AABB'), 2, bin:hex(''))", "integer:2")]
     [Arguments("bin:find(bin:hex('AABB'), 0, bin:hex('AABBCC'))", "()")]
     [Arguments("bin:find((), 0, bin:hex('AA'))", "()")]
+    [Arguments("bin:find(bin:hex('0000000001'), 0, bin:hex('000001'))", "integer:2")]
+    [Arguments("bin:find(bin:hex('ABABABAC'), 0, bin:hex('ABABAC'))", "integer:1")]
+    [Arguments("bin:find(bin:hex('AAAAAAAB'), 0, bin:hex('AAAB'))", "integer:2")]
+    [Arguments("bin:find(bin:hex('0101010102'), 0, bin:hex('0102'))", "integer:3")]
+    [Arguments("bin:find(bin:hex('AAAA'), 1, bin:hex('AA'))", "integer:1")]
+    [Arguments("bin:find(bin:hex('AAAA'), 2, bin:hex('AA'))", "()")]
+    [Arguments("bin:find(bin:hex('AABBAABB'), 0, bin:hex('AABBAABB'))", "integer:0")]
     public async Task Operations_FollowTheSpecificationExamples(
         string expression,
         string expected,

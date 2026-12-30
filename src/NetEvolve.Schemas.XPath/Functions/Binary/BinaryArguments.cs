@@ -53,7 +53,7 @@ internal static class BinaryArguments
     /// <param name="argument">The argument.</param>
     /// <param name="value">The octets when the result is <see langword="true"/>.</param>
     /// <returns><see langword="false"/> for the empty sequence.</returns>
-    /// <exception cref="XPathException">The item is not an <c>xs:hexBinary</c> or <c>xs:base64Binary</c> value (XPTY0004).</exception>
+    /// <exception cref="XPathException">The item is not an <c>xs:hexBinary</c> or <c>xs:base64Binary</c> value (XPTY0004), or an <c>xs:untypedAtomic</c> value that is no binary value (FORG0001).</exception>
     internal static bool TryBinary(in XdmSequence argument, out XsdBinary value)
     {
         value = default;
@@ -62,11 +62,7 @@ internal static class BinaryArguments
             return false;
         }
 
-        if (!argument[0].TryGetBinary(out value))
-        {
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
-        }
-
+        value = Coerce(argument[0]);
         return true;
     }
 
@@ -74,15 +70,37 @@ internal static class BinaryArguments
     /// <param name="argument">The argument.</param>
     /// <param name="index">The zero-based position.</param>
     /// <returns>The value.</returns>
-    /// <exception cref="XPathException">The item is not a binary value (XPTY0004).</exception>
-    internal static XsdBinary BinaryAt(in XdmSequence argument, int index)
+    /// <exception cref="XPathException">The item is not a binary value (XPTY0004) or an <c>xs:untypedAtomic</c> value that is no binary value (FORG0001).</exception>
+    internal static XsdBinary BinaryAt(in XdmSequence argument, int index) => Coerce(argument[index]);
+
+    // The item coercion rules for the choice (xs:hexBinary | xs:base64Binary): a binary value is kept as it is, an xs:untypedAtomic value (an
+    // atomized untyped node, for one) is cast to the alternatives in order, and the other types are a type error.
+    private static XsdBinary Coerce(in XdmItem item)
     {
-        if (!argument[index].TryGetBinary(out var value))
+        if (item.TryGetBinary(out var value))
+        {
+            return value;
+        }
+
+        if (!item.TryGetUntypedAtomic(out var text))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        return value;
+        var trimmed = text!.Trim(' ', '\t', '\n', '\r');
+        var asHex = XsdBinary.Parse(trimmed.AsSpan(), BinaryKind.HexBinary);
+        if (asHex.Success)
+        {
+            return asHex.Value;
+        }
+
+        var asBase64 = XsdBinary.Parse(trimmed.AsSpan(), BinaryKind.Base64Binary);
+        if (asBase64.Success)
+        {
+            return asBase64.Value;
+        }
+
+        throw XPathErrors.Exception(XPathErrorCodes.FORG0001);
     }
 
     /// <summary>Reads an <c>xs:integer</c> argument of any width.</summary>

@@ -15,8 +15,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>xs:hexBinary</c> and <c>xs:base64Binary</c>.
 /// </summary>
 /// <remarks>
-/// Limitation: an argument of type <c>xs:untypedAtomic</c> is a type error (XPTY0004) and is not cast to a binary type; the results that
-/// the specification types <c>xs:unsignedByte</c> are <c>xs:integer</c> items.
+/// An argument of type <c>xs:untypedAtomic</c> (an atomized untyped node, for one) follows the item coercion rules for a choice type: it is
+/// cast to <c>xs:hexBinary</c> and, when that fails, to <c>xs:base64Binary</c> (FORG0001 when both fail). Any other type that is not binary is
+/// a type error (XPTY0004).
 /// </remarks>
 internal sealed class BinaryFunction : XPathFunction
 {

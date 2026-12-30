@@ -131,7 +131,7 @@ internal static class Registration
             );
         }
 
-        builder.Declare("to-octets", "xs:integer*");
+        builder.Declare("to-octets", "xs:unsignedByte*");
         builder.Declare("to-base64url", "xs:string?");
         builder.Declare("length", "xs:integer");
         builder.Declare("find", "xs:integer?");

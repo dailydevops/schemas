@@ -124,7 +124,6 @@ public class BinaryNumberTests
     [Arguments("bin:length(1)")]
     [Arguments("bin:length(())")]
     [Arguments("bin:join(('AA'))")]
-    [Arguments("bin:to-octets(xs:untypedAtomic('AA'))")]
     public async Task Arguments_OfTheWrongType_AreATypeError(string expression, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

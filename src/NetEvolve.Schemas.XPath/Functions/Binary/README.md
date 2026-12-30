@@ -41,5 +41,8 @@ namespace. The functions work on values in memory and do no I/O. Parameter names
 - Encodings: `UTF-8`, `UTF-16` (most significant octet first), `UTF-16LE`, `UTF-16BE`, `ISO-8859-1`, and `US-ASCII`, matched without regard to
   case, as for `fn:unparsed-text`; any other name is `bin:unknown-encoding`. Encoding and decoding are strict, so a character that the
   encoding cannot represent and an octet sequence that it does not allow are `bin:conversion-error`.
-- An argument of type `xs:untypedAtomic` is `XPTY0004`; it is not cast to a binary type.
-- The results that the specification types `xs:unsignedByte` (`bin:to-octets`) are `xs:integer` items.
+- An argument of type `xs:untypedAtomic` (an untyped node is atomized to it) follows the item coercion rules for a choice type: it is cast to
+  `xs:hexBinary`, and to `xs:base64Binary` when that fails; when both fail the error is `FORG0001`. A string or a number is `XPTY0004`.
+- The text functions work on XML characters: `bin:decode-string` raises `bin:conversion-error` for an octet sequence that decodes to a
+  character that XML does not allow (such as U+0000).
+- `bin:find` is a linear search, and the work that it charges is the work it does.

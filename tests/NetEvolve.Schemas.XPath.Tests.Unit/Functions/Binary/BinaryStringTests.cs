@@ -38,6 +38,7 @@ public class BinaryStringTests
     [Arguments("bin:decode-string(bin:hex('E9'), 'ISO-8859-1') => string-to-codepoints()", "integer:233")]
     [Arguments("bin:decode-string(bin:hex('C3A9')) => string-to-codepoints()", "integer:233")]
     [Arguments("bin:decode-string(bin:hex('')) ", "string:")]
+    [Arguments("bin:decode-string(bin:hex('09 0A 0D 20')) => string-length()", "integer:4")]
     [Arguments("bin:decode-string(xs:hexBinary('4142'))", "string:AB")]
     [Arguments("bin:decode-string((), 'UTF-8')", "()")]
     public async Task Strings_FollowTheSpecificationExamples(
@@ -62,6 +63,14 @@ public class BinaryStringTests
     [Arguments("bin:decode-string(bin:hex('C3'))", "conversion-error")]
     [Arguments("bin:decode-string(bin:hex('80'), 'US-ASCII')", "conversion-error")]
     [Arguments("bin:decode-string(bin:hex('00'), 'UTF-16')", "conversion-error")]
+    // An xs:string holds XML characters only.
+    [Arguments("bin:decode-string(bin:hex('00'))", "conversion-error")]
+    [Arguments("bin:decode-string(bin:hex('41 00 42'))", "conversion-error")]
+    [Arguments("bin:decode-string(bin:hex('01'), 'US-ASCII')", "conversion-error")]
+    [Arguments("bin:decode-string(bin:hex('0000'), 'UTF-16BE')", "conversion-error")]
+    [Arguments("bin:decode-string(bin:hex('FFFF'), 'UTF-16BE')", "conversion-error")]
+    [Arguments("bin:decode-string(bin:hex('FFFE'), 'UTF-16BE')", "conversion-error")]
+    [Arguments("bin:decode-string(bin:hex('EFBFBE'))", "conversion-error")]
     [Arguments("bin:decode-string(bin:hex('D800 0041'), 'UTF-16BE')", "conversion-error")]
     [Arguments("bin:decode-string(bin:hex('414243'), offset := 4)", "index-out-of-range")]
     [Arguments("bin:decode-string(bin:hex('414243'), offset := -1)", "index-out-of-range")]
