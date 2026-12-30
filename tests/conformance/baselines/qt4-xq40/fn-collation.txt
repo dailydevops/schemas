@@ -1,0 +1,14 @@
+fn-collation/fn-collation-UCA-012
+fn-collation/fn-collation-UCA-013
+fn-collation/fn-collation-UCA-014
+fn-collation/fn-collation-UCA-015
+fn-collation/fn-collation-UCA-016
+fn-collation/fn-collation-UCA-017
+fn-collation/fn-collation-UCA-019
+fn-collation/fn-collation-UCA-020
+fn-collation/fn-collation-UCA-021
+fn-collation/fn-collation-UCA-022
+fn-collation/fn-collation-UCA-022a
+fn-collation/fn-collation-UCA-023
+fn-collation/fn-collation-UCA-reorder-codes-002
+fn-collation/fn-collation-UCA-reorder-codes-003

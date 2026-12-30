@@ -1,0 +1,2 @@
+fn-string-join/K-StringJoinFunc-7a
+fn-string-join/fn-string-join-empty

@@ -1,0 +1,4 @@
+op-QName-equal/K-QNameEQ-10a
+op-QName-equal/K-QNameEQ-7a
+op-QName-equal/K-QNameEQ-8a
+op-QName-equal/K-QNameEQ-9a

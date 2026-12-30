@@ -1,0 +1,8 @@
+prod-VarDecl.external/K2-ExternalVariablesWith-12a
+prod-VarDecl.external/K2-ExternalVariablesWith-13a
+prod-VarDecl.external/K2-ExternalVariablesWith-14a
+prod-VarDecl.external/K2-ExternalVariablesWith-15a
+prod-VarDecl.external/K2-ExternalVariablesWith-16a
+prod-VarDecl.external/K2-ExternalVariablesWith-17a
+prod-VarDecl.external/K2-ExternalVariablesWith-18a
+prod-VarDecl.external/K2-ExternalVariablesWith-19a
