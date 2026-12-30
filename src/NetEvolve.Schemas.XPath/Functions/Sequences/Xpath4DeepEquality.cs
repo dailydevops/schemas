@@ -68,31 +68,42 @@ internal sealed class Xpath4DeepEquality
             return Sequences(in first, in second, 1);
         }
 
-        return EachHasAnEqual(in first, in second, swapped: false)
-            && EachHasAnEqual(in second, in first, swapped: true);
+        return Permutation(in first, in second);
     }
 
-    private bool EachHasAnEqual(in XdmSequence items, in XdmSequence others, bool swapped)
+    // Each item of the first sequence takes one item of the second that no other item has taken; the lengths are equal.
+    // ponytail: greedy and quadratic at worst; an items-equal that is not transitive would need bipartite matching.
+    private bool Permutation(in XdmSequence items, in XdmSequence others)
     {
+        var count = others.Count;
+        var taken = new bool[count];
+        var free = 0;
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
             var found = false;
 
             // The item at the same distance from either end is tried first, so equal and reversed sequences take one pass.
-            for (var j = 0; j < others.Count + 2 && !found; j++)
+            for (var j = -2; j < count - free && !found; j++)
             {
                 var index =
-                    j == 0 ? i
-                    : j == 1 ? others.Count - 1 - i
-                    : j - 2;
-                var other = others[index];
-                found = swapped ? Items(in other, in item, 1) : Items(in item, in other, 1);
+                    j == -2 ? i
+                    : j == -1 ? count - 1 - i
+                    : free + j;
+                if (!taken[index] && Items(in item, others[index], 1))
+                {
+                    taken[index] = found = true;
+                }
             }
 
             if (!found)
             {
                 return false;
+            }
+
+            while (free < count && taken[free])
+            {
+                free++;
             }
         }
 

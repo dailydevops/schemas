@@ -21,6 +21,8 @@ public class DeepEqualOptionsTests
     [Arguments("deep-equal(1, 2, map{QName('urn:x', 'a'): true()})", "boolean:False")]
     [Arguments("deep-equal((1, 2), (2, 1), map{'ordered': false()})", "boolean:True")]
     [Arguments("deep-equal((1, 1, 2), (1, 2, 3), map{'ordered': false()})", "boolean:False")]
+    [Arguments("deep-equal((1, 1, 2, 3), (1, 2, 3, 3), map{'ordered': false()})", "boolean:False")]
+    [Arguments("deep-equal((1, 2, 1, 3), (3, 1, 2, 1), map{'ordered': false()})", "boolean:True")]
     [Arguments("deep-equal(1.01, xs:double(1.01))", "boolean:False")]
     [Arguments("deep-equal(xs:hexBinary(''), xs:base64Binary(''))", "boolean:True")]
     [Arguments("deep-equal(xs:time('12:00:00+01:00'), xs:time('11:00:00Z'))", "boolean:True")]
