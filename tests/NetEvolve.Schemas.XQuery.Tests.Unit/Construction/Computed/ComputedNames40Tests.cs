@@ -33,7 +33,7 @@ public class ComputedNames40Tests
     [Arguments("element a {1}", "a||1")]
     [Arguments("element p:a {1}", "a|urn:p|1")]
     [Arguments("element p:div {1}", "div|urn:p|1")]
-    [Arguments("element return {1}", "return||1")]
+    [Arguments("element ancestor {1}", "ancestor||1")]
     [Arguments("element if {1}", "if||1")]
     [Arguments("element text {1}", "text||1")]
     [Arguments("attribute in {1}", "in||1")]
@@ -47,6 +47,10 @@ public class ComputedNames40Tests
     [Arguments("element div {1}")]
     [Arguments("attribute mod {1}")]
     [Arguments("attribute and {1}")]
+    [Arguments("element return {1}")]
+    [Arguments("for $n in element return {()} return 1")]
+    [Arguments("for $n in attribute return {()} return 1")]
+    [Arguments("for $n in processing-instruction return {()} return 1")]
     [Arguments("processing-instruction union {1}")]
     [Arguments("element # a {1}")]
     [Arguments("element #1a {1}")]
@@ -55,6 +59,45 @@ public class ComputedNames40Tests
     [Arguments("processing-instruction #Q{urn:x}t {1}")]
     public async Task Constructor_WithAKeywordNameOrABrokenLiteral_UnderV40_IsXPST0003(string query) =>
         await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V40).Code).IsEqualTo("XPST0003");
+
+    // A reserved word after the keyword reads as the operator that it is: the keyword is a name test, so the empty braces are a map.
+    [Test]
+    [Arguments("element div {}")]
+    [Arguments("attribute mod {}")]
+    [Arguments("processing-instruction idiv {}")]
+    [Arguments("element and {}")]
+    [Arguments("namespace mod {}")]
+    public async Task Constructor_WithAReservedWord_UnderV40_IsReadAsAnOperator(string query)
+    {
+        var code = Eval(query, WithPrefixes(), XQueryVersion.V40).Code;
+        await Assert.That(code is "XPDY0002" or "XPTY0004").IsTrue();
+    }
+
+    // The namespace constructor is read by the XPath parser: a marked or a plain prefix is constructed, a reserved word is not.
+    [Test]
+    [Arguments("string(element e { namespace #div {'urn:x'} })")]
+    [Arguments("string(element e { namespace #return {'urn:x'} })")]
+    [Arguments("string(element e { namespace p {'urn:x'} })")]
+    [Arguments("string(element e { namespace if {'urn:x'} })")]
+    public async Task NamespaceConstructor_WithAMarkedOrPlainPrefix_UnderV40_IsConstructed(string query) =>
+        await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V40)).IsEqualTo((string.Empty, string.Empty));
+
+    [Test]
+    [Arguments("string(element e { namespace #div {'urn:x'} })")]
+    public async Task NamespaceConstructor_WithAMarkedPrefix_BelowV40_IsXPST0003(string query) =>
+        await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V31).Code).IsEqualTo("XPST0003");
+
+    [Test]
+    public async Task Constructor_WithAReservedWord_UnderV40_DividesTheStepByTheMap() =>
+        await Assert
+            .That(
+                Eval(
+                    "string(<_><attribute>10</attribute></_>/(attribute div {} ! (map:size(.) + 2)))",
+                    WithPrefixes(),
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(("5", string.Empty));
 
     [Test]
     [Arguments("processing-instruction #return {'x'}", "return")]
