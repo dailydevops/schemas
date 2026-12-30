@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -21,7 +22,9 @@ internal sealed class NamespaceDeclarationParser : IPrologDeclarationParser
             return false;
         }
 
-        if (cursor.TryReadWord("namespace"))
+        // XQuery 4.0: "fixed" precedes "default" only.
+        var isFixed = cursor.Level >= XQueryVersion.V40 && cursor.TryReadWord("fixed");
+        if (!isFixed && cursor.TryReadWord("namespace"))
         {
             var prefix = PrologReader.ReadNcName(cursor);
             PrologReader.Expect(cursor, '=');
@@ -57,7 +60,12 @@ internal sealed class NamespaceDeclarationParser : IPrologDeclarationParser
         PrologReader.ExpectKeyword(cursor, "namespace");
         var name = PrologReader.ReadUriLiteral(cursor, out _);
         cursor.ExpectSeparator();
-        declaration = new DefaultNamespaceDeclaration(new SourceSpan(start, cursor.Position - start), kind, name);
+        declaration = new DefaultNamespaceDeclaration(
+            new SourceSpan(start, cursor.Position - start),
+            kind,
+            name,
+            isFixed
+        );
         return true;
     }
 }

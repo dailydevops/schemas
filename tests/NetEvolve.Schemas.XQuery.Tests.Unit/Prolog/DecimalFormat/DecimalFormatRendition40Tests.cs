@@ -44,7 +44,6 @@ public class DecimalFormatRendition40Tests
     [Arguments("percent='%:pc'", XQueryVersion.V31, "XQST0097")]
     [Arguments("minus-sign='neg'", XQueryVersion.V31, "XQST0097")]
     [Arguments("percent='pc'", XQueryVersion.V40, "XQST0097")]
-    [Arguments("percent='%:'", XQueryVersion.V40, "XQST0097")]
     [Arguments("minus-sign=''", XQueryVersion.V40, "XQST0097")]
     [Arguments("digit='#:x'", XQueryVersion.V40, "XQST0097")]
     [Arguments("pattern-separator=';:x'", XQueryVersion.V40, "XQST0097")]

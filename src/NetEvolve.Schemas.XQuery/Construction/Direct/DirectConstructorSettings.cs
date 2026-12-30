@@ -18,6 +18,29 @@ internal static class DirectConstructorSettings
         new();
     private static readonly ConditionalWeakTable<XPathStaticContext, StrongBox<bool>> EmptyOrders = new();
 
+    private static readonly ConditionalWeakTable<XPathStaticContext, StrongBox<bool>> FixedElementNamespaces = new();
+
+    /// <summary>Sets whether the default element namespace is fixed (<c>declare fixed default element namespace</c>).</summary>
+    /// <param name="context">The static context.</param>
+    /// <param name="isFixed">Whether an <c>xmlns</c> attribute leaves the default unchanged.</param>
+    public static void SetFixedElementNamespace(XPathStaticContext context, bool isFixed)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        _ = FixedElementNamespaces.Remove(context);
+        FixedElementNamespaces.Add(context, new StrongBox<bool>(isFixed));
+    }
+
+    /// <summary>Gets whether the default element namespace of a static context is fixed.</summary>
+    /// <param name="context">The static context.</param>
+    /// <returns><see langword="false"/> when none was set.</returns>
+    public static bool GetFixedElementNamespace(XPathStaticContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        return FixedElementNamespaces.TryGetValue(context, out var box) && box.Value;
+    }
+
     /// <summary>Sets the default order of empty sequences of a static context (<c>declare default order</c>).</summary>
     /// <param name="context">The static context.</param>
     /// <param name="emptyGreatest">Whether the default is <c>empty greatest</c>.</param>
@@ -94,6 +117,7 @@ internal static class DirectConstructorSettings
         SetBoundarySpace(derived, GetBoundarySpace(source));
         SetCopyNamespaces(derived, GetCopyNamespaces(source));
         SetEmptyGreatest(derived, GetEmptyGreatest(source));
+        SetFixedElementNamespace(derived, GetFixedElementNamespace(source));
     }
 
     /// <summary>Gets the namespace declarations of the direct constructors that enclose the code of a static context.</summary>
