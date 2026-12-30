@@ -53,6 +53,14 @@ internal static class MembersRegistration
                 return false;
             }
 
+            // A `for` that is followed by neither a variable nor a member, key, or value binding is a window clause, which has a parser of its own.
+            var probe = parser;
+            _ = probe.Advance();
+            if (probe.Current.Kind != XPathTokenKind.Dollar && KindOf(ref probe) is null)
+            {
+                return false;
+            }
+
             var start = parser.Current.Span.Offset;
             _ = FlworRegistration.TakeWord(ref parser, "for");
             var clauses = new List<FlworCoreClause>();
