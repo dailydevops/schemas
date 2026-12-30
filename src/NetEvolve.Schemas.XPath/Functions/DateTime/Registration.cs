@@ -6,7 +6,8 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 /// <summary>
 /// The registration file of the date and time group: its module initializer stages <see cref="Register"/> into the default catalog
 /// (#123, AP8, option B), so no shared list names the group. The group holds the component extraction functions, the timezone
-/// adjustment functions, the context functions that read the current date and time, and <c>parse-ietf-date</c>.
+/// adjustment functions, the context functions that read the current date and time, <c>parse-ietf-date</c>, and the functions of XPath 4.0 for durations in seconds,
+/// Unix time, the parts of a date and time, and the length of a month.
 /// </summary>
 /// <remarks>
 /// Limitation: the context functions live in this folder because the work package owns it; the design names a <c>Functions/Context</c> group for them.
@@ -57,6 +58,14 @@ internal static class Registration
         builder.Add(new ImplicitTimezoneFunction());
         builder.Add(new ParseIetfDateFunction());
 
+        // The functions of XPath 4.0 (#3333): each one is visible in that version only.
+        builder.Add(new SecondsFunction());
+        builder.Add(new DurationToSecondsFunction());
+        builder.Add(new UnixDateTimeFunction());
+        builder.Add(new PartsOfDateTimeFunction());
+        builder.Add(new BuildDateTimeFunction());
+        builder.Add(new DaysInMonthFunction());
+
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("year-from-dateTime", "xs:integer?");
         builder.Declare("month-from-dateTime", "xs:integer?");
@@ -88,5 +97,11 @@ internal static class Registration
         builder.Declare("current-time", "xs:time");
         builder.Declare("implicit-timezone", "xs:dayTimeDuration");
         builder.Declare("parse-ietf-date", "xs:dateTime?");
+        builder.Declare("seconds", "xs:dayTimeDuration?");
+        builder.Declare("duration-to-seconds", "xs:decimal?");
+        builder.Declare("unix-dateTime", "xs:dateTime");
+        builder.Declare("parts-of-dateTime", "map(*)?");
+        builder.Declare("build-dateTime", "xs:anyAtomicType?");
+        builder.Declare("days-in-month", "xs:integer?");
     }
 }

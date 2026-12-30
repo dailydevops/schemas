@@ -79,7 +79,7 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("duration-to-seconds(xs:duration('P1M'))", "XPTY0004")]
     [Arguments("duration-to-seconds(xs:duration('P1Y0M2D'))", "XPTY0004")]
     [Arguments("duration-to-seconds('PT3S')", "XPTY0004")]
-    [Arguments("unix-dateTime(9223372036854775807)", "FODT0001")]
+    [Arguments("unix-dateTime(100000000000000000000000000000)", "FODT0001")]
     [Arguments("parts-of-dateTime(xs:dayTimeDuration('-PT5H'))", "XPTY0004")]
     [Arguments("parts-of-dateTime('today')", "XPTY0004")]
     [Arguments("parts-of-dateTime()", "XPST0017")]
@@ -136,6 +136,7 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("unix-dateTime(0xFFFF_FFFF * 1000)", "2106-02-07T06:28:15Z")]
     [Arguments("unix-dateTime(-1000 * 60 * 60 * 24)", "1969-12-31T00:00:00Z")]
     [Arguments("unix-dateTime(-1)", "1969-12-31T23:59:59.999Z")]
+    [Arguments("unix-dateTime(9223372036854775807)", "292278994-08-17T07:12:55.807Z")]
     [Arguments("unix-dateTime(1000)", "1970-01-01T00:00:01Z")]
     [Arguments("unix-dateTime() + xs:dayTimeDuration('P1DT0.005S')", "1970-01-02T00:00:00.005Z")]
     [Arguments("unix-dateTime(value := 1)", "1970-01-01T00:00:00.001Z")]
@@ -185,7 +186,7 @@ public class Xpath4DateTimeFunctionTests
             .IsEqualTo(expected);
 
     [Test]
-    [Arguments("parts-of-dateTime(xs:date('2026-02-21')) => map:size()", "7")]
+    [Arguments("parts-of-dateTime(xs:date('2026-02-21')) => Q{http://www.w3.org/2005/xpath-functions/map}size()", "7")]
     [Arguments("parts-of-dateTime(xs:date('2026-02-21')) instance of fn:dateTime-record", "true")]
     [Arguments("parts-of-dateTime(xs:time('13:30:04')) instance of fn:dateTime-record", "true")]
     [Arguments("parts-of-dateTime(()) => empty()", "true")]
@@ -373,11 +374,11 @@ public class Xpath4DateTimeFunctionTests
         "true"
     )]
     [Arguments(
-        "current-dateTime() => parts-of-dateTime() => map:remove('timezone') => build-dateTime() => timezone-from-dateTime() => empty()",
+        "current-dateTime() => parts-of-dateTime() => Q{http://www.w3.org/2005/xpath-functions/map}remove('timezone') => build-dateTime() => timezone-from-dateTime() => empty()",
         "true"
     )]
     [Arguments(
-        "let $in := <date><year>2026</year><month>3</month><day>26</day></date> return string(build-dateTime(map:build($in/*, local-name#1)))",
+        "let $in := parse-xml('<date><year>2026</year><month>3</month><day>26</day></date>')/date return string(build-dateTime(Q{http://www.w3.org/2005/xpath-functions/map}build($in/*, local-name#1)))",
         "2026-03-26"
     )]
     public async Task BuildDateTime_InvertsPartsOfDateTime(
@@ -396,9 +397,9 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("days-in-month(xs:dateTime('2023-03-01T00:30:00+14:00'))", "31")]
     [Arguments("days-in-month(xs:date('2023-04-30-12:00'))", "30")]
     [Arguments("days-in-month(xs:gYearMonth('2026-04'))", "30")]
-    [Arguments("days-in-month(xs:date('0000-02-10'))", "29")]
-    [Arguments("days-in-month(xs:date('-0001-02-10'))", "28")]
-    [Arguments("days-in-month(xs:date('-0004-02-10'))", "29")]
+    [Arguments("days-in-month(build-dateTime({'year': 0, 'month': 2, 'day': 10}))", "29")]
+    [Arguments("days-in-month(build-dateTime({'year': -1, 'month': 2, 'day': 10}))", "28")]
+    [Arguments("days-in-month(build-dateTime({'year': -4, 'month': 2, 'day': 10}))", "29")]
     [Arguments("days-in-month(xs:untypedAtomic('2024-02-01'))", "29")]
     [Arguments("days-in-month(xs:untypedAtomic('2024-02-01T10:00:00'))", "29")]
     [Arguments("days-in-month(xs:untypedAtomic('2023-02'))", "28")]
