@@ -171,6 +171,7 @@ internal sealed class XQueryConstructionSink : IDisposable
     {
         ArgumentNullException.ThrowIfNull(value);
 
+        name = WithPrefix(name);
         CheckName(name, "XQDY0044");
         AddAttribute(name, (IsXmlId(name) ? NormalizeId(value) : value).AsSpan());
     }
@@ -817,6 +818,24 @@ internal sealed class XQueryConstructionSink : IDisposable
         }
 
         _floor = frame.SavedFloor;
+    }
+
+    // A computed name can have a namespace and no prefix, which an attribute cannot (section 3.7.3.2): the XML namespace takes
+    // "xml", a parentless attribute takes a generated prefix. On an element, the namespace fix-up chooses it.
+    private XmlName WithPrefix(XmlName name)
+    {
+        if (!name.Prefix.IsEmpty || name.NamespaceUri.IsEmpty)
+        {
+            return name;
+        }
+
+        var prefix =
+            IsXml(name.NamespaceUri) ? "xml"
+            : _frames.Count == 0 ? "ns1"
+            : string.Empty;
+        return prefix.Length == 0
+            ? name
+            : new XmlName(_builder.Names.Intern(prefix.AsSpan()), name.Local, name.NamespaceUri);
     }
 
     private bool IsXml(XmlSymbol uri) =>

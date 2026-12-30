@@ -53,6 +53,23 @@ public class ComputedConstructorTests
         await Assert.That(Eval(query, WithPrefixes())).IsEqualTo((expected, string.Empty));
 
     [Test]
+    [Arguments("prefix-from-QName(node-name(attribute {QName(\"urn:x\", \"a\")} {()}))", "ns1")]
+    [Arguments(
+        "name(attribute {QName(\"http://www.w3.org/XML/1998/namespace\", \"space\")} {\"default\"})",
+        "xml:space"
+    )]
+    [Arguments(
+        "name(element e { attribute {QName(\"http://www.w3.org/XML/1998/namespace\", \"space\")} {\"default\"} }/@*)",
+        "xml:space"
+    )]
+    [Arguments(
+        "name(element e { attribute {QName(\"urn:x\", \"a\")} {1}, attribute {QName(\"urn:y\", \"b\")} {2} }/@*[2])",
+        "ns2:b"
+    )]
+    public async Task Attribute_NamespaceWithoutPrefix_GetsAPrefix(string query, string expected) =>
+        await Assert.That(Eval(query, WithPrefixes())).IsEqualTo((expected, string.Empty));
+
+    [Test]
     [Arguments("document {()}", "#doc()")]
     [Arguments("document {\"t\"}", "#doc([t])")]
     [Arguments("document { element a {}, element b {} }", "#doc(<a></a><b></b>)")]
