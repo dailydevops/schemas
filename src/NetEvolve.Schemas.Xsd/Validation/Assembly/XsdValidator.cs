@@ -24,18 +24,40 @@ internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
     private readonly TreeValidator _tree;
     private IXPathSchemaProvider? _xpathProvider;
 
-    internal XsdValidator(IValidationCore core, XsdVersion version, ValidationLimits limits, IResourceResolver resolver)
+    internal XsdValidator(
+        IValidationCore core,
+        XsdVersion version,
+        ValidationLimits limits,
+        IResourceResolver resolver,
+        ValidatorRecipe? recipe = null
+    )
         : base(limits, resolver)
     {
         ArgumentNullException.ThrowIfNull(core);
 
         _core = core;
+        Recipe = recipe;
         _tree = new TreeValidator(core, () => core is ValidationCore ? XPathSchemaProvider : null);
         Version = version;
     }
 
     /// <inheritdoc />
     public XsdVersion Version { get; }
+
+    /// <summary>Gets what the validator was built from, <see langword="null"/> for a validator that a test double built.</summary>
+    internal ValidatorRecipe? Recipe { get; }
+
+    /// <summary>Gets the limits of the validator.</summary>
+    internal ValidationLimits ValidatorLimits => Limits;
+
+    /// <summary>Gets the resolver of the validator.</summary>
+    internal IResourceResolver ValidatorResolver => Resolver;
+
+    /// <summary>Gets the tree validator of the one core.</summary>
+    internal TreeValidator Tree => _tree;
+
+    /// <summary>Gets the compiled schema of the validator, <see langword="null"/> for a core that is no <see cref="ValidationCore"/>.</summary>
+    internal Components.XsdSchemaSet? Schema => (_core as ValidationCore)?.Schema;
 
     /// <summary>Gets the simple types of the schema as an XPath schema provider; one instance is shared by every caller.</summary>
     internal IXPathSchemaProvider XPathSchemaProvider =>
@@ -49,7 +71,7 @@ internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
 
     /// <summary>Gets this validator as the validator of the documents that an XPath evaluation loads.</summary>
     internal IXPathDocumentValidator XPathDocumentValidator =>
-        new XsdDocumentValidator(_tree, ((ValidationCore)_core).Schema);
+        new XsdDocumentValidator(_tree, ((ValidationCore)_core).Schema, this);
 
     /// <inheritdoc />
     public XsdAnnotatedResult ValidateTree(XmlTree document, CancellationToken cancellationToken = default)

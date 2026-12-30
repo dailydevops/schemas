@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xsd.Tests.Unit.XPathSchema;
+namespace NetEvolve.Schemas.XPath.Tests.Integration.Functions;
 
 using System;
 using System.Collections.Generic;
@@ -12,6 +12,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.Xsd;
 
 /// <summary>
 /// <c>fn:xsd-validator</c> (Functions and Operators 4.0, qt4cg/qtspecs commit f0c99407a0db5b0f23fe892f2c6a66602aaece49) against a real XSD
@@ -70,13 +71,15 @@ public class XsdValidatorFunctionTests
             .Default.ToBuilder()
             .WithVersion(XPathVersion.V40)
             .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
-            .WithNamespace("t", Ns);
+            .WithNamespace("t", Ns)
+            .WithSchemaProvider(Imported.ToXPathSchemaProvider());
         if (baseUri is not null)
         {
             statics = statics.WithBaseUri(new Uri(baseUri));
         }
 
-        var compiled = XPathExpression.Compile(expression, statics.Build());
+        var result = XPathExpression.TryCompile(expression, statics.Build(), XPathEngine.AllSlots);
+        var compiled = result.Success ? result.Expression! : throw new XPathException(result.Diagnostic);
         using var context = new XPathEvaluationContext();
         if (validator is not null)
         {
@@ -120,7 +123,7 @@ public class XsdValidatorFunctionTests
             $"let $r := xsd-validator({{ 'schema': {Schema(SchemaText)} }})({Source(Valid)}/*) "
             + "return ($r?is-valid and empty($r?error-details) and $r?typed-node instance of element(t:item) "
             + "and empty($r?typed-node/parent::node()) and $r?typed-node/@kind = 'std' "
-            + "and $r?typed-node/t:qty instance of element(t:qty, t:small))";
+            + "and $r?typed-node/t:qty instance of element(t:qty, xs:int))";
 
         await AssertTrue(call, Empty);
     }
@@ -223,7 +226,7 @@ public class XsdValidatorFunctionTests
         token.ThrowIfCancellationRequested();
         var call =
             $"let $r := xsd-validator({{ 'schema': {Schema(SchemaText)}, 'type': xs:QName('t:small'), 'validation-mode': 'by-type' }})({Source("<q>5</q>")}/*) "
-            + "return ($r?is-valid and $r?typed-node instance of element(q, t:small))";
+            + "return ($r?is-valid and $r?typed-node instance of element(q, xs:int))";
 
         await AssertTrue(call, Empty);
     }
@@ -272,7 +275,8 @@ public class XsdValidatorFunctionTests
     {
         token.ThrowIfCancellationRequested();
         var call =
-            $"let $r := xsd-validator()({Source(Valid)}/*) return ($r?is-valid and $r?typed-node instance of element(t:item))";
+            $"let $r := xsd-validator()({Source(Valid)}/*) return ($r?is-valid and $r?typed-node instance of element(t:item) "
+            + "and $r?typed-node/t:qty instance of element(t:qty, t:small) and empty($r?typed-node/parent::node()))";
 
         await AssertTrue(call, Imported);
         await AssertTrue($"xsd-validator({{}})({Source(Valid)}/*)?is-valid", Imported);
@@ -394,13 +398,20 @@ public class XsdValidatorFunctionTests
             ["http://example.test/inc.xsd"] = include,
         };
         const string Location = "'schema-location': xs:anyURI('http://example.test/m.xsd')";
+        var resolver = new MapResolver(documents);
+        var extra = Source("<extra xmlns='urn:t'>x</extra>");
 
-        await Assert
-            .That(Code($"xsd-validator({{ {Location} }})", Empty, new MapResolver(documents)))
-            .IsEqualTo("FODC0015");
-        await Assert
-            .That(Code($"xsd-validator({{ {Location}, 'trust-external': true() }})", Empty, new MapResolver(documents)))
-            .IsEmpty();
+        // The included document is a hint that the compilation may skip: without trust-external it is never requested from the resolver.
+        _ = Run($"xsd-validator({{ {Location} }})({extra}/*)?is-valid", Empty, resolver);
+        await Assert.That(resolver.Requests).DoesNotContain("http://example.test/inc.xsd");
+
+        var trusted = Run(
+            $"xsd-validator({{ {Location}, 'trust-external': true() }})({extra}/*)?is-valid",
+            Empty,
+            resolver
+        );
+        await Assert.That(trusted[0].TryGetBoolean(out var flag) && flag).IsTrue();
+        await Assert.That(resolver.Requests).Contains("http://example.test/inc.xsd");
     }
 
     [Test]

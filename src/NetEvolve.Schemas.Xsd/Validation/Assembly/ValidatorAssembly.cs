@@ -76,7 +76,8 @@ internal static class ValidatorAssembly
             ),
             version,
             limits,
-            resolver
+            resolver,
+            new ValidatorRecipe(inputs, dtdProcessing, deviations, psvi, xml11Processing, unboundedTemporal)
         );
     }
 }
