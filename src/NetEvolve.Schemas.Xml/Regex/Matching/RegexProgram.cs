@@ -12,8 +12,8 @@ using NetEvolve.Schemas.Xml.Regex.XPathDialect;
 /// capped by <see cref="RegexStepLimits.MaxNfaSteps"/>; a pattern never backtracks. The <see cref="RegexDialect.XPath"/> dialect
 /// searches the input for the leftmost match: patterns without back references run on the same kind of simulation, with
 /// the threads kept in the order of the pattern so that greedy and reluctant quantifiers and the order of alternatives pick the
-/// match, and patterns with a back reference run on a backtracking machine capped by
-/// <see cref="RegexStepLimits.MaxBacktrackSteps"/>.
+/// match, and patterns with a back reference or a lookaround assertion (XPath 4.0) run on a backtracking machine capped by
+/// <see cref="RegexStepLimits.MaxBacktrackSteps"/>; a word boundary (XPath 4.0) is a zero-width test of the simulation, like an anchor.
 /// </summary>
 /// <remarks>
 /// Limitations: a counted repeat is expanded into the program (approved design AP-15 A), so the program size is capped at
@@ -172,7 +172,7 @@ public sealed partial class RegexProgram : IRegexMatcher
         program = null;
         var nodes = new ReadOnlySpan<RegexNode>(nodeArray, 0, nodeCount);
         var xpath = dialect == RegexDialect.XPath;
-        var backtracking = xpath && HasBackReference(nodes);
+        var backtracking = xpath && (HasBackReference(nodes) || HasAssertion(nodes));
         using var emitter = new Emitter(nodeArray, nodeCount, xpath, options, backtracking, counterThreshold)
         {
             AllowAnchors = anchors,
@@ -213,6 +213,21 @@ public sealed partial class RegexProgram : IRegexMatcher
         foreach (var instruction in program)
         {
             if (instruction.Opcode is Opcode.AssertStart or Opcode.AssertEnd)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The lookaround assertions of XPath 4.0 run on the backtracking machine, which bounds the work by its step ceiling. A word boundary
+    // looks at the neighbors of the position only, like an anchor, so it stays on the linear simulation.
+    private static bool HasAssertion(ReadOnlySpan<RegexNode> nodes)
+    {
+        for (var i = 0; i < nodes.Length; i++)
+        {
+            if (nodes[i].Kind == RegexNodeKind.Anchor && nodes[i].Value >= RegexAssertion.LookAhead)
             {
                 return true;
             }
@@ -361,6 +376,18 @@ public sealed partial class RegexProgram : IRegexMatcher
         }
 
         return RegexMatchResult.NoMatch;
+    }
+
+    // The code point that ends at the position; a lone surrogate is a code point of its own, as in NextCodePoint.
+    private static int PreviousCodePoint(ReadOnlySpan<char> input, ref int position)
+    {
+        int codePoint = input[--position];
+        if (char.IsLowSurrogate((char)codePoint) && position > 0 && char.IsHighSurrogate(input[position - 1]))
+        {
+            codePoint = 0x10000 + ((input[--position] - 0xD800) << 10) + (codePoint - 0xDC00);
+        }
+
+        return codePoint;
     }
 
     private static int NextCodePoint(ReadOnlySpan<char> input, ref int position)

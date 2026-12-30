@@ -30,7 +30,7 @@ public sealed partial class RegexProgram
         }
 
         var nodes = tree.Nodes;
-        if (CountGroups(nodes) == 0 || HasBackReference(nodes))
+        if (CountGroups(nodes) == 0 || HasBackReference(nodes) || HasAssertion(nodes))
         {
             return TryCompile(tree, out program);
         }
@@ -391,6 +391,7 @@ public sealed partial class RegexProgram
                     break;
                 case Opcode.AssertStart when StartHolds(input, position, instruction.A != 0):
                 case Opcode.AssertEnd when EndHolds(input, position, instruction.A != 0):
+                case Opcode.Word when WordHolds(input, position, instruction):
                     PushPending(pending, ref top, BranchEntry, pc + 1, 0);
                     break;
                 default:

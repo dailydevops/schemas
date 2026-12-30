@@ -23,9 +23,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// with an empty capture is present, and a group that took no part is absent.
 /// </para>
 /// <para>
-/// Limitations: the records are ordinary maps without a record label; named capture groups and capture groups inside a lookahead are not part of the
-/// regular expression dialect of the Xml package, so a pattern with <c>(?&lt;name&gt;</c> or <c>(?=</c> is FORX0002 and <c>name</c> is always the empty
-/// sequence; the flag <c>c</c> (comments) is not a flag of the dialect (FORX0001). A group inside a loop reports its last iteration.
+/// Limitations: the records are ordinary maps without a record label; named capture groups are not part of the
+/// regular expression dialect of the Xml package, so a pattern with <c>(?&lt;name&gt;</c> is FORX0002 and <c>name</c> is always the empty
+/// sequence; the flag <c>c</c> (comments) is not a flag of the dialect (FORX0001). A group inside a loop reports its last iteration. The pattern follows
+/// the syntax of XPath 4.0, so word boundaries and lookaround assertions are allowed, and a group inside a lookahead takes part like any other.
 /// </para>
 /// </remarks>
 internal sealed class MatchingSegmentsFunction : BoundRegexFunction

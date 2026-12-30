@@ -42,6 +42,15 @@ public sealed partial class RegexProgram
         CounterInit,
         CounterTest,
         CounterNext,
+
+        // XPath 4.0 assertions, run by the backtracking machine only. Word: a word boundary (A is 0) or none (A is 1) at the position,
+        // B is the set of the word characters. Look: a lookahead or lookbehind assertion of the kind A (a RegexAssertion kind) whose
+        // precondition follows up to its LookEnd; B is the instruction after the LookEnd. LookEnd: the end of the precondition.
+        // Back: steps A code points back, for a lookbehind alternative of A characters; it fails when the input has fewer.
+        Word,
+        Look,
+        LookEnd,
+        Back,
     }
 
     [StructLayout(LayoutKind.Auto)]
@@ -241,7 +250,7 @@ public sealed partial class RegexProgram
                     EmitRepeat(index, node, depth);
                     break;
                 case RegexNodeKind.Anchor when _xpath || AllowAnchors:
-                    EmitAnchor(node);
+                    EmitAnchor(node, depth);
                     break;
                 case RegexNodeKind.BackReference when _xpath:
                     EmitBackReference(node);
@@ -255,12 +264,98 @@ public sealed partial class RegexProgram
             }
         }
 
-        private void EmitAnchor(RegexNode node) =>
-            _ = Add(
-                node.Value == (int)RegexAnchor.Start ? Opcode.AssertStart : Opcode.AssertEnd,
-                (_options & RegexOptions.MultiLine) == RegexOptions.None ? 0 : 1,
-                0
-            );
+        private void EmitAnchor(RegexNode node, int depth)
+        {
+            switch (node.Value)
+            {
+                case RegexAssertion.WordBoundary or RegexAssertion.NotWordBoundary:
+                    _ = Add(Opcode.Word, node.Value == RegexAssertion.WordBoundary ? 0 : 1, node.Min);
+                    break;
+                case >= RegexAssertion.LookAhead:
+                    EmitLook(node, depth);
+                    break;
+                default:
+                    _ = Add(
+                        node.Value == (int)RegexAnchor.Start ? Opcode.AssertStart : Opcode.AssertEnd,
+                        (_options & RegexOptions.MultiLine) == RegexOptions.None ? 0 : 1,
+                        0
+                    );
+                    break;
+            }
+        }
+
+        // Look, the precondition, LookEnd. A lookbehind steps back over each alternative of the precondition, so the alternatives may differ in length.
+        private void EmitLook(RegexNode node, int depth)
+        {
+            var kind = node.Value;
+            var look = Add(Opcode.Look, kind, 0);
+            if (RegexAssertion.IsBehind(kind))
+            {
+                EmitLookBehind(node.FirstChild, depth + 1);
+            }
+            else
+            {
+                Emit(node.FirstChild, depth + 1);
+            }
+
+            _ = Add(Opcode.LookEnd, kind, 0);
+            Patch(look, b: _code.Count);
+        }
+
+        private void EmitLookBehind(int body, int depth)
+        {
+            if (_nodes[body].Kind != RegexNodeKind.Alternation)
+            {
+                EmitBehindAlternative(body, depth);
+                return;
+            }
+
+            var jumps = new List<int>();
+            for (var child = _nodes[body].FirstChild; child != RegexNode.NoNode && Error == RegexError.None; )
+            {
+                var following = _nodes[child].NextSibling;
+                if (following == RegexNode.NoNode)
+                {
+                    EmitBehindAlternative(child, depth);
+                    break;
+                }
+
+                var split = Add(Opcode.Split, _code.Count + 1, 0);
+                EmitBehindAlternative(child, depth);
+                jumps.Add(Add(Opcode.Jump, 0, 0));
+                Patch(split, b: _code.Count);
+                child = following;
+            }
+
+            foreach (var jump in jumps)
+            {
+                Patch(jump, a: _code.Count);
+            }
+        }
+
+        // The parser has checked that an alternative is one character or a sequence of single characters.
+        private void EmitBehindAlternative(int alternative, int depth)
+        {
+            var length = 0;
+            if (_nodes[alternative].Kind == RegexNodeKind.Concat)
+            {
+                for (
+                    var child = _nodes[alternative].FirstChild;
+                    child != RegexNode.NoNode;
+                    child = _nodes[child].NextSibling
+                )
+                {
+                    length++;
+                }
+            }
+            else
+            {
+                length = 1;
+            }
+
+            _ = Add(Opcode.Back, length, 0);
+            Emit(alternative, depth + 1);
+        }
 
         private void EmitBackReference(RegexNode node)
         {
@@ -430,6 +525,8 @@ public sealed partial class RegexProgram
                     return Math.Min(total, Cap);
                 case RegexNodeKind.Empty:
                     return 0;
+                case RegexNodeKind.Anchor:
+                    return Math.Min(3 + Child(node), Cap);
                 default:
                     return 1;
             }
