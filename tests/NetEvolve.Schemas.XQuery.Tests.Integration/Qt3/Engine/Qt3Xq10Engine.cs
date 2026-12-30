@@ -145,6 +145,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         // suite root, and their number of resolver requests is raised. Every other case is served the sources and resources of its
         // environment only, under the default limit.
         var walksSuite = testCase.TestSet == "app-CatalogCheck";
+
+        // The test sets of fn:parse-xml and fn:parse-xml-fragment read an external subset, an entity, or an include from the files below their
+        // directory (the static base URI is the test-set file, so a relative reference resolves there), as the XPath runner serves them.
+        var servesTestSet = testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
         using var context = new XPathEvaluationContext
         {
             // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
@@ -153,8 +157,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
                 environment.StaticBaseUri,
-                walksSuite ? _suiteRoot : null,
-                serveFiles: walksSuite
+                walksSuite ? _suiteRoot
+                    : servesTestSet ? Path.GetDirectoryName(_environments.TestSetFile(testCase))
+                    : null,
+                serveFiles: walksSuite || servesTestSet
             ),
         };
         if (walksSuite)
