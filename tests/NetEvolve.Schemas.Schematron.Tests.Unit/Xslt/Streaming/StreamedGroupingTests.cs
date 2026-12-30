@@ -733,6 +733,10 @@ public class StreamedGroupingTests
     [Arguments(
         "<xsl:fork><xsl:sequence select=\"sum(list/i/@g)\"/><xsl:sequence select=\"count(list/i)\"/></xsl:fork>"
     )]
+    // Every item has the same key, so the body runs when the document has ended.
+    [Arguments(
+        "<xsl:fork><xsl:for-each-group select=\"list/i\" group-adjacent=\"'k'\"><xsl:sequence select=\"1 idiv 0\"/></xsl:for-each-group></xsl:fork>"
+    )]
     public async Task DynamicError_HasTheCodeOfTheTree(string body)
     {
         var expected = Constraints(Source(body), SchematronStreamingMode.Off);
@@ -760,6 +764,20 @@ public class StreamedGroupingTests
     [Arguments("for-each-source=\"string(1 idiv 0)\" select=\"list/i\" streamable=\"yes\"", "@n", "<m/>")]
     [Arguments("for-each-source=\"'a.xml#part'\" select=\"list/i\" streamable=\"yes\"", "@n", "<m/>")]
     [Arguments("for-each-source=\"'a.xml'\" select=\"list/i\" streamable=\"yes\"", "(@n, @s)", "<m/>")]
+    // The second input has a number as its key and the first one a string, so the keys cannot be compared.
+    [Arguments(
+        "for-each-source=\"('a.xml', 'b.xml')\" select=\"list/i\" streamable=\"yes\"",
+        "if (@s = 'b2') then number(@n) else string(@n)",
+        "<m/>"
+    )]
+    // The keys of one input cannot be compared between two of its items.
+    [Arguments(
+        "for-each-source=\"'a.xml'\" select=\"list/i\" streamable=\"yes\"",
+        "if (@s = 'a3') then number(@n) else string(@n)",
+        "<m/>"
+    )]
+    // Not a URI reference, so resolving it against the base URI fails.
+    [Arguments("for-each-source=\"':a.xml'\" select=\"list/i\" streamable=\"yes\"", "@n", "<m/>")]
     public async Task Merge_DynamicError_HasTheCodeOfTheTree(string source, string key, string action)
     {
         var declarations = Merge(source, $"<xsl:merge-key select=\"{key}\"/>", action);
@@ -801,4 +819,16 @@ public class StreamedGroupingTests
     [Arguments("<xsl:merge-key select=\"@n\"/>", "<m n=\"{accumulator-before('c')}\"/>")]
     public async Task Strict_MergeOutsideTheSubset_IsXTSE3430(string key, string action) =>
         await Assert.That(StrictCodes(Merge(key: key, action: action))).Contains("XTSE3430");
+
+    [Test]
+    public async Task Strict_MergeSourceWithAnExtensionAttribute_IsXTSE3430() =>
+        await Assert
+            .That(
+                StrictCodes(
+                    Merge(
+                        "xmlns:e=\"urn:e\" e:hint=\"x\" for-each-source=\"'a.xml'\" select=\"list/i\" streamable=\"yes\""
+                    )
+                )
+            )
+            .Contains("XTSE3430");
 }
