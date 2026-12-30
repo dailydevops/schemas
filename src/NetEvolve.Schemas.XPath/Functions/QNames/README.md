@@ -27,6 +27,14 @@ The QName functions (section 11 of the XPath 2.0 Functions and Operators), the U
 - `fn:resolve-uri` reuses the reference resolution of `NetEvolve.Schemas` (`UriReference`), which does not use `System.Uri`, so the
   result is the same on every target framework.
 
+XPath 4.0 only (Functions and Operators 4.0, baseline `qt4cg/qtspecs` f0c99407):
+
+| Function                  | Arity | Result type                                  | Notes                                                                                 |
+| ------------------------- | ----- | -------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `fn:parse-QName`          | 1     | `xs:QName?`                                  | EQName; a prefix is resolved in the static namespaces; FONS0004, FOCA0002             |
+| `fn:expanded-QName`       | 1     | `xs:string?`                                 | `Q{uri}local`, the URI is not escaped                                                 |
+| `fn:in-scope-namespaces`  | 1     | `map((xs:NCName \| enum('')), xs:anyURI)`    | the default namespace has the key `""`; `xml` is always in scope                      |
+
 ## Limitations
 
 - The function conversion has no `xs:QName` and no `element()` item type (the function conversion waits for sequence types as parameter types, #613): a
