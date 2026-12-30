@@ -29,7 +29,6 @@ misc-BuiltInKeywords/Keywords-array-tail-1
 misc-BuiltInKeywords/Keywords-array-trunk-1
 misc-BuiltInKeywords/Keywords-fn-analyze-string-1
 misc-BuiltInKeywords/Keywords-fn-apply-1
-misc-BuiltInKeywords/Keywords-fn-atomic-type-annotation-1
 misc-BuiltInKeywords/Keywords-fn-build-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-build-uri-1
 misc-BuiltInKeywords/Keywords-fn-char-1
@@ -89,7 +88,6 @@ misc-BuiltInKeywords/Keywords-fn-minutes-from-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-month-from-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-namespace-uri-for-prefix-1
 misc-BuiltInKeywords/Keywords-fn-namespace-uri-from-QName-1
-misc-BuiltInKeywords/Keywords-fn-node-type-annotation-1
 misc-BuiltInKeywords/Keywords-fn-normalize-space-1
 misc-BuiltInKeywords/Keywords-fn-normalize-unicode-1
 misc-BuiltInKeywords/Keywords-fn-op-1
@@ -112,7 +110,6 @@ misc-BuiltInKeywords/Keywords-fn-resolve-uri-1
 misc-BuiltInKeywords/Keywords-fn-round-1
 misc-BuiltInKeywords/Keywords-fn-round-half-to-even-1
 misc-BuiltInKeywords/Keywords-fn-scan-1
-misc-BuiltInKeywords/Keywords-fn-schema-type-1
 misc-BuiltInKeywords/Keywords-fn-seconds-1
 misc-BuiltInKeywords/Keywords-fn-seconds-from-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-sort-by-1
@@ -131,7 +128,6 @@ misc-BuiltInKeywords/Keywords-fn-tokenize-1
 misc-BuiltInKeywords/Keywords-fn-trace-1
 misc-BuiltInKeywords/Keywords-fn-transform-1
 misc-BuiltInKeywords/Keywords-fn-trim-space-1
-misc-BuiltInKeywords/Keywords-fn-type-of-1
 misc-BuiltInKeywords/Keywords-fn-unix-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-unparsed-binary-1
 misc-BuiltInKeywords/Keywords-fn-unparsed-text-1

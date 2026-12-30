@@ -62,6 +62,17 @@ internal static class XdmUserTypes
 
     internal static int ParentOf(int handle) => TryGet(handle, out var entry) ? entry.Parent : 0;
 
+    /// <summary>Gets the expanded name of a user-defined type.</summary>
+    /// <param name="id">The handle.</param>
+    /// <param name="name">The name when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the handle is a user-defined type.</returns>
+    internal static bool TryGetName(XdmTypeId id, out XPathQName name)
+    {
+        var found = TryGet(id.Value, out var entry);
+        name = entry.Name;
+        return found;
+    }
+
     private static bool TryGet(int handle, out Entry entry)
     {
         var index = handle - FirstHandle;
@@ -139,15 +150,17 @@ internal static class XdmUserTypes
             Array.Resize(ref _entries, _entries.Length * 2);
         }
 
-        _entries[_count] = new Entry(parent, builtIn);
+        _entries[_count] = new Entry(name, parent, builtIn);
         id = new XdmTypeId(FirstHandle + _count);
         _count++;
         known[name] = id;
         return true;
     }
 
-    private readonly struct Entry(int parent, int builtIn)
+    private readonly struct Entry(XPathQName name, int parent, int builtIn)
     {
+        public XPathQName Name { get; } = name;
+
         public int Parent { get; } = parent;
 
         public int BuiltIn { get; } = builtIn;
