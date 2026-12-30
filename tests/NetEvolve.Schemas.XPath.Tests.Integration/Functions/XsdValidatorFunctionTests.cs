@@ -484,6 +484,7 @@ public class XsdValidatorFunctionTests
 
         public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var key = request.ResolvedUri ?? request.Reference;
             Requests.Add(key);
             return documents.TryGetValue(key, out var text)
