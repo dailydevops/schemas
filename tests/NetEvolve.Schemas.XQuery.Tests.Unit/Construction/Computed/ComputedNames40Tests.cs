@@ -1,0 +1,112 @@
+namespace NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Computed;
+
+using System;
+using NetEvolve.Schemas.XQuery.Api;
+using static NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Computed.ComputedTestSupport;
+
+/// <summary>The XQuery 4.0 syntax of the names in computed constructors: a keyword name is a QName literal (<c>#name</c>), the old form stays below 4.0.</summary>
+public class ComputedNames40Tests
+{
+    // The local name, namespace, and string value of a constructed element or attribute, or the target of a processing instruction.
+    private static string Describe(string constructor)
+    {
+        ArgumentNullException.ThrowIfNull(constructor);
+        return constructor.StartsWith("processing-instruction", StringComparison.Ordinal)
+            ? $"name({constructor})"
+            : $"let $n := ({constructor}) return string-join((local-name($n), namespace-uri($n), string($n)), '|')";
+    }
+
+    [Test]
+    [Arguments("element #return {1}", "return||1")]
+    [Arguments("element #for {}", "for||")]
+    [Arguments("element #p:div {1}", "div|urn:p|1")]
+    [Arguments("element #Q{urn:x}and {1}", "and|urn:x|1")]
+    [Arguments("element #a {1}", "a||1")]
+    [Arguments("attribute #if {1}", "if||1")]
+    [Arguments("attribute #p:mod {1}", "mod|urn:p|1")]
+    public async Task Element_OrAttribute_WithAQNameLiteral_UnderV40_IsConstructed(string query, string expected) =>
+        await Assert.That(Eval(Describe(query), WithPrefixes(), XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
+
+    // A name that is no keyword may stay as it was written before.
+    [Test]
+    [Arguments("element a {1}", "a||1")]
+    [Arguments("element p:a {1}", "a|urn:p|1")]
+    [Arguments("attribute a {1}", "a||1")]
+    [Arguments("element {'a'} {1}", "a||1")]
+    public async Task Element_OrAttribute_WithAPlainName_UnderV40_IsConstructed(string query, string expected) =>
+        await Assert.That(Eval(Describe(query), WithPrefixes(), XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("element return {1}")]
+    [Arguments("element div {1}")]
+    [Arguments("element p:return {1}")]
+    [Arguments("attribute if {1}")]
+    [Arguments("attribute and {1}")]
+    [Arguments("processing-instruction for {1}")]
+    [Arguments("element # a {1}")]
+    [Arguments("element #1a {1}")]
+    [Arguments("element #{1}")]
+    [Arguments("processing-instruction #p:t {1}")]
+    [Arguments("processing-instruction #Q{urn:x}t {1}")]
+    public async Task Constructor_WithAKeywordNameOrABrokenLiteral_UnderV40_IsXPST0003(string query) =>
+        await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V40).Code).IsEqualTo("XPST0003");
+
+    [Test]
+    [Arguments("processing-instruction #return {'x'}", "return")]
+    [Arguments("processing-instruction #xml-stylesheet {'x'}", "xml-stylesheet")]
+    [Arguments("processing-instruction t {'x'}", "t")]
+    public async Task ProcessingInstruction_WithAMarkedTarget_UnderV40_IsConstructed(string query, string expected) =>
+        await Assert.That(Eval(Describe(query), WithPrefixes(), XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
+
+    // Below 4.0 the old forms stay, and the hash is no part of a name.
+    [Test]
+    [Arguments("element return {1}", "return||1")]
+    [Arguments("element div {1}", "div||1")]
+    [Arguments("attribute if {1}", "if||1")]
+    [Arguments("processing-instruction for {'x'}", "for")]
+    public async Task Constructor_WithAKeywordName_BelowV40_IsStillConstructed(string query, string expected)
+    {
+        await Assert.That(Eval(Describe(query), WithPrefixes(), XQueryVersion.V10)).IsEqualTo((expected, string.Empty));
+        await Assert.That(Eval(Describe(query), WithPrefixes(), XQueryVersion.V30)).IsEqualTo((expected, string.Empty));
+        await Assert.That(Eval(Describe(query), WithPrefixes(), XQueryVersion.V31)).IsEqualTo((expected, string.Empty));
+    }
+
+    [Test]
+    [Arguments("element #return {1}")]
+    [Arguments("attribute #if {1}")]
+    [Arguments("processing-instruction #for {1}")]
+    public async Task Constructor_WithAQNameLiteral_BelowV40_IsXPST0003(string query)
+    {
+        await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V10).Code).IsEqualTo("XPST0003");
+        await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V30).Code).IsEqualTo("XPST0003");
+        await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V31).Code).IsEqualTo("XPST0003");
+    }
+
+    // The name expression follows the coercion rules: an xs:anyURI is accepted from 4.0 on and is a type error before.
+    [Test]
+    [Arguments("element {xs:anyURI('a')} {1}", "a||1")]
+    [Arguments("attribute {xs:anyURI('a')} {1}", "a||1")]
+    [Arguments("processing-instruction {xs:anyURI('t')} {'x'}", "t")]
+    [Arguments("element {xs:QName('a')} {1}", "a||1")]
+    [Arguments("element {xs:untypedAtomic('a')} {1}", "a||1")]
+    public async Task NameExpression_UnderV40_AcceptsAnAnyUri(string query, string expected) =>
+        await Assert.That(Eval(Describe(query), WithPrefixes(), XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("element {xs:anyURI('a')} {1}")]
+    [Arguments("attribute {xs:anyURI('a')} {1}")]
+    public async Task NameExpression_BelowV40_RejectsAnAnyUri(string query)
+    {
+        await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V10).Code).IsEqualTo("XPTY0004");
+        await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V31).Code).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    [Arguments("element {1} {1}", "XPTY0004")]
+    [Arguments("element {('a', 'b')} {1}", "XPTY0004")]
+    [Arguments("element {'a b'} {1}", "XQDY0074")]
+    [Arguments("element {xs:anyURI('a b')} {1}", "XQDY0074")]
+    [Arguments("attribute {'1a'} {1}", "XQDY0074")]
+    public async Task NameExpression_UnderV40_RejectsAWrongNameWithTheCodeOfTheDraft(string query, string code) =>
+        await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V40).Code).IsEqualTo(code);
+}

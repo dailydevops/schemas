@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Core;
 
@@ -16,9 +17,13 @@ internal static class ComputedTestSupport
     internal static XPathStaticContext WithPrefixes() =>
         XPathStaticContext.Default.ToBuilder().WithNamespace("p", "urn:p").WithNamespace("q", "urn:q").Build();
 
-    internal static (string Value, string Code) Eval(string query, XPathStaticContext? context = null)
+    internal static (string Value, string Code) Eval(
+        string query,
+        XPathStaticContext? context = null,
+        XQueryVersion version = XQueryVersion.V10
+    )
     {
-        var compiled = XQueryCompiler.TryCompile(query, context);
+        var compiled = XQueryCompiler.TryCompile(query, context, version: version);
         if (!compiled.Success)
         {
             return (string.Empty, compiled.Diagnostic.Code);
