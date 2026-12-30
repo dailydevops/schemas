@@ -122,7 +122,6 @@ misc-BuiltInKeywords/Keywords-fn-trim-space-1
 misc-BuiltInKeywords/Keywords-fn-unix-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-update-1
 misc-BuiltInKeywords/Keywords-fn-xml-to-json-1
-misc-BuiltInKeywords/Keywords-fn-xsd-validator-1
 misc-BuiltInKeywords/Keywords-fn-year-from-dateTime-1
 misc-BuiltInKeywords/Keywords-map-build-1
 misc-BuiltInKeywords/Keywords-map-contains-1
