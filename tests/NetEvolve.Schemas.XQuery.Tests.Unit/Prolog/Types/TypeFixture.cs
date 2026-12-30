@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Unit.Prolog.Types;
 
+using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -43,6 +44,37 @@ internal static class TypeFixture
         try
         {
             using var context = new XPathEvaluationContext();
+            return (Render(compiled.Program!.Evaluate(context)), string.Empty);
+        }
+        catch (XPathException failure)
+        {
+            return (string.Empty, failure.Diagnostic.Code);
+        }
+    }
+
+    /// <summary>Compiles a main module at level 4.0 and runs it with a configured evaluation context; the value, or the error code of the compile or the run.</summary>
+    public static (string Value, string Code) Run40With(
+        string query,
+        Action<XPathEvaluationContext> configure,
+        params (string Namespace, string Text)[] libraries
+    )
+    {
+        var resolver = new InMemoryModuleResolver();
+        foreach (var (ns, text) in libraries)
+        {
+            _ = resolver.Add(ns, HintOf(ns), text);
+        }
+
+        var compiled = XQueryCompiler.TryCompile(query, resolver: resolver, version: XQueryVersion.V40);
+        if (!compiled.Success)
+        {
+            return (string.Empty, compiled.Diagnostic.Code);
+        }
+
+        try
+        {
+            using var context = new XPathEvaluationContext();
+            configure(context);
             return (Render(compiled.Program!.Evaluate(context)), string.Empty);
         }
         catch (XPathException failure)
