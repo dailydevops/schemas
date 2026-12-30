@@ -21,6 +21,31 @@ The flags are `s`, `m`, `i`, and `x`, each any number of times and in any order.
 | `FORX0004` | the replacement string has a lone `$` or a lone backslash                                  |
 | `XP0007`   | engine code: the pattern exceeds a limit of the regex engine, or a search reached its step ceiling |
 
+## XPath 4.0 rules
+
+Under XPath 4.0 the three functions have their own registration (Functions and Operators 4.0, qt4cg/qtspecs commit f0c99407); the registrations of
+XPath 2.0, 3.0, and 3.1 keep the rules above and their signatures. The pattern cache keys on the syntax, so a pattern string is never shared between
+the two.
+
+| Rule                  | XPath 4.0                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Zero-length matches   | allowed in `fn:replace` and `fn:tokenize` (no `FORX0003`); `fn:tokenize` ignores a zero-length match at the very start and end of the input |
+| Empty sequence        | accepted for `$flags` of all three, for `$replacement`, and for `$pattern` of `fn:tokenize`, which then splits at whitespace and ignores the flags |
+| Function replacement  | `fn:replace` takes a function item of arity 0, 1, or 2: it gets the match and a map from the group number to the group text, both `xs:untypedAtomic`; the string value of its result is the replacement |
+| Word boundaries       | `\b` and `\B`, over the word characters `\w` of the dialect (so `_` is not a word character and symbols are)                                |
+| Lookaround            | `(?=...)`, `(?!...)`, `(?<=...)`, `(?<!...)` and the spellings `(*positive_lookahead:...)`, `(*negative_lookahead:...)`, `(*positive_lookbehind:...)`, `(*negative_lookbehind:...)` |
+| Quantified assertions | `^`, `$`, `\b`, `\B`, and the lookaround assertions cannot be followed by a quantifier (`FORX0002`)                                        |
+
+A lookbehind is limited, as the draft says, to alternatives of single-character constructs, so every alternative has a fixed length; anything else
+in it, such as a group, a quantifier, or an anchor, is `FORX0002`. A pattern with an assertion runs on the backtracking machine of the Xml package
+under its step ceiling (`XP0007` when it is reached); one budget covers the assertions nested in a search. A lookahead is matched once and keeps the
+captures of the first way that works; the captures of a negative assertion are undone. `fn:matches`, `fn:regex`, and `fn:matching-segments` share the
+syntax under XPath 4.0; `fn:analyze-string` keeps the XPath 3.1 syntax for now.
+
+Not part of this slice, and still in the QT4 baselines: named capture groups, `\k<name>`, and `$<name>` in the replacement; the flag `c` (comments); the
+properties `\p{Script=...}`; the hyphen rules inside character classes of XSD 1.1; and the `fn:replace` field of the record of `fn:regex`, which takes a
+replacement string only.
+
 ## The match-segment iterator
 
 `MatchSegmentEnumerator` divides an input span at the matches of a pattern into alternating segments in input order: the part before
@@ -62,7 +87,7 @@ and returns the `fn:compiled-regex-record` of the pinned draft (qt4cg/qtspecs co
 `matches`, `tokenize`, `replace`, `analyze-string`, and `matching-segments`. The last five are function items over the compiled pattern. There is no regex item kind and no public API.
 
 - FORX0002 (pattern) and FORX0001 (flags) are raised by the call of `fn:regex`.
-- `replace` takes a replacement string only; the draft also allows a replacement function, which `fn:replace` here does not support.
+- `replace` takes a replacement string only; the draft also allows a replacement function, which this field does not support (the function `fn:replace` does).
 
 ## fn:matching-segments (XPath 4.0)
 
@@ -78,6 +103,6 @@ empty pattern gives a record at every position, including the end of the input.
 | `groups`    | a map from the group number to a `fn:captured-group-record` (`value`, `position`, `nr`, `name`); a group that took no part is absent, a group with an empty capture is present |
 
 - The record is an ordinary map without a record label, like the other record results of this package.
-- Named capture groups `(?<name>...)` and capture groups inside a lookahead are not part of the regular expression dialect of the Xml
-  package, so such a pattern is FORX0002 here and `name` is always the empty sequence. The flag `c` is invalid (FORX0001).
+- Named capture groups `(?<name>...)` are not part of the regular expression dialect of the Xml package, so such a pattern is FORX0002 here and `name`
+  is always the empty sequence. The flag `c` is invalid (FORX0001). A group inside a lookahead takes part like any other group.
 - The field `matching-segments` of `fn:regex` calls this function over the compiled pattern.

@@ -76,7 +76,6 @@ misc-BuiltInKeywords/Keywords-fn-load-xquery-module-1
 misc-BuiltInKeywords/Keywords-fn-local-name-from-QName-1
 misc-BuiltInKeywords/Keywords-fn-location-1
 misc-BuiltInKeywords/Keywords-fn-map-to-element-1
-misc-BuiltInKeywords/Keywords-fn-matches-1
 misc-BuiltInKeywords/Keywords-fn-matching-segments-1
 misc-BuiltInKeywords/Keywords-fn-minutes-from-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-month-from-dateTime-1
@@ -96,7 +95,6 @@ misc-BuiltInKeywords/Keywords-fn-prefix-from-QName-1
 misc-BuiltInKeywords/Keywords-fn-random-number-generator-1
 misc-BuiltInKeywords/Keywords-fn-regex-1
 misc-BuiltInKeywords/Keywords-fn-remove-1
-misc-BuiltInKeywords/Keywords-fn-replace-1
 misc-BuiltInKeywords/Keywords-fn-replicate-1
 misc-BuiltInKeywords/Keywords-fn-resolve-QName-1
 misc-BuiltInKeywords/Keywords-fn-resolve-uri-1
@@ -116,7 +114,6 @@ misc-BuiltInKeywords/Keywords-fn-substring-1
 misc-BuiltInKeywords/Keywords-fn-substring-after-1
 misc-BuiltInKeywords/Keywords-fn-substring-before-1
 misc-BuiltInKeywords/Keywords-fn-timezone-from-dateTime-1
-misc-BuiltInKeywords/Keywords-fn-tokenize-1
 misc-BuiltInKeywords/Keywords-fn-trace-1
 misc-BuiltInKeywords/Keywords-fn-transform-1
 misc-BuiltInKeywords/Keywords-fn-trim-space-1
