@@ -788,4 +788,101 @@ public class XPathTreeNavigatorTypedTests
 
         await Assert.That(((XPathTreeNavigator)cursor).TypeAnnotation).IsEqualTo(XdmTypeId.Untyped);
     }
+
+    [Test]
+    public async Task ValueAs_OfAnUntypedNode_FollowsTheBaseClassLibrary()
+    {
+        var untyped = XmlDocumentLoader.Load(Instance.AsSpan(), null, null).CreateNavigator();
+        var typed = Typed(new Dictionary<string, Entry>());
+
+        await Assert.That(Element(untyped, "i").ValueAs(typeof(int))).IsEqualTo(1);
+        await Assert.That(Element(typed, "i").ValueAs(typeof(int))).IsEqualTo(1);
+        await Assert.That(Element(typed, "i").ValueAs(typeof(string))).IsEqualTo("1");
+    }
+
+    [Test]
+    public async Task ValueAsMembers_OfTheTypedValue_ConvertAndOfUntypedNodes_ParseTheString()
+    {
+        var typed = Typed(Annotated());
+        var untyped = Typed(new Dictionary<string, Entry>());
+
+        await Assert.That(Element(typed, "b").ValueAsBoolean).IsTrue();
+        await Assert.That(Element(typed, "dt").ValueAsDateTime).IsEqualTo(new DateTime(2020, 1, 2));
+        await Assert.That(Element(typed, "d").ValueAsDouble).IsEqualTo(3.5d);
+        await Assert.That(Element(typed, "i").ValueAsInt).IsEqualTo(1);
+        await Assert.That(Element(typed, "@a").ValueAsLong).IsEqualTo(5L);
+
+        await Assert.That(Element(untyped, "b").ValueAsBoolean).IsTrue();
+        await Assert.That(Element(untyped, "dt").ValueAsDateTime).IsEqualTo(new DateTime(2020, 1, 2));
+        await Assert.That(Element(untyped, "d").ValueAsDouble).IsEqualTo(3.5d);
+        await Assert.That(Element(untyped, "i").ValueAsInt).IsEqualTo(1);
+        await Assert.That(Element(untyped, "@a").ValueAsLong).IsEqualTo(5L);
+    }
+
+    [Test]
+    public async Task ValueAs_WithoutAReturnType_Throws()
+    {
+        var element = Element(Typed(Annotated()), "i");
+
+        await Assert.That(() => element.ValueAs(null!)).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task ValueAs_OfANilledElement_Throws_InvalidOperation()
+    {
+        var element = Element(Typed(Annotated()), "nil");
+
+        await Assert.That(() => element.ValueAs(typeof(int))).Throws<InvalidOperationException>();
+    }
+
+    [Test]
+    public async Task TypedValue_OfAnEmptyValueOfASpecificType_IsAnEmptyString()
+    {
+        var entries = Annotated();
+        entries["i"] = new Entry(Type("int"), XdmSequence.Empty);
+
+        var element = Element(Typed(entries), "i");
+
+        await Assert.That(element.TypedValue).IsEqualTo(string.Empty);
+        await Assert.That(element.ValueType).IsEqualTo(typeof(string));
+    }
+
+    [Test]
+    public async Task TypedValue_OfAnAnnotationWithoutAName_IsTheLexicalForm()
+    {
+        var entries = Annotated();
+        entries["i"] = new Entry(new XdmTypeId(int.MaxValue), XdmSequence.Create(Item("1", Type("int"))));
+
+        var element = Element(Typed(entries), "i");
+
+        await Assert.That(element.ValueType).IsEqualTo(typeof(int));
+        await Assert.That(element.TypedValue).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ValueType_OfANilledElementWithAnUnknownAnnotation_IsString()
+    {
+        var entries = Annotated();
+        entries["nil"] = new Entry(new XdmTypeId(int.MaxValue), XdmSequence.Empty, nilled: true);
+        entries["i"] = new Entry(new XdmTypeId(0), XdmSequence.Empty, nilled: true);
+
+        var typed = Typed(entries);
+
+        await Assert.That(Element(typed, "nil").ValueType).IsEqualTo(typeof(string));
+        await Assert.That(Element(typed, "i").ValueType).IsEqualTo(typeof(string));
+    }
+
+    [Test]
+    public async Task CreateNavigator_WithNullOptions_IsUntyped()
+    {
+        var tree = XmlDocumentLoader.Load(Instance.AsSpan(), null, null);
+
+        var fromTree = Element(tree.CreateNavigator(null), "i");
+        var fromNode = Element(new XPathNode(tree.Document).CreateNavigator(null), "i");
+
+        await Assert.That(fromTree.TypedValue).IsEqualTo("1");
+        await Assert.That(fromNode.TypedValue).IsEqualTo("1");
+        await Assert.That(() => ((XmlTree)null!).CreateNavigator(null)).Throws<ArgumentNullException>();
+        await Assert.That(() => default(XPathNode).CreateNavigator(null)).Throws<ArgumentNullException>();
+    }
 }
