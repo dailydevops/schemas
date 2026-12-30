@@ -1,1 +1,0 @@
-prod-VarDecl.external/K2-ExternalVariablesWithout-18b
