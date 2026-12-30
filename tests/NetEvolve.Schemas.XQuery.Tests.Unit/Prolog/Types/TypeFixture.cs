@@ -6,8 +6,8 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
+using NetEvolve.Schemas.XQuery.Tests.Unit.Compilation;
 using NetEvolve.Schemas.XQuery.Tests.Unit.Modules;
-using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
 
 /// <summary>Compiles and runs a query at the XQuery 4.0 level, optionally with library modules that a resolver serves by location hint.</summary>
 internal static class TypeFixture
@@ -81,6 +81,21 @@ internal static class TypeFixture
         {
             return (string.Empty, failure.Diagnostic.Code);
         }
+    }
+
+    /// <summary>Renders the items as text; a double has no special rendering in the shared fixture, so it is written in its invariant form.</summary>
+    public static string Render(NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence value)
+    {
+        var parts = new string[value.Count];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            var item = value[i];
+            parts[i] = item.TryGetDouble(out var number)
+                ? number.ToString("R", System.Globalization.CultureInfo.InvariantCulture)
+                : QueryFixture.Render(NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence.Create(item));
+        }
+
+        return string.Join(" ", parts);
     }
 
     /// <summary>The location hint of a library namespace.</summary>

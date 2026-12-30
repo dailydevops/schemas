@@ -18,6 +18,7 @@ using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Prolog.Setters;
 using NetEvolve.Schemas.XQuery.Prolog.Types;
+using NetEvolve.Schemas.XQuery.Prolog.Types.Records;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Registration;
 
@@ -71,10 +72,12 @@ internal static class XQueryParser
                 bindTypes: CompleteTypes(applied.StaticContext)
             );
             DecimalFormatTable.Assign(applied.Settings.DecimalFormats, variables, functions);
+            CheckConstructors(applied.StaticContext, functions);
             var moduleContext = applied.StaticContext;
-            if (functions is not null)
+            var resolver = RecordConstructorResolver.Wrap(DeclaredTypes.Of(moduleContext), functions);
+            if (resolver is not null)
             {
-                moduleContext = moduleContext.ToBuilder().WithFunctionResolver(functions).Build();
+                moduleContext = moduleContext.ToBuilder().WithFunctionResolver(resolver).Build();
                 DirectConstructorSettings.Copy(applied.StaticContext, moduleContext);
             }
 
@@ -197,6 +200,7 @@ internal static class XQueryParser
                 bindTypes: CompleteTypes(applied.StaticContext)
             );
             DecimalFormatTable.Assign(applied.Settings.DecimalFormats, variables, functions);
+            CheckConstructors(applied.StaticContext, functions);
             module = new XQueryLibraryModule(
                 text,
                 location,
@@ -234,6 +238,15 @@ internal static class XQueryParser
         table.Link([]);
         table.Check();
         return true;
+    }
+
+    // A record type declares constructor functions, which may not overlap the functions of the module; a module that imports another checks this at the link.
+    private static void CheckConstructors(XPathStaticContext context, UserFunctions? functions)
+    {
+        if (DeclaredTypes.Of(context) is { HasImports: false } table)
+        {
+            table.CheckConstructors(functions);
+        }
     }
 
     // The base URI of a module is its location when that is an absolute URI.

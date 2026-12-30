@@ -8,6 +8,12 @@ internal static class TypeErrorCodes
     /// <summary>XQST0045: the name of a declared type is in a namespace that the language reserves.</summary>
     public const string ReservedNamespace = "XQST0045";
 
+    /// <summary>XQST0021: a labeled record type has two fields of one name.</summary>
+    public const string DuplicateField = "XQST0021";
+
+    /// <summary>XQST0155: a labeled record type extends something that is no labeled record type or itself, or redeclares a fixed field with a type that is no subtype.</summary>
+    public const string BadBase = "XQST0155";
+
     /// <summary>XQST0048: a public type of a library module is not in the target namespace of the module.</summary>
     public const string OutsideTargetNamespace = "XQST0048";
 

@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
+using NetEvolve.Schemas.XQuery.Prolog.Types;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -72,6 +73,9 @@ internal static class XQueryCompiler
             {
                 globals = GlobalVariables.Compile(module.Variables, query, module.StaticContext, registry);
                 module.Functions?.CompileBodies(module.Variables, query, module.StaticContext, registry);
+                DeclaredTypes
+                    .Of(module.StaticContext)
+                    ?.CompileExpressions(module.Variables, query, module.StaticContext, registry);
                 GlobalVariables.CheckCycles(module.Variables, module.StaticContext);
                 hostScope = module.Functions;
             }

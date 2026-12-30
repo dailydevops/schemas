@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XQuery.Modules;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
+using NetEvolve.Schemas.XQuery.Prolog.Types;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -65,6 +66,12 @@ internal sealed class ModuleUnit
 
     /// <summary>Gets the declarations of the prolog, <see langword="null"/> for a module that is not parsed from text.</summary>
     public IReadOnlyList<PrologDeclaration>? Prolog { get; }
+
+    /// <summary>
+    /// Gets the type table of the module, <see langword="null"/> when it has none. Only a module parsed from text owns one: the root of a dynamic load stands for the
+    /// caller, whose context may carry the table of another module.
+    /// </summary>
+    public DeclaredTypes? Types => Prolog is null ? null : DeclaredTypes.Of(Context);
 
     /// <summary>Gets the length of the shortest chain of imports from the main module.</summary>
     public int Depth { get; }

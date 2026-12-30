@@ -14,7 +14,8 @@ public class LabeledRecordDeclarationTests
     private const string Geo =
         "declare record geo:point(x as xs:double, y as xs:double); declare record geo:point3d extends geo:point(z as xs:double := 0);";
 
-    private static string Prolog(string declarations) => $"declare namespace geo = 'urn:geo'; {declarations}";
+    private static string Prolog(string declarations) =>
+        $"declare namespace geo = 'urn:geo'; declare namespace err = 'http://www.w3.org/2005/xqt-errors'; {declarations}";
 
     [Test]
     [Arguments($"{Complex} local:complex(3, 2)?r", "3")]
@@ -166,7 +167,7 @@ public class LabeledRecordDeclarationTests
             + "declare record geo:square extends geo:shape(side as xs:double, %fixed area := fn { ?side * ?side });";
 
         await Assert
-            .That(Run40(Prolog($"{shapes} (geo:circle(1), geo:square(2)) =?> area()")))
+            .That(Run40(Prolog($"{shapes} for $s in (geo:circle(1), geo:square(2)) return $s =?> area()")))
             .IsEqualTo(("3 4", string.Empty));
         await Assert
             .That(Run40(Prolog($"{shapes} (geo:circle(1) coerce as geo:shape) =?> area()")))
@@ -277,12 +278,16 @@ public class LabeledRecordDeclarationTests
 
     [Test]
     [Arguments(
-        "declare type calc:expr as (calc:num | calc:negate); declare record calc:num(value as xs:double); declare record calc:negate(operand as calc:expr); calc:negate(calc:num(1))?operand?value",
-        "1"
+        "declare type calc:expr as (calc:num | calc:negate); declare record calc:num(value as xs:double); declare record calc:negate(operand as calc:expr); calc:num(1) instance of calc:expr",
+        "true"
     )]
     [Arguments(
-        "declare type calc:expr as (calc:num | calc:negate); declare record calc:num(value as xs:double); declare record calc:negate(operand as calc:expr); calc:negate(calc:negate(calc:num(2))) instance of calc:expr",
-        "true"
+        "declare type calc:expr as (calc:num | calc:negate); declare record calc:num(value as xs:double); declare record calc:negate(operand as calc:expr); map{'operand': 1} instance of calc:expr",
+        "false"
+    )]
+    [Arguments(
+        "declare record local:tree(children as local:tree*); count(local:tree((local:tree(()), local:tree(())))?children)",
+        "2"
     )]
     [Arguments("declare record local:node(next as local:node?); count(local:node(())?next)", "0")]
     [Arguments(

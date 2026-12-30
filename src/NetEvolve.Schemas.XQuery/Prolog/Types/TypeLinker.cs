@@ -18,12 +18,12 @@ internal static class TypeLinker
     {
         foreach (var unit in units)
         {
-            if (DeclaredTypes.Of(unit.Context) is { HasImports: true } table)
+            if (unit.Types is { HasImports: true } table)
             {
                 var imported = new List<DeclaredTypes>(unit.Imported.Count);
                 foreach (var other in unit.Imported)
                 {
-                    if (DeclaredTypes.Of(other.Context) is { } otherTable)
+                    if (other.Types is { } otherTable)
                     {
                         imported.Add(otherTable);
                     }
@@ -35,7 +35,7 @@ internal static class TypeLinker
 
         foreach (var unit in units)
         {
-            if (DeclaredTypes.Of(unit.Context) is { HasImports: true } table)
+            if (unit.Types is { HasImports: true } table)
             {
                 table.Check();
             }
@@ -43,9 +43,10 @@ internal static class TypeLinker
 
         foreach (var unit in units)
         {
-            if (DeclaredTypes.Of(unit.Context) is { HasImports: true } && unit.Prolog is { } prolog)
+            if (unit.Types is { HasImports: true } table && unit.Prolog is { } prolog)
             {
                 unit.Functions = UserFunctions.Redeclare(unit.Functions, prolog, unit.Context, unit.TargetNamespace);
+                table.CheckConstructors(unit.Functions);
             }
         }
     }
