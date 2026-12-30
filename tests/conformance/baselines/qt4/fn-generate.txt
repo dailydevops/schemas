@@ -1,7 +1,3 @@
-fn-generate/generate-01
 fn-generate/generate-02
 fn-generate/generate-03
-fn-generate/generate-04
-fn-generate/generate-05
 fn-generate/generate-06
-fn-generate/generate-07

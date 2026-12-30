@@ -205,6 +205,8 @@ internal sealed class Qt3Engine : IQt3Engine
 
         using var context = new XPathEvaluationContext
         {
+            // The cases of fn:generate that a consumer reads without an end would otherwise keep millions of growing states in memory.
+            WorkBudget = testCase.TestSet == "fn-generate" ? new XPathWorkBudget(200_000) : null,
             // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
             AllowExternalEntities = true,
             // A case that names a default language gets it as the default language of the dynamic context.

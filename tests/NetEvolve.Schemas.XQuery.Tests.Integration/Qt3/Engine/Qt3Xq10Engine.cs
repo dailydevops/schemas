@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
@@ -156,6 +157,8 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         var servesSuiteDocuments = _level == XQueryVersion.V40 && testCase.TestSet is "fn-doc" or "fn-doc-available";
         using var context = new XPathEvaluationContext
         {
+            // The cases of fn:generate that a consumer reads without an end would otherwise keep millions of growing states in memory.
+            WorkBudget = testCase.TestSet == "fn-generate" ? new XPathWorkBudget(200_000) : null,
             // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
             AllowExternalEntities = true,
             ResourceResolver = new Qt3SourceResolver(

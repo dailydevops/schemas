@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Sequences;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -66,6 +67,7 @@ internal static class Registration
         builder.Add(new SliceFunction());
         builder.Add(new AtomicEqualFunction());
         builder.Add(new DuplicateValuesFunction());
+        builder.Add(new GenerateFunction());
         builder.Add(new SubsequenceMatchFunction(SubsequenceMatchFunction.Mode.Start));
         builder.Add(new SubsequenceMatchFunction(SubsequenceMatchFunction.Mode.End));
         builder.Add(new SubsequenceMatchFunction(SubsequenceMatchFunction.Mode.Contains));
@@ -98,6 +100,8 @@ internal static class Registration
         builder.Declare("slice", "item()*");
         builder.Declare("atomic-equal", "xs:boolean");
         builder.Declare("duplicate-values", "xs:anyAtomicType*");
+        builder.Declare("generate", "item()*");
+        builder.DeclareParameter("generate", 1, "function(item(), xs:integer) as item()?", XPathVersionMask.V40);
         builder.Declare("starts-with-subsequence", "xs:boolean");
         builder.Declare("ends-with-subsequence", "xs:boolean");
         builder.Declare("contains-subsequence", "xs:boolean");
