@@ -6,6 +6,5 @@ prod-TryCatchExpr/try-catch-err-code-variable-5
 prod-TryCatchExpr/try-catch-err-code-variable-6
 prod-TryCatchExpr/try-catch-err-code-variable-9
 prod-TryCatchExpr/try-catch-fn-error-8
-prod-TryCatchExpr/try-catch-variable-binding-outside-4
 prod-TryCatchExpr/try-catch-variable-binding-outside-5
 prod-TryCatchExpr/try-catch-variable-binding-outside-6
