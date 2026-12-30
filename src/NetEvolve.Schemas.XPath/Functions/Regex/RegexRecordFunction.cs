@@ -13,12 +13,11 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary>
 /// <c>fn:regex($pattern as xs:string, $flags as xs:string? := "") as fn:compiled-regex-record</c> (Functions and Operators 4.0,
 /// qt4cg/qtspecs commit f0c99407, 2026-12-15): it compiles the pattern and the flags once and returns a map with the fields <c>pattern</c>,
-/// <c>flags</c>, <c>matches</c>, <c>tokenize</c>, <c>replace</c>, and <c>analyze-string</c>. The last four are function items that run
-/// <c>fn:matches</c>, <c>fn:tokenize</c>, <c>fn:replace</c>, and <c>fn:analyze-string</c> over the compiled pattern. It exists in XPath 4.0 only.
+/// <c>flags</c>, <c>matches</c>, <c>tokenize</c>, <c>replace</c>, <c>analyze-string</c>, and <c>matching-segments</c>. The last five are function items that run
+/// <c>fn:matches</c>, <c>fn:tokenize</c>, <c>fn:replace</c>, <c>fn:analyze-string</c>, and <c>fn:matching-segments</c> over the compiled pattern. It exists in XPath 4.0 only.
 /// </summary>
 /// <remarks>
-/// The result is an ordinary map: it has no item kind of its own. Limitations: the field <c>matching-segments</c> is absent, because
-/// <c>fn:matching-segments</c> is not implemented; the field <c>replace</c> takes a replacement string only, because <c>fn:replace</c> of this
+/// The result is an ordinary map: it has no item kind of its own. Limitations: the field <c>replace</c> takes a replacement string only, because <c>fn:replace</c> of this
 /// library has no replacement function.
 /// </remarks>
 internal sealed class RegexRecordFunction : RegexFunction
@@ -31,6 +30,7 @@ internal sealed class RegexRecordFunction : RegexFunction
     private readonly TokenizeFunction _tokenize;
     private readonly ReplaceFunction _replace;
     private readonly AnalyzeStringFunction _analyze;
+    private readonly MatchingSegmentsFunction _segments;
 
     /// <summary>Initializes a new instance of the <see cref="RegexRecordFunction"/> class.</summary>
     /// <param name="cache">The cache of the compiled patterns.</param>
@@ -42,6 +42,7 @@ internal sealed class RegexRecordFunction : RegexFunction
         _tokenize = new TokenizeFunction(cache, XPathVersionMask.V40);
         _replace = new ReplaceFunction(cache, XPathVersionMask.V40);
         _analyze = new AnalyzeStringFunction(cache);
+        _segments = new MatchingSegmentsFunction(cache);
     }
 
     /// <inheritdoc />
@@ -66,6 +67,7 @@ internal sealed class RegexRecordFunction : RegexFunction
             .Put(XdmItem.FromString("tokenize"), Item(1, "xs:string*", Kind.Tokenize))
             .Put(XdmItem.FromString("replace"), Item(2, "xs:string", Kind.Replace))
             .Put(XdmItem.FromString("analyze-string"), Item(1, AnalyzeResult, Kind.Analyze))
+            .Put(XdmItem.FromString("matching-segments"), Item(1, "map(xs:string, item()*)*", Kind.Segments))
             .ToSequence();
         return XPathEvaluationStatus.Ok;
     }
@@ -76,6 +78,7 @@ internal sealed class RegexRecordFunction : RegexFunction
         Tokenize,
         Replace,
         Analyze,
+        Segments,
     }
 
     private sealed class Field : XdmFunction
@@ -129,6 +132,8 @@ internal sealed class RegexRecordFunction : RegexFunction
                         [arguments[0], _pattern, arguments[1], _flags],
                         _operations
                     );
+                case Kind.Segments:
+                    return _owner._segments.CallBound(context, [arguments[0], _pattern, _flags], _operations);
                 default:
                     return _owner._analyze.CallOwned(context, [arguments[0], _pattern, _flags]);
             }

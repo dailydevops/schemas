@@ -1,5 +1,4 @@
 app-Demos/calculator
-app-Demos/diff-markup
 app-Demos/fun-babel
 app-Demos/fun-dense
 app-Demos/fun-functions
