@@ -155,6 +155,28 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 ? XPathParameterType.FromSequenceType(returnType, context)
                 : null;
 
+            // The optional parameters follow the required ones; the draft allows an optional parameter before a required one, which a call can
+            // reach only by keywords, and the issue asks for a static error, which is the syntax error here because the draft names no code for it.
+            var required = parameterNames.Length;
+            for (var i = 0; i < parameterNames.Length; i++)
+            {
+                if (function.Parameters[i].IsRequired)
+                {
+                    if (required < i)
+                    {
+                        throw XPathErrors.Exception(
+                            XPathErrorCodes.XPST0003,
+                            function.Parameters[i].Name.Location.Offset,
+                            function.Parameters[i].Name.Location.Length
+                        );
+                    }
+                }
+                else if (required == parameterNames.Length)
+                {
+                    required = i;
+                }
+            }
+
             byName ??= [];
             if (!byName.TryGetValue(name, out var same))
             {
@@ -162,44 +184,58 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 byName.Add(name, same);
             }
 
-            foreach (var other in same)
+            // The arity ranges of the functions of one name must not overlap (XQuery 4.0 draft, "Function Declaration"); the declaration registers
+            // one function for each arity of its range, so the overlap is a declared arity.
+            var shared = new UserFunctionBody();
+            for (var arity = required; arity <= parameterNames.Length; arity++)
             {
-                if (other.MinArity == parameterNames.Length)
+                foreach (var other in same)
                 {
-                    throw XQueryErrors.CreateException(
-                        "XQST0034",
-                        $"The function '{function.LocalName}' with {parameterNames.Length} parameters is declared twice.",
-                        function.NameSpan.Offset,
-                        function.NameSpan.Length
-                    );
+                    if (other.MinArity == arity)
+                    {
+                        throw XQueryErrors.CreateException(
+                            "XQST0034",
+                            $"The function '{function.LocalName}' with {arity} parameters is declared twice.",
+                            function.NameSpan.Offset,
+                            function.NameSpan.Length
+                        );
+                    }
                 }
             }
 
-            var declared = new UserFunction(function, name, parameterNames, parameterTypes, result, variablesBefore)
+            for (var arity = required; arity <= parameterNames.Length; arity++)
             {
-                IsPrivate = isPrivate,
-            };
-
-            // The signature of a function item of this function (XQuery 3.0, section 3.1.7) is the declared one, so that a function test matches it.
-            for (var i = 0; i < parameterNames.Length; i++)
-            {
-                if (function.Parameters[i].Type is { } parameterType)
+                var declared = new UserFunction(
+                    function,
+                    name,
+                    parameterNames,
+                    parameterTypes,
+                    result,
+                    variablesBefore,
+                    arity,
+                    shared
+                )
                 {
-                    declared.DeclareParameter(i, SequenceTypeInfo.Bind(parameterType, context));
+                    IsPrivate = isPrivate,
+                };
+
+                // The signature of a function item of this function (XQuery 3.0, section 3.1.7) is the declared one, so that a function test matches it.
+                for (var i = 0; i < arity; i++)
+                {
+                    if (function.Parameters[i].Type is { } parameterType)
+                    {
+                        declared.DeclareParameter(i, SequenceTypeInfo.Bind(parameterType, context));
+                    }
                 }
-            }
 
-            if (function.ReturnType is { } resultType)
-            {
-                declared.DeclareResult(
-                    parameterNames.Length,
-                    parameterNames.Length,
-                    SequenceTypeInfo.Bind(resultType, context)
-                );
-            }
+                if (function.ReturnType is { } resultType)
+                {
+                    declared.DeclareResult(arity, arity, SequenceTypeInfo.Bind(resultType, context));
+                }
 
-            same.Add(declared);
-            (functions ??= []).Add(declared);
+                same.Add(declared);
+                (functions ??= []).Add(declared);
+            }
         }
 
         return functions is null ? null : new UserFunctions(functions, byName!);
@@ -232,13 +268,14 @@ internal sealed class UserFunctions : IXPathFunctionResolver
         _hostVariables = hostVariables ?? HostVariableNames(context);
         foreach (var function in Functions)
         {
-            if (function.Declaration.Body is not { } body)
+            // The functions of one declaration share the body and the defaults, which are compiled once.
+            if (function.Declaration.Body is not { } body || function.Body.Expression is not null)
             {
                 continue;
             }
 
             // The body sees the variables of the host, the global variables declared in front of the function, and its own parameters, which hide a
-            // variable of the same name.
+            // variable of the same name. A default value sees the same, without the parameters: its static context is the one of the declaration.
             var builder = context.ToBuilder();
             for (var i = 0; i < _hostVariables.Length; i++)
             {
@@ -262,6 +299,32 @@ internal sealed class UserFunctions : IXPathFunctionResolver
             for (var i = 0; i < visible && i < variables.Count; i++)
             {
                 _ = builder.WithVariable(variables[i].Name, variables[i].Slot);
+            }
+
+            var defaultContext = function.Declaration.HasDefaults ? builder.Build() : null;
+            if (defaultContext is not null)
+            {
+                DirectConstructorSettings.Copy(context, defaultContext);
+                var parameters = function.Declaration.Parameters;
+                var defaults = new XPathExpression?[parameters.Count];
+                for (var i = 0; i < defaults.Length; i++)
+                {
+                    if (parameters[i].Default is not { } value)
+                    {
+                        continue;
+                    }
+
+                    // A default is not in tail position of the function: a pending call would escape into the binding of the parameter.
+                    var compiledDefault = HostCompilation.TryCompile(value, source, defaultContext, registry);
+                    if (!compiledDefault.Success)
+                    {
+                        throw new XPathException(compiledDefault.Diagnostic);
+                    }
+
+                    defaults[i] = compiledDefault.Expression;
+                }
+
+                function.Body.Defaults = defaults;
             }
 
             foreach (var parameter in function.ParameterNames)

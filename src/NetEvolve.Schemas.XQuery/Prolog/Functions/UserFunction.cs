@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XQuery.Prolog.Functions;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -17,31 +18,108 @@ using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 internal sealed class UserFunction : XPathFunction
 {
     private readonly XPathQName[] _parameterNames;
+    private readonly XPathParameterType[] _parameterTypes;
     private readonly XPathParameterType? _result;
     private readonly UserFunctionBody _body;
+    private readonly int _tableArity;
+    private readonly ulong _skipped;
+    private KeywordParameter[]? _keywordParameters;
 
     /// <summary>Initializes a new instance of the <see cref="UserFunction"/> class.</summary>
     /// <param name="declaration">The declaration.</param>
     /// <param name="name">The expanded name.</param>
-    /// <param name="parameterNames">The expanded names of the parameters.</param>
-    /// <param name="parameterTypes">The parameter types, one per parameter.</param>
+    /// <param name="parameterNames">The expanded names of all declared parameters.</param>
+    /// <param name="parameterTypes">The types of all declared parameters, one per parameter.</param>
     /// <param name="result">The result type, <see langword="null"/> for <c>item()*</c>.</param>
     /// <param name="variablesBefore">The number of global variables declared in front of the function, which the body sees.</param>
+    /// <param name="arity">
+    /// The number of arguments of this function, from the number of required parameters up to the number of all parameters; a parameter beyond
+    /// it takes its default value (XQuery 4.0 draft, "Function Declaration"). The declaration registers one function for each accepted arity.
+    /// </param>
+    /// <param name="body">The holder of the compiled body, which the functions of one declaration share.</param>
     public UserFunction(
         FunctionDeclaration declaration,
         XPathQName name,
         XPathQName[] parameterNames,
         XPathParameterType[] parameterTypes,
         XPathParameterType? result,
-        int variablesBefore
+        int variablesBefore,
+        int arity,
+        UserFunctionBody body
     )
-        : base(name, parameterNames.Length, parameterNames.Length, parameterTypes)
+        : base(name, arity, arity, Prefix(parameterTypes, arity, 0))
     {
         Declaration = declaration;
         VariablesBefore = variablesBefore;
         _parameterNames = parameterNames;
+        _parameterTypes = parameterTypes;
         _result = result;
-        _body = new UserFunctionBody();
+        _body = body;
+        _tableArity = arity;
+    }
+
+    // A keyword call: it takes the arguments of the parameters below the arity that it reaches and that it does not skip.
+    private UserFunction(UserFunction origin, int arity, ulong skipped)
+        : base(
+            origin.Name,
+            arity - Count(skipped),
+            arity - Count(skipped),
+            Prefix(origin._parameterTypes, arity, skipped)
+        )
+    {
+        Declaration = origin.Declaration;
+        VariablesBefore = origin.VariablesBefore;
+        _parameterNames = origin._parameterNames;
+        _parameterTypes = origin._parameterTypes;
+        _result = origin._result;
+        _body = origin._body;
+        _tableArity = arity;
+        _skipped = skipped;
+        _keywordParameters = origin._keywordParameters;
+    }
+
+    // The types of the parameters that the call supplies, in order: the base class converts its arguments by position.
+    private static XPathParameterType[] Prefix(XPathParameterType[] types, int arity, ulong skipped)
+    {
+        var supplied = new XPathParameterType[arity - Count(skipped)];
+        var next = 0;
+        for (var i = 0; i < arity; i++)
+        {
+            if ((skipped & (1UL << i)) == 0)
+            {
+                supplied[next++] = types[i];
+            }
+        }
+
+        return supplied;
+    }
+
+    private static int Count(ulong bits)
+    {
+        var count = 0;
+        for (; bits != 0; bits &= bits - 1)
+        {
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <inheritdoc/>
+    internal override IReadOnlyList<KeywordParameter>? KeywordParameters => _keywordParameters ??= Describe();
+
+    /// <inheritdoc/>
+    internal override XPathFunction BindKeywordCall(int arity, ulong skipped) => new UserFunction(this, arity, skipped);
+
+    private KeywordParameter[] Describe()
+    {
+        var parameters = new KeywordParameter[_parameterNames.Length];
+        for (var i = 0; i < parameters.Length; i++)
+        {
+            parameters[i] = new KeywordParameter(_parameterNames[i], Declaration.Parameters[i].IsRequired);
+        }
+
+        return parameters;
     }
 
     /// <summary>Gets the declaration.</summary>
@@ -97,6 +175,7 @@ internal sealed class UserFunction : XPathFunction
             // counts toward the call depth, so endless recursion ends as before; only the frame cost of the finished caller is released.
             while (true)
             {
+                // The first body takes the default values with the focus of the call; a body that a tail call started has none, as the body that called it.
                 var value = function.EvaluateBody(context, arguments, frameDepth);
                 if (context.TailCall is not { } next)
                 {
@@ -145,6 +224,12 @@ internal sealed class UserFunction : XPathFunction
         using var formats = DecimalFormatScope.Enter(context, _body.Formats);
         var variables = context.Variables;
         var count = _parameterNames.Length;
+        if (_tableArity != count || _skipped != 0)
+        {
+            arguments = WithDefaults(context, arguments, frameDepth, span);
+            context.FrameDepth = frameDepth + 1L + expression.Compiled.Depth;
+        }
+
         var previous = count == 0 ? [] : new XdmSequence[count];
         var shadowed = count == 0 ? [] : new bool[count];
         var bound = 0;
@@ -175,5 +260,43 @@ internal sealed class UserFunction : XPathFunction
                 }
             }
         }
+    }
+
+    // A parameter that the call leaves out takes the value of its default expression, evaluated per call with the focus of the call and in the static
+    // context of the declaration, so the earlier parameters are not in scope (XQuery 4.0 draft, "Function Declaration"). The value is converted to the type
+    // of the parameter like an argument. A default counts toward the frame bound and runs under the limits of the context like any nested evaluation.
+    private XdmSequence[] WithDefaults(
+        XPathEvaluationContext context,
+        ReadOnlySpan<XdmSequence> arguments,
+        long frameDepth,
+        SourceSpan span
+    )
+    {
+        var defaults = _body.Defaults;
+        var values = new XdmSequence[_parameterNames.Length];
+        var next = 0;
+        for (var i = 0; i < values.Length; i++)
+        {
+            if (i < _tableArity && (_skipped & (1UL << i)) == 0)
+            {
+                values[i] = arguments[next++];
+                continue;
+            }
+
+            // A required parameter is never left out: the static call binding rejects such a call.
+            var expression = defaults?[i]
+                ?? throw XPathErrors.Exception(XPathErrorCodes.XPST0017, span.Offset, span.Length);
+            context.FrameDepth = frameDepth + 1L + expression.Compiled.Depth;
+            context.Limits.ThrowIfTooManyFrames(context.FrameDepth, span);
+            values[i] = FunctionConversion.Convert(
+                expression.Evaluate(context),
+                _parameterTypes[i],
+                context.Annotations,
+                context.Limits,
+                context
+            );
+        }
+
+        return values;
     }
 }

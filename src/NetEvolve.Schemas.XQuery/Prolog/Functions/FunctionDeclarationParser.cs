@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Prolog.Annotations;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
@@ -12,7 +13,7 @@ using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
-/// Parses <c>declare function</c>: <c>QName "(" ParamList? ")" ("as" SequenceType)? (EnclosedExpr | "external") Separator</c>. The prolog cursor reads
+/// Parses <c>declare function</c>: <c>QName "(" ParamListWithDefaults? ")" ("as" SequenceType)? (EnclosedExpr | "external") Separator</c>. The prolog cursor reads
 /// the keywords, the name, and the separator, so that a reserved word is a valid function name; the XPath parser reads the parameters, the types, and the
 /// body, which holds the nodes of the registered features.
 /// </summary>
@@ -62,7 +63,14 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
                     type = parser.ParseSequenceTypeHost();
                 }
 
-                parameters.Add(new FunctionParameter(name, type));
+                // A default value belongs to the XQuery 4.0 draft; the lower levels keep their syntax error at the colon.
+                Expression? defaultValue = null;
+                if (cursor.Level >= XQueryVersion.V40 && TakeAssign(ref parser))
+                {
+                    defaultValue = parser.ParseNestedExprSingle();
+                }
+
+                parameters.Add(new FunctionParameter(name, type, defaultValue));
                 if (parser.Current.Kind != XPathTokenKind.Comma)
                 {
                     break;
@@ -124,6 +132,25 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
     {
         var offset = parser.Current.Span.Offset;
         return parser.Current.Span.Length == 1 && offset < parser.Text.Length && parser.Text[offset] == brace;
+    }
+
+    // The XPath lexer reads ":=" as an error token at the colon or as a token of its own, so the text decides, as in declare variable.
+    private static bool TakeAssign(ref ExpressionParser parser)
+    {
+        var token = parser.Current;
+        var offset = token.Span.Offset;
+        if (
+            token.Kind is not (XPathTokenKind.Error or XPathTokenKind.ColonEqual)
+            || offset + 1 >= parser.Text.Length
+            || parser.Text[offset] != ':'
+            || parser.Text[offset + 1] != '='
+        )
+        {
+            return false;
+        }
+
+        parser.ResumeAt(offset + 2);
+        return true;
     }
 
     private static bool TakeWord(ref ExpressionParser parser, string word)
