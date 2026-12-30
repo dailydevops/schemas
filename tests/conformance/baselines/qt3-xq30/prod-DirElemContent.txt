@@ -1,5 +1,2 @@
 prod-DirElemContent/Constr-cont-constrmod-10
 prod-DirElemContent/Constr-cont-constrmod-9
-prod-DirElemContent/Constr-cont-nsmode-10
-prod-DirElemContent/Constr-cont-nsmode-7
-prod-DirElemContent/Constr-cont-nsmode-8
