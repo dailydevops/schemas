@@ -247,6 +247,10 @@ Contributions are welcome! Please read the [Contributing Guidelines](https://git
 - **Issues**: Report bugs or request features on [GitHub Issues](https://github.com/dailydevops/schemas/issues)
 - **Documentation**: Read the full documentation at [https://github.com/dailydevops/schemas](https://github.com/dailydevops/schemas)
 
+## Further reading
+
+- [Manage NuGet Packages Centrally](https://daily-devops.net/posts/manage-nuget-packages-centrally/): keep the versions of related packages aligned with Directory.Packages.props
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](https://github.com/dailydevops/schemas/blob/main/LICENSE) file for details.
