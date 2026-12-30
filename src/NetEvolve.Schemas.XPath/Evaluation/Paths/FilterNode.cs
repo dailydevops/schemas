@@ -10,7 +10,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// The executable form of a filter expression (XPath 2.0, 3.3.2): the primary expression, then each predicate keeps the items it
 /// selects. The items keep the order of the primary expression; nothing is sorted.
 /// </summary>
-internal sealed class FilterNode : ExecutableNode, IOrderedNodeSequence
+internal class FilterNode : ExecutableNode, IOrderedNodeSequence
 {
     private readonly ExecutableNode _primary;
     private readonly ExecutableNode[] _predicates;
@@ -29,6 +29,12 @@ internal sealed class FilterNode : ExecutableNode, IOrderedNodeSequence
         _predicates = predicates;
         _cutoff = cutoff;
     }
+
+    /// <summary>
+    /// Gets a value indicating whether a predicate that gives a sequence of numbers selects the items at those positions (XPath 4.0); the filter of XPath 4.0
+    /// is a <see cref="NumericSequenceFilterNode"/>, so the node of the other versions keeps its layout.
+    /// </summary>
+    internal virtual bool SelectsByNumericSequence() => false;
 
     /// <summary>Gets the primary expression.</summary>
     public ExecutableNode Primary => _primary;
@@ -71,7 +77,7 @@ internal sealed class FilterNode : ExecutableNode, IOrderedNodeSequence
                 _cutoff?.Apply(ref items);
             }
 
-            PredicateFilter.Apply(context, _predicates, ref items);
+            PredicateFilter.Apply(context, _predicates, ref items, SelectsByNumericSequence());
             return items.ToSequence();
         }
         finally
