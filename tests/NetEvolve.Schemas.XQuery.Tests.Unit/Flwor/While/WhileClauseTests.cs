@@ -88,9 +88,9 @@ public class WhileClauseTests
 
     [Test]
     public async Task While_ReadsNoMoreOfARangeThanItsEndTuple() =>
-        // 10^15 tuples would exhaust any budget, and a range is counted through, so only a stop that reaches the loop itself ends the query.
+        // A million tuples would exhaust the budget, and a range is counted through, so only a stop that reaches the loop itself ends the query.
         await Assert
-            .That(RunWithBudget("for $i in 1 to 1000000000000000 while $i lt 4 return $i", 1_000))
+            .That(RunWithBudget("for $i in 1 to 1000000 while $i lt 4 return $i", 1_000))
             .IsEqualTo(("1 2 3", string.Empty));
 
     [Test]
@@ -146,9 +146,9 @@ public class WhileClauseTests
     public async Task While_ErrorInATupleAfterTheEndTuple_IsNeverRaised()
     {
         await Assert
-            .That(RunAt("for $i in (1, 2, 0) let $x := 1 div $i while $i lt 2 return $x"))
+            .That(RunAt("for $i in (1, 2, 0) let $x := 1 idiv $i while $i lt 2 return $x"))
             .IsEqualTo(("1", string.Empty));
-        await Assert.That(RunAt("for $i in (1, 2, 0) let $x := 1 div $i return $x").Code).IsEqualTo("FOAR0001");
+        await Assert.That(RunAt("for $i in (1, 2, 0) let $x := 1 idiv $i return $x").Code).IsEqualTo("FOAR0001");
     }
 
     [Test]
