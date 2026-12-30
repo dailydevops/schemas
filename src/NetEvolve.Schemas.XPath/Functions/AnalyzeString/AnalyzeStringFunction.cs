@@ -94,7 +94,7 @@ internal sealed class AnalyzeStringFunction : RegexFunction
         AnalyzeStringAnnotationSource.Register(document.Tree!);
 
         // Leaves the fast paths of the untyped source for this context; a host typed document keeps its precedence.
-        if (ReferenceEquals(invocation.Context.Annotations, UntypedAnnotationSource.Instance))
+        if (ReferenceEquals(invocation.Context.UnvalidatedAnnotations, UntypedAnnotationSource.Instance))
         {
             invocation.Context.Annotations = AnalyzeStringAnnotationSource.Instance;
         }

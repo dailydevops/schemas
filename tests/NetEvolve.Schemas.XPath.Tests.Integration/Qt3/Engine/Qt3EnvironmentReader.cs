@@ -116,7 +116,9 @@ internal static class Qt3EnvironmentReader
             {
                 sources.Add(
                     new Qt3Source(
-                        (string?)source.Attribute("role") ?? ".",
+                        // A source without a role is the context item, unless it has a uri: then it is only a resource that fn:doc serves.
+                        (string?)source.Attribute("role")
+                            ?? (source.Attribute("uri") is null ? "." : string.Empty),
                         Path.GetFullPath(Path.Combine(directory, file)),
                         (string?)source.Attribute("uri"),
                         (string?)source.Attribute("validation")

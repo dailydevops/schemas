@@ -131,6 +131,10 @@ internal static class XPathErrorCodes
         "The XML parser does not support the requested options of fn:parse-xml."
     );
     internal static readonly XPathErrorCode FODC0014 = Define("FODC0014", "The document is not valid.");
+    internal static readonly XPathErrorCode FODC0015 = Define(
+        "FODC0015",
+        "No valid and consistent schema can be assembled for fn:xsd-validator."
+    );
     internal static readonly XPathErrorCode FODC0016 = Define(
         "FODC0016",
         "An external resource is required, but external access is not trusted."
