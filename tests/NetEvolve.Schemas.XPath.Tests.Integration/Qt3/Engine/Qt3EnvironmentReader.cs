@@ -29,7 +29,7 @@ internal static class Qt3EnvironmentReader
         var parameters = new List<Qt3Param>();
         foreach (var parameter in environment.Elements(Ns + "param"))
         {
-            parameters.Add(new Qt3Param((string)parameter.Attribute("name")!, (string?)parameter.Attribute("select")));
+            parameters.Add(new Qt3Param(ExpandName(parameter)!, (string?)parameter.Attribute("select")));
         }
 
         var namespaces = new List<Qt3Namespace>();
