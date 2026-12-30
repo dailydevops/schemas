@@ -3,13 +3,15 @@ namespace NetEvolve.Schemas.XQuery.Prolog.ContextItem;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
-/// Parses <c>declare context item</c>: <c>"declare" "context" "item" ("as" ItemType)? ((":=" ExprSingle) | ("external" (":=" ExprSingle)?)) Separator</c>. The prolog
+/// Parses <c>declare context item</c> and, from XQuery 4.0 on, <c>declare context value</c>:
+/// <c>"declare" "context" (("item" ("as" ItemType)?) | ("value" ("as" SequenceType)?)) ((":=" ExprSingle) | ("external" (":=" ExprSingle)?)) Separator</c>. The prolog
 /// cursor reads the keywords and the separator; the XPath parser reads the type and the expression.
 /// </summary>
 internal sealed class ContextItemDeclarationParser : IPrologDeclarationParser
@@ -20,7 +22,14 @@ internal sealed class ContextItemDeclarationParser : IPrologDeclarationParser
         declaration = null;
         cursor.SkipBlanks();
         var start = cursor.Position;
-        if (!cursor.TryReadWord("declare") || !cursor.TryReadWord("context") || !cursor.TryReadWord("item"))
+        if (!cursor.TryReadWord("declare") || !cursor.TryReadWord("context"))
+        {
+            return false;
+        }
+
+        // XQuery 4.0 adds "value", which takes any sequence type.
+        var isValue = cursor.Level >= XQueryVersion.V40 && cursor.TryReadWord("value");
+        if (!isValue && !cursor.TryReadWord("item"))
         {
             return false;
         }
@@ -39,7 +48,7 @@ internal sealed class ContextItemDeclarationParser : IPrologDeclarationParser
             type = parser.ParseSequenceTypeHost();
 
             // The type is an ItemType: no occurrence indicator and no empty-sequence().
-            if (type.ItemType is null || type.Occurrence != Occurrence.ExactlyOne)
+            if (!isValue && (type.ItemType is null || type.Occurrence != Occurrence.ExactlyOne))
             {
                 throw parser.Failure();
             }
@@ -62,7 +71,8 @@ internal sealed class ContextItemDeclarationParser : IPrologDeclarationParser
             new SourceSpan(start, cursor.Position - start),
             type,
             initializer,
-            isExternal
+            isExternal,
+            isValue
         );
         return true;
     }
