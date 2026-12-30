@@ -68,6 +68,25 @@ internal static class FlworRegistration
     private static bool StartsClause(ref ExpressionParser parser, string word) =>
         IsWord(ref parser, word) && FollowedByDollar(ref parser);
 
+    // XQuery 3.0 (section 3.10.4): `for` followed by `tumbling window` or `sliding window` starts a window clause, the only form of `for` that has no `$` behind it.
+    internal static bool StartsWindowClause(ref ExpressionParser parser)
+    {
+        if (LanguageLevel.Of(parser.Version) < XQueryVersion.V30 || !IsWord(ref parser, "for"))
+        {
+            return false;
+        }
+
+        var probe = parser;
+        _ = probe.Advance();
+        if (!IsWord(ref probe, "tumbling") && !IsWord(ref probe, "sliding"))
+        {
+            return false;
+        }
+
+        _ = probe.Advance();
+        return IsWord(ref probe, "window");
+    }
+
     // `:=` is not a token of XPath 2.0: it arrives as an error token at the colon, and the equal sign follows it in the text.
     internal static bool TakeAssign(ref ExpressionParser parser)
     {
@@ -107,6 +126,7 @@ internal static class FlworRegistration
             if (
                 !StartsClause(ref parser, "for")
                 && !StartsClause(ref parser, "let")
+                && !StartsWindowClause(ref parser)
                 && !Members.MembersRegistration.StartsStructuredFor(ref parser)
             )
             {
