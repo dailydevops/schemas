@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Xdm.Values;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using NetEvolve.Schemas.XPath.Evaluation.Flow;
 
 /// <summary>A flat sequence of items: never nested, and a singleton equals its item.</summary>
 /// <remarks>
@@ -102,6 +103,9 @@ public readonly struct XdmSequence : IEquatable<XdmSequence>
 
     /// <summary>Determines whether the sequence is a lazy one that nobody has read.</summary>
     internal bool IsUnreadLazy => _many is XdmLazyItems { UnreadSource: not null };
+
+    /// <summary>Determines whether the sequence is the integers of a range expression that nobody has read.</summary>
+    internal bool IsUnreadRange => _many is XdmLazyItems { UnreadSource: RangeItems };
 
     /// <summary>Gets an item.</summary>
     /// <param name="index">The zero-based position.</param>

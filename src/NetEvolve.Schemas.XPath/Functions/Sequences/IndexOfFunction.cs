@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Functions.Sequences;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -42,6 +44,13 @@ internal sealed class IndexOfFunction : SequenceFunction, ICollationAware
 
         var items = invocation.Arguments[0];
         var search = invocation.Arguments[1][0];
+        if (items.IsUnreadLazy)
+        {
+            // The positions are found as the result is read, so a consumer that needs the first ones does not read the rest of an unbounded source (#3390).
+            invocation.Result = XdmSequence.FromLazy(Positions(items, search, invocation.Context, collation));
+            return XPathEvaluationStatus.Ok;
+        }
+
         var count = items.Count;
         var positions = default(XdmItemList);
         try
@@ -66,5 +75,28 @@ internal sealed class IndexOfFunction : SequenceFunction, ICollationAware
         }
 
         return XPathEvaluationStatus.Ok;
+    }
+
+    private IEnumerable<XdmItem> Positions(
+        XdmSequence items,
+        XdmItem search,
+        XPathEvaluationContext context,
+        XPathCollation collation
+    )
+    {
+        long position = 0;
+        using var cursor = items.Open();
+        while (cursor.MoveNext())
+        {
+            position++;
+            var item = cursor.Current;
+            var equal = _xpath4
+                ? Xpath4Comparison.TryCompare(item, search, context, collation, out var order) && order == 0
+                : AtomicEquality.AreEqual(item, search, nanEqual: false, context, collation);
+            if (equal)
+            {
+                yield return XdmItem.FromInteger(position);
+            }
+        }
     }
 }

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -75,6 +76,18 @@ internal static class FunctionConversion
                 XPathAtomization.ThrowIfJNode(in argument);
             }
 
+            // A lazy argument of xs:anyAtomicType* is atomized as it is read, so a function that needs its first items only does not drain an unbounded
+            // source (#3390); nothing converts there, and the integers of a range are atomic already.
+            if (
+                type is { ItemType: XPathItemType.AnyAtomic, Occurrence: Occurrence.ZeroOrMore }
+                && argument.IsUnreadLazy
+            )
+            {
+                return argument.IsUnreadRange
+                    ? argument
+                    : XdmSequence.FromLazy(AtomizeIncrementally(argument, type.RejectsJNode, source, limits));
+            }
+
             var atomic = XPathAtomization.Atomize(argument, source, limits);
             return !MatchesOccurrence(atomic.Count, type.Occurrence)
                     ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
@@ -105,6 +118,30 @@ internal static class FunctionConversion
         }
 
         return argument;
+    }
+
+    private static IEnumerable<XdmItem> AtomizeIncrementally(
+        XdmSequence argument,
+        bool rejectsJNode,
+        IXdmTypeAnnotationSource source,
+        XPathLimits? limits
+    )
+    {
+        using var cursor = argument.Open();
+        while (cursor.MoveNext())
+        {
+            var single = XdmSequence.Create(cursor.Current);
+            if (rejectsJNode)
+            {
+                XPathAtomization.ThrowIfJNode(in single);
+            }
+
+            var atomic = XPathAtomization.Atomize(single, source, limits);
+            for (var i = 0; i < atomic.Count; i++)
+            {
+                yield return atomic[i];
+            }
+        }
     }
 
     private static bool MatchesOccurrence(int count, Occurrence occurrence) =>
