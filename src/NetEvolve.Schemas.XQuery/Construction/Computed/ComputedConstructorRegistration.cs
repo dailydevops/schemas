@@ -54,8 +54,16 @@ internal static class ComputedConstructorRegistration
             // Decide on a copy: after the keyword comes a brace, or, for a named kind, a name and a brace.
             var probe = parser;
             probe.ResumeAt(keywordEnd);
-            if (named && !IsBrace(ref probe, '{') && TryReadName(ref probe, out _))
+            if (named && !IsBrace(ref probe, '{') && TryReadName(ref probe, out var probeName))
             {
+                // From 4.0 on a bare name that is a reserved operator word is no constructor name; it is written as a QName literal
+                // (`element #div {}`), which the XPath parser reads. The shared XPath parser would still read the bare word as a name, so
+                // the query is rejected here.
+                if (parser.Version >= XPathVersion.V40 && ComputedNameKeywords.IsKeyword(parser.TextOf(probeName)))
+                {
+                    throw parser.Failure();
+                }
+
                 probe.ResumeAt(probe.Current.Span.End);
             }
 
@@ -71,12 +79,6 @@ internal static class ComputedConstructorRegistration
             if (named && !IsBrace(ref parser, '{'))
             {
                 _ = TryReadName(ref parser, out var token);
-                // From 4.0 on a name that equals a keyword is written as a QName literal (`element #return {}`); the XPath parser reads that form.
-                if (parser.Version >= XPathVersion.V40 && ComputedNameKeywords.IsKeyword(parser.TextOf(token)))
-                {
-                    throw parser.Failure();
-                }
-
                 literal = CreateName(ref parser, token, kind);
                 parser.ResumeAt(token.Span.End);
             }

@@ -17,6 +17,7 @@ public class ComputedNames40Tests
     }
 
     [Test]
+    [Arguments("element #div {1}", "div||1")]
     [Arguments("element #return {1}", "return||1")]
     [Arguments("element #for {}", "for||")]
     [Arguments("element #p:div {1}", "div|urn:p|1")]
@@ -31,18 +32,22 @@ public class ComputedNames40Tests
     [Test]
     [Arguments("element a {1}", "a||1")]
     [Arguments("element p:a {1}", "a|urn:p|1")]
-    [Arguments("element p:return {1}", "return|urn:p|1")]
+    [Arguments("element p:div {1}", "div|urn:p|1")]
+    [Arguments("element return {1}", "return||1")]
+    [Arguments("element if {1}", "if||1")]
+    [Arguments("element text {1}", "text||1")]
+    [Arguments("attribute in {1}", "in||1")]
+    [Arguments("processing-instruction at {'x'}", "at")]
     [Arguments("attribute a {1}", "a||1")]
     [Arguments("element {'a'} {1}", "a||1")]
     public async Task Element_OrAttribute_WithAPlainName_UnderV40_IsConstructed(string query, string expected) =>
         await Assert.That(Eval(Describe(query), WithPrefixes(), XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
 
     [Test]
-    [Arguments("element return {1}")]
     [Arguments("element div {1}")]
-    [Arguments("attribute if {1}")]
+    [Arguments("attribute mod {1}")]
     [Arguments("attribute and {1}")]
-    [Arguments("processing-instruction for {1}")]
+    [Arguments("processing-instruction union {1}")]
     [Arguments("element # a {1}")]
     [Arguments("element #1a {1}")]
     [Arguments("element #{1}")]
