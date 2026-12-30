@@ -24,8 +24,10 @@ internal static class Registration
 
         builder.Add(new XsdValidatorFunction());
 
-        // The function item is a function of arity one; the record type of its result carries no record label here.
-        builder.Declare("xsd-validator", "function(*)");
+        builder.Declare(
+            "xsd-validator",
+            "function((document-node(*) | element() | attribute())?) as Q{http://www.w3.org/2005/xpath-functions}validation-result-record?"
+        );
         builder.DeclareParameter("xsd-validator", 0, "map(*)?");
     }
 }
