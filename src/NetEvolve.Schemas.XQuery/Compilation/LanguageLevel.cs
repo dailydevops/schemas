@@ -12,7 +12,8 @@ internal static class LanguageLevel
     /// <param name="version">The XPath version.</param>
     /// <returns>The level.</returns>
     public static XQueryVersion Of(XPathVersion version) =>
-        version >= XPathVersion.V31 ? XQueryVersion.V31
+        version >= XPathVersion.V40 ? XQueryVersion.V40
+        : version >= XPathVersion.V31 ? XQueryVersion.V31
         : version >= XPathVersion.V30 ? XQueryVersion.V30
         : XQueryVersion.V10;
 
@@ -22,6 +23,7 @@ internal static class LanguageLevel
     public static XPathVersion ToXPath(this XQueryVersion level) =>
         level switch
         {
+            XQueryVersion.V40 => XPathVersion.V40,
             XQueryVersion.V31 => XPathVersion.V31,
             XQueryVersion.V30 => XPathVersion.V30,
             _ => XPathVersion.V20,

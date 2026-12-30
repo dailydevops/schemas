@@ -195,7 +195,7 @@ public class LanguageLevel31Tests
     {
         var builder = XQueryStaticContext.Default.ToBuilder();
 
-        _ = await Assert.That(() => builder.WithVersion((XQueryVersion)3)).Throws<ArgumentOutOfRangeException>();
+        _ = await Assert.That(() => builder.WithVersion((XQueryVersion)4)).Throws<ArgumentOutOfRangeException>();
     }
 
     [Test]

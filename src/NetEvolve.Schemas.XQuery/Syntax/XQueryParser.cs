@@ -275,6 +275,7 @@ internal static class XQueryParser
             version is not (null or "1.0")
             && !(version == "3.0" && cursor.Level >= XQueryVersion.V30)
             && !(version == "3.1" && cursor.Level >= XQueryVersion.V31)
+            && !(version == "4.0" && cursor.Level >= XQueryVersion.V40)
         )
         {
             throw XQueryErrors.CreateException(

@@ -68,13 +68,13 @@ public sealed class XQueryStaticContext
             _maxModuleCount = source.MaxModuleCount;
         }
 
-        /// <summary>Sets the language version.</summary>
+        /// <summary>Sets the language version. <see cref="XQueryVersion.V40"/> selects a draft specification (QT4 Community Group draft, <c>qt4cg/qtspecs</c> commit <c>f0c99407</c>) that may still change.</summary>
         /// <param name="version">The version.</param>
         /// <returns>This builder.</returns>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is not a defined version.</exception>
         public Builder WithVersion(XQueryVersion version)
         {
-            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)version, (uint)XQueryVersion.V31);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)version, (uint)XQueryVersion.V40);
 
             _version = version;
             return this;
