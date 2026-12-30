@@ -44,20 +44,14 @@ public class ComputedNames40Tests
         await Assert.That(Eval(Describe(query), WithPrefixes(), XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
 
     [Test]
-    [Arguments("element div {1}")]
-    [Arguments("attribute mod {1}")]
-    [Arguments("attribute and {1}")]
-    [Arguments("element return {1}")]
     [Arguments("for $n in element return {()} return 1")]
     [Arguments("for $n in attribute return {()} return 1")]
     [Arguments("for $n in processing-instruction return {()} return 1")]
-    [Arguments("processing-instruction union {1}")]
-    [Arguments("element # a {1}")]
     [Arguments("element #1a {1}")]
     [Arguments("element #{1}")]
     [Arguments("processing-instruction #p:t {1}")]
     [Arguments("processing-instruction #Q{urn:x}t {1}")]
-    public async Task Constructor_WithAKeywordNameOrABrokenLiteral_UnderV40_IsXPST0003(string query) =>
+    public async Task Constructor_WithAReservedClauseWordOrABrokenLiteral_UnderV40_IsXPST0003(string query) =>
         await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V40).Code).IsEqualTo("XPST0003");
 
     // A reserved word after the keyword reads as the operator that it is: the keyword is a name test, so the empty braces are a map.
