@@ -38,4 +38,7 @@ internal sealed class MergeSource(
 
     /// <summary>Gets the merge keys, the primary key first.</summary>
     internal XsltSortKey[] Keys { get; } = keys;
+
+    /// <summary>Gets or sets how the input is read while the merge runs (#2509), or <see langword="null"/> when it is read as a whole.</summary>
+    internal StreamedMergeSource? Streamed { get; set; }
 }

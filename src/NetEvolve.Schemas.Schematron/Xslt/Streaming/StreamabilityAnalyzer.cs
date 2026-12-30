@@ -109,8 +109,19 @@ internal static class StreamabilityAnalyzer
     /// <summary>Analyzes an expression over a context item of the given posture.</summary>
     /// <param name="text">The expression text.</param>
     /// <param name="contextPosture">The posture of the context item.</param>
+    /// <param name="body">
+    /// The body of <c>xsl:for-each-group</c> or <c>xsl:merge-action</c> that holds the expression, where the current group and the
+    /// current grouping key, or the current merge group and the current merge key, are grounded values. The nodes of a group come from
+    /// different bursts and those of a merge group from different documents, each with a copy of the open ancestors, so the
+    /// expression may navigate down from them only: no rooted path and no axis that leaves a node. In the body of a merge, a path starts
+    /// at the context item, as the nodes of the group would be ordered by the time they were read.
+    /// </param>
     /// <returns>The posture and sweep, or the reason the expression is not guaranteed to be streamable.</returns>
-    internal static StreamAnalysis AnalyzeExpression(string text, StreamPosture contextPosture)
+    internal static StreamAnalysis AnalyzeExpression(
+        string text,
+        StreamPosture contextPosture,
+        StreamBody body = StreamBody.None
+    )
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -119,7 +130,7 @@ internal static class StreamabilityAnalyzer
             return failure;
         }
 
-        var result = new Walker(false).Analyze(tree!, new Focus(contextPosture, false));
+        var result = new Walker(false, body).Analyze(tree!, new Focus(contextPosture, false));
 
         // The matches of a crawling context can nest, so the subtrees of two of them overlap: a body that reads its subtree would read
         // the same events for more than one focus.
@@ -205,6 +216,54 @@ internal static class StreamabilityAnalyzer
         return new Walker(true).AnalyzePattern(tree!).IsStreamable;
     }
 
+    // The text carries no namespace declarations, so a prefixed name cannot be resolved here and is declined: the prefix fn could be
+    // rebound by the stylesheet. An unprefixed name is in the default function namespace; an EQName names its namespace.
+    private static bool IsFunctionNamespace(QualifiedName name) =>
+        name.NamespaceUri is null
+            ? name.Prefix is null
+            : string.Equals(name.NamespaceUri, FunctionNamespace, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Whether every value of the expression is certainly atomic: literals, operators, and calls of functions that give atomic values. A
+    /// context item, a path, a variable, a filter, and the group functions may give nodes, so they are not.
+    /// </summary>
+    /// <param name="text">The expression text.</param>
+    internal static bool IsAtomicValued(string text) => TryParse(text, out var tree, out _) && IsAtomic(tree!);
+
+    private static bool IsAtomic(Expression expression) =>
+        expression switch
+        {
+            StringLiteral or IntegerLiteral or DecimalLiteral or DoubleLiteral => true,
+            ComparisonExpression
+            or ArithmeticExpression
+            or LogicalExpression
+            or StringConcatExpression
+            or UnaryExpression => true,
+            ParenthesizedExpression paren => paren.Inner is null || IsAtomic(paren.Inner),
+            SequenceExpression sequence => AllAtomic(sequence.Items),
+            FunctionCall call => IsFunctionNamespace(call.Name)
+                && (
+                    Atomizing.Contains(call.Name.LocalName)
+                    || Folds.Contains(call.Name.LocalName)
+                    || NodeNames.Contains(call.Name.LocalName)
+                    || call.Name.LocalName is "position" or "last" or "current-grouping-key" or "current-merge-key"
+                ),
+            _ => false,
+        };
+
+    private static bool AllAtomic(IReadOnlyList<Expression> items)
+    {
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (!IsAtomic(items[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     // A literal, a variable, or the empty sequence: an expression that never reads the focus.
     internal static bool IsContextFree(string text) =>
         TryParse(text, out var tree, out _)
@@ -255,7 +314,7 @@ internal static class StreamabilityAnalyzer
         internal bool IsLeaf { get; } = leaf;
     }
 
-    private sealed class Walker(bool pattern)
+    private sealed class Walker(bool pattern, StreamBody body = StreamBody.None)
     {
         internal StreamAnalysis Analyze(Expression expression, Focus focus)
         {
@@ -403,6 +462,20 @@ internal static class StreamabilityAnalyzer
             var steps = path.Steps;
             var index = 0;
             StreamAnalysis current;
+            if (body != StreamBody.None && path.Root != PathRoot.Relative)
+            {
+                return StreamAnalysis.NotStreamable("a rooted path leaves the group of nodes that has been read");
+            }
+
+            // The sources of a merge are read at their own pace, so the nodes of one merge group have no document order that the
+            // tree would give them: a path from the group would sort them by the order in which they were read.
+            if (body == StreamBody.Merge && steps.Count > 1 && steps[0] is not (AxisStep or ContextItemExpression))
+            {
+                return StreamAnalysis.NotStreamable(
+                    "a path over the merge group would order nodes of different documents"
+                );
+            }
+
             if (path.Root != PathRoot.Relative)
             {
                 if (focus.Posture != StreamPosture.Grounded)
@@ -463,6 +536,17 @@ internal static class StreamabilityAnalyzer
 
             if (current.Posture == StreamPosture.Grounded)
             {
+                if (
+                    body != StreamBody.None
+                    && step.Axis
+                        is not (Axis.Child or Axis.Attribute or Axis.Self or Axis.Descendant or Axis.DescendantOrSelf)
+                )
+                {
+                    return StreamAnalysis.NotStreamable(
+                        $"the {AxisName(step.Axis)} axis leaves the group of nodes that has been read"
+                    );
+                }
+
                 var grounded = AnalyzePredicates(step.Predicates, new Focus(StreamPosture.Grounded, false));
                 return grounded.IsStreamable ? Grounded(current.Sweep) : grounded;
             }
@@ -545,6 +629,11 @@ internal static class StreamabilityAnalyzer
                     : Grounded(copied.Sweep);
             }
 
+            if (body != StreamBody.None && IsGroupFunction(name, arguments, body))
+            {
+                return Grounded(StreamSweep.Motionless);
+            }
+
             if (Folds.Contains(name))
             {
                 return AnalyzeFold(name, arguments, focus);
@@ -609,6 +698,16 @@ internal static class StreamabilityAnalyzer
                     : operand.Sweep
             );
         }
+
+        // The values are those of the group that the instruction has read already, so they are grounded.
+        private static bool IsGroupFunction(string name, IReadOnlyList<Expression> arguments, StreamBody body) =>
+            body == StreamBody.Group
+                ? name is "current-group" or "current-grouping-key" && arguments.Count == 0
+                : (name == "current-merge-key" && arguments.Count == 0)
+                    || (
+                        name == "current-merge-group"
+                        && (arguments.Count == 0 || (arguments.Count == 1 && arguments[0] is StringLiteral))
+                    );
 
         private StreamAnalysis AnalyzeFold(string name, IReadOnlyList<Expression> arguments, Focus focus)
         {
@@ -738,13 +837,6 @@ internal static class StreamabilityAnalyzer
                     return false;
             }
         }
-
-        // The text carries no namespace declarations, so a prefixed name cannot be resolved here and is declined: the prefix fn could be
-        // rebound by the stylesheet. An unprefixed name is in the default function namespace; an EQName names its namespace.
-        private static bool IsFunctionNamespace(QualifiedName name) =>
-            name.NamespaceUri is null
-                ? name.Prefix is null
-                : string.Equals(name.NamespaceUri, FunctionNamespace, StringComparison.Ordinal);
 
         private static string AxisName(Axis axis) =>
             axis switch

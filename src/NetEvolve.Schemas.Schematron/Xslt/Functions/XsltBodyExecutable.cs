@@ -49,6 +49,9 @@ internal sealed class XsltBodyExecutable : XsltExecutable, IXsltSlotReader
     /// <inheritdoc />
     public ReadOnlySpan<int> ReferencedSlots => _referencedSlots;
 
+    // The instructions in order.
+    internal IReadOnlyList<XsltExecutable> Instructions => _instructions;
+
     // The instruction of a constructor that consists of exactly one.
     internal XsltExecutable? Single => _instructions.Length == 1 && !_conditional ? _instructions[0] : null;
 

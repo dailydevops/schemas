@@ -15,7 +15,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// intermediate values; XPath expressions fold each burst into them, so types and errors are those of the functions themselves.
 /// <c>exists</c>, <c>empty</c>, and <c>head</c> stop reading at the first item.
 /// </summary>
-internal sealed class XsltStreamedFoldExecutable : XsltExecutable, IXsltStreamedLoop, IXsltLocalSlots
+internal sealed class XsltStreamedFoldExecutable : XsltExecutable, IXsltStreamedLoop, IXsltStreamedPush, IXsltLocalSlots
 {
     private readonly (int Slot, QueryExpression Initial, QueryExpression Step)[] _accumulators;
     private readonly QueryExpression? _done;
@@ -37,33 +37,59 @@ internal sealed class XsltStreamedFoldExecutable : XsltExecutable, IXsltStreamed
     /// <inheritdoc />
     public int SlotEnd { get; }
 
-    /// <summary>Compiles the fold of the only instruction of a streamed source, when it is one.</summary>
-    /// <param name="context">The compile context of the <c>xsl:source-document</c> element.</param>
+    /// <summary>Whether the instruction is the fold of a path of child elements: its function, its path, and the depth of its bursts.</summary>
     /// <param name="instruction">The <c>xsl:sequence</c> or <c>xsl:value-of</c> element.</param>
+    /// <param name="isValueOf">Whether the instruction is <c>xsl:value-of</c>.</param>
+    /// <param name="name">The local name of the function.</param>
+    /// <param name="path">The argument of the function.</param>
     /// <param name="depth">The depth of the elements of a burst.</param>
-    /// <returns>The fold, or <see langword="null"/>.</returns>
-    internal static XsltStreamedFoldExecutable? TryCreate(
-        XsltCompileContext context,
+    internal static bool TryParse(
         XPathNode instruction,
+        out bool isValueOf,
+        out string name,
+        out string path,
         out int depth
     )
     {
         depth = 0;
-        var isValueOf = XsltElementReader.IsXslt(instruction.Node, "value-of");
-        if (
-            !(isValueOf || XsltElementReader.IsXslt(instruction.Node, "sequence"))
-            || !XsltElementReader.TryGetAttribute(instruction, "select", out var select)
+        name = path = string.Empty;
+        isValueOf = XsltElementReader.IsXslt(instruction.Node, "value-of");
+        return (isValueOf || XsltElementReader.IsXslt(instruction.Node, "sequence"))
+            && XsltElementReader.TryGetAttribute(instruction, "select", out var select)
             // Any further attribute could change what the select means. An instruction without any attribute has no first one.
-            || !instruction.Node.FirstAttribute.NextAttribute.IsEmpty
-            || !StreamabilityAnalyzer.TryGetFold(select, out var name, out var path)
-            || !StreamabilityAnalyzer.TryGetBurstDepth(path, out depth, allowAttribute: true)
-        )
+            && instruction.Node.FirstAttribute.NextAttribute.IsEmpty
+            && StreamabilityAnalyzer.TryGetFold(select, out name, out path)
+            && StreamabilityAnalyzer.TryGetBurstDepth(path, out depth, allowAttribute: true);
+    }
+
+    /// <summary>Compiles the fold of the only instruction of a streamed source, when it is one.</summary>
+    /// <param name="context">The compile context of the <c>xsl:source-document</c> element.</param>
+    /// <param name="instruction">The <c>xsl:sequence</c> or <c>xsl:value-of</c> element.</param>
+    /// <param name="depth">The depth of the elements of a burst.</param>
+    /// <param name="firstFreeSlot">The first slot that the fold may bind, when its siblings bind slots as well.</param>
+    /// <returns>The fold, or <see langword="null"/>.</returns>
+    internal static XsltStreamedFoldExecutable? TryCreate(
+        XsltCompileContext context,
+        XPathNode instruction,
+        out int depth,
+        int firstFreeSlot = 0
+    )
+    {
+        if (!TryParse(instruction, out var isValueOf, out var name, out var path, out depth))
         {
             return null;
         }
 
-        var slot = context.Scope.VariableNames.Count;
-        var names = new List<string>(context.Scope.VariableNames) { "streamed-fold.a", "streamed-fold.n" };
+        // The slots of the folds of one xsl:fork are live at the same time, and the bodies of its groups bind slots in between.
+        var names = new List<string>(context.Scope.VariableNames);
+        while (names.Count < firstFreeSlot)
+        {
+            names.Add("streamed-fold.skipped");
+        }
+
+        var slot = names.Count;
+        names.Add("streamed-fold.a");
+        names.Add("streamed-fold.n");
         var outer = context.Scope;
         var scope = new QueryStaticScope(
             outer.Namespaces,
@@ -123,8 +149,16 @@ internal sealed class XsltStreamedFoldExecutable : XsltExecutable, IXsltStreamed
     }
 
     /// <inheritdoc />
-    public QueryStatus TryExecuteStreamed(XsltFrame frame, ISequenceSink sink, StreamedDocumentReader document)
+    public int PushSlotEnd => SlotEnd;
+
+    /// <inheritdoc />
+    public QueryStatus TryExecuteStreamed(XsltFrame frame, ISequenceSink sink, StreamedDocumentReader document) =>
+        XsltStreamedPush.Drive(this, frame, sink, document);
+
+    /// <inheritdoc />
+    public QueryStatus Start(XsltFrame frame, ISequenceSink sink, out IXsltStreamedPass pass)
     {
+        pass = new Pass(this, frame, sink);
         foreach (var (slot, initial, _) in _accumulators)
         {
             if (frame.Run.TryBindVariable(slot, initial, frame.Focus) == QueryStatus.Problem)
@@ -133,9 +167,16 @@ internal sealed class XsltStreamedFoldExecutable : XsltExecutable, IXsltStreamed
             }
         }
 
-        while (document.MoveNext(out var burst))
+        return QueryStatus.Ok;
+    }
+
+    private sealed class Pass(XsltStreamedFoldExecutable fold, XsltFrame frame, ISequenceSink sink) : IXsltStreamedPass
+    {
+        public bool IsDone { get; private set; }
+
+        public QueryStatus Accept(in QueryFocus burst)
         {
-            foreach (var (slot, _, step) in _accumulators)
+            foreach (var (slot, _, step) in fold._accumulators)
             {
                 if (frame.Run.TryBindVariable(slot, step, burst) == QueryStatus.Problem)
                 {
@@ -143,23 +184,17 @@ internal sealed class XsltStreamedFoldExecutable : XsltExecutable, IXsltStreamed
                 }
             }
 
-            if (_done is null)
+            if (fold._done is null)
             {
-                continue;
+                return QueryStatus.Ok;
             }
 
-            if (frame.Run.TryEvaluateBoolean(_done, burst, out var done) == QueryStatus.Problem)
-            {
-                return QueryStatus.Problem;
-            }
-
-            if (done)
-            {
-                break;
-            }
+            var status = frame.Run.TryEvaluateBoolean(fold._done, burst, out var done);
+            IsDone = done;
+            return status;
         }
 
-        return document.Failed ? QueryStatus.Problem : _result.TryExecute(frame, sink);
+        public QueryStatus Finish() => fold._result.TryExecute(frame, sink);
     }
 
     /// <inheritdoc />

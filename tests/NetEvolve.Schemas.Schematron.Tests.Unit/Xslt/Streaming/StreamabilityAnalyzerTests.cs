@@ -530,4 +530,19 @@ public class StreamabilityAnalyzerTests
     [Arguments("a", false)]
     public async Task IsContextFree_AcceptsLiteralsAndVariables(string select, bool expected) =>
         await Assert.That(StreamabilityAnalyzer.IsContextFree(select)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("(", false)]
+    [Arguments("(1)", true)]
+    [Arguments("()", true)]
+    [Arguments("(1, 'a')", true)]
+    [Arguments("(1, a)", false)]
+    [Arguments("-1", true)]
+    [Arguments("1 = 2", true)]
+    [Arguments("name(a)", true)]
+    [Arguments("position()", true)]
+    [Arguments("current-grouping-key()", true)]
+    [Arguments("current-group()", false)]
+    public async Task IsAtomicValued_AcceptsExpressionsThatCannotGiveNodes(string text, bool expected) =>
+        await Assert.That(StreamabilityAnalyzer.IsAtomicValued(text)).IsEqualTo(expected);
 }

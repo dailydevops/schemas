@@ -106,7 +106,7 @@ public class StreamingModeTests
     [Arguments("<xsl:variable name=\"n\" select=\"list\"/><a/>")]
     [Arguments("<a n=\"{count(list/i)}\" m=\"{count(list/i)}\"/>")]
     [Arguments("<xsl:if test=\"list\"><xsl:sequence select=\"count(list/i)\"/></xsl:if>")]
-    [Arguments("<xsl:for-each-group select=\"list/i\" group-adjacent=\"@n\"><a/></xsl:for-each-group>")]
+    [Arguments("<xsl:for-each-group select=\"list/i\" group-by=\"@n\"><a/></xsl:for-each-group>")]
     [Arguments("<xsl:apply-templates select=\"list\"/>")]
     [Arguments("<a xsl:expand-text=\"yes\">{list}</a>")]
     [Arguments("<a>{list}</a>")]
@@ -187,7 +187,7 @@ public class StreamingModeTests
     {
         const string merge =
             "<xsl:function name=\"f:m\" as=\"item()*\"><xsl:merge>"
-            + "<xsl:merge-source for-each-source=\"'list.xml'\" select=\"list/i\" streamable=\"yes\"><xsl:merge-key select=\"@n\"/></xsl:merge-source>"
+            + "<xsl:merge-source for-each-source=\"'list.xml'\" select=\"list/i\" streamable=\"yes\" sort-before-merge=\"yes\"><xsl:merge-key select=\"@n\"/></xsl:merge-source>"
             + "<xsl:merge-action><xsl:sequence select=\"1\"/></xsl:merge-action></xsl:merge></xsl:function>";
 
         var failure = Capture(() => _ = Builder(merge, SchematronStreamingMode.Strict).BuildNow());

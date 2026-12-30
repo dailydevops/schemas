@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming.Interop;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -59,6 +60,8 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
     /// <inheritdoc />
     public int SlotEnd { get; }
 
+    internal MergeSource[] Sources => _sources;
+
     /// <inheritdoc />
     internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)
     {
@@ -78,23 +81,33 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
 
         var inputs = new List<MergeInput>();
         var read = new ReadTotal();
-        for (var s = 0; s < _sources.Length; s++)
-        {
-            if (TryReadSource(frame, s, inputs, read) == QueryStatus.Problem)
-            {
-                return QueryStatus.Problem;
-            }
-        }
-
-        var caller = host.Caller;
-        var outer = caller.Merge;
         try
         {
-            return TryMerge(frame, caller, sink, inputs);
+            for (var s = 0; s < _sources.Length; s++)
+            {
+                if (TryReadSource(frame, s, inputs, read) == QueryStatus.Problem)
+                {
+                    return QueryStatus.Problem;
+                }
+            }
+
+            var caller = host.Caller;
+            var outer = caller.Merge;
+            try
+            {
+                return TryMerge(frame, caller, sink, inputs);
+            }
+            finally
+            {
+                caller.Merge = outer;
+            }
         }
         finally
         {
-            caller.Merge = outer;
+            foreach (var document in read.Readers)
+            {
+                document.Dispose();
+            }
         }
     }
 
@@ -159,6 +172,28 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
         for (var i = 0; i < uris.Count; i++)
         {
             var uri = uris.Get(i);
+            if (
+                source.Streamed is { } streamed
+                && frame.Run is IXsltStreamingRun run
+                && TryResolveStreamed(frame, streamed, in uri, i + 1, uris, out var absolute)
+            )
+            {
+                if (inputs.Count >= frame.MaxSequenceLength)
+                {
+                    return Limit(frame, "number of inputs of an xsl:merge");
+                }
+
+                var document = new StreamedDocumentReader(frame, run, absolute, streamed.Depth, null, _location);
+                read.Readers.Add(document);
+                inputs.Add(
+                    new MergeInput(index, 0, source.Keys.Length)
+                    {
+                        Reader = (out MergeInput? next) => TryReadWindow(frame, index, document, out next),
+                    }
+                );
+                continue;
+            }
+
             using var documents = new ItemBuffer(frame.MaxSequenceLength);
             if (
                 frame.Run.TryEvaluate(source.Loader!, QueryFocus.ForItem(in uri, i + 1, -1, uris), documents)
@@ -182,9 +217,9 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
 
             for (var d = 0; d < documents.Count; d++)
             {
-                var document = documents.Get(d);
+                var loaded = documents.Get(d);
                 if (
-                    TryReadInput(frame, index, QueryFocus.ForItem(in document, d + 1, -1, documents), inputs, read)
+                    TryReadInput(frame, index, QueryFocus.ForItem(in loaded, d + 1, -1, documents), inputs, read)
                     == QueryStatus.Problem
                 )
                 {
@@ -230,8 +265,33 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
             return Limit(frame, "items of all inputs of an xsl:merge");
         }
 
+        if (TryBuildInput(frame, index, items, out var input) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        if (source.SortBeforeMerge)
+        {
+            if (!input.TrySort(_sources[0].Keys))
+            {
+                return Incomparable(frame, source);
+            }
+        }
+        else if (TryCheckOrder(frame, source, input) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        inputs.Add(input);
+        return QueryStatus.Ok;
+    }
+
+    // Evaluates the merge keys of every item of an input.
+    private QueryStatus TryBuildInput(XsltFrame frame, int index, ItemBuffer items, out MergeInput input)
+    {
+        var source = _sources[index];
         var width = source.Keys.Length;
-        var input = new MergeInput(index, items.Count, width);
+        input = new MergeInput(index, items.Count, width);
         using var key = XsltSorter.NewKeyBuffer(frame, source.Keys);
         for (var i = 0; i < items.Count; i++)
         {
@@ -266,28 +326,155 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
             }
         }
 
-        if (source.SortBeforeMerge)
+        return QueryStatus.Ok;
+    }
+
+    // An input must not have an item after an item with a greater key (XTDE2220).
+    private QueryStatus TryCheckOrder(XsltFrame frame, MergeSource source, MergeInput input)
+    {
+        if (input.TryCheckOrder(_sources[0].Keys, out var unsorted))
         {
-            if (!input.TrySort(_sources[0].Keys))
-            {
-                return Incomparable(frame, source);
-            }
-        }
-        else if (!input.TryCheckOrder(_sources[0].Keys, out var unsorted))
-        {
-            return unsorted
-                ? frame.Fail(
-                    new SchematronProblem(
-                        SchematronDiagnosticCodes.EvaluationFailed,
-                        "An input of xsl:merge is not in the order of its merge keys (XTDE2220).",
-                        _location,
-                        "XTDE2220"
-                    )
-                )
-                : Incomparable(frame, source);
+            return QueryStatus.Ok;
         }
 
-        inputs.Add(input);
+        return unsorted ? Unsorted(frame) : Incomparable(frame, source);
+    }
+
+    private QueryStatus Unsorted(XsltFrame frame) =>
+        frame.Fail(
+            new SchematronProblem(
+                SchematronDiagnosticCodes.EvaluationFailed,
+                "An input of xsl:merge is not in the order of its merge keys (XTDE2220).",
+                _location,
+                "XTDE2220"
+            )
+        );
+
+    // A streamed input: the URI is resolved as the instruction of a streamed source does, and a reference that cannot be streamed
+    // (a fragment identifier, a value that is not a string) is read on a tree, so that its result and errors are those of the tree.
+    private static bool TryResolveStreamed(
+        XsltFrame frame,
+        StreamedMergeSource streamed,
+        in XdmItem uri,
+        int position,
+        ItemBuffer uris,
+        out string absolute
+    )
+    {
+        absolute = string.Empty;
+        // document(.) resolves a node against its own base URI, which only the tree evaluation knows.
+        if (uri.TryGetNode(out _))
+        {
+            return false;
+        }
+
+        using var items = new ItemBuffer(2);
+        if (
+            frame.Run.TryEvaluate(streamed.Uri, QueryFocus.ForItem(in uri, position, -1, uris), items)
+            == QueryStatus.Problem
+        )
+        {
+            // The tree evaluation meets the same error and reports it.
+            _ = frame.TakeProblem();
+            return false;
+        }
+
+        if (items.Count != 1 || !items.Get(0).TryGetString(out var text) || text.AsSpan().IndexOf('#') >= 0)
+        {
+            return false;
+        }
+
+        absolute = text ?? string.Empty;
+        return Uri.IsWellFormedUriString(text, UriKind.Absolute);
+    }
+
+    // The items of the next burst that has any, with their keys, checked to be in order.
+    private QueryStatus TryReadWindow(XsltFrame frame, int index, StreamedDocumentReader document, out MergeInput? next)
+    {
+        next = null;
+        var source = _sources[index];
+        while (document.MoveNext(out var burst))
+        {
+            frame.CancellationToken.ThrowIfCancellationRequested();
+            using var items = new ItemBuffer(frame.MaxSequenceLength);
+            if (frame.Run.TryEvaluate(source.Select, burst, items) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+
+            if (items.Overflow)
+            {
+                return Limit(frame, "select of an xsl:merge-source");
+            }
+
+            if (items.Count == 0)
+            {
+                continue;
+            }
+
+            if (
+                TryBuildInput(frame, index, items, out var window) == QueryStatus.Problem
+                || TryCheckOrder(frame, source, window) == QueryStatus.Problem
+            )
+            {
+                return QueryStatus.Problem;
+            }
+
+            next = window;
+            return QueryStatus.Ok;
+        }
+
+        return document.Failed ? QueryStatus.Problem : QueryStatus.Ok;
+    }
+
+    // Whether the input has an item at the cursor; a streamed input reads its next window when the cursor is past the current one.
+    private QueryStatus TryHead(XsltFrame frame, MergeInput input, ref int cursor, out bool has)
+    {
+        has = false;
+        while (cursor >= input.Items.Length)
+        {
+            if (input.Reader is not { } reader)
+            {
+                return QueryStatus.Ok;
+            }
+
+            if (reader(out var next) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+
+            if (next is null)
+            {
+                input.Reader = null;
+                return QueryStatus.Ok;
+            }
+
+            if (input.Items.Length > 0)
+            {
+                var order = MergeInput.Compare(
+                    input,
+                    input.Items.Length - 1,
+                    next,
+                    0,
+                    _sources[0].Keys,
+                    out var comparable
+                );
+                if (!comparable)
+                {
+                    return Incomparable(frame, _sources[input.Source]);
+                }
+
+                if (order > 0)
+                {
+                    return Unsorted(frame);
+                }
+            }
+
+            input.Replace(next);
+            cursor = 0;
+        }
+
+        has = true;
         return QueryStatus.Ok;
     }
 
@@ -318,7 +505,12 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
             var best = -1;
             for (var n = 0; n < inputs.Count; n++)
             {
-                if (cursors[n] >= inputs[n].Items.Length)
+                if (TryHead(frame, inputs[n], ref cursors[n], out var head) == QueryStatus.Problem)
+                {
+                    return QueryStatus.Problem;
+                }
+
+                if (!head)
                 {
                     continue;
                 }
@@ -353,13 +545,23 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
                 list.Clear();
             }
 
-            var reference = inputs[best];
-            var referenceAt = cursors[best];
+            // A streamed input moves on to its next window while the group is formed, so the group is compared with a copy of its first item.
+            var reference = inputs[best].Snapshot(cursors[best]);
             for (var n = 0; n < inputs.Count; n++)
             {
-                while (cursors[n] < inputs[n].Items.Length)
+                while (true)
                 {
-                    var order = MergeInput.Compare(inputs[n], cursors[n], reference, referenceAt, keys, out var ok);
+                    if (TryHead(frame, inputs[n], ref cursors[n], out var head) == QueryStatus.Problem)
+                    {
+                        return QueryStatus.Problem;
+                    }
+
+                    if (!head)
+                    {
+                        break;
+                    }
+
+                    var order = MergeInput.Compare(inputs[n], cursors[n], reference, 0, keys, out var ok);
                     if (!ok)
                     {
                         return Incomparable(frame, _sources[inputs[n].Source]);
@@ -368,6 +570,11 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
                     if (order != 0)
                     {
                         break;
+                    }
+
+                    if (all.Count >= frame.MaxSequenceLength)
+                    {
+                        return Limit(frame, "merge group of an xsl:merge");
                     }
 
                     all.Add(inputs[n].Items[cursors[n]]);
@@ -380,7 +587,7 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
                 XdmSequence.Create(all.ToArray()),
                 Array.ConvertAll(_sources, source => source.Name),
                 Array.ConvertAll(bySource, list => XdmSequence.Create(list.ToArray())),
-                reference.KeyOf(referenceAt)
+                reference.KeyOf(0)
             );
             if (_action.TryExecute(frame, sink) == QueryStatus.Problem)
             {
@@ -393,6 +600,9 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
     private sealed class ReadTotal
     {
         internal long Items { get; set; }
+
+        // The documents that are read while the merge runs; they are disposed when it ends.
+        internal List<StreamedDocumentReader> Readers { get; } = [];
     }
 
     private QueryStatus Limit(XsltFrame frame, string what) =>

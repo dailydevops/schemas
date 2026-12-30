@@ -52,6 +52,33 @@ internal abstract class XsltGrouping
     /// <exception cref="OperationCanceledException">The token of the frame is canceled.</exception>
     internal abstract QueryStatus TryGroup(XsltFrame frame, ItemBuffer items, List<XsltGroup> groups);
 
+    /// <summary>
+    /// Gets a value indicating whether the grouping decides per item whether the item starts a group, from the item and the items
+    /// before it, so that a population can be read item by item (<see cref="TryBegin"/>).
+    /// </summary>
+    internal virtual bool IsIncremental => false;
+
+    /// <summary>Gets the number of key values that the cursor of this grouping has to hold for one item.</summary>
+    /// <param name="frame">The frame.</param>
+    internal virtual int KeyCapacity(XsltFrame frame) => 2;
+
+    /// <summary>Decides whether an item starts a group.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="cursor">What the grouping remembers of the items before.</param>
+    /// <param name="item">The item.</param>
+    /// <param name="position">The position of the item in the population, one-based.</param>
+    /// <param name="focus">The source of the size of the population, for the focus of the key.</param>
+    /// <param name="group">The new group, with its key, when the item starts one; otherwise <see langword="null"/>.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> when an evaluation failed or the item breaks a rule of the instruction.</returns>
+    internal virtual QueryStatus TryBegin(
+        XsltFrame frame,
+        XsltGroupCursor cursor,
+        in XdmItem item,
+        int position,
+        IFocusSizeSource? focus,
+        out XsltGroup? group
+    ) => throw new InvalidOperationException("The grouping is not incremental.");
+
     /// <summary>Records a problem of the grouping on the frame.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="code">The code.</param>
