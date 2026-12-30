@@ -147,8 +147,9 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         var walksSuite = testCase.TestSet == "app-CatalogCheck";
 
         // The test sets of fn:parse-xml and fn:parse-xml-fragment read an external subset, an entity, or an include from the files below their
-        // directory (the static base URI is the test-set file, so a relative reference resolves there), as the XPath runner serves them.
-        var servesTestSet = testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
+        // directory (the static base URI is the test-set file, so a relative reference resolves there), as the XPath runner serves them; the 3.x tiers keep their baselines.
+        var servesTestSet =
+            _level == XQueryVersion.V40 && testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
         using var context = new XPathEvaluationContext
         {
             // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
