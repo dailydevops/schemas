@@ -17,6 +17,7 @@ internal ref struct UcaLevelReader
     private int _elementEnd;
     private int _pending;
     private readonly bool _numeric;
+    private readonly UcaReorder? _reorder;
     private readonly int _firstVariable;
     private readonly int _endVariable;
     private bool _afterVariable;
@@ -31,6 +32,7 @@ internal ref struct UcaLevelReader
     public UcaLevelReader(ReadOnlySpan<char> text, DucetTable table, UcaLevel level, UcaOptions options = default)
     {
         _numeric = options.Numeric;
+        _reorder = options.Reorder;
         (_firstVariable, _endVariable) =
             options.Alternate == UcaAlternate.NonIgnorable ? (0, 0) : table.VariableRange(options.MaxVariable);
         _afterVariable = false;
@@ -115,6 +117,7 @@ internal ref struct UcaLevelReader
             {
                 case UcaLevel.Primary:
                     _table.GetImplicit(codePoint, out weight, out _pending);
+                    weight = Primary(weight);
                     break;
                 case UcaLevel.Secondary:
                     weight = DucetTable.ImplicitSecondary;
@@ -323,7 +326,7 @@ internal ref struct UcaLevelReader
 
         return _level switch
         {
-            UcaLevel.Primary => _table.PrimaryAt(index),
+            UcaLevel.Primary => Primary(_table.PrimaryAt(index)),
             UcaLevel.Secondary => _table.SecondaryAt(index),
             UcaLevel.Case or UcaLevel.CaseUpperFirst => _table.PrimaryAt(index) == 0
                 ? 0
@@ -332,6 +335,9 @@ internal ref struct UcaLevelReader
             _ => Tertiary(_table.TertiaryAt(index)),
         };
     }
+
+    // The primary weight after the reordering (reorder), which leaves a weight of a variable element or a digit as it is.
+    private readonly int Primary(int weight) => _reorder is null || weight == 0 ? weight : _reorder.Map(weight);
 
     private const int HighestQuaternary = 0xFFFF;
 
