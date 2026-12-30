@@ -35,7 +35,12 @@ internal static class Flow30Lowerings
             static (node, context) =>
                 node.FixedFocus
                     ? new FixedFocusNode(context.Lower(node.Left), context.Lower(node.Right))
-                    : new SimpleMapNode(context.Lower(node.Left), context.Lower(node.Right), node.Location)
+                    : new SimpleMapNode(
+                        context.Lower(node.Left),
+                        context.Lower(node.Right),
+                        node.Location,
+                        ClosedExpressions.IsClosed(node.Right, context.StaticContext, context.MaxRecursionDepth)
+                    )
         );
         registry.Register<OtherwiseExpression>(
             static (node, context) => new OtherwiseNode(context.Lower(node.Left), context.Lower(node.Right))
