@@ -8,6 +8,10 @@ Unicode 18.0.0, https://www.unicode.org/Public/UCA/18.0.0/allkeys.txt).
 Copyright © 2026 Unicode, Inc. Unicode and the Unicode Logo are registered trademarks of Unicode, Inc. in the U.S. and other
 countries. The data is provided under the Unicode License v3, the full text of which is at https://www.unicode.org/license.txt.
 
+The script groups of the `reorder` parameter (`src/NetEvolve.Schemas.XPath/Collations/Uca/UcaReorder.cs`, seven ranges of primary weights) are
+derived from the same `allkeys.txt` and from `UnicodeData.txt` and `Scripts.txt` of the Unicode Character Database 18.0.0
+(https://www.unicode.org/Public/18.0.0/ucd/), under the same Unicode License v3. No Unicode CLDR data is included.
+
 ## HTML named character references
 
 `src/NetEvolve.Schemas.XPath/Functions/Strings/Html5CharacterReferences.generated.cs` holds the names and replacement text of the named character

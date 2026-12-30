@@ -81,7 +81,6 @@ public class UcaCollationFactoryTests
     [Arguments(Base + "?lang=en;strength=primary")]
     [Arguments(Base + "?lang=;strength=primary")]
     [Arguments(Base + "?strength=primary;caseFirst=sideways")]
-    [Arguments(Base + "?strength=primary;reorder=grek")]
     [Arguments(Base + "?strength=primary;version=6.2")]
     [Arguments(Base + "?strength=primary;maxVariable=other")]
     [Arguments(Base + "?strength=primary;fallback=maybe")]
@@ -172,7 +171,7 @@ public class UcaCollationFactoryTests
     {
         await Assert
             .That(
-                CollationRegistry.Default.TryResolve(Base + "?strength=primary;reorder=grek", null, out var collation)
+                CollationRegistry.Default.TryResolve(Base + "?strength=primary;reorder=hani", null, out var collation)
             )
             .IsFalse();
         await Assert.That(collation).IsNull();
