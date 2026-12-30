@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Api;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Flwor.Core;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -28,6 +29,7 @@ internal static class WindowRegistration
     // WindowClause ::= "for" (TumblingWindowClause | SlidingWindowClause)
     // TumblingWindowClause ::= "tumbling" "window" "$" VarName TypeDeclaration? "in" ExprSingle WindowStartCondition WindowEndCondition?
     // SlidingWindowClause ::= "sliding" "window" "$" VarName TypeDeclaration? "in" ExprSingle WindowStartCondition WindowEndCondition
+    // XQuery 4.0: the start condition is optional in both, and the "when" of a condition is optional; what is absent is true() and an absent start condition binds no variables.
     private sealed class WindowClauseParser : IFlworClauseParser
     {
         public bool TryParse(ref ExpressionParser parser, out FlworClause? clause)
@@ -57,17 +59,26 @@ internal static class WindowRegistration
             }
 
             var source = parser.ParseNestedExprSingle();
-            if (!FlworRegistration.TakeWord(ref parser, "start"))
+            var optional = LanguageLevel.Of(parser.Version) >= XQueryVersion.V40;
+            WindowCondition startCondition;
+            if (FlworRegistration.TakeWord(ref parser, "start"))
+            {
+                startCondition = ReadCondition(ref parser, optional);
+            }
+            else if (optional)
+            {
+                startCondition = new WindowCondition(null, null, null, null, null);
+            }
+            else
             {
                 throw parser.Failure();
             }
 
-            var startCondition = ReadCondition(ref parser);
             WindowCondition? endCondition = null;
             var only = FlworRegistration.TakeWord(ref parser, "only");
             if (FlworRegistration.TakeWord(ref parser, "end"))
             {
-                endCondition = ReadCondition(ref parser);
+                endCondition = ReadCondition(ref parser, optional);
             }
             else if (only || sliding)
             {
@@ -87,9 +98,9 @@ internal static class WindowRegistration
             return true;
         }
 
-        // WindowVars "when" ExprSingle, after the keyword start or end.
+        // WindowVars ("when" ExprSingle)?, after the keyword start or end; the "when" is optional from XQuery 4.0 on.
         // WindowVars ::= ("$" CurrentItem)? PositionalVar? ("previous" "$" PreviousItem)? ("next" "$" NextItem)?
-        private static WindowCondition ReadCondition(ref ExpressionParser parser)
+        private static WindowCondition ReadCondition(ref ExpressionParser parser, bool optionalWhen)
         {
             QualifiedName? current = null;
             if (parser.Current.Kind == XPathTokenKind.Dollar)
@@ -119,12 +130,12 @@ internal static class WindowRegistration
                 next = parser.ParseVariableNameHost();
             }
 
-            if (!FlworRegistration.TakeWord(ref parser, "when"))
+            if (FlworRegistration.TakeWord(ref parser, "when"))
             {
-                throw parser.Failure();
+                return new WindowCondition(current, position, previous, next, parser.ParseNestedExprSingle());
             }
 
-            return new WindowCondition(current, position, previous, next, parser.ParseNestedExprSingle());
+            return optionalWhen ? new WindowCondition(current, position, previous, next, null) : throw parser.Failure();
         }
     }
 }
