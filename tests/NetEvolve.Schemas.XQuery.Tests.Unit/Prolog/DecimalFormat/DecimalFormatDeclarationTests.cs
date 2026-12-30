@@ -287,6 +287,113 @@ public class DecimalFormatDeclarationTests
         await Assert.That(context.Host.DecimalFormats).IsNull();
     }
 
+    [Test]
+    [Arguments(
+        "declare default decimal-format exponent-separator=\"x\"; format-number(12345.678,'9.9999x999')",
+        "1.2346x004"
+    )]
+    [Arguments(
+        "declare default decimal-format exponent-separator=\"E\"; format-number(12345.678,'9.9999E999')",
+        "1.2346E004"
+    )]
+    [Arguments(
+        "declare default decimal-format exponent-separator=\"x\"; format-number(0.00012345,'9.9999x99')",
+        "1.2345x-04"
+    )]
+    [Arguments(
+        "declare decimal-format local:sci exponent-separator=\"^\"; format-number(12345.678,'9.9999^999','local:sci')",
+        "1.2346^004"
+    )]
+    [Arguments("declare default decimal-format; format-number(12345.678,'9.9999e999')", "1.2346e004")]
+    [Arguments(
+        "declare decimal-format local:sci exponent-separator=\"x\"; concat(format-number(12345.678,'9.9999e999'), '/', format-number(12345.678,'9.9999x999','local:sci'))",
+        "1.2346e004/1.2346x004"
+    )]
+    public async Task ExponentSeparator_IsPassedToFormatNumberUnder31(string query, string expected) =>
+        await Assert.That(Run31(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    public async Task ExponentSeparator_OfADeclarationOfALibraryModule_IsUsedByItsFunctionsUnder31()
+    {
+        var resolver = Library(
+            "declare default decimal-format exponent-separator=\"x\"; declare function l:f($n as xs:double) as xs:string { format-number($n, '9.9999x999') };"
+        );
+        var compiled = XQueryCompiler.TryCompile(
+            $"import module namespace l = \"{ModuleFixture.Lib}\" at \"lib.xq\"; l:f(12345.678)",
+            resolver: resolver,
+            version: XQueryVersion.V31
+        );
+        await Assert.That(compiled.Success).IsTrue();
+        using var context = new XPathEvaluationContext();
+        await Assert.That(Render(compiled.Program!.Evaluate(context))).IsEqualTo("1.2346x004");
+    }
+
+    [Test]
+    [Arguments("declare default decimal-format exponent-separator=\"xy\"; true()")]
+    [Arguments("declare default decimal-format exponent-separator=\"\"; true()")]
+    public async Task ExponentSeparator_OfNotOneCharacter_RaisesXQST0097Under31(string query) =>
+        await Assert.That(Run31(query).Code).IsEqualTo("XQST0097");
+
+    [Test]
+    [Arguments("declare default decimal-format exponent-separator=\".\"; true()")]
+    [Arguments("declare default decimal-format exponent-separator=\",\"; true()")]
+    [Arguments("declare default decimal-format exponent-separator=\"%\"; true()")]
+    [Arguments("declare default decimal-format exponent-separator=\"#\"; true()")]
+    [Arguments("declare default decimal-format exponent-separator=\";\"; true()")]
+    [Arguments("declare default decimal-format exponent-separator=\"5\"; true()")]
+    [Arguments("declare default decimal-format decimal-separator=\"e\"; true()")]
+    [Arguments("declare default decimal-format grouping-separator=\"x\" exponent-separator=\"x\"; true()")]
+    public async Task ExponentSeparator_EqualToAnotherCharacter_RaisesXQST0098Under31(string query) =>
+        await Assert.That(Run31(query).Code).IsEqualTo("XQST0098");
+
+    [Test]
+    public async Task ExponentSeparator_GivenTwice_RaisesXQST0114Under31() =>
+        await Assert
+            .That(
+                Run31("declare default decimal-format exponent-separator=\"x\" exponent-separator=\"y\"; true()").Code
+            )
+            .IsEqualTo("XQST0114");
+
+    [Test]
+    public async Task ExponentSeparator_OfADeclaredFormatTwice_RaisesXQST0111Under31() =>
+        await Assert
+            .That(
+                Run31(
+                    "declare default decimal-format exponent-separator=\"x\"; declare default decimal-format exponent-separator=\"y\"; true()"
+                ).Code
+            )
+            .IsEqualTo("XQST0111");
+
+    [Test]
+    [Arguments("declare default decimal-format exponent-separator=\"x\"; true()")]
+    [Arguments("declare decimal-format local:df exponent-separator=\"x\"; true()")]
+    public async Task ExponentSeparator_Under30_RaisesXPST0003(string query) =>
+        await Assert.That(Run30(query).Code).IsEqualTo("XPST0003");
+
+    [Test]
+    public async Task ExponentSeparator_Under10_RaisesXPST0003() =>
+        await Assert
+            .That(Run("declare default decimal-format exponent-separator=\"x\"; true()").Code)
+            .IsEqualTo("XPST0003");
+
+    [Test]
+    public async Task DecimalSeparatorOfTheDefaultExponentSeparator_Under30_StaysValid() =>
+        await Assert
+            .That(Run30("declare default decimal-format decimal-separator=\"e\" grouping-separator=\"g\"; true()"))
+            .IsEqualTo(("true", string.Empty));
+
+    [Test]
+    public async Task FormatsOfXQuery30_StayValidUnder31() =>
+        await Assert
+            .That(Run31("declare default decimal-format minus-sign=\"_\"; format-number(-26931.4,'###,###.###')"))
+            .IsEqualTo(("_26,931.4", string.Empty));
+
+    [Test]
+    public async Task PropertyOutsideTheGrammar_RaisesXPST0003Under31() =>
+        await Assert
+            .That(Run31("declare decimal-format local:df currency-symbol=\"&#164;\"; true()").Code)
+            .IsEqualTo("XPST0003");
+
     private static InMemoryModuleResolver Library(string prolog) =>
         new InMemoryModuleResolver().Add(
             ModuleFixture.Lib,
@@ -297,9 +404,17 @@ public class DecimalFormatDeclarationTests
     private static (string Value, string Code) Run30(
         string query,
         NetEvolve.Schemas.XQuery.Modules.IXQueryModuleResolver? resolver = null
+    ) => RunAt(XQueryVersion.V30, query, resolver);
+
+    private static (string Value, string Code) Run31(string query) => RunAt(XQueryVersion.V31, query, null);
+
+    private static (string Value, string Code) RunAt(
+        XQueryVersion version,
+        string query,
+        NetEvolve.Schemas.XQuery.Modules.IXQueryModuleResolver? resolver
     )
     {
-        var compiled = XQueryCompiler.TryCompile(query, resolver: resolver, version: XQueryVersion.V30);
+        var compiled = XQueryCompiler.TryCompile(query, resolver: resolver, version: version);
         if (!compiled.Success)
         {
             return (string.Empty, compiled.Diagnostic.Code);

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Registration;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -9,7 +10,7 @@ using NetEvolve.Schemas.XQuery.Syntax;
 /// <summary>Parses <c>declare decimal-format</c> and <c>declare default decimal-format</c>; every other declaration is declined.</summary>
 internal sealed class DecimalFormatDeclarationParser : IPrologDeclarationParser
 {
-    // The property names of XQuery 3.0 (the exponent separator belongs to XQuery 3.1).
+    // The property names of XQuery 3.0.
     private static readonly string[] PropertyNames =
     [
         "decimal-separator",
@@ -23,6 +24,9 @@ internal sealed class DecimalFormatDeclarationParser : IPrologDeclarationParser
         "digit",
         "pattern-separator",
     ];
+
+    // The property that XQuery 3.1 adds.
+    private const string ExponentSeparator = "exponent-separator";
 
     /// <inheritdoc/>
     public bool TryParse(PrologCursor cursor, out PrologDeclaration? declaration)
@@ -61,7 +65,10 @@ internal sealed class DecimalFormatDeclarationParser : IPrologDeclarationParser
 
             var propertyStart = cursor.Position;
             var name = PrologReader.ReadNcName(cursor);
-            if (System.Array.IndexOf(PropertyNames, name) < 0)
+            if (
+                System.Array.IndexOf(PropertyNames, name) < 0
+                && !(cursor.Level >= XQueryVersion.V31 && name == ExponentSeparator)
+            )
             {
                 throw cursor.Failure($"'{name}' is not a property of a decimal format.", propertyStart);
             }
@@ -81,7 +88,8 @@ internal sealed class DecimalFormatDeclarationParser : IPrologDeclarationParser
             local,
             namespaceName,
             nameSpan,
-            properties
+            properties,
+            cursor.Level >= XQueryVersion.V31
         );
         return true;
     }

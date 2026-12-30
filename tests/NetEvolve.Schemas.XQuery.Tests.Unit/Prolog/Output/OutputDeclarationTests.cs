@@ -125,9 +125,100 @@ public class OutputDeclarationTests
             )
             .IsEqualTo(("1", string.Empty));
 
-    private static (string Value, string Code) Run30(string query)
+    [Test]
+    [Arguments("declare option output:method \"json\"; 1")]
+    [Arguments("declare option output:method \"adaptive\"; 1")]
+    [Arguments("declare option output:method \"xml\"; 1")]
+    [Arguments("declare option output:method \"INVALID_VALUE\"; 1")]
+    [Arguments("declare option output:allow-duplicate-names \"yes\"; 1")]
+    [Arguments("declare option output:allow-duplicate-names \"INVALID_VALUE\"; 1")]
+    [Arguments("declare option output:json-node-output-method \"xml\"; 1")]
+    [Arguments("declare option output:json-node-output-method \"html\"; 1")]
+    [Arguments("declare option output:item-separator \"|\"; 1")]
+    [Arguments(
+        "declare option output:method \"json\"; declare option output:allow-duplicate-names \"no\"; declare option output:json-node-output-method \"xml\"; declare option output:indent \"yes\"; 1"
+    )]
+    public async Task OutputDeclaration_OfAParameterOfSerialization31_IsCheckedAndIgnoredUnderVersion31(string body) =>
+        await Assert.That(Run31(Output + body)).IsEqualTo(("1", string.Empty));
+
+    [Test]
+    [Arguments("declare option output:method \"json\"; 1")]
+    [Arguments("declare option output:method \"adaptive\"; 1")]
+    public async Task OutputMethod_OfSerialization31_IsNotCheckedByValueUnderVersion30(string body) =>
+        await Assert.That(Run30(Output + body)).IsEqualTo(("1", string.Empty));
+
+    [Test]
+    [Arguments("declare option output:use-character-maps \"...\"; 1")]
+    [Arguments("declare option output:doesnotexist \"yes\"; 1")]
+    [Arguments("declare option output:allow-Duplicate-names \"yes\"; 1")]
+    public async Task OutputDeclaration_OfNoSettableParameter_RaisesXQST0109UnderVersion31(string body) =>
+        await Assert.That(Run31(Output + body).Code).IsEqualTo("XQST0109");
+
+    [Test]
+    [Arguments(
+        "declare option output:allow-duplicate-names \"yes\"; declare option output:allow-duplicate-names \"no\"; 1"
+    )]
+    [Arguments(
+        "declare option output:json-node-output-method \"xml\"; declare option output:json-node-output-method \"xml\"; 1"
+    )]
+    [Arguments("declare option output:method \"json\"; declare option output:method \"adaptive\"; 1")]
+    public async Task OutputParameter_DeclaredTwice_RaisesXQST0110UnderVersion31(string body) =>
+        await Assert.That(Run31(Output + body).Code).IsEqualTo("XQST0110");
+
+    [Test]
+    [Arguments(
+        "declare option Q{http://www.w3.org/2010/xslt-xquery-serialization}allow-duplicate-names \"yes\"; 1",
+        ""
+    )]
+    [Arguments(
+        "declare option Q{http://www.w3.org/2010/xslt-xquery-serialization}json-node-output-method \"xml\"; declare option output:json-node-output-method \"xml\"; 1",
+        "XQST0110"
+    )]
+    public async Task OutputDeclaration_NamedByAnEQName_IsCheckedUnderVersion31(string body, string code) =>
+        await Assert.That(Run31(Output + body).Code).IsEqualTo(code);
+
+    [Test]
+    [Arguments("allow-duplicate-names")]
+    [Arguments("json-node-output-method")]
+    [Arguments("method")]
+    public async Task OutputDeclaration_InALibraryModule_RaisesXQST0108UnderVersion31(string parameter)
     {
-        var compiled = XQueryCompiler.TryCompile(query, version: XQueryVersion.V30);
+        var resolver = new InMemoryModuleResolver().Add(
+            ModuleFixture.Lib,
+            "lib.xq",
+            ModuleFixture.Library("l", ModuleFixture.Lib, Output + $"declare option output:{parameter} \"json\";")
+        );
+        var compiled = XQueryCompiler.TryCompile(
+            $"import module namespace l = \"{ModuleFixture.Lib}\" at \"lib.xq\"; 1",
+            resolver: resolver,
+            version: XQueryVersion.V31
+        );
+        await Assert.That(compiled.Success).IsFalse();
+        await Assert.That(compiled.Diagnostic.Code).IsEqualTo("XQST0108");
+    }
+
+    [Test]
+    public async Task OutputDeclaration_InTheMainModule_RecordsAWarningUnderVersion31()
+    {
+        var compiled = XQueryCompiler.TryCompile(
+            Output + "declare option output:method \"json\"; 1",
+            version: XQueryVersion.V31
+        );
+        await Assert.That(compiled.Program!.Module.Settings.Options.Count).IsEqualTo(1);
+        await Assert.That(compiled.Program.Module.Settings.Warnings.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task OutputDeclaration_UnderVersion31_DoesNotChangeTheLevel10Reading() =>
+        await Assert.That(Run(Output + "declare option output:method \"json\"; 1")).IsEqualTo(("1", string.Empty));
+
+    private static (string Value, string Code) Run30(string query) => RunAt(XQueryVersion.V30, query);
+
+    private static (string Value, string Code) Run31(string query) => RunAt(XQueryVersion.V31, query);
+
+    private static (string Value, string Code) RunAt(XQueryVersion version, string query)
+    {
+        var compiled = XQueryCompiler.TryCompile(query, version: version);
         if (!compiled.Success)
         {
             return (string.Empty, compiled.Diagnostic.Code);

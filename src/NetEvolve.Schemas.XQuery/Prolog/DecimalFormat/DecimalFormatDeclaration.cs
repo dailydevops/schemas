@@ -18,6 +18,7 @@ internal sealed class DecimalFormatDeclaration : PrologDeclaration
     /// <param name="namespaceName">The namespace of a format named by a <c>URIQualifiedName</c>, <see langword="null"/> otherwise.</param>
     /// <param name="nameSpan">The offset and length of the format name.</param>
     /// <param name="properties">The properties in source order.</param>
+    /// <param name="hasExponentSeparator"><see langword="true"/> when the declaration is read at XQuery 3.1 or later, which adds the exponent separator.</param>
     public DecimalFormatDeclaration(
         SourceSpan location,
         bool isDefault,
@@ -25,7 +26,8 @@ internal sealed class DecimalFormatDeclaration : PrologDeclaration
         string localName,
         string? namespaceName,
         SourceSpan nameSpan,
-        IReadOnlyList<DecimalFormatProperty> properties
+        IReadOnlyList<DecimalFormatProperty> properties,
+        bool hasExponentSeparator = false
     )
         : base(location)
     {
@@ -35,6 +37,7 @@ internal sealed class DecimalFormatDeclaration : PrologDeclaration
         NamespaceName = namespaceName;
         NameSpan = nameSpan;
         Properties = properties;
+        HasExponentSeparator = hasExponentSeparator;
     }
 
     /// <inheritdoc/>
@@ -57,4 +60,7 @@ internal sealed class DecimalFormatDeclaration : PrologDeclaration
 
     /// <summary>Gets the properties in source order.</summary>
     public IReadOnlyList<DecimalFormatProperty> Properties { get; }
+
+    /// <summary>Gets a value indicating whether the format has the exponent separator (XQuery 3.1 and later), which then must differ from the other characters.</summary>
+    public bool HasExponentSeparator { get; }
 }
