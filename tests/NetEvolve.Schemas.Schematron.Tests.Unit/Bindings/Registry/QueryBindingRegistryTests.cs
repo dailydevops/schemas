@@ -176,7 +176,7 @@ public class QueryBindingRegistryTests
     }
 
     [Test]
-    [Arguments("XQUERY4")]
+    [Arguments("XQUERY5")]
     [Arguments("Nope")]
     public async Task Resolve_UnknownNameInAnyCasing_RaisesBindingUnsupported(string name)
     {
