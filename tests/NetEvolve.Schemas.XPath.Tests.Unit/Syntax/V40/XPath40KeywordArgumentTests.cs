@@ -37,12 +37,13 @@ public class XPath40KeywordArgumentTests
     [Arguments("contains(substring := 'z', value := 'abc')", "boolean:False")]
     [Arguments("starts-with(value := 'abc', substring := 'a')", "boolean:True")]
     [Arguments("'abc' => ends-with(substring := 'c')", "boolean:True")]
+    [Arguments("xs:string(value := 'x')", "string:x")]
     public async Task Evaluate_KeywordArgument_BindsByName(string expression, string expected) =>
         await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
 
     [Test]
     [Arguments("string-length(val := 'x')")]
-    [Arguments("xs:string(value := 'x')")]
+    [Arguments("xs:string(val := 'x')")]
     [Arguments("contains('abc', foo := 'b')")]
     [Arguments("contains(substring := 'b')")]
     [Arguments("contains('abc', value := 'b')")]
