@@ -147,17 +147,50 @@ public class TraceClauseTests
     }
 
     [Test]
-    [Arguments("for $i in 1 to 2 trace error() return $i")]
-    [Arguments("for $i in 1 to 2 trace 1 div 0 return $i")]
-    [Arguments("for $i in 1 to 2 trace xs:integer('x') return $i")]
-    public async Task Trace_ADynamicErrorOfItsExpression_DoesNotFailTheFlwor(string query)
+    [Arguments("for $i in 1 to 2 trace error() return $i", "FOER0000")]
+    [Arguments("for $i in 1 to 2 trace 1 idiv 0 return $i", "FOAR0001")]
+    [Arguments("for $i in 1 to 2 trace xs:integer('x') return $i", "FORG0001")]
+    public async Task Trace_ADynamicErrorOfItsExpression_IsReportedToTheHookAndDoesNotFailTheFlwor(
+        string query,
+        string code
+    )
     {
-        var (value, code, traces) = Run(query);
+        var (value, failure, traces) = Run(query);
 
-        await Assert.That(code).IsEqualTo(string.Empty);
+        await Assert.That(failure).IsEqualTo(string.Empty);
         await Assert.That(value).IsEqualTo("1 2");
-        await Assert.That(traces.Count).IsEqualTo(0);
+
+        // One report for each tuple: the label starts with the code of the error, and the value is empty.
+        await Assert.That(traces.Count).IsEqualTo(2);
+        foreach (var trace in traces)
+        {
+            await Assert.That(trace.StartsWith(code + ":", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(trace.EndsWith(':')).IsTrue();
+        }
     }
+
+    [Test]
+    public async Task Trace_ADynamicErrorWithAThrowingHook_IsAHostError()
+    {
+        var compiled = XQueryCompiler.TryCompile(
+            "for $i in 1 to 2 trace 1 idiv 0 return $i",
+            version: XQueryVersion.V40
+        );
+        using var context = new XPathEvaluationContext();
+        context.Host.Trace = (_, _) => throw new InvalidOperationException("host failure");
+
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        {
+            _ = compiled.Program!.Evaluate(context);
+            return Task.CompletedTask;
+        });
+
+        await Assert.That(thrown!.Message).IsEqualTo("host failure");
+    }
+
+    [Test]
+    public async Task Trace_ADynamicErrorWithoutAHook_IsIgnored() =>
+        await Assert.That(RunWithoutHook("for $i in 1 to 2 trace 1 idiv 0 return $i")).IsEqualTo("1 2");
 
     [Test]
     public async Task Trace_AnUnknownVariable_IsAStaticError() =>
@@ -195,6 +228,13 @@ public class TraceClauseTests
         var (_, _, traces) = Run("for $i in (1) return trace($i, 'label')");
 
         await Assert.That(string.Join("|", traces)).IsEqualTo("label:1");
+    }
+
+    private static string RunWithoutHook(string query)
+    {
+        var compiled = XQueryCompiler.TryCompile(query, version: XQueryVersion.V40);
+        using var context = new XPathEvaluationContext();
+        return Render(compiled.Program!.Evaluate(context));
     }
 
     private static (string Value, string Code, List<string> Traces) Run(
