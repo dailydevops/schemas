@@ -18,8 +18,6 @@ prod-TryCatchExpr/try-catch-map6
 prod-TryCatchExpr/try-catch-map7
 prod-TryCatchExpr/try-catch-map8
 prod-TryCatchExpr/try-catch-map9
-prod-TryCatchExpr/try-catch-variable-binding-outside-5
-prod-TryCatchExpr/try-catch-variable-binding-outside-6
 prod-TryCatchExpr/try-finally-001
 prod-TryCatchExpr/try-finally-002
 prod-TryCatchExpr/try-finally-003

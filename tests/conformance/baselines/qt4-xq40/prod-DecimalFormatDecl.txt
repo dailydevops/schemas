@@ -1,6 +1,0 @@
-prod-DecimalFormatDecl/decimal-format-41
-prod-DecimalFormatDecl/decimal-format-42
-prod-DecimalFormatDecl/decimal-format-43
-prod-DecimalFormatDecl/decimal-format-44
-prod-DecimalFormatDecl/decimal-format-45
-prod-DecimalFormatDecl/decimal-format-911err-a

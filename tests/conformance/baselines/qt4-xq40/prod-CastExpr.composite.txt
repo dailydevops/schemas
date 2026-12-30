@@ -28,14 +28,4 @@ prod-CastExpr.composite/cast-map-908
 prod-CastExpr.composite/cast-map-909
 prod-CastExpr.composite/cast-record-002
 prod-CastExpr.composite/cast-record-003
-prod-CastExpr.composite/cast-record-009
-prod-CastExpr.composite/cast-record-010
-prod-CastExpr.composite/cast-record-011
-prod-CastExpr.composite/cast-record-012
-prod-CastExpr.composite/cast-record-013
 prod-CastExpr.composite/cast-record-014
-prod-CastExpr.composite/cast-record-907
-prod-CastExpr.composite/cast-record-908
-prod-CastExpr.composite/cast-record-909
-prod-CastExpr.composite/cast-record-910
-prod-CastExpr.composite/cast-record-911
