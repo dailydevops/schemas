@@ -22,7 +22,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Limitations: <c>array:members</c> reads a JNode argument as the array that it wraps (the coercion rule of a JNode, slice 4 of #3011). <c>array:sort-by</c> reads a sort key definition as a map and ignores every entry other than <c>key</c>,
 /// <c>collation</c>, and <c>order</c>; the collation applies to <c>xs:string</c> and <c>xs:untypedAtomic</c> keys, as in <c>array:sort</c>, so an <c>xs:anyURI</c> key
 /// is ordered without it (the draft applies it to <c>xs:anyURI</c> too).
-/// <c>array:index-of</c> compares as the 3.1 <c>fn:deep-equal</c> of the engine does, which raises FOTY0015 for a function item other than a map or an array.
+/// <c>array:index-of</c> compares as <c>fn:deep-equal</c> of XPath 4.0 does with its default options.
 /// </remarks>
 internal static class Xpath4ArrayBodies
 {
@@ -487,7 +487,7 @@ internal static class Xpath4ArrayBodies
 
         for (var i = 0; i < first.Count; i++)
         {
-            if (!DeepEqualFunction.ItemsEqual(first[i], second[i], context, collation))
+            if (!Xpath4DeepEquality.ItemsEqual(first[i], second[i], context, collation))
             {
                 return false;
             }

@@ -125,7 +125,7 @@ internal static class Xpath4Comparison
         (item.TryGetDouble(out var wide) && double.IsNaN(wide))
         || (item.TryGetFloat(out var narrow) && float.IsNaN(narrow));
 
-    private static bool TryGetText(in XdmItem item, out string text)
+    internal static bool TryGetText(in XdmItem item, out string text)
     {
         var found =
             item.TryGetString(out var value) || item.TryGetUntypedAtomic(out value) || item.TryGetAnyUri(out value);
