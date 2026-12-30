@@ -661,4 +661,131 @@ public class XPathTreeNavigatorTypedTests
         await Assert.That(XPathNavigatorInterop.CreateNavigator(new XPathNode(tree.Document)).SchemaInfo).IsNull();
         await Assert.That(tree.CreateNavigator(null).NodeType).IsEqualTo(XPathNodeType.Root);
     }
+
+    // ----- Every type of the mapping, as a value and as the type of a nilled element -----
+
+    [Test]
+    [Arguments("boolean", "true", typeof(bool))]
+    [Arguments("byte", "-1", typeof(sbyte))]
+    [Arguments("unsignedByte", "1", typeof(byte))]
+    [Arguments("short", "-1", typeof(short))]
+    [Arguments("unsignedShort", "1", typeof(ushort))]
+    [Arguments("int", "-1", typeof(int))]
+    [Arguments("unsignedInt", "1", typeof(uint))]
+    [Arguments("long", "-1", typeof(long))]
+    [Arguments("unsignedLong", "1", typeof(ulong))]
+    [Arguments("decimal", "1.5", typeof(decimal))]
+    [Arguments("integer", "1", typeof(decimal))]
+    [Arguments("nonPositiveInteger", "-1", typeof(decimal))]
+    [Arguments("nonNegativeInteger", "1", typeof(decimal))]
+    [Arguments("float", "1.5", typeof(float))]
+    [Arguments("double", "1.5", typeof(double))]
+    [Arguments("dateTime", "2020-01-02T03:04:05", typeof(DateTime))]
+    [Arguments("date", "2020-01-02", typeof(DateTime))]
+    [Arguments("time", "03:04:05", typeof(DateTime))]
+    [Arguments("gYear", "2020", typeof(DateTime))]
+    [Arguments("gYearMonth", "2020-01", typeof(DateTime))]
+    [Arguments("gMonth", "--01", typeof(DateTime))]
+    [Arguments("gMonthDay", "--01-02", typeof(DateTime))]
+    [Arguments("gDay", "---02", typeof(DateTime))]
+    [Arguments("duration", "P1DT1H", typeof(TimeSpan))]
+    [Arguments("yearMonthDuration", "P1Y", typeof(TimeSpan))]
+    [Arguments("dayTimeDuration", "PT1H", typeof(TimeSpan))]
+    [Arguments("QName", "x:foo", typeof(XmlQualifiedName))]
+    [Arguments("anyURI", "urn:a", typeof(Uri))]
+    [Arguments("hexBinary", "0F", typeof(byte[]))]
+    [Arguments("base64Binary", "AQ==", typeof(byte[]))]
+    [Arguments("string", "a", typeof(string))]
+    [Arguments("untypedAtomic", "a", typeof(string))]
+    [Arguments("normalizedString", "a", typeof(string))]
+    public async Task TypedValue_AndNilledValueType_FollowTheTypeOfTheBaseClassLibrary(
+        string type,
+        string lexical,
+        Type expected
+    )
+    {
+        var element = Single(lexical, type);
+
+        await Assert.That(element.ValueType).IsEqualTo(expected);
+        await Assert.That(element.TypedValue.GetType()).IsEqualTo(expected);
+
+        var entries = Annotated();
+        entries["i"] = new Entry(Type(type), XdmSequence.Empty, nilled: true);
+        await Assert.That(Element(Typed(entries), "i").ValueType).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("hexBinary", "0")]
+    [Arguments("hexBinary", "zz")]
+    [Arguments("base64Binary", "***")]
+    [Arguments("byte", "300")]
+    [Arguments("boolean", "maybe")]
+    [Arguments("gYear", "20200")]
+    public async Task TypedValue_OfALexicalFormTheClrTypeRejects_IsTheLexicalForm(string type, string lexical)
+    {
+        var entries = Annotated();
+        entries["i"] = new Entry(
+            Type("anySimpleType"),
+            XdmSequence.Create(XdmItem.FromString(lexical).WithTypeId(Type(type)))
+        );
+
+        await Assert.That(Element(Typed(entries), "i").TypedValue).IsEqualTo(lexical);
+    }
+
+    [Test]
+    public async Task ValueAs_StringValue_ToDateAndBoolean_AndTheFailures()
+    {
+        var entries = Annotated();
+        entries["str"] = One("2020-01-02", "string");
+        await Assert.That(Element(Typed(entries), "str").ValueAsDateTime).IsEqualTo(new DateTime(2020, 1, 2));
+
+        entries["str"] = One("true", "string");
+        await Assert.That(Element(Typed(entries), "str").ValueAsBoolean).IsTrue();
+        await Assert.That(() => Element(Typed(entries), "str").ValueAs(typeof(Guid))).Throws<InvalidCastException>();
+        await Assert.That(() => Element(Typed(entries), "str").ValueAsInt).Throws<InvalidCastException>();
+
+        entries["str"] = One("99999999999", "string");
+        await Assert.That(() => Element(Typed(entries), "str").ValueAsInt).Throws<InvalidCastException>();
+    }
+
+    [Test]
+    public async Task ValueAs_OfAList_ToStringIsTheStringValue_AndToANumberFails()
+    {
+        var element = Element(Typed(Annotated()), "l");
+
+        await Assert.That(element.ValueAs(typeof(string))).IsEqualTo(element.Value);
+        await Assert.That(() => element.ValueAsInt).Throws<InvalidCastException>();
+        await Assert.That(element.ValueAs(typeof(int[]))).IsEquivalentTo(ListOneTwoThree);
+    }
+
+    [Test]
+    public async Task ValueAs_OfADate_ToANumber_Fails_AndOfElementOnlyContent_ToStringIsTheValue()
+    {
+        await Assert.That(() => Element(Typed(Annotated()), "dt").ValueAsInt).Throws<InvalidCastException>();
+
+        var root = Element(Typed(Annotated()), string.Empty);
+        await Assert.That(root.ValueAs(typeof(string))).IsEqualTo(root.Value);
+        await Assert.That(() => root.ValueAsInt).Throws<InvalidCastException>();
+    }
+
+    [Test]
+    public async Task IsNilled_IsFalse_OnUntypedNavigators_AttributesAndTheXmlNamespaceNode()
+    {
+        var untyped = XmlDocumentLoader.Load(Instance.AsSpan(), null, null).CreateNavigator();
+        await Assert.That(((XPathTreeNavigator)Element(untyped, "nil")).IsNilled).IsFalse();
+
+        var typed = Typed(Annotated());
+        await Assert.That(((XPathTreeNavigator)Element(typed, "@a")).IsNilled).IsFalse();
+        var cursor = Element(typed, "nil");
+        cursor.MoveToFirstNamespace(XPathNamespaceScope.All);
+        await Assert.That(((XPathTreeNavigator)cursor).IsNilled).IsFalse();
+    }
+
+    [Test]
+    public async Task TypeAnnotation_OfAnUnannotatedNodeInATypedNavigator_IsTheUntypedDefault()
+    {
+        var cursor = Element(Typed(new Dictionary<string, Entry>()), "i");
+
+        await Assert.That(((XPathTreeNavigator)cursor).TypeAnnotation).IsEqualTo(XdmTypeId.Untyped);
+    }
 }
