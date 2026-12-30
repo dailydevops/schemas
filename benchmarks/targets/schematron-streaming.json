@@ -1,0 +1,6 @@
+[
+  { "name": "StreamedSourceMemoryBenchmarks.Streamed(Items=10000)", "meanNs": 18200000, "allocatedBytes": 27946000 },
+  { "name": "StreamedSourceMemoryBenchmarks.Tree(Items=10000)", "meanNs": 3300000, "allocatedBytes": 2745000 },
+  { "name": "StreamedSourceMemoryBenchmarks.Streamed(Items=100000)", "meanNs": 198700000, "allocatedBytes": 280666000 },
+  { "name": "StreamedSourceMemoryBenchmarks.Tree(Items=100000)", "meanNs": 36500000, "allocatedBytes": 27384000 }
+]

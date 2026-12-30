@@ -1,0 +1,10 @@
+sx-QuantifiedExpr/sx-every-001
+sx-QuantifiedExpr/sx-every-002
+sx-QuantifiedExpr/sx-every-003
+sx-QuantifiedExpr/sx-every-004
+sx-QuantifiedExpr/sx-every-005
+sx-QuantifiedExpr/sx-some-001
+sx-QuantifiedExpr/sx-some-002
+sx-QuantifiedExpr/sx-some-003
+sx-QuantifiedExpr/sx-some-004
+sx-QuantifiedExpr/sx-some-005

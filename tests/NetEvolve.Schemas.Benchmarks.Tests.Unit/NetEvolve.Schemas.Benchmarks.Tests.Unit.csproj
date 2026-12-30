@@ -6,5 +6,7 @@
     <Compile Include="../../benchmarks/NetEvolve.Schemas.Benchmarks/XPath/Core/XPathBenchmarkInput.cs" LinkBase="XPath/Core" />
     <Compile Include="../../benchmarks/NetEvolve.Schemas.Benchmarks/Xsd/Limits/LimitBenchmarkInput.cs" LinkBase="Xsd/Limits" />
     <Compile Include="../../benchmarks/NetEvolve.Schemas.Benchmarks/Xml/Limits/DefaultLimitInput.cs" LinkBase="Xml/Limits" />
+    <Compile Include="../../benchmarks/NetEvolve.Schemas.Benchmarks/Schematron/Streaming/GeneratedListStream.cs" LinkBase="Schematron/Streaming" />
+    <Compile Include="../../benchmarks/NetEvolve.Schemas.Benchmarks/Schematron/Streaming/StreamingBenchmarkInput.cs" LinkBase="Schematron/Streaming" />
   </ItemGroup>
 </Project>

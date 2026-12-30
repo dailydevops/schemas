@@ -332,3 +332,32 @@ The commands above remain for a local refresh.
 
 Not generated yet: the packaging READMEs (they state no figures) and the remaining Schematron rule-set rows. The test
 `Readmes_StateNoConformanceFigureOutsideAGeneratedBlock` fails when a README states a percentage or a pass count outside a block.
+
+## W3C XSLT 3.0 test suite, streaming sets (`xslt30-test.json`)
+
+The W3C XSLT 3.0 test suite (`https://github.com/w3c/xslt30-test`) is pinned by commit (`fddf1cf9`), not by branch. The archive is the
+GitHub commit-SHA archive `.../archive/<commit>.zip`; the manifest carries its SHA-256 and the `subPath` `xslt30-test-<commit>`. The same
+byte-stability limitation as for `qt3.json` applies: if GitHub changes its archive format, the fetch fails with a checksum mismatch even
+though the commit is unchanged; re-pin by downloading the archive for the same commit and updating `sha256`. The harness lives in
+`tests/NetEvolve.Schemas.Schematron.Tests.Unit/Conformance/Xslt30` (it needs the internal stylesheet runner), the tests are explicit and in the
+`Conformance` category.
+
+- **Selection:** read from `catalog.xml`: every test set whose name starts with `strm` or whose file lies under `tests/strm/`. A case is
+  excluded only when a dependency cannot be met: the library reports `system-property('xsl:is-schema-aware')` as `no`, so cases with the
+  feature `schema_aware` (160 cases in 15 sets) are excluded, and so would be cases limited to XSLT 1.0 or 2.0 (none in these sets). Every
+  exclusion keeps its reason in the selection result. Everything else that does not pass is a known failure, not an exclusion.
+- **Engine:** `XsltStylesheetRunner` (the runner behind `fn:transform`) with the default streaming mode (`Fallback`) for every case. A pass under
+  `Fallback` proves the result, not that the case streamed; cases that expect `XTSE3430` fail unless the runner raises that code. The stylesheet and
+  the documents it loads are served as streams by a resolver that reaches the suite folder and nothing else. The document of a source with the role `.`
+  is read to a tree and given as the global context item.
+- **Assertions:** `assert-xml` (canonical text, attribute order ignored), `assert` (XPath 3.1 with the result document as the context item and `$result`),
+  `assert-string-value`, `error`, `all-of`, and `any-of`. An `error` assertion passes only when the runner names the expected code in its message
+  (`; XTSE3430: ...` or `(XTDE0040)`); `code="*"` accepts only a failure that carries a code of the specifications, never a case that did not run, a
+  limit, an unexpected exception, or a not-supported diagnostic. Every other assertion kind (`assert-message`, `assert-result-document`, the
+  serialization assertions) fails with a reason and is never counted as a pass. A case with a package does not run, and a case without an initial
+  template, mode, or source runs the default initial template. Static parameters are passed as `static-params`.
+- **Not selected:** the sets `sf-map-new` (12 cases) and `sx-PathExpr` (1 case) lie under `tests/strm` but are not listed in `catalog.xml`, so the
+  catalog-driven selection does not take them.
+- **Baseline:** `tests/conformance/baselines/xslt30-streaming/<test-set>.txt` lists every included case of one test set that does not pass, as
+  `<test-set>/<case-name>`. A case that passes but is still listed fails the run. Regenerate the files with the baseline writer
+  (`Xslt30BaselineRegenerationTests.Baseline_Regenerate`, explicit) after a deliberate change; it also prints the most frequent failure reasons.
