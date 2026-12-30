@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.DateTime;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -97,11 +98,23 @@ internal static class Registration
         builder.Declare("current-time", "xs:time");
         builder.Declare("implicit-timezone", "xs:dayTimeDuration");
         builder.Declare("parse-ietf-date", "xs:dateTime?");
+
+        // The signatures of the XPath 4.0 draft (qt4cg/qtspecs f0c99407). The conversion at run time keeps the parameter types of the
+        // functions, which accept more: an xs:duration without months for xs:dayTimeDuration. The parameter of fn:seconds stays undeclared,
+        // because it takes any number (xs:double included), which a declaration of xs:decimal? would reject statically. The record
+        // fn:dateTime-record is declared as map(*), because these declarations bind in an XPath 3.1 context, which has no record types.
+        const string Gregorian =
+            "(xs:dateTime | xs:date | xs:time | xs:gYear | xs:gYearMonth | xs:gMonth | xs:gMonthDay | xs:gDay)";
         builder.Declare("seconds", "xs:dayTimeDuration?");
         builder.Declare("duration-to-seconds", "xs:decimal?");
-        builder.Declare("unix-dateTime", "xs:dateTime");
+        builder.DeclareParameter("duration-to-seconds", 0, "xs:dayTimeDuration?", XPathVersionMask.V40);
+        builder.Declare("unix-dateTime", "xs:dateTimeStamp");
+        builder.DeclareParameter("unix-dateTime", 0, "xs:integer?", XPathVersionMask.V40);
         builder.Declare("parts-of-dateTime", "map(*)?");
-        builder.Declare("build-dateTime", "xs:anyAtomicType?");
+        builder.DeclareParameter("parts-of-dateTime", 0, Gregorian + "?", XPathVersionMask.V40);
+        builder.Declare("build-dateTime", Gregorian + "?");
+        builder.DeclareParameter("build-dateTime", 0, "map(*)?", XPathVersionMask.V40);
         builder.Declare("days-in-month", "xs:integer?");
+        builder.DeclareParameter("days-in-month", 0, "(xs:dateTime | xs:date | xs:gYearMonth)?", XPathVersionMask.V40);
     }
 }
