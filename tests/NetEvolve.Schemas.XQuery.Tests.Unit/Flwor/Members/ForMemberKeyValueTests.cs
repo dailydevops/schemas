@@ -93,6 +93,14 @@ public class ForMemberKeyValueTests
             .That(RunAt("for $member in (1, 2) for $key in (3) return ($member, $key)", XQueryVersion.V40))
             .IsEqualTo(("1 3 2 3", string.Empty));
 
+    [Test]
+    [Arguments("for tumbling window $w in 1 to 4 start when true() return count($w)", "1 1 1 1")]
+    [Arguments("for sliding window $w in 1 to 3 start when true() end when true() return count($w)", "1 1 1")]
+    [Arguments("let $x := 1 for tumbling window $w in 1 to 2 start when true() return $x + count($w)", "2 2")]
+    [Arguments("for member $m in [1, 2] for tumbling window $w in 1 to 2 start when true() return $m", "1 1 2 2")]
+    public async Task ForMemberKeyValue_UnderXQuery40_LeavesTheWindowClauseToItsParser(string query, string expected) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
+
     private static (string Value, string Code) RunAt(string query, XQueryVersion level)
     {
         var compiled = XQueryCompiler.TryCompile(query, version: level);
