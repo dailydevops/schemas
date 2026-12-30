@@ -9,4 +9,3 @@ prod-DirElemContent/Constr-cont-nsmode-7	#3131	The case needs a source validated
 prod-DirElemContent/Constr-cont-nsmode-8	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
 prod-DirElemContent/K2-DirectConElemContent-35	#2933	Documented deviation (decision of #2933): the default construction mode is implementation-defined and stays strip; the case expects preserve.
 prod-ForClause/ForExprType009	#3131	The case needs a source validated against a schema, and the engine is not schema-aware.
-prod-VarDecl/K-InternalVariablesWith-15a	#3289	A variable that references itself raises XQST0054 where XPST0008 is expected.
