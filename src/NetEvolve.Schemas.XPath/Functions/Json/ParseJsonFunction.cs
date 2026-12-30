@@ -17,24 +17,31 @@ internal sealed class ParseJsonFunction : NodeFunction
 {
     /// <summary>Initializes a new instance of the <see cref="ParseJsonFunction"/> class.</summary>
     /// <param name="withOptions"><see langword="true"/> for the two-argument form.</param>
-    public ParseJsonFunction(bool withOptions)
+    /// <param name="v40"><see langword="true"/> for the XPath 4.0 form: the extra options, the permitted characters, and an empty option argument.</param>
+    public ParseJsonFunction(bool withOptions, bool v40 = false)
         : base(
             "parse-json",
             withOptions ? 2 : 1,
             withOptions ? 2 : 1,
             withOptions
-                ? [new(XPathItemType.String, Occurrence.ZeroOrOne), new(XPathItemType.Item, Occurrence.ExactlyOne)]
+                ?
+                [
+                    new(XPathItemType.String, Occurrence.ZeroOrOne),
+                    new(XPathItemType.Item, v40 ? Occurrence.ZeroOrOne : Occurrence.ExactlyOne),
+                ]
                 : [new(XPathItemType.String, Occurrence.ZeroOrOne)]
-        ) { }
+        ) => _v40 = v40;
+
+    private readonly bool _v40;
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => XPathVersionMask.V31;
+    public override XPathVersionMask Versions => _v40 ? XPathVersionMask.V40 : XPathVersionMask.V31;
 
     /// <inheritdoc />
     /// <exception cref="Errors.XPathException">The text or an option is invalid.</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var options = JsonOptions.Read(invocation.Arguments);
+        var options = JsonOptions.Read(invocation.Arguments, false, _v40);
         var argument = invocation.Arguments[0];
         if (!argument.IsEmpty)
         {
