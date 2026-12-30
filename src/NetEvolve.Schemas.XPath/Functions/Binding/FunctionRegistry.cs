@@ -199,8 +199,8 @@ internal sealed class FunctionRegistry
                 available.IsVersion40,
                 context.StaticBase
             ),
-            CollectionFunction => new CollectionFunction(context.StaticBase),
-            UriCollectionFunction => new UriCollectionFunction(context.StaticBase),
+            CollectionFunction collection => new CollectionFunction(collection.TakesOptions, context.StaticBase),
+            UriCollectionFunction uris => new UriCollectionFunction(uris.TakesOptions, context.StaticBase),
             Xslt20UnparsedTextFunction => new Xslt20UnparsedTextFunction(context.StaticBase),
             Xslt20UnparsedTextAvailableFunction => new Xslt20UnparsedTextAvailableFunction(context.StaticBase),
             UnparsedTextFunction text => new UnparsedTextFunction(text.TakesOptions, context.StaticBase),

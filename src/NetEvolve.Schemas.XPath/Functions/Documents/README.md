@@ -12,7 +12,9 @@ URI, so nothing is read from a file system or a network.
 | `fn:doc`                      | 2     | 4.0                                   | `document-node()?`         | option map (see below); XPTY0004, FODC0002, FODC0005, FODC0008, FODC0009                        |
 | `fn:doc-available`            | 1     | 2.0, 3.0, 3.1                         | `xs:boolean`               | `false` for every condition of FODC0002 and for a reference that is no URI               |
 | `fn:collection`               | 0..1  | 2.0, 3.0, 3.1                         | `node()*`                  | declared or resolver-listed collections; FODC0002, FODC0004 (DEF-49, #61)                |
+| `fn:collection`               | 2     | 4.0                                   | `node()*`                  | option map (see below); XPTY0004, FORX0001, FORX0002, FODC0002                           |
 | `fn:uri-collection`           | 0..1  | 3.0, 3.1                              | `xs:anyURI*`               | the member URIs, nothing loaded; FODC0002, FODC0004 (DEF-49, #61)                        |
+| `fn:uri-collection`           | 2     | 4.0                                   | `xs:anyURI*`               | option map (see below); XPTY0004, FORX0001, FORX0002, FODC0002                           |
 | `fn:unparsed-text`            | 1..2  | 3.0, 3.1; 2.0 with the XSLT 2.0 host  | `xs:string?`               | FOUT1170, FOUT1190, FOUT1200                                                             |
 | `fn:unparsed-text-available`  | 1..2  | 3.0, 3.1; 2.0 with the XSLT 2.0 host  | `xs:boolean`               | never raises an error                                                                    |
 | `fn:unparsed-text-lines`      | 1..2  | 3.0, 3.1                              | `xs:string*`               | a line ends at LF, CR, or CR LF only                                                     |
@@ -106,7 +108,20 @@ XPath 3.1 and lower (and `document()`) still refuse. `fn:doc-available` has the 
   retrieval failure (FODC0002) for XPath 3.1 and lower, and a retrieval failure of the load of XPath 3.1 and lower (the members of
   `fn:collection` still load that way) is tried again by `fn:doc` under XPath 4.0.
 
-Limitations: `fn:collection` still loads its members the way XPath 3.1 does (its options are a later slice) and shares the pool with `fn:doc`. With
+### Options of `fn:collection` and `fn:uri-collection` (XPath 4.0)
+
+The two-argument forms (`CollectionOptions`) check the type of every option (XPTY0004 for an unknown key, a key that is no string, or a value of the
+wrong type) and apply these in the engine, without any change to the resolver interfaces:
+
+- `match` and `match-flags` filter the absolute member URIs with the regular expression dialect of `fn:matches` before a member is loaded (FORX0001 for
+  invalid flags, FORX0002 for an invalid pattern); `fn:uri-collection` filters the URIs it returns.
+- `ignore-errors` (`fn:collection` only) skips a member that cannot be loaded instead of raising FODC0002.
+- `xml-options` (`fn:collection` only) is read like the option map of `fn:doc` and applies to every member load, which then is a load of XPath 4.0.
+- `stable`, `form`, `recursive`, `file-extensions`, `json-options`, `text-options`, `html-options`, and `csv-options` are validated and otherwise ignored:
+  the members of a collection stay XML documents, and no resolver is told the form or the recursion. `fn:uri-collection` knows `stable`, `form`,
+  `recursive`, `match`, and `match-flags` only.
+
+Limitations: `fn:collection` without options still loads its members the way XPath 3.1 does and shares the pool with `fn:doc`. With
 `dtd-validation` the content is parsed up to three times (the load, the DTD validator, and the reader of the declarations for the ignorable
 whitespace), each of which requests a trusted external subset; every request counts against the limit, and a limit that is reached in any of the
 three is FODC0002. Schema validation (`xsd-validation` and its modes) is unchanged: it needs the validator of the host.
