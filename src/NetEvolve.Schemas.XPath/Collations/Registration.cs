@@ -27,6 +27,8 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        // The registry takes the first match, so the function of XPath 4.0 comes first.
+        builder.Add(CompareFunction.CreateForXPath40());
         builder.Add(new CompareFunction());
         builder.Add(new CodepointEqualFunction());
         builder.Add(new DefaultCollationFunction());

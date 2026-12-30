@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -20,15 +21,18 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// string with its own type (a derived string type survives), or an <c>xs:string</c> for a URI; booleans compare as booleans; dates,
 /// times, dateTimes, and the two duration subtypes compare through the entries of the comparison operator table (<see cref="TemporalAggregation"/>), with the implicit timezone of the dynamic context for a value
 /// without a timezone; binary values (XPath 3.1 only) compare as octet sequences, and values that cannot be ordered together are FORG0006.
+/// Under XPath 4.0 the order is the one of <c>fn:compare</c> (<see cref="Xpath4Comparison"/>): the result is a value of the input, without
+/// promotion, the first NaN is the result, and the collation argument can be empty.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>xs:duration</c> and the Gregorian types have no order and are FORG0006, as are values of two types of the temporal
+/// Limitations of XPath 2.0 to 3.1: <c>xs:duration</c> and the Gregorian types have no order and are FORG0006, as are values of two types of the temporal
 /// family; strings compare in the collation of the call, the codepoint collation without one. Equal values: the first of them is the result.
 /// </remarks>
 internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, ICollationAware
 {
     private readonly ComparisonRelation _better;
     private readonly bool _binaryOrdering;
+    private readonly bool _xpath4;
 
     /// <summary>Initializes a new instance of the <see cref="ExtremumFunction"/> class.</summary>
     /// <param name="localName">The local name.</param>
@@ -42,10 +46,26 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
         _binaryOrdering = binaryOrdering;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="ExtremumFunction"/> class, the function of XPath 4.0.</summary>
+    /// <param name="localName">The local name.</param>
+    /// <param name="better">The relation that a value has to a result that it replaces.</param>
+    /// <param name="collation">The type of the collation parameter.</param>
+    protected ExtremumFunction(string localName, ComparisonRelation better, XPathParameterType collation)
+        : base(localName, 1, 2, [Atomics, collation])
+    {
+        _better = better;
+        _xpath4 = true;
+    }
+
+    /// <summary>Gets <c>xs:string?</c>: the collation parameter of XPath 4.0.</summary>
+    protected static XPathParameterType OptionalCollation => new(XPathItemType.String, Occurrence.ZeroOrOne);
+
     /// <inheritdoc />
     /// <remarks>The binary types are ordered as octet sequences from XPath 3.1 only (F&amp;O 3.1, 14.4); XPath 2.0 and 3.0 raise FORG0006 for them.</remarks>
     public sealed override XPathVersionMask Versions =>
-        _binaryOrdering ? XPathVersionMask.V31 : XPathVersionMask.V20 | XPathVersionMask.V30;
+        _xpath4 ? XPathVersionMask.V40
+        : _binaryOrdering ? XPathVersionMask.V31
+        : XPathVersionMask.V20 | XPathVersionMask.V30;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The values cannot be ordered together (FORG0006), an <c>xs:untypedAtomic</c> value is not an <c>xs:double</c> (FORG0001), or the collation is not registered (FOCH0002).</exception>
@@ -71,6 +91,11 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
             return default;
         }
 
+        if (_xpath4)
+        {
+            return XdmSequence.Create(PickXpath4(items, context, collation));
+        }
+
         var family = Classify(items, out var rank);
         return XdmSequence.Create(
             family switch
@@ -82,6 +107,34 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
                 _ => PickBoolean(items),
             }
         );
+    }
+
+    // Every value is compared with the best one so far: what compares with it belongs to its family, so that all values do. A NaN is
+    // the result at once, whatever follows it.
+    private XdmItem PickXpath4(ReadOnlySpan<XdmItem> items, XPathEvaluationContext context, XPathCollation collation)
+    {
+        var best = AggregateInput.Normalize(At(items, 0));
+        var count = items.Length;
+        for (var i = 1; i < count && !Xpath4Comparison.IsNaN(in best); i++)
+        {
+            var item = AggregateInput.Normalize(At(items, i));
+            if (!Xpath4Comparison.TryCompare(in item, in best, context, collation, out var order))
+            {
+                // A NaN is not comparable with a value of another family, and it is the result all the same.
+                if (!Xpath4Comparison.IsNaN(in item))
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.FORG0006);
+                }
+
+                best = item;
+            }
+            else if (Xpath4Comparison.IsNaN(in item) || ComparisonRelations.Holds(_better, order))
+            {
+                best = item;
+            }
+        }
+
+        return best;
     }
 
     // A node is atomized on every read: the items of a call over a path are not atomized, those of the generic call already are.

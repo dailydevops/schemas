@@ -37,7 +37,6 @@ misc-BuiltInKeywords/Keywords-fn-civil-timezone-1
 misc-BuiltInKeywords/Keywords-fn-collation-1
 misc-BuiltInKeywords/Keywords-fn-collation-key-1
 misc-BuiltInKeywords/Keywords-fn-collection-1
-misc-BuiltInKeywords/Keywords-fn-compare-1
 misc-BuiltInKeywords/Keywords-fn-concat-1
 misc-BuiltInKeywords/Keywords-fn-contains-1
 misc-BuiltInKeywords/Keywords-fn-contains-subsequence-1
@@ -71,7 +70,6 @@ misc-BuiltInKeywords/Keywords-fn-html-doc-1
 misc-BuiltInKeywords/Keywords-fn-idref-1
 misc-BuiltInKeywords/Keywords-fn-in-scope-namespaces-1
 misc-BuiltInKeywords/Keywords-fn-in-scope-prefixes-1
-misc-BuiltInKeywords/Keywords-fn-index-of-1
 misc-BuiltInKeywords/Keywords-fn-invisible-xml-1
 misc-BuiltInKeywords/Keywords-fn-jkey-1
 misc-BuiltInKeywords/Keywords-fn-json-doc-1
@@ -83,9 +81,7 @@ misc-BuiltInKeywords/Keywords-fn-location-1
 misc-BuiltInKeywords/Keywords-fn-map-to-element-1
 misc-BuiltInKeywords/Keywords-fn-matches-1
 misc-BuiltInKeywords/Keywords-fn-matching-segments-1
-misc-BuiltInKeywords/Keywords-fn-max-1
 misc-BuiltInKeywords/Keywords-fn-message-1
-misc-BuiltInKeywords/Keywords-fn-min-1
 misc-BuiltInKeywords/Keywords-fn-minutes-from-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-month-from-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-namespace-uri-for-prefix-1

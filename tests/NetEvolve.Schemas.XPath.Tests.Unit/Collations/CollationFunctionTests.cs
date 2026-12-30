@@ -210,7 +210,14 @@ public class CollationFunctionTests
                 await Assert.That(function!.Name).IsEqualTo(new XPathQName(SequencesHarness.FunctionNamespace, local));
                 await Assert.That(function.MinArity).IsEqualTo(minArity);
                 await Assert.That(function.MaxArity).IsEqualTo(maxArity);
-                await Assert.That(function.Versions).IsEqualTo(XPathVersionMask.All);
+                // fn:compare has a registration of its own for XPath 4.0, which the registry tries first.
+                await Assert
+                    .That(function.Versions)
+                    .IsEqualTo(
+                        local is "compare"
+                            ? XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31
+                            : XPathVersionMask.All
+                    );
                 await Assert.That(function.HostRequirements).IsEqualTo(XPathHostRequirements.None);
             }
         }
