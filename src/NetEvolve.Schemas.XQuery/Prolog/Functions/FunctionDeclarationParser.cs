@@ -92,8 +92,9 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
                 throw parser.Failure();
             }
 
-            parser.ResumeAt(parser.Current.Span.Offset + 1);
-            body = parser.ParseNestedExpr();
+            var open = parser.Current.Span.Offset;
+            parser.ResumeAt(open + 1);
+            body = EnclosedExpressions.Parse(ref parser, open);
             if (!IsBrace(ref parser, '}'))
             {
                 throw parser.Failure();

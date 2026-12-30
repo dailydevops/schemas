@@ -387,8 +387,9 @@ internal static class DirectConstructorScanner
             throw Syntax("Direct constructors are nested too deeply.", position);
         }
 
+        var open = position;
         parser.ResumeAt(position + 1);
-        var expression = parser.ParseNestedExpr();
+        var expression = EnclosedExpressions.Parse(ref parser, open);
         var close = parser.Current.Span.Offset;
         if (parser.Current.Span.Length != 1 || close >= text.Length || text[close] != '}')
         {

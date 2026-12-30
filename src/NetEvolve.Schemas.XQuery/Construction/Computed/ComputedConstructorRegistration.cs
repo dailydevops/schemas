@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Construction.Computed;
 
 using System;
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
@@ -79,8 +80,9 @@ internal static class ComputedConstructorRegistration
                 nameExpression = ParseBraced(ref parser, allowEmpty: false)!;
             }
 
-            // The enclosed content expression; empty braces are allowed for element, attribute, and processing instruction.
-            var content = ParseBraced(ref parser, allowEmpty: named);
+            // The enclosed content expression; empty braces are allowed for element, attribute, and processing instruction, and from 3.1 on for
+            // every kind. The name expression stays mandatory.
+            var content = ParseBraced(ref parser, allowEmpty: named || parser.Version >= XPathVersion.V31);
             expression = new ComputedConstructorExpression(
                 parser.SpanFrom(start),
                 kind,

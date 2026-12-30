@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Registration;
+using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
 /// The feature file of the ordered and unordered expressions (XQuery 1.0, section 3.13): its module initializer stages the primary expression
@@ -54,8 +55,9 @@ internal static class OrderingRegistration
             }
 
             parser.ResumeAt(token.Span.End);
-            parser.ResumeAt(parser.Current.Span.Offset + 1);
-            var operand = parser.ParseNestedExpr();
+            var open = parser.Current.Span.Offset;
+            parser.ResumeAt(open + 1);
+            var operand = EnclosedExpressions.Parse(ref parser, open);
             if (!IsBrace(ref parser, '}'))
             {
                 throw parser.Failure();

@@ -14,6 +14,3 @@ prod-FunctionDecl/function-decl-reserved-function-names-026
 prod-FunctionDecl/function-decl-reserved-function-names-028
 prod-FunctionDecl/function-decl-reserved-function-names-030
 prod-FunctionDecl/function-decl-reserved-function-names-032
-prod-FunctionDecl/function-declaration-028
-prod-FunctionDecl/function-declaration-029
-prod-FunctionDecl/function-declaration-030
