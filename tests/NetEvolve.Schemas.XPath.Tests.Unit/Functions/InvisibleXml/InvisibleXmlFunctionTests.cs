@@ -4,11 +4,14 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
 
 /// <summary><c>fn:invisible-xml</c> (Functions and Operators 4.0, draft; Invisible XML 1.0).</summary>
 public class InvisibleXmlFunctionTests
 {
+    private const string LimitError = "error:{urn:netevolve:schemas:xpath}XP0011";
     private const string State = "Q{http://invisiblexml.org/NS}state";
     private const string DateGrammar = """
         date = year, -'-', month, -'-', day .
@@ -339,7 +342,7 @@ public class InvisibleXmlFunctionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(Parse("S: S | 'a'.", "a")).IsEqualTo("<S>a</S>");
+        await Assert.That(Run($"string(invisible-xml({Q("S: S | 'a'.")})('a')/S)")).IsEqualTo("a");
         await Assert.That(StateOf("S: S | 'a'.", "a")).IsEqualTo("ambiguous");
         await Assert.That(Parse("S: S, 'a' | .", "aa")).IsEqualTo("<S><S><S/>a</S>a</S>");
     }
@@ -374,7 +377,7 @@ public class InvisibleXmlFunctionTests
 
         await Assert
             .That(Run($"invisible-xml({Q("S: 'a', S | 'a'.")})({Q(new string('a', 20_000))})"))
-            .IsEqualTo("error:XP0011");
+            .IsEqualTo(LimitError);
     }
 
     [Test]
@@ -384,14 +387,14 @@ public class InvisibleXmlFunctionTests
 
         await Assert
             .That(Run($"invisible-xml({Q("S: S, S | 'a' | .")})({Q(new string('a', 1_500))})"))
-            .IsEqualTo("error:XP0011");
+            .IsEqualTo(LimitError);
         await Assert
             .That(
                 Run(
                     $"invisible-xml({Q("S: S, S | 'a' | .")}, map{{'fail-on-error': false()}})({Q(new string('a', 1_500))})"
                 )
             )
-            .IsEqualTo("error:XP0011");
+            .IsEqualTo(LimitError);
     }
 
     [Test]
@@ -406,7 +409,7 @@ public class InvisibleXmlFunctionTests
                     $"invisible-xml({Q("S: S, S | 'a' | .")}, map{{'fail-on-error': true()}})({Q(new string('a', 1_500))})"
                 )
             )
-            .IsEqualTo("error:XP0011");
+            .IsEqualTo(LimitError);
     }
 
     [Test]
@@ -429,5 +432,43 @@ public class InvisibleXmlFunctionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(Run("system-properties()?(#supports-invisible-xml)")).IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task TheWorkBudgetOfTheContext_IsCharged(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var context = new XPathEvaluationContext { WorkBudget = new XPathWorkBudget(500) };
+
+        await Assert
+            .That(
+                DocumentsHarness.Run(
+                    $"invisible-xml({Q("S: 'a'+.")})({Q(new string('a', 5_000))})",
+                    context,
+                    XPathVersion.V40
+                )
+            )
+            .IsEqualTo("error:{urn:netevolve:schemas:xpath}XP0010");
+    }
+
+    [Test]
+    public async Task ACanceledEvaluation_StopsTheParse(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var source = new CancellationTokenSource();
+        await source.CancelAsync();
+        using var context = new XPathEvaluationContext { CancellationToken = source.Token };
+
+        await Assert
+            .That(() =>
+                DocumentsHarness.Run(
+                    $"invisible-xml({Q("S: 'a'+.")})({Q(new string('a', 50_000))})",
+                    context,
+                    XPathVersion.V40
+                )
+            )
+            .Throws<OperationCanceledException>();
     }
 }
