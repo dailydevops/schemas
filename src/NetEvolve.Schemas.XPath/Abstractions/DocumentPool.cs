@@ -231,6 +231,7 @@ internal sealed class DocumentPool
     /// <param name="baseUri">The base URI that the reference was resolved against, <see langword="null"/> for none.</param>
     /// <param name="absolute">The absolute URI.</param>
     /// <param name="encoding">The name of the encoding, <see langword="null"/> to infer it.</param>
+    /// <param name="fallback"><see langword="true"/> to replace what cannot be decoded and what is no XML character with U+FFFD (XPath 4.0).</param>
     /// <param name="text">The text when the result is <see langword="true"/>.</param>
     /// <param name="error">The error code of the text functions when the result is <see langword="false"/>.</param>
     /// <returns><see langword="true"/> when the resource is retrieved and decodes into XML characters.</returns>
@@ -241,6 +242,7 @@ internal sealed class DocumentPool
         string? baseUri,
         string absolute,
         string? encoding,
+        bool fallback,
         out string text,
         out XPathErrorCode error
     )
@@ -251,6 +253,11 @@ internal sealed class DocumentPool
 
         // The names of the encodings match without regard to case, so the spelling is not part of the key (#1869).
         var key = encoding is null ? absolute : $"{absolute}\0{encoding.ToUpperInvariant()}";
+        if (fallback)
+        {
+            key += "\0fallback";
+        }
+
         if (!_texts.TryGetValue(key, out var entry))
         {
             // The bytes are pooled per absolute URI: one request however the encoding is spelled, and one resource for every decoding.
@@ -261,7 +268,7 @@ internal sealed class DocumentPool
             }
 
             entry = content is { } bytes
-                ? TextDecoding.TryDecode(bytes, encoding, out var decoded, out var decodeError)
+                ? TextDecoding.TryDecode(bytes, encoding, fallback, out var decoded, out var decodeError)
                     ? (decoded, default)
                     : (null, decodeError)
                 : (null, DocumentErrors.FOUT1170);

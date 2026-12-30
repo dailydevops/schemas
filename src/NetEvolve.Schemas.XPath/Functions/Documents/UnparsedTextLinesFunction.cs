@@ -23,10 +23,20 @@ internal sealed class UnparsedTextLinesFunction : TextResourceFunction
     /// <summary>Initializes a new instance of the <see cref="UnparsedTextLinesFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
     public UnparsedTextLinesFunction(StaticBase staticBaseUri = default)
-        : base("unparsed-text-lines", staticBaseUri) { }
+        : this(false, staticBaseUri) { }
+
+    /// <summary>Initializes a new instance of the <see cref="UnparsedTextLinesFunction"/> class.</summary>
+    /// <param name="withOptions"><see langword="true"/> for the XPath 4.0 form with the options <c>encoding</c> and <c>fallback</c>.</param>
+    /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
+    public UnparsedTextLinesFunction(bool withOptions, StaticBase staticBaseUri = default)
+        : base("unparsed-text-lines", staticBaseUri, withOptions) { }
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => XPathVersionMask.V30 | XPathVersionMask.V31;
+    private protected override bool ReadsNormalizeNewlines => false;
+
+    /// <inheritdoc />
+    public override XPathVersionMask Versions =>
+        TakesOptions ? XPathVersionMask.V40 : XPathVersionMask.V30 | XPathVersionMask.V31;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The resource cannot be read as text (FOUT1170, FOUT1190, FOUT1200).</exception>
@@ -34,6 +44,11 @@ internal sealed class UnparsedTextLinesFunction : TextResourceFunction
     {
         if (invocation.Arguments[0].IsEmpty)
         {
+            if (TakesOptions && invocation.Arguments.Length > 1)
+            {
+                _ = TextOptions.Read(invocation.Arguments[1], false);
+            }
+
             return XPathEvaluationStatus.Ok;
         }
 

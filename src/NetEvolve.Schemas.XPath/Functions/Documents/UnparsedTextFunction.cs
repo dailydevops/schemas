@@ -27,10 +27,17 @@ internal class UnparsedTextFunction : TextResourceFunction
     /// <summary>Initializes a new instance of the <see cref="UnparsedTextFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
     public UnparsedTextFunction(StaticBase staticBaseUri = default)
-        : base("unparsed-text", staticBaseUri) { }
+        : this(false, staticBaseUri) { }
+
+    /// <summary>Initializes a new instance of the <see cref="UnparsedTextFunction"/> class.</summary>
+    /// <param name="withOptions"><see langword="true"/> for the XPath 4.0 form with the options <c>encoding</c>, <c>normalize-newlines</c>, and <c>fallback</c>.</param>
+    /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
+    public UnparsedTextFunction(bool withOptions, StaticBase staticBaseUri = default)
+        : base("unparsed-text", staticBaseUri, withOptions) { }
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => XPathVersionMask.V30 | XPathVersionMask.V31;
+    public override XPathVersionMask Versions =>
+        TakesOptions ? XPathVersionMask.V40 : XPathVersionMask.V30 | XPathVersionMask.V31;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The resource cannot be read as text (FOUT1170, FOUT1190, FOUT1200).</exception>
@@ -38,6 +45,11 @@ internal class UnparsedTextFunction : TextResourceFunction
     {
         if (invocation.Arguments[0].IsEmpty)
         {
+            if (TakesOptions && invocation.Arguments.Length > 1)
+            {
+                _ = TextOptions.Read(invocation.Arguments[1], true);
+            }
+
             return XPathEvaluationStatus.Ok;
         }
 

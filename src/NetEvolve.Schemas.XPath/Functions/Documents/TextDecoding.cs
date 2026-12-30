@@ -28,6 +28,9 @@ internal static class TextDecoding
     private static readonly UTF8Encoding Utf8 = new(false, true);
     private static readonly UnicodeEncoding Utf16Le = new(false, false, true);
     private static readonly UnicodeEncoding Utf16Be = new(true, false, true);
+    private static readonly UTF8Encoding Utf8Replacing = new(false, false);
+    private static readonly UnicodeEncoding Utf16LeReplacing = new(false, false, false);
+    private static readonly UnicodeEncoding Utf16BeReplacing = new(true, false, false);
     private static readonly Encoding Latin1 = Encoding.GetEncoding("iso-8859-1");
 
     private enum Kind
@@ -45,12 +48,14 @@ internal static class TextDecoding
     /// <summary>Decodes a resource.</summary>
     /// <param name="content">The bytes.</param>
     /// <param name="encoding">The name of the encoding, <see langword="null"/> to infer it.</param>
+    /// <param name="fallback"><see langword="true"/> to replace each byte sequence that cannot be decoded and each character that is no XML character with U+FFFD (the <c>fallback</c> option of XPath 4.0); an unknown encoding name is still FOUT1190.</param>
     /// <param name="text">The text when the result is <see langword="true"/>.</param>
     /// <param name="error"><see cref="DocumentErrors.FOUT1190"/> or <see cref="DocumentErrors.FOUT1200"/> when the result is <see langword="false"/>.</param>
     /// <returns><see langword="true"/> when the resource decodes into XML characters.</returns>
     internal static bool TryDecode(
         ReadOnlyMemory<byte> content,
         string? encoding,
+        bool fallback,
         out string text,
         out XPathErrorCode error
     )
@@ -64,14 +69,18 @@ internal static class TextDecoding
         }
 
         kind = SkipMark(content.Span, kind, out var skip);
-        if (!TryDecode(content, skip, kind, out text))
+        if (!TryDecode(content, skip, kind, fallback, out text))
         {
             text = string.Empty;
             error = DocumentErrors.FOUT1190;
             return false;
         }
 
-        if (!HasOnlyXmlCharacters(text))
+        if (fallback)
+        {
+            text = ReplaceNonXmlCharacters(text);
+        }
+        else if (!HasOnlyXmlCharacters(text))
         {
             text = string.Empty;
             error = DocumentErrors.FOUT1200;
@@ -124,7 +133,7 @@ internal static class TextDecoding
         }
     }
 
-    private static bool TryDecode(ReadOnlyMemory<byte> content, int skip, Kind kind, out string text)
+    private static bool TryDecode(ReadOnlyMemory<byte> content, int skip, Kind kind, bool fallback, out string text)
     {
         var segment = MemoryMarshal.TryGetArray(content, out var found)
             ? found
@@ -137,7 +146,20 @@ internal static class TextDecoding
         {
             if (!IsAscii(array, offset, count))
             {
-                return false;
+                if (!fallback)
+                {
+                    return false;
+                }
+
+                // Encoding.ASCII would substitute a question mark, so the bytes above 0x7F become U+FFFD here.
+                var chars = new char[count];
+                for (var i = 0; i < count; i++)
+                {
+                    chars[i] = array[offset + i] > 0x7F ? '\uFFFD' : (char)array[offset + i];
+                }
+
+                text = new string(chars);
+                return true;
             }
 
             text = Encoding.ASCII.GetString(array, offset, count);
@@ -146,10 +168,10 @@ internal static class TextDecoding
 
         var decoder = kind switch
         {
-            Kind.Utf16Le => Utf16Le,
-            Kind.Utf16Be => Utf16Be,
+            Kind.Utf16Le => fallback ? Utf16LeReplacing : Utf16Le,
+            Kind.Utf16Be => fallback ? Utf16BeReplacing : Utf16Be,
             Kind.Latin1 => Latin1,
-            _ => (Encoding)Utf8,
+            _ => fallback ? Utf8Replacing : (Encoding)Utf8,
         };
         try
         {
@@ -173,6 +195,28 @@ internal static class TextDecoding
         }
 
         return true;
+    }
+
+    private static string ReplaceNonXmlCharacters(string text)
+    {
+        var span = text.AsSpan();
+        System.Text.StringBuilder? builder = null;
+        var index = 0;
+        while (index < span.Length)
+        {
+            var start = index;
+            var codePoint = CodePoints.Next(span, ref index);
+            if (XmlCharClass.IsChar(codePoint))
+            {
+                _ = builder?.Append(span.Slice(start, index - start));
+                continue;
+            }
+
+            builder ??= new System.Text.StringBuilder(span.Length).Append(span.Slice(0, start));
+            _ = builder.Append('\uFFFD');
+        }
+
+        return builder is null ? text : builder.ToString();
     }
 
     private static bool HasOnlyXmlCharacters(string text)

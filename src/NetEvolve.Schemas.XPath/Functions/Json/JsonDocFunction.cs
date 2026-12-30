@@ -59,7 +59,7 @@ internal sealed class JsonDocFunction : DocumentFunction
         if (
             !DocumentPool
                 .For(invocation.Context)
-                .TryGetText(resolver, reference, StaticBaseUri, absolute!, null, out var text, out var error)
+                .TryGetText(resolver, reference, StaticBaseUri, absolute!, null, false, out var text, out var error)
         )
         {
             throw DocumentErrors.Exception(error);

@@ -35,10 +35,15 @@ internal static class Registration
         builder.Add(new DocAvailableFunction());
         builder.Add(new CollectionFunction());
         builder.Add(new UriCollectionFunction());
+
+        // The XPath 4.0 forms come first: a 4.0 static context also matches the version mask of 3.1, and the first match wins.
+        builder.Add(new UnparsedTextFunction(true));
         builder.Add(new UnparsedTextFunction());
         builder.Add(new Xslt20UnparsedTextFunction());
+        builder.Add(new UnparsedTextAvailableFunction(true));
         builder.Add(new UnparsedTextAvailableFunction());
         builder.Add(new Xslt20UnparsedTextAvailableFunction());
+        builder.Add(new UnparsedTextLinesFunction(true));
         builder.Add(new UnparsedTextLinesFunction());
         builder.Add(new IdFunction());
         builder.Add(new IdRefFunction());

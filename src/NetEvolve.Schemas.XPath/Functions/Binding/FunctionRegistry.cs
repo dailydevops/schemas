@@ -184,9 +184,12 @@ internal sealed class FunctionRegistry
             UriCollectionFunction => new UriCollectionFunction(context.StaticBase),
             Xslt20UnparsedTextFunction => new Xslt20UnparsedTextFunction(context.StaticBase),
             Xslt20UnparsedTextAvailableFunction => new Xslt20UnparsedTextAvailableFunction(context.StaticBase),
-            UnparsedTextFunction => new UnparsedTextFunction(context.StaticBase),
-            UnparsedTextAvailableFunction => new UnparsedTextAvailableFunction(context.StaticBase),
-            UnparsedTextLinesFunction => new UnparsedTextLinesFunction(context.StaticBase),
+            UnparsedTextFunction text => new UnparsedTextFunction(text.TakesOptions, context.StaticBase),
+            UnparsedTextAvailableFunction available => new UnparsedTextAvailableFunction(
+                available.TakesOptions,
+                context.StaticBase
+            ),
+            UnparsedTextLinesFunction lines => new UnparsedTextLinesFunction(lines.TakesOptions, context.StaticBase),
             _ => candidate,
         };
 
