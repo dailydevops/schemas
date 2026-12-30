@@ -55,7 +55,7 @@ internal sealed class ReplaceFunction : BoundRegexFunction
     {
         var input = Text(invocation.Arguments[0]);
         XdmFunction? callback = null;
-        var replacement = string.Empty;
+        string replacement;
         if (!IsXPath40)
         {
             replacement = Text(invocation.Arguments[2]);

@@ -290,9 +290,27 @@ public sealed partial class RegexProgram
         out int end
     )
     {
-        end = -1;
         var top = 0;
-        var pc = 0;
+        return Run(input, 0, begin, maxSteps, ref steps, slots, ref stack, ref top, out end);
+    }
+
+    // Runs the program from an instruction at a position until a Match, or a LookEnd, is reached; the entries of the stack above its
+    // height at the start belong to this run, and a failure is the stack back at that height. The steps are one budget for the whole search,
+    // however deeply the assertions nest.
+    private RegexMatchResult Run(
+        ReadOnlySpan<char> input,
+        int pc,
+        int begin,
+        long maxSteps,
+        ref long steps,
+        int[] slots,
+        ref int[] stack,
+        ref int top,
+        out int end
+    )
+    {
+        end = -1;
+        var baseTop = top;
         var position = begin;
         while (true)
         {
@@ -309,6 +327,37 @@ public sealed partial class RegexProgram
                 case Opcode.Match:
                     end = position;
                     return RegexMatchResult.Match;
+                case Opcode.LookEnd:
+                    // The precondition of a lookbehind must end where the assertion is; the other alternatives are tried otherwise.
+                    if (RegexAssertion.IsBehind(instruction.A) && position != begin)
+                    {
+                        succeeded = false;
+                        break;
+                    }
+
+                    end = position;
+                    return RegexMatchResult.Match;
+                case Opcode.Look:
+                    var inner = RunLook(input, pc, position, maxSteps, ref steps, slots, ref stack, ref top);
+                    if (inner == RegexMatchResult.Aborted)
+                    {
+                        return inner;
+                    }
+
+                    if (inner == RegexMatchResult.Match)
+                    {
+                        pc = instruction.B;
+                        continue;
+                    }
+
+                    succeeded = false;
+                    break;
+                case Opcode.Word:
+                    succeeded = WordHolds(input, position, instruction);
+                    break;
+                case Opcode.Back:
+                    succeeded = StepBack(input, ref position, instruction.A);
+                    break;
                 case Opcode.Split:
                     Push(ref stack, ref top, BranchEntry, instruction.B, position);
                     pc = instruction.A;
@@ -393,11 +442,120 @@ public sealed partial class RegexProgram
                 continue;
             }
 
-            if (!Resume(ref top, stack, slots, out pc, out position))
+            if (!Resume(ref top, baseTop, stack, slots, out pc, out position))
             {
                 return RegexMatchResult.NoMatch;
             }
         }
+    }
+
+    // A lookaround assertion at a position: Match when it holds, NoMatch when it does not, with the captures of a positive assertion kept
+    // and those of a negative one undone. The precondition is matched once: the first way that works decides, as the draft says, and the
+    // choices it left are dropped, so an assertion never multiplies the work of the pattern around it.
+    private RegexMatchResult RunLook(
+        ReadOnlySpan<char> input,
+        int pc,
+        int position,
+        long maxSteps,
+        ref long steps,
+        int[] slots,
+        ref int[] stack,
+        ref int top
+    )
+    {
+        var kind = _program[pc].A;
+        var baseTop = top;
+        var holds = Run(input, pc + 1, position, maxSteps, ref steps, slots, ref stack, ref top, out _);
+        if (holds == RegexMatchResult.Aborted)
+        {
+            return holds;
+        }
+
+        if (RegexAssertion.IsNegative(kind))
+        {
+            if (holds == RegexMatchResult.Match)
+            {
+                Unwind(ref top, baseTop, stack, slots);
+                return RegexMatchResult.NoMatch;
+            }
+
+            return RegexMatchResult.Match;
+        }
+
+        if (holds == RegexMatchResult.Match)
+        {
+            KeepRestores(ref top, baseTop, stack);
+        }
+
+        return holds;
+    }
+
+    // Takes back every capture made above the base of the stack and drops the entries.
+    private static void Unwind(ref int top, int baseTop, int[] stack, int[] slots)
+    {
+        while (top > baseTop)
+        {
+            top -= 3;
+            if (stack[top] == RestoreEntry)
+            {
+                slots[stack[top + 1]] = stack[top + 2];
+            }
+        }
+    }
+
+    // Drops the alternatives above the base of the stack and keeps the restore entries, so that the captures of the assertion stay
+    // and a later backtrack still takes them back.
+    private static void KeepRestores(ref int top, int baseTop, int[] stack)
+    {
+        var write = baseTop;
+        for (var read = baseTop; read < top; read += 3)
+        {
+            if (stack[read] == RestoreEntry)
+            {
+                stack[write] = stack[read];
+                stack[write + 1] = stack[read + 1];
+                stack[write + 2] = stack[read + 2];
+                write += 3;
+            }
+        }
+
+        top = write;
+    }
+
+    // \b holds where exactly one of the code points before and after the position is a word character; \B where both or neither are.
+    private bool WordHolds(ReadOnlySpan<char> input, int position, in Instruction instruction)
+    {
+        var set = _sets[instruction.B];
+        var before = false;
+        if (position > 0)
+        {
+            var index = position;
+            before = set.Contains(PreviousCodePoint(input, ref index));
+        }
+
+        var after = false;
+        if (position < input.Length)
+        {
+            var index = position;
+            after = set.Contains(NextCodePoint(input, ref index));
+        }
+
+        return (before != after) == (instruction.A == 0);
+    }
+
+    private static bool StepBack(ReadOnlySpan<char> input, ref int position, int codePoints)
+    {
+        for (var i = 0; i < codePoints; i++)
+        {
+            if (position <= 0)
+            {
+                return false;
+            }
+
+            _ = PreviousCodePoint(input, ref position);
+        }
+
+        return true;
     }
 
     private static void SetSlot(ref int[] stack, ref int top, int[] slots, int slot, int value)
@@ -433,9 +591,9 @@ public sealed partial class RegexProgram
     }
 
     // Back to the latest alternative, undoing the captures made since; false when there is none.
-    private static bool Resume(ref int top, int[] stack, int[] slots, out int pc, out int position)
+    private static bool Resume(ref int top, int baseTop, int[] stack, int[] slots, out int pc, out int position)
     {
-        while (top > 0)
+        while (top > baseTop)
         {
             top -= 3;
             if (stack[top] == RestoreEntry)

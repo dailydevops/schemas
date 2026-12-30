@@ -159,6 +159,11 @@ public readonly record struct RegexNode
     /// <returns>The node.</returns>
     public static RegexNode Anchor(RegexAnchor anchor) => Create(RegexNodeKind.Anchor, (int)anchor, NoNode);
 
+    // A zero-width assertion of the XPath 4.0 syntax, stored as an anchor with a kind from RegexAssertion: a word boundary names the character set
+    // of the word characters in Min, a lookaround assertion has the node of its precondition as the first child. Not public API.
+    internal static RegexNode Assertion(int kind, int child, int set) =>
+        new(RegexNodeKind.Anchor, kind, child, set, 0, false, NoNode);
+
     /// <summary>Returns a copy with another next sibling.</summary>
     /// <param name="nextSibling">The index of the next sibling, or <see cref="NoNode"/>.</param>
     /// <returns>The new node.</returns>

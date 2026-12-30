@@ -30,7 +30,7 @@ public sealed partial class RegexProgram
         }
 
         var nodes = tree.Nodes;
-        if (CountGroups(nodes) == 0 || HasBackReference(nodes))
+        if (CountGroups(nodes) == 0 || HasBackReference(nodes) || HasAssertion(nodes))
         {
             return TryCompile(tree, out program);
         }

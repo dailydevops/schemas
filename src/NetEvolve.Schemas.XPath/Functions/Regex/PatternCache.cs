@@ -31,8 +31,10 @@ using NetEvolve.Schemas.XPath.Errors;
 /// </remarks>
 internal sealed class PatternCache
 {
-    // One slot per set of flags: the five flags of RegexOptions give the values 0 to 31.
-    private const int Slots = 32;
+    // One slot per set of flags: the five flags of RegexOptions give the values 0 to 31, and the patterns of XPath 4.0, which read a
+    // larger syntax, have the slots 32 to 63, so that one string never gets the operations of the other syntax.
+    private const int Slots = 64;
+    private const int Xpath40Slots = 32;
 
     private readonly ConditionalWeakTable<string, RegexOperations?[]> _entries = new();
     private readonly ConditionalWeakTable<RegexOperations, int[]> _parents = new();
@@ -49,10 +51,11 @@ internal sealed class PatternCache
     /// <param name="pattern">The pattern.</param>
     /// <param name="flags">The flag letters of the call, the empty string for none.</param>
     /// <param name="allowLiteral">Whether the flag <c>q</c> is valid; it is not under XPath 2.0.</param>
+    /// <param name="xpath40">Whether the pattern follows the regular expression syntax of XPath 4.0, which adds the word boundaries and the lookaround assertions.</param>
     /// <returns>The operations.</returns>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="XPathException">A flag is invalid (FORX0001), the pattern is invalid (FORX0002), or it exceeds a limit of the regex engine.</exception>
-    internal RegexOperations Get(string pattern, string flags, bool allowLiteral = true)
+    internal RegexOperations Get(string pattern, string flags, bool allowLiteral = true, bool xpath40 = false)
     {
         ArgumentNullException.ThrowIfNull(pattern);
         ArgumentNullException.ThrowIfNull(flags);
@@ -66,14 +69,14 @@ internal sealed class PatternCache
         var slots = _entries.TryGetValue(pattern, out var found)
             ? found
             : _entries.GetValue(pattern, static _ => new RegexOperations?[Slots]);
-        var slot = (int)options;
+        var slot = (int)options + (xpath40 ? Xpath40Slots : 0);
         var operations = Volatile.Read(ref slots[slot]);
         if (operations is not null)
         {
             return operations;
         }
 
-        operations = Compile(pattern, options);
+        operations = Compile(pattern, options, xpath40);
         _ = Interlocked.Increment(ref _compilations);
         return Interlocked.CompareExchange(ref slots[slot], operations, null) ?? operations;
     }
@@ -93,11 +96,11 @@ internal sealed class PatternCache
     /// <returns><see langword="true"/> when the flags of the pattern contain <c>q</c>.</returns>
     internal bool IsLiteral(RegexOperations operations) => _literals.TryGetValue(operations, out _);
 
-    private RegexOperations Compile(string pattern, RegexOptions options)
+    private RegexOperations Compile(string pattern, RegexOptions options, bool xpath40)
     {
         var parsed = RegexParser.Parse(
             pattern.AsSpan(),
-            new RegexSyntax(RegexDialect.XPath, NameEdition.Xml10SecondEdition, options)
+            new RegexSyntax(RegexDialect.XPath, NameEdition.Xml10SecondEdition, options, xpath40)
         );
         if (!parsed.Succeeded)
         {

@@ -71,7 +71,7 @@ internal abstract class RegexFunction : TextFunction
     /// <returns>The operations.</returns>
     /// <exception cref="XPathException">A flag is invalid (FORX0001), the pattern is invalid (FORX0002), or it exceeds a limit of the regex engine.</exception>
     internal RegexOperations Compile(string pattern, string flags) =>
-        _cache.Get(pattern, flags, (_versions & XPathVersionMask.V20) == XPathVersionMask.None);
+        _cache.Get(pattern, flags, (_versions & XPathVersionMask.V20) == XPathVersionMask.None, IsXPath40);
 
     /// <summary>Gets the operations of the pattern of a call: the second argument, with the flags at <paramref name="flagsIndex"/> when the call has them.</summary>
     /// <param name="arguments">The converted arguments of the call.</param>
