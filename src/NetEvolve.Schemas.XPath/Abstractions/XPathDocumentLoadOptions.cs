@@ -11,8 +11,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// <remarks>
 /// The options never widen what a resolver serves: a resolver that denies a resource denies it under every option set (deny by default).
 /// Limitation: the loader honors <see cref="DtdValidation"/> (the internal subset only; a document with an external subset is not valid
-/// here) and <see cref="StripSpace"/>; <see cref="RetainLocation"/> is a request that the loader may ignore (<c>fn:doc</c>) and has no
-/// observable effect yet, because the tree keeps no location; <see cref="XInclude"/> expands <c>xi:include</c> elements, and every target
+/// here) and <see cref="StripSpace"/>; <see cref="RetainLocation"/> is accepted and has no effect, because the loader keeps the position of
+/// every element anyway, which <c>fn:location</c> reports; <see cref="XInclude"/> expands <c>xi:include</c> elements, and every target
 /// is fetched through the resolver only under <see cref="TrustExternal"/> (without it an include that needs a fetch fails the load, and
 /// the resolver is not asked); <see cref="XsdValidation"/> needs <see cref="XPathHostSlots.DocumentValidator"/>,
 /// and <see cref="UseXsiSchemaLocation"/> has an effect only when validation takes place. Every option separates the pooled documents and reaches an
