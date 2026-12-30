@@ -58,6 +58,7 @@ internal sealed class FunctionLookupFunction : FunctionItemFunction
         {
             FunctionLookupFunction => new FunctionLookupFunction(statics, activeHost),
             ConstructorFunction constructor => constructor.BindTo(statics),
+            ContextConstructorFunction contextual => contextual.BindTo(statics),
             _ => function,
         };
     }

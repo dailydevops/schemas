@@ -97,17 +97,28 @@ internal static class CastingRegistration
             foreach (var function in ConstructorFunctions.Create(CastingCatalog.Default.Table))
             {
                 builder.Add(function);
+                // XPath 4.0: xs:T($value as xs:anyAtomicType? := .) may leave the argument out, which is the context value.
+                builder.Add(new ContextConstructorFunction(function));
                 builder.Declare(function.Name.LocalName, $"xs:{function.Name.LocalName}?");
             }
 
-            builder.Add(ConstructorFunction.Numeric(CastingCatalog.Default.Table));
+            var numeric = ConstructorFunction.Numeric(CastingCatalog.Default.Table);
+            builder.Add(numeric);
+            builder.Add(new ContextConstructorFunction(numeric));
             builder.Declare("numeric", "xs:numeric?");
 
             foreach (var function in ListConstructorFunction.Create(CastingCatalog.Default.Table))
             {
                 builder.Add(function);
+                builder.Add(new ContextConstructorFunction(function));
                 builder.Declare(function.Name.LocalName, $"xs:{ListItemTypes[function.Name.LocalName]}*");
             }
+
+            // XPath 4.0: xs:error() has no value, so it is the empty sequence or FORG0001.
+            var error = new ErrorConstructorFunction();
+            builder.Add(error);
+            builder.Add(new ContextConstructorFunction(error));
+            builder.Declare("error", "empty-sequence()");
         });
     }
 }

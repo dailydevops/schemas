@@ -281,6 +281,12 @@ internal static class XPathEngine
             function = constructor.BindTo(node.Arguments[0], statics);
         }
 
+        // The zero-argument constructor function of XPath 4.0 resolves a lexical QName against the static context as well.
+        if (function is ContextConstructorFunction contextConstructor)
+        {
+            function = contextConstructor.BindTo(statics);
+        }
+
         // format-number resolves a prefix of its decimal format name with the namespaces of the static context, and reads the picture under the rules of the version.
         if (function is FormatNumberFunction formatNumber)
         {
