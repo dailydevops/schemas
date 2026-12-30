@@ -478,6 +478,76 @@ public class XsdValidatorFunctionTests
         await Assert.That(Code($"xsd-validator({{ 'schema': {Schema(SchemaText)} }})", null)).IsEqualTo("FODC0009");
     }
 
+    [Test]
+    public async Task OperandThatIsNoDocumentOrElementOrAttribute_IsXpty0004(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var validator = $"xsd-validator({{ 'schema': {Schema(SchemaText)} }})";
+
+        await Assert.That(Code($"{validator}(1)", Empty)).IsEqualTo("XPTY0004");
+        await Assert.That(Code($"{validator}({Source("<a>x</a>")}//text())", Empty)).IsEqualTo("XPTY0004");
+        await Assert.That(Code($"{validator}(({Source(Valid)}/*, {Source(Valid)}/*))", Empty)).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    [Arguments("1")]
+    [Arguments("1.0")]
+    [Arguments("1.1")]
+    [Arguments("xs:double('1.1')")]
+    [Arguments("xs:untypedAtomic('1.0')")]
+    public async Task XsdVersion_AcceptsNumbersOfEveryNumericType(string version)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+        var call = $"xsd-validator({{ 'xsd-version': {version} }})({Source(Valid)}/*)?is-valid";
+
+        var value = Run(call, Imported);
+
+        await Assert.That(value[0].TryGetBoolean(out var flag) && flag).IsTrue();
+    }
+
+    [Test]
+    public async Task UntypedFlagValues_AreCast_AndAnImportedSchemaSurvivesARecompileForVersion11(
+        CancellationToken token
+    )
+    {
+        token.ThrowIfCancellationRequested();
+        var call =
+            "let $r := xsd-validator({ 'xsd-version': 1.1, 'return-typed-node': xs:untypedAtomic('false') })"
+            + $"({Source(Valid)}/*) return ($r?is-valid and empty($r?typed-node))";
+
+        await AssertTrue(call, Imported);
+    }
+
+    [Test]
+    public async Task SchemaLocation_RelativeWithoutAStaticBaseUri_IsFodc0015(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Code("xsd-validator({ 'schema-location': xs:anyURI('s.xsd') })", Empty, new MapResolver([])))
+            .IsEqualTo("FODC0015");
+    }
+
+    [Test]
+    public async Task ErrorDetails_CarryTheLocation(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var call =
+            $"let $r := xsd-validator({{ 'schema': {Schema(SchemaText)}, 'return-error-details': true() }})({Source(Invalid)}/*) "
+            + "return exists($r?error-details?location)";
+
+        await AssertTrue(call, Empty);
+    }
+
+    [Test]
+    public async Task TypeOption_ThatIsNoQName_AndAnEmptyType_AreHandled(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+
+        await Assert.That(Code("xsd-validator({ 'type': 5 })", Empty)).IsEqualTo("XPTY0004");
+        await Assert.That(Code("xsd-validator({ 'type': () })", Empty)).IsEmpty();
+    }
+
     private sealed class MapResolver(Dictionary<string, string> documents) : IXPathResourceResolver
     {
         public List<string> Requests { get; } = [];

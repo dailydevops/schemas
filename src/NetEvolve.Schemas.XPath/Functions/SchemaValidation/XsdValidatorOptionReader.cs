@@ -218,7 +218,15 @@ internal static class XsdValidatorOptionReader
         }
 
         string text;
-        if (value[0].TryGetDecimal(out var number))
+        if (value[0].TryGetInteger(out var whole))
+        {
+            text = whole.ToString(CultureInfo.InvariantCulture);
+        }
+        else if (value[0].TryGetUntypedAtomic(out var untyped))
+        {
+            text = untyped!.Trim();
+        }
+        else if (value[0].TryGetDecimal(out var number))
         {
             text = number.ToString();
         }
