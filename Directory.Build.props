@@ -8,8 +8,6 @@
     <PackageTags>schemas;xml;xsd;schematron;xpath;validation</PackageTags>
     <CopyrightYearStart>2026</CopyrightYearStart>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-
-    <DisableRecommendedPackage>Meziantou.Analyzer</DisableRecommendedPackage>
   </PropertyGroup>
   <!-- Target frameworks are defined here only: libraries, benchmarks and tests each get one fixed set. -->
   <PropertyGroup>
