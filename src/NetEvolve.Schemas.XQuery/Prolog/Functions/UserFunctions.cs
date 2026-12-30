@@ -271,7 +271,13 @@ internal sealed class UserFunctions : IXPathFunctionResolver
 
             var bodyContext = builder.Build();
             DirectConstructorSettings.Copy(context, bodyContext);
-            var compiled = HostCompilation.TryCompile(body, source, bodyContext, registry);
+            var compiled = HostCompilation.TryCompile(
+                body,
+                source,
+                bodyContext,
+                registry,
+                references: function.Body.References
+            );
             if (!compiled.Success)
             {
                 throw new XPathException(compiled.Diagnostic);

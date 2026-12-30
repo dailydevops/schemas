@@ -68,6 +68,7 @@ internal static class XQueryCompiler
             {
                 globals = GlobalVariables.Compile(module.Variables, query, module.StaticContext, registry);
                 module.Functions?.CompileBodies(module.Variables, query, module.StaticContext, registry);
+                GlobalVariables.CheckCycles(module.Variables, module.StaticContext);
                 hostScope = module.Functions;
             }
         }

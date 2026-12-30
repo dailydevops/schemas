@@ -12,6 +12,7 @@ using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Annotations;
+using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
@@ -148,7 +149,13 @@ internal sealed class GlobalVariables
 
             if (declaration.Initializer is { } initializer)
             {
-                var compiled = HostCompilation.TryCompile(initializer, source, current, registry);
+                var compiled = HostCompilation.TryCompile(
+                    initializer,
+                    source,
+                    current,
+                    registry,
+                    references: variable.References
+                );
                 if (!compiled.Success)
                 {
                     throw new XPathException(Classify(compiled.Diagnostic, variable, variables, context));
@@ -164,6 +171,69 @@ internal sealed class GlobalVariables
         }
 
         return new GlobalVariables(variables, current);
+    }
+
+    /// <summary>
+    /// Rejects a variable that depends on itself through the functions it calls (XQuery 1.0, section 4.14). It reads what the lowering of the
+    /// initializers and of the function bodies recorded, so it follows the initializers and the bodies are compiled. XQuery 3.0 makes the cycle a
+    /// dynamic error, so the later levels are not checked.
+    /// </summary>
+    /// <param name="variables">The variables of one module.</param>
+    /// <param name="context">The static context of the module.</param>
+    /// <exception cref="XPathException">A variable depends on itself (XQST0054).</exception>
+    public static void CheckCycles(IReadOnlyList<GlobalVariable> variables, XPathStaticContext context)
+    {
+        if (context.Version != XPathVersion.V20 || variables.Count == 0)
+        {
+            return;
+        }
+
+        var bySlot = new Dictionary<int, GlobalVariable>(variables.Count);
+        foreach (var variable in variables)
+        {
+            bySlot.Add(variable.Slot, variable);
+        }
+
+        // ponytail: one walk per variable, so quadratic in the declarations of a module; strongly connected components if that ever shows.
+        var visited = new HashSet<object>();
+        var pending = new Stack<object>();
+        foreach (var variable in variables)
+        {
+            visited.Clear();
+            pending.Clear();
+            pending.Push(variable.Slot);
+            while (pending.Count > 0)
+            {
+                var references = pending.Pop() switch
+                {
+                    int slot when bySlot.TryGetValue(slot, out var other) => other.References,
+                    UserFunction function => function.Body.References,
+                    _ => null,
+                };
+                if (references is null)
+                {
+                    continue;
+                }
+
+                foreach (var reference in references)
+                {
+                    if (reference is int slot && slot == variable.Slot)
+                    {
+                        throw XQueryErrors.CreateException(
+                            "XQST0054",
+                            $"The variable '{variable.Declaration.Name.LocalName}' depends on itself.",
+                            variable.Declaration.Location.Offset,
+                            variable.Declaration.Location.Length
+                        );
+                    }
+
+                    if (visited.Add(reference))
+                    {
+                        pending.Push(reference);
+                    }
+                }
+            }
+        }
     }
 
     // A variable that is not in scope is XPST0008, unless the declaration it names is the variable itself or depends on it: that is a cycle (XQST0054).

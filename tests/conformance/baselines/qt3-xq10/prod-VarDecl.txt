@@ -1,6 +1,1 @@
 prod-VarDecl/K-InternalVariablesWith-15a
-prod-VarDecl/K-InternalVariablesWith-17
-prod-VarDecl/K2-InternalVariablesWithout-1
-prod-VarDecl/K2-InternalVariablesWithout-6
-prod-VarDecl/K2-InternalVariablesWithout-7
-prod-VarDecl/K2-InternalVariablesWithout-8

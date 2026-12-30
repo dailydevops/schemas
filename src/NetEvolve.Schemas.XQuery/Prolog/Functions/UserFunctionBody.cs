@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XQuery.Prolog.Functions;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 
@@ -14,4 +15,7 @@ internal sealed class UserFunctionBody
 
     /// <summary>Gets or sets the decimal formats of the module that declares the function, <see langword="null"/> when it declares none; the body runs with them.</summary>
     public DecimalFormatTable? Formats { get; set; }
+
+    /// <summary>Gets the host variable slots and the functions that the body reads.</summary>
+    public HashSet<object> References { get; } = [];
 }

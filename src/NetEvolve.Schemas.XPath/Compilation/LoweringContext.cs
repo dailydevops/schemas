@@ -102,6 +102,7 @@ internal sealed class LoweringContext
             return;
         }
 
+        context.References = null;
         context._depth = 0;
         context._peak = 0;
         context.MaxDepth = 0;
@@ -110,6 +111,12 @@ internal sealed class LoweringContext
         context._limits = null!;
         s_spare = context;
     }
+
+    /// <summary>
+    /// Gets or sets the collector of what the lowered tree reads: the slot of every host variable and every called function; <see langword="null"/>
+    /// when the host does not ask.
+    /// </summary>
+    internal ICollection<object>? References { get; set; }
 
     /// <summary>Gets the deepest level the lowering reached, the root being one.</summary>
     public int MaxDepth { get; private set; }
@@ -218,6 +225,10 @@ internal sealed class LoweringContext
             if (!StaticContext.TryGetHostSlot(qname, out hostSlot))
             {
                 hostSlot = -1;
+            }
+            else
+            {
+                References?.Add(hostSlot);
             }
 
             NoteReference(qname, hostSlot);
