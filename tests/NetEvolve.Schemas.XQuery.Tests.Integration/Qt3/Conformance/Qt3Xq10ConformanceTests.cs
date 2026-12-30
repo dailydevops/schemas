@@ -22,6 +22,7 @@ public class Qt3Xq10ConformanceTests
     internal static string LabelOf(XQueryVersion level) =>
         level switch
         {
+            XQueryVersion.V40 => "NetEvolve.Schemas.XQuery XQuery 4.0",
             XQueryVersion.V31 => "NetEvolve.Schemas.XQuery XQuery 3.1",
             XQueryVersion.V30 => "NetEvolve.Schemas.XQuery XQuery 3.0",
             _ => "NetEvolve.Schemas.XQuery XQuery 1.0",

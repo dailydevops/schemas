@@ -1,0 +1,7 @@
+misc-CombinedErrorCodes/XPTY0019-XPTY0020a
+misc-CombinedErrorCodes/XPTY0019_1a
+misc-CombinedErrorCodes/XPTY0019_2a
+misc-CombinedErrorCodes/XPTY0019_3a
+misc-CombinedErrorCodes/XQST0045-1a
+misc-CombinedErrorCodes/XQST0060a
+misc-CombinedErrorCodes/XQST0093a

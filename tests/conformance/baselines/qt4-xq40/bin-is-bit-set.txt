@@ -1,0 +1,17 @@
+bin-is-bit-set/is-bit-set-001
+bin-is-bit-set/is-bit-set-002
+bin-is-bit-set/is-bit-set-003
+bin-is-bit-set/is-bit-set-004
+bin-is-bit-set/is-bit-set-005
+bin-is-bit-set/is-bit-set-006
+bin-is-bit-set/is-bit-set-007
+bin-is-bit-set/is-bit-set-008
+bin-is-bit-set/is-bit-set-009
+bin-is-bit-set/is-bit-set-010
+bin-is-bit-set/is-bit-set-011
+bin-is-bit-set/is-bit-set-012
+bin-is-bit-set/is-bit-set-013
+bin-is-bit-set/is-bit-set-014
+bin-is-bit-set/is-bit-set-015
+bin-is-bit-set/is-bit-set-016
+bin-is-bit-set/is-bit-set-017
