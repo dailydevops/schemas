@@ -12,8 +12,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// Decides at compile time whether an <c>xsl:source-document</c> is streamed: its constructor is guaranteed streamable and consists of
-/// one <c>xsl:for-each</c>, <c>xsl:iterate</c>, or <c>xsl:copy-of</c> whose select walks child elements by name. Everything else
-/// keeps the tree evaluation.
+/// one <c>xsl:for-each</c>, <c>xsl:iterate</c>, or <c>xsl:copy-of</c> whose select walks child elements by name, or one
+/// <c>xsl:sequence</c> or <c>xsl:value-of</c> that folds such a selection (<see cref="XsltStreamedFoldExecutable"/>). Everything
+/// else keeps the tree evaluation.
 /// </summary>
 internal static class StreamedSourcePlan
 {
@@ -47,18 +48,9 @@ internal static class StreamedSourcePlan
             return tree;
         }
 
-        var isExpected = single switch
-        {
-            XsltForEachExecutable => XsltElementReader.IsXslt(child.Node, "for-each"),
-            XsltIterateExecutable => XsltElementReader.IsXslt(child.Node, "iterate") && HasContextFreeParameters(child),
-            XsltCopyOfExecutable => XsltElementReader.IsXslt(child.Node, "copy-of"),
-            _ => false,
-        };
-
+        var streamed = TryPlanInstruction(context, single, child, out var depth);
         return
-            isExpected
-            && XsltElementReader.TryGetAttribute(child, "select", out var select)
-            && StreamabilityAnalyzer.TryGetBurstDepth(select, out var depth)
+            streamed is not null
             && XsltElementReader.TryGetAttribute(element, "href", out var href)
             && AttributeValueTemplate.TryToXPath(context, element, "href", href, out var xpath)
             && FlowCompile.TryCompileExpression(
@@ -67,8 +59,43 @@ internal static class StreamedSourcePlan
                 QueryExpressionKind.Value,
                 out var uri
             )
-            ? new XsltStreamedSourceExecutable(tree, single, uri, depth, XsltElementResolver.LocationOf(element, null))
+            ? new XsltStreamedSourceExecutable(
+                tree,
+                streamed,
+                uri,
+                depth,
+                XsltElementResolver.LocationOf(element, null)
+            )
             : tree;
+    }
+
+    // The one instruction of the constructor in its streamed form, or null when the tree evaluation has to run.
+    private static XsltExecutable? TryPlanInstruction(
+        XsltCompileContext context,
+        XsltExecutable single,
+        XPathNode child,
+        out int depth
+    )
+    {
+        depth = 0;
+        var isLoop = single switch
+        {
+            XsltForEachExecutable => XsltElementReader.IsXslt(child.Node, "for-each"),
+            XsltIterateExecutable => XsltElementReader.IsXslt(child.Node, "iterate") && HasContextFreeParameters(child),
+            XsltCopyOfExecutable => XsltElementReader.IsXslt(child.Node, "copy-of"),
+            _ => false,
+        };
+
+        if (!isLoop)
+        {
+            return XsltStreamedFoldExecutable.TryCreate(context, child, out depth);
+        }
+
+        return
+            XsltElementReader.TryGetAttribute(child, "select", out var select)
+            && StreamabilityAnalyzer.TryGetBurstDepth(select, out depth)
+            ? single
+            : null;
     }
 
     private static bool TryGetOnlyChild(XPathNode element, out XPathNode only)

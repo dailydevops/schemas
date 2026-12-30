@@ -62,10 +62,11 @@ public class StreamedSourceTests
         string body,
         SchematronStreamingMode mode,
         string content = List,
-        Func<SchematronValidatorBuilder, SchematronValidatorBuilder>? configure = null
+        Func<SchematronValidatorBuilder, SchematronValidatorBuilder>? configure = null,
+        string binding = "xslt3"
     )
     {
-        var builder = Builder(body, "false()", mode, Resolver(content));
+        var builder = Builder(body, "false()", mode, Resolver(content), binding);
         var validator = (configure?.Invoke(builder) ?? builder).BuildNow();
         return string.Join("\n", Validate(validator, "<doc/>").Issues.Select(i => i.Message));
     }
@@ -90,6 +91,27 @@ public class StreamedSourceTests
             + "<xsl:next-iteration><xsl:with-param name=\"t\" select=\"$t + number(@n)\"/></xsl:next-iteration></xsl:iterate>"
     )]
     [Arguments("<xsl:for-each select=\"l:list/l:i\"><xsl:sequence select=\"position()\"/></xsl:for-each>")]
+    [Arguments("<xsl:sequence select=\"count(l:list/l:i/@n)\"/>")]
+    [Arguments("<xsl:sequence select=\"count(l:list/missing)\"/>")]
+    [Arguments("<xsl:sequence select=\"sum(l:list/l:i/@n)\"/>")]
+    [Arguments("<xsl:sequence select=\"sum(l:list/missing)\"/>")]
+    [Arguments("<xsl:sequence select=\"avg(l:list/l:i/@n)\"/>")]
+    [Arguments("<xsl:sequence select=\"avg(l:list/missing)\"/>")]
+    [Arguments("<xsl:sequence select=\"min(l:list/l:i/@n)\"/>")]
+    [Arguments("<xsl:sequence select=\"min(l:list/missing)\"/>")]
+    [Arguments("<xsl:sequence select=\"max(l:list/l:i/@n)\"/>")]
+    [Arguments("<xsl:sequence select=\"max(l:list/missing)\"/>")]
+    [Arguments("<xsl:sequence select=\"exists(l:list/l:i/@n)\"/>")]
+    [Arguments("<xsl:sequence select=\"exists(l:list/missing)\"/>")]
+    [Arguments("<xsl:sequence select=\"empty(l:list/l:i/@n)\"/>")]
+    [Arguments("<xsl:sequence select=\"empty(l:list/missing)\"/>")]
+    [Arguments("<xsl:sequence select=\"count(l:list/l:i)\"/>")]
+    [Arguments("<xsl:sequence select=\"sum(l:list/*[@n != '9']/@n)\"/>")]
+    [Arguments("<xsl:sequence select=\"count(snapshot(l:list/l:i))\"/>")]
+    [Arguments("<xsl:sequence select=\"max(l:list/l:i/s/@n)\"/>")]
+    [Arguments("<xsl:value-of select=\"count(l:list/l:i)\"/>")]
+    [Arguments("<xsl:value-of select=\"sum(l:list/l:i/@n)\"/>")]
+    [Arguments("<xsl:value-of select=\"avg(l:list/missing)\"/>")]
     public async Task Streamed_HasTheResultOfTheTree(string body)
     {
         var expected = Run(body, SchematronStreamingMode.Off);
@@ -99,19 +121,47 @@ public class StreamedSourceTests
         await Assert.That(Run(body, SchematronStreamingMode.Strict)).IsEqualTo(expected);
     }
 
+    // head() is XPath 3.0, which the expressions of xslt4 have.
+    [Test]
+    [Arguments("<xsl:value-of select=\"head(l:list/l:i)\"/>")]
+    [Arguments("<xsl:value-of select=\"head(l:list/l:i/@n)\"/>")]
+    [Arguments("<xsl:value-of select=\"head(l:list/missing)\"/>")]
+    [Arguments("<xsl:sequence select=\"head(snapshot(l:list/l:i))\"/>")]
+    [Arguments("<xsl:sequence select=\"sum(l:list/l:i/@n)\"/>")]
+    public async Task Streamed_Xslt4_HasTheResultOfTheTree(string body)
+    {
+        var expected = Run(body, SchematronStreamingMode.Off, binding: "xslt4");
+
+        await Assert.That(expected).StartsWith("[");
+        await Assert.That(Run(body, SchematronStreamingMode.Fallback, binding: "xslt4")).IsEqualTo(expected);
+        await Assert.That(Run(body, SchematronStreamingMode.Strict, binding: "xslt4")).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Streamed_Head_StopsAtTheFirstItem()
+    {
+        var content = "<list><i n=\"1\"/>" + new string(' ', 100_000) + "<broken></list>";
+
+        var result = Run(
+            "<xsl:value-of select=\"head(list/i/@n)\"/>",
+            SchematronStreamingMode.Fallback,
+            content,
+            binding: "xslt4"
+        );
+
+        await Assert.That(result).IsEqualTo("[:1:::0]");
+    }
+
     [Test]
     public async Task Fallback_LoadOptionsUnderXslt4_HaveTheResultOfTheTree()
     {
-        const string body = "<xsl:for-each select=\"list\"><xsl:sequence select=\"count(node())\"/></xsl:for-each>";
-
-        string Result(SchematronStreamingMode mode)
-        {
-            var builder = Builder(body, "false()", mode, Resolver("<list> <i/> </list>"), "xslt4");
-            return string.Join("\n", Validate(builder.BuildNow(), "<doc/>").Issues.Select(i => i.Message));
-        }
-
         // strip-space="all" leaves one child; the streamed reader would keep all three.
-        await Assert.That(Result(SchematronStreamingMode.Fallback)).IsEqualTo(Result(SchematronStreamingMode.Off));
+        const string body = "<xsl:for-each select=\"list\"><xsl:sequence select=\"count(node())\"/></xsl:for-each>";
+        const string content = "<list> <i/> </list>";
+
+        await Assert
+            .That(Run(body, SchematronStreamingMode.Fallback, content, binding: "xslt4"))
+            .IsEqualTo(Run(body, SchematronStreamingMode.Off, content, binding: "xslt4"));
     }
 
     // Shapes that stay on the tree.
@@ -120,11 +170,14 @@ public class StreamedSourceTests
     [Arguments("<xsl:for-each select=\"snapshot(l:list/l:i)\"><xsl:sequence select=\"last()\"/></xsl:for-each>")]
     [Arguments("<xsl:for-each select=\"l:list/l:i[2]\"><xsl:sequence select=\"string(@n)\"/></xsl:for-each>")]
     [Arguments("<xsl:for-each select=\".//s\"><xsl:sequence select=\"name()\"/></xsl:for-each>")]
-    [Arguments("<xsl:sequence select=\"sum(l:list/l:i/@n)\"/>")]
     [Arguments("<xsl:for-each select=\"l:list/l:i\"><xsl:sequence select=\"string(@n)\"/></xsl:for-each>text")]
     [Arguments(
         "<xsl:iterate select=\"l:list/l:i\"><xsl:param name=\"t\" select=\"count(l:list)\"/><xsl:sequence select=\"$t\"/></xsl:iterate>"
     )]
+    [Arguments("<xsl:sequence select=\"sum(l:list/l:i/@n, 7)\"/>")]
+    [Arguments("<xsl:sequence select=\"sum(l:list/l:i/@n) + 1\"/>")]
+    [Arguments("<xsl:value-of select=\"count(l:list/l:i)\" separator=\",\"/>")]
+    [Arguments("<xsl:value-of><xsl:sequence select=\"count(l:list/l:i)\"/></xsl:value-of>")]
     public async Task Fallback_OtherShapes_HaveTheResultOfTheTree(string body) =>
         await Assert
             .That(Run(body, SchematronStreamingMode.Fallback))
@@ -141,6 +194,31 @@ public class StreamedSourceTests
 
         await Assert.That(Run(Break, SchematronStreamingMode.Fallback, content)).IsEqualTo("[1]");
         await Assert.That(Run(Break, SchematronStreamingMode.Off, content)).Contains("list.xml");
+    }
+
+    [Test]
+    [Arguments("<xsl:sequence select=\"exists(list/i)\"/>", "[true]")]
+    [Arguments("<xsl:sequence select=\"empty(list/i)\"/>", "[false]")]
+    public async Task Streamed_FoldStopsAtTheFirstItem(string body, string expected)
+    {
+        var content = "<list><i n=\"1\"/>" + new string(' ', 100_000) + "<broken></list>";
+
+        await Assert.That(Run(body, SchematronStreamingMode.Fallback, content)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("sum")]
+    [Arguments("avg")]
+    [Arguments("min")]
+    public async Task Streamed_FoldOverANonNumber_FailsAsOnTheTree(string fold)
+    {
+        var body = $"<xsl:sequence select=\"{fold}(list/i/@n)\"/>";
+        var content = "<list><i n=\"1\"/><i n=\"x\"/></list>";
+
+        var expected = Run(body, SchematronStreamingMode.Off, content);
+
+        await Assert.That(expected).DoesNotStartWith("[");
+        await Assert.That(Run(body, SchematronStreamingMode.Fallback, content)).IsEqualTo(expected);
     }
 
     private const string Each = "<xsl:for-each select=\"list/i\"><xsl:sequence select=\"string(@n)\"/></xsl:for-each>";
@@ -168,6 +246,8 @@ public class StreamedSourceTests
     [Arguments("<xsl:copy-of select=\"snapshot(list/i)\"/>")]
     [Arguments("<xsl:for-each select=\"copy-of(list/i)\"><a/></xsl:for-each>")]
     [Arguments("<xsl:iterate select=\"list/i\"><a/></xsl:iterate>")]
+    [Arguments("<xsl:sequence select=\"count(list/i)\"/>")]
+    [Arguments("<xsl:sequence select=\"sum(list/i/@a)\"/>")]
     public async Task Streamed_EveryShape_ReadsTheStream(string body)
     {
         var result = Run(

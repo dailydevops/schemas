@@ -125,6 +125,8 @@ public class StreamabilityAnalyzerTests
     [Arguments("normalize-space(.)", true)]
     [Arguments("item = 'x'", true)]
     [Arguments("count(item)", true)]
+    [Arguments("string(head(item))", true)]
+    [Arguments("copy-of(head(item))", true)]
     [Arguments("sum(item/@price)", true)]
     [Arguments("count(.//part) + 1", true)]
     [Arguments("exists(item) and @id", true)]
