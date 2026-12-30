@@ -1,4 +1,4 @@
-#pragma warning disable IDE0130, MA0048, CS1591
+#pragma warning disable IDE0130, CS1591
 namespace System;
 
 // Classic extension methods (not C# 14 extension blocks): inaccessible blocks of referenced test assemblies would make calls ambiguous.
