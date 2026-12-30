@@ -30,8 +30,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// The errors are checked in this order: a field set that no type has is FODT0005, a timezone outside the range of -PT14H to PT14H or with
 /// a fraction of a minute is FODT0003, any other field outside its range is FORG0001. A year of more than 17 digits is FODT0001, because the
-/// datatype layer does not support it. Limitation: the year is kept as given, in the numbering of XML Schema 1.1 and of the draft (the year
-/// before 0001 is 0000), which the lexical form of the cast constructors of the library does not accept.
+/// datatype layer does not support it. Limitation: <c>fn:build-dateTime</c>, <c>fn:parts-of-dateTime</c>, and <c>fn:days-in-month</c> read and
+/// write the year in the numbering of XML Schema 1.1 and of the draft (the year before 0001 is 0000, and -0001 precedes it), but the
+/// comparison and the arithmetic of the library keep the numbering of XML Schema 1.0, which has no year 0: a value of the year 0 and a
+/// value of the year -1 are the same year there, and <c>fn:unix-dateTime</c>, which adds to the epoch, gives -0001 for the instant that the draft places in 0000.
 /// </para>
 /// </remarks>
 internal sealed class BuildDateTimeFunction : Xpath4DateTimeFunction
@@ -42,7 +44,6 @@ internal sealed class BuildDateTimeFunction : Xpath4DateTimeFunction
 
     private static readonly XdmTypeId DateTimeStamp = XdmTypes.Get("dateTimeStamp");
 
-    private static readonly XPathParameterType OneInteger = new(XPathItemType.Integer, Occurrence.ZeroOrOne);
     private static readonly XPathParameterType OneDecimal = new(XPathItemType.Decimal, Occurrence.ZeroOrOne);
     private static readonly XPathParameterType OneDayTime = new(XPathItemType.DayTimeDuration, Occurrence.ZeroOrOne);
 
@@ -185,14 +186,22 @@ internal sealed class BuildDateTimeFunction : Xpath4DateTimeFunction
         return value < minimum || value > maximum ? throw XPathErrors.Exception(XPathErrorCodes.FORG0001) : (int)value;
     }
 
+    // The keys are compared as the same key, so an xs:untypedAtomic or xs:anyURI key with the text of a field names the field, as it does
+    // for the coercion to a record type; an entry that names none is XPTY0004.
     private static void CheckKeys(XdmMap map)
     {
-        foreach (var entry in map.Entries())
+        var named = 0;
+        for (var i = 0; i < Names.Length; i++)
         {
-            if (!entry.Key.TryGetString(out var name) || Array.IndexOf(Names, name) < 0)
+            if (map.TryGet(XdmItem.FromString(Names[i]), out _))
             {
-                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                named++;
             }
+        }
+
+        if (named != map.Count)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
     }
 
@@ -202,30 +211,8 @@ internal sealed class BuildDateTimeFunction : Xpath4DateTimeFunction
     private static XdmSequence Convert(XPathEvaluationContext context, in XdmSequence field, XPathParameterType type) =>
         FunctionConversion.Convert(in field, type, context.Annotations, context.Limits, context);
 
-    private static bool TryReadInteger(XPathEvaluationContext context, XdmMap map, string name, out BigInteger value)
-    {
-        value = default;
-        var field = Field(map, name);
-        if (field.IsEmpty)
-        {
-            return false;
-        }
-
-        // A decimal without a fraction is an integer; a double or a float is not.
-        if (field.Count == 1 && field[0].TryGetDecimal(out var number))
-        {
-            var integral = DecimalArithmetic.ToBigInteger(number);
-            if (integral.Success && new XsdDecimal(integral.Value, 0).CompareTo(number) == 0)
-            {
-                field = XdmSequence.Create(XdmItem.FromBigInteger(integral.Value));
-            }
-        }
-
-        var converted = Convert(context, in field, OneInteger);
-        return !converted.IsEmpty && converted[0].TryGetBigInteger(out value)
-            ? true
-            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
-    }
+    private static bool TryReadInteger(XPathEvaluationContext context, XdmMap map, string name, out BigInteger value) =>
+        TryCoerceInteger(context, Field(map, name), out value);
 
     private static bool TryReadSeconds(XPathEvaluationContext context, XdmMap map, out XsdDecimal value)
     {

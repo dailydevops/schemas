@@ -80,6 +80,8 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("duration-to-seconds(xs:duration('P1Y0M2D'))", "XPTY0004")]
     [Arguments("duration-to-seconds('PT3S')", "XPTY0004")]
     [Arguments("unix-dateTime(100000000000000000000000000000)", "FODT0001")]
+    [Arguments("unix-dateTime(1.5)", "XPTY0004")]
+    [Arguments("unix-dateTime(1e3)", "XPTY0004")]
     [Arguments("parts-of-dateTime(xs:dayTimeDuration('-PT5H'))", "XPTY0004")]
     [Arguments("parts-of-dateTime('today')", "XPTY0004")]
     [Arguments("parts-of-dateTime()", "XPST0017")]
@@ -140,6 +142,8 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("unix-dateTime(1000)", "1970-01-01T00:00:01Z")]
     [Arguments("unix-dateTime() + xs:dayTimeDuration('P1DT0.005S')", "1970-01-02T00:00:00.005Z")]
     [Arguments("unix-dateTime(value := 1)", "1970-01-01T00:00:00.001Z")]
+    [Arguments("unix-dateTime(1000.0)", "1970-01-01T00:00:01Z")]
+    [Arguments("unix-dateTime(xs:untypedAtomic('1000'))", "1970-01-01T00:00:01Z")]
     public async Task UnixDateTime_CountsMillisecondsFromTheEpoch(
         string query,
         string expected,
@@ -237,6 +241,9 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("{'day': (), 'hours': 13, 'minutes': 30, 'seconds': 4.2678}", "13:30:04.2678", "xs:time")]
     [Arguments("{'hours': 23, 'minutes': 0.0, 'seconds': -0.0e0}", "23:00:00", "xs:time")]
     [Arguments("{'year': 2007}", "2007", "xs:gYear")]
+    [Arguments("{'year': 2007, 'month': []}", "2007", "xs:gYear")]
+    [Arguments("map { xs:untypedAtomic('year'): 2007 }", "2007", "xs:gYear")]
+    [Arguments("{'year': xs:untypedAtomic('2007'), 'month': 5.0}", "2007-05", "xs:gYearMonth")]
     [Arguments("{'year': 2007, 'timezone': xs:dayTimeDuration('-PT2H')}", "2007-02:00", "xs:gYear")]
     [Arguments("{'year': 2007, 'month': 5, 'timezone': xs:dayTimeDuration('PT12H')}", "2007-05+12:00", "xs:gYearMonth")]
     [Arguments("{'year': -1, 'month': 7}", "-0001-07", "xs:gYearMonth")]
@@ -331,6 +338,8 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("{'hours': number('INF'), 'minutes': 0, 'seconds': 0}", "XPTY0004")]
     [Arguments("{'hours': 23, 'minutes': number('NaN'), 'seconds': number('NaN')}", "XPTY0004")]
     [Arguments("{'year': 'x'}", "XPTY0004")]
+    [Arguments("{'year': 2007, 'decade': 200}", "XPTY0004")]
+    [Arguments("map { 1: 2007 }", "XPTY0004")]
     public async Task BuildDateTime_ChecksTheFieldSetThenTheRanges(
         string record,
         string code,

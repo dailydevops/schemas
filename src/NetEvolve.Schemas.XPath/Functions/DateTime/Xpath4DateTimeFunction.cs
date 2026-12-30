@@ -2,8 +2,12 @@ namespace NetEvolve.Schemas.XPath.Functions.DateTime;
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -39,6 +43,38 @@ internal abstract class Xpath4DateTimeFunction : DateTimeFunction
 
     /// <summary>Gets <c>xs:anyAtomicType?</c>, the parameter type of a function that reads the type of its argument itself.</summary>
     protected static XPathParameterType OptionalAtomic => new(XPathItemType.AnyAtomic, Occurrence.ZeroOrOne);
+
+    private static XPathParameterType OneInteger => new(XPathItemType.Integer, Occurrence.ZeroOrOne);
+
+    /// <summary>Coerces a value to <c>xs:integer?</c> as the coercion rules of XPath 4.0 do for a field: a node is atomized, an untyped value is cast, and a decimal without a fraction is an integer, which a double or a float is not.</summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="field">The value.</param>
+    /// <param name="value">The integer when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="false"/> when the value is the empty sequence.</returns>
+    /// <exception cref="Errors.XPathException">The value is not an integer (XPTY0004), or an untyped value is no integer (FORG0001).</exception>
+    protected static bool TryCoerceInteger(XPathEvaluationContext context, XdmSequence field, out BigInteger value)
+    {
+        value = default;
+        if (field.IsEmpty)
+        {
+            return false;
+        }
+
+        if (field.Count == 1 && field[0].TryGetDecimal(out var number))
+        {
+            var integral = DecimalArithmetic.ToBigInteger(number);
+            if (integral.Success && new XsdDecimal(integral.Value, 0).CompareTo(number) == 0)
+            {
+                field = XdmSequence.Create(XdmItem.FromBigInteger(integral.Value));
+            }
+        }
+
+        var converted = FunctionConversion.Convert(in field, OneInteger, context.Annotations, context.Limits, context);
+        return !converted.IsEmpty
+            && (
+                converted[0].TryGetBigInteger(out value) ? true : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
+            );
+    }
 
     /// <summary>Reads a date and time argument of one of the given kinds.</summary>
     /// <param name="item">The atomized argument.</param>

@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>fn:unix-dateTime($value as xs:integer? := 0) as xs:dateTimeStamp</c>: the instant that lies <c>$value</c> milliseconds after
+/// <c>fn:unix-dateTime($value as xs:integer? := 0) as xs:dateTimeStamp</c> (a decimal without a fraction is accepted as an integer): the instant that lies <c>$value</c> milliseconds after
 /// <c>1970-01-01T00:00:00Z</c>, in UTC; the empty sequence is the epoch, and a negative value is an instant before it.
 /// </summary>
 /// <remarks>The result is that of <c>xs:dateTime('1970-01-01T00:00:00Z') + $value * seconds(0.001)</c>: a value beyond the range of a duration or of the years of the library is FODT0001.</remarks>
@@ -29,15 +29,15 @@ internal sealed class UnixDateTimeFunction : Xpath4DateTimeFunction
 
     /// <summary>Initializes a new instance of the <see cref="UnixDateTimeFunction"/> class.</summary>
     public UnixDateTimeFunction()
-        : base("unix-dateTime", 0, 1, [new XPathParameterType(XPathItemType.Integer, Occurrence.ZeroOrOne)]) { }
+        : base("unix-dateTime", 0, 1, [OptionalAtomic]) { }
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var milliseconds = BigInteger.Zero;
-        if (invocation.Arguments.Length > 0 && !invocation.Arguments[0].IsEmpty)
+        if (invocation.Arguments.Length > 0)
         {
-            _ = invocation.Arguments[0][0].TryGetBigInteger(out milliseconds);
+            _ = TryCoerceInteger(invocation.Context, invocation.Arguments[0], out milliseconds);
         }
 
         var seconds = TemporalRange.CheckSeconds(
