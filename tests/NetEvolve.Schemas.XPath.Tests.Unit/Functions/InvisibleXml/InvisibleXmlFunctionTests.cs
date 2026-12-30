@@ -1,0 +1,433 @@
+namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.InvisibleXml;
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
+
+/// <summary><c>fn:invisible-xml</c> (Functions and Operators 4.0, draft; Invisible XML 1.0).</summary>
+public class InvisibleXmlFunctionTests
+{
+    private const string State = "Q{http://invisiblexml.org/NS}state";
+    private const string DateGrammar = """
+        date = year, -'-', month, -'-', day .
+        year = d, d, d, d .
+        month = '0', d | '1', ['0'|'1'|'2'] .
+        day = ['0'|'1'|'2'], d | '3', ['0'|'1'] .
+        -d = ['0'-'9'] .
+        """;
+
+    private static string Run(string expression) => DocumentsHarness.Run(expression, version: XPathVersion.V40);
+
+    // An XPath string literal for any text.
+    private static string Q(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        return "'" + text.Replace("'", "''", StringComparison.Ordinal) + "'";
+    }
+
+    // The serialization of the parse result of an input, without the XML declaration.
+    private static string Parse(string grammar, string input, string options = "map{}") =>
+        Run($"serialize(invisible-xml({Q(grammar)}, {options})({Q(input)}), map{{'omit-xml-declaration': true()}})");
+
+    private static string StateOf(string grammar, string input, string options = "map{}") =>
+        Run($"invisible-xml({Q(grammar)}, {options})({Q(input)})/*/@{State} ! string()");
+
+    [Test]
+    public async Task Function_IsUnknownBeforeXPath40(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(DocumentsHarness.Run("invisible-xml('s = \"a\".')", version: XPathVersion.V31))
+            .IsEqualTo("error:XPST0017");
+    }
+
+    [Test]
+    public async Task Signature_IsOneStringToItem(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run("invisible-xml() instance of fn(xs:string) as item()")).IsEqualTo("true");
+        await Assert.That(Run("invisible-xml(()) instance of function(*)")).IsEqualTo("true");
+        await Assert.That(Run("function-arity(invisible-xml('s = \"a\".'))")).IsEqualTo("1");
+    }
+
+    [Test]
+    public async Task SpecExample_SingleLetter(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Parse("S=A. A='a'.", "a")).IsEqualTo("<S><A>a</A></S>");
+    }
+
+    [Test]
+    public async Task SpecExample_Failure_HasTheFailedState(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run($"let $r := invisible-xml('S=A. A=\"a\".')('b') return $r/*/@{State} = 'failed'"))
+            .IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task SpecExample_FailOnError_RaisesFOIX0002(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run("invisible-xml('S=A. A=\"a\".', map{'fail-on-error': true()})('b')"))
+            .IsEqualTo("error:FOIX0002");
+    }
+
+    [Test]
+    public async Task DateGrammar_ParsesADate(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Parse(DateGrammar, "2023-10-31"))
+            .IsEqualTo("<date><year>2023</year><month>10</month><day>31</day></date>");
+    }
+
+    [Test]
+    public async Task DateGrammar_RejectsAnImpossibleDay(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(StateOf(DateGrammar, "2023-10-32")).IsEqualTo("failed");
+    }
+
+    [Test]
+    public async Task XmlGrammar_AnElementIsAccepted(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        const string grammar =
+            "<ixml><rule name='date'><alt><nonterminal name='year'/><literal tmark='-' string='-'/><nonterminal name='month'/></alt></rule>"
+            + "<rule name='year'><alt><nonterminal name='d'/><nonterminal name='d'/></alt></rule>"
+            + "<rule name='month'><alt><literal string='0'/><nonterminal name='d'/></alt><alt><literal string='1'/><inclusion><member string='0'/><member string='1'/></inclusion></alt></rule>"
+            + "<rule mark='-' name='d'><alt><inclusion><member from='0' to='9'/></inclusion></alt></rule></ixml>";
+
+        await Assert
+            .That(
+                Run(
+                    $"serialize(invisible-xml(parse-xml({Q(grammar)})/ixml)('23-10'), map{{'omit-xml-declaration': true()}})"
+                )
+            )
+            .IsEqualTo("<date><year>23</year><month>10</month></date>");
+    }
+
+    [Test]
+    public async Task XmlGrammar_ARuleWithoutAnAlt_IsInvalid(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run("invisible-xml(parse-xml(\"<ixml><rule name='s'/></ixml>\"))('')"))
+            .IsEqualTo("error:FOIX0001");
+    }
+
+    [Test]
+    public async Task XmlGrammar_AnEmptyAlt_ParsesTheEmptyInput(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(
+                Run(
+                    "serialize(invisible-xml(parse-xml(\"<ixml><rule name='s'><alt/></rule></ixml>\")/*)(''), map{'omit-xml-declaration': true()})"
+                )
+            )
+            .IsEqualTo("<s/>");
+    }
+
+    [Test]
+    public async Task IxmlGrammar_IsParsedByTheEmptyGrammarArgument(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run("invisible-xml()('s = \"a\".')//rule/@name ! string()")).IsEqualTo("s");
+        await Assert
+            .That(Run("deep-equal(invisible-xml()('s = \"a\".'), invisible-xml(())('s = \"a\".'))"))
+            .IsEqualTo("true");
+        await Assert.That(Run($"invisible-xml()('not a grammar')/*/@{State} ! string()")).IsEqualTo("failed");
+    }
+
+    [Test]
+    [Arguments("(((((", "false")]
+    [Arguments("(((((", "true")]
+    public async Task BadGrammar_IsFOIX0001(string grammar, string failOnError, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run($"invisible-xml({Q(grammar)}, map{{'fail-on-error': {failOnError}()}})"))
+            .IsEqualTo("error:FOIX0001");
+    }
+
+    [Test]
+    [Arguments("S: T.")] // undefined nonterminal
+    [Arguments("S: 'a'. S: 'b'.")] // duplicate rule
+    [Arguments("S: ['z'-'a'].")] // empty range
+    [Arguments("S: #110000.")] // not a character
+    [Arguments("S: [Xx].")] // unknown class
+    [Arguments("")] // no rule
+    public async Task StaticGrammarErrors_AreFOIX0001(string grammar, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run($"invisible-xml({Q(grammar)})")).IsEqualTo("error:FOIX0001");
+    }
+
+    [Test]
+    [Arguments("S:.", "-", "failed")]
+    public async Task BadInput_ReturnsTheFailedDocument(
+        string grammar,
+        string input,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(StateOf(grammar, input)).IsEqualTo(expected);
+        await Assert.That(StateOf(grammar, input, "map{'fail-on-error': false()}")).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task BadInput_WithFailOnError_IsFOIX0002(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run("invisible-xml('S:.', map{'fail-on-error': true()})('-')")).IsEqualTo("error:FOIX0002");
+    }
+
+    [Test]
+    [Arguments("'maybe'")]
+    [Arguments("()")]
+    [Arguments("(true(), false())")]
+    public async Task FailOnError_MustBeOneBoolean(string value, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run($"invisible-xml('S:.', map{{'fail-on-error': {value}}})('-')"))
+            .IsEqualTo("error:XPTY0004");
+    }
+
+    [Test]
+    public async Task UnknownOption_IsXPTY0004(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run("invisible-xml('S:.', map{'nope': 1})")).IsEqualTo("error:XPTY0004");
+    }
+
+    [Test]
+    [Arguments("S: 'a', B. -B: 'b'.", "ab", "<S>ab</S>")] // a hidden nonterminal keeps its text
+    [Arguments("S: A. ^A: 'a'.", "a", "<S><A>a</A></S>")]
+    [Arguments("S: -A. A: 'a'.", "a", "<S>a</S>")] // a mark on the reference
+    [Arguments("S: ^A, -B. A: 'a'. B: 'b'.", "ab", "<S><A>a</A>b</S>")]
+    [Arguments("S: @A. A: 'a'.", "a", "<S A=\"a\"/>")]
+    [Arguments("S: @A, B. A: 'a'. B: 'b'.", "ab", "<S A=\"a\"><B>b</B></S>")]
+    [Arguments("S: -'a', 'b'.", "ab", "<S>b</S>")] // a hidden literal
+    [Arguments("S: ^'a', 'b'.", "ab", "<S>ab</S>")]
+    [Arguments("S: 'a'.", "a", "<S>a</S>")]
+    [Arguments("S: \"a\", 'b'.", "ab", "<S>ab</S>")]
+    [Arguments("S: #61, #62.", "ab", "<S>ab</S>")] // hex characters
+    [Arguments("S: [L]+.", "abc", "<S>abc</S>")] // a Unicode category
+    [Arguments("S: ~['a'; 'b']+.", "xyz", "<S>xyz</S>")] // an exclusion
+    [Arguments("S: ['a'-'c'; #64]+.", "abdc", "<S>abdc</S>")] // a range and a hex member
+    [Arguments("S: 'a'*.", "", "<S/>")]
+    [Arguments("S: 'a'*.", "aaa", "<S>aaa</S>")]
+    [Arguments("S: 'a'?, 'b'.", "b", "<S>b</S>")]
+    [Arguments("S: ('a'; 'b'), 'c'.", "bc", "<S>bc</S>")] // a group and the ; alternative
+    [Arguments("S = 'a' | 'b' .", "b", "<S>b</S>")]
+    [Arguments("S: A++-','. -A: ['0'-'9'].", "1,2,3", "<S>123</S>")] // a separator, hidden
+    [Arguments("S: (A, ',')**(' ', -'#'). A: ['0'-'9'].", "", "<S/>")]
+    [Arguments("S: +'x', 'a'.", "a", "<S>xa</S>")] // an insertion
+    [Arguments("S: 'a', +'x'.", "a", "<S>ax</S>")]
+    [Arguments("S: -'a', +'x'.", "a", "<S>x</S>")]
+    [Arguments("S: A. A: +'x'.", "", "<S><A>x</A></S>")] // a nullable rule with content
+    [Arguments("{ a comment } S: 'a'.", "a", "<S>a</S>")]
+    [Arguments("S: 'a'.\nT: 'b'.", "a", "<S>a</S>")] // the first rule is the start rule
+    [Arguments("S: 'a&''b'.", "a&'b", "<S>a&amp;'b</S>")] // a doubled quote, and escaping on output
+    [Arguments("S: 'a<'.", "a<", "<S>a&lt;</S>")]
+    [Arguments("S: ['\U0001F600']+.", "\U0001F600\U0001F600", "<S>\U0001F600\U0001F600</S>")] // astral characters
+    [Arguments("S: ~[]+.", "\U0001F600a", "<S>\U0001F600a</S>")]
+    [Arguments("S: A. A: 'a', A | .", "aaa", "<S><A>a<A>a<A>a<A/></A></A></A></S>")] // a right recursion
+    public async Task Grammar_ProducesTheDocumentOfThePrefix(
+        string grammar,
+        string input,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Parse(grammar, input)).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Ambiguity_IsMarkedOnTheRoot(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        const string grammar = "S: A | B. A: 'a'. B: 'a'.";
+
+        await Assert.That(StateOf(grammar, "a")).IsEqualTo("ambiguous");
+        await Assert.That(Run($"count(invisible-xml({Q(grammar)})('a')/S/*)")).IsEqualTo("1");
+    }
+
+    [Test]
+    public async Task AnUnambiguousParse_HasNoState(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(StateOf("S: A. A: 'a'.", "a")).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task ADuplicateAttribute_IsAFailure(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        const string grammar = "S: @A, @A. A: 'a'.";
+
+        await Assert.That(StateOf(grammar, "aa")).IsEqualTo("failed");
+        await Assert
+            .That(Run($"invisible-xml({Q(grammar)}, map{{'fail-on-error': true()}})('aa')"))
+            .IsEqualTo("error:FOIX0002");
+    }
+
+    [Test]
+    public async Task ACharacterThatXmlCannotHold_IsAFailure(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // The insertion of U+0001 is no XML character.
+        await Assert.That(StateOf("S: +#1.", string.Empty)).IsEqualTo("failed");
+    }
+
+    [Test]
+    public async Task WhitespaceCharacters_AreKept(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(
+                Run(
+                    $"string(invisible-xml({Q("S: ~[]+.")})({Q("a\tb\nc\rd")})) = codepoints-to-string((97, 9, 98, 10, 99, 13, 100))"
+                )
+            )
+            .IsEqualTo("true");
+        await Assert
+            .That(
+                Run(
+                    $"string(invisible-xml({Q("S: @A. A: ~[]+.")})({Q("a\tb\nc\rd")})/S/@A) = codepoints-to-string((97, 9, 98, 10, 99, 13, 100))"
+                )
+            )
+            .IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task ACyclicGrammar_Terminates(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Parse("S: S | 'a'.", "a")).IsEqualTo("<S>a</S>");
+        await Assert.That(StateOf("S: S | 'a'.", "a")).IsEqualTo("ambiguous");
+        await Assert.That(Parse("S: S, 'a' | .", "aa")).IsEqualTo("<S><S><S/>a</S>a</S>");
+    }
+
+    [Test]
+    public async Task NestedSeparatedRepetitions_DoNotExplode(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        const string grammar =
+            "S: ((((((((((('a'++'b')++'c')++'d')++'e')++'f')++'g')++'h')++'i')++'j')++'k')++'l')++'m'.";
+
+        await Assert.That(StateOf(grammar, new string('a', 200))).IsEqualTo("failed");
+        await Assert.That(StateOf(grammar, "abababab")).IsEqualTo("failed");
+        await Assert.That(StateOf(grammar, "a")).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task ADeepRightRecursion_ThatFits_Parses(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run($"count(invisible-xml({Q("S: 'a', S | 'a'.")})({Q(new string('a', 300))})//S)"))
+            .IsEqualTo("300");
+    }
+
+    [Test]
+    public async Task ADeepRecursion_BeyondTheDepthLimit_IsALimitError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run($"invisible-xml({Q("S: 'a', S | 'a'.")})({Q(new string('a', 20_000))})"))
+            .IsEqualTo("error:XP0011");
+    }
+
+    [Test]
+    public async Task AHighlyAmbiguousGrammar_EndsInALimitError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run($"invisible-xml({Q("S: S, S | 'a' | .")})({Q(new string('a', 1_500))})"))
+            .IsEqualTo("error:XP0011");
+        await Assert
+            .That(
+                Run(
+                    $"invisible-xml({Q("S: S, S | 'a' | .")}, map{{'fail-on-error': false()}})({Q(new string('a', 1_500))})"
+                )
+            )
+            .IsEqualTo("error:XP0011");
+    }
+
+    [Test]
+    public async Task ALimitBreach_IsNotAParseFailure(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // The input matches the grammar, so a "failed" document or FOIX0002 would be wrong.
+        await Assert
+            .That(
+                Run(
+                    $"invisible-xml({Q("S: S, S | 'a' | .")}, map{{'fail-on-error': true()}})({Q(new string('a', 1_500))})"
+                )
+            )
+            .IsEqualTo("error:XP0011");
+    }
+
+    [Test]
+    public async Task ParsingFunctions_AreIndependent(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(
+                Run(
+                    $"let $p := invisible-xml({Q("S: ['a'-'z']+.")}) return string-join(('ab', 'cd', 'x1') ! string(($p(.)/*/@{State}, $p(.)/S)[1]), '|')"
+                )
+            )
+            .IsEqualTo("ab|cd|failed");
+    }
+
+    [Test]
+    public async Task SystemProperty_ReportsTheSupport(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run("system-properties()?(#supports-invisible-xml)")).IsEqualTo("true");
+    }
+}
