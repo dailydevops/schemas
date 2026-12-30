@@ -37,7 +37,6 @@ fn-deep-equal/deep-equal-40-function-items-119
 fn-deep-equal/deep-equal-40-function-items-120
 fn-deep-equal/deep-equal-40-function-items-122
 fn-deep-equal/deep-equal-40-functions-013
-fn-deep-equal/deep-equal-40-functions-015
 fn-deep-equal/deep-equal-40-functions-016
 fn-deep-equal/deep-equal-40-ignore-empty-entries-001
 fn-deep-equal/deep-equal-40-ignore-empty-entries-002
