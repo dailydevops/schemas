@@ -14,13 +14,14 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// <c>xsl:source-document</c> (XSLT 3.0 section 18.1): a required <c>href</c> attribute value template and a sequence constructor that
-/// runs with the document the reference names as the context item. This is the non-streaming slice (#31): the document is loaded as a
+/// runs with the document the reference names as the context item. This instruction compiles the tree evaluation: the document is loaded as a
 /// tree by <c>document()</c>, so it goes through the resolver and the document pool like <c>doc()</c>, and the instruction runs as an
-/// <c>xsl:for-each</c> over that one node. The instruction is an XSLT 3.0 feature, so any other binding gets the unsupported construct
+/// <c>xsl:for-each</c> over that one node. A streamed run (#2509) replaces it where the sequence constructor allows it
+/// (<c>XsltStreamedSourceExecutable</c>). The instruction is an XSLT 3.0 feature, so any other binding gets the unsupported construct
 /// error.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>streamable</c> is read and ignored, because the package has no streaming engine and no streamability analysis (#31);
+/// <c>streamable</c> is only validated here; the streaming plan reads it. Limitations:
 /// <c>validation</c> together with <c>type</c> is XTSE1505. <c>type</c>
 /// needs <c>xslt4</c> and exactly one <c>xsl:import-schema</c> without a <c>role</c>; it validates the document element against that type
 /// (XTTE1540), a type that the schema does not define is XTSE1520, and

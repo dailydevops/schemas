@@ -22,8 +22,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// one; a failed compile returns <see langword="false"/> with a default problem, which means that the problems are already reported.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>streamable</c> is read and ignored, because the package has no streaming engine; the package has no modes and no
-/// <c>xsl:use-accumulators</c>, so an accumulator applies to every document; the rule of a phase that fires for a node is the last
+/// <c>streamable</c> is not read here; it says whether a streamed document may use the accumulator (#2509). Limitations: the package has no
+/// <c>use-accumulators</c> restriction for trees, so an accumulator applies to every document loaded as a tree; the rule of a phase that fires for a node is the last
 /// matching one in declaration order, the default priority of a pattern does not take part.
 /// </remarks>
 internal sealed class XsltAccumulatorInstruction : IXsltInstruction
