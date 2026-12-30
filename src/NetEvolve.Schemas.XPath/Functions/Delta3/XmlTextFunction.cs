@@ -142,16 +142,29 @@ internal abstract class XmlTextFunction : Delta3Function
         return XPathEvaluationStatus.Ok;
     }
 
-    // Asking for XSD validation without a validator in the context, or for validation against a named type, is FODC0009.
+    // Asking for XSD validation without a validator in the context is FODC0009. A named type needs a validator that can assess a type (FODC0009
+    // otherwise, so the load is never treated as a plain strict one), and a type that the schema does not define is FODC0008, as for fn:doc.
     private static void RequireSupported(XPathEvaluationContext context, XPathDocumentLoadOptions loadOptions)
     {
-        // A type load is not supported by this function; without this it would reach the validator as a plain strict one.
-        if (
-            loadOptions.XsdType is not null
-            || (loadOptions.XsdValidation != XPathSchemaValidation.Skip && context.Host.DocumentValidator is null)
-        )
+        var validator = context.Host.DocumentValidator;
+        if (loadOptions.XsdValidation != XPathSchemaValidation.Skip && validator is null)
         {
             throw XPathErrors.Exception(XPathErrorCodes.FODC0009);
+        }
+
+        if (loadOptions.XsdType is not { } type)
+        {
+            return;
+        }
+
+        if (validator is not IXPathTypedDocumentValidator typed)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FODC0009);
+        }
+
+        if (!typed.HasType(type.NamespaceName, type.LocalName))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FODC0008);
         }
     }
 
