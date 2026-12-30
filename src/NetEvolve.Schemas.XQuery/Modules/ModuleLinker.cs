@@ -26,12 +26,19 @@ internal sealed class ModuleLinker
     private readonly XPathStaticContext _host;
     private readonly Dictionary<(string Namespace, string Location), ModuleUnit> _cache = [];
     private readonly List<ModuleUnit> _libraries = [];
+    private readonly bool _dynamicRoot;
 
-    private ModuleLinker(IXQueryModuleResolver? resolver, XQueryModuleOptions options, XPathStaticContext host)
+    private ModuleLinker(
+        IXQueryModuleResolver? resolver,
+        XQueryModuleOptions options,
+        XPathStaticContext host,
+        bool dynamicRoot
+    )
     {
         _resolver = resolver;
         _options = options;
         _host = host;
+        _dynamicRoot = dynamicRoot;
     }
 
     /// <summary>Links the main module.</summary>
@@ -52,7 +59,6 @@ internal sealed class ModuleLinker
         XQueryModuleOptions options
     )
     {
-        var linker = new ModuleLinker(resolver, options, host);
         var main = new ModuleUnit(
             query,
             null,
@@ -63,11 +69,54 @@ internal sealed class ModuleLinker
             module.Functions,
             0
         );
+        return LinkUnits(main, host, registry, new ModuleLinker(resolver, options, host, dynamicRoot: false), 0);
+    }
+
+    /// <summary>
+    /// Links the library modules of one <c>fn:load-xquery-module</c> call: the same graph as for an <c>import module</c> of a main module that declares nothing else,
+    /// built from the import as an object, so that the namespace and the hints are never read as query text. The modules of the namespace are the roots.
+    /// </summary>
+    /// <param name="targetNamespace">The namespace of the modules.</param>
+    /// <param name="locationHints">The location hints in the order they were given.</param>
+    /// <param name="host">The static context of the modules: the context of the caller without its variables.</param>
+    /// <param name="registry">The lowerings.</param>
+    /// <param name="resolver">The resolver of the modules.</param>
+    /// <param name="options">The limits of the graph; the module count is what is left of the evaluation.</param>
+    /// <param name="baseDepth">The nesting of the loads that this one runs in, which the chain of imports adds to.</param>
+    /// <param name="slotStart">The first variable slot of the graph, above the slots of every other program of the evaluation.</param>
+    /// <returns>The linked graph; its <see cref="LinkedModules.Roots"/> are the modules of the namespace.</returns>
+    /// <exception cref="XPathException">
+    /// No module is found for the namespace (FOQM0002), a module is not a library module (FOQM0003), a module is not valid, or a limit is exceeded.
+    /// </exception>
+    public static LinkedModules LinkDynamic(
+        string targetNamespace,
+        IReadOnlyList<string> locationHints,
+        XPathStaticContext host,
+        LoweringRegistry registry,
+        IXQueryModuleResolver resolver,
+        XQueryModuleOptions options,
+        int baseDepth,
+        int slotStart
+    )
+    {
+        var import = new ModuleImportDeclaration(new SourceSpan(-1, 0), null, targetNamespace, locationHints);
+        var main = new ModuleUnit(string.Empty, null, null, host, [import], [], null, baseDepth);
+        return LinkUnits(main, host, registry, new ModuleLinker(resolver, options, host, dynamicRoot: true), slotStart);
+    }
+
+    private static LinkedModules LinkUnits(
+        ModuleUnit main,
+        XPathStaticContext host,
+        LoweringRegistry registry,
+        ModuleLinker linker,
+        int slotStart
+    )
+    {
         linker.Load(main);
 
         var units = new List<ModuleUnit>(linker._libraries.Count + 1) { main };
         units.AddRange(linker._libraries);
-        var offset = 0;
+        var offset = slotStart;
         foreach (var unit in units)
         {
             foreach (var variable in unit.Variables)
@@ -101,7 +150,13 @@ internal sealed class ModuleLinker
             parts.Add(globals);
         }
 
-        return new LinkedModules(GlobalVariables.Combine(parts, bodyContext!), bodyContext!, hostScope);
+        return new LinkedModules(
+            GlobalVariables.Combine(parts, bodyContext!),
+            bodyContext!,
+            hostScope,
+            main,
+            linker._libraries.Count
+        );
     }
 
     // The static context of a module with the function resolver that links it to the modules it imports.
@@ -200,7 +255,12 @@ internal sealed class ModuleLinker
             }
         }
 
-        throw NotFound(import, $"No module was found for the namespace '{import.TargetNamespace}'.");
+        throw _dynamicRoot && importer.Location is null
+            ? DynamicRoot(
+                DynamicErrorCodes.NoModule,
+                $"No module was found for the namespace '{import.TargetNamespace}'."
+            )
+            : NotFound(import, $"No module was found for the namespace '{import.TargetNamespace}'.");
     }
 
     private ModuleUnit Create(ModuleUnit importer, ModuleImportDeclaration import, XQueryModuleSource source)
@@ -236,16 +296,26 @@ internal sealed class ModuleLinker
         if (!XQueryParser.TryParseLibrary(source.Text, source.Location, _host, out var library, out var diagnostic))
         {
             throw diagnostic.Message.Length == 0
-                ? NotFound(import, $"The module '{source.Location}' is not a library module.")
+                ? _dynamicRoot && importer.Location is null
+                    ? DynamicRoot(
+                        DynamicErrorCodes.StaticError,
+                        $"The module '{source.Location}' is not a library module."
+                    )
+                    : NotFound(import, $"The module '{source.Location}' is not a library module.")
                 : new XPathException(diagnostic);
         }
 
         if (!string.Equals(library!.TargetNamespace, import.TargetNamespace, StringComparison.Ordinal))
         {
-            throw NotFound(
-                import,
-                $"The module '{source.Location}' is in the namespace '{library.TargetNamespace}', not in '{import.TargetNamespace}'."
-            );
+            throw _dynamicRoot && importer.Location is null
+                ? DynamicRoot(
+                    DynamicErrorCodes.NoModule,
+                    $"The module '{source.Location}' is in the namespace '{library.TargetNamespace}', not in '{import.TargetNamespace}'."
+                )
+                : NotFound(
+                    import,
+                    $"The module '{source.Location}' is in the namespace '{library.TargetNamespace}', not in '{import.TargetNamespace}'."
+                );
         }
 
         var unit = new ModuleUnit(
@@ -493,6 +563,9 @@ internal sealed class ModuleLinker
             import.Location.Offset,
             import.Location.Length
         );
+
+    private static XPathException DynamicRoot(XPathErrorCode code, string message) =>
+        new(new XPathDiagnostic(code, XPathErrorKind.Function, message, -1, 0));
 
     private static XPathException Engine(XPathErrorCode code, string message, ModuleImportDeclaration import) =>
         new(new XPathDiagnostic(code, XPathErrorKind.Engine, message, import.Location.Offset, import.Location.Length));

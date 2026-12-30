@@ -6,6 +6,7 @@ using System.Threading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -114,6 +115,13 @@ public sealed class XPathEvaluationContext : IDisposable
     /// evaluation with an <see cref="OperationCanceledException"/>. Stays through <see cref="Reset"/>.
     /// </summary>
     public CancellationToken CancellationToken { get; set; }
+
+    /// <summary>
+    /// Gets or sets the provider through which <c>fn:load-xquery-module</c> reaches an XQuery processor; <see langword="null"/>, the default, denies the function
+    /// with FOQM0006. The XQuery package sets it for the span of an evaluation and puts the previous value back, so one context never carries the provider of
+    /// another evaluation. It stays through <see cref="Reset"/>.
+    /// </summary>
+    internal IXQueryModuleProvider? ModuleProvider { get; set; }
 
     /// <summary>Charges work units to the budget and checks the token every 1,024 units.</summary>
     /// <param name="units">The number of units.</param>

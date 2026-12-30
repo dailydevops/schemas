@@ -4,6 +4,7 @@ using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
@@ -15,16 +16,19 @@ internal sealed class XQueryProgram
     private readonly XPathExpression _expression;
     private readonly GlobalVariables _globals;
     private readonly UserFunctions? _hostScope;
+    private readonly DynamicModuleSettings? _dynamic;
 
     internal XQueryProgram(
         XQueryMainModule module,
         string source,
         XPathExpression expression,
         GlobalVariables globals,
-        UserFunctions? hostScope
+        UserFunctions? hostScope,
+        DynamicModuleSettings? dynamic = null
     )
     {
         _hostScope = hostScope;
+        _dynamic = dynamic;
         Module = module;
         Source = source;
         _expression = expression;
@@ -59,6 +63,7 @@ internal sealed class XQueryProgram
 
     private XdmSequence EvaluateCore(XPathEvaluationContext context)
     {
+        using var loading = EnterModuleLoading(context);
         if (_globals.IsEmpty && _hostScope is null)
         {
             return _expression.Evaluate(context);
@@ -75,6 +80,13 @@ internal sealed class XQueryProgram
         using var scope = run.Enter();
         return _expression.Evaluate(context);
     }
+
+    // A program compiled with a resolver lets fn:load-xquery-module reach it for the span of the evaluation; the loader is the state of this evaluation only, and
+    // the provider that the context had before is put back, so a context never keeps the resolver of a program that ran on it.
+    private ModuleLoadingScope EnterModuleLoading(XPathEvaluationContext context) =>
+        _dynamic is { } settings
+            ? new ModuleLoadingScope(context, new XQueryModuleLoader(settings, _globals.Variables.Count))
+            : default;
 
     // The functions of the modules read the variables of the host as they were when the evaluation started; all modules of a program share one list of them.
     private HostVariableSnapshot.Scope EnterHostVariables(XPathEvaluationContext context) =>
@@ -101,6 +113,7 @@ internal sealed class XQueryProgram
 
     private XPathResult TryEvaluateCore(XPathEvaluationContext context)
     {
+        using var loading = EnterModuleLoading(context);
         if (_globals.IsEmpty && _hostScope is null)
         {
             return _expression.TryEvaluate(context);

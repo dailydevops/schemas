@@ -67,7 +67,8 @@ public sealed class XQueryExpression
             context.Inner,
             context.ModuleResolver is { } resolver ? new TextModuleResolver(resolver, cancellationToken) : null,
             new XQueryModuleOptions(maxModuleCount: context.MaxModuleCount),
-            context.Version
+            context.Version,
+            context.ModuleResolver
         );
 
         return result.Success

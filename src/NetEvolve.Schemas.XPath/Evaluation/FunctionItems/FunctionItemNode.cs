@@ -106,9 +106,17 @@ internal sealed class FunctionItemNode : ExecutableNode
             System.Array.Resize(ref values, count);
         }
 
-        var function = late is null
-            ? new InlineFunction(this, names, values)
-            : new LateBoundInlineFunction(this, names, values, new LateBoundVariables(variables, late));
+        var slots = CapturedSlots.Of(context);
+        var function =
+            late is null && context.ModuleProvider is null
+                ? new InlineFunction(this, names, values)
+                : new LateBoundInlineFunction(
+                    this,
+                    names,
+                    values,
+                    late is null ? null : new LateBoundVariables(variables, late),
+                    slots
+                );
 
         return XdmSequence.Create(XdmItem.FromFunction(function));
     }

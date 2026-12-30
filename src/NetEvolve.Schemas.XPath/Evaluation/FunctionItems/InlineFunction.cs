@@ -46,6 +46,12 @@ internal class InlineFunction : XdmFunction
     /// </summary>
     private protected virtual LateBoundVariables? Late => null;
 
+    /// <summary>
+    /// Gets the host slots that the body reads, as they were when the item was created; nothing unless a module provider is in force.
+    /// Only <see cref="LateBoundInlineFunction"/> holds them.
+    /// </summary>
+    private protected virtual CapturedSlots Slots => default;
+
     /// <inheritdoc />
     internal override int BodyDepth => _node.BodyDepth;
 
@@ -93,6 +99,8 @@ internal class InlineFunction : XdmFunction
     public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)
     {
         ArgumentNullException.ThrowIfNull(context);
+
+        using var captured = Slots.Enter(context);
 
         // The function conversion comes first, so that a bad argument leaves the variables untouched.
         var parameters = _node.Parameters;

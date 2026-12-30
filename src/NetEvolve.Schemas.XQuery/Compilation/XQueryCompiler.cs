@@ -28,6 +28,9 @@ internal static class XQueryCompiler
     /// <param name="resolver">The resolver of <c>import module</c>; <see langword="null"/> denies every import.</param>
     /// <param name="options">The limits of the module graph, <see langword="null"/> for the defaults.</param>
     /// <param name="version">The language level of the query and of its library modules; it replaces the XPath version of <paramref name="context"/>.</param>
+    /// <param name="dynamicResolver">
+    /// The resolver that <c>fn:load-xquery-module</c> may use at run time, <see langword="null"/> to deny the function; the limits are those of <paramref name="options"/>.
+    /// </param>
     /// <returns>The program, or the diagnostic.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
     public static XQueryProgramCompileResult TryCompile(
@@ -35,7 +38,8 @@ internal static class XQueryCompiler
         XPathStaticContext? context = null,
         IXQueryModuleResolver? resolver = null,
         XQueryModuleOptions? options = null,
-        XQueryVersion version = XQueryVersion.V10
+        XQueryVersion version = XQueryVersion.V10,
+        Api.IXQueryModuleResolver? dynamicResolver = null
     )
     {
         ArgumentNullException.ThrowIfNull(query);
@@ -80,7 +84,21 @@ internal static class XQueryCompiler
         var compiled = HostCompilation.TryCompile(module.Body, query, globals.BodyContext, registry);
         return compiled.Success
             ? new XQueryProgramCompileResult(
-                new XQueryProgram(module, query, compiled.Expression!, globals, hostScope),
+                new XQueryProgram(
+                    module,
+                    query,
+                    compiled.Expression!,
+                    globals,
+                    hostScope,
+                    dynamicResolver is null
+                        ? null
+                        : new DynamicModuleSettings(
+                            dynamicResolver,
+                            options ?? XQueryModuleOptions.Default,
+                            context,
+                            registry
+                        )
+                ),
                 default
             )
             : new XQueryProgramCompileResult(null, compiled.Diagnostic);
