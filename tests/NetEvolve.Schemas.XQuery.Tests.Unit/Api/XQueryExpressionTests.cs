@@ -36,6 +36,18 @@ public sealed class XQueryExpressionTests
     }
 
     [Test]
+    public async Task TryCompile_OfTheSimpleMapOperatorInXQuery10_ReturnsASyntaxError(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = XQueryExpression.TryCompile("1 ! .", cancellationToken: cancellationToken);
+
+        await Assert.That(result.Diagnostic.Code).IsEqualTo("XPST0003");
+    }
+
+    [Test]
     public async Task Compile_OfASyntaxError_ThrowsXQueryException(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
