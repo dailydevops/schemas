@@ -8,12 +8,12 @@ using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Links;
 
-/// <summary>The pinned QT3 suite (the same manifest as the XPath runner) with the XQuery selections of the language levels and their baselines.</summary>
+/// <summary>The pinned QT3 suite (the same manifest as the XPath runner) for the levels 1.0, 3.0 and 3.1, the pinned QT4 suite for the level 4.0, with the XQuery selections of the language levels and their baselines.</summary>
 internal static class Qt3Xq10Suite
 {
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static readonly Dictionary<XQueryVersion, Qt3Xq10Selection> Selections = [];
-    private static string? s_root;
+    private static readonly Dictionary<string, string> Roots = new(StringComparer.Ordinal);
 
     public static string RepositoryRoot { get; } = FindRepositoryRoot();
 
@@ -31,24 +31,39 @@ internal static class Qt3Xq10Suite
             "baselines",
             level switch
             {
+                XQueryVersion.V40 => "qt4-xq40",
                 XQueryVersion.V31 => "qt3-xq31",
                 XQueryVersion.V30 => "qt3-xq30",
                 _ => "qt3-xq10",
             }
         );
 
-    public static SuiteManifest Manifest { get; } = LoadManifest();
+    public static SuiteManifest Manifest { get; } = LoadManifest("qt3");
 
-    /// <summary>Gets the directory of the fetched suite, <c>catalog.xml</c> inside; the archive is downloaded once and cached by checksum.</summary>
+    private static SuiteManifest Qt4Manifest { get; } = LoadManifest("qt4");
+
+    /// <summary>Gets the manifest of the suite that a level runs: the QT4 suite for XQuery 4.0, the QT3 suite for every lower level.</summary>
+    /// <param name="level">The language level.</param>
+    /// <returns>The manifest.</returns>
+    public static SuiteManifest ManifestOf(XQueryVersion level) => level == XQueryVersion.V40 ? Qt4Manifest : Manifest;
+
+    /// <summary>Gets the directory of the fetched QT3 suite, <c>catalog.xml</c> inside; the archive is downloaded once and cached by checksum.</summary>
     /// <param name="cancellationToken">A token to cancel the fetch.</param>
     /// <returns>The suite directory.</returns>
-    public static async Task<string> GetRootAsync(CancellationToken cancellationToken)
+    public static Task<string> GetRootAsync(CancellationToken cancellationToken) =>
+        GetRootAsync(XQueryVersion.V10, cancellationToken);
+
+    /// <summary>Gets the directory of the fetched suite of a level, <c>catalog.xml</c> inside; the archive is downloaded once and cached by checksum.</summary>
+    /// <param name="level">The language level.</param>
+    /// <param name="cancellationToken">A token to cancel the fetch.</param>
+    /// <returns>The suite directory.</returns>
+    public static async Task<string> GetRootAsync(XQueryVersion level, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         await Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            return await FetchRootAsync(cancellationToken).ConfigureAwait(false);
+            return await FetchRootAsync(level, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -72,7 +87,7 @@ internal static class Qt3Xq10Suite
             if (!Selections.TryGetValue(level, out var selection))
             {
                 selection = Qt3Xq10Selector.Select(
-                    await FetchRootAsync(cancellationToken).ConfigureAwait(false),
+                    await FetchRootAsync(level, cancellationToken).ConfigureAwait(false),
                     level
                 );
                 Selections.Add(level, selection);
@@ -143,23 +158,26 @@ internal static class Qt3Xq10Suite
         }
     }
 
-    private static SuiteManifest LoadManifest()
+    private static SuiteManifest LoadManifest(string key)
     {
-        var path = Path.Combine(RepositoryRoot, "tests", "conformance", "suites", "qt3.json");
+        var path = Path.Combine(RepositoryRoot, "tests", "conformance", "suites", $"{key}.json");
         return SuiteManifestLoader.Parse(File.ReadAllText(path), path);
     }
 
     // Callers hold the gate.
-    private static async Task<string> FetchRootAsync(CancellationToken cancellationToken)
+    private static async Task<string> FetchRootAsync(XQueryVersion level, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (s_root is not null)
+        var manifest = ManifestOf(level);
+        if (Roots.TryGetValue(manifest.Key, out var root))
         {
-            return s_root;
+            return root;
         }
         using var client = new HttpClient();
         var fetcher = new SuiteFetcher(new HttpSuiteTransport(client), ConformanceCache.ResolveRoot());
-        return s_root = await fetcher.FetchAsync(Manifest, cancellationToken).ConfigureAwait(false);
+        root = await fetcher.FetchAsync(manifest, cancellationToken).ConfigureAwait(false);
+        Roots.Add(manifest.Key, root);
+        return root;
     }
 
     private static string FindRepositoryRoot()
