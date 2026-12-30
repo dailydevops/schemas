@@ -65,14 +65,24 @@ internal static class MembersRegistration
                     _ = FlworRegistration.TakeWord(ref parser, KeywordOf(kind.Value));
                 }
 
-                ReadBinding(ref parser, out var name, out var type, out var position);
+                ReadBinding(ref parser, out var name, out var type);
+
+                // AllowingEmpty is part of an item binding only; a member, key, or value binding does not take it.
+                var allowingEmpty = kind is null && FlworRegistration.TakeWord(ref parser, "allowing");
+                if (allowingEmpty && !FlworRegistration.TakeWord(ref parser, "empty"))
+                {
+                    throw parser.Failure();
+                }
+
+                var position = ReadPosition(ref parser);
                 QualifiedName? valueName = null;
                 SequenceType? valueType = null;
                 QualifiedName? valuePosition = null;
                 if (kind == ForBindingKind.Key && FlworRegistration.IsWord(ref parser, "value"))
                 {
                     _ = FlworRegistration.TakeWord(ref parser, "value");
-                    ReadBinding(ref parser, out var declared, out valueType, out valuePosition);
+                    ReadBinding(ref parser, out var declared, out valueType);
+                    valuePosition = ReadPosition(ref parser);
                     valueName = declared;
                     kind = ForBindingKind.KeyValue;
                 }
@@ -88,7 +98,9 @@ internal static class MembersRegistration
                 {
                     // XQuery 4.0: the declared type of an item coerces each item (see DeclaredTypeCoercion).
                     source = Destructuring.DeclaredTypeCoercion.ForItems(source, type);
-                    type = null;
+
+                    // The empty sequence that `allowing empty` binds is no item of the source, so the core still checks it against the declaration.
+                    type = allowingEmpty ? type : null;
                 }
 
                 var binding = new VariableBinding(
@@ -103,7 +115,9 @@ internal static class MembersRegistration
                     valuePosition
                 );
                 clauses.Add(
-                    kind is null ? new ForClause(location, [binding]) : new StructuredForClause(location, binding)
+                    kind is null
+                        ? new ForClause(location, [binding], [allowingEmpty])
+                        : new StructuredForClause(location, binding)
                 );
             } while (FlworRegistration.TakeComma(ref parser));
 
@@ -133,13 +147,8 @@ internal static class MembersRegistration
                 _ => "key",
             };
 
-        // "$" VarName ("as" SequenceType)? ("at" "$" VarName)?
-        private static void ReadBinding(
-            ref ExpressionParser parser,
-            out QualifiedName name,
-            out SequenceType? type,
-            out QualifiedName? position
-        )
+        // "$" VarName ("as" SequenceType)?
+        private static void ReadBinding(ref ExpressionParser parser, out QualifiedName name, out SequenceType? type)
         {
             parser.Expect(XPathTokenKind.Dollar);
             name = parser.ParseVariableNameHost();
@@ -148,13 +157,18 @@ internal static class MembersRegistration
             {
                 type = parser.ParseSequenceTypeHost();
             }
+        }
 
-            position = null;
-            if (FlworRegistration.TakeWord(ref parser, "at"))
+        // ("at" "$" VarName)?
+        private static QualifiedName? ReadPosition(ref ExpressionParser parser)
+        {
+            if (!FlworRegistration.TakeWord(ref parser, "at"))
             {
-                parser.Expect(XPathTokenKind.Dollar);
-                position = parser.ParseVariableNameHost();
+                return null;
             }
+
+            parser.Expect(XPathTokenKind.Dollar);
+            return parser.ParseVariableNameHost();
         }
     }
 }
