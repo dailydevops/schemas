@@ -56,7 +56,8 @@ public class DocOptionsTests
 
         var result = Run($"doc('{Root}', map{{'xinclude': true()}})", resolver);
 
-        await Assert.That(result).IsEqualTo("error:FODC0002");
+        // The target is an external resource that is not trusted (FODC0016); under XPath 4.0 the load is not a plain retrieval failure.
+        await Assert.That(result).IsEqualTo("error:FODC0016");
         await Assert.That(resolver.Calls).IsEqualTo(1);
     }
 

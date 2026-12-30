@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 using System;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.XPath.Abstractions;
 
 /// <summary>
@@ -22,8 +23,33 @@ internal sealed class ExternalAccessGate(
     Func<bool> reserveRequest
 ) : IXPathResourceResolver
 {
+    /// <summary>Gets the options that let a parser or the DTD validator ask a resolver for the external subset and the entities; the resolver is the gate, which decides.</summary>
+    /// <param name="resolver">The resolver, normally an <see cref="ExternalAccessGate"/>.</param>
+    /// <returns>The options.</returns>
+    internal static DtdValidationOptions Access(IResourceResolver resolver) =>
+        DtdValidationOptions
+            .Default.WithResolver(resolver)
+            .WithAllowExternalSubset(true)
+            .WithAllowExternalParameterEntities(true)
+            .WithAllowExternalGeneralEntities(true);
+
+    /// <summary>Builds the validator of a document against its DTD; it reads the external subset and the entities through the gate only.</summary>
+    /// <param name="gate">The gate.</param>
+    /// <returns>The validator.</returns>
+    internal static IDtdValidator CreateValidator(ExternalAccessGate gate) =>
+        SchemaValidator
+            .ForDtd()
+            .WithAllowExternalSubset(true)
+            .WithAllowExternalGeneralEntities(true)
+            .WithAllowExternalParameterEntities(true)
+            .WithResolver(gate)
+            .Build();
+
     /// <summary>Gets a value indicating whether a request was refused because external access is not trusted, or there is no resolver.</summary>
     internal bool Refused { get; private set; }
+
+    /// <summary>Gets a value indicating whether a request was refused because the limit of external resources is reached.</summary>
+    internal bool LimitReached { get; private set; }
 
     /// <inheritdoc />
     public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken)
@@ -37,6 +63,7 @@ internal sealed class ExternalAccessGate(
 
         if (!reserveRequest())
         {
+            LimitReached = true;
             return ResourceResult.Denied("The limit of external resources is reached.");
         }
 

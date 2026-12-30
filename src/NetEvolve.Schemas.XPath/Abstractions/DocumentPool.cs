@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
@@ -35,7 +36,9 @@ internal sealed class DocumentPool
     private readonly Dictionary<string, XmlDocumentTree?> _documents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (string? Text, XPathErrorCode Error)> _texts = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ReadOnlyMemory<byte>?> _contents = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _invalid = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (DocumentStatus Status, bool Version40)> _failures = new(
+        StringComparer.Ordinal
+    );
     private int _requests;
     private int _limit = ValidationLimits.Default.MaxExternalResources;
 
@@ -143,7 +146,50 @@ internal sealed class DocumentPool
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
-        invalid = false;
+        var tree = GetDocument(
+            resolver,
+            reference,
+            baseUri,
+            absolute,
+            options,
+            loadOptions,
+            validator,
+            default,
+            cancellationToken,
+            out var failure
+        );
+        invalid = failure == DocumentStatus.Invalid;
+        return tree;
+    }
+
+    /// <summary>Gets the document of an absolute URI under the options of the load and a policy for external access, validating it when the options ask for it.</summary>
+    /// <param name="resolver">The resolver of the context.</param>
+    /// <param name="reference">The reference as written.</param>
+    /// <param name="baseUri">The base URI that the reference was resolved against, <see langword="null"/> for none.</param>
+    /// <param name="absolute">The absolute URI.</param>
+    /// <param name="options">The reader options.</param>
+    /// <param name="loadOptions">The options of the load.</param>
+    /// <param name="validator">The validator, <see langword="null"/> only when the options skip validation.</param>
+    /// <param name="policy">The policy of the load; the default one is the load of XPath 3.1 and lower.</param>
+    /// <param name="cancellationToken">The token of the evaluation.</param>
+    /// <param name="failure">Why the result is <see langword="null"/>; a pooled failure stays so.</param>
+    /// <returns>The document, <see langword="null"/> when the load failed.</returns>
+    /// <exception cref="ArgumentNullException">An argument that is not optional is <see langword="null"/>.</exception>
+    internal XmlDocumentTree? GetDocument(
+        IXPathResourceResolver resolver,
+        string reference,
+        string? baseUri,
+        string absolute,
+        XmlReaderOptions options,
+        XPathDocumentLoadOptions loadOptions,
+        IXPathDocumentValidator? validator,
+        DocumentLoadPolicy policy,
+        CancellationToken cancellationToken,
+        out DocumentStatus failure
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        failure = DocumentStatus.Unavailable;
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(reference);
         ArgumentNullException.ThrowIfNull(absolute);
@@ -157,10 +203,42 @@ internal sealed class DocumentPool
             key = $"{key}\0\0{optionsKey}";
         }
 
+        // The switch of the host changes the result of a load only under trust-external, so only then does it take part in the key; every other load
+        // keeps the key of the load of 3.1 and lower, and fn:doc and the members of fn:collection (which still load that way) stay the identical node.
+        if (policy.AllowExternalEntities && loadOptions.TrustExternal)
+        {
+            key = $"{key}\0\0\0x";
+        }
+
         if (_documents.TryGetValue(key, out var pooled))
         {
-            invalid = _invalid.Contains(key);
-            return pooled;
+            if (pooled is not null)
+            {
+                return pooled;
+            }
+
+            var known = _failures.TryGetValue(key, out var pooledFailure);
+            failure = known ? pooledFailure.Status : DocumentStatus.Unavailable;
+
+            // A failure of the load of XPath 4.0 that the load of 3.1 and lower cannot have is a plain retrieval failure for it; and a retrieval
+            // failure of that load is not the last word of the load of XPath 4.0, which reads more, so it is tried again.
+            if (!policy.Version40)
+            {
+                if (failure is DocumentStatus.NotTrusted or DocumentStatus.DtdInvalid)
+                {
+                    failure = DocumentStatus.Unavailable;
+                }
+
+                return null;
+            }
+
+            if (!known || pooledFailure.Version40 || failure != DocumentStatus.Unavailable)
+            {
+                return null;
+            }
+
+            _ = _documents.Remove(key);
+            _ = _failures.Remove(key);
         }
 
         if (!TryReserveRequest())
@@ -173,7 +251,26 @@ internal sealed class DocumentPool
             options = options.WithXml11Processing(true);
         }
 
-        var loaded = Load(resolver, reference, baseUri, absolute, options, loadOptions, _limit, TryReserveRequest);
+        XmlDocumentTree? loaded;
+        if (policy.Version40)
+        {
+            loaded = LoadVersion40(
+                resolver,
+                reference,
+                baseUri,
+                absolute,
+                options,
+                loadOptions,
+                policy.AllowExternalEntities,
+                cancellationToken,
+                out failure
+            );
+        }
+        else
+        {
+            loaded = Load(resolver, reference, baseUri, absolute, options, loadOptions, _limit, TryReserveRequest);
+        }
+
         if (loaded is not null)
         {
             // Conditional leaves the whitespace to the host; none keeps it; all strips it whatever the host says.
@@ -188,15 +285,162 @@ internal sealed class DocumentPool
         if (loaded is not null && loadOptions.XsdValidation != XPathSchemaValidation.Skip)
         {
             loaded = Validate(loaded, resolver, loadOptions, validator!, cancellationToken);
-            invalid = loaded is null;
-            if (invalid)
+            if (loaded is null)
             {
-                _ = _invalid.Add(key);
+                failure = DocumentStatus.Invalid;
             }
         }
 
         _documents[key] = loaded;
+        if (loaded is null)
+        {
+            _failures[key] = (failure, policy.Version40);
+        }
+
         return loaded;
+    }
+
+    // XPath 4.0 (fn:doc): the document type declaration is read, and everything external that it, the DTD validator, or XInclude needs goes through
+    // the gate, which hands a request to the resolver only when the option trust-external is set and, for the external subset and the entities,
+    // the host allows external entities as well. Whatever the gate refused is FODC0016, whether the parser failed or went on without it.
+    private XmlDocumentTree? LoadVersion40(
+        IXPathResourceResolver resolver,
+        string reference,
+        string? baseUri,
+        string absolute,
+        XmlReaderOptions options,
+        XPathDocumentLoadOptions loadOptions,
+        bool allowExternalEntities,
+        CancellationToken cancellationToken,
+        out DocumentStatus failure
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        failure = DocumentStatus.Unavailable;
+        var request = new ResourceRequest(ResourceKind.XPathDocument, reference, baseUri, absolute);
+        using var result = resolver is IXPathOptionsAwareResourceResolver aware
+            ? aware.Resolve(in request, loadOptions, cancellationToken)
+            : resolver.Resolve(in request, cancellationToken);
+        if (
+            result.Status != ResourceStatus.Found
+            || !ResourceContent.TryRead(in result, ValidationLimits.Default.MaxResourceSize, out var content)
+        )
+        {
+            return null;
+        }
+
+        var documentUri = UriReference.AbsoluteOrNull(result.SystemId ?? absolute);
+        var gate = new ExternalAccessGate(
+            resolver,
+            loadOptions,
+            loadOptions.TrustExternal && allowExternalEntities,
+            TryReserveRequest
+        );
+        var readerOptions = options.WithDtdProcessing(true).WithExternalAccess(ExternalAccessGate.Access(gate));
+        XmlDocumentTree tree;
+        try
+        {
+            tree = XmlDocumentLoader.LoadFromMemoryWithSystemId(
+                content,
+                XmlDocumentLoader.WithSystemId(readerOptions, documentUri),
+                documentUri
+            );
+        }
+        catch (XmlParseException)
+        {
+            failure = gate.Refused ? DocumentStatus.NotTrusted : DocumentStatus.Unavailable;
+            return null;
+        }
+
+        // A parser may carry on without an external resource that was refused; the result would then lack content.
+        if (gate.Refused)
+        {
+            failure = DocumentStatus.NotTrusted;
+            return null;
+        }
+
+        if (gate.LimitReached)
+        {
+            return null;
+        }
+
+        if (loadOptions.DtdValidation)
+        {
+            // The probe reads through an empty resolver: it needs the declaration only, and must not fetch anything.
+            var probeOptions = options
+                .WithDtdProcessing(true)
+                .WithExternalAccess(ExternalAccessGate.Access(EmptyResourceResolver.Instance));
+            if (!DoctypeProbe.HasDoctype(content.Span, probeOptions))
+            {
+                failure = DocumentStatus.DtdInvalid;
+                return null;
+            }
+
+            var validation = ExternalAccessGate
+                .CreateValidator(gate)
+                .Validate(content.Span, documentUri, cancellationToken);
+            if (gate.Refused)
+            {
+                failure = DocumentStatus.NotTrusted;
+                return null;
+            }
+
+            // A validator that was refused a resource because the limit is reached cannot tell whether the document is valid.
+            if (gate.LimitReached)
+            {
+                return null;
+            }
+
+            if (!validation.IsValid)
+            {
+                failure = DocumentStatus.DtdInvalid;
+                return null;
+            }
+
+            // Whitespace that the DTD marks as ignorable goes, whatever strip-space says (all strips it anyway).
+            if (loadOptions.StripSpace != XPathSpaceStripping.All)
+            {
+                var declarations = DoctypeProbe.ReadDeclarations(
+                    content.Span,
+                    XmlDocumentLoader.WithSystemId(readerOptions, documentUri)
+                );
+                if (gate.Refused)
+                {
+                    failure = DocumentStatus.NotTrusted;
+                    return null;
+                }
+
+                // Without the declarations (the limit is reached, or the reader failed) the ignorable whitespace cannot be told.
+                if (gate.LimitReached || declarations is null)
+                {
+                    return null;
+                }
+
+                tree = DocumentWhitespace.StripIgnorable(tree, declarations);
+            }
+        }
+
+        if (!loadOptions.XInclude)
+        {
+            return tree;
+        }
+
+        // xinclude: the targets go through the gate under trust-external alone, which counts each request; a failed include is an error of the retrieval.
+        var includes = new ExternalAccessGate(resolver, loadOptions, loadOptions.TrustExternal, TryReserveRequest);
+        var expanded = DocumentInclusion.Expand(
+            tree,
+            documentUri,
+            includes,
+            loadOptions.WithTrustExternal(true),
+            _limit,
+            static () => true
+        );
+        if (expanded is null)
+        {
+            failure = includes.Refused ? DocumentStatus.NotTrusted : DocumentStatus.Unavailable;
+        }
+
+        return expanded;
     }
 
     private XmlDocumentTree? Validate(

@@ -94,7 +94,35 @@ internal abstract class DocumentFunction : NodeFunction
         string reference,
         XPathDocumentLoadOptions loadOptions,
         out XmlDocumentTree? tree
-    ) => Load(context, reference, _staticBaseUri, _options, loadOptions, out tree);
+    ) => Load(context, reference, _staticBaseUri, _options, loadOptions, default, out tree);
+
+    /// <summary>Gets the document of a reference under the options of the load and a policy for external access, from the pool of the context.</summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="reference">The reference as written.</param>
+    /// <param name="loadOptions">The options of the load.</param>
+    /// <param name="version40"><see langword="true"/> for the load of XPath 4.0 (<see cref="DocumentLoadPolicy"/>).</param>
+    /// <param name="tree">The document when the result is <see cref="DocumentStatus.Loaded"/>.</param>
+    /// <returns>The status.</returns>
+    protected DocumentStatus TryLoad(
+        XPathEvaluationContext context,
+        string reference,
+        XPathDocumentLoadOptions loadOptions,
+        bool version40,
+        out XmlDocumentTree? tree
+    )
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        return Load(
+            context,
+            reference,
+            _staticBaseUri,
+            _options,
+            loadOptions,
+            new DocumentLoadPolicy(version40, version40 && context.AllowExternalEntities),
+            out tree
+        );
+    }
 
     /// <summary>Gets the document of a reference under the options of the load; the one loader that <c>fn:doc</c> and <c>document()</c> share.</summary>
     /// <param name="context">The evaluation context.</param>
@@ -111,6 +139,26 @@ internal abstract class DocumentFunction : NodeFunction
         string? staticBaseUri,
         XmlReaderOptions readerOptions,
         XPathDocumentLoadOptions loadOptions,
+        out XmlDocumentTree? tree
+    ) => Load(context, reference, staticBaseUri, readerOptions, loadOptions, default, out tree);
+
+    /// <summary>Gets the document of a reference under the options of the load and a policy for external access.</summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="reference">The reference as written.</param>
+    /// <param name="staticBaseUri">The base URI that a relative reference resolves against, <see langword="null"/> for none.</param>
+    /// <param name="readerOptions">The reader options; <see cref="XmlReaderOptions.Default"/> are the secure defaults.</param>
+    /// <param name="loadOptions">The options of the load.</param>
+    /// <param name="policy">The policy of the load; the default one is the load of XPath 3.1 and lower, which <c>document()</c> uses.</param>
+    /// <param name="tree">The document when the result is <see cref="DocumentStatus.Loaded"/>.</param>
+    /// <returns>The status.</returns>
+    /// <exception cref="XPathException">The options ask for validation and the context holds no validator (FODC0009).</exception>
+    internal static DocumentStatus Load(
+        XPathEvaluationContext context,
+        string reference,
+        string? staticBaseUri,
+        XmlReaderOptions readerOptions,
+        XPathDocumentLoadOptions loadOptions,
+        DocumentLoadPolicy policy,
         out XmlDocumentTree? tree
     )
     {
@@ -161,12 +209,11 @@ internal abstract class DocumentFunction : NodeFunction
                 readerOptions,
                 loadOptions,
                 validator,
+                policy,
                 context.CancellationToken,
-                out var invalid
+                out var failure
             );
-        return tree is not null ? DocumentStatus.Loaded
-            : invalid ? DocumentStatus.Invalid
-            : DocumentStatus.Unavailable;
+        return tree is not null ? DocumentStatus.Loaded : failure;
     }
 
     /// <summary>Looks up a collection: the argument, or the default collection of the context for the empty one.</summary>

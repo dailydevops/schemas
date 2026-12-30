@@ -150,6 +150,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         // directory (the static base URI is the test-set file, so a relative reference resolves there), as the XPath runner serves them; the 3.x tiers keep their baselines.
         var servesTestSet =
             _level == XQueryVersion.V40 && testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
+
+        // The XPath 4.0 test sets of fn:doc and fn:doc-available read the documents below the suite (../docs/...) relative to the test-set file, so the
+        // whole suite is served; the 3.x tiers keep their baselines.
+        var servesSuiteDocuments = _level == XQueryVersion.V40 && testCase.TestSet is "fn-doc" or "fn-doc-available";
         using var context = new XPathEvaluationContext
         {
             // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
@@ -158,10 +162,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
                 environment.StaticBaseUri,
-                walksSuite ? _suiteRoot
+                walksSuite || servesSuiteDocuments ? _suiteRoot
                     : servesTestSet ? Path.GetDirectoryName(_environments.TestSetFile(testCase))
                     : null,
-                serveFiles: walksSuite || servesTestSet
+                serveFiles: walksSuite || servesTestSet || servesSuiteDocuments
             ),
         };
         if (walksSuite)
