@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
+using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>One module of a program while it is linked: the main module or a library module, its declarations, and the modules it imports directly.</summary>
 internal sealed class ModuleUnit
@@ -17,6 +18,7 @@ internal sealed class ModuleUnit
     /// <param name="variables">The variables of the module.</param>
     /// <param name="functions">The functions of the module, <see langword="null"/> when it declares none.</param>
     /// <param name="depth">The length of the shortest chain of imports from the main module.</param>
+    /// <param name="prolog">The declarations of the prolog, <see langword="null"/> for a module that is not parsed from text.</param>
     public ModuleUnit(
         string source,
         string? location,
@@ -25,7 +27,8 @@ internal sealed class ModuleUnit
         IReadOnlyList<ModuleImportDeclaration> imports,
         IReadOnlyList<GlobalVariable> variables,
         UserFunctions? functions,
-        int depth
+        int depth,
+        IReadOnlyList<PrologDeclaration>? prolog = null
     )
     {
         Source = source;
@@ -36,6 +39,7 @@ internal sealed class ModuleUnit
         Variables = variables;
         Functions = functions;
         Depth = depth;
+        Prolog = prolog;
     }
 
     /// <summary>Gets the module text.</summary>
@@ -56,8 +60,11 @@ internal sealed class ModuleUnit
     /// <summary>Gets the variables of the module.</summary>
     public IReadOnlyList<GlobalVariable> Variables { get; }
 
-    /// <summary>Gets the functions of the module, <see langword="null"/> when it declares none.</summary>
-    public UserFunctions? Functions { get; }
+    /// <summary>Gets the functions of the module, <see langword="null"/> when it declares none; the link declares them again once the type tables are complete.</summary>
+    public UserFunctions? Functions { get; internal set; }
+
+    /// <summary>Gets the declarations of the prolog, <see langword="null"/> for a module that is not parsed from text.</summary>
+    public IReadOnlyList<PrologDeclaration>? Prolog { get; }
 
     /// <summary>Gets the length of the shortest chain of imports from the main module.</summary>
     public int Depth { get; }

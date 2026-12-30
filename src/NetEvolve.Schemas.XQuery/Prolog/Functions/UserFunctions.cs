@@ -85,6 +85,10 @@ internal sealed class UserFunctions : IXPathFunctionResolver
     /// <param name="prolog">The declarations in source order.</param>
     /// <param name="context">The static context of the module with the namespaces of the prolog.</param>
     /// <param name="targetNamespace">The target namespace of a library module, <see langword="null"/> for a main module.</param>
+    /// <param name="bindTypes">
+    /// <see langword="false"/> to leave the types of the signatures unbound: a module that imports another cannot bind a name of the imported module until the
+    /// link, which declares its functions again with the types bound.
+    /// </param>
     /// <returns>The functions, <see langword="null"/> when the module declares none.</returns>
     /// <exception cref="XPathException">
     /// A declaration is not valid: a prefix is not bound (XPST0081), a type is not known (XPST0051), the namespace is not the target namespace of a library module
@@ -93,7 +97,8 @@ internal sealed class UserFunctions : IXPathFunctionResolver
     public static UserFunctions? Declare(
         IReadOnlyList<PrologDeclaration> prolog,
         XPathStaticContext context,
-        string? targetNamespace = null
+        string? targetNamespace = null,
+        bool bindTypes = true
     )
     {
         List<UserFunction>? functions = null;
@@ -146,14 +151,16 @@ internal sealed class UserFunctions : IXPathFunctionResolver
             var parameterTypes = new XPathParameterType[parameterNames.Length];
             for (var i = 0; i < parameterTypes.Length; i++)
             {
-                parameterTypes[i] = function.Parameters[i].Type is { } type
-                    ? XPathParameterType.FromSequenceType(type, context)
-                    : new XPathParameterType(XPathItemType.Item, Occurrence.ZeroOrMore);
+                parameterTypes[i] =
+                    bindTypes && function.Parameters[i].Type is { } type
+                        ? XPathParameterType.FromSequenceType(type, context)
+                        : new XPathParameterType(XPathItemType.Item, Occurrence.ZeroOrMore);
             }
 
-            XPathParameterType? result = function.ReturnType is { } returnType
-                ? XPathParameterType.FromSequenceType(returnType, context)
-                : null;
+            XPathParameterType? result =
+                bindTypes && function.ReturnType is { } returnType
+                    ? XPathParameterType.FromSequenceType(returnType, context)
+                    : null;
 
             // The optional parameters follow the required ones; the draft allows an optional parameter before a required one, which a call can
             // reach only by keywords, and the issue asks for a static error, which is the syntax error here because the draft names no code for it.
@@ -220,7 +227,7 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 };
 
                 // The signature of a function item of this function (XQuery 3.0, section 3.1.7) is the declared one, so that a function test matches it.
-                for (var i = 0; i < arity; i++)
+                for (var i = 0; i < arity && bindTypes; i++)
                 {
                     if (function.Parameters[i].Type is { } parameterType)
                     {
@@ -228,7 +235,7 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                     }
                 }
 
-                if (function.ReturnType is { } resultType)
+                if (bindTypes && function.ReturnType is { } resultType)
                 {
                     declared.DeclareResult(arity, arity, SequenceTypeInfo.Bind(resultType, context));
                 }
@@ -239,6 +246,33 @@ internal sealed class UserFunctions : IXPathFunctionResolver
         }
 
         return functions is null ? null : new UserFunctions(functions, byName!);
+    }
+
+    /// <summary>Declares the functions of a prolog again with the types of the signatures bound, once the type tables of the imported modules are linked.</summary>
+    /// <param name="previous">The functions that were declared while the module was parsed, <see langword="null"/> for none.</param>
+    /// <param name="prolog">The declarations in source order.</param>
+    /// <param name="context">The static context of the module, whose type table is linked.</param>
+    /// <param name="targetNamespace">The target namespace of a library module, <see langword="null"/> for a main module.</param>
+    /// <returns>The functions, <see langword="null"/> when the module declares none.</returns>
+    /// <exception cref="XPathException">A signature names a type that is not known (XPST0051).</exception>
+    public static UserFunctions? Redeclare(
+        UserFunctions? previous,
+        IReadOnlyList<PrologDeclaration> prolog,
+        XPathStaticContext context,
+        string? targetNamespace
+    )
+    {
+        var declared = Declare(prolog, context, targetNamespace);
+        if (declared is not null && previous is not null && previous.Functions.Count == declared.Functions.Count)
+        {
+            // The decimal formats were assigned to the first declaration; the functions are the same ones in the same order.
+            for (var i = 0; i < declared.Functions.Count; i++)
+            {
+                declared.Functions[i].Body.Formats = previous.Functions[i].Body.Formats;
+            }
+        }
+
+        return declared;
     }
 
     /// <summary>Compiles the bodies of the declared functions.</summary>

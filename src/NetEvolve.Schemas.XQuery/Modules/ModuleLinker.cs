@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
+using NetEvolve.Schemas.XQuery.Prolog.Types;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -67,7 +68,8 @@ internal sealed class ModuleLinker
             module.Imports,
             module.Variables,
             module.Functions,
-            0
+            0,
+            module.Prolog
         );
         return LinkUnits(main, host, registry, new ModuleLinker(resolver, options, host, dynamicRoot: false), 0);
     }
@@ -127,6 +129,7 @@ internal sealed class ModuleLinker
             offset += unit.Variables.Count;
         }
 
+        TypeLinker.Link(units);
         foreach (var unit in units)
         {
             CheckCollisions(unit);
@@ -326,7 +329,8 @@ internal sealed class ModuleLinker
             library.Imports,
             library.Variables,
             library.Functions,
-            depth
+            depth,
+            library.Prolog
         );
         _cache.Add((import.TargetNamespace, source.Location), unit);
         _libraries.Add(unit);

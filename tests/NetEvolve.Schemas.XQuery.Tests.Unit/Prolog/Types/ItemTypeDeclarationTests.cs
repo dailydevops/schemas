@@ -17,19 +17,19 @@ public class ItemTypeDeclarationTests
     [Arguments("declare type local:a as array(xs:integer); [1, 2] instance of local:a", "true")]
     [Arguments("declare type local:a as array(xs:integer); ['x'] instance of local:a", "false")]
     [Arguments(
-        "declare type local:f as fn(xs:integer) as xs:integer; fn($x as xs:integer) { $x } instance of local:f",
+        "declare type local:f as fn(xs:integer) as xs:integer; fn($x as xs:integer) as xs:integer { $x } instance of local:f",
         "true"
     )]
     [Arguments(
-        "declare type local:f as fn(xs:integer) as xs:integer; fn($x as xs:string) { $x } instance of local:f",
+        "declare type local:f as fn(xs:integer) as xs:integer; fn($x as xs:string) as xs:string { $x } instance of local:f",
         "false"
     )]
     [Arguments(
-        "declare type local:r as record(a as xs:integer, b? as xs:string); map{'a': 1} instance of local:r",
+        "declare type local:r as record(a as xs:integer, b as xs:string); map{'a': 1, 'b': 'x'} instance of local:r",
         "true"
     )]
     [Arguments(
-        "declare type local:r as record(a as xs:integer, b? as xs:string); map{'b': 'x'} instance of local:r",
+        "declare type local:r as record(a as xs:integer, b as xs:string); map{'a': 'z', 'b': 'x'} instance of local:r",
         "false"
     )]
     [Arguments("declare type local:c as enum('red', 'green'); 'red' instance of local:c", "true")]
@@ -367,8 +367,8 @@ public class ItemTypeDeclarationTests
         );
 
         await Assert
-            .That(Run40($"{Import("a", LibA)} (a:f(), b:f())", (LibA, a), (LibB, b)).Code)
-            .IsEqualTo(string.Empty);
+            .That(Run40($"{Import("a", LibA)} {Import("b", LibB)} (a:f(), b:f())", (LibA, a), (LibB, b)))
+            .IsEqualTo(("true true", string.Empty));
     }
 
     [Test]
