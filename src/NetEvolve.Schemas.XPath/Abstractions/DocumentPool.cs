@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Abstractions;
+﻿namespace NetEvolve.Schemas.XPath.Abstractions;
 
 using System;
 using System.Collections.Generic;
@@ -505,12 +505,7 @@ internal sealed class DocumentPool
         if (!_texts.TryGetValue(key, out var entry))
         {
             // The bytes are pooled per absolute URI: one request however the encoding is spelled, and one resource for every decoding.
-            if (!_contents.TryGetValue(absolute, out var content))
-            {
-                content = TryReserveRequest() ? LoadContent(resolver, reference, baseUri, absolute) : null;
-                _contents[absolute] = content;
-            }
-
+            var content = GetContent(resolver, reference, baseUri, absolute);
             entry = content is { } bytes
                 ? TextDecoding.TryDecode(bytes, encoding, fallback, out var decoded, out var decodeError)
                     ? (decoded, default)
@@ -522,6 +517,47 @@ internal sealed class DocumentPool
         text = entry.Text ?? string.Empty;
         error = entry.Error;
         return entry.Text is not null;
+    }
+
+    /// <summary>Gets the octets of an absolute URI, loading them through the resolver on first use.</summary>
+    /// <param name="resolver">The resolver of the context.</param>
+    /// <param name="reference">The reference as written.</param>
+    /// <param name="baseUri">The base URI that the reference was resolved against, <see langword="null"/> for none.</param>
+    /// <param name="absolute">The absolute URI.</param>
+    /// <param name="content">The octets when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the resource is retrieved.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    internal bool TryGetBytes(
+        IXPathResourceResolver resolver,
+        string reference,
+        string? baseUri,
+        string absolute,
+        out ReadOnlyMemory<byte> content
+    )
+    {
+        ArgumentNullException.ThrowIfNull(resolver);
+        ArgumentNullException.ThrowIfNull(reference);
+        ArgumentNullException.ThrowIfNull(absolute);
+
+        var found = GetContent(resolver, reference, baseUri, absolute);
+        content = found ?? default;
+        return found is not null;
+    }
+
+    private ReadOnlyMemory<byte>? GetContent(
+        IXPathResourceResolver resolver,
+        string reference,
+        string? baseUri,
+        string absolute
+    )
+    {
+        if (!_contents.TryGetValue(absolute, out var content))
+        {
+            content = TryReserveRequest() ? LoadContent(resolver, reference, baseUri, absolute) : null;
+            _contents[absolute] = content;
+        }
+
+        return content;
     }
 
     private static ReadOnlyMemory<byte>? LoadContent(
