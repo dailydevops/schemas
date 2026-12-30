@@ -1,8 +1,13 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Sequences;
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
+using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arithmetic;
 using static NetEvolve.Schemas.XPath.Tests.Unit.Functions.HigherOrder.HigherOrderFixture;
 
 /// <summary>
@@ -30,6 +35,12 @@ public class Xpath4ComparisonFunctionTests
     [Arguments("compare(xs:date('2020-01-01'), xs:date('2019-12-31'))", "integer:1")]
     [Arguments("compare(QName('b', 'a'), QName('a', 'z'))", "integer:1")]
     [Arguments("compare(QName('u', 'p:a'), QName('u', 'q:a'))", "integer:0")]
+    [Arguments("compare(number('INF'), 1.0)", "integer:1")]
+    [Arguments("compare(number('-INF'), 1)", "integer:-1")]
+    [Arguments("compare(number('NaN'), 1)", "integer:-1")]
+    [Arguments("compare(1, number('INF'))", "integer:-1")]
+    [Arguments("compare(1.0, number('-INF'))", "integer:1")]
+    [Arguments("compare(1, number('NaN'))", "integer:1")]
     [Arguments("empty(compare((), 1))", "boolean:True")]
     public async Task Compare_OrdersComparableValues(
         string expression,
@@ -46,6 +57,10 @@ public class Xpath4ComparisonFunctionTests
     [Arguments("compare(1, 'a')")]
     [Arguments("compare(xs:untypedAtomic('1'), 1)")]
     [Arguments("compare(xs:date('2020-01-01'), xs:dateTime('2020-01-01T00:00:00'))")]
+    [Arguments("compare(xs:hexBinary('41'), 1)")]
+    [Arguments("compare(QName('', 'a'), 'a')")]
+    [Arguments("compare(xs:duration('P1D'), 1)")]
+    [Arguments("compare(1, xs:duration('P1D'))")]
     [Arguments("compare(true(), 1)")]
     public async Task Compare_RejectsValuesOfDifferentFamilies(string expression, CancellationToken cancellationToken)
     {
@@ -85,6 +100,8 @@ public class Xpath4ComparisonFunctionTests
     [Arguments("min((xs:gYear('2022'), xs:gYear('2021'))) eq xs:gYear('2021')")]
     [Arguments("max(('a', 'b'), ()) eq 'b'")]
     [Arguments("min((xs:untypedAtomic('2'), 3)) instance of xs:double")]
+    [Arguments("string(min(('a', number('NaN')))) eq 'NaN'")]
+    [Arguments("string(max((number('NaN'), 'a'))) eq 'NaN'")]
     [Arguments("empty(min(()))")]
     public async Task MinAndMax_ReturnAValueOfTheInput(string expression, CancellationToken cancellationToken)
     {
@@ -129,5 +146,37 @@ public class Xpath4ComparisonFunctionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(Run(expression, XPathVersion.V31)).IsEqualTo(expected);
+    }
+
+    // Values beyond the 17-digit cap, which a host opts into on the static context.
+    [Test]
+    [Arguments("compare(xs:date('1234567890123456789-01-01'), xs:date('2000-01-01'))", "integer:1")]
+    [Arguments("compare(xs:date('2000-01-01'), xs:date('1234567890123456789-01-01'))", "integer:-1")]
+    [Arguments("compare(xs:yearMonthDuration('P1234567890123456789Y'), xs:duration('P1Y'))", "integer:1")]
+    public async Task Compare_OrdersValuesBeyondTheCap(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithVersion(XPathVersion.V40)
+            .WithUnboundedTemporal(true)
+            .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
+            .Build();
+        _ = XPathParser.TryParse(expression.AsSpan(), XPathVersion.V40, out var syntax, out _);
+        _ = ExpressionCompiler.TryCompile(
+            syntax!,
+            expression,
+            statics,
+            XPathEngine.CreateRegistry(XPathEngine.AllSlots),
+            out var compiled,
+            out _
+        );
+        using var context = new XPathEvaluationContext();
+
+        await Assert.That(ArithmeticFixture.Describe(compiled!.Evaluate(context))).IsEqualTo(expected);
     }
 }
