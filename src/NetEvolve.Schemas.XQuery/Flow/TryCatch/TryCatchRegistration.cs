@@ -10,11 +10,13 @@ using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Api;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Registration;
 
 /// <summary>
 /// The feature file of the try/catch expression (XQuery 3.0, section 3.15): its module initializer stages the handler that reads
 /// <c>try { E } catch N | N ... { R } ...</c> and the lowering. The expression is not part of XQuery 1.0, where <see langword="try"/> stays a name.
+/// XQuery 4.0 adds <c>finally { F }</c>, empty braces, and the variables <c>err:stack-trace</c> and <c>err:map</c>.
 /// </summary>
 /// <remarks>
 /// The XPath lexer does not know the keywords, so the parser matches them by their text and restarts the lexer behind each one. The name tests of
@@ -40,6 +42,10 @@ internal static class TryCatchRegistration
     // Each catch expression is lowered with the err: variables in scope and no other clause sees them.
     private static TryCatchNode Lower(TryCatchExpression node, LoweringContext context)
     {
+        var variableCount =
+            LanguageLevel.Of(context.StaticContext.Version) >= XQueryVersion.V40
+                ? TryCatchNode.ErrorVariableNames.Count
+                : TryCatchNode.VariableCount30;
         var target = context.Lower(node.Target);
         var catches = new TryCatchNode.Clause[node.Catches.Count];
         for (var i = 0; i < catches.Length; i++)
@@ -51,16 +57,18 @@ internal static class TryCatchRegistration
                 tests[t] = clause.Tests[t].Resolve(context.StaticContext);
             }
 
-            catches[i] = new TryCatchNode.Clause(tests, LowerResult(context, clause));
+            catches[i] = new TryCatchNode.Clause(tests, LowerResult(context, clause, variableCount));
         }
 
-        return new TryCatchNode(target, catches);
+        // The finally clause is lowered outside every catch scope, so it sees no err: variable.
+        var @finally = node.Finally is null ? null : context.Lower(node.Finally);
+        return new TryCatchNode(target, catches, @finally, variableCount);
     }
 
-    private static ExecutableNode LowerResult(LoweringContext context, CatchClause clause)
+    private static ExecutableNode LowerResult(LoweringContext context, CatchClause clause, int variableCount)
     {
         var names = TryCatchNode.ErrorVariableNames;
-        var scopes = new LoweringContext.VariableScope[names.Count];
+        var scopes = new LoweringContext.VariableScope[variableCount];
         var declared = 0;
         try
         {
@@ -268,9 +276,17 @@ internal static class TryCatchRegistration
         return (text.Slice(position, end - position).ToString(), end);
     }
 
+    // XQuery 4.0 allows empty braces.
     private static Expression ReadEnclosed(ref ExpressionParser parser)
     {
+        var start = parser.Current.Span.Offset;
         parser.Expect(XPathTokenKind.LeftBrace);
+        if (parser.Current.Kind == XPathTokenKind.RightBrace && LanguageLevel.Of(parser.Version) >= XQueryVersion.V40)
+        {
+            parser.Expect(XPathTokenKind.RightBrace);
+            return new ParenthesizedExpression(parser.SpanFrom(start), null);
+        }
+
         var expression = parser.ParseNestedExpr();
         parser.Expect(XPathTokenKind.RightBrace);
         return expression;
@@ -315,12 +331,18 @@ internal static class TryCatchRegistration
                 catches.Add(new CatchClause(parser.SpanFrom(clauseStart), tests, result));
             }
 
-            if (catches.Count == 0)
+            Expression? @finally = null;
+            if (LanguageLevel.Of(parser.Version) >= XQueryVersion.V40 && TakeWord(ref parser, "finally"))
+            {
+                @finally = ReadEnclosed(ref parser);
+            }
+
+            if (catches.Count == 0 && @finally is null)
             {
                 throw parser.Failure();
             }
 
-            expression = new TryCatchExpression(parser.SpanFrom(start), target, catches);
+            expression = new TryCatchExpression(parser.SpanFrom(start), target, catches, @finally);
             return true;
         }
     }

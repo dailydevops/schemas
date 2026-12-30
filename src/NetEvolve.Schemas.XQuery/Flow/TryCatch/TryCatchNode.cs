@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Flow.TryCatch;
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
@@ -9,16 +10,21 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Limits;
+using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The executable form of a try/catch expression: the target is evaluated, and a dynamic error or type error it raises is handled by the
-/// first catch clause with a matching name test, with the <c>err:</c> variables bound for that clause only.
+/// first catch clause with a matching name test, with the <c>err:</c> variables bound for that clause only. A finally clause (XQuery 4.0) is
+/// evaluated after both, on success and on any failure.
 /// </summary>
 /// <remarks>
 /// Cancellation is no <see cref="XPathException"/>, so it is never caught. An error of the engine, which is every breach of a limit, is not caught
 /// either, so a query cannot swallow a limit of the host. The error that computing a global variable raises on its first read inside the target
 /// is not caught, because the specification catches the errors of the target only and not those of a binding made outside it.
+/// The finally clause also runs on a limit breach and on cancellation, but an error it raises then is dropped, so it cannot replace them.
+/// <c>err:stack-trace</c> is always empty, so no internals of the engine reach a query.
 /// </remarks>
 internal sealed class TryCatchNode : ExecutableNode
 {
@@ -31,8 +37,26 @@ internal sealed class TryCatchNode : ExecutableNode
         "line-number",
         "column-number",
         "additional",
+        "stack-trace",
+        "map",
     ];
 
+    // The keys of fn:error-details-record in its order; each is the local name of a variable.
+    private static readonly int[] MapOrder = [0, 1, 2, 3, 4, 5, 7, 6];
+
+    private static readonly LabeledRecordType ErrorDetails = BuiltInRecordTypes.TryGet(
+        new XPathQName("http://www.w3.org/2005/xpath-functions", "error-details-record"),
+        out var type
+    )
+        ? type
+        : throw new InvalidOperationException("The built-in record type fn:error-details-record is not defined.");
+
+    // Set while a finally clause runs on behalf of a limit breach or cancellation: a further one below it skips its own finally clause,
+    // because a recursion in both try and finally would otherwise do exponential work after the recursion limit.
+    [ThreadStatic]
+    private static bool _unwinding;
+
+    private readonly ExecutableNode? _finally;
     private readonly ExecutableNode _target;
     private readonly Clause[] _catches;
     private readonly XPathQName[] _variables;
@@ -40,16 +64,22 @@ internal sealed class TryCatchNode : ExecutableNode
     /// <summary>Initializes a new instance of the <see cref="TryCatchNode"/> class.</summary>
     /// <param name="target">The target of the try clause.</param>
     /// <param name="catches">The catch clauses in source order.</param>
-    public TryCatchNode(ExecutableNode target, Clause[] catches)
+    /// <param name="finally">The finally clause, or <see langword="null"/>.</param>
+    /// <param name="variableCount">The number of <c>err:</c> variables of the language level.</param>
+    public TryCatchNode(ExecutableNode target, Clause[] catches, ExecutableNode? @finally, int variableCount)
     {
+        _finally = @finally;
         _target = target;
         _catches = catches;
-        _variables = new XPathQName[VariableNames.Length];
+        _variables = new XPathQName[variableCount];
         for (var i = 0; i < _variables.Length; i++)
         {
             _variables[i] = Variable(VariableNames[i]);
         }
     }
+
+    /// <summary>The number of leading <c>err:</c> variables that XQuery 3.0 and 3.1 know.</summary>
+    internal const int VariableCount30 = 7;
 
     /// <summary>Gets the local names of the <c>err:</c> variables in the order of binding.</summary>
     internal static IReadOnlyList<string> ErrorVariableNames => VariableNames;
@@ -60,9 +90,17 @@ internal sealed class TryCatchNode : ExecutableNode
     internal static XPathQName Variable(string localName) => new(XPathErrorCode.StandardNamespace, localName);
 
     /// <inheritdoc />
-    /// <remarks>Only the catch clauses are marked: a deferred call of the target would run outside the try.</remarks>
+    /// <remarks>
+    /// Only the catch clauses are marked: a deferred call of the target would run outside the try. With a finally clause nothing is marked,
+    /// because a deferred call would run after it.
+    /// </remarks>
     public override void MarkTailCalls(Predicate<XPathFunction> canDefer)
     {
+        if (_finally is not null)
+        {
+            return;
+        }
+
         foreach (var clause in _catches)
         {
             clause.Result.MarkTailCalls(canDefer);
@@ -74,6 +112,77 @@ internal sealed class TryCatchNode : ExecutableNode
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        if (_finally is null)
+        {
+            return EvaluateCatches(context);
+        }
+
+        var focus = context.Focus;
+        var result = XdmSequence.Empty;
+        ExceptionDispatchInfo? pending = null;
+        var hostFailure = false;
+        try
+        {
+            result = EvaluateCatches(context);
+        }
+        catch (Exception exception)
+        {
+            pending = ExceptionDispatchInfo.Capture(exception);
+            hostFailure = IsHostFailure(exception);
+        }
+
+        // The finally clause runs outside the catch block: inside it, the stack of the failure would not be unwound yet.
+        if (hostFailure)
+        {
+            RunFinallyAfterHostFailure(context, in focus);
+        }
+        else
+        {
+            // An error of the finally clause replaces the pending one.
+            RunFinally(context, in focus);
+        }
+
+        pending?.Throw();
+        return result;
+    }
+
+    private void RunFinally(XPathEvaluationContext context, in XPathFocus focus)
+    {
+        context.RestoreFocus(in focus);
+        if (!_finally!.Evaluate(context).IsEmpty)
+        {
+            throw new XPathException("XQTY0153", "The finally clause must yield the empty sequence.", null);
+        }
+    }
+
+    // Cancellation or a breach of a limit.
+    private static bool IsHostFailure(Exception exception) =>
+        exception is OperationCanceledException || (exception is XPathException error && !IsCaught(error));
+
+    private void RunFinallyAfterHostFailure(XPathEvaluationContext context, in XPathFocus focus)
+    {
+        if (_unwinding)
+        {
+            return;
+        }
+
+        _unwinding = true;
+        try
+        {
+            RunFinally(context, in focus);
+        }
+        catch (XPathException)
+        {
+            // Dropped: the caller rethrows the failure of the host.
+        }
+        finally
+        {
+            _unwinding = false;
+        }
+    }
+
+    private XdmSequence EvaluateCatches(XPathEvaluationContext context)
+    {
         var variables = context.Variables;
         var resolver = variables.SlotResolver;
         var guard = resolver is null ? null : new BindingGuard(resolver);
@@ -154,9 +263,22 @@ internal sealed class TryCatchNode : ExecutableNode
 
         // The run-time errors carry no position, and a position would belong to the module that raised the error, so these are empty.
         var variables = context.Variables;
-        var shadowed = new bool[values.Length];
-        var previous = new XdmSequence[values.Length];
-        for (var i = 0; i < values.Length; i++)
+        var count = _variables.Length;
+        if (count > VariableCount30)
+        {
+            // $err:map is the last variable and holds all the others.
+            var map = XdmMap.Empty;
+            foreach (var index in MapOrder)
+            {
+                map = map.Put(XdmItem.FromString(VariableNames[index]), values[index]);
+            }
+
+            values[count - 1] = XdmSequence.Create(XdmItem.FromFunction(map.WithLabel(ErrorDetails)));
+        }
+
+        var shadowed = new bool[count];
+        var previous = new XdmSequence[count];
+        for (var i = 0; i < count; i++)
         {
             shadowed[i] = variables.TryGet(_variables[i], out previous[i]);
             variables.Set(_variables[i], values[i]);
@@ -168,7 +290,7 @@ internal sealed class TryCatchNode : ExecutableNode
         }
         finally
         {
-            for (var i = 0; i < values.Length; i++)
+            for (var i = 0; i < count; i++)
             {
                 if (shadowed[i])
                 {

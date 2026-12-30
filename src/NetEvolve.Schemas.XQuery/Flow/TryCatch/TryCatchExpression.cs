@@ -3,18 +3,25 @@ namespace NetEvolve.Schemas.XQuery.Flow.TryCatch;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
-/// <summary>A try/catch expression (XQuery 3.0, section 3.15): <c>try { E } catch N { R } ...</c>.</summary>
+/// <summary>A try/catch expression (XQuery 3.0, section 3.15, and 4.0): <c>try { E } catch N { R } ... finally { F }</c>.</summary>
 internal sealed class TryCatchExpression : Expression
 {
     /// <summary>Initializes a new instance of the <see cref="TryCatchExpression"/> class.</summary>
     /// <param name="location">The source location.</param>
     /// <param name="target">The expression of the try clause.</param>
-    /// <param name="catches">The catch clauses in source order, at least one.</param>
-    public TryCatchExpression(SourceSpan location, Expression target, IReadOnlyList<CatchClause> catches)
+    /// <param name="catches">The catch clauses in source order; none only with a finally clause.</param>
+    /// <param name="finally">The expression of the finally clause, or <see langword="null"/>.</param>
+    public TryCatchExpression(
+        SourceSpan location,
+        Expression target,
+        IReadOnlyList<CatchClause> catches,
+        Expression? @finally = null
+    )
         : base(location)
     {
         Target = target;
         Catches = catches;
+        Finally = @finally;
     }
 
     /// <summary>Gets the expression of the try clause.</summary>
@@ -22,6 +29,9 @@ internal sealed class TryCatchExpression : Expression
 
     /// <summary>Gets the catch clauses in source order.</summary>
     public IReadOnlyList<CatchClause> Catches { get; }
+
+    /// <summary>Gets the expression of the finally clause, or <see langword="null"/>.</summary>
+    public Expression? Finally { get; }
 
     /// <inheritdoc />
     public override IReadOnlyList<SyntaxNode> Children
@@ -32,6 +42,11 @@ internal sealed class TryCatchExpression : Expression
             foreach (var clause in Catches)
             {
                 children.Add(clause.Result);
+            }
+
+            if (Finally is not null)
+            {
+                children.Add(Finally);
             }
 
             return children.AsReadOnly();
