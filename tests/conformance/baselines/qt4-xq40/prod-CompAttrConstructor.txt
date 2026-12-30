@@ -2,7 +2,6 @@ prod-CompAttrConstructor/Constr-compattr-compname-20
 prod-CompAttrConstructor/Constr-compattr-compname-21
 prod-CompAttrConstructor/Constr-compattr-compname-22
 prod-CompAttrConstructor/Constr-compattr-compname-23
-prod-CompAttrConstructor/Constr-compattr-compname-25
 prod-CompAttrConstructor/Constr-compattr-eqname-1
 prod-CompAttrConstructor/Constr-compattr-eqname-2
 prod-CompAttrConstructor/Constr-compattr-eqname-entities-1
@@ -16,4 +15,3 @@ prod-CompAttrConstructor/K2-ComputeConAttr-65
 prod-CompAttrConstructor/K2-ComputeConAttr-66
 prod-CompAttrConstructor/K2-ComputeConAttr-66a
 prod-CompAttrConstructor/K2-ComputeConAttr-69
-prod-CompAttrConstructor/K2-ComputeConAttr-72

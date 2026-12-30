@@ -42,6 +42,13 @@ internal static class ComputedConstructorRegistration
             expression = null;
             if (!TryReadKeyword(ref parser, out var kind, out var keywordEnd))
             {
+                // The namespace constructor is read by the XPath parser; only its reserved names are decided here.
+                if (IsReservedNamespaceName(ref parser))
+                {
+                    expression = ReadAsStep(ref parser, parser.Current.Span.End);
+                    return true;
+                }
+
                 return false;
             }
 
@@ -54,8 +61,18 @@ internal static class ComputedConstructorRegistration
             // Decide on a copy: after the keyword comes a brace, or, for a named kind, a name and a brace.
             var probe = parser;
             probe.ResumeAt(keywordEnd);
-            if (named && !IsBrace(ref probe, '{') && TryReadName(ref probe, out _))
+            if (named && !IsBrace(ref probe, '{') && TryReadName(ref probe, out var probeName))
             {
+                // From 4.0 on a bare name that is a reserved word is no constructor name; it is written as a QName literal (`element #div {}`),
+                // which the XPath parser reads. The keyword is then the name test of a step and the word reads as the operator or clause word that
+                // it is, so `element div {}` divides the step by an empty map. The shared XPath parser would still read the word as a name, so
+                // this handler returns the step itself.
+                if (parser.Version >= XPathVersion.V40 && ComputedNameKeywords.IsKeyword(parser.TextOf(probeName)))
+                {
+                    expression = ReadAsStep(ref parser, keywordEnd);
+                    return true;
+                }
+
                 probe.ResumeAt(probe.Current.Span.End);
             }
 
@@ -91,6 +108,39 @@ internal static class ComputedConstructorRegistration
                 content
             );
             return true;
+        }
+
+        // `namespace` and a reserved word that a brace follows (XQuery 4.0).
+        private static bool IsReservedNamespaceName(ref ExpressionParser parser)
+        {
+            if (parser.Version < XPathVersion.V40 || !parser.TextOf(parser.Current).SequenceEqual("namespace".AsSpan()))
+            {
+                return false;
+            }
+
+            var probe = parser;
+            probe.ResumeAt(parser.Current.Span.End);
+            if (!TryReadName(ref probe, out var name) || !ComputedNameKeywords.IsKeyword(probe.TextOf(name)))
+            {
+                return false;
+            }
+
+            probe.ResumeAt(name.Span.End);
+            return IsBrace(ref probe, '{');
+        }
+
+        // The keyword as the name test of a child step; the lexer goes on behind it as after an operand.
+        private static AxisStep ReadAsStep(ref ExpressionParser parser, int keywordEnd)
+        {
+            var keyword = parser.Current;
+            var step = new AxisStep(
+                keyword.Span,
+                Axis.Child,
+                new NameTest(keyword.Span, NameTestKind.QualifiedName, null, parser.TextOf(keyword).ToString()),
+                []
+            );
+            parser.ResumeAt(keywordEnd, afterOperand: true);
+            return step;
         }
 
         // `{` Expr? `}`; leaves the lexer behind the closing brace as after an operand.

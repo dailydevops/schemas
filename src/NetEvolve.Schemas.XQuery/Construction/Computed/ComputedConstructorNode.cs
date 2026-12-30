@@ -5,6 +5,7 @@ using System.Text;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Text.NameTable;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
@@ -243,7 +244,9 @@ internal sealed class ComputedConstructorNode : ExecutableNode
             return new ComputedName(qname!.Name.NamespaceName ?? string.Empty, qname.Prefix, qname.Name.LocalName);
         }
 
-        if (item.Kind is not (XdmItemKind.XsString or XdmItemKind.UntypedAtomic))
+        // XQuery 4.0 coerces the name expression to the types of a name, which include xs:anyURI.
+        var anyUri = item.Kind == XdmItemKind.AnyUri && _staticContext.Version >= XPathVersion.V40;
+        if (!anyUri && item.Kind is not (XdmItemKind.XsString or XdmItemKind.UntypedAtomic))
         {
             throw TypeError();
         }
