@@ -237,4 +237,22 @@ public class StreamedAccumulatorTests
 
         await Assert.That(issues.Select(i => i.Constraint)).Contains("FOAR0001");
     }
+
+    // An XML 1.1 document is evaluated on a tree; the named accumulators keep their values.
+    [Test]
+    public async Task Xml11Document_Values_AreThoseOfTheTree()
+    {
+        var accumulators = Accumulator("c", Rule("l:i") + Rule("l:i", "$value + 100", "end"));
+        var body = Each("l:list/g/l:i", Both);
+        var content = "<?xml version=\"1.1\"?>" + List;
+        var expected = Run(accumulators, body, SchematronStreamingMode.Off, content: content);
+
+        await Assert.That(expected).StartsWith("[");
+        await Assert
+            .That(Run(accumulators, body, SchematronStreamingMode.Fallback, content: content))
+            .IsEqualTo(expected);
+        await Assert
+            .That(Run(accumulators, body, SchematronStreamingMode.Strict, content: content))
+            .IsEqualTo(expected);
+    }
 }

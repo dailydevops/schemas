@@ -508,6 +508,14 @@ public class StreamedGroupingTests
     }
 
     [Test]
+    public async Task ForEachGroup_Xml11Document_IsEvaluatedOnATree() =>
+        await AssertSameAsTree(Source(Group("group-adjacent=\"@g\"")), "<?xml version=\"1.1\"?>" + List);
+
+    [Test]
+    public async Task Fork_Xml11Document_IsEvaluatedOnATree() =>
+        await AssertSameAsTree(Fork(Seq("count(list/i)"), Seq("sum(list/i/@n)")), "<?xml version=\"1.1\"?>" + List);
+
+    [Test]
     public async Task Merge_Xml11Document_IsEvaluatedOnATree() =>
         await AssertSameAsTree(Merge(), "<?xml version=\"1.1\"?>" + A, B);
 
