@@ -8,10 +8,13 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XQuery.Api;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.Annotations;
+using NetEvolve.Schemas.XQuery.Prolog.ContextItem;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -27,11 +30,22 @@ internal sealed class GlobalVariables
     /// </summary>
     internal const int SlotBase = 0x4000_0000;
 
-    private GlobalVariables(IReadOnlyList<GlobalVariable> variables, XPathStaticContext bodyContext)
+    private GlobalVariables(
+        IReadOnlyList<GlobalVariable> variables,
+        XPathStaticContext bodyContext,
+        bool isForwardReferencing = false
+    )
     {
         Variables = variables;
         BodyContext = bodyContext;
+        IsForwardReferencing = isForwardReferencing;
     }
+
+    /// <summary>
+    /// Gets a value indicating whether the initializers see every variable of their module, the later ones too (XQuery 3.0, section 4.14). A cycle is then found when
+    /// the run computes the variables, because a value of the host can break it, so it is the dynamic error XQDY0054; under XQuery 1.0 it is the static error XQST0054.
+    /// </summary>
+    public bool IsForwardReferencing { get; }
 
     /// <summary>Gets the variables in declaration order.</summary>
     public IReadOnlyList<GlobalVariable> Variables { get; }
@@ -48,7 +62,8 @@ internal sealed class GlobalVariables
     /// <param name="targetNamespace">The target namespace of a library module, <see langword="null"/> for a main module.</param>
     /// <returns>The variables in declaration order, empty when there is none.</returns>
     /// <exception cref="XPathException">
-    /// A prefix is not bound (XPST0081), a variable of a library module is outside its target namespace (XQST0048), or a name is declared twice (XQST0049).
+    /// A prefix is not bound (XPST0081), a variable of a library module is outside its target namespace (XQST0048), a name is declared twice (XQST0049), a module
+    /// declares its context item twice (XQST0099), or a library module gives its context item a value (XQST0113).
     /// </exception>
     public static IReadOnlyList<GlobalVariable> Declare(
         IReadOnlyList<PrologDeclaration> prolog,
@@ -58,10 +73,29 @@ internal sealed class GlobalVariables
     {
         List<GlobalVariable>? variables = null;
         var seen = new HashSet<XPathQName>();
+        var hasContextItem = false;
         foreach (var declaration in prolog)
         {
             if (declaration is not VariableDeclaration variable)
             {
+                continue;
+            }
+
+            if (variable is ContextItemDeclaration item)
+            {
+                CheckContextItem(item, targetNamespace, ref hasContextItem);
+                AnnotationWalker.Check(item.Type, context);
+                AnnotationWalker.Check(item.Initializer, context);
+                (variables ??= []).Add(
+                    new GlobalVariable(
+                        item,
+                        new XPathQName(
+                            ContextItemDeclaration.ReservedNamespace + targetNamespace,
+                            ContextItemDeclaration.LocalName
+                        ),
+                        variables.Count
+                    )
+                );
                 continue;
             }
 
@@ -96,6 +130,30 @@ internal sealed class GlobalVariables
         }
 
         return variables ?? (IReadOnlyList<GlobalVariable>)[];
+    }
+
+    private static void CheckContextItem(ContextItemDeclaration item, string? targetNamespace, ref bool declared)
+    {
+        if (declared)
+        {
+            throw VariableErrors.Create(
+                VariableErrors.DuplicateContextItem,
+                "A module declares its context item only once.",
+                item.Location.Offset,
+                item.Location.Length
+            );
+        }
+
+        declared = true;
+        if (targetNamespace is not null && item.Initializer is not null)
+        {
+            throw VariableErrors.Create(
+                VariableErrors.LibraryContextItemValue,
+                "The context item declaration of a library module has no initial value.",
+                item.Location.Offset,
+                item.Location.Length
+            );
+        }
     }
 
     /// <summary>Compiles the initializing expressions and the declared types.</summary>
@@ -137,6 +195,19 @@ internal sealed class GlobalVariables
             return new GlobalVariables(variables, current);
         }
 
+        // Under XQuery 3.0 every variable of the module is in scope in every initializer, so the forward references are legal and the run finds the cycles.
+        var forward = LanguageLevel.Of(context.Version) >= XQueryVersion.V30;
+        if (forward)
+        {
+            foreach (var variable in variables)
+            {
+                _ = builder.WithVariable(variable.Name, variable.Slot);
+            }
+
+            current = builder.Build();
+            DirectConstructorSettings.Copy(context, current);
+        }
+
         foreach (var variable in variables)
         {
             var declaration = variable.Declaration;
@@ -164,13 +235,18 @@ internal sealed class GlobalVariables
                 variable.Initializer = compiled.Expression;
             }
 
+            if (forward)
+            {
+                continue;
+            }
+
             // The type is known to the matcher; the static context takes none, because the engine does no static typing of variables.
             _ = builder.WithVariable(variable.Name, variable.Slot);
             current = builder.Build();
             DirectConstructorSettings.Copy(context, current);
         }
 
-        return new GlobalVariables(variables, current);
+        return new GlobalVariables(variables, current, forward);
     }
 
     /// <summary>
@@ -244,12 +320,14 @@ internal sealed class GlobalVariables
     public static GlobalVariables Combine(IReadOnlyList<GlobalVariables> parts, XPathStaticContext bodyContext)
     {
         var all = new List<GlobalVariable>();
+        var forward = false;
         foreach (var part in parts)
         {
             all.AddRange(part.Variables);
+            forward |= part.IsForwardReferencing;
         }
 
-        return new GlobalVariables(all, bodyContext);
+        return new GlobalVariables(all, bodyContext, forward);
     }
 
     private static XPathDiagnostic Classify(

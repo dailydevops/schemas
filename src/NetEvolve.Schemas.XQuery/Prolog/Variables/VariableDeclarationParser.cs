@@ -4,6 +4,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Prolog.Annotations;
 using NetEvolve.Schemas.XQuery.Registration;
@@ -53,14 +54,16 @@ internal sealed class VariableDeclarationParser : IPrologDeclarationParser
         }
 
         Expression? initializer = null;
-        if (!TakeWord(ref parser, "external"))
-        {
-            if (!TakeAssign(ref parser))
-            {
-                throw parser.Failure();
-            }
+        var isExternal = TakeWord(ref parser, "external");
 
+        // The default value of an external variable is a feature of XQuery 3.0; under 1.0 the assignment sign after `external` is a syntax error at the separator.
+        if ((!isExternal || cursor.Level >= XQueryVersion.V30) && TakeAssign(ref parser))
+        {
             initializer = parser.ParseNestedExprSingle();
+        }
+        else if (!isExternal)
+        {
+            throw parser.Failure();
         }
 
         // The parser stops at the first token that cannot continue the expression; the separator is the prolog's to read.
@@ -71,6 +74,7 @@ internal sealed class VariableDeclarationParser : IPrologDeclarationParser
             name,
             type,
             initializer,
+            isExternal,
             annotations
         );
         return true;
@@ -79,7 +83,7 @@ internal sealed class VariableDeclarationParser : IPrologDeclarationParser
     private static bool IsWord(ref ExpressionParser parser, string word) =>
         parser.TextOf(parser.Current).SequenceEqual(word.AsSpan());
 
-    private static bool TakeWord(ref ExpressionParser parser, string word)
+    internal static bool TakeWord(ref ExpressionParser parser, string word)
     {
         if (!IsWord(ref parser, word))
         {
@@ -90,7 +94,7 @@ internal sealed class VariableDeclarationParser : IPrologDeclarationParser
         return true;
     }
 
-    private static bool TakeAssign(ref ExpressionParser parser)
+    internal static bool TakeAssign(ref ExpressionParser parser)
     {
         var token = parser.Current;
         var offset = token.Span.Offset;

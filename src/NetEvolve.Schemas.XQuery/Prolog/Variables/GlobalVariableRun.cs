@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Errors;
+using NetEvolve.Schemas.XQuery.Prolog.ContextItem;
 using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 
 /// <summary>
@@ -19,7 +20,7 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
     private readonly GlobalVariables _globals;
     private readonly XPathEvaluationContext _context;
     private readonly IHostSlotResolver? _outer;
-    private readonly XPathFocus _initialFocus;
+    private XPathFocus _initialFocus;
     private readonly int _slotStart;
     private readonly XdmSequence[] _values;
     private readonly VariableState[] _states;
@@ -51,19 +52,123 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
         _externalBound = new bool[count];
         for (var i = 0; i < count; i++)
         {
-            if (globals.Variables[i].Declaration.IsExternal)
+            if (globals.Variables[i].Declaration is { IsExternal: true } and not ContextItemDeclaration)
             {
                 _externalBound[i] = context.Variables.TryGet(globals.Variables[i].Name, out _externals[i]);
             }
         }
     }
 
-    /// <summary>Makes the run the resolver of the context; dispose the returned scope when the evaluation ends.</summary>
+    /// <summary>
+    /// Makes the run the resolver of the context and, when a module declares the context item, gives the evaluation that item as its focus; dispose the
+    /// returned scope when the evaluation ends.
+    /// </summary>
     /// <returns>The scope.</returns>
+    /// <exception cref="XPathException">The initial context item cannot be computed (XPDY0002), is not one item or does not match a declared type (XPTY0004).</exception>
     public Scope Enter()
     {
+        var hostFocus = _context.Focus;
         _context.Variables.SlotResolver = this;
-        return new Scope(this);
+        var scope = new Scope(this, hostFocus);
+        try
+        {
+            EnterContextItem();
+        }
+        catch
+        {
+            scope.Dispose();
+            throw;
+        }
+
+        return scope;
+    }
+
+    // The initial context item (XQuery 3.0, section 4.15): the value of the declaration that has one, the item of the host for an external declaration, and
+    // then every declared type of every module has to accept it, without a conversion. The expressions run without a focus, so they cannot read the item
+    // that they define; a variable that they read is computed on the way, and a variable that needs the focus is an error.
+    private void EnterContextItem()
+    {
+        var first = -1;
+        var valued = -1;
+        for (var i = 0; i < _globals.Variables.Count; i++)
+        {
+            if (_globals.Variables[i].Declaration is not ContextItemDeclaration declaration)
+            {
+                continue;
+            }
+
+            first = first < 0 ? i : first;
+            valued = declaration.Initializer is not null ? i : valued;
+        }
+
+        if (first < 0)
+        {
+            return;
+        }
+
+        var hostItem = _initialFocus.Item;
+        XdmItem item;
+        if (valued >= 0 && (!_globals.Variables[valued].Declaration.IsExternal || hostItem is null))
+        {
+            var value = Evaluate(valued, default);
+            if (value.Count != 1)
+            {
+                var span = _globals.Variables[valued].Declaration.Location;
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, span.Offset, span.Length);
+            }
+
+            item = value[0];
+        }
+        else if (hostItem is { } supplied)
+        {
+            item = supplied;
+        }
+        else
+        {
+            // An external declaration without a default value, or a library module that constrains the type, and no item from the host.
+            var location = _globals.Variables[first].Declaration.Location;
+            throw XPathErrors.Exception(XPathErrorCodes.XPDY0002, location.Offset, location.Length);
+        }
+
+        var single = XdmSequence.Create(item);
+        foreach (var variable in _globals.Variables)
+        {
+            if (
+                variable.Declaration is ContextItemDeclaration
+                && variable.Type is { } type
+                && !type.Matches(single, _context.Annotations)
+            )
+            {
+                throw XPathErrors.Exception(
+                    XPathErrorCodes.XPTY0004,
+                    variable.Declaration.Location.Offset,
+                    variable.Declaration.Location.Length
+                );
+            }
+        }
+
+        _ = _context.EnterFocus(in item, 1, 1);
+        _initialFocus = _context.Focus;
+    }
+
+    // Evaluates the initializer of a variable under a focus of its own; the initial focus of the variables that it reads is that focus too.
+    private XdmSequence Evaluate(int index, XPathFocus focus)
+    {
+        var initializer = _globals.Variables[index].Initializer!;
+        var previousInitial = _initialFocus;
+        var current = _context.Focus;
+        _initialFocus = focus;
+        _context.RestoreFocus(in focus);
+        try
+        {
+            using var formats = DecimalFormatScope.Enter(_context, _globals.Variables[index].Formats);
+            return initializer.Evaluate(_context);
+        }
+        finally
+        {
+            _context.RestoreFocus(in current);
+            _initialFocus = previousInitial;
+        }
     }
 
     /// <inheritdoc/>
@@ -87,17 +192,31 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
                 value = _values[index];
                 return true;
             case VariableState.Running:
-                // Static analysis rules a cycle out, so this is a defect of a later feature that reaches a variable through a function.
-                throw XQueryErrors.CreateException(
-                    "XQST0054",
-                    $"The variable '{_globals.Variables[index].Declaration.Name.LocalName}' depends on itself.",
-                    _globals.Variables[index].Declaration.Location.Offset,
-                    _globals.Variables[index].Declaration.Location.Length
-                );
+                // Under XQuery 1.0 static analysis rules a cycle out, so this is a defect of a later feature that reaches a variable through a function.
+                throw Cycle(index);
             default:
                 value = Compute(index);
                 return true;
         }
+    }
+
+    private XPathException Cycle(int index)
+    {
+        var declaration = _globals.Variables[index].Declaration;
+        var message = $"The variable '{declaration.Name.LocalName}' depends on itself.";
+        return _globals.IsForwardReferencing
+            ? VariableErrors.Create(
+                VariableErrors.DynamicCycle,
+                message,
+                declaration.Location.Offset,
+                declaration.Location.Length
+            )
+            : XQueryErrors.CreateException(
+                "XQST0054",
+                message,
+                declaration.Location.Offset,
+                declaration.Location.Length
+            );
     }
 
     private XdmSequence Compute(int index)
@@ -113,24 +232,15 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
         try
         {
             XdmSequence value;
-            if (variable.Initializer is { } initializer)
+            if (_externalBound[index])
+            {
+                // The host value wins; the default value is not computed.
+                value = _externals[index];
+            }
+            else if (variable.Initializer is not null)
             {
                 // The initializer sees the initial focus of the query, not the focus of the expression that reads the variable.
-                var current = _context.Focus;
-                _context.RestoreFocus(in _initialFocus);
-                try
-                {
-                    using var formats = DecimalFormatScope.Enter(_context, variable.Formats);
-                    value = initializer.Evaluate(_context);
-                }
-                finally
-                {
-                    _context.RestoreFocus(in current);
-                }
-            }
-            else if (_externalBound[index])
-            {
-                value = _externals[index];
+                value = Evaluate(index, _initialFocus);
             }
             else
             {
@@ -171,10 +281,19 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
     internal readonly struct Scope : IDisposable
     {
         private readonly GlobalVariableRun _run;
+        private readonly XPathFocus _hostFocus;
 
-        internal Scope(GlobalVariableRun run) => _run = run;
+        internal Scope(GlobalVariableRun run, XPathFocus hostFocus)
+        {
+            _run = run;
+            _hostFocus = hostFocus;
+        }
 
         /// <inheritdoc/>
-        public void Dispose() => _run._context.Variables.SlotResolver = _run._outer;
+        public void Dispose()
+        {
+            _run._context.Variables.SlotResolver = _run._outer;
+            _run._context.RestoreFocus(in _hostFocus);
+        }
     }
 }

@@ -1,14 +1,1 @@
-prod-GeneralComp.eq/GenCompEq-10
-prod-GeneralComp.eq/GenCompEq-11
-prod-GeneralComp.eq/GenCompEq-12
-prod-GeneralComp.eq/GenCompEq-13
-prod-GeneralComp.eq/GenCompEq-14
-prod-GeneralComp.eq/GenCompEq-15
-prod-GeneralComp.eq/GenCompEq-16
-prod-GeneralComp.eq/GenCompEq-17
-prod-GeneralComp.eq/GenCompEq-18
-prod-GeneralComp.eq/GenCompEq-19
-prod-GeneralComp.eq/GenCompEq-20
-prod-GeneralComp.eq/GenCompEq-21
 prod-GeneralComp.eq/GenCompEq-22
-prod-GeneralComp.eq/GenCompEq-23

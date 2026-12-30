@@ -13,6 +13,7 @@ using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Api;
+using NetEvolve.Schemas.XQuery.Prolog.ContextItem;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 
@@ -133,9 +134,13 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
 
         var run = new GlobalVariableRun(linked.Globals, child, graph.SlotStart);
         using var scope = run.Enter();
+        // A context item declaration is carried as a variable but is none: the run computes it when it is entered.
         foreach (var variable in linked.Globals.Variables)
         {
-            _ = run.TryResolve(variable.Slot, out _);
+            if (variable.Declaration is not ContextItemDeclaration)
+            {
+                _ = run.TryResolve(variable.Slot, out _);
+            }
         }
 
         var variables = XdmMap.Empty;
@@ -144,6 +149,11 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
         {
             foreach (var variable in root.Variables)
             {
+                if (variable.Declaration is ContextItemDeclaration)
+                {
+                    continue;
+                }
+
                 _ = run.TryResolve(variable.Slot, out var value);
                 variables = variables.Put(NameKey(variable.Name), value);
             }
