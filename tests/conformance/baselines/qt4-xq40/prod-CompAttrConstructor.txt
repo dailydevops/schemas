@@ -15,4 +15,3 @@ prod-CompAttrConstructor/K2-ComputeConAttr-65
 prod-CompAttrConstructor/K2-ComputeConAttr-66
 prod-CompAttrConstructor/K2-ComputeConAttr-66a
 prod-CompAttrConstructor/K2-ComputeConAttr-69
-prod-CompAttrConstructor/K2-ComputeConAttr-72
