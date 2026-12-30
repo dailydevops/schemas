@@ -71,6 +71,9 @@ internal ref struct XPathLexer
         _lookupKey = false;
     }
 
+    /// <summary>Makes a following <c>of</c> or <see langword="as"/> a keyword that opens a sequence type, as after <c>cast</c>.</summary>
+    public void ExpectTypeKeyword() => _expectOfOrAs = true;
+
     /// <summary>Reads the next token; at the end of the input and after an error it returns <see cref="XPathTokenKind.EndOfInput"/>.</summary>
     /// <returns>The token.</returns>
     public XPathToken Next()

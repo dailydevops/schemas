@@ -12,7 +12,8 @@ internal sealed class XQueryParserExtension
     : IExpressionParserExtension,
         IRejectsNamespaceAxis,
         IDecodesStringLiterals,
-        IAcceptsAnnotations
+        IAcceptsAnnotations,
+        ITypesQuantifiedBindings
 {
     private readonly IReadOnlyList<IExprSingleHandler> _exprSingleHandlers;
     private readonly IReadOnlyList<IPrimaryExpressionHandler> _primaryHandlers;
