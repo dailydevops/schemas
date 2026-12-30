@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Tests.Unit.Prolog.Variables;
 
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
@@ -107,6 +108,25 @@ public class ContextValueDeclarationTests
     [Arguments(XQueryVersion.V31)]
     public async Task ContextValue_BelowVersion40_IsAnXPST0003(XQueryVersion level) =>
         await Assert.That(RunAt(level, "declare context value := 1; .")).IsEqualTo((string.Empty, "XPST0003"));
+
+    [Test]
+    public async Task CoercedValue_AboveTheSequenceSizeLimit_IsAnError()
+    {
+        // The array is one item; the coercion atomizes it into three.
+        var compiled = XQueryCompiler.TryCompile(
+            "declare context value as xs:integer* := [1, 2, 3]; 1",
+            version: XQueryVersion.V40
+        );
+        using var context = new XPathEvaluationContext { Limits = XPathLimits.Default.WithMaxSequenceSize(2) };
+
+        await Assert
+            .That(() => compiled.Program!.Evaluate(context))
+            .Throws<XPathException>()
+            .And.Member(
+                e => e.Diagnostic.Code,
+                code => code.IsEqualTo(XPathLimitErrors.SequenceSizeExceeded.ToString())
+            );
+    }
 
     [Test]
     public async Task LibraryModule_WithAValue_IsAnXQST0113()
