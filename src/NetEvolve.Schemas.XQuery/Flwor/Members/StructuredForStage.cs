@@ -66,8 +66,20 @@ internal sealed class StructuredForStage : FlworStage
             _binding,
             _structured
         );
-        _ = loop.Evaluate(context);
+        try
+        {
+            _ = loop.Evaluate(context);
+        }
+        catch (StopSignal) when (run.Stopped)
+        {
+            // A `while` clause after this one ended the stream; the loop of the XPath package has no way to stop other than to unwind it.
+        }
     }
+
+    // Thrown by the body of the loop to end it once a `while` clause has ended the tuple stream.
+#pragma warning disable CA1032, CA1064, RCS1194 // Private control-flow exception that never leaves the stage.
+    private sealed class StopSignal : Exception { }
+#pragma warning restore CA1032, CA1064, RCS1194
 
     // The body of the loop: each binding runs the stages after this one and yields nothing, as they collect into the run.
     private sealed class PassOn : ExecutableNode
@@ -84,7 +96,7 @@ internal sealed class StructuredForStage : FlworStage
         public override XdmSequence Evaluate(XPathEvaluationContext context)
         {
             _next.Run(context, _run);
-            return default;
+            return _run.Stopped ? throw new StopSignal() : default;
         }
     }
 }

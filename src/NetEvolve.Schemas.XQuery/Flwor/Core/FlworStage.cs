@@ -43,6 +43,9 @@ internal abstract class FlworStage : ExecutableNode
             {
                 run.EndOfStream = null;
                 run.StageState = null;
+
+                // A `while` clause ends the stream that fed it; the tuples that a later stage buffered are a stream of their own.
+                run.Stopped = false;
                 endOfStream(context);
             }
 

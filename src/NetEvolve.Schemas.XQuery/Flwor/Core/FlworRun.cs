@@ -24,6 +24,9 @@ internal sealed class FlworRun
     /// <summary>The state of the stage that defers work to the end of the stream; the evaluation clears it before it runs the deferred work, so the stages after that stage start with none.</summary>
     public object? StageState;
 
+    /// <summary>Whether a <see langword="while"/> clause has ended the tuple stream: the stages that loop over tuples stop when it is set, and the evaluation clears it before it runs work that a stage deferred to the end of the stream.</summary>
+    public bool Stopped;
+
     private Dictionary<FlworStage, long>? _counters;
 
     /// <summary>Counts one more tuple for a stage (<c>count</c>), so the stage itself holds no state and a compiled query stays safe for concurrent evaluation.</summary>

@@ -208,6 +208,10 @@ internal sealed class GroupByStage : FlworStage
                 }
 
                 _next.Run(context, run);
+                if (run.Stopped)
+                {
+                    break;
+                }
             }
         }
         finally

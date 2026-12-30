@@ -179,6 +179,10 @@ internal sealed class OrderByStage : FlworStage
                 }
 
                 _next.Run(context, run);
+                if (run.Stopped)
+                {
+                    break;
+                }
             }
         }
         finally
