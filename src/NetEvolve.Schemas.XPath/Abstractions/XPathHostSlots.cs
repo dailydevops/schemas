@@ -50,8 +50,8 @@ public sealed class XPathHostSlots
     public object? HostState { get; set; }
 
     /// <summary>
-    /// Gets or sets the sink of <c>fn:trace</c>, which receives the label and the traced value. It is unset (<see langword="null"/>) by
-    /// default; <c>fn:trace</c> then returns its first argument without reporting it.
+    /// Gets or sets the sink of <c>fn:trace</c> and <c>fn:message</c>, which receives the label and the value. It is unset (<see langword="null"/>) by
+    /// default; neither function then reports anything.
     /// </summary>
     public Action<string, XdmSequence>? Trace { get; set; }
 
