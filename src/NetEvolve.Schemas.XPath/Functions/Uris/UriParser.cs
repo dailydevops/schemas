@@ -11,7 +11,7 @@ using NetEvolve.Schemas.XPath.Errors;
 /// derived fields.
 /// </summary>
 /// <remarks>
-/// Limitations and decisions: the option <c>unc-path</c> makes a string without a scheme or drive letter the scheme <c>file</c>, as the numbered step of the draft says; the query, the fragment, and an authority of zero length are the empty sequence; a port that is no
+/// Limitations and decisions: the option <c>unc-path</c> makes a string without a scheme or drive letter the scheme <see langword="file"/>, as the numbered step of the draft says; the query, the fragment, and an authority of zero length are the empty sequence; a port that is no
 /// decimal number is the empty sequence; the draft's regular expressions are written out as code, and a line terminator in the value is an ordinary character.
 /// </remarks>
 internal static class UriParser
@@ -241,14 +241,15 @@ internal static class UriParser
 
     private static bool StartsWithBracket(string? text) => text is { Length: > 0 } && text[0] == '[';
 
-    private static bool TryReadBracketHost(string? text, UriStructure result)
+    private static bool TryReadBracketHost(string? candidate, UriStructure result)
     {
-        if (!StartsWithBracket(text))
+        if (candidate is null || !StartsWithBracket(candidate))
         {
             return false;
         }
 
-        var close = UriText.IndexOf(text!, ']');
+        var text = candidate;
+        var close = UriText.IndexOf(text, ']');
         if (close < 0)
         {
             return false;
@@ -265,14 +266,15 @@ internal static class UriParser
         return true;
     }
 
-    private static bool TryReadName(string? text, UriStructure result)
+    private static bool TryReadName(string? candidate, UriStructure result)
     {
-        if (string.IsNullOrEmpty(text))
+        if (candidate is null || candidate.Length == 0)
         {
             return false;
         }
 
-        var colon = UriText.IndexOf(text!, ':');
+        var text = candidate;
+        var colon = UriText.IndexOf(text, ':');
         if (colon == 0 || (colon > 0 && UriText.IndexOf(text, ':', colon + 1) >= 0))
         {
             return false;
