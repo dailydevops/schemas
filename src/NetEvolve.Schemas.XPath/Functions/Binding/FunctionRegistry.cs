@@ -107,6 +107,18 @@ internal sealed class FunctionRegistry
             return true;
         }
 
+        // XPath 4.0: the same constructor function without an argument takes the context value.
+        if (
+            arity == 0
+            && (version & XPathVersionMask.V40) != XPathVersionMask.None
+            && context.Version == XPathVersion.V40
+            && TryResolveUserConstructor(context, name, out var contextual)
+        )
+        {
+            function = new ContextConstructorFunction(contextual!);
+            return true;
+        }
+
         function = null;
         return false;
     }

@@ -14,14 +14,14 @@ public class Xpath4ConstructorFunctionTests
 {
     // The zero-argument form takes the context value, which goes through the same conversion as an explicit argument.
     [Test]
-    [Arguments("'0' ! xs:nonPositiveInteger()", "true")]
-    [Arguments("'-1' ! xs:negativeInteger() instance of xs:negativeInteger", "true")]
+    [Arguments("'0' ! xs:nonPositiveInteger()", "integer:0")]
+    [Arguments("'-1' ! xs:negativeInteger() instance of xs:negativeInteger", "True")]
     [Arguments("'12' ! xs:integer() + 1", "13")]
     [Arguments("'2024-01-02' ! xs:date() ! string()", "2024-01-02")]
     [Arguments("'a  b' ! xs:token() ! string()", "a b")]
     [Arguments("'x' ! xs:NMTOKENS() ! string()", "x")]
-    [Arguments("'5' ! xs:numeric() instance of xs:double", "true")]
-    [Arguments("<a>7</a> ! xs:integer()", "7")]
+    [Arguments("'5' ! xs:numeric() instance of xs:double", "True")]
+    [Arguments("parse-xml('<a>7</a>')/a ! xs:integer()", "7")]
     [Arguments("[ '8' ] ! xs:integer()", "8")]
     [Arguments("xs:QName(value := 'p')  ! string()", "p")]
     [Arguments("() ! xs:integer() => count()", "0")]
@@ -53,7 +53,7 @@ public class Xpath4ConstructorFunctionTests
 
     [Test]
     [Arguments("xs:integer(value := '5') + 1", "6")]
-    [Arguments("xs:nonPositiveInteger(value := '0') instance of xs:nonPositiveInteger", "true")]
+    [Arguments("xs:nonPositiveInteger(value := '0') instance of xs:nonPositiveInteger", "True")]
     [Arguments("xs:date(value := '2024-01-02') ! string()", "2024-01-02")]
     [Arguments("'4' ! xs:integer(value := .) + 1", "5")]
     [Arguments("xs:integer(value := ()) => count()", "0")]
@@ -146,7 +146,7 @@ public class Xpath4ConstructorFunctionTests
     }
 
     [Test]
-    [Arguments("exists(xs:error#1)", "true")]
+    [Arguments("exists(xs:error#1)", "True")]
     [Arguments("xs:error(()) => count()", "0")]
     [Arguments("() ! xs:error() => count()", "0")]
     public async Task Error_ReturnsTheEmptySequenceForAnEmptyValue(

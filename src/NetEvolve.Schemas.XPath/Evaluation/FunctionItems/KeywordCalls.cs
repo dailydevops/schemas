@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -46,7 +47,10 @@ internal static class KeywordCalls
         }
 
         var key = KeyOf(namespaceName, node.Name.LocalName);
-        if (!FunctionParameterNames.TryGet(key, out var parameters))
+        if (
+            !FunctionParameterNames.TryGet(key, out var parameters)
+            && !TryGetConstructorParameters(statics, namespaceName, node.Name.LocalName, activeHost, out parameters)
+        )
         {
             throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
         }
@@ -328,6 +332,30 @@ internal static class KeywordCalls
     }
 
     // A function of the fn namespace is keyed by its local name, one of the map, array, and math namespaces by its prefix and local name.
+    // xs:T($value as xs:anyAtomicType? := .): every constructor function of the xs namespace, a type of the schema provider included, has this one parameter.
+    private static readonly (string Name, string? Default)[] ConstructorParameters = [("value", ".")];
+
+    private static bool TryGetConstructorParameters(
+        XPathStaticContext statics,
+        string? namespaceName,
+        string localName,
+        XPathHostRequirements activeHost,
+        out (string Name, string? Default)[] parameters
+    )
+    {
+        parameters = ConstructorParameters;
+        return namespaceName is not null
+            && namespaceName.Equals(XdmTypes.SchemaNamespace, StringComparison.Ordinal)
+            && FunctionCatalog.Default.Registry.TryResolve(
+                statics,
+                new XPathQName(namespaceName, localName),
+                1,
+                activeHost,
+                out var function
+            )
+            && function is ConstructorFunction or ListConstructorFunction or ErrorConstructorFunction;
+    }
+
     private static string KeyOf(string? namespaceName, string localName) =>
         namespaceName switch
         {
