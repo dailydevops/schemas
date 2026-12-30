@@ -196,6 +196,34 @@ public class AnalyzeStringTests
     }
 
     [Test]
+    public async Task TheNrAttribute_IsStillAnnotated_WhenTheHostHasADocumentValidator(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        _ = TryResolve(2, XPathVersion.V31, out var function);
+        using var context = new XPathEvaluationContext();
+        context.Host.DocumentValidator = new NoDocumentValidator();
+        _ = function!.Call(context, [Str("banana"), Str("(b)(anana)")])[0].TryGetNode(out var root);
+        var nr = new XPathNode(root.Node.FirstChild.FirstChild.FirstAttribute);
+
+        await Assert
+            .That(XdmTypes.IsDerivedFrom(context.Annotations.GetTypeAnnotation(nr), XdmTypes.Get("positiveInteger")))
+            .IsTrue();
+    }
+
+    private sealed class NoDocumentValidator : NetEvolve.Schemas.XPath.Abstractions.IXPathDocumentValidator
+    {
+        public NetEvolve.Schemas.XPath.Abstractions.XPathValidatedDocument? Validate(
+            NetEvolve.Schemas.Xml.Model.XmlDocumentTree document,
+            NetEvolve.Schemas.XPath.Abstractions.XPathDocumentLoadOptions options,
+            NetEvolve.Schemas.Resources.IResourceResolver? hintResolver,
+            CancellationToken cancellationToken
+        ) => null;
+    }
+
+    [Test]
     public async Task AnnotationSource_AnnotatesOnlyRegisteredTrees(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
