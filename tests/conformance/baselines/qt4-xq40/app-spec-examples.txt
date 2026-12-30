@@ -150,14 +150,6 @@ app-spec-examples/fo-test-fn-parse-csv-016
 app-spec-examples/fo-test-fn-parts-of-dateTime-001
 app-spec-examples/fo-test-fn-parts-of-dateTime-002
 app-spec-examples/fo-test-fn-parts-of-dateTime-003
-app-spec-examples/fo-test-fn-path-003
-app-spec-examples/fo-test-fn-path-004
-app-spec-examples/fo-test-fn-path-006
-app-spec-examples/fo-test-fn-path-009
-app-spec-examples/fo-test-fn-path-011
-app-spec-examples/fo-test-fn-path-012
-app-spec-examples/fo-test-fn-path-016
-app-spec-examples/fo-test-fn-path-017
 app-spec-examples/fo-test-fn-path-018
 app-spec-examples/fo-test-fn-path-019
 app-spec-examples/fo-test-fn-path-020

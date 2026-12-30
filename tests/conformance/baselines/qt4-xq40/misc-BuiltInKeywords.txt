@@ -93,7 +93,6 @@ misc-BuiltInKeywords/Keywords-fn-parse-json-1
 misc-BuiltInKeywords/Keywords-fn-parse-uri-1
 misc-BuiltInKeywords/Keywords-fn-partial-apply-1
 misc-BuiltInKeywords/Keywords-fn-parts-of-dateTime-1
-misc-BuiltInKeywords/Keywords-fn-path-1
 misc-BuiltInKeywords/Keywords-fn-prefix-from-QName-1
 misc-BuiltInKeywords/Keywords-fn-random-number-generator-1
 misc-BuiltInKeywords/Keywords-fn-regex-1
