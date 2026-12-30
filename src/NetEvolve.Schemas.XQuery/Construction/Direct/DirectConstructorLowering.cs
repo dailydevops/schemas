@@ -127,12 +127,17 @@ internal static class DirectConstructorLowering
     private static XPathStaticContext Derive(XPathStaticContext outer, List<DirectNamespaceDeclaration> declarations)
     {
         var builder = outer.ToBuilder();
+        var isFixed = DirectConstructorSettings.GetFixedElementNamespace(outer);
         foreach (var declaration in declarations)
         {
-            _ =
-                declaration.Prefix.Length == 0
-                    ? builder.WithDefaultElementNamespace(declaration.Uri.Length == 0 ? null : declaration.Uri)
-                    : builder.WithNamespace(declaration.Prefix, declaration.Uri);
+            if (declaration.Prefix.Length > 0)
+            {
+                _ = builder.WithNamespace(declaration.Prefix, declaration.Uri);
+            }
+            else if (!isFixed)
+            {
+                _ = builder.WithDefaultElementNamespace(declaration.Uri.Length == 0 ? null : declaration.Uri);
+            }
         }
 
         var derived = builder.Build();
@@ -160,10 +165,24 @@ internal static class DirectConstructorLowering
     {
         if (name.Prefix is null)
         {
-            return new DirectName(null, name.LocalName, scope.DefaultElementNamespace ?? string.Empty);
+            return new DirectName(null, name.LocalName, UnprefixedElementNamespace(scope));
         }
 
         return new DirectName(name.Prefix, name.LocalName, ResolvePrefix(name, scope));
+    }
+
+    // The xmlns attribute of an enclosing direct constructor names the element even where it does not change the fixed default (XQuery 4.0).
+    private static string UnprefixedElementNamespace(XPathStaticContext scope)
+    {
+        foreach (var declaration in DirectConstructorSettings.GetEnclosingDeclarations(scope))
+        {
+            if (declaration.Prefix.Length == 0)
+            {
+                return declaration.Uri;
+            }
+        }
+
+        return scope.DefaultElementNamespace ?? string.Empty;
     }
 
     private static string ResolvePrefix(QualifiedName name, XPathStaticContext scope)

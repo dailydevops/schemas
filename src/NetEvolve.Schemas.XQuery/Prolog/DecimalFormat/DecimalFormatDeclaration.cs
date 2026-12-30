@@ -19,6 +19,7 @@ internal sealed class DecimalFormatDeclaration : PrologDeclaration
     /// <param name="nameSpan">The offset and length of the format name.</param>
     /// <param name="properties">The properties in source order.</param>
     /// <param name="hasExponentSeparator"><see langword="true"/> when the declaration is read at XQuery 3.1 or later, which adds the exponent separator.</param>
+    /// <param name="allowsRenditions"><see langword="true"/> when the declaration is read at XQuery 4.0, which allows strings of more than one character.</param>
     public DecimalFormatDeclaration(
         SourceSpan location,
         bool isDefault,
@@ -27,7 +28,8 @@ internal sealed class DecimalFormatDeclaration : PrologDeclaration
         string? namespaceName,
         SourceSpan nameSpan,
         IReadOnlyList<DecimalFormatProperty> properties,
-        bool hasExponentSeparator = false
+        bool hasExponentSeparator = false,
+        bool allowsRenditions = false
     )
         : base(location)
     {
@@ -38,6 +40,7 @@ internal sealed class DecimalFormatDeclaration : PrologDeclaration
         NameSpan = nameSpan;
         Properties = properties;
         HasExponentSeparator = hasExponentSeparator;
+        AllowsRenditions = allowsRenditions;
     }
 
     /// <inheritdoc/>
@@ -63,4 +66,7 @@ internal sealed class DecimalFormatDeclaration : PrologDeclaration
 
     /// <summary>Gets a value indicating whether the format has the exponent separator (XQuery 3.1 and later), which then must differ from the other characters.</summary>
     public bool HasExponentSeparator { get; }
+
+    /// <summary>Gets a value indicating whether a property may be <c>marker:rendition</c> and the minus sign any string (XQuery 4.0).</summary>
+    public bool AllowsRenditions { get; }
 }

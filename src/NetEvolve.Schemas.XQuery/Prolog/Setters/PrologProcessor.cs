@@ -47,6 +47,7 @@ internal static class PrologProcessor
         var copyNamespaces = XQueryConstructionOptions.Default;
         SetterDeclaration? baseUri = null;
         SetterDeclaration? collation = null;
+        var fixedElementNamespace = false;
         foreach (var declaration in prolog)
         {
             switch (declaration)
@@ -70,6 +71,7 @@ internal static class PrologProcessor
                     _ = builder.WithDefaultElementNamespace(
                         element.NamespaceName.Length == 0 ? null : element.NamespaceName
                     );
+                    fixedElementNamespace = element.IsFixed;
                     break;
                 case DefaultNamespaceDeclaration function:
                     _ = builder.WithDefaultFunctionNamespace(function.NamespaceName);
@@ -131,6 +133,7 @@ internal static class PrologProcessor
                 : Construction.Direct.BoundarySpaceMode.Strip
         );
         DirectConstructorSettings.SetCopyNamespaces(staticContext, copyNamespaces);
+        DirectConstructorSettings.SetFixedElementNamespace(staticContext, fixedElementNamespace);
         DirectConstructorSettings.SetEmptyGreatest(staticContext, emptyOrder == EmptyOrderMode.Greatest);
         return new PrologResult(
             staticContext,
