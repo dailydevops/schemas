@@ -75,8 +75,9 @@ same map plus `base-uri` and applies it to every reference, and `doc` has the sa
 ### `fn:parse-xml` and `fn:parse-xml-fragment` under XPath 4.0
 
 Checked against qt4cg/qtspecs commit `f0c99407`. The `V40` forms of both functions take an `xs:hexBinary` or `xs:base64Binary` `$value` as well
-as a string (the encoding of a binary value is detected from a byte order mark or an XML declaration; a string ignores both), and a
-two-argument form with an option map. The one-argument form of XPath 3.1 and its behavior are unchanged.
+as a string, and a two-argument form with an option map. The encoding of a binary value of `fn:parse-xml` is detected from a byte order mark or the
+XML declaration; the one of `fn:parse-xml-fragment` is a byte order mark of UTF-16, else UTF-8, as for `fn:unparsed-text`, and a text declaration
+is ignored. A string ignores a byte order mark and the encoding of its declaration. The one-argument form of XPath 3.1 and its behavior are unchanged.
 
 `fn:parse-xml($value, $options)` reads `base-uri` (also the base against which the parser resolves a relative system identifier; it is
 returned as given and defaults to the static base URI), `dtd-validation`, `xinclude`, `trust-external`, `strip-space` (default `none`),

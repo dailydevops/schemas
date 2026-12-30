@@ -172,6 +172,39 @@ public class ParseXmlOptionsTests
         await Assert.That(text).IsEqualTo("caf\u00E9");
     }
 
+    // A string is already decoded: a byte order mark at its start and the encoding of its declaration have no meaning and are ignored.
+    [Test]
+    [Arguments("parse-xml(codepoints-to-string(65279) || '<a>x</a>') ! string(.)", "x")]
+    [Arguments(
+        "parse-xml(codepoints-to-string(65279) || \"<?xml version='1.0' encoding='utf-16'?><a>x</a>\") ! string(.)",
+        "x"
+    )]
+    [Arguments(
+        "parse-xml(codepoints-to-string(65279) || '<!DOCTYPE a [<!ELEMENT a (#PCDATA)>]><a>x</a>', { 'dtd-validation': true() }) ! string(.)",
+        "x"
+    )]
+    [Arguments("parse-xml-fragment(codepoints-to-string(65279) || 'x<b/>') ! string(.)", "x")]
+    [Arguments(
+        "parse-xml-fragment(codepoints-to-string(65279) || \"<?xml version='1.0' encoding='utf-16'?>x<b/>\") ! string(.)",
+        "x"
+    )]
+    [Arguments("parse-xml-fragment(codepoints-to-string(65279) || 'x<b/>') ! string(count(node()))", "2")]
+    public async Task StringInput_IgnoresAByteOrderMark(
+        string query,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var context = new XPathEvaluationContext();
+        var result = Evaluate(query, context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        _ = result.Value[0].TryGetString(out var text);
+        await Assert.That(text).IsEqualTo(expected);
+    }
+
     [Test]
     [Arguments("xs:hexBinary('3C613E636166C3A93C2F613E')")]
     [Arguments("xs:base64Binary('PGE+Y2Fmw6k8L2E+')")]

@@ -228,6 +228,12 @@ internal abstract class XmlTextFunction : Delta3Function
         )
         {
             text ??= StringFunction.OfAtomic(in item);
+
+            // A string is decoded already: a byte order mark at its start has no meaning and is ignored (14.9).
+            if (text.Length > 0 && text[0] == '\uFEFF')
+            {
+                text = text.Substring(1);
+            }
         }
         else
         {
