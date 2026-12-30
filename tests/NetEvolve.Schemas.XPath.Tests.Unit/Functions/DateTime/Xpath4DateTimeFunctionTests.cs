@@ -58,6 +58,8 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("seconds(-2147483649)", "-P24855DT3H14M9S")]
     [Arguments("seconds(4294967296.5)", "P49710DT6H28M16.5S")]
     [Arguments("seconds(1e0)", "PT1S")]
+    [Arguments("seconds(xs:float('1.5'))", "PT1.5S")]
+    [Arguments("seconds(xs:integer('7'))", "PT7S")]
     [Arguments("seconds(()) => empty()", "true")]
     [Arguments("seconds(1) instance of xs:dayTimeDuration", "true")]
     [Arguments("string(xs:dateTime('1970-01-01T00:00:00Z') + 1706702400 * seconds(1))", "2024-01-31T12:00:00Z")]
@@ -74,6 +76,24 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("seconds()", "XPST0017")]
     [Arguments("seconds(12, 60)", "XPST0017")]
     [Arguments("seconds('60')", "XPTY0004")]
+    [Arguments("seconds(xs:untypedAtomic('x'))", "FORG0001")]
+    [Arguments("seconds(xs:float('NaN'))", "FOCA0002")]
+    [Arguments("seconds(xs:decimal('1000000000000000000000000000000000000000'))", "FODT0002")]
+    [Arguments("build-dateTime(1)", "XPTY0004")]
+    [Arguments("build-dateTime({'hours': 1, 'minutes': 0, 'seconds': xs:float('NaN')})", "FOCA0002")]
+    [Arguments("build-dateTime({'hours': 1, 'minutes': 0, 'seconds': 'x'})", "XPTY0004")]
+    [Arguments("build-dateTime({'year': 1999, 'timezone': 'x'})", "XPTY0004")]
+    [Arguments("build-dateTime({'year': 1999, 'timezone': xs:duration('P1M')})", "XPTY0004")]
+    [Arguments("build-dateTime({'year': 1999, 'timezone': xs:yearMonthDuration('P1M')})", "XPTY0004")]
+    [Arguments("build-dateTime({'year': 100000000000000000})", "FODT0001")]
+    [Arguments("build-dateTime({'year': (1, 2)})", "XPTY0004")]
+    [Arguments("days-in-month(xs:untypedAtomic('x'))", "FORG0001")]
+    [Arguments("parts-of-dateTime(xs:untypedAtomic('x'))", "FORG0001")]
+    [Arguments("parts-of-dateTime(1)", "XPTY0004")]
+    [Arguments("days-in-month(1)", "XPTY0004")]
+    [Arguments("duration-to-seconds(1)", "XPTY0004")]
+    [Arguments("unix-dateTime('x')", "XPTY0004")]
+    [Arguments("unix-dateTime(xs:untypedAtomic('x'))", "FORG0001")]
     [Arguments("seconds((30, 90))", "XPTY0004")]
     [Arguments("duration-to-seconds(xs:yearMonthDuration('P1M'))", "XPTY0004")]
     [Arguments("duration-to-seconds(xs:duration('P1M'))", "XPTY0004")]
@@ -241,6 +261,10 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("{'day': (), 'hours': 13, 'minutes': 30, 'seconds': 4.2678}", "13:30:04.2678", "xs:time")]
     [Arguments("{'hours': 23, 'minutes': 0.0, 'seconds': -0.0e0}", "23:00:00", "xs:time")]
     [Arguments("{'year': 2007}", "2007", "xs:gYear")]
+    [Arguments("{'hours': 1, 'minutes': 2, 'seconds': xs:float('1.5')}", "01:02:01.5", "xs:time")]
+    [Arguments("{'hours': 1, 'minutes': 2, 'seconds': xs:untypedAtomic('3')}", "01:02:03", "xs:time")]
+    [Arguments("{'year': 2007, 'timezone': xs:untypedAtomic('-PT5H')}", "2007-05:00", "xs:gYear")]
+    [Arguments("{'year': 2007, 'timezone': xs:yearMonthDuration('P0Y')}", "2007Z", "xs:gYear")]
     [Arguments("{'year': 2007, 'month': []}", "2007", "xs:gYear")]
     [Arguments("map { xs:untypedAtomic('year'): 2007 }", "2007", "xs:gYear")]
     [Arguments("{'year': xs:untypedAtomic('2007'), 'month': 5.0}", "2007-05", "xs:gYearMonth")]
@@ -413,6 +437,8 @@ public class Xpath4DateTimeFunctionTests
     [Arguments("days-in-month(xs:untypedAtomic('2024-02-01T10:00:00'))", "29")]
     [Arguments("days-in-month(xs:untypedAtomic('2023-02'))", "28")]
     [Arguments("days-in-month(()) => empty()", "true")]
+    [Arguments("parts-of-dateTime(xs:untypedAtomic('2024-02'))?month", "2")]
+    [Arguments("parts-of-dateTime(xs:untypedAtomic('13:30:00'))?hours", "13")]
     [Arguments("days-in-month(xs:date('2024-02-01')) instance of xs:integer", "true")]
     [Arguments(
         "string-join((1 to 12) ! days-in-month(xs:gYearMonth('2023-' || format-integer(., '00'))), ',')",
@@ -427,6 +453,43 @@ public class Xpath4DateTimeFunctionTests
         string expected,
         CancellationToken cancellationToken
     ) => await Assert.That(Run($"string({query})", query, cancellationToken)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("days-in-month(xs:date('1234567890123456789-02-01'))", "28")]
+    [Arguments("days-in-month(xs:dateTime('1234567890123456800-02-01T00:00:00'))", "29")]
+    [Arguments("parts-of-dateTime(xs:date('1234567890123456789-02-03'))?year", "1234567890123456789")]
+    [Arguments("parts-of-dateTime(xs:date('1234567890123456789-02-03'))?day", "3")]
+    [Arguments("duration-to-seconds(xs:duration('P1234567890123456789YT5S'))", "XPTY0004")]
+    [Arguments("duration-to-seconds(xs:yearMonthDuration('P1234567890123456789Y'))", "XPTY0004")]
+    public async Task BeyondTheCap_TheFunctionsReadTheWholeValue(
+        string query,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithUnboundedTemporal(true)
+            .WithVersion(XPathVersion.V40)
+            .Build();
+        var result = XPathEngine.TryCompile(
+            $"string({query})".AsSpan(),
+            $"string({query})",
+            statics,
+            XPathHostRequirements.None,
+            allowXPath3: true
+        );
+        using var scope = new XPathEvaluationContext();
+        var evaluated = result.Expression!.TryEvaluate(scope);
+        var actual =
+            evaluated.Status == XPathEvaluationStatus.Ok
+                ? Delta3Harness.Show(evaluated.Value)
+                : evaluated.Diagnostic.Code;
+
+        await Assert.That(actual).IsEqualTo(expected);
+    }
 
     private static string Run(string wrapped, string original, CancellationToken cancellationToken)
     {
