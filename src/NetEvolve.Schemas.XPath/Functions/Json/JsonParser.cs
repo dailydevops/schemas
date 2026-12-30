@@ -434,7 +434,7 @@ internal ref struct JsonParser
         var canonical =
             table.TryCast(in number, XdmTypeId.XsString, out var text) == CastStatus.Ok
             && text.TryGetString(out var canonicalText)
-            && canonicalText!.IndexOf('.', StringComparison.Ordinal) < 0
+            && canonicalText!.AsSpan().IndexOf('.') < 0
                 ? canonicalText
                 : null;
         if (canonical is not null)

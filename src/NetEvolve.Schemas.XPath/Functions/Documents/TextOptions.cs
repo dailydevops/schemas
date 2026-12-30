@@ -84,7 +84,7 @@ internal readonly struct TextOptions
     /// <returns>The text with normalized newlines.</returns>
     internal static string Normalize(string text)
     {
-        if (text.IndexOf('\r', System.StringComparison.Ordinal) < 0)
+        if (text.AsSpan().IndexOf('\r') < 0)
         {
             return text;
         }

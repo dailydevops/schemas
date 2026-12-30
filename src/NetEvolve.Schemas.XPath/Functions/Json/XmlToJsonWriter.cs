@@ -395,6 +395,14 @@ internal readonly struct XmlToJsonWriter
         return true;
     }
 
+    private static int HexDigit(char c) =>
+        c switch
+        {
+            >= '0' and <= '9' => c - '0',
+            >= 'a' and <= 'f' => c - 'a' + 10,
+            _ => c - 'A' + 10,
+        };
+
     private static int SkipDigits(string text, int start)
     {
         while (start < text.Length && text[start] is >= '0' and <= '9')
@@ -408,7 +416,7 @@ internal readonly struct XmlToJsonWriter
     // The normalized key of XPath 4.0: the key with its escape sequences resolved when it is marked as escaped.
     private static string NormalizedKey(string key, bool escaped)
     {
-        if (!escaped || key.IndexOf('\\', StringComparison.Ordinal) < 0)
+        if (!escaped || key.AsSpan().IndexOf('\\') < 0)
         {
             return key;
         }
@@ -425,9 +433,13 @@ internal readonly struct XmlToJsonWriter
             var next = key[++i];
             if (next == 'u' && i + 4 < key.Length && IsHex(key, i + 1))
             {
-                _ = builder.Append(
-                    (char)int.Parse(key.AsSpan(i + 1, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture)
-                );
+                var unit = 0;
+                for (var digit = i + 1; digit <= i + 4; digit++)
+                {
+                    unit = (unit << 4) | HexDigit(key[digit]);
+                }
+
+                _ = builder.Append((char)unit);
                 i += 4;
                 continue;
             }

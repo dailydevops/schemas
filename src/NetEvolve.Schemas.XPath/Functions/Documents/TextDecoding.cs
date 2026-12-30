@@ -208,11 +208,11 @@ internal static class TextDecoding
             var codePoint = CodePoints.Next(span, ref index);
             if (XmlCharClass.IsChar(codePoint))
             {
-                _ = builder?.Append(span.Slice(start, index - start));
+                _ = builder?.Append(text, start, index - start);
                 continue;
             }
 
-            builder ??= new System.Text.StringBuilder(span.Length).Append(span.Slice(0, start));
+            builder ??= new System.Text.StringBuilder(span.Length).Append(text, 0, start);
             _ = builder.Append('\uFFFD');
         }
 
