@@ -1,12 +1,13 @@
 namespace NetEvolve.Schemas.XPath.Functions.Math;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
 /// The registration file of the math group: its module initializer stages <see cref="Register"/> into the default catalog (#123, AP8,
-/// option B), so no shared list names the group. The group holds the 14 functions of the <c>math</c> namespace, available from XPath
-/// 3.0 on.
+/// option B), so no shared list names the group. The group holds the 14 functions of the <c>math</c> namespace that XPath 3.0 and 3.1 define, and the four that XPath 4.0 adds (<c>math:e</c>, <c>math:sinh</c>,
+/// <c>math:cosh</c>, and <c>math:tanh</c>).
 /// </summary>
 internal static class Registration
 {
@@ -38,6 +39,12 @@ internal static class Registration
         builder.Add(new MathFunction("atan", 1, true, static (x, _) => System.Math.Atan(x)));
         builder.Add(new MathFunction("atan2", 2, false, static (y, x) => System.Math.Atan2(y, x)));
 
+        // Functions and Operators 4.0 adds these four; XPath 3.1 and lower do not see them.
+        builder.Add(new MathFunction("e", 0, false, static (_, _) => System.Math.E, XPathVersionMask.V40));
+        builder.Add(new MathFunction("sinh", 1, true, static (x, _) => System.Math.Sinh(x), XPathVersionMask.V40));
+        builder.Add(new MathFunction("cosh", 1, true, static (x, _) => System.Math.Cosh(x), XPathVersionMask.V40));
+        builder.Add(new MathFunction("tanh", 1, true, static (x, _) => System.Math.Tanh(x), XPathVersionMask.V40));
+
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("pi", "xs:double");
         builder.Declare("acos", "xs:double?");
@@ -53,6 +60,10 @@ internal static class Registration
         builder.Declare("tan", "xs:double?");
         builder.Declare("pow", "xs:double?");
         builder.Declare("atan2", "xs:double");
+        builder.Declare("e", "xs:double");
+        builder.Declare("sinh", "xs:double?");
+        builder.Declare("cosh", "xs:double?");
+        builder.Declare("tanh", "xs:double?");
     }
 
     /// <summary>

@@ -6,7 +6,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 /// <summary>
 /// The registration file of the boolean and numeric group: its module initializer stages <see cref="Register"/> into the default
 /// catalog (#123, AP8, option B), so no shared list names the group. The group holds <c>fn:abs</c>, <c>fn:ceiling</c>, <c>fn:floor</c>,
-/// <c>fn:round</c> (one argument, and two for XPath 3.0 and 3.1), <c>fn:round-half-to-even</c>, <c>fn:number</c>, <c>fn:true</c>, <c>fn:false</c>, <c>fn:boolean</c>, and <c>fn:not</c>.
+/// <c>fn:round</c> (one argument, two for XPath 3.0 and 3.1, and two or three with the rounding modes for XPath 4.0), <c>fn:round-half-to-even</c>, <c>fn:number</c>, <c>fn:true</c>, <c>fn:false</c>, <c>fn:boolean</c>, and <c>fn:not</c>, and <c>fn:is-NaN</c> and <c>fn:divide-decimals</c> of XPath 4.0.
 /// </summary>
 /// <remarks>
 /// Limitation: the design names the folders <c>Functions/Numeric</c> and <c>Functions/Boolean</c>; the work package owns
@@ -31,6 +31,10 @@ internal static class Registration
         builder.Add(new CeilingFunction());
         builder.Add(new FloorFunction());
         builder.Add(new RoundFunction());
+
+        // XPath 4.0 changes the signature of fn:round: a V40 overload that comes before the V30 and V31 one, because the first match wins and
+        // XPath 4.0 sees the functions of XPath 3.1 as well (#50, #3332).
+        builder.Add(new RoundWithModeFunction());
         builder.Add(new RoundWithPrecisionFunction());
         builder.Add(new RoundHalfToEvenFunction());
         builder.Add(new NumberFunction());
@@ -38,6 +42,8 @@ internal static class Registration
         builder.Add(new FalseFunction());
         builder.Add(new BooleanFunction());
         builder.Add(new NotFunction());
+        builder.Add(new IsNaNFunction());
+        builder.Add(new DivideDecimalsFunction());
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("abs", "xs:numeric?");
@@ -50,5 +56,7 @@ internal static class Registration
         builder.Declare("false", "xs:boolean");
         builder.Declare("boolean", "xs:boolean");
         builder.Declare("not", "xs:boolean");
+        builder.Declare("is-NaN", "xs:boolean");
+        builder.Declare("divide-decimals", "map(xs:string, xs:decimal)");
     }
 }

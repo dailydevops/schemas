@@ -86,36 +86,46 @@ internal static class NumericRounding
     /// <returns>The rounded number, in the type of the argument.</returns>
     /// <exception cref="XPathException">The item is not a number (XPTY0004), or the result is beyond the scale range of the decimal (FOAR0002).</exception>
     public static XdmItem RoundHalfToEven(in XdmItem item, long precision) =>
-        RoundTo(in item, precision, halfEven: true);
+        RoundTo(in item, precision, NumericRoundingMode.HalfToEven);
 
     /// <summary>Rounds a number to a precision, a tie toward positive infinity (<c>fn:round</c> with a precision): 2.5 gives 3 and -2.5 gives -2, and 1.125 with a precision of 2 gives 1.13.</summary>
     /// <param name="item">The number.</param>
     /// <param name="precision">The number of fraction digits kept; negative rounds to a power of ten.</param>
     /// <returns>The rounded number, in the type of the argument.</returns>
     /// <exception cref="XPathException">The item is not a number (XPTY0004), or the result is beyond the scale range of the decimal (FOAR0002).</exception>
-    public static XdmItem Round(in XdmItem item, long precision) => RoundTo(in item, precision, halfEven: false);
+    public static XdmItem Round(in XdmItem item, long precision) =>
+        RoundTo(in item, precision, NumericRoundingMode.HalfToCeiling);
 
-    private static XdmItem RoundTo(in XdmItem item, long precision, bool halfEven)
+    /// <summary>Rounds a number to a precision by a rounding mode (<c>fn:round</c> of XPath 4.0): 1.125 with a precision of 2 gives 1.13 for <c>half-to-ceiling</c> and 1.12 for <c>half-to-floor</c>.</summary>
+    /// <param name="item">The number.</param>
+    /// <param name="precision">The number of fraction digits kept; negative rounds to a power of ten.</param>
+    /// <param name="mode">The rounding mode.</param>
+    /// <returns>The rounded number, in the type of the argument.</returns>
+    /// <exception cref="XPathException">The item is not a number (XPTY0004), or the result is beyond the range of the decimal (FOAR0002).</exception>
+    public static XdmItem Round(in XdmItem item, long precision, NumericRoundingMode mode) =>
+        RoundTo(in item, precision, mode);
+
+    private static XdmItem RoundTo(in XdmItem item, long precision, NumericRoundingMode mode)
     {
         // A precision beyond the 32-bit range keeps or clears every digit of any value, so the clamp changes no result.
         var digits = (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, precision));
         if (IsInteger(in item))
         {
-            return digits >= 0 ? item : XdmItem.FromBigInteger(RoundInteger(in item, digits, halfEven));
+            return digits >= 0 ? item : XdmItem.FromBigInteger(RoundInteger(in item, digits, mode));
         }
 
         if (item.TryGetDecimal(out var number))
         {
-            return number.Scale <= digits ? item : XdmItem.FromDecimal(Quantize(number, digits, halfEven));
+            return number.Scale <= digits ? item : XdmItem.FromDecimal(QuantizeDecimal(number, digits, mode));
         }
 
         if (item.TryGetFloat(out var single))
         {
-            return XdmItem.FromFloat((float)RoundBinary(single, digits, single: true, halfEven));
+            return XdmItem.FromFloat((float)RoundBinary(single, digits, single: true, mode));
         }
 
         return item.TryGetDouble(out var floating)
-            ? XdmItem.FromDouble(RoundBinary(floating, digits, single: false, halfEven))
+            ? XdmItem.FromDouble(RoundBinary(floating, digits, single: false, mode))
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
     }
 
@@ -175,7 +185,7 @@ internal static class NumericRounding
             : result;
     }
 
-    private static double RoundBinary(double value, int digits, bool single, bool halfEven)
+    private static double RoundBinary(double value, int digits, bool single, NumericRoundingMode mode)
     {
         // NaN, the infinities, and the zeros are their own result.
         if (double.IsNaN(value) || double.IsInfinity(value) || value == 0)
@@ -184,33 +194,90 @@ internal static class NumericRounding
         }
 
         var exact = DecimalArithmetic.FromDouble(value).Value;
-        var rounded = exact.Scale <= digits ? exact : Quantize(exact, digits, halfEven);
+        var rounded = exact.Scale <= digits ? exact : Quantize(exact, digits, mode);
         var result = single ? NumericPromotion.DecimalToNearestSingle(rounded) : DecimalArithmetic.ToDouble(rounded);
         return result == 0 && value < 0 ? BitConverter.Int64BitsToDouble(long.MinValue) : result;
     }
 
-    private static BigInteger RoundInteger(in XdmItem item, int digits, bool halfEven)
+    private static BigInteger RoundInteger(in XdmItem item, int digits, NumericRoundingMode mode)
     {
         _ = item.TryGetBigInteger(out var value);
-        var rounded = Quantize(new XsdDecimal(value, 0), digits, halfEven);
+        var rounded = QuantizeDecimal(new XsdDecimal(value, 0), digits, mode);
         return DecimalArithmetic.ToBigInteger(rounded).Value;
     }
 
     // An integer or a type derived from it, inline or beyond 64 bits (an item of the decimal family that carries the type).
     private static bool IsInteger(in XdmItem item) => item.TryGetBigInteger(out _);
 
-    private static XsdDecimal Quantize(XsdDecimal number, int digits, bool halfEven)
+    // The result of a decimal or an integer that needs more digits than the datatype layer parses is an implementation limit (FOAR0002),
+    // as for a double, whose result beyond its range is an infinity instead.
+    private static XsdDecimal QuantizeDecimal(XsdDecimal number, int digits, NumericRoundingMode mode)
+    {
+        var rounded = Quantize(number, digits, mode);
+        return rounded.Sign != 0 && rounded.MantissaDigits() - (long)rounded.Scale > XsdDecimal.DefaultMaxDigits
+            ? throw XPathErrors.Exception(XPathErrorCodes.FOAR0002)
+            : rounded;
+    }
+
+    private static XsdDecimal Quantize(XsdDecimal number, int digits, NumericRoundingMode mode)
     {
         try
         {
-            return halfEven
-                ? DecimalArithmetic.RoundHalfToEven(number, digits)
-                : DecimalArithmetic.Round(number, digits);
+            return Rescale(number, digits, mode);
         }
         catch (OverflowException)
         {
             // The decimal reports a scale beyond the 32-bit range with an OverflowException.
             throw XPathErrors.Exception(XPathErrorCodes.FOAR0002);
         }
+    }
+
+    // Rounds to a multiple of 10^-digits. The value is q units plus a remainder: the remainder decides L (q) and U (q + 1) in magnitude, and a
+    // mode picks one by the sign and by the position of the remainder against the middle. A value that is closer to zero than a tenth of a unit
+    // has no digit of the quotient, so no power of ten as large as the unit is built, which keeps a precision of -2^31 cheap.
+    private static XsdDecimal Rescale(XsdDecimal number, int digits, NumericRoundingMode mode)
+    {
+        if (number.Sign == 0 || number.Scale <= digits)
+        {
+            return number;
+        }
+
+        var negative = number.Sign < 0;
+        var magnitude = BigInteger.Abs(number.Mantissa);
+        var shift = (long)number.Scale - digits;
+        BigInteger quotient;
+        int half;
+        if (shift > number.MantissaDigits())
+        {
+            // Below a tenth of the unit: not midway, and closer to zero.
+            quotient = BigInteger.Zero;
+            half = -1;
+        }
+        else
+        {
+            var unit = BigInteger.Pow(10, (int)shift);
+            quotient = BigInteger.DivRem(magnitude, unit, out var remainder);
+            half = (remainder * 2).CompareTo(unit);
+        }
+
+        var up = mode switch
+        {
+            NumericRoundingMode.Floor => negative,
+            NumericRoundingMode.Ceiling => !negative,
+            NumericRoundingMode.TowardZero => false,
+            NumericRoundingMode.AwayFromZero => true,
+            _ when half != 0 => half > 0,
+            NumericRoundingMode.HalfToFloor => negative,
+            NumericRoundingMode.HalfToCeiling => !negative,
+            NumericRoundingMode.HalfTowardZero => false,
+            NumericRoundingMode.HalfAwayFromZero => true,
+            _ => !quotient.IsEven,
+        };
+        if (up)
+        {
+            quotient += BigInteger.One;
+        }
+
+        return new XsdDecimal(negative ? -quotient : quotient, digits);
     }
 }

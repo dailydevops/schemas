@@ -10,7 +10,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <remarks>
 /// Limitations: the group follows XPath 2.0 and its Functions and Operators 1.0, sections 6.4, 9, and 2 (<c>fn:number</c>); the XPath 1.0
 /// compatibility mode converts the arguments of a call before the function sees them (<see cref="Compatibility.CompatibilityFunctionConversion"/>). <c>fn:round</c> with a precision is a function of Functions and Operators 3.0 and is registered
-/// for XPath 3.0 and 3.1 only (<see cref="RoundWithPrecisionFunction"/>).
+/// for XPath 3.0 and 3.1 only (<see cref="RoundWithPrecisionFunction"/>); XPath 4.0 resolves the overload with the rounding modes first (<see cref="RoundWithModeFunction"/>).
 /// </remarks>
 internal abstract class NumericFunction : XPathFunction
 {
