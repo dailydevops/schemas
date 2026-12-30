@@ -40,9 +40,6 @@ fn-deep-equal/deep-equal-40-function-items-083
 fn-deep-equal/deep-equal-40-function-items-085
 fn-deep-equal/deep-equal-40-function-items-087
 fn-deep-equal/deep-equal-40-function-items-093
-fn-deep-equal/deep-equal-40-function-items-094
-fn-deep-equal/deep-equal-40-function-items-095
-fn-deep-equal/deep-equal-40-function-items-096
 fn-deep-equal/deep-equal-40-function-items-097
 fn-deep-equal/deep-equal-40-function-items-109
 fn-deep-equal/deep-equal-40-function-items-110
