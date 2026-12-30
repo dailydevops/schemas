@@ -10,19 +10,19 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The executable form of a typeswitch expression: the operand is evaluated once, the first case whose type matches the value is chosen, and
-/// otherwise the default clause. The variable of the chosen clause is bound to the whole value for its return expression only, and the binding it shadowed is put back afterwards.
+/// otherwise the default clause, or the empty sequence when the braced form of XQuery 4.0 has none. A case clause with a union of types matches when the value matches any of them. The variable of the chosen clause is bound to the whole value for its return expression only, and the binding it shadowed is put back afterwards.
 /// </summary>
 internal sealed class TypeswitchNode : ExecutableNode
 {
     private readonly ExecutableNode _operand;
     private readonly Branch[] _cases;
-    private readonly Branch _default;
+    private readonly Branch? _default;
 
     /// <summary>Initializes a new instance of the <see cref="TypeswitchNode"/> class.</summary>
     /// <param name="operand">The operand.</param>
     /// <param name="cases">The case branches in source order.</param>
-    /// <param name="default">The default branch.</param>
-    public TypeswitchNode(ExecutableNode operand, Branch[] cases, Branch @default)
+    /// <param name="default">The default branch, <see langword="null"/> when there is none.</param>
+    public TypeswitchNode(ExecutableNode operand, Branch[] cases, Branch? @default)
     {
         _operand = operand;
         _cases = cases;
@@ -37,7 +37,7 @@ internal sealed class TypeswitchNode : ExecutableNode
             branch.Result.MarkTailCalls(canDefer);
         }
 
-        _default.Result.MarkTailCalls(canDefer);
+        _default?.Result.MarkTailCalls(canDefer);
     }
 
     /// <inheritdoc />
@@ -48,29 +48,46 @@ internal sealed class TypeswitchNode : ExecutableNode
         var value = _operand.Evaluate(context);
         foreach (var branch in _cases)
         {
-            if (branch.Type!.Matches(value, context.Annotations))
+            if (branch.Matches(value, context))
             {
                 return branch.Run(context, value);
             }
         }
 
-        return _default.Run(context, value);
+        return _default is null ? XdmSequence.Empty : _default.Run(context, value);
     }
 
-    /// <summary>One clause: the type it tests (none for the default clause), the optional variable, and the return expression.</summary>
-    /// <param name="type">The matcher of the case type, <see langword="null"/> for the default clause.</param>
+    /// <summary>One clause: the types it tests (none for the default clause), the optional variable, and the return expression.</summary>
+    /// <param name="types">The matchers of the case types, <see langword="null"/> for the default clause.</param>
     /// <param name="variable">The expanded variable name, or <see langword="null"/>.</param>
     /// <param name="result">The return expression.</param>
-    internal sealed class Branch(SequenceTypeMatcher? type, XPathQName? variable, ExecutableNode result)
+    internal sealed class Branch(SequenceTypeMatcher[]? types, XPathQName? variable, ExecutableNode result)
     {
-        /// <summary>Gets the matcher of the case type, <see langword="null"/> for the default clause.</summary>
-        public SequenceTypeMatcher? Type { get; } = type;
+        /// <summary>Gets the matchers of the case types, <see langword="null"/> for the default clause.</summary>
+        public SequenceTypeMatcher[]? Types { get; } = types;
 
         /// <summary>Gets the expanded variable name, or <see langword="null"/>.</summary>
         public XPathQName? Variable { get; } = variable;
 
         /// <summary>Gets the return expression.</summary>
         public ExecutableNode Result { get; } = result;
+
+        /// <summary>Determines whether the value matches any type of the clause.</summary>
+        /// <param name="value">The value of the operand.</param>
+        /// <param name="context">The evaluation context.</param>
+        /// <returns><see langword="true"/> when one of the types matches.</returns>
+        public bool Matches(XdmSequence value, XPathEvaluationContext context)
+        {
+            foreach (var type in Types!)
+            {
+                if (type.Matches(value, context.Annotations))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>Evaluates the return expression with the variable bound to the value.</summary>
         /// <param name="context">The evaluation context.</param>
