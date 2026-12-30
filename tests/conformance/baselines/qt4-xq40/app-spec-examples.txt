@@ -146,14 +146,8 @@ app-spec-examples/fo-test-fn-map-to-element-007
 app-spec-examples/fo-test-fn-map-to-element-008
 app-spec-examples/fo-test-fn-matches-010
 app-spec-examples/fo-test-fn-matches-011
-app-spec-examples/fo-test-fn-matching-segments-001
-app-spec-examples/fo-test-fn-matching-segments-002
-app-spec-examples/fo-test-fn-matching-segments-003
 app-spec-examples/fo-test-fn-matching-segments-004
 app-spec-examples/fo-test-fn-matching-segments-005
-app-spec-examples/fo-test-fn-matching-segments-006
-app-spec-examples/fo-test-fn-matching-segments-007
-app-spec-examples/fo-test-fn-matching-segments-008
 app-spec-examples/fo-test-fn-matching-segments-009
 app-spec-examples/fo-test-fn-matching-segments-010
 app-spec-examples/fo-test-fn-matching-segments-011
@@ -204,7 +198,6 @@ app-spec-examples/fo-test-fn-path-021
 app-spec-examples/fo-test-fn-random-number-generator-003
 app-spec-examples/fo-test-fn-random-number-generator-004
 app-spec-examples/fo-test-fn-regex-003
-app-spec-examples/fo-test-fn-regex-004
 app-spec-examples/fo-test-fn-remove-005
 app-spec-examples/fo-test-fn-remove-006
 app-spec-examples/fo-test-fn-replace-008

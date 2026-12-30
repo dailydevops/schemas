@@ -40,10 +40,14 @@ internal static class Registration
         // fn:regex returns the fn:compiled-regex-record map of Functions and Operators 4.0.
         builder.Add(new RegexRecordFunction(cache));
 
+        // fn:matching-segments returns the matches of a pattern as fn:matching-segment-record items (XPath 4.0).
+        builder.Add(new MatchingSegmentsFunction(cache));
+
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("matches", "xs:boolean");
         builder.Declare("replace", "xs:string");
         builder.Declare("tokenize", "xs:string*");
         builder.Declare("regex", "map(xs:string, item())");
+        builder.Declare("matching-segments", "map(xs:string, item()*)*");
     }
 }

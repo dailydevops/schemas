@@ -1,0 +1,126 @@
+namespace NetEvolve.Schemas.XPath.Functions.Regex;
+
+using System;
+using NetEvolve.Schemas.Xml.Regex.Operations;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
+using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+
+/// <summary>
+/// <c>fn:matching-segments($value as xs:string?, $pattern as xs:string, $flags as xs:string? := "") as fn:matching-segment-record*</c>
+/// (Functions and Operators 4.0, qt4cg/qtspecs commit f0c99407): the matches of the pattern in the input, in input order. Each is a record
+/// with the fields <c>substring</c>, <c>position</c>, and <c>groups</c>. The empty sequence is the empty input, which has no match; a pattern that
+/// matches the zero-length string is allowed, as for <c>fn:matches</c>. It exists in XPath 4.0 only.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The positions are 1-based and count code points, not UTF-16 code units. The map <c>groups</c> has one entry for each capture group that took part in
+/// the match, keyed by the group number, with the record <c>captured-group-record</c> (<see langword="value"/>, <c>position</c>, <c>nr</c>, and <c>name</c>); a group
+/// with an empty capture is present, and a group that took no part is absent.
+/// </para>
+/// <para>
+/// Limitations: the records are ordinary maps without a record label; named capture groups and capture groups inside a lookahead are not part of the
+/// regular expression dialect of the Xml package, so a pattern with <c>(?&lt;name&gt;</c> or <c>(?=</c> is FORX0002 and <c>name</c> is always the empty
+/// sequence; the flag <c>c</c> (comments) is not a flag of the dialect (FORX0001). A group inside a loop reports its last iteration.
+/// </para>
+/// </remarks>
+internal sealed class MatchingSegmentsFunction : BoundRegexFunction
+{
+    /// <summary>Initializes a new instance of the <see cref="MatchingSegmentsFunction"/> class.</summary>
+    /// <param name="cache">The cache of the compiled patterns.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="cache"/> is <see langword="null"/>.</exception>
+    public MatchingSegmentsFunction(PatternCache cache)
+        : base("matching-segments", 2, 3, [OptionalString, OneString, OptionalString], cache, XPathVersionMask.V40) { }
+
+    /// <inheritdoc />
+    internal override XPathEvaluationStatus InvokeBound(ref XPathFunctionCall invocation, RegexOperations operations)
+    {
+        var input = Text(invocation.Arguments[0]);
+        if (input.Length == 0)
+        {
+            return XPathEvaluationStatus.Ok;
+        }
+
+        var items = new XdmItemList(invocation.Context.Limits.MaxSequenceSize, new SourceSpan(-1, 0));
+        var segments = new MatchSegmentEnumerator(operations, input.AsSpan());
+        try
+        {
+            // Offset and code point count of the end of the previous segment: the positions are counted from here, so the input is read once.
+            var offset = 0;
+            var codePoints = 0;
+            while (segments.MoveNext())
+            {
+                var segment = segments.Current;
+                codePoints += CountCodePoints(input.AsSpan(offset, segment.Index - offset));
+                offset = segment.Index;
+                if (segment.Kind == MatchSegmentKind.Match)
+                {
+                    items.Add(XdmItem.FromFunction(ToRecord(input, segment, codePoints)));
+                }
+            }
+
+            if (segments.IsAborted)
+            {
+                throw RegexErrors.StepCeiling();
+            }
+
+            invocation.Result = items.ToSequence();
+        }
+        finally
+        {
+            segments.Dispose();
+            items.Dispose();
+        }
+
+        return XPathEvaluationStatus.Ok;
+    }
+
+    private static XdmMap ToRecord(string input, in MatchSegment segment, int position)
+    {
+        var groups = XdmMap.Empty;
+        for (var number = 1; number <= segment.GroupCount; number++)
+        {
+            if (!segment.TryGetGroup(number, out var range))
+            {
+                continue;
+            }
+
+            var before = position + CountCodePoints(input.AsSpan(segment.Index, range.Offset - segment.Index));
+            var group = XdmMap
+                .Empty.Put(Key("value"), Text(input.Substring(range.Offset, range.Length)))
+                .Put(Key("position"), Number(before + 1))
+                .Put(Key("nr"), Number(number))
+                .Put(Key("name"), XdmSequence.Empty);
+            groups = groups.Put(XdmItem.FromInteger(number), group.ToSequence());
+        }
+
+        return XdmMap
+            .Empty.Put(Key("substring"), Text(input.Substring(segment.Index, segment.Length)))
+            .Put(Key("position"), Number(position + 1))
+            .Put(Key("groups"), groups.ToSequence());
+    }
+
+    private static int CountCodePoints(ReadOnlySpan<char> text)
+    {
+        var count = text.Length;
+        for (var i = 1; i < text.Length; i++)
+        {
+            if (char.IsLowSurrogate(text[i]) && char.IsHighSurrogate(text[i - 1]))
+            {
+                count--;
+            }
+        }
+
+        return count;
+    }
+
+    private static XdmItem Key(string name) => XdmItem.FromString(name);
+
+    private static XdmSequence Text(string value) => XdmSequence.Create(XdmItem.FromString(value));
+
+    private static XdmSequence Number(int value) => XdmSequence.Create(XdmItem.FromInteger(value));
+}

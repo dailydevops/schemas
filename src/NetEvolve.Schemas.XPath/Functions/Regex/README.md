@@ -59,8 +59,25 @@ compiled again. Each set of flags has its own entry, so `i` and `ii` share one.
 
 `fn:regex($pattern, $flags := "")` is registered under XPath 4.0 only (`RegexRecordFunction`). It compiles the pattern once through the shared cache
 and returns the `fn:compiled-regex-record` of the pinned draft (qt4cg/qtspecs commit f0c99407): an ordinary map with the fields `pattern`, `flags`,
-`matches`, `tokenize`, `replace`, and `analyze-string`. The last four are function items over the compiled pattern. There is no regex item kind and no public API.
+`matches`, `tokenize`, `replace`, `analyze-string`, and `matching-segments`. The last five are function items over the compiled pattern. There is no regex item kind and no public API.
 
 - FORX0002 (pattern) and FORX0001 (flags) are raised by the call of `fn:regex`.
-- `matching-segments` is absent: `fn:matching-segments` does not exist in this package.
 - `replace` takes a replacement string only; the draft also allows a replacement function, which `fn:replace` here does not support.
+
+## fn:matching-segments (XPath 4.0)
+
+`fn:matching-segments($value, $pattern, $flags := "")` is registered under XPath 4.0 only (`MatchingSegmentsFunction`) and reads the
+`MatchSegmentEnumerator`. It returns one `fn:matching-segment-record` for each match, in input order; the parts between the matches are not
+returned. The empty string and the empty sequence have no matches. A pattern that matches the zero-length string is allowed (no FORX0003): the
+empty pattern gives a record at every position, including the end of the input.
+
+| Field       | Content                                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `substring` | the text of the match                                                                                           |
+| `position`  | the 1-based position of the match in code points, not UTF-16 code units                                          |
+| `groups`    | a map from the group number to a `fn:captured-group-record` (`value`, `position`, `nr`, `name`); a group that took no part is absent, a group with an empty capture is present |
+
+- The record is an ordinary map without a record label, like the other record results of this package.
+- Named capture groups `(?<name>...)` and capture groups inside a lookahead are not part of the regular expression dialect of the Xml
+  package, so such a pattern is FORX0002 here and `name` is always the empty sequence. The flag `c` is invalid (FORX0001).
+- The field `matching-segments` of `fn:regex` calls this function over the compiled pattern.

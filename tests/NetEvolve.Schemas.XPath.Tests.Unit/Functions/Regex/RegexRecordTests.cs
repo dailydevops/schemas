@@ -61,8 +61,8 @@ public class RegexRecordTests
     // The result is a map, not a new kind of item.
     [Arguments("regex('a+') instance of map(*)", "true")]
     [Arguments("regex('a+') instance of function(*)", "true")]
-    [Arguments("map:size(regex('a+'))", "6")]
-    [Arguments("map:keys(regex('a+'))", "pattern|flags|matches|tokenize|replace|analyze-string")]
+    [Arguments("map:size(regex('a+'))", "7")]
+    [Arguments("map:keys(regex('a+'))", "pattern|flags|matches|tokenize|replace|analyze-string|matching-segments")]
     // The fields pattern and flags; the flags are the empty string when none are supplied.
     [Arguments("regex('a+')?pattern", "a+")]
     [Arguments("regex('a+')?flags", "")]
@@ -77,6 +77,7 @@ public class RegexRecordTests
     [Arguments("function-arity(regex('a+')?tokenize)", "1")]
     [Arguments("function-arity(regex('a+')?replace)", "2")]
     [Arguments("function-arity(regex('a+')?analyze-string)", "1")]
+    [Arguments("function-arity(regex('a+')?matching-segments)", "1")]
     public async Task Record_HasTheFieldsOfTheDraft(string query, string expected, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
