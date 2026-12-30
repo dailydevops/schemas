@@ -2,9 +2,11 @@ namespace NetEvolve.Schemas.XQuery.Tests.Unit.Flow.Typeswitch;
 
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Flow.Typeswitch;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -177,6 +179,236 @@ public class TypeswitchTests
         await Assert.That(node.Children.Count).IsEqualTo(6);
         await Assert.That(visitor.Visited).IsEqualTo(1);
         await Assert.That(result).IsEqualTo(1);
+    }
+
+    // XQuery 4.0: the clauses may be enclosed in curly brackets, and the default clause is then optional.
+    [Test]
+    [Arguments("typeswitch (1) { case xs:string return \"s\" case xs:integer return \"i\" default return \"d\" }", "i")]
+    [Arguments(
+        "typeswitch (1.5) { case xs:string return \"s\" case xs:integer return \"i\" default return \"d\" }",
+        "d"
+    )]
+    [Arguments("typeswitch (1) { case xs:string return \"s\" case xs:integer return \"i\" }", "i")]
+    [Arguments("typeswitch (1.5) { case xs:string return \"s\" case xs:integer return \"i\" }", "")]
+    [Arguments("typeswitch (()) { case xs:integer return \"i\" }", "")]
+    [Arguments("typeswitch (()) { case empty-sequence() return \"e\" }", "e")]
+    [Arguments("count(typeswitch (1.5) { case xs:string return \"s\" })", "0")]
+    [Arguments("(typeswitch (1.5) { case xs:string return \"s\" }, 7)", "7")]
+    [Arguments("typeswitch (1) { case $i as xs:integer return $i + 1 }", "2")]
+    [Arguments("typeswitch (\"x\") { case $i as xs:integer return $i default $d return concat($d, $d) }", "xx")]
+    [Arguments("typeswitch(1){case xs:integer return \"i\"}", "i")]
+    [Arguments("typeswitch (1) case xs:string return \"s\" case xs:integer return \"i\" default return \"d\"", "i")]
+    [Arguments("typeswitch (1) { (: c :) case (: c :) xs:integer (: c :) return (: c :) 5 (: c :) }", "5")]
+    public async Task Typeswitch40_BracedForm_Evaluates(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("typeswitch (1) case xs:integer return 1")]
+    [Arguments("typeswitch (1) case $i as xs:integer return $i")]
+    [Arguments("typeswitch (1) { }")]
+    [Arguments("typeswitch (1) { default return 0 }")]
+    [Arguments("typeswitch (1) { default $d return $d }")]
+    [Arguments("typeswitch (1) { case xs:integer return 1 default return 0")]
+    [Arguments("typeswitch (1) { case xs:integer return 1 default return 0 } }")]
+    [Arguments("typeswitch (1) { case xs:integer return 1 default return 0 default return 2 }")]
+    [Arguments("typeswitch (1) { case xs:integer return 1 default }")]
+    [Arguments("typeswitch (1) { case xs:integer return 1 default $ return 0 }")]
+    [Arguments("typeswitch (1) { case xs:integer | return 1 }")]
+    [Arguments("typeswitch (1) { case | xs:integer return 1 }")]
+    [Arguments("typeswitch (1) { case $v xs:string | xs:integer return 1 }")]
+    public async Task Typeswitch40_IncompleteForm_IsASyntaxError(string query) =>
+        await Assert.That(Run40(query).Code).IsEqualTo("XPST0003");
+
+    // XQuery 4.0: a case clause names a union of sequence types and matches when the value matches any of them.
+    [Test]
+    [Arguments("typeswitch (1) case xs:string | xs:integer return \"u\" default return \"d\"", "u")]
+    [Arguments("typeswitch (\"a\") case xs:string | xs:integer return \"u\" default return \"d\"", "u")]
+    [Arguments("typeswitch (true()) case xs:string | xs:integer return \"u\" default return \"d\"", "d")]
+    [Arguments("typeswitch (true()) case xs:string | xs:integer | xs:boolean return \"u\" default return \"d\"", "u")]
+    [Arguments("typeswitch (true()) case xs:string|xs:integer|xs:boolean return \"u\" default return \"d\"", "u")]
+    [Arguments("typeswitch ((1, 2)) case xs:string | xs:integer+ return \"u\" default return \"d\"", "u")]
+    [Arguments("typeswitch ((1, 2)) case xs:string | xs:integer return \"u\" default return \"d\"", "d")]
+    [Arguments("typeswitch (()) case xs:string | empty-sequence() return \"u\" default return \"d\"", "u")]
+    [Arguments("typeswitch (()) case xs:string+ | xs:integer* return \"u\" default return \"d\"", "u")]
+    [Arguments("typeswitch (1) case xs:string? | xs:integer? return \"u\" default return \"d\"", "u")]
+    [Arguments("typeswitch (<a/>) case xs:string | element() return \"u\" default return \"d\"", "u")]
+    [Arguments(
+        "typeswitch (1) case xs:string | xs:boolean return \"first\" case xs:integer | xs:double return \"second\" default return \"d\"",
+        "second"
+    )]
+    [Arguments("typeswitch (1) { case xs:string | xs:boolean return \"u\" }", "")]
+    [Arguments("typeswitch (1) { case xs:string | xs:integer return \"u\" }", "u")]
+    public async Task Typeswitch40_UnionOfTypes_MatchesWhenAnyTypeMatches(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("typeswitch (1) case $v as xs:string | xs:integer return $v + 1 default return 0", "2")]
+    [Arguments("typeswitch (\"a\") case $v as xs:string | xs:integer return concat($v, \"b\") default return 0", "ab")]
+    [Arguments("typeswitch (1) { case $v as xs:string | xs:integer return $v }", "1")]
+    [Arguments("typeswitch ((1, \"a\")) case $v as xs:integer* | xs:string* return count($v) default return 0", "0")]
+    [Arguments("typeswitch ((1, 2)) case $v as xs:string* | xs:integer* return count($v) default return 0", "2")]
+    [Arguments("typeswitch (true()) case $v as xs:string | xs:integer return $v default $d return not($d)", "false")]
+    [Arguments(
+        "typeswitch (1) case $v as xs:string | xs:boolean return $v case $v as xs:integer | xs:double return $v * 3 default return 0",
+        "3"
+    )]
+    public async Task Typeswitch40_UnionWithAVariable_BindsTheWholeValue(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    // XQuery 4.0 item types in a case clause.
+    [Test]
+    [Arguments("typeswitch (map { 'a': 1 }) { case map(*) return \"map\" default return \"d\" }", "map")]
+    [Arguments(
+        "typeswitch (map { 'a': 1 }) { case map(xs:string, xs:integer) return \"map\" default return \"d\" }",
+        "map"
+    )]
+    [Arguments(
+        "typeswitch (map { 'a': 1 }) { case map(xs:string, xs:string) return \"map\" default return \"d\" }",
+        "d"
+    )]
+    [Arguments("typeswitch (map { 'a': 1 }) { case array(*) return \"array\" case map(*) return \"map\" }", "map")]
+    [Arguments("typeswitch ([1, 2]) { case array(*) return \"array\" default return \"d\" }", "array")]
+    [Arguments("typeswitch ([1, 2]) { case array(xs:integer) return \"array\" default return \"d\" }", "array")]
+    [Arguments("typeswitch ([1, 2]) { case array(xs:string) return \"array\" default return \"d\" }", "d")]
+    [Arguments("typeswitch ([1, 2]) { case map(*) return \"map\" }", "")]
+    [Arguments(
+        "typeswitch (map { 'a': 1 }) { case record(a as xs:integer) return \"rec\" default return \"d\" }",
+        "rec"
+    )]
+    [Arguments(
+        "typeswitch (map { 'a': 'x' }) { case record(a as xs:integer) return \"rec\" default return \"d\" }",
+        "d"
+    )]
+    [Arguments(
+        "typeswitch (map { 'a': 1, 'b': 2 }) { case record(a as xs:integer) return \"rec\" default return \"d\" }",
+        "d"
+    )]
+    [Arguments("typeswitch (map { }) { case record(a as xs:integer) return \"rec\" default return \"d\" }", "d")]
+    [Arguments("typeswitch (\"red\") { case enum('red', 'green') return \"enum\" default return \"d\" }", "enum")]
+    [Arguments("typeswitch (\"blue\") { case enum('red', 'green') return \"enum\" default return \"d\" }", "d")]
+    [Arguments("typeswitch (1) { case enum('red', 'green') return \"enum\" }", "")]
+    [Arguments("typeswitch (1) { case (xs:string | xs:integer) return \"choice\" default return \"d\" }", "choice")]
+    [Arguments("typeswitch (true()) { case (xs:string | xs:integer) return \"choice\" default return \"d\" }", "d")]
+    [Arguments(
+        "typeswitch ((1, \"a\")) { case (xs:string | xs:integer)+ return \"choice\" default return \"d\" }",
+        "choice"
+    )]
+    [Arguments(
+        "typeswitch (true()) { case (xs:string | xs:integer) | xs:boolean return \"u\" default return \"d\" }",
+        "u"
+    )]
+    [Arguments("typeswitch (map { 'a': 1 }) { case $m as record(a as xs:integer) return $m?a + 1 }", "2")]
+    [Arguments("typeswitch ([1, 2]) { case $a as array(xs:integer) return array:size($a) }", "2")]
+    [Arguments(
+        "typeswitch (map { 'a': 1 }) { case array(*) | map(*) return \"either\" default return \"d\" }",
+        "either"
+    )]
+    [Arguments("typeswitch ([1]) { case array(*) | map(*) return \"either\" default return \"d\" }", "either")]
+    [Arguments("typeswitch (fn:true#0) { case function(*) return \"fn\" default return \"d\" }", "fn")]
+    public async Task Typeswitch40_ItemTypesOfXQuery40_AreMatched(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments(
+        "typeswitch (1) { case $v as xs:integer return $v case $v as xs:string return $v default return 0 }",
+        "1"
+    )]
+    [Arguments(
+        "typeswitch (1) { case xs:integer return typeswitch (\"a\") { case xs:string return \"inner\" } }",
+        "inner"
+    )]
+    [Arguments("typeswitch (1) { case xs:integer return typeswitch (\"a\") { case xs:integer return \"inner\" } }", "")]
+    [Arguments(
+        "typeswitch (1) case xs:string return \"s\" default return typeswitch (2) { case xs:integer return \"i\" }",
+        "i"
+    )]
+    [Arguments(
+        "typeswitch (\"a\") case xs:string return typeswitch (2) { case xs:integer return \"i\" } case xs:integer return \"n\" default return \"d\"",
+        "i"
+    )]
+    [Arguments(
+        "typeswitch (1) case xs:string return typeswitch (2) { case xs:integer return \"i\" } case xs:integer return \"n\" default return \"d\"",
+        "n"
+    )]
+    [Arguments(
+        "for $i in (1, \"a\", 2.5) return typeswitch ($i) { case xs:integer return \"i\" case xs:string return \"s\" }",
+        "i s"
+    )]
+    [Arguments(
+        "declare function local:f($x) { typeswitch ($x) { case xs:integer | xs:decimal return \"num\" } }; (local:f(1), local:f(\"a\"), \"end\")",
+        "num end"
+    )]
+    [Arguments("let $v := 7 return (typeswitch (1) { case $v as xs:integer return $v + 1 }, $v)", "2 7")]
+    public async Task Typeswitch40_BracedFormComposesWithOtherExpressions(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("typeswitch (1) { case xs:integer return 1 case xs:string return error() default return error() }", "1")]
+    [Arguments(
+        "typeswitch (\"a\") { case xs:integer return error() case xs:string return 2 default return error() }",
+        "2"
+    )]
+    [Arguments("typeswitch (1.5) { case xs:integer return error() }", "")]
+    public async Task Typeswitch40_OnlyTheEffectiveCaseIsEvaluated(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    // The 1.0 form is unchanged, and the 4.0 forms are not read under the lower levels.
+    [Test]
+    [Arguments("typeswitch (1) { case xs:integer return 1 default return 0 }")]
+    [Arguments("typeswitch (1) { case xs:integer return 1 }")]
+    [Arguments("typeswitch (1) case xs:string | xs:integer return 1 default return 0")]
+    [Arguments("typeswitch (1) case $v as xs:string | xs:integer return $v default return 0")]
+    public async Task Typeswitch_Version40Forms_AreNotReadUnderTheLowerLevels(string query)
+    {
+        await Assert.That(Run(query).Code).IsEqualTo("XPST0003");
+        await Assert.That(Run30(query).Code).IsEqualTo("XPST0003");
+        await Assert.That(Run31(query).Code).IsEqualTo("XPST0003");
+    }
+
+    [Test]
+    public async Task Typeswitch40_SyntaxNode_ExposesEveryTypeOfAUnionAsAChild()
+    {
+        var parsed = XQueryParser.TryParse(
+            "typeswitch (1) { case $a as xs:integer | xs:string | xs:boolean return 2 }",
+            out var module,
+            out _,
+            XPathStaticContext.Default.MaxRecursionDepth,
+            LanguageLevel.Apply(XPathStaticContext.Default, XQueryVersion.V40)
+        );
+        var node = (TypeswitchExpression)module!.Body;
+
+        await Assert.That(parsed).IsTrue();
+        await Assert.That(node.Cases.Count).IsEqualTo(1);
+        await Assert.That(node.Cases[0].Types.Count).IsEqualTo(3);
+        await Assert.That(node.DefaultResult).IsNull();
+
+        // The operand, the three types, and the return expression.
+        await Assert.That(node.Children.Count).IsEqualTo(5);
+    }
+
+    private static (string Value, string Code) Run40(string query) => RunAt(query, XQueryVersion.V40);
+
+    private static (string Value, string Code) Run30(string query) => RunAt(query, XQueryVersion.V30);
+
+    private static (string Value, string Code) Run31(string query) => RunAt(query, XQueryVersion.V31);
+
+    private static (string Value, string Code) RunAt(string query, XQueryVersion version)
+    {
+        var compiled = XQueryCompiler.TryCompile(query, version: version);
+        if (!compiled.Success)
+        {
+            return (string.Empty, compiled.Diagnostic.Code);
+        }
+
+        try
+        {
+            using var context = new XPathEvaluationContext();
+            return (Render(compiled.Program!.Evaluate(context)), string.Empty);
+        }
+        catch (XPathException failure)
+        {
+            return (string.Empty, failure.Diagnostic.Code);
+        }
     }
 
     private sealed class CountingVisitor : SyntaxVisitor
