@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Streaming;
 
+using System;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -165,6 +166,11 @@ public class StreamedModeTests
     [Arguments("<xsl:value-of select=\"../@n\"/>")]
     [Arguments("<xsl:value-of select=\"concat(*, *)\"/>")]
     [Arguments("<xsl:apply-templates mode=\"t\"/>")]
+    [Arguments("<xsl:apply-templates select=\"..\"/>")]
+    [Arguments("<xsl:apply-templates select=\"descendant::s\" mode=\"s\"/>")]
+    [Arguments("<xsl:apply-templates separator=\",\" mode=\"s\"/>")]
+    [Arguments("<xsl:for-each select=\"..\"><a/></xsl:for-each>")]
+    [Arguments("<xsl:copy select=\".\"/>")]
     public async Task RuleThatIsNotStreamable_KeepsTheTree(string body)
     {
         var declarations = Mode() + Template("l:i", body);
@@ -311,5 +317,175 @@ public class StreamedModeTests
         var failure = Capture(() => _ = SchemaValidator.ForSchematron(schema.AsSpan(), SchemaSystemId).BuildNow());
 
         await Assert.That(failure.Issues).IsNotEmpty();
+    }
+
+    // A rule that fails while the document is read ends the run with the code of the tree.
+    [Test]
+    [Arguments("g")]
+    [Arguments("comment()")]
+    public async Task AmbiguousRules_HaveTheCodeOfTheTree(string match)
+    {
+        var declarations =
+            "<xsl:mode name=\"s\" streamable=\"yes\" on-multiple-match=\"fail\"/>"
+            + Template(match, "<a/>")
+            + Template(match, "<b/>");
+
+        await AssertSameCodes(declarations, "XTDE0540");
+    }
+
+    [Test]
+    [Arguments("match=\"g\"", "shallow-skip")]
+    [Arguments("match=\"g\" phase=\"end\"", "shallow-skip")]
+    [Arguments("match=\"l:i\"", "deep-skip")]
+    [Arguments("match=\"text()\"", "shallow-skip")]
+    [Arguments("match=\"comment()\"", "shallow-skip")]
+    public async Task FailingAccumulator_HasTheCodeOfTheTree(string rule, string onNoMatch) =>
+        await AssertSameCodes(
+            Accumulator(rule)
+                + Mode(onNoMatch)
+                + Template("processing-instruction()", "<p n=\"{accumulator-before('c')}\"/>"),
+            "FOAR0001"
+        );
+
+    // The accumulator fails inside the subtree of a matched element, or on a matched leaf.
+    [Test]
+    [Arguments("g", "l:i")]
+    [Arguments("comment()", "comment()")]
+    public async Task FailingAccumulatorOfAMatchedNode_HasTheCodeOfTheTree(string match, string failing) =>
+        await AssertSameCodes(
+            Accumulator($"match=\"{failing}\"") + Mode() + Template(match, "<hit n=\"{accumulator-after('c')}\"/>"),
+            "FOAR0001"
+        );
+
+    [Test]
+    [Arguments("<l><g n=\"1\"><x></g></l>")]
+    [Arguments("<l><g>")]
+    public async Task MalformedSubtreeOfARule_Fails(string content) =>
+        await Assert
+            .That(Run(Mode() + Template("g", "<g/>"), SchematronStreamingMode.Fallback, content: content))
+            .Contains("is not available");
+
+    [Test]
+    [Arguments("shallow-copy")]
+    [Arguments("shallow-skip")]
+    public async Task DeeplyNestedDocument_ReachesTheLimitOfApplications(string onNoMatch)
+    {
+        var content =
+            string.Concat(Enumerable.Repeat("<a k=\"v\">", 200)) + string.Concat(Enumerable.Repeat("</a>", 200));
+
+        await Assert
+            .That(Run(Mode(onNoMatch) + Item(), SchematronStreamingMode.Fallback, content: content))
+            .Contains("nested applications of templates");
+    }
+
+    // The limit is reached while the subtree of a matched element is materialized.
+    [Test]
+    public async Task SubtreeOfARuleOverALimit_Fails()
+    {
+        var validator = Builder(
+                Mode() + Template("g", "<g/>"),
+                SchematronStreamingMode.Fallback,
+                content: "<l><g><x a=\"\" b=\"\" c=\"\"/></g></l>"
+            )
+            .WithLimits(ValidationLimits.Default.WithMaxAttributesPerElement(2))
+            .BuildNow();
+
+        var messages = string.Join("\n", Validate(validator, "<doc/>").Issues.Select(i => i.Message));
+
+        await Assert.That(messages).Contains("more than 2 attributes");
+    }
+
+    [Test]
+    [Arguments("<a><b/></a><!--", "-->")]
+    [Arguments("<a>", "</a>")]
+    public async Task UnseekableDocumentOverTheSizeLimit_Fails(string head, string tail)
+    {
+        var content = Encoding.UTF8.GetBytes(head + new string(' ', 20_000) + tail);
+        var validator = Builder(Mode(), SchematronStreamingMode.Fallback)
+            .WithResolver(new StreamedSourceTests.UnseekableResolver(content))
+            .WithLimits(ValidationLimits.Default.WithMaxResourceSize(10_000))
+            .BuildNow();
+
+        var messages = string.Join("\n", Validate(validator, "<doc/>").Issues.Select(i => i.Message));
+
+        await Assert.That(messages).Contains("larger than 10000 bytes");
+    }
+
+    // The selection by name reads bursts: a failing rule and a truncated document end the loop over them.
+    [Test]
+    public async Task FailingRuleOfASelection_HasTheCodeOfTheTree() =>
+        await AssertSameCodes(
+            Mode() + Template("l:i", "<xsl:sequence select=\"1 idiv 0\"/>"),
+            "FOAR0001",
+            "<xsl:apply-templates select=\"l:list/g/l:i\" mode=\"s\"/>"
+        );
+
+    [Test]
+    public async Task TruncatedSelection_Fails() =>
+        await Assert
+            .That(
+                Run(
+                    Mode() + Item("i"),
+                    SchematronStreamingMode.Fallback,
+                    "<xsl:apply-templates select=\"l/i\" mode=\"s\"/>",
+                    "<l><i/>"
+                )
+            )
+            .Contains("is not available");
+
+    // A call that the streamed reader has no form for keeps the tree.
+    [Test]
+    [Arguments("<xsl:apply-templates mode=\"s\"><xsl:sort select=\"@n\"/></xsl:apply-templates>")]
+    [Arguments("<xsl:apply-templates mode=\"s\"><xsl:with-param name=\"p\" select=\"1\"/></xsl:apply-templates>")]
+    [Arguments("<xsl:apply-templates mode=\"#current\"/>")]
+    public async Task UnplannedApplyTemplates_IsThatOfTheTree(string body)
+    {
+        var expected = Run(Mode() + Item(), SchematronStreamingMode.Off, body);
+
+        await Assert.That(expected).StartsWith("[");
+        await Assert.That(Run(Mode() + Item(), SchematronStreamingMode.Fallback, body)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("yes")]
+    [Arguments("no")]
+    public async Task RuleOfAllModes_IsThatOfTheTree(string streamable)
+    {
+        var declarations = Mode(streamable: streamable) + Template("l:i", "<hit/>", "#all");
+
+        await Assert
+            .That(Run(declarations, SchematronStreamingMode.Fallback))
+            .IsEqualTo(Run(declarations, SchematronStreamingMode.Off));
+        if (streamable == "yes")
+        {
+            await AssertSameAsTree(declarations);
+        }
+        else
+        {
+            await Assert.That(StrictCodes(declarations)).Contains("XTSE3430");
+        }
+    }
+
+    private static string Accumulator(string rule) =>
+        "<xsl:accumulator name=\"c\" initial-value=\"0\" streamable=\"yes\">"
+        + $"<xsl:accumulator-rule {rule} select=\"1 idiv 0\"/></xsl:accumulator>";
+
+    private static async Task AssertSameCodes(
+        string declarations,
+        string code,
+        string body = "<xsl:apply-templates mode=\"s\"/>"
+    )
+    {
+        var use = declarations.Contains("<xsl:accumulator ", StringComparison.Ordinal) ? "use-accumulators=\"c\"" : "";
+        string Result(SchematronStreamingMode mode) =>
+            string.Join(
+                " ",
+                Validate(Builder(declarations, mode, body, use: use).BuildNow(), "<doc/>")
+                    .Issues.Select(i => i.Constraint)
+            );
+        var expected = Result(SchematronStreamingMode.Off);
+
+        await Assert.That(expected).Contains(code);
+        await Assert.That(Result(SchematronStreamingMode.Fallback)).IsEqualTo(expected);
     }
 }
