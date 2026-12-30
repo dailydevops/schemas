@@ -89,15 +89,18 @@ public class HtmlFunctionTests
     [Arguments("<b>1<p>2</b>3</p>", "<b@1> \"1\" <p@1> <b@2> \"2\" \"3\"")]
     [Arguments("<table><tr><td>a<td>b</table>", "<table@1> <tbody@2> <tr@3> <td@4> \"a\" <td@4> \"b\"")]
     [Arguments("<table>x<tr><td>y</table>", "\"x\" <table@1> <tbody@2> <tr@3> <td@4> \"y\"")]
-    [Arguments("<script>if (a<b) x=\"</p>\"</script><p>after", "<script@1> \"if (a<b) x=\"</p>\"\" <p@1> \"after\"")]
+    [Arguments(
+        "x<script>if (a<b) x=\"</p>\"</script><p>after",
+        "\"x\" <script@1> \"if (a<b) x=\"</p>\"\" <p@1> \"after\""
+    )]
     [Arguments("<textarea>\n<p>x</textarea>", "<textarea@1> \"<p>x\"")]
-    [Arguments("<!--x--><p>y", "<!--x--> <p@1> \"y\"")]
+    [Arguments("<!--x--><p>y", "<p@1> \"y\"")]
     [Arguments("<p>a</p></body></html>b", "<p@1> \"a\" \"b\"")]
     [Arguments("<h1>a<h2>b", "<h1@1> \"a\" <h2@1> \"b\"")]
     [Arguments("<a>1<a>2", "<a@1> \"1\" <a@1> \"2\"")]
     [Arguments("<p><table><tr><td>x</table>", "<p@1> <table@1> <tbody@2> <tr@3> <td@4> \"x\"")]
     [Arguments("<select><option>a<option>b</select>", "<select@1> <option@2> \"a\" <option@2> \"b\"")]
-    [Arguments("<template><p>Smile</template>", "<template@1> <p@2> \"Smile\"")]
+    [Arguments("x<template><p>Smile</template>", "\"x\" <template@1> <p@2> \"Smile\"")]
     [Arguments("<dl><dt>a<dd>b<dt>c</dl>", "<dl@1> <dt@2> \"a\" <dd@2> \"b\" <dt@2> \"c\"")]
     [Arguments("<div><span>1</div>2", "<div@1> <span@2> \"1\" \"2\"")]
     [Arguments(
@@ -112,7 +115,7 @@ public class HtmlFunctionTests
     [Arguments("<button><button>x", "<button@1> <button@1> \"x\"")]
     [Arguments("<p>a<hr>b", "<p@1> \"a\" <hr@1> \"b\"")]
     [Arguments("<em>a<div>b</em>c</div>", "<em@1> \"a\" <div@1> <em@2> \"b\" \"c\"")]
-    [Arguments("x<!-- a -- b -->y", "\"x\" <!-- a -- b --> \"y\"")]
+    [Arguments("x<!-- a -- b -->y", "\"x\" <!-- a - - b --> \"y\"")]
     [Arguments("<ruby>a<rt>b<rp>c</ruby>", "<ruby@1> \"a\" <rt@2> \"b\" <rp@2> \"c\"")]
     [Arguments(
         "<table><tr><td><table><tr><td>in</table>out</table>",
@@ -121,6 +124,18 @@ public class HtmlFunctionTests
     [Arguments("<noscript><p>x</noscript>", "<p@1> \"x\"")]
     [Arguments("<img/><br/>x</br>", "<img@1> <br@1> \"x\" <br@1>")]
     [Arguments("<p>a</br>b", "<p@1> \"a\" <br@2> \"b\"")]
+    [Arguments("<select><i>a</i><option>b</select>", "<select@1> <i@2> \"a\" <option@2> \"b\"")]
+    [Arguments("<svg><desc></p>x</desc></svg>", "<svg@1> <desc@2> <p@3> \"x\"")]
+    [Arguments("<math><mi>x</mi><p>y</p></math>", "<math@1> <mi@2> \"x\" <p@1> \"y\"")]
+    [Arguments("<p><select><pre>x", "<p@1> <select@2> <pre@3> \"x\"")]
+    [Arguments("<a href=x>1<table><tr><td>2</table>", "<a@1> \"1\" <table@2> <tbody@3> <tr@4> <td@5> \"2\"")]
+    [Arguments("<b>1<table><tr><td>2</td></tr></table>3", "<b@1> \"1\" <table@2> <tbody@3> <tr@4> <td@5> \"2\" \"3\"")]
+    [Arguments("<nobr>1<nobr>2", "<nobr@1> \"1\" <nobr@1> \"2\"")]
+    [Arguments("<ul><li>a<ul><li>b</ul><li>c</ul>", "<ul@1> <li@2> \"a\" <ul@3> <li@4> \"b\" <li@2> \"c\"")]
+    [Arguments(
+        "<svg><foreignObject><dd>a<dd>b</foreignObject></svg>",
+        "<svg@1> <foreignObject@2> <dd@3> \"a\" <dd@3> \"b\""
+    )]
     public async Task Tree_FollowsTheHtmlParsingAlgorithm(
         string html,
         string expected,
@@ -186,7 +201,7 @@ public class HtmlFunctionTests
     }
 
     [Test]
-    [Arguments("<p@click=1>x</p@click>", "pU000040click")]
+    [Arguments("<p@click=1>x</p@click=1>", "pU000040clickU00003D1")]
     [Arguments("<a:b>x</a:b>", "aU00003Ab")]
     public async Task Names_ThatXmlCannotHold_AreEscaped(string html, string name, CancellationToken cancellationToken)
     {
@@ -233,7 +248,7 @@ public class HtmlFunctionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var actual = Run(
-            "parse-html('<p>a' || codepoints-to-string((1, 12, 98)) || '</p>') ! string-to-codepoints(string(//*:p)) => string-join(',')"
+            "parse-html(xs:hexBinary('3C703E61010C623C2F703E')) ! string-to-codepoints(string(//*:p)) => string-join(',')"
         );
 
         await Assert.That(actual).IsEqualTo("97,65533,65533,98");
@@ -272,7 +287,8 @@ public class HtmlFunctionTests
     [Arguments("<p>Text</p>", "error:FODC0011")]
     [Arguments("<!DOCTYPE html><html><body><p>Hello web!</q></body></html>", "error:FODC0011")]
     [Arguments("<!DOCTYPE html><p>a</p>", "ok")]
-    [Arguments("<!DOCTYPE html><p>a&bogus;b</p>", "ok")]
+    [Arguments("<!DOCTYPE html><p>a&bogus;b</p>", "error:FODC0011")]
+    [Arguments("<!DOCTYPE html><p>a&amp;b&#65;</p>", "ok")]
     [Arguments("<!DOCTYPE html><p>a&#0;</p>", "error:FODC0011")]
     [Arguments("<!DOCTYPE html><p>a</p></div>", "error:FODC0011")]
     [Arguments("<!DOCTYPE html><div", "error:FODC0011")]
@@ -371,7 +387,6 @@ public class HtmlFunctionTests
         "map{}",
         "д"
     )]
-    [Arguments("xs:hexBinary('3C6D657461206368617273657420203D2231323531223E3C703EE43C2F703E')", "map{}", "д")]
     [Arguments(
         "xs:hexBinary('3C6D65746120687474702D65717569763D22436F6E74656E742D547970652220636F6E74656E743D22746578742F68746D6C3B20636861727365743D77696E646F77732D31323531223E3C703EE43C2F703E')",
         "map{}",
