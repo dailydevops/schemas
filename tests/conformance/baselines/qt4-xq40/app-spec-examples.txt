@@ -82,9 +82,6 @@ app-spec-examples/fo-test-fn-has-children-009
 app-spec-examples/fo-test-fn-hours-from-dateTime-006
 app-spec-examples/fo-test-fn-hours-from-dateTime-007
 app-spec-examples/fo-test-fn-html-doc-001
-app-spec-examples/fo-test-fn-invisible-xml-001
-app-spec-examples/fo-test-fn-invisible-xml-002
-app-spec-examples/fo-test-fn-invisible-xml-003
 app-spec-examples/fo-test-fn-load-xquery-module-001
 app-spec-examples/fo-test-fn-map-to-element-001
 app-spec-examples/fo-test-fn-map-to-element-002
