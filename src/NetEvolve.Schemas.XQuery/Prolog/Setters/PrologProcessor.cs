@@ -13,6 +13,7 @@ using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Prolog.DecimalFormat;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Prolog.Output;
+using NetEvolve.Schemas.XQuery.Prolog.Types;
 using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
@@ -125,7 +126,9 @@ internal static class PrologProcessor
 
         var (options, warnings) = ResolveOptions(prolog, builder, LanguageLevel.Of(context.Version));
         var decimalFormats = DecimalFormatTable.Create(prolog, builder);
+        var types = DeclaredTypes.Create(prolog, builder, LanguageLevel.Of(context.Version));
         var staticContext = builder.Build();
+        types?.Initialize(prolog, staticContext);
         DirectConstructorSettings.SetBoundarySpace(
             staticContext,
             boundarySpace == BoundarySpaceMode.Preserve

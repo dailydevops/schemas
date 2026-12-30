@@ -61,6 +61,7 @@ internal static class AnnotationRules
                 AnnotationSite.InlineFunction => AnnotationErrorCodes.InlineVisibility,
                 AnnotationSite.Function when visibility > 1 => AnnotationErrorCodes.FunctionVisibility,
                 AnnotationSite.Variable when visibility > 1 => AnnotationErrorCodes.VariableVisibility,
+                AnnotationSite.TypeDeclaration when visibility > 1 => AnnotationErrorCodes.FunctionVisibility,
                 _ => null,
             };
             if (code is not null)
@@ -76,7 +77,8 @@ internal static class AnnotationRules
             }
         }
 
-        return isPrivate && site is AnnotationSite.Function or AnnotationSite.Variable;
+        return isPrivate
+            && site is AnnotationSite.Function or AnnotationSite.Variable or AnnotationSite.TypeDeclaration;
     }
 
     // An unprefixed annotation name is in the namespace of the annotations of the language, not in the default function namespace (section 4.15).

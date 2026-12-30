@@ -9,6 +9,9 @@ internal enum AnnotationSite
     /// <summary>A <c>declare variable</c> declaration.</summary>
     Variable,
 
+    /// <summary>A <c>declare type</c> or <c>declare record</c> declaration.</summary>
+    TypeDeclaration,
+
     /// <summary>An inline function expression.</summary>
     InlineFunction,
 

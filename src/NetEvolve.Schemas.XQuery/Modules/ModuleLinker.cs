@@ -11,6 +11,8 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
+using NetEvolve.Schemas.XQuery.Prolog.Types;
+using NetEvolve.Schemas.XQuery.Prolog.Types.Records;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
 using NetEvolve.Schemas.XQuery.Syntax;
 
@@ -67,7 +69,8 @@ internal sealed class ModuleLinker
             module.Imports,
             module.Variables,
             module.Functions,
-            0
+            0,
+            module.Prolog
         );
         return LinkUnits(main, host, registry, new ModuleLinker(resolver, options, host, dynamicRoot: false), 0);
     }
@@ -127,6 +130,7 @@ internal sealed class ModuleLinker
             offset += unit.Variables.Count;
         }
 
+        TypeLinker.Link(units);
         foreach (var unit in units)
         {
             CheckCollisions(unit);
@@ -144,6 +148,7 @@ internal sealed class ModuleLinker
             var context = Linked(unit);
             var globals = GlobalVariables.Compile(unit.Variables, unit.Source, context, registry, imported);
             unit.Functions?.CompileBodies(unit.Variables, unit.Source, context, registry, imported, hostNames);
+            unit.Types?.CompileExpressions(unit.Variables, unit.Source, context, registry, imported);
             GlobalVariables.CheckCycles(unit.Variables, context);
             hostScope ??= unit.Functions;
             bodyContext ??= globals.BodyContext;
@@ -171,14 +176,20 @@ internal sealed class ModuleLinker
             }
         }
 
-        if (sources.Count == 0 && unit.Functions is null)
+        var types = unit.Types;
+        if (sources.Count == 0 && unit.Functions is null && types is null)
         {
             return unit.Context;
         }
 
+        // The record types in scope add their constructor functions to the functions of the module.
+        IXPathFunctionResolver? resolver =
+            sources.Count == 0 && unit.Functions is null
+                ? null
+                : new ModuleFunctionResolver(unit.Functions, sources.ToArray());
         var context = unit
             .Context.ToBuilder()
-            .WithFunctionResolver(new ModuleFunctionResolver(unit.Functions, sources.ToArray()))
+            .WithFunctionResolver(RecordConstructorResolver.Wrap(types, resolver))
             .Build();
         DirectConstructorSettings.Copy(unit.Context, context);
         return context;
@@ -326,7 +337,8 @@ internal sealed class ModuleLinker
             library.Imports,
             library.Variables,
             library.Functions,
-            depth
+            depth,
+            library.Prolog
         );
         _cache.Add((import.TargetNamespace, source.Location), unit);
         _libraries.Add(unit);
