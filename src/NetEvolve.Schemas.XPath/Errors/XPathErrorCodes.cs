@@ -178,6 +178,10 @@ internal static class XPathErrorCodes
     );
     internal static readonly XPathErrorCode FORG0011 = Define("FORG0011", "Invalid radix in fn:parse-integer.");
     internal static readonly XPathErrorCode FORG0012 = Define("FORG0012", "Invalid input of fn:parse-integer.");
+    internal static readonly XPathErrorCode FOPA0001 = Define(
+        "FOPA0001",
+        "The origin option of fn:path is not an ancestor of the node."
+    );
     internal static readonly XPathErrorCode FOUR0001 = Define(
         "FOUR0001",
         "The authority of a URI has an open square bracket without a closing one."
