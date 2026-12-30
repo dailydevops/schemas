@@ -29,6 +29,9 @@ internal static class SerializeErrors
     /// <summary>A sequence of several items cannot be written as one JSON value.</summary>
     internal static readonly XPathErrorCode SERE0023 = new("SERE0023");
 
+    /// <summary>The canonical form cannot be produced.</summary>
+    internal static readonly XPathErrorCode SERE0024 = new("SERE0024");
+
     /// <summary>The input of the csv method is not a CSV structure or a field cannot be cast to a string.</summary>
     internal static readonly XPathErrorCode SERE0025 = new("SERE0025");
 
@@ -76,6 +79,11 @@ internal static class SerializeErrors
     /// <returns>The exception to throw.</returns>
     internal static XPathException SequenceTooLong() =>
         Create(SERE0023, "A sequence of several items cannot be written as one JSON value.");
+
+    /// <summary>Builds the exception for <see cref="SERE0024"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException CanonicalNotSupported() =>
+        Create(SERE0024, "The canonical serialization parameter is not supported.");
 
     /// <summary>Builds the exception for <see cref="SERE0025"/>.</summary>
     /// <returns>The exception to throw.</returns>

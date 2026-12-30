@@ -80,6 +80,12 @@ internal sealed class SerializeFunction : Delta3Function
     /// <exception cref="Errors.XPathException">An item cannot be serialized with the method.</exception>
     internal static string SerializeItems(in XdmSequence items, SerializationParameters parameters, XPathLimits limits)
     {
+        // canonical is deferred (#3396): fail rather than hand out output that only claims to be canonical.
+        if (parameters.Canonical)
+        {
+            throw SerializeErrors.CanonicalNotSupported();
+        }
+
         var serialized = SerializeCore(in items, parameters, limits);
         // Serialization 4.0 line-ending: every U+000A written is replaced, after character mapping and normalization. A
         // character reference such as &#xA; is text at this point and therefore not touched. The adaptive method has no such parameter.

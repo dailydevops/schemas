@@ -49,6 +49,25 @@ public class SerializeVersion40Tests
     }
 
     [Test]
+    [Arguments("xml")]
+    [Arguments("json")]
+    public async Task V40_Canonical_IsSERE0024(string method, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(
+                Delta3Harness.ErrorOf(
+                    "serialize",
+                    XPathVersion.V40,
+                    Delta3Harness.Str("a"),
+                    Params(("method", method), ("canonical", "true"))
+                )
+            )
+            .IsEqualTo("SERE0024");
+    }
+
+    [Test]
     public async Task V40_JsonLines_ReadsTheParameter(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
