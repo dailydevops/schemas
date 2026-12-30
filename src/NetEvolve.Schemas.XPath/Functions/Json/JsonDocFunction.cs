@@ -22,26 +22,33 @@ internal sealed class JsonDocFunction : DocumentFunction
     /// <summary>Initializes a new instance of the <see cref="JsonDocFunction"/> class.</summary>
     /// <param name="withOptions"><see langword="true"/> for the two-argument form.</param>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
-    public JsonDocFunction(bool withOptions, StaticBase staticBaseUri = default)
+    /// <param name="v40"><see langword="true"/> for the XPath 4.0 form: the extra options, the permitted characters, and an empty option argument.</param>
+    public JsonDocFunction(bool withOptions, StaticBase staticBaseUri = default, bool v40 = false)
         : base(
             "json-doc",
             withOptions ? 2 : 1,
             withOptions ? 2 : 1,
             withOptions
-                ? [OptionalString, new XPathParameterType(XPathItemType.Item, Occurrence.ExactlyOne)]
+                ?
+                [
+                    OptionalString,
+                    new XPathParameterType(XPathItemType.Item, v40 ? Occurrence.ZeroOrOne : Occurrence.ExactlyOne),
+                ]
                 : [OptionalString],
             staticBaseUri,
             null
-        ) { }
+        ) => _v40 = v40;
+
+    private readonly bool _v40;
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => XPathVersionMask.V31;
+    public override XPathVersionMask Versions => _v40 ? XPathVersionMask.V40 : XPathVersionMask.V31;
 
     /// <inheritdoc />
     /// <exception cref="Errors.XPathException">The resource cannot be read as text, or the text or an option is invalid.</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var options = JsonOptions.Read(invocation.Arguments);
+        var options = JsonOptions.Read(invocation.Arguments, false, _v40);
         if (invocation.Arguments[0].IsEmpty)
         {
             return XPathEvaluationStatus.Ok;
@@ -59,7 +66,7 @@ internal sealed class JsonDocFunction : DocumentFunction
         if (
             !DocumentPool
                 .For(invocation.Context)
-                .TryGetText(resolver, reference, StaticBaseUri, absolute!, null, out var text, out var error)
+                .TryGetText(resolver, reference, StaticBaseUri, absolute!, null, false, out var text, out var error)
         )
         {
             throw DocumentErrors.Exception(error);

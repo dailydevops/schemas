@@ -27,6 +27,12 @@ URI, so nothing is read from a file system or a network.
   load is pooled too. All requests of a context count against `ValidationLimits.MaxExternalResources`.
 - The text of a resource is decoded strictly (no replacement characters) and must consist of XML characters. Without an encoding a byte order
   mark of UTF-16 decides, and UTF-8 is the default; the mark is dropped.
+- Under XPath 4.0 the second argument of the three text functions is an option map or an encoding name (the map `{ "encoding": $name }`), or
+  empty: `encoding`, `normalize-newlines` (`fn:unparsed-text` and `fn:unparsed-text-available`; `fn:unparsed-text-lines` always splits at
+  CR, LF, and CR LF), and `fallback`, which replaces each byte sequence that cannot be decoded and each character that is no XML character
+  with U+FFFD. An option of the wrong type is XPTY0004 (also for `fn:unparsed-text-available`), an unknown key is ignored, and a resource that
+  the resolver denies stays denied with options (FOUT1170, `false`). The XPath 3.1 form and lower keep the encoding string. The media type of the
+  resource and `bin:infer-encoding` are not consulted: the byte order mark and the encoding option decide, as before.
 - `fn:id` and `fn:idref` read the tree once into an index that is kept with the tree.
 
 ## Limitations

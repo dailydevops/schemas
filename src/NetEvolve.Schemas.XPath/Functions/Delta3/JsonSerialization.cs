@@ -190,6 +190,17 @@ internal static class JsonSerialization
                 return;
             }
 
+            // The QName fn:null stands for JSON null: it is the value that the null option of fn:parse-json suggests (XPath 4.0).
+            if (
+                item.TryGetQName(out var qName)
+                && qName is { Name: { LocalName: "null" } name }
+                && string.Equals(name.NamespaceName, "http://www.w3.org/2005/xpath-functions", StringComparison.Ordinal)
+            )
+            {
+                _ = _output.Append("null");
+                return;
+            }
+
             if (item.Kind is XdmItemKind.XsDouble or XdmItemKind.XsFloat)
             {
                 _ = item.TryGetDouble(out var value);

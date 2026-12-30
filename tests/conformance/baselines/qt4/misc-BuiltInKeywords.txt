@@ -135,9 +135,6 @@ misc-BuiltInKeywords/Keywords-fn-trim-space-1
 misc-BuiltInKeywords/Keywords-fn-type-of-1
 misc-BuiltInKeywords/Keywords-fn-unix-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-unparsed-binary-1
-misc-BuiltInKeywords/Keywords-fn-unparsed-text-1
-misc-BuiltInKeywords/Keywords-fn-unparsed-text-available-1
-misc-BuiltInKeywords/Keywords-fn-unparsed-text-lines-1
 misc-BuiltInKeywords/Keywords-fn-update-1
 misc-BuiltInKeywords/Keywords-fn-uri-collection-1
 misc-BuiltInKeywords/Keywords-fn-xml-to-json-1

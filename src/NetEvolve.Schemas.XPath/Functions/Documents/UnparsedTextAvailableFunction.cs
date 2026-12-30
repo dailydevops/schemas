@@ -17,15 +17,33 @@ internal class UnparsedTextAvailableFunction : TextResourceFunction
     /// <summary>Initializes a new instance of the <see cref="UnparsedTextAvailableFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
     public UnparsedTextAvailableFunction(StaticBase staticBaseUri = default)
-        : base("unparsed-text-available", staticBaseUri) { }
+        : this(false, staticBaseUri) { }
+
+    /// <summary>Initializes a new instance of the <see cref="UnparsedTextAvailableFunction"/> class.</summary>
+    /// <param name="withOptions"><see langword="true"/> for the XPath 4.0 form with an option map.</param>
+    /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
+    public UnparsedTextAvailableFunction(bool withOptions, StaticBase staticBaseUri = default)
+        : base("unparsed-text-available", staticBaseUri, withOptions) { }
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => XPathVersionMask.V30 | XPathVersionMask.V31;
+    public override XPathVersionMask Versions =>
+        TakesOptions ? XPathVersionMask.V40 : XPathVersionMask.V30 | XPathVersionMask.V31;
 
     /// <inheritdoc />
     public sealed override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var available = !invocation.Arguments[0].IsEmpty && TryLoadText(ref invocation, out _, out _);
+        if (invocation.Arguments[0].IsEmpty)
+        {
+            if (TakesOptions && invocation.Arguments.Length > 1)
+            {
+                _ = TextOptions.Read(invocation.Arguments[1], true);
+            }
+
+            invocation.Result = XdmSequence.Create(XdmItem.FromBoolean(false));
+            return XPathEvaluationStatus.Ok;
+        }
+
+        var available = TryLoadText(ref invocation, out _, out _);
         invocation.Result = XdmSequence.Create(XdmItem.FromBoolean(available));
         return XPathEvaluationStatus.Ok;
     }

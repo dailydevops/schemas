@@ -22,6 +22,15 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        // The XPath 4.0 forms come first: a 4.0 static context also matches the version mask of 3.1, and the first match wins.
+        builder.Add(new ParseJsonFunction(withOptions: false, v40: true));
+        builder.Add(new ParseJsonFunction(withOptions: true, v40: true));
+        builder.Add(new JsonDocFunction(withOptions: false, v40: true));
+        builder.Add(new JsonDocFunction(withOptions: true, v40: true));
+        builder.Add(new JsonToXmlFunction(withOptions: false, v40: true));
+        builder.Add(new JsonToXmlFunction(withOptions: true, v40: true));
+        builder.Add(new XmlToJsonFunction(withOptions: false, v40: true));
+        builder.Add(new XmlToJsonFunction(withOptions: true, v40: true));
         builder.Add(new ParseJsonFunction(withOptions: false));
         builder.Add(new ParseJsonFunction(withOptions: true));
         builder.Add(new JsonDocFunction(withOptions: false));

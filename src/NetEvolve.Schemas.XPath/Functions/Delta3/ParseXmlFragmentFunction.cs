@@ -52,7 +52,7 @@ internal sealed class ParseXmlFragmentFunction : XmlTextFunction
         string? baseUri
     ) =>
         // The encoding is detected as for fn:unparsed-text: a byte order mark, else UTF-8.
-        TextDecoding.TryDecode(content, null, out var text, out _)
+        TextDecoding.TryDecode(content, null, false, out var text, out _)
             ? Parse(text, options, baseUri)
             : throw new XmlParseException("The octets are not a well-formed external parsed entity.");
 

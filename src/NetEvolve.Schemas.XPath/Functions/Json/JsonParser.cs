@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Floating;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
@@ -56,6 +57,7 @@ internal ref struct JsonParser
     internal static XdmSequence Parse(string text, in JsonOptions options, XPathEvaluationContext context)
     {
         var parser = new JsonParser(text, in options, context, null);
+        parser.SkipByteOrderMark();
         var value = parser.ParseValue(1);
         parser.SkipWhitespace();
         return parser._position == text.Length ? value : throw Syntax();
@@ -71,9 +73,19 @@ internal ref struct JsonParser
     {
         var xml = new StringBuilder();
         var parser = new JsonParser(text, in options, context, xml);
+        parser.SkipByteOrderMark();
         _ = parser.ParseValue(1);
         parser.SkipWhitespace();
         return parser._position == text.Length ? xml.ToString() : throw Syntax();
+    }
+
+    // XPath 4.0: a byte order mark at the start of the text is skipped.
+    private void SkipByteOrderMark()
+    {
+        if (_options.V40 && _text.Length > 0 && _text[0] == '\uFEFF')
+        {
+            _position = 1;
+        }
     }
 
     // The opening tag of an element of the XML representation: the name, the namespace on the root, and the pending key.
@@ -169,7 +181,7 @@ internal ref struct JsonParser
                 return Leaf("boolean", "false", XdmSequence.Create(XdmItem.FromBoolean(false)));
             case 'n':
                 Expect("null");
-                return Leaf("null", null, XdmSequence.Empty);
+                return Leaf("null", null, _options.V40 ? _options.NullValue : XdmSequence.Empty);
             default:
                 return ParseNumber();
         }
@@ -370,6 +382,16 @@ internal ref struct JsonParser
         }
 
         var literal = _text.AsSpan(start, _position - start);
+        if (_options.V40 && _xml is not null)
+        {
+            return Leaf("number", NumberContent(literal.ToString()), XdmSequence.Empty);
+        }
+
+        if (_options.V40 && _xml is null && _options.NumberFormat != JsonNumberFormat.Double)
+        {
+            return XdmSequence.Create(NumberOf(literal.ToString()));
+        }
+
         // The literal is valid JSON, so it parses; an overflow gives the infinity of its sign.
         var value = XsdFloatingPoint.ParseDouble(literal, XsdVersion.V10).Value;
 
@@ -378,6 +400,72 @@ internal ref struct JsonParser
             _xml is null ? null : NumberText.FormatFloating(value, single: false),
             XdmSequence.Create(XdmItem.FromDouble(value))
         );
+    }
+
+    // The number-format option of XPath 4.0: a literal without an exponent is a decimal (an integer when it has no fractional part) for
+    // the formats decimal and adaptive; with an exponent it is a double for adaptive, and the decimal of that double for decimal.
+    private XdmItem NumberOf(string literal)
+    {
+        var table = CastingCatalog.Default.Table;
+        var hasExponent = literal.AsSpan().IndexOfAny('e', 'E') >= 0;
+        if (hasExponent && _options.NumberFormat == JsonNumberFormat.Adaptive)
+        {
+            return XdmItem.FromDouble(XsdFloatingPoint.ParseDouble(literal, XsdVersion.V10).Value);
+        }
+
+        var source = XdmItem.FromString(literal);
+        if (hasExponent)
+        {
+            var scientific = XdmItem.FromDouble(XsdFloatingPoint.ParseDouble(literal, XsdVersion.V10).Value);
+            var status = table.TryCast(in scientific, XdmTypeId.XsDecimal, out source);
+            if (status != CastStatus.Ok)
+            {
+                throw XPathErrors.Exception(status.ToErrorCode());
+            }
+        }
+
+        var decimalStatus = table.TryCast(in source, XdmTypeId.XsDecimal, out var number);
+        if (decimalStatus != CastStatus.Ok)
+        {
+            throw XPathErrors.Exception(decimalStatus.ToErrorCode());
+        }
+
+        // The canonical form of a decimal has a decimal point only when there is a fractional part.
+        var canonical =
+            table.TryCast(in number, XdmTypeId.XsString, out var text) == CastStatus.Ok
+            && text.TryGetString(out var canonicalText)
+            && canonicalText!.AsSpan().IndexOf('.') < 0
+                ? canonicalText
+                : null;
+        if (canonical is not null)
+        {
+            var integerSource = XdmItem.FromString(canonical);
+            if (table.TryCast(in integerSource, XdmTypeId.XsInteger, out var integer) == CastStatus.Ok)
+            {
+                return integer;
+            }
+        }
+
+        return number;
+    }
+
+    // XPath 4.0: the number element keeps the lexical form of the input, or the string value of what the number-parser function returns for it.
+    private string NumberContent(string literal)
+    {
+        if (_options.NumberParser is not { } function)
+        {
+            return literal;
+        }
+
+        var result = function.Invoke(_context, [XdmSequence.Create(XdmItem.FromUntypedAtomic(literal))]);
+        return result.Count switch
+        {
+            0 => string.Empty,
+            1 when !result[0].TryGetNode(out _) && result[0].Kind != XdmItemKind.Function => StringFunction.OfAtomic(
+                result[0]
+            ),
+            _ => throw XPathErrors.Exception(XPathErrorCodes.XPTY0004),
+        };
     }
 
     private void RequireDigits()
@@ -423,6 +511,10 @@ internal ref struct JsonParser
             {
                 throw Syntax();
             }
+            else if (_options.V40)
+            {
+                AppendRaw(builder, c);
+            }
             else
             {
                 _ = builder.Append(c);
@@ -439,6 +531,12 @@ internal ref struct JsonParser
 
         var start = _position - 1;
         var e = _text[_position++];
+        if (_options.V40)
+        {
+            ParseEscape40(builder, start, e);
+            return;
+        }
+
         if (e == 'u')
         {
             ParseUnicodeEscape(builder, start);
@@ -457,6 +555,91 @@ internal ref struct JsonParser
         };
         _ = _options.Escape ? builder.Append('\\').Append(e) : builder.Append(decoded);
     }
+
+    // XPath 4.0: the escape sequence is resolved to a code point first; the permitted characters and the escape option then decide the form.
+    private void ParseEscape40(StringBuilder builder, int start, char e)
+    {
+        int codePoint;
+        if (e == 'u')
+        {
+            codePoint = ReadHex4();
+            if (
+                char.IsHighSurrogate((char)codePoint)
+                && _position + 1 < _text.Length
+                && _text[_position] == '\\'
+                && _text[_position + 1] == 'u'
+                && TryPeekHex4(_position + 2, out var low)
+                && char.IsLowSurrogate((char)low)
+            )
+            {
+                _position += 6;
+                codePoint = char.ConvertToUtf32((char)codePoint, (char)low);
+            }
+        }
+        else
+        {
+            codePoint = e switch
+            {
+                '"' or '\\' or '/' => e,
+                'b' => '\b',
+                'f' => '\f',
+                'n' => '\n',
+                'r' => '\r',
+                't' => '\t',
+                _ => _options.Liberal ? e : throw Syntax(),
+            };
+        }
+
+        Append40(builder, codePoint, _text.Substring(start, _position - start));
+    }
+
+    private void AppendRaw(StringBuilder builder, char c)
+    {
+        var codePoint = c;
+        var written = string.Empty;
+        if (char.IsHighSurrogate(c) && _position < _text.Length && char.IsLowSurrogate(_text[_position]))
+        {
+            _ = builder.Append(c).Append(_text[_position++]);
+            return;
+        }
+
+        if (char.IsSurrogate(c) || c is '\uFFFE' or '\uFFFF' || c == '\0')
+        {
+            written = "\\u" + ((int)codePoint).ToString("X4", CultureInfo.InvariantCulture);
+        }
+
+        Append40(builder, codePoint, written);
+    }
+
+    private void Append40(StringBuilder builder, int codePoint, string written)
+    {
+        if (codePoint == 0 || codePoint is >= 0xD800 and <= 0xDFFF or 0xFFFE or 0xFFFF)
+        {
+            _ = _options.Escape ? builder.Append(EscapeForm(codePoint)) : builder.Append(Fallback(written));
+            return;
+        }
+
+        if (_options.Escape && (codePoint < 0x20 || codePoint is >= 0x7F and <= 0x9F || codePoint == '\\'))
+        {
+            _ = builder.Append(EscapeForm(codePoint));
+            return;
+        }
+
+        _ = codePoint < 0x10000 ? builder.Append((char)codePoint) : builder.Append(char.ConvertFromUtf32(codePoint));
+    }
+
+    // The two-character escape sequence where one exists, the six-character one with upper-case digits otherwise.
+    private static string EscapeForm(int codePoint) =>
+        codePoint switch
+        {
+            '\\' => "\\\\",
+            '\b' => "\\b",
+            '\f' => "\\f",
+            '\n' => "\\n",
+            '\r' => "\\r",
+            '\t' => "\\t",
+            _ => "\\u" + codePoint.ToString("X4", CultureInfo.InvariantCulture),
+        };
 
     private void ParseUnicodeEscape(StringBuilder builder, int start)
     {
@@ -504,6 +687,14 @@ internal ref struct JsonParser
         }
 
         var result = function.Invoke(_context, [XdmSequence.Create(XdmItem.FromString(escape))]);
+        if (_options.V40)
+        {
+            // XPath 4.0: the result is an atomic item, and its string value goes into the result.
+            return result.Count == 1 && !result[0].TryGetNode(out _) && result[0].Kind != XdmItemKind.Function
+                ? StringFunction.OfAtomic(result[0])
+                : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
         return result.Count == 1 && result[0].TryGetString(out var text)
             ? text!
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);

@@ -5,7 +5,11 @@ using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>The options of <c>fn:parse-json</c> and <c>fn:json-doc</c> (Functions and Operators 3.1, 17.4.1), read from the option map.</summary>
-/// <remarks>Limitation: keys other than the four of the specification are ignored, as the specification allows.</remarks>
+/// <remarks>
+/// Limitation: keys other than those of the specification are ignored, as the specification allows. Under XPath 4.0 the options
+/// <c>number-format</c>, <c>retain-order</c>, and the option for the value of JSON null are read too, an empty option argument counts as the empty map, and a
+/// <c>fallback</c> together with <c>escape</c> is FOJS0005; <c>retain-order</c> is checked and has no effect because a map keeps the order of its entries.
+/// </remarks>
 internal readonly struct JsonOptions
 {
     /// <summary>Initializes a new instance of the <see cref="JsonOptions"/> struct.</summary>
@@ -13,13 +17,42 @@ internal readonly struct JsonOptions
     /// <param name="duplicates">What happens to a key that an object repeats.</param>
     /// <param name="escape">Whether escape sequences stay as written.</param>
     /// <param name="fallback">The function that replaces an invalid escape sequence, <see langword="null"/> for U+FFFD.</param>
-    private JsonOptions(bool liberal, JsonDuplicates duplicates, bool escape, XdmFunction? fallback)
+    /// <param name="v40">Whether the XPath 4.0 rules apply.</param>
+    /// <param name="nullValue">The value of JSON null under XPath 4.0.</param>
+    /// <param name="numberFormat">The type of a JSON number under XPath 4.0.</param>
+    /// <param name="numberParser">The function that converts the lexical form of a number under XPath 4.0, <see langword="null"/> to keep it.</param>
+    private JsonOptions(
+        bool liberal,
+        JsonDuplicates duplicates,
+        bool escape,
+        XdmFunction? fallback,
+        bool v40 = false,
+        XdmSequence nullValue = default,
+        JsonNumberFormat numberFormat = JsonNumberFormat.Double,
+        XdmFunction? numberParser = null
+    )
     {
         Liberal = liberal;
         Duplicates = duplicates;
         Escape = escape;
         Fallback = fallback;
+        V40 = v40;
+        NullValue = nullValue;
+        NumberFormat = numberFormat;
+        NumberParser = numberParser;
     }
+
+    /// <summary>Gets the function that converts the lexical form of a number for <c>fn:json-to-xml</c> under XPath 4.0, <see langword="null"/> to keep it.</summary>
+    internal XdmFunction? NumberParser { get; }
+
+    /// <summary>Gets a value indicating whether the XPath 4.0 rules apply: the permitted characters, the escape form, the null value, and the number format.</summary>
+    internal bool V40 { get; }
+
+    /// <summary>Gets the value of JSON null under XPath 4.0; the empty sequence by default.</summary>
+    internal XdmSequence NullValue { get; }
+
+    /// <summary>Gets the type of a JSON number under XPath 4.0.</summary>
+    internal JsonNumberFormat NumberFormat { get; }
 
     /// <summary>Gets a value indicating whether the parser accepts trailing commas, raw control characters, unknown escapes, and leading zeros.</summary>
     internal bool Liberal { get; }
@@ -38,11 +71,22 @@ internal readonly struct JsonOptions
     /// <param name="toXml"><see langword="true"/> for <c>fn:json-to-xml</c>: <c>retain</c> is allowed and the default, <c>use-last</c> is not, and <c>validate</c> is read.</param>
     /// <returns>The options.</returns>
     /// <exception cref="XPathException">An option has the wrong type (XPTY0004) or a value that is not allowed (FOJS0005).</exception>
-    internal static JsonOptions Read(System.ReadOnlySpan<XdmSequence> arguments, bool toXml = false)
+    /// <param name="v40"><see langword="true"/> for the XPath 4.0 form of the function.</param>
+    internal static JsonOptions Read(System.ReadOnlySpan<XdmSequence> arguments, bool toXml = false, bool v40 = false)
     {
-        if (arguments.Length < 2)
+        if (arguments.Length < 2 || (v40 && arguments[1].IsEmpty))
         {
-            return toXml ? new JsonOptions(false, JsonDuplicates.Retain, false, null) : default;
+            return v40
+                    ? new JsonOptions(
+                        false,
+                        toXml ? JsonDuplicates.Retain : JsonDuplicates.UseFirst,
+                        false,
+                        null,
+                        true,
+                        XdmSequence.Empty
+                    )
+                : toXml ? new JsonOptions(false, JsonDuplicates.Retain, false, null)
+                : default;
         }
 
         if (!XdmMap.TryRead(arguments[1], out var map))
@@ -54,6 +98,8 @@ internal readonly struct JsonOptions
         var escape = false;
         var duplicates = toXml ? JsonDuplicates.Retain : JsonDuplicates.UseFirst;
         XdmFunction? fallback = null;
+        var nullValue = XdmSequence.Empty;
+        var numberFormat = JsonNumberFormat.Double;
         if (map!.TryGet(XdmItem.FromString("liberal"), out var value))
         {
             liberal = Flag(value);
@@ -81,7 +127,7 @@ internal readonly struct JsonOptions
             throw XPathErrors.Exception(XPathErrorCodes.FOJS0004);
         }
 
-        if (map.TryGet(XdmItem.FromString("fallback"), out value))
+        if (map.TryGet(XdmItem.FromString("fallback"), out value) && !(v40 && value.IsEmpty))
         {
             fallback =
                 value.Count == 1 && value[0].TryGetFunction(out var function) && function!.Arity == 1
@@ -89,7 +135,47 @@ internal readonly struct JsonOptions
                     : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        return new JsonOptions(liberal, duplicates, escape, fallback);
+        if (!v40)
+        {
+            return new JsonOptions(liberal, duplicates, escape, fallback);
+        }
+
+        if (fallback is not null && escape)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FOJS0005);
+        }
+
+        if (map.TryGet(XdmItem.FromString("retain-order"), out value))
+        {
+            _ = Flag(value);
+        }
+
+        if (!toXml && map.TryGet(XdmItem.FromString("null"), out value))
+        {
+            nullValue = value.Count <= 1 ? value : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        if (!toXml && map.TryGet(XdmItem.FromString("number-format"), out value))
+        {
+            numberFormat = Text(value) switch
+            {
+                "double" => JsonNumberFormat.Double,
+                "decimal" => JsonNumberFormat.Decimal,
+                "adaptive" => JsonNumberFormat.Adaptive,
+                _ => throw XPathErrors.Exception(XPathErrorCodes.XPTY0004),
+            };
+        }
+
+        XdmFunction? numberParser = null;
+        if (toXml && map.TryGet(XdmItem.FromString("number-parser"), out value) && !value.IsEmpty)
+        {
+            numberParser =
+                value.Count == 1 && value[0].TryGetFunction(out var parser) && parser!.Arity == 1
+                    ? parser
+                    : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        return new JsonOptions(liberal, duplicates, escape, fallback, true, nullValue, numberFormat, numberParser);
     }
 
     private static bool Flag(in XdmSequence value) =>
