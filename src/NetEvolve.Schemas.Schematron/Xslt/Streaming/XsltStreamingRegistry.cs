@@ -1,11 +1,13 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Streaming;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -18,6 +20,81 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool strict) : IXsltInstructionRegistry
 {
+    // The modes that streamed source documents apply, checked when every mode is known.
+    private readonly List<(string Mode, DocumentLocation Location)> _appliedModes = [];
+
+    /// <summary>
+    /// Under strict streaming, reports XTSE3430 for a mode that is applied to streamed nodes without being streamable, and for a
+    /// template rule of a streamable mode that is not guaranteed to be streamable.
+    /// </summary>
+    internal bool CheckModes(XsltTemplateTable table, IProblemSink problems)
+    {
+        if (!strict)
+        {
+            return true;
+        }
+
+        var ok = true;
+        foreach (var (mode, location) in _appliedModes)
+        {
+            if (!table.ModeOf(mode).Streamable)
+            {
+                Report($"the mode '{mode}' is not streamable", location);
+            }
+        }
+
+        foreach (var rule in table.Rules)
+        {
+            var template = rule.Template;
+            if (!InStreamableMode(table, template))
+            {
+                continue;
+            }
+
+            if (template.NotStreamableReason is { } reason)
+            {
+                Report(reason, template.Location);
+                continue;
+            }
+
+            foreach (var mode in template.AppliedModes)
+            {
+                if (!table.ModeOf(mode, template.Owner).Streamable)
+                {
+                    Report($"the mode '{mode}' is not streamable", template.Location);
+                }
+            }
+        }
+
+        return ok;
+
+        void Report(string reason, DocumentLocation location)
+        {
+            ok = false;
+            problems.Add(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.XsltUnsupported,
+                    $"The construct is declared streamable, but it is not guaranteed to be streamable: {reason}.",
+                    location,
+                    "XTSE3430"
+                )
+            );
+        }
+    }
+
+    private static bool InStreamableMode(XsltTemplateTable table, XsltTemplateComponent template)
+    {
+        foreach (var mode in template.Modes ?? [XsltModes.Default])
+        {
+            if (mode == XsltModes.All ? table.HasStreamableMode : table.ModeOf(mode, template.Owner).Streamable)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public XsltElementClass Classify(in XPathQName name, XsltPosition where, out IXsltInstruction instruction)
     {
         var result = inner.Classify(in name, where, out instruction);
@@ -55,7 +132,7 @@ internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool
     private IXsltInstruction Wrap(IXsltInstruction instruction) =>
         string.Equals(instruction.Name.NamespaceName, XsltInstructionRegistry.Namespace, StringComparison.Ordinal)
         && (
-            instruction.Name.LocalName is "source-document"
+            instruction.Name.LocalName is "source-document" or "template"
             || (strict && instruction.Name.LocalName is "accumulator" or "merge")
         )
             ? new Checked(instruction, this)
@@ -73,7 +150,7 @@ internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool
         public bool TryCompile(XsltCompileContext context, out XsltExecutable executable, out SchematronProblem problem)
         {
             var streamable = context.Binding is { } binding && QueryBindingNames.IsXslt3OrLater(binding.Name);
-            var ok = !streamable || !registry.Strict || Check(context);
+            var ok = !streamable || !registry.Strict || instruction.Name.LocalName is "template" || Check(context);
 
             // The instruction compiles also after a failed check, so its own problems are reported too.
             ok = instruction.TryCompile(context, out executable, out problem) && ok;
@@ -82,7 +159,21 @@ internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool
                 executable = StreamedSourcePlan.Apply(context, executable, registry.IsInstruction);
             }
 
+            if (ok && streamable && executable is XsltTemplateDeclaration declaration)
+            {
+                Analyze(context.Element, declaration.Component);
+            }
+
             return ok;
+        }
+
+        // Whether the mode of the template is streamable is not known here, so every template is analyzed.
+        private void Analyze(XPathNode element, XsltTemplateComponent template)
+        {
+            var analyzer = new StreamabilityInstructionAnalyzer(registry.IsInstruction);
+            var analysis = analyzer.AnalyzeTemplate(element);
+            template.NotStreamableReason = analysis.IsStreamable ? null : analysis.Reason;
+            template.AppliedModes = analyzer.AppliedModes;
         }
 
         private bool Check(XsltCompileContext context)
@@ -92,11 +183,18 @@ internal sealed class XsltStreamingRegistry(IXsltInstructionRegistry inner, bool
             switch (instruction.Name.LocalName)
             {
                 case "source-document":
-                    return !IsStreamable(element)
-                        || (
-                            Report(context, element, analyzer.AnalyzeBody(element, StreamPosture.Striding))
-                            && CheckAccumulators(context)
-                        );
+                    if (!IsStreamable(element))
+                    {
+                        return true;
+                    }
+
+                    var body = analyzer.AnalyzeBody(element, StreamPosture.Striding);
+                    foreach (var mode in analyzer.AppliedModes)
+                    {
+                        registry._appliedModes.Add((mode, XsltElementResolver.LocationOf(element, null)));
+                    }
+
+                    return Report(context, element, body) && CheckAccumulators(context);
                 case "accumulator":
                     return !IsStreamable(element) || Report(context, element, analyzer.AnalyzeAccumulator(element));
                 default:

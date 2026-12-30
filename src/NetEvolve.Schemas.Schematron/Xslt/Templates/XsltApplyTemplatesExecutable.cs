@@ -5,13 +5,15 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming;
+using NetEvolve.Schemas.Schematron.Xslt.Streaming.Interop;
 
 /// <summary>
 /// A compiled <c>xsl:apply-templates</c> (XSLT 2.0 section 6.4): it evaluates <see langword="select"/> in the focus of the caller into a
 /// bounded buffer, sorts it when sort keys are present, evaluates the <c>xsl:with-param</c> values once in the same focus, and hands
 /// the items in order to the template caller of the run, which chooses a template per node and runs it into the same sink.
 /// </summary>
-internal sealed class XsltApplyTemplatesExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
+internal sealed class XsltApplyTemplatesExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots, IXsltStreamedLoop
 {
     private readonly QueryExpression _select;
     private readonly XsltSortKey[] _keys;
@@ -66,6 +68,57 @@ internal sealed class XsltApplyTemplatesExecutable : XsltExecutable, IXsltSlotRe
 
     /// <inheritdoc />
     public int SlotEnd { get; }
+
+    /// <summary>Whether the mode of the instruction can be applied to a streamed document.</summary>
+    internal bool IsStreamed(XsltFrame frame) =>
+        frame.Run is IXsltFunctionRun { FunctionCalls: XsltFunctionHost { Templates: { } caller } }
+        && caller.Table.IsStreamed(_mode);
+
+    /// <summary>Gets or sets a value indicating whether the select is <c>child::node()</c> of a streamed document node.</summary>
+    internal bool AppliesToChildren { get; set; }
+
+    // A streamed source has no sort keys, parameters, or separator.
+    /// <inheritdoc />
+    public QueryStatus TryExecuteStreamed(XsltFrame frame, ISequenceSink sink, StreamedDocumentReader document)
+    {
+        var caller = ((XsltFunctionHost)((IXsltFunctionRun)frame.Run).FunctionCalls!).Templates!;
+        if (AppliesToChildren)
+        {
+            if (!document.TryTakeWhole(out var whole))
+            {
+                return caller.TryApplyStreamed(frame, sink, document, _location, _mode);
+            }
+
+            var outer = frame.Focus;
+            frame.Focus = whole;
+            try
+            {
+                return TryExecute(frame, sink);
+            }
+            finally
+            {
+                frame.Focus = outer;
+            }
+        }
+
+        var position = 0;
+        while (document.MoveNext(out var burst))
+        {
+            using var items = new ItemBuffer(frame.MaxSequenceLength);
+            if (
+                frame.Run.TryEvaluate(_select, burst, items) == QueryStatus.Problem
+                || caller.TryApply(frame, sink, items, null, [], _location, _mode, null, position)
+                    == QueryStatus.Problem
+            )
+            {
+                return QueryStatus.Problem;
+            }
+
+            position += items.Count;
+        }
+
+        return document.Failed ? QueryStatus.Problem : QueryStatus.Ok;
+    }
 
     /// <inheritdoc />
     internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)

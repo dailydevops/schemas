@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Streaming.Interop;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
@@ -35,7 +36,11 @@ internal sealed class XsltStreamedSourceExecutable(
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
 
-        if (frame.Run is not IXsltStreamingRun run || !TryResolve(frame, out var absolute))
+        if (
+            frame.Run is not IXsltStreamingRun run
+            || (instruction is XsltApplyTemplatesExecutable apply && !apply.IsStreamed(frame))
+            || !TryResolve(frame, out var absolute)
+        )
         {
             return tree.TryExecute(frame, sink);
         }

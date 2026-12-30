@@ -488,7 +488,7 @@ public class StreamedSourceTests
         await Assert.That(messages).Contains("larger than 10000 bytes");
     }
 
-    private sealed class UnseekableResolver(byte[] content) : IResourceResolver
+    internal sealed class UnseekableResolver(byte[] content) : IResourceResolver
     {
 #pragma warning disable CA2000 // The result owns the stream.
         public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken) =>
@@ -501,7 +501,7 @@ public class StreamedSourceTests
         ) => new(Resolve(in request, cancellationToken));
     }
 
-    private sealed class Unseekable(byte[] content) : MemoryStream(content)
+    internal sealed class Unseekable(byte[] content) : MemoryStream(content)
     {
         public override bool CanSeek => false;
     }

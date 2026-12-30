@@ -29,6 +29,7 @@ internal sealed class XsltModeComponent
     private readonly bool? _warnOnNoMatch;
     private readonly bool? _warnOnMultiple;
     private readonly bool? _copyNamespaces;
+    private readonly bool? _streamable;
 
     internal XsltModeComponent(
         string key,
@@ -38,7 +39,8 @@ internal sealed class XsltModeComponent
         bool? warnOnMultiple,
         DocumentLocation location,
         XsltSequenceType? resultType = null,
-        bool? copyNamespaces = null
+        bool? copyNamespaces = null,
+        bool? streamable = null
     )
     {
         ArgumentNullException.ThrowIfNull(key);
@@ -51,6 +53,7 @@ internal sealed class XsltModeComponent
         Location = location;
         ResultType = resultType;
         _copyNamespaces = copyNamespaces;
+        _streamable = streamable;
     }
 
     /// <summary>Gets the key of the mode: <see cref="XsltModes.Default"/> or the expanded name.</summary>
@@ -74,6 +77,9 @@ internal sealed class XsltModeComponent
     /// <summary>Gets a value indicating whether the copies of the built-in rules keep the namespace nodes of their source (XSLT 4.0 draft); the default is <see langword="true"/>.</summary>
     internal bool CopyNamespaces => _copyNamespaces ?? true;
 
+    /// <summary>Gets a value indicating whether the mode is declared <c>streamable</c> (#2509).</summary>
+    internal bool Streamable => _streamable ?? false;
+
     /// <summary>Gets the location of the <c>xsl:mode</c> element.</summary>
     internal DocumentLocation Location { get; }
 
@@ -89,6 +95,7 @@ internal sealed class XsltModeComponent
             && Same(_warnOnNoMatch, other._warnOnNoMatch)
             && Same(_warnOnMultiple, other._warnOnMultiple)
             && Same(_copyNamespaces, other._copyNamespaces)
+            && Same(_streamable, other._streamable)
             && (
                 ResultType is null
                 || other.ResultType is null
@@ -111,7 +118,8 @@ internal sealed class XsltModeComponent
             top._warnOnMultiple ?? _warnOnMultiple,
             top.Location,
             top.ResultType ?? ResultType,
-            top._copyNamespaces ?? _copyNamespaces
+            top._copyNamespaces ?? _copyNamespaces,
+            top._streamable ?? _streamable
         );
     }
 

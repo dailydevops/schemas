@@ -7,13 +7,14 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// Decides at compile time whether an <c>xsl:source-document</c> is streamed: its constructor is guaranteed streamable and consists of
-/// one <c>xsl:for-each</c>, <c>xsl:iterate</c>, or <c>xsl:copy-of</c> whose select walks child elements by name, or one
+/// one <c>xsl:apply-templates</c>, <c>xsl:for-each</c>, <c>xsl:iterate</c>, or <c>xsl:copy-of</c> whose select walks child elements by name, or one
 /// <c>xsl:sequence</c> or <c>xsl:value-of</c> that folds such a selection (<see cref="XsltStreamedFoldExecutable"/>). Everything
 /// else keeps the tree evaluation.
 /// </summary>
@@ -104,6 +105,11 @@ internal static class StreamedSourcePlan
     )
     {
         depth = 0;
+        if (single is XsltApplyTemplatesExecutable apply)
+        {
+            return TryPlanApply(apply, child, out depth) ? apply : null;
+        }
+
         var isLoop = single switch
         {
             XsltForEachExecutable => XsltElementReader.IsXslt(child.Node, "for-each"),
@@ -122,6 +128,46 @@ internal static class StreamedSourcePlan
             && StreamabilityAnalyzer.TryGetBurstDepth(select, out depth)
             ? single
             : null;
+    }
+
+    // xsl:apply-templates without parameters and sort keys, over the children of the document node or over child elements by name.
+    // Whether its mode is streamable is known at run time only.
+    private static bool TryPlanApply(XsltApplyTemplatesExecutable apply, XPathNode child, out int depth)
+    {
+        depth = 1;
+        if (
+            !XsltElementReader.IsXslt(child.Node, "apply-templates")
+            || HasElementChild(child)
+            || (XsltElementReader.TryGetAttribute(child, "mode", out var mode) && mode.Trim() == XsltModes.Current)
+            || XsltElementReader.TryGetAttribute(child, "separator", out _)
+        )
+        {
+            return false;
+        }
+
+        if (
+            !XsltElementReader.TryGetAttribute(child, "select", out var select)
+            || select.Trim() is "node()" or "child::node()"
+        )
+        {
+            apply.AppliesToChildren = true;
+            return true;
+        }
+
+        return StreamabilityAnalyzer.TryGetBurstDepth(select, out depth);
+    }
+
+    private static bool HasElementChild(XPathNode element)
+    {
+        for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Element)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool TryGetOnlyChild(XPathNode element, out XPathNode only)

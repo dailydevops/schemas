@@ -6,7 +6,7 @@ public enum SchematronStreamingMode
     /// <summary><c>streamable</c> is ignored.</summary>
     Off = 0,
 
-    /// <summary>What is guaranteed to be streamable is streamed, the rest is evaluated on a tree. Streamed is an <c>xsl:source-document</c> that consists of one <c>xsl:for-each</c>, <c>xsl:iterate</c>, or <c>xsl:copy-of</c> whose select walks child elements by name.</summary>
+    /// <summary>What is guaranteed to be streamable is streamed, the rest is evaluated on a tree. Streamed is an <c>xsl:source-document</c> that consists of one <c>xsl:apply-templates</c> in a streamable mode, or one <c>xsl:for-each</c>, <c>xsl:iterate</c>, or <c>xsl:copy-of</c> whose select walks child elements by name.</summary>
     Fallback = 1,
 
     /// <summary>

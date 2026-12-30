@@ -10,6 +10,7 @@ using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
@@ -70,22 +71,56 @@ internal sealed class StreamedDocumentReader : IDisposable
     /// <summary>Gets a value indicating whether the document failed; the frame holds the problem.</summary>
     internal bool Failed { get; private set; }
 
+    /// <summary>
+    /// Reads the whole document and applies the rules to the children of the document node, and through the built-in rules to their
+    /// descendants. A node that needs its subtree is materialized; the others are seen with their ancestors and start tag only.
+    /// </summary>
+    /// <param name="rules">The template rules.</param>
+    /// <param name="sink">The sink that receives the result.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> when the document or a rule failed.</returns>
+    internal QueryStatus TryDispatch(IXsltStreamedRules rules, ISequenceSink sink)
+    {
+        EnsureOpen();
+        if (Failed)
+        {
+            return QueryStatus.Problem;
+        }
+
+        try
+        {
+            var status = TryReadChildren(rules, sink, 0, 0);
+            return status == QueryStatus.Ok && _limited!.IsExceeded && !TooLarge() ? QueryStatus.Problem : status;
+        }
+        catch (XmlException error)
+        {
+            _ = _limited!.IsExceeded ? TooLarge() : NotAvailable(error.Message);
+            return QueryStatus.Problem;
+        }
+    }
+
+    /// <summary>Gets the document node of an XML 1.1 document, which is loaded as a whole tree instead of being streamed.</summary>
+    /// <param name="focus">The focus on the document node.</param>
+    internal bool TryTakeWhole(out QueryFocus focus)
+    {
+        EnsureOpen();
+        focus = default;
+        if (_whole is not { } whole)
+        {
+            return false;
+        }
+
+        _whole = null;
+        focus = new QueryFocus(Root(whole), 1, 1);
+        return true;
+    }
+
     /// <summary>Reads up to the next burst.</summary>
     /// <param name="burst">The focus on the document node of the burst.</param>
     /// <returns><see langword="false"/> at the end of the document and after a failure.</returns>
     internal bool MoveNext(out QueryFocus burst)
     {
-        burst = default;
-        if (!_opened)
+        if (TryTakeWhole(out burst))
         {
-            _opened = true;
-            _ = Open();
-        }
-
-        if (_whole is { } whole)
-        {
-            _whole = null;
-            burst = new QueryFocus(Root(whole), 1, 1);
             return true;
         }
 
@@ -100,18 +135,12 @@ internal sealed class StreamedDocumentReader : IDisposable
             {
                 var type = _reader!.NodeType;
                 var level = _reader.Depth;
-                if (
-                    type
-                    is XmlNodeType.Text
-                        or XmlNodeType.CDATA
-                        or XmlNodeType.Whitespace
-                        or XmlNodeType.SignificantWhitespace
-                )
+                if (IsText(type))
                 {
                     // Adjacent text is one node. Outside the document element there is only white space, which is no node.
                     if (level > 0 && _accumulators is { Tracks: true })
                     {
-                        _text.Add((_reader.Value, type == XmlNodeType.CDATA ? XmlTextKind.CData : XmlTextKind.Text));
+                        AddText(type);
                     }
 
                     continue;
@@ -159,6 +188,178 @@ internal sealed class StreamedDocumentReader : IDisposable
         _limited?.Dispose();
         _resource.Dispose();
         _builder.Dispose();
+    }
+
+    private void EnsureOpen()
+    {
+        if (!_opened)
+        {
+            _opened = true;
+            _ = Open();
+        }
+    }
+
+    private static bool IsText(XmlNodeType type) =>
+        type is XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace;
+
+    private void AddText(XmlNodeType type) =>
+        _text.Add((_reader!.Value, type == XmlNodeType.CDATA ? XmlTextKind.CData : XmlTextKind.Text));
+
+    // The nodes at one level up to the end of their parent. Without rules they are only given to the accumulators.
+    private QueryStatus TryReadChildren(IXsltStreamedRules? rules, ISequenceSink sink, int level, int position)
+    {
+        var tracks = _accumulators is { Tracks: true };
+        while (Read())
+        {
+            var type = _reader!.NodeType;
+            if (IsText(type))
+            {
+                // Adjacent text is one node. Outside the document element there is only white space, which is no node.
+                if (level > 0 && (rules is not null || tracks))
+                {
+                    AddText(type);
+                }
+
+                continue;
+            }
+
+            if (_text.Count > 0 && TryLeaf(rules, sink, level, XmlNodeType.Text, ref position) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+
+            var status = type switch
+            {
+                XmlNodeType.Element => TryElement(rules, sink, level, ref position),
+                XmlNodeType.Comment or XmlNodeType.ProcessingInstruction => TryLeaf(
+                    rules,
+                    sink,
+                    level,
+                    type,
+                    ref position
+                ),
+                _ => QueryStatus.Ok,
+            };
+            if (status == QueryStatus.Problem || type == XmlNodeType.EndElement)
+            {
+                return status;
+            }
+        }
+
+        return Failed ? QueryStatus.Problem : QueryStatus.Ok;
+    }
+
+    private QueryStatus TryElement(IXsltStreamedRules? rules, ISequenceSink sink, int level, ref int position)
+    {
+        var empty = _reader!.IsEmptyElement;
+        _spine.RemoveRange(level, _spine.Count - level);
+        _spine.Add(Tag.Read(_reader));
+        var tracks = _accumulators is { Tracks: true };
+        var node = default(XPathNode);
+        var rule = default(XsltMatchRule?);
+        if (rules is not null)
+        {
+            node = Descend(Spine(level + 1), level + 1);
+            if (rules.TryChoose(in node, out rule, out var subtree) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+
+            if (subtree)
+            {
+                var tree = Materialize();
+                if (tree is null)
+                {
+                    return QueryStatus.Problem;
+                }
+
+                var root = Root(tree);
+                if (_accumulators is not null && !Update(_accumulators.Burst(root, level)))
+                {
+                    return QueryStatus.Problem;
+                }
+
+                return rules.TryRun(Descend(root, level + 1), ++position, rule, sink, null);
+            }
+        }
+
+        if (tracks && !Update(_accumulators!.Enter(Spine(level + 1), level)))
+        {
+            return QueryStatus.Problem;
+        }
+
+        var read = empty;
+        if (rules is not null)
+        {
+            QueryStatus Children(int preceding, ISequenceSink output)
+            {
+                if (read)
+                {
+                    return QueryStatus.Ok;
+                }
+
+                read = true;
+                return TryReadChildren(rules, output, level + 1, preceding);
+            }
+
+            if (rules.TryRun(in node, ++position, rule, sink, Children) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+        }
+
+        // A rule that does not go into the element (on-no-match="deep-skip") leaves its content to be read.
+        if (!read && TryReadChildren(null, sink, level + 1, 0) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        return !tracks || Update(_accumulators!.Leave(Spine(level + 1), level)) ? QueryStatus.Ok : QueryStatus.Problem;
+    }
+
+    // A text, comment, or processing instruction inside the open elements.
+    private QueryStatus TryLeaf(
+        IXsltStreamedRules? rules,
+        ISequenceSink sink,
+        int level,
+        XmlNodeType type,
+        ref int position
+    )
+    {
+        var root = Spine(level, type);
+        // xsl:strip-space may have removed the node.
+        var node = Descend(root, level).FirstChild();
+        var rule = default(XsltMatchRule?);
+        var matches = rules is not null && !node.IsEmpty();
+        if (matches && rules!.TryChoose(in node, out rule, out _) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        if (_accumulators is not null)
+        {
+            // A matched node gets the values that the accumulator functions read in its template.
+            var status =
+                rule is not null ? _accumulators.Burst(root, level)
+                : _accumulators.Tracks ? _accumulators.Leaf(root, level)
+                : QueryStatus.Ok;
+            if (!Update(status))
+            {
+                return QueryStatus.Problem;
+            }
+        }
+
+        return matches ? rules!.TryRun(in node, ++position, rule, sink, null) : QueryStatus.Ok;
+    }
+
+    private static XPathNode Descend(XPathNode node, int levels)
+    {
+        for (var i = 0; i < levels; i++)
+        {
+            node = node.FirstChild();
+        }
+
+        return node;
     }
 
     private XPathNode Root(XmlDocumentTree tree)
