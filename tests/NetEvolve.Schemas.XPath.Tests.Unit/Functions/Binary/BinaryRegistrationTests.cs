@@ -147,10 +147,7 @@ public class BinaryRegistrationTests
     [Arguments("bin:pack-integer(1, 99999999999999999999999)")]
     [Arguments("bin:insert-before(bin:pad-left(bin:hex(''), 10), 0, bin:pad-left(bin:hex(''), 10))")]
     [Arguments("bin:join((bin:pad-left(bin:hex(''), 10), bin:pad-left(bin:hex(''), 10)))")]
-    [Arguments(
-        "bin:pad-right(bin:pad-left(bin:hex(''), 16), 1)"
-    )]
-    [Arguments("bin:encode-string('aaaaaaa', 'UTF-16')")]
+    [Arguments("bin:pad-right(bin:pad-left(bin:hex(''), 16), 1)")]
     [Arguments("bin:from-base64url('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')")]
     [Arguments("bin:hex('0000000000000000000000000000000000')")]
     [Arguments(
@@ -180,6 +177,22 @@ public class BinaryRegistrationTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(BinaryHarness.Run(expression, limits: Small)).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task EncodeString_OfAResultBeyondTheBudget_IsRefused(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Seven characters are 14 octets in UTF-16.
+        var limits = XPathLimits.Default.WithMaxSequenceSize(10);
+
+        await Assert
+            .That(BinaryHarness.Code("bin:encode-string('aaaaaaa', 'UTF-16')", limits: limits))
+            .IsEqualTo(SequenceSize);
+        await Assert
+            .That(BinaryHarness.Run("bin:encode-string('aaaaa', 'UTF-16') => bin:length()", limits: limits))
+            .IsEqualTo("integer:10");
     }
 
     [Test]

@@ -38,7 +38,10 @@ public class BinaryNumberTests
     [Arguments("bin:unpack-integer(bin:hex('8000000000000000'), 0, 8)", "integer:-9223372036854775808")]
     [Arguments("bin:unpack-integer(bin:hex(''), 0, 0)", "integer:0")]
     [Arguments("bin:unpack-integer(bin:hex('FF'), 1, 0)", "integer:0")]
-    [Arguments("bin:unpack-integer(bin:hex('100000000000000000000000'), 0, 12)", "integer:309485009821345068724781056")]
+    [Arguments(
+        "bin:unpack-integer(bin:hex('100000000000000000000000'), 0, 12)",
+        "integer:4951760157141521099596496896"
+    )]
     [Arguments("bin:unpack-integer(xs:hexBinary('FFFE'), 0, 2)", "integer:-2")]
     // bin:unpack-unsigned-integer
     [Arguments("bin:unpack-unsigned-integer(bin:hex('0100'), 0, 2)", "integer:256")]
