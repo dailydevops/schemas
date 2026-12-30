@@ -1,4 +1,4 @@
-#pragma warning disable IDE0130, CA2007, MA0048, MA0004, CS1591
+#pragma warning disable IDE0130, CA2007, CS1591
 namespace System.Threading.Tasks;
 
 using System.Collections.Generic;
