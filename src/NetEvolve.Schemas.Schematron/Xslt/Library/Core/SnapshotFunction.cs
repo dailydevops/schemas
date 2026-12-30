@@ -20,7 +20,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// none of their other children, and returns the copy of the argument node. Trees are built only by the tree builder of the Xml package.
 /// </summary>
 /// <remarks>
-/// Limitations: the zero-argument forms are not registered, because a host function cannot read the context item; <c>copy-of</c> of an
+/// The zero-argument forms copy the context item of the evaluation focus (<c>copy-of()</c> is <c>copy-of(.)</c>); they never read the
+/// current item slot of <c>current()</c>, and an absent focus is XPDY0002. Limitations: <c>copy-of</c> of an
 /// attribute or namespace node is XTDE0420, as in <c>xsl:copy-of</c> (#814); a namespace node passed to <c>snapshot</c> is copied
 /// together with its parent element but not located again, so the result is the copy of that parent.
 /// </remarks>
@@ -31,7 +32,7 @@ internal sealed class SnapshotFunction : XPathFunction
     internal SnapshotFunction(string name, bool ancestors)
         : base(
             XsltFunctionScope.Name(name),
-            1,
+            0,
             1,
             [new XPathParameterType(XPathItemType.Item, Occurrence.ZeroOrMore)]
         ) => _ancestors = ancestors;
@@ -39,7 +40,29 @@ internal sealed class SnapshotFunction : XPathFunction
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var input = invocation.Arguments[0];
+        XdmSequence input;
+        if (invocation.Arguments.Length == 0)
+        {
+            // The zero-argument form is the form with the context item; the focus is read, not the current item slot.
+            if (invocation.Context.ContextItem is not { } contextItem)
+            {
+                invocation.Diagnostic = new XPathDiagnostic(
+                    new XPathErrorCode("XPDY0002"),
+                    XPathErrorKind.Dynamic,
+                    "The context item has no value: the focus is absent.",
+                    -1,
+                    0
+                );
+                return XPathEvaluationStatus.Error;
+            }
+
+            input = XdmSequence.Create(in contextItem);
+        }
+        else
+        {
+            input = invocation.Arguments[0];
+        }
+
         var items = new XdmItem[input.Count];
         for (var i = 0; i < items.Length; i++)
         {
