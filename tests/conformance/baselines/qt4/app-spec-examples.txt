@@ -11,9 +11,6 @@ app-spec-examples/fo-test-fn-atomic-equal-015
 app-spec-examples/fo-test-fn-atomic-type-annotation-001
 app-spec-examples/fo-test-fn-atomic-type-annotation-002
 app-spec-examples/fo-test-fn-atomic-type-annotation-003
-app-spec-examples/fo-test-fn-base-uri-001
-app-spec-examples/fo-test-fn-base-uri-002
-app-spec-examples/fo-test-fn-base-uri-003
 app-spec-examples/fo-test-fn-build-dateTime-001
 app-spec-examples/fo-test-fn-build-dateTime-002
 app-spec-examples/fo-test-fn-build-dateTime-003
@@ -157,7 +154,6 @@ app-spec-examples/fo-test-fn-parse-csv-015
 app-spec-examples/fo-test-fn-parse-csv-016
 app-spec-examples/fo-test-fn-parse-json-004
 app-spec-examples/fo-test-fn-parse-json-009
-app-spec-examples/fo-test-fn-parse-xml-fragment-005
 app-spec-examples/fo-test-fn-parts-of-dateTime-001
 app-spec-examples/fo-test-fn-parts-of-dateTime-002
 app-spec-examples/fo-test-fn-parts-of-dateTime-003
