@@ -354,7 +354,7 @@ The whole pinned QT4 suite runs against the `xpath4` binding (`XPathVersion.V40`
 **Baseline policy.** A case that does not pass is listed in `tests/conformance/baselines/qt4/<test-set>.txt` as `<test-set>/<case-name>`, one file per test set. `Qt4ConformanceTests` runs one test per test set and fails on a regression (a failing case outside the file) and on a listed case that passes, so a case cannot leave or enter the baseline without a change to the file. A fix removes its cases from the files in the same change. Regenerate the files and the counts with the explicit test `Qt4ConformanceTests.Baseline_Regenerate`, also after a re-pin of the suite. The `Conformance` workflow runs the selection.
 
 <!-- conformance:xpath40-qt4:begin -->
-**28,659 of 33,814 decided cases pass, a rate of 84.7%** on `net10.0`. The other 5,155 are known failures, and 0 skipped cases do not count. The 5,155 baseline entries are the files of `tests/conformance/baselines/qt4`, one file per test set that has a known failure (301 of the selected test sets), and the run fails on a regression and on a listed case that passes.
+**28,960 of 33,814 decided cases pass, a rate of 85.6%** on `net10.0`. The other 4,854 are known failures, and 0 skipped cases do not count. The 4,854 baseline entries are the files of `tests/conformance/baselines/qt4`, one file per test set that has a known failure (297 of the selected test sets), and the run fails on a regression and on a listed case that passes.
 <!-- conformance:xpath40-qt4:end -->
 
 ## Limitations
