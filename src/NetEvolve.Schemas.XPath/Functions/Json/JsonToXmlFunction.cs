@@ -25,24 +25,31 @@ internal sealed class JsonToXmlFunction : NodeFunction
 {
     /// <summary>Initializes a new instance of the <see cref="JsonToXmlFunction"/> class.</summary>
     /// <param name="withOptions"><see langword="true"/> for the two-argument form.</param>
-    public JsonToXmlFunction(bool withOptions)
+    /// <param name="v40"><see langword="true"/> for the XPath 4.0 form: numbers in their lexical form, the <c>number-parser</c> option, the permitted characters, and an empty option argument.</param>
+    public JsonToXmlFunction(bool withOptions, bool v40 = false)
         : base(
             "json-to-xml",
             withOptions ? 2 : 1,
             withOptions ? 2 : 1,
             withOptions
-                ? [new(XPathItemType.String, Occurrence.ZeroOrOne), new(XPathItemType.Item, Occurrence.ExactlyOne)]
+                ?
+                [
+                    new(XPathItemType.String, Occurrence.ZeroOrOne),
+                    new(XPathItemType.Item, v40 ? Occurrence.ZeroOrOne : Occurrence.ExactlyOne),
+                ]
                 : [new(XPathItemType.String, Occurrence.ZeroOrOne)]
-        ) { }
+        ) => _v40 = v40;
+
+    private readonly bool _v40;
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => XPathVersionMask.V31;
+    public override XPathVersionMask Versions => _v40 ? XPathVersionMask.V40 : XPathVersionMask.V31;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The text or an option is invalid.</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var options = JsonOptions.Read(invocation.Arguments, toXml: true);
+        var options = JsonOptions.Read(invocation.Arguments, toXml: true, v40: _v40);
         var argument = invocation.Arguments[0];
         if (!argument.IsEmpty)
         {

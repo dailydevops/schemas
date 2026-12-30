@@ -20,6 +20,7 @@ internal readonly struct JsonOptions
     /// <param name="v40">Whether the XPath 4.0 rules apply.</param>
     /// <param name="nullValue">The value of JSON null under XPath 4.0.</param>
     /// <param name="numberFormat">The type of a JSON number under XPath 4.0.</param>
+    /// <param name="numberParser">The function that converts the lexical form of a number under XPath 4.0, <see langword="null"/> to keep it.</param>
     private JsonOptions(
         bool liberal,
         JsonDuplicates duplicates,
@@ -27,7 +28,8 @@ internal readonly struct JsonOptions
         XdmFunction? fallback,
         bool v40 = false,
         XdmSequence nullValue = default,
-        JsonNumberFormat numberFormat = JsonNumberFormat.Double
+        JsonNumberFormat numberFormat = JsonNumberFormat.Double,
+        XdmFunction? numberParser = null
     )
     {
         Liberal = liberal;
@@ -37,7 +39,11 @@ internal readonly struct JsonOptions
         V40 = v40;
         NullValue = nullValue;
         NumberFormat = numberFormat;
+        NumberParser = numberParser;
     }
+
+    /// <summary>Gets the function that converts the lexical form of a number for <c>fn:json-to-xml</c> under XPath 4.0, <see langword="null"/> to keep it.</summary>
+    internal XdmFunction? NumberParser { get; }
 
     /// <summary>Gets a value indicating whether the XPath 4.0 rules apply: the permitted characters, the escape form, the null value, and the number format.</summary>
     internal bool V40 { get; }
@@ -160,7 +166,16 @@ internal readonly struct JsonOptions
             };
         }
 
-        return new JsonOptions(liberal, duplicates, escape, fallback, true, nullValue, numberFormat);
+        XdmFunction? numberParser = null;
+        if (toXml && map.TryGet(XdmItem.FromString("number-parser"), out value) && !value.IsEmpty)
+        {
+            numberParser =
+                value.Count == 1 && value[0].TryGetFunction(out var parser) && parser!.Arity == 1
+                    ? parser
+                    : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        return new JsonOptions(liberal, duplicates, escape, fallback, true, nullValue, numberFormat, numberParser);
     }
 
     private static bool Flag(in XdmSequence value) =>

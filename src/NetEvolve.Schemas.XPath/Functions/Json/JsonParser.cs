@@ -57,6 +57,7 @@ internal ref struct JsonParser
     internal static XdmSequence Parse(string text, in JsonOptions options, XPathEvaluationContext context)
     {
         var parser = new JsonParser(text, in options, context, null);
+        parser.SkipByteOrderMark();
         var value = parser.ParseValue(1);
         parser.SkipWhitespace();
         return parser._position == text.Length ? value : throw Syntax();
@@ -72,9 +73,19 @@ internal ref struct JsonParser
     {
         var xml = new StringBuilder();
         var parser = new JsonParser(text, in options, context, xml);
+        parser.SkipByteOrderMark();
         _ = parser.ParseValue(1);
         parser.SkipWhitespace();
         return parser._position == text.Length ? xml.ToString() : throw Syntax();
+    }
+
+    // XPath 4.0: a byte order mark at the start of the text is skipped.
+    private void SkipByteOrderMark()
+    {
+        if (_options.V40 && _text.Length > 0 && _text[0] == '\uFEFF')
+        {
+            _position = 1;
+        }
     }
 
     // The opening tag of an element of the XML representation: the name, the namespace on the root, and the pending key.
@@ -371,6 +382,11 @@ internal ref struct JsonParser
         }
 
         var literal = _text.AsSpan(start, _position - start);
+        if (_options.V40 && _xml is not null)
+        {
+            return Leaf("number", NumberContent(literal.ToString()), XdmSequence.Empty);
+        }
+
         if (_options.V40 && _xml is null && _options.NumberFormat != JsonNumberFormat.Double)
         {
             return XdmSequence.Create(NumberOf(literal.ToString()));
@@ -431,6 +447,25 @@ internal ref struct JsonParser
         }
 
         return number;
+    }
+
+    // XPath 4.0: the number element keeps the lexical form of the input, or the string value of what the number-parser function returns for it.
+    private string NumberContent(string literal)
+    {
+        if (_options.NumberParser is not { } function)
+        {
+            return literal;
+        }
+
+        var result = function.Invoke(_context, [XdmSequence.Create(XdmItem.FromUntypedAtomic(literal))]);
+        return result.Count switch
+        {
+            0 => string.Empty,
+            1 when !result[0].TryGetNode(out _) && result[0].Kind != XdmItemKind.Function => StringFunction.OfAtomic(
+                result[0]
+            ),
+            _ => throw XPathErrors.Exception(XPathErrorCodes.XPTY0004),
+        };
     }
 
     private void RequireDigits()

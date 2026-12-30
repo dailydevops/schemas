@@ -27,6 +27,8 @@ internal static class Registration
         builder.Add(new ParseJsonFunction(withOptions: true, v40: true));
         builder.Add(new JsonDocFunction(withOptions: false, v40: true));
         builder.Add(new JsonDocFunction(withOptions: true, v40: true));
+        builder.Add(new JsonToXmlFunction(withOptions: false, v40: true));
+        builder.Add(new JsonToXmlFunction(withOptions: true, v40: true));
         builder.Add(new XmlToJsonFunction(withOptions: false, v40: true));
         builder.Add(new XmlToJsonFunction(withOptions: true, v40: true));
         builder.Add(new ParseJsonFunction(withOptions: false));
