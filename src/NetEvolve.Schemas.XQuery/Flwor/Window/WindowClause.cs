@@ -25,7 +25,7 @@ internal sealed class WindowClause : FlworCoreClause
     /// <param name="name">The window variable.</param>
     /// <param name="type">The declared type of the window, or <see langword="null"/>.</param>
     /// <param name="source">The binding sequence.</param>
-    /// <param name="start">The start condition.</param>
+    /// <param name="start">The start condition; an absent start clause of XQuery 4.0 is a condition without variables and without <see langword="when"/>.</param>
     /// <param name="end">The end condition, or <see langword="null"/> for a tumbling window without one.</param>
     /// <param name="onlyEnd">Whether the end condition says <c>only end</c>.</param>
     public WindowClause(
@@ -91,8 +91,24 @@ internal sealed class WindowClause : FlworCoreClause
     }
 
     /// <inheritdoc />
-    public override IReadOnlyList<SyntaxNode> Nodes =>
-        End is null ? [Source, Start.When] : [Source, Start.When, End.When];
+    public override IReadOnlyList<SyntaxNode> Nodes
+    {
+        get
+        {
+            var nodes = new List<SyntaxNode> { Source };
+            if (Start.When is { } startWhen)
+            {
+                nodes.Add(startWhen);
+            }
+
+            if (End?.When is { } endWhen)
+            {
+                nodes.Add(endWhen);
+            }
+
+            return nodes;
+        }
+    }
 
     private static void AddNames(WindowCondition condition, List<QualifiedName> names)
     {
@@ -120,13 +136,13 @@ internal sealed class WindowClause : FlworCoreClause
         try
         {
             var start = Declare(context, Start, seen, scopes);
-            var startWhen = context.Lower(Start.When);
+            var startWhen = Start.When is null ? null : context.Lower(Start.When);
             WindowStage.Variables? end = null;
             ExecutableNode? endWhen = null;
             if (End is not null)
             {
                 end = Declare(context, End, seen, scopes);
-                endWhen = context.Lower(End.When);
+                endWhen = End.When is null ? null : context.Lower(End.When);
             }
 
             scopes.Add(context.DeclareVariable(Name));

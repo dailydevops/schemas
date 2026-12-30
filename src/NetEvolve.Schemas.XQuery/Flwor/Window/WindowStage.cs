@@ -24,7 +24,7 @@ internal sealed class WindowStage : FlworStage
     private readonly SequenceTypeMatcher? _type;
     private readonly ExecutableNode _source;
     private readonly Variables _start;
-    private readonly ExecutableNode _startWhen;
+    private readonly ExecutableNode? _startWhen;
     private readonly Variables? _end;
     private readonly ExecutableNode? _endWhen;
     private readonly bool _onlyEnd;
@@ -37,9 +37,9 @@ internal sealed class WindowStage : FlworStage
     /// <param name="type">The type the window must match, or <see langword="null"/>.</param>
     /// <param name="source">The binding sequence.</param>
     /// <param name="start">The variables of the start condition.</param>
-    /// <param name="startWhen">The start condition.</param>
+    /// <param name="startWhen">The start condition, or <see langword="null"/> when it is <c>true()</c>.</param>
     /// <param name="end">The variables of the end condition, or <see langword="null"/> when there is no end condition.</param>
-    /// <param name="endWhen">The end condition, or <see langword="null"/>.</param>
+    /// <param name="endWhen">The end condition, or <see langword="null"/> when it is <c>true()</c>; it is only read when <paramref name="end"/> is set.</param>
     /// <param name="onlyEnd">Whether a start item without an end item gives no window.</param>
     /// <param name="next">The stage after this one.</param>
     /// <param name="location">The location of the clause.</param>
@@ -49,7 +49,7 @@ internal sealed class WindowStage : FlworStage
         SequenceTypeMatcher? type,
         ExecutableNode source,
         Variables start,
-        ExecutableNode startWhen,
+        ExecutableNode? startWhen,
         Variables? end,
         ExecutableNode? endWhen,
         bool onlyEnd,
@@ -141,7 +141,7 @@ internal sealed class WindowStage : FlworStage
             {
                 context.Charge(1);
                 _start.Bind(variables, in items, startAt);
-                if (!startKnown && !_startWhen.EvaluateBoolean(context))
+                if (!startKnown && !Holds(_startWhen, context))
                 {
                     startAt++;
                     continue;
@@ -153,14 +153,18 @@ internal sealed class WindowStage : FlworStage
                 {
                     BindWindow(context, in items, startAt, endAt);
                     _next.Run(context, run);
+                    if (run.Stopped)
+                    {
+                        return;
+                    }
                 }
 
                 Reset(variables, names, shadowed, previous);
                 if (!_sliding && (found || !_onlyEnd))
                 {
                     // The search for the next start begins behind the end item; a window without an end condition has found it already.
-                    startAt = _endWhen is null ? nextStart : endAt + 1;
-                    startKnown = _endWhen is null && nextStart < count;
+                    startAt = _end is null ? nextStart : endAt + 1;
+                    startKnown = _end is null && nextStart < count;
                 }
                 else
                 {
@@ -173,6 +177,10 @@ internal sealed class WindowStage : FlworStage
             Reset(variables, names, shadowed, previous);
         }
     }
+
+    // An absent condition is true (XQuery 4.0).
+    private static bool Holds(ExecutableNode? condition, XPathEvaluationContext context) =>
+        condition is null || condition.EvaluateBoolean(context);
 
     private XPathQName[] Names()
     {
@@ -218,7 +226,8 @@ internal sealed class WindowStage : FlworStage
     }
 
     // The index of the end item of the window that starts at the index, with the start variables bound. Without an end condition it is the item before the next start item (which is returned as
-    // the next start), or the last item; with one it is the first item from the start item on that satisfies it, or the last item when none does (found is false).
+    // the next start), or the last item; with one it is the first item from the start item on that satisfies it (an end condition without `when` is satisfied by the start item itself), or the
+    // last item when none does (found is false).
     private int FindEnd(
         XPathEvaluationContext context,
         in XdmSequence items,
@@ -231,13 +240,13 @@ internal sealed class WindowStage : FlworStage
         var variables = context.Variables;
         nextStart = count;
         found = true;
-        if (_endWhen is null)
+        if (_end is null)
         {
             for (var j = startAt + 1; j < count; j++)
             {
                 context.Charge(1);
                 _start.Bind(variables, in items, j);
-                if (_startWhen.EvaluateBoolean(context))
+                if (Holds(_startWhen, context))
                 {
                     nextStart = j;
                     return j - 1;
@@ -252,7 +261,7 @@ internal sealed class WindowStage : FlworStage
         {
             context.Charge(1);
             _end!.Value.Bind(variables, in items, j);
-            if (_endWhen.EvaluateBoolean(context))
+            if (Holds(_endWhen, context))
             {
                 return j;
             }
