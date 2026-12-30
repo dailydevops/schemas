@@ -134,8 +134,6 @@ app-spec-examples/fo-test-fn-invisible-xml-002
 app-spec-examples/fo-test-fn-invisible-xml-003
 app-spec-examples/fo-test-fn-json-to-xml-004
 app-spec-examples/fo-test-fn-load-xquery-module-001
-app-spec-examples/fo-test-fn-location-001
-app-spec-examples/fo-test-fn-location-002
 app-spec-examples/fo-test-fn-map-to-element-001
 app-spec-examples/fo-test-fn-map-to-element-002
 app-spec-examples/fo-test-fn-map-to-element-003
