@@ -108,10 +108,8 @@ public class UcaReorderTests
     }
 
     [Test]
-    public async Task TryCreate_ReorderWithFallbackNo_IsSupported()
-    {
+    public async Task TryCreate_ReorderWithFallbackNo_IsSupported() =>
         await Assert.That(UcaCollationFactory.TryCreate(Base + "reorder=grek;fallback=no", out _)).IsTrue();
-    }
 
     [Test]
     public async Task TryCreate_SameReorderInAnotherCase_IsAnotherUriButTheSameOrder()
