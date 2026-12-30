@@ -7,7 +7,6 @@ app-spec-examples/fo-test-fn-analyze-string-005
 app-spec-examples/fo-test-fn-analyze-string-006
 app-spec-examples/fo-test-fn-atomic-equal-015
 app-spec-examples/fo-test-fn-atomic-type-annotation-001
-app-spec-examples/fo-test-fn-atomic-type-annotation-002
 app-spec-examples/fo-test-fn-atomic-type-annotation-003
 app-spec-examples/fo-test-fn-build-dateTime-001
 app-spec-examples/fo-test-fn-build-dateTime-002
@@ -181,8 +180,6 @@ app-spec-examples/fo-test-fn-resolve-QName-002
 app-spec-examples/fo-test-fn-schema-type-001
 app-spec-examples/fo-test-fn-schema-type-002
 app-spec-examples/fo-test-fn-schema-type-003
-app-spec-examples/fo-test-fn-schema-type-004
-app-spec-examples/fo-test-fn-schema-type-005
 app-spec-examples/fo-test-fn-schema-type-006
 app-spec-examples/fo-test-fn-seconds-001
 app-spec-examples/fo-test-fn-seconds-002
@@ -215,20 +212,7 @@ app-spec-examples/fo-test-fn-timezone-from-dateTime-004
 app-spec-examples/fo-test-fn-timezone-from-dateTime-005
 app-spec-examples/fo-test-fn-tokenize-006
 app-spec-examples/fo-test-fn-tokenize-007
-app-spec-examples/fo-test-fn-type-of-001
-app-spec-examples/fo-test-fn-type-of-002
-app-spec-examples/fo-test-fn-type-of-003
-app-spec-examples/fo-test-fn-type-of-004
-app-spec-examples/fo-test-fn-type-of-005
-app-spec-examples/fo-test-fn-type-of-006
-app-spec-examples/fo-test-fn-type-of-007
-app-spec-examples/fo-test-fn-type-of-008
-app-spec-examples/fo-test-fn-type-of-009
-app-spec-examples/fo-test-fn-type-of-010
-app-spec-examples/fo-test-fn-type-of-011
 app-spec-examples/fo-test-fn-type-of-012
-app-spec-examples/fo-test-fn-type-of-013
-app-spec-examples/fo-test-fn-type-of-014
 app-spec-examples/fo-test-fn-unix-dateTime-001
 app-spec-examples/fo-test-fn-unix-dateTime-002
 app-spec-examples/fo-test-fn-unix-dateTime-003

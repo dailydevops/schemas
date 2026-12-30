@@ -1,3 +1,2 @@
-fn-data/fn-data-16
 fn-data/fn-data-21
 fn-data/fn-data-22

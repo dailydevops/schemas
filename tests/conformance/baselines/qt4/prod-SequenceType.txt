@@ -6,8 +6,6 @@ prod-SequenceType/built-in-record-type-006
 prod-SequenceType/built-in-record-type-102
 prod-SequenceType/built-in-record-type-103
 prod-SequenceType/built-in-record-type-104
-prod-SequenceType/built-in-record-type-105
 prod-SequenceType/built-in-record-type-106
-prod-SequenceType/built-in-record-type-205
 prod-SequenceType/built-in-record-type-305
 prod-SequenceType/built-in-record-type-306

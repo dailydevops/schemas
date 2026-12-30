@@ -1,2 +1,0 @@
-fn-atomic-type-annotation/atomic-type-annotation-001
-fn-atomic-type-annotation/atomic-type-annotation-002

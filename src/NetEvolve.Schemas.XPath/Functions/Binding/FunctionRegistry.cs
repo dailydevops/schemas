@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Functions.QNames;
+using NetEvolve.Schemas.XPath.Functions.TypeAnnotations;
 using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
@@ -163,6 +164,8 @@ internal sealed class FunctionRegistry
         // parse-QName resolves a prefix with the namespaces of the static context.
         candidate is ParseQNameFunction
             ? new ParseQNameFunction(new StaticNamespaceContext(context))
+        : candidate is SchemaTypeAwareFunction aware && context.SchemaProvider is { } provider
+            ? aware.WithSchema(provider)
         : candidate is ICollationAware
         && (
             context.StaticBase.Text is not null

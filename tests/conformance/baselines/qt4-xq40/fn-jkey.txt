@@ -1,3 +1,2 @@
 fn-jkey/fn-jkey-006
-fn-jkey/fn-jkey-020
 fn-jkey/fn-jkey-023
