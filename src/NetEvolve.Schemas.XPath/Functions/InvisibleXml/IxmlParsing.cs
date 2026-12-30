@@ -42,26 +42,22 @@ internal abstract class IxmlParsing : XdmFunction
             context
         );
         _ = converted[0].TryGetString(out var text);
+        text = CodePoints.NormalizeLineEnds(text!);
         string xml;
         try
         {
-            xml = Parse(text!, context);
+            xml = Parse(text, context);
         }
         catch (IxmlOutputException failure)
         {
-            xml = Fail(text!, -1, failure.Message);
+            xml = Failed(text, -1, failure.Message);
         }
         catch (IxmlParseFailure failure)
         {
-            xml = Fail(text!, failure.Position, failure.Message);
+            xml = Failed(text, failure.Position, failure.Message);
         }
 
-        if (_failOnError && xml.StartsWith("<fail ", StringComparison.Ordinal))
-        {
-            throw IxmlErrors.ParseFailed(Describe(xml));
-        }
-
-        return XdmSequence.Create(XdmItem.FromNode(new XPathNode(Load(xml, context).Document)));
+        return XdmSequence.Create(XdmItem.FromNode(new XPathNode(Load(xml).Document)));
     }
 
     /// <summary>Parses a string.</summary>
@@ -70,22 +66,15 @@ internal abstract class IxmlParsing : XdmFunction
     /// <exception cref="IxmlOutputException">The parse result is not well-formed XML.</exception>
     protected abstract string Parse(string text, XPathEvaluationContext context);
 
-    private static string Describe(string xml)
-    {
-        var start = xml.IndexOf("<message>", StringComparison.Ordinal);
-        var end = xml.IndexOf("</message>", StringComparison.Ordinal);
-        return start >= 0 && end > start ? xml.Substring(start + 9, end - start - 9) : "the input does not conform";
-    }
+    // A parse that fails is the failure document, or FOIX0002 with fail-on-error; the flag, not the text of a result, tells the two apart.
+    private string Failed(string text, int position, string message) =>
+        _failOnError ? throw IxmlErrors.ParseFailed(message) : Fail(text, position, message);
 
-    private static XmlDocumentTree Load(string xml, XPathEvaluationContext context)
+    private static XmlDocumentTree Load(string xml)
     {
-        var options = XmlReaderOptions.Default.WithLimits(
-            XmlReaderLimits.Default.WithMaxElementDepth(IxmlResultBuilder.MaxDepth + 2)
-        );
-        _ = context;
         try
         {
-            return XmlDocumentLoader.LoadFromMemory(xml.AsMemory(), options);
+            return XmlDocumentLoader.LoadFromMemory(xml.AsMemory(), XmlReaderOptions.Default);
         }
         catch (XmlParseException)
         {

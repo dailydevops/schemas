@@ -23,7 +23,10 @@ internal sealed class IxmlGrammarParserFunction(bool failOnError) : IxmlParsing(
         _ = context;
         try
         {
-            return IxmlXmlWriter.Write(IxmlTextReader.Read(text));
+            var grammar = IxmlTextReader.Read(text);
+            return grammar.Rules.Count > 0
+                ? IxmlXmlWriter.Write(grammar)
+                : throw new IxmlGrammarException("A grammar needs at least one rule", 0);
         }
         catch (IxmlGrammarException failure)
         {

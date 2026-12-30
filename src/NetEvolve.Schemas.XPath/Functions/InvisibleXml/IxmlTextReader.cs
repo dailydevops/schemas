@@ -25,7 +25,8 @@ internal sealed class IxmlTextReader
     /// <returns>The grammar.</returns>
     /// <exception cref="IxmlGrammarException">The text is not a grammar of the notation.</exception>
     /// <exception cref="Errors.XPathException">Groups are nested deeper than <see cref="MaxNesting"/>.</exception>
-    internal static IxmlGrammar Read(string text) => new IxmlTextReader(CodePoints.Decode(text)).ReadGrammar();
+    internal static IxmlGrammar Read(string text) =>
+        new IxmlTextReader(CodePoints.Decode(CodePoints.NormalizeLineEnds(text))).ReadGrammar();
 
     private bool AtEnd => _position >= _text.Length;
 
@@ -40,15 +41,51 @@ internal sealed class IxmlTextReader
     {
         var grammar = new IxmlGrammar();
         SkipSpace();
+        ReadProlog();
+        var separated = true;
         while (!AtEnd)
         {
-            grammar.Rules.Add(ReadRule());
+            if (!separated)
+            {
+                throw Error("Rules are separated by spacing or a comment");
+            }
+
+            grammar.Rules.Add(ReadRule(out separated));
         }
 
         return grammar;
     }
 
-    private IxmlRule ReadRule()
+    // prolog: "ixml", RS, "version", RS, string, s, ".". A rule may be named ixml, so the prolog is told by the keyword that follows.
+    private void ReadProlog()
+    {
+        var start = _position;
+        if (ReadName() == "ixml" && Peek is ' ' or '\t' or '\n' or '{')
+        {
+            SkipSpace();
+            if (ReadName() == "version" && Peek is ' ' or '\t' or '\n' or '{' or '\'' or '"')
+            {
+                SkipSpace();
+                if (Peek is '\'' or '"')
+                {
+                    _ = ReadString();
+                    SkipSpace();
+                    if (Peek == '.')
+                    {
+                        _position++;
+                        SkipSpace();
+                        return;
+                    }
+
+                    throw Error("Expected '.' at the end of the prolog");
+                }
+            }
+        }
+
+        _position = start;
+    }
+
+    private IxmlRule ReadRule(out bool separated)
     {
         var mark = ReadMark();
         var name = ReadName() ?? throw Error("A rule must start with a name");
@@ -68,7 +105,9 @@ internal sealed class IxmlTextReader
         }
 
         _position++;
+        var end = _position;
         SkipSpace();
+        separated = _position > end;
         return rule;
     }
 
@@ -269,6 +308,10 @@ internal sealed class IxmlTextReader
             {
                 _position++;
                 SkipSpace();
+                if (Peek == ']')
+                {
+                    throw Error("A character set does not end with a separator");
+                }
             }
             else if (Peek != ']')
             {
@@ -290,7 +333,7 @@ internal sealed class IxmlTextReader
             SkipSpace();
             if (Peek == '-')
             {
-                return ReadRange(SingleCharacter(text));
+                return ReadRange(SingleCharacter(text), fromIsHex: false);
             }
 
             return new IxmlMember(IxmlMemberKind.String, text, 0, 0);
@@ -301,7 +344,7 @@ internal sealed class IxmlTextReader
             var value = ReadHex();
             SkipSpace();
             return Peek == '-'
-                ? ReadRange(value)
+                ? ReadRange(value, fromIsHex: true)
                 : new IxmlMember(IxmlMemberKind.Hex, char.ConvertFromUtf32(value), value, value);
         }
 
@@ -322,11 +365,12 @@ internal sealed class IxmlTextReader
         throw Error("Expected a character, a string, a range, or a class in a character set");
     }
 
-    private IxmlMember ReadRange(int from)
+    private IxmlMember ReadRange(int from, bool fromIsHex)
     {
         _position++;
         SkipSpace();
         int to;
+        var toIsHex = false;
         if (Peek is '\'' or '"')
         {
             to = SingleCharacter(ReadString());
@@ -334,6 +378,7 @@ internal sealed class IxmlTextReader
         else if (Peek == '#')
         {
             to = ReadHex();
+            toIsHex = true;
         }
         else
         {
@@ -341,7 +386,7 @@ internal sealed class IxmlTextReader
         }
 
         SkipSpace();
-        return new IxmlMember(IxmlMemberKind.Range, string.Empty, from, to);
+        return new IxmlMember(IxmlMemberKind.Range, string.Empty, from, to, fromIsHex, toIsHex);
     }
 
     private int SingleCharacter(string text)
@@ -399,7 +444,7 @@ internal sealed class IxmlTextReader
             }
         }
 
-        if (digits == 0 || value is >= 0xD800 and <= 0xDFFF)
+        if (digits == 0 || CodePoints.IsSurrogateOrNonCharacter((int)value))
         {
             throw Error("A hexadecimal character is not a character");
         }
@@ -417,7 +462,8 @@ internal sealed class IxmlTextReader
         }
 
         var name = new StringBuilder();
-        while (IsNameFollower(Peek))
+        // The notation is context free: a '.' that is followed by no name character is the end of the rule, not part of the name.
+        while (IsNameFollower(Peek) || (Peek == '.' && IsNameFollower(PeekAt(1))))
         {
             CodePoints.Append(name, _text[_position++]);
         }

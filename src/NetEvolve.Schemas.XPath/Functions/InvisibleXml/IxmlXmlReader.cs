@@ -192,10 +192,19 @@ internal static class IxmlXmlReader
             var from = Attribute(child, "from");
             var to = Attribute(child, "to");
             var hex = Attribute(child, "hex");
-            var @class = Attribute(child, "class") ?? Attribute(child, "code");
+            var @class = Attribute(child, "code") ?? Attribute(child, "class");
             if (from is not null && to is not null)
             {
-                set.Members.Add(new IxmlMember(IxmlMemberKind.Range, string.Empty, Character(from), Character(to)));
+                set.Members.Add(
+                    new IxmlMember(
+                        IxmlMemberKind.Range,
+                        string.Empty,
+                        Character(from),
+                        Character(to),
+                        IsHexSpelling(from),
+                        IsHexSpelling(to)
+                    )
+                );
             }
             else if (hex is not null)
             {
@@ -231,6 +240,8 @@ internal static class IxmlXmlReader
             : throw new IxmlGrammarException("A literal or an insertion needs a string or a hex");
     }
 
+    private static bool IsHexSpelling(string text) => text.Length > 1 && text[0] == '#';
+
     private static int Character(string text)
     {
         if (text.Length > 1 && text[0] == '#')
@@ -247,7 +258,8 @@ internal static class IxmlXmlReader
         if (
             text.Length == 0
             || !int.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value)
-            || value is < 0 or > 0x10FFFF or (>= 0xD800 and <= 0xDFFF)
+            || value is < 0 or > 0x10FFFF
+            || CodePoints.IsSurrogateOrNonCharacter(value)
         )
         {
             throw new IxmlGrammarException("'" + text + "' is not a hexadecimal character");

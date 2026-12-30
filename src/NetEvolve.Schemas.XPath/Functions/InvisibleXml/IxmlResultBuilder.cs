@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Functions.InvisibleXml;
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -13,18 +14,34 @@ using NetEvolve.Schemas.XPath.Context;
 internal sealed class IxmlResultBuilder
 {
     /// <summary>The deepest nesting of elements that a result may have.</summary>
-    internal const int MaxDepth = 1_000;
+    internal const int MaxDepth = 250;
+
+    /// <summary>The most nonterminal nodes that one result may unfold to. The chart shares completed items, so a small chart can stand for a derivation that is exponentially large; the count stops the unfolding.</summary>
+    internal const int MaxNodes = 500_000;
+
+    /// <summary>The most steps that one walk over the derivation may take.</summary>
+    internal const long MaxSteps = 5_000_000;
+
+    private const int ChargeBatch = 1024;
 
     private readonly IxmlProgram _program;
     private readonly IxmlEarley _chart;
     private readonly int[] _input;
+    private readonly XPathEvaluationContext _context;
+    private readonly long _maxCharacters;
     private readonly Stack<Frame> _frames = new();
+    private int _nodes;
+    private long _steps;
+    private long _uncharged;
+    private long _characters;
 
-    private IxmlResultBuilder(IxmlProgram program, IxmlEarley chart, int[] input)
+    private IxmlResultBuilder(IxmlProgram program, IxmlEarley chart, int[] input, XPathEvaluationContext context)
     {
         _program = program;
         _chart = chart;
         _input = input;
+        _context = context;
+        _maxCharacters = context.Limits.MaxStringLength;
     }
 
     /// <summary>Writes the derivation as an XML document text.</summary>
@@ -44,11 +61,22 @@ internal sealed class IxmlResultBuilder
         XPathEvaluationContext context
     )
     {
-        var builder = new IxmlResultBuilder(program, chart, input);
+        var builder = new IxmlResultBuilder(program, chart, input, context);
         var holder = new Element(null);
         var ambiguous = false;
-        builder.Push(root, program.Roles[0], holder, null, 0, ref ambiguous);
-        builder.Walk(ref ambiguous);
+        try
+        {
+            builder.Push(root, program.Roles[0], holder, null, 0, ref ambiguous);
+            builder.Walk(ref ambiguous);
+        }
+        finally
+        {
+            if (builder._uncharged > 0)
+            {
+                context.Charge(builder._uncharged);
+            }
+        }
+
         return Write(holder, ambiguous, context.Limits.MaxStringLength);
     }
 
@@ -63,18 +91,25 @@ internal sealed class IxmlResultBuilder
                 continue;
             }
 
+            Step();
             var index = frame.Next++;
             var symbol = frame.Rhs[index];
             if (symbol.IsTerminal)
             {
                 if (symbol.Role == IxmlRole.Show)
                 {
-                    frame.AppendPoint(_input[frame.Positions[index]]);
+                    var point = _input[frame.Positions[index]];
+                    if (point is >= 0xD800 and <= 0xDFFF)
+                    {
+                        throw new IxmlOutputException("The input holds an unpaired surrogate");
+                    }
+
+                    Emit(frame, char.ConvertFromUtf32(point));
                 }
             }
             else if (symbol.Role == IxmlRole.Insertion)
             {
-                frame.AppendText(_program.Insertions[symbol.Id]!);
+                Emit(frame, _program.Insertions[symbol.Id]!);
             }
             else
             {
@@ -90,9 +125,43 @@ internal sealed class IxmlResultBuilder
         }
     }
 
+    // Every step of the walk is charged to the work budget and counted, because the walk can be far longer than the chart that it reads.
+    private void Step()
+    {
+        if (++_steps > MaxSteps)
+        {
+            throw IxmlErrors.Limit("result work of " + MaxSteps.ToString(CultureInfo.InvariantCulture) + " steps");
+        }
+
+        if (++_uncharged >= ChargeBatch)
+        {
+            _context.Charge(_uncharged);
+            _uncharged = 0;
+        }
+    }
+
+    // The output is counted as it is produced, so insertions cannot build text that is longer than a string may be.
+    private void Emit(Frame frame, string text)
+    {
+        _characters += text.Length;
+        if (_characters > _maxCharacters)
+        {
+            throw IxmlErrors.Limit("result length of " + _maxCharacters.ToString(CultureInfo.InvariantCulture));
+        }
+
+        frame.AppendText(text);
+    }
+
     private void Push(int item, IxmlRole role, Element target, StringBuilder? attribute, int depth, ref bool ambiguous)
     {
+        if (++_nodes > MaxNodes)
+        {
+            throw IxmlErrors.Limit("result size of " + MaxNodes.ToString(CultureInfo.InvariantCulture) + " nodes");
+        }
+
+        Step();
         var program = _program;
+        ambiguous |= _chart.IsAmbiguous(item);
         var production = _chart.ProductionOf(item);
         var rhs = program.Rhs[production];
         var children = new int[rhs.Length];
@@ -217,6 +286,11 @@ internal sealed class IxmlResultBuilder
         foreach (var (name, value) in element.Attributes)
         {
             Verify(name, verified);
+            if (string.Equals(name, "xmlns", StringComparison.Ordinal))
+            {
+                throw new IxmlOutputException("An attribute named xmlns is not allowed");
+            }
+
             if (seen is not null && !seen.Add(name))
             {
                 throw new IxmlOutputException("The attribute '" + name + "' occurs twice on one element");
@@ -288,16 +362,6 @@ internal sealed class IxmlResultBuilder
         internal int Depth { get; } = depth;
 
         internal int Next { get; set; }
-
-        internal void AppendPoint(int point)
-        {
-            if (point is >= 0xD800 and <= 0xDFFF)
-            {
-                throw new IxmlOutputException("The input holds an unpaired surrogate");
-            }
-
-            AppendText(char.ConvertFromUtf32(point));
-        }
 
         internal void AppendText(string text)
         {

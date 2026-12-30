@@ -123,11 +123,11 @@ internal static class IxmlXmlWriter
                 Attr(xml, "hex", member.From.ToString("x", CultureInfo.InvariantCulture));
                 break;
             case IxmlMemberKind.Range:
-                Attr(xml, "from", Character(member.From));
-                Attr(xml, "to", Character(member.To));
+                Attr(xml, "from", Character(member.From, member.FromIsHex));
+                Attr(xml, "to", Character(member.To, member.ToIsHex));
                 break;
             default:
-                Attr(xml, "class", member.Text);
+                Attr(xml, "code", member.Text);
                 break;
         }
 
@@ -135,8 +135,8 @@ internal static class IxmlXmlWriter
     }
 
     // A character that is awkward in an attribute is spelled in hexadecimal; the reader accepts the form.
-    private static string Character(int point) =>
-        point is < 0x21 or 0x7F or > 0x10FFFF || !CodePoints.IsXmlChar(point) || point is '"' or '&' or '<'
+    private static string Character(int point, bool isHex) =>
+        isHex || point is < 0x21 or 0x7F or > 0x10FFFF || !CodePoints.IsXmlChar(point) || point is '"' or '&' or '<'
             ? "#" + point.ToString("x", CultureInfo.InvariantCulture)
             : char.ConvertFromUtf32(point);
 

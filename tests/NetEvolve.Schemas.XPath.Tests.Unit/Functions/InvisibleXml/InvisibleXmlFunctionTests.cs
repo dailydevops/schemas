@@ -317,21 +317,21 @@ public class InvisibleXmlFunctionTests
     }
 
     [Test]
-    public async Task WhitespaceCharacters_AreKept(CancellationToken cancellationToken)
+    public async Task WhitespaceCharacters_AreKept_AndLineEndsAreNormalized(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert
             .That(
                 Run(
-                    $"string(invisible-xml({Q("S: ~[]+.")})({Q("a\tb\nc\rd")})) = codepoints-to-string((97, 9, 98, 10, 99, 13, 100))"
+                    $"string(invisible-xml({Q("S: ~[]+.")})({Q("a\tb\nc\rd")})) = codepoints-to-string((97, 9, 98, 10, 99, 10, 100))"
                 )
             )
             .IsEqualTo("true");
         await Assert
             .That(
                 Run(
-                    $"string(invisible-xml({Q("S: @A. A: ~[]+.")})({Q("a\tb\nc\rd")})/S/@A) = codepoints-to-string((97, 9, 98, 10, 99, 13, 100))"
+                    $"string(invisible-xml({Q("S: @A. A: ~[]+.")})({Q("a\tb\nc\rd")})/S/@A) = codepoints-to-string((97, 9, 98, 10, 99, 10, 100))"
                 )
             )
             .IsEqualTo("true");
@@ -366,8 +366,8 @@ public class InvisibleXmlFunctionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert
-            .That(Run($"count(invisible-xml({Q("S: 'a', S | 'a'.")})({Q(new string('a', 300))})//S)"))
-            .IsEqualTo("300");
+            .That(Run($"count(invisible-xml({Q("S: 'a', S | 'a'.")})({Q(new string('a', 200))})//S)"))
+            .IsEqualTo("200");
     }
 
     [Test]
@@ -375,6 +375,9 @@ public class InvisibleXmlFunctionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        await Assert
+            .That(Run($"invisible-xml({Q("S: 'a', S | 'a'.")})({Q(new string('a', 300))})"))
+            .IsEqualTo(LimitError);
         await Assert
             .That(Run($"invisible-xml({Q("S: 'a', S | 'a'.")})({Q(new string('a', 20_000))})"))
             .IsEqualTo(LimitError);
@@ -470,5 +473,128 @@ public class InvisibleXmlFunctionTests
                 )
             )
             .Throws<OperationCanceledException>();
+    }
+
+    // A0: A1, A1. A1: A2, A2. ... : the chart shares the empty items, but the derivation that it stands for has 2^40 nodes.
+    private static string Doubling(string mark)
+    {
+        var grammar = new System.Text.StringBuilder("A0: A1, A1.\n");
+        for (var i = 1; i < 40; i++)
+        {
+            _ = grammar
+                .Append(mark)
+                .Append('A')
+                .Append(i)
+                .Append(": A")
+                .Append(i + 1)
+                .Append(", A")
+                .Append(i + 1)
+                .Append(".\n");
+        }
+
+        return grammar.Append(mark).Append("A40: +'x'.").ToString();
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("-")]
+    public async Task AnExponentialDerivation_EndsInALimitError(string mark, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run($"invisible-xml({Q(Doubling(mark))})('')")).IsEqualTo(LimitError);
+    }
+
+    [Test]
+    public async Task InsertionsThatMultiply_EndInALimitError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var grammar = "S: (~[], +'" + new string('x', 100_000) + "')*.";
+
+        await Assert.That(Run($"invisible-xml({Q(grammar)})({Q(new string('a', 5_000))})")).IsEqualTo(LimitError);
+    }
+
+    [Test]
+    public async Task ALargeCharacterSet_IsMatchedByBinarySearch(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var members = new System.Text.StringBuilder();
+        for (var i = 0; i < 100_000; i++)
+        {
+            _ = members.Append(char.ConvertFromUtf32(0x20000 + (2 * i)));
+        }
+
+        var grammar = "S: ['" + members + "']+.";
+        var input = members.ToString();
+
+        await Assert.That(Run($"string-length(string(invisible-xml({Q(grammar)})({Q(input)})))")).IsEqualTo("100000");
+        await Assert.That(StateOf(grammar, char.ConvertFromUtf32(0x20001))).IsEqualTo("failed");
+    }
+
+    [Test]
+    public async Task ARootNamedFail_IsAResult_NotAFailure(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        const string grammar = "fail: @a, 'b'. a: 'x'.";
+
+        await Assert.That(Parse(grammar, "xb", "map{'fail-on-error': true()}")).IsEqualTo("<fail a=\"x\">b</fail>");
+        await Assert
+            .That(Parse("fail: A | B. A: 'a'. B: 'a'.", "a", "map{'fail-on-error': true()}"))
+            .Contains("ixml:state=\"ambiguous\"");
+    }
+
+    [Test]
+    public async Task AmbiguityThroughEmptyProductions_IsReported(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(StateOf("S: A. A: | B. B: .", string.Empty)).IsEqualTo("ambiguous");
+    }
+
+    [Test]
+    public async Task AnAttributeNamedXmlns_IsAFailure(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(StateOf("S: @xmlns. xmlns: 'a'.", "a")).IsEqualTo("failed");
+    }
+
+    [Test]
+    public async Task ThePrologAndDottedNames_AreAccepted(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Parse("ixml version \"1.0\". S: 'a'.", "a")).IsEqualTo("<S>a</S>");
+        await Assert.That(Parse("ixml: 'a'.", "a")).IsEqualTo("<ixml>a</ixml>");
+        await Assert.That(Parse("S: a.b. a.b: 'x'.", "x")).IsEqualTo("<S><a.b>x</a.b></S>");
+    }
+
+    [Test]
+    [Arguments("S: ['a';].")] // a set does not end with a separator
+    [Arguments("S: 'a'.T: 'b'.")] // rules are separated by spacing
+    [Arguments("S: #fdd0.")] // a noncharacter
+    [Arguments("S: #d800.")] // a surrogate
+    public async Task MoreStaticGrammarErrors_AreFOIX0001(string grammar, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run($"invisible-xml({Q(grammar)})")).IsEqualTo("error:FOIX0001");
+    }
+
+    [Test]
+    public async Task TheNotationParser_WritesTheXmlRepresentation(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run("invisible-xml()('s: [Lu].')//member/@code ! string()")).IsEqualTo("Lu");
+        await Assert
+            .That(Run("invisible-xml()('s: [#41-#5a; \"a\"-\"c\"].')//member/@from ! string()"))
+            .IsEqualTo("#41|a");
+        await Assert.That(Run("invisible-xml()('s: -t. t: #61.')//literal/@hex ! string()")).IsEqualTo("61");
+        await Assert.That(StateOf("s: 'a'?.", string.Empty, "map{}")).IsEqualTo(string.Empty);
+        await Assert.That(Run($"invisible-xml()('')/*/@{State} ! string()")).IsEqualTo("failed");
     }
 }
