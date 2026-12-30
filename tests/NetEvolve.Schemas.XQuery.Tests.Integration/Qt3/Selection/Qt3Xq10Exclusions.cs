@@ -12,6 +12,7 @@ internal static class Qt3Xq10Exclusions
     private const string YearLimit = "decision of #889";
     private const string StringJoinArity = "decision of #2873";
     private const string PinnedUnicode = "decision of #3292";
+    private const string XQuery10Deviation = "decision of #2933";
     private const string PinnedUnicodeReason =
         "the case expects no decomposition for code points unassigned in an old Unicode version; the pinned Unicode version is newer and decomposes some of them";
     private const string NameRules =
@@ -57,6 +58,18 @@ internal static class Qt3Xq10Exclusions
             "prod-TreatExpr/treat-as-27",
             "the case needs the one-argument fn:string-join of XPath 3.0; XQuery 1.0 has only the two-argument form",
             StringJoinArity
+        ),
+        new(
+            "case",
+            "fn-subsequence/fn-subsequence-mix-args-025",
+            "the case uses the simple map operator of XPath 3.0, which XQuery 1.0 does not have; XPST0003 is raised",
+            XQuery10Deviation
+        ),
+        new(
+            "case",
+            "prod-DirElemContent/K2-DirectConElemContent-35",
+            "the default construction mode is implementation-defined and is strip; the case expects preserve",
+            XQuery10Deviation
         ),
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11", PinnedUnicodeReason, PinnedUnicode),
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11-6-0", PinnedUnicodeReason, PinnedUnicode),
