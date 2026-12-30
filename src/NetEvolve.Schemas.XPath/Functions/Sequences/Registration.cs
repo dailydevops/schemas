@@ -48,7 +48,7 @@ internal static class Registration
         builder.Add(IndexOfFunction.CreateForXPath40());
         builder.Add(new IndexOfFunction());
         // The registry takes the first match, so the function of XPath 4.0, which the version mask of 4.0 alone admits, comes first.
-        builder.Add(DeepEqualFunction.CreateForXPath40());
+        builder.Add(new Xpath4DeepEqualFunction());
         builder.Add(new DeepEqualFunction());
         builder.Add(new SubsequenceFunction());
         builder.Add(new InsertBeforeFunction());

@@ -158,7 +158,7 @@ internal static class NodeEquality
         return node;
     }
 
-    private static bool NameEquals(in XPathNode a, in XPathNode b)
+    internal static bool NameEquals(in XPathNode a, in XPathNode b)
     {
         var x = a.Name();
         var y = b.Name();

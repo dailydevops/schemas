@@ -119,7 +119,7 @@ internal sealed class SubsequenceMatchFunction : Xpath4SequenceFunction, ICollat
         {
             if (compare is null)
             {
-                return DeepEqualFunction.ItemsEqual(in left, in right, context, collation!);
+                return Xpath4DeepEquality.ItemsEqual(in left, in right, context, collation!);
             }
 
             _arguments[0] = XdmSequence.Create(left);

@@ -10,39 +10,26 @@ using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>fn:deep-equal</c> (Functions and Operators 1.0, 15.3.1): whether two sequences have the same length and equal items in turn.
-/// Atomic items are equal by <see cref="AtomicEquality"/> with NaN equal to NaN, nodes by <see cref="NodeEquality"/>, and a node is
-/// never equal to an atomic value; the arguments are not atomized. Arrays are equal when their members are deep-equal in turn,
-/// maps when they have the same keys and deep-equal values, and any other function item raises FOTY0015 (F&amp;O 3.1, 14.3.1). Under
-/// XPath 4.0 a function item that is neither a map nor an array is deep-equal to another one when the two are recognizably equivalent
-/// (Data Model 4.0, function equivalence), and it is never deep-equal to an item of another kind.
+/// <c>fn:deep-equal</c> (Functions and Operators 1.0, 15.3.1) of XPath 2.0 to 3.1: whether two sequences have the same length and
+/// equal items in turn. Atomic items are equal by <see cref="AtomicEquality"/> with NaN equal to NaN, nodes by
+/// <see cref="NodeEquality"/>, and a node is never equal to an atomic value; the arguments are not atomized. Arrays are equal when
+/// their members are deep-equal in turn, maps when they have the same keys and deep-equal values, and any other function item raises
+/// FOTY0015 (F&amp;O 3.1, 14.3.1). XPath 4.0 has <see cref="Xpath4DeepEqualFunction"/>.
 /// </summary>
 internal sealed class DeepEqualFunction : SequenceFunction, ICollationAware
 {
     private static readonly SourceSpan NoLocation = new(-1, 0);
 
-    private static readonly DeepEqualFunction Xpath4Comparison = CreateForXPath40();
-
-    private readonly bool _xpath4;
-
-    /// <summary>Initializes a new instance of the <see cref="DeepEqualFunction"/> class, the function of XPath 2.0 to 3.1.</summary>
+    /// <summary>Initializes a new instance of the <see cref="DeepEqualFunction"/> class.</summary>
     public DeepEqualFunction()
-        : this(xpath4: false) { }
-
-    private DeepEqualFunction(bool xpath4)
-        : base("deep-equal", 2, 3, [Items, Items, Collation]) => _xpath4 = xpath4;
-
-    /// <summary>Creates the function of XPath 4.0, which compares function items by recognizable equivalence instead of raising FOTY0015.</summary>
-    /// <returns>The function.</returns>
-    public static DeepEqualFunction CreateForXPath40() => new(xpath4: true);
+        : base("deep-equal", 2, 3, [Items, Items, Collation]) { }
 
     /// <inheritdoc />
     /// <remarks>The masks must not overlap; XPath 4.0 sees the functions of XPath 3.1 as well, so the registry takes the first match and the function of XPath 4.0 is registered first.</remarks>
-    public override XPathVersionMask Versions =>
-        _xpath4 ? XPathVersionMask.V40 : XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31;
+    public override XPathVersionMask Versions => XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31;
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">The collation is not registered (FOCH0002), a function item is neither a map nor an array (FOTY0015, before XPath 4.0), or the nesting is too deep.</exception>
+    /// <exception cref="XPathException">The collation is not registered (FOCH0002), a function item is neither a map nor an array (FOTY0015), or the nesting is too deep.</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var collation = invocation.Collations.Resolve(invocation.Arguments, 2);
@@ -81,19 +68,6 @@ internal sealed class DeepEqualFunction : SequenceFunction, ICollationAware
         return true;
     }
 
-    /// <summary>Determines whether two items are deep-equal under XPath 4.0, the comparison that <c>fn:starts-with-subsequence</c> and its companions use by default.</summary>
-    /// <param name="first">The first item.</param>
-    /// <param name="second">The second item.</param>
-    /// <param name="context">The evaluation context.</param>
-    /// <param name="collation">The collation that compares the strings.</param>
-    /// <returns><see langword="true"/> when the items are deep-equal.</returns>
-    internal static bool ItemsEqual(
-        in XdmItem first,
-        in XdmItem second,
-        XPathEvaluationContext context,
-        XPathCollation collation
-    ) => Xpath4Comparison.ItemsEqual(in first, in second, context, collation, 1);
-
     private bool ItemsEqual(
         in XdmItem first,
         in XdmItem second,
@@ -102,15 +76,6 @@ internal sealed class DeepEqualFunction : SequenceFunction, ICollationAware
         int depth
     )
     {
-        if (first.IsJNode || second.IsJNode)
-        {
-            // Two JNodes are deep-equal when their values are; jparent and jkey take no part (XPath 4.0, fn:deep-equal). A JNode is
-            // never equal to an item of another kind.
-            return first.TryGetJNode(out var leftJNode)
-                && second.TryGetJNode(out var rightJNode)
-                && SequencesEqual(leftJNode.Value, rightJNode.Value, context, collation, depth + 1);
-        }
-
         if (first.TryGetNode(out var a))
         {
             return second.TryGetNode(out var b) && NodeEquality.DeepEqual(in a, in b, collation);
@@ -123,11 +88,9 @@ internal sealed class DeepEqualFunction : SequenceFunction, ICollationAware
 
         if (second.TryGetFunction(out var other))
         {
-            // The first item is atomic: a function item is a different kind of item; before XPath 4.0 one that is neither a map nor an
-            // array is an error.
-            return other is XdmArray or XdmMap || _xpath4
-                ? false
-                : throw XPathErrors.Exception(XPathErrorCodes.FOTY0015);
+            // The first item is atomic: a function item is a different kind of item, and one that is neither a map nor an array is an
+            // error.
+            return other is XdmArray or XdmMap ? false : throw XPathErrors.Exception(XPathErrorCodes.FOTY0015);
         }
 
         return !second.IsNode && AtomicEquality.AreEqual(in first, in second, nanEqual: true, context, collation);
@@ -141,7 +104,7 @@ internal sealed class DeepEqualFunction : SequenceFunction, ICollationAware
         int depth
     )
     {
-        if (!_xpath4 && left is not (XdmArray or XdmMap))
+        if (left is not (XdmArray or XdmMap))
         {
             throw XPathErrors.Exception(XPathErrorCodes.FOTY0015);
         }
@@ -151,7 +114,7 @@ internal sealed class DeepEqualFunction : SequenceFunction, ICollationAware
             return false;
         }
 
-        if (!_xpath4 && right is not (XdmArray or XdmMap))
+        if (right is not (XdmArray or XdmMap))
         {
             throw XPathErrors.Exception(XPathErrorCodes.FOTY0015);
         }
@@ -160,9 +123,7 @@ internal sealed class DeepEqualFunction : SequenceFunction, ICollationAware
         {
             XdmArray leftArray => right is XdmArray rightArray
                 && ArraysEqual(leftArray, rightArray, context, collation, depth),
-            XdmMap leftMap => right is XdmMap rightMap && MapsEqual(leftMap, rightMap, context, collation, depth),
-            // XPath 4.0: two function items that are neither maps nor arrays are deep-equal when they are recognizably equivalent.
-            _ => right is not (XdmArray or XdmMap) && FunctionEquivalence.Equivalent(left, right!, context, depth),
+            _ => right is XdmMap rightMap && MapsEqual((XdmMap)left, rightMap, context, collation, depth),
         };
     }
 

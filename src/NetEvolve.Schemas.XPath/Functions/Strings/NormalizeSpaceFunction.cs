@@ -22,9 +22,16 @@ internal sealed class NormalizeSpaceFunction : TextFunction
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var text = invocation.Arguments.Length == 0 ? ContextText(ref invocation) : Text(invocation.Arguments[0]);
-        Return(ref invocation, IsNormalized(text) ? text : Normalize(text, invocation.Context.Limits));
+        Return(ref invocation, Collapse(text, invocation.Context.Limits));
         return XPathEvaluationStatus.Ok;
     }
+
+    /// <summary>Removes leading and trailing white space and replaces every inner run by one space.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="limits">The limits of the evaluation.</param>
+    /// <returns>The text, the same instance when it needs no change.</returns>
+    internal static string Collapse(string text, XPathLimits limits) =>
+        IsNormalized(text) ? text : Normalize(text, limits);
 
     // Normalized: no white space but single spaces between other characters.
     private static bool IsNormalized(string text)

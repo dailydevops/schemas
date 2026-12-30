@@ -30,14 +30,6 @@ app-spec-examples/fo-test-fn-days-in-month-002
 app-spec-examples/fo-test-fn-days-in-month-003
 app-spec-examples/fo-test-fn-days-in-month-004
 app-spec-examples/fo-test-fn-days-in-month-005
-app-spec-examples/fo-test-fn-deep-equal-009
-app-spec-examples/fo-test-fn-deep-equal-010
-app-spec-examples/fo-test-fn-deep-equal-012
-app-spec-examples/fo-test-fn-deep-equal-013
-app-spec-examples/fo-test-fn-deep-equal-015
-app-spec-examples/fo-test-fn-deep-equal-017
-app-spec-examples/fo-test-fn-deep-equal-018
-app-spec-examples/fo-test-fn-deep-equal-019
 app-spec-examples/fo-test-fn-deep-equal-020
 app-spec-examples/fo-test-fn-duration-to-seconds-001
 app-spec-examples/fo-test-fn-duration-to-seconds-002

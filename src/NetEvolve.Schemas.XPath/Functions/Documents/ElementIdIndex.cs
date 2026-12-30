@@ -220,8 +220,32 @@ internal sealed class ElementIdIndex
         }
     }
 
+    // The is-idrefs accessor as a truth value, by the typed values or else the annotation.
+    internal static bool IsIdRefs(in XPathNode node, IXdmTypeAnnotationSource annotations)
+    {
+        if (annotations is UntypedAnnotationSource)
+        {
+            return false;
+        }
+
+        if (!annotations.TryGetTypedValues(in node, out var values))
+        {
+            return XdmTypes.IsDerivedFrom(annotations.GetTypeAnnotation(in node), IdRefType);
+        }
+
+        for (var i = 0; i < values.Count; i++)
+        {
+            if (!XdmTypes.IsDerivedFrom(values[i].TypeId, IdRefType))
+            {
+                return false;
+            }
+        }
+
+        return values.Count > 0;
+    }
+
     // The is-id accessor: one typed value of xs:ID or a type derived from it; a source without a typed value for the node says it by its annotation.
-    private static bool IsId(in XPathNode node, IXdmTypeAnnotationSource annotations)
+    internal static bool IsId(in XPathNode node, IXdmTypeAnnotationSource annotations)
     {
         if (annotations is UntypedAnnotationSource)
         {

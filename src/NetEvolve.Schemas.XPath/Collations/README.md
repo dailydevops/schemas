@@ -40,7 +40,7 @@ overrides the built-in one (the layering of the function registry).
 
 ## Comparison rules of XPath 4.0
 
-Under `V40`, `fn:compare`, `fn:min`, `fn:max`, and `fn:index-of` follow the comparison rules of the draft ([#3351](https://github.com/dailydevops/schemas/issues/3351)): `fn:compare` orders any two comparable atomic values (`XPTY0004` otherwise), `fn:min` and `fn:max` return a value of the input without promotion and the first NaN they meet, `fn:index-of` finds NaN and compares numbers exactly, and all four accept an empty collation argument. `fn:sort`, `fn:highest`, `fn:lowest`, `fn:distinct-values`, and `fn:deep-equal` keep their comparison rules.
+Under `V40`, `fn:compare`, `fn:min`, `fn:max`, and `fn:index-of` follow the comparison rules of the draft ([#3351](https://github.com/dailydevops/schemas/issues/3351)): `fn:compare` orders any two comparable atomic values (`XPTY0004` otherwise), `fn:min` and `fn:max` return a value of the input without promotion and the first NaN they meet, `fn:index-of` finds NaN and compares numbers exactly, and all four accept an empty collation argument. `fn:sort`, `fn:highest`, `fn:lowest`, and `fn:distinct-values` keep their comparison rules.
 
 ## Limitations
 

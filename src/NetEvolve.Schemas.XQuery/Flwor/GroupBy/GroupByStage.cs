@@ -170,7 +170,7 @@ internal sealed class GroupByStage : FlworStage
     ) =>
         left.IsEmpty || right.IsEmpty
             ? left.IsEmpty && right.IsEmpty
-            : DeepEqualFunction.ItemsEqual(left[0], right[0], context, collation);
+            : AtomicEquality.AreEqual(left[0], right[0], nanEqual: true, context, collation);
 
     // The end of the stream: bind the variables for each group in the order of its first tuple and run the stages after this one.
     private void PassOn(XPathEvaluationContext context, FlworRun run, Buffer buffer)
