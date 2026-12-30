@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XQuery.Flow.Switch;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
@@ -12,7 +13,8 @@ using NetEvolve.Schemas.XQuery.Registration;
 
 /// <summary>
 /// The feature file of the switch expression (XQuery 3.0, section 3.16): its module initializer stages the handler that reads
-/// <c>switch (E) (case O+ return R)+ default return R</c> from XQuery 3.0 on, and the lowering. XQuery 3.1 and 4.0 forms are not read.
+/// <c>switch (E) (case O+ return R)+ default return R</c> from XQuery 3.0 on, and the lowering. From XQuery 4.0 on it also reads the braced form
+/// <c>switch (E?) { (case O+ return R)+ (default return R)? }</c>, an omitted comparand, and a case operand that is an expression with several items.
 /// </summary>
 /// <remarks>
 /// The keywords are names for the lexer, so the parser matches them by their text and restarts the lexer behind each one, which also puts it in
@@ -37,7 +39,7 @@ internal static class SwitchRegistration
 
     private static SwitchNode Lower(SwitchExpression node, LoweringContext context)
     {
-        var operand = context.Lower(node.Operand);
+        var operand = node.Operand is null ? null : context.Lower(node.Operand);
         var clauses = new SwitchNode.Clause[node.Clauses.Count];
         for (var i = 0; i < clauses.Length; i++)
         {
@@ -53,7 +55,13 @@ internal static class SwitchRegistration
             clauses[i] = new SwitchNode.Clause(operands, locations, context.Lower(clause.Result));
         }
 
-        return new SwitchNode(operand, node.Operand.Location, clauses, context.Lower(node.DefaultResult));
+        return new SwitchNode(
+            operand,
+            node.Operand?.Location ?? node.Location,
+            clauses,
+            node.DefaultResult is null ? null : context.Lower(node.DefaultResult),
+            node.SequenceOperands
+        );
     }
 
     private static bool IsWord(ref ExpressionParser parser, string word) =>
@@ -95,9 +103,20 @@ internal static class SwitchRegistration
 
             var start = parser.Current.Span.Offset;
             _ = TakeWord(ref parser, "switch");
+            var version40 = parser.Version >= XPathVersion.V40;
             parser.Expect(XPathTokenKind.LeftParen);
-            var operand = parser.ParseNestedExpr();
+
+            // XQuery 4.0: the comparand may be omitted.
+            var operand =
+                version40 && parser.Current.Kind == XPathTokenKind.RightParen ? null : parser.ParseNestedExpr();
             parser.Expect(XPathTokenKind.RightParen);
+
+            // XQuery 4.0: the clauses may be enclosed in curly brackets.
+            var braced = version40 && parser.Current.Kind == XPathTokenKind.LeftBrace;
+            if (braced)
+            {
+                parser.Expect(XPathTokenKind.LeftBrace);
+            }
 
             var clauses = new List<SwitchClause>();
             while (IsWord(ref parser, "case"))
@@ -106,7 +125,8 @@ internal static class SwitchRegistration
                 var operands = new List<Expression>();
                 while (TakeWord(ref parser, "case"))
                 {
-                    operands.Add(parser.ParseNestedExprSingle());
+                    // XQuery 4.0: a case operand is an Expr, so its items are compared one by one.
+                    operands.Add(version40 ? parser.ParseNestedExpr() : parser.ParseNestedExprSingle());
                 }
 
                 if (!TakeWord(ref parser, "return"))
@@ -118,13 +138,29 @@ internal static class SwitchRegistration
                 clauses.Add(new SwitchClause(parser.SpanFrom(clauseStart), operands, result));
             }
 
-            if (clauses.Count == 0 || !TakeWord(ref parser, "default") || !TakeWord(ref parser, "return"))
+            if (clauses.Count == 0)
             {
                 throw parser.Failure();
             }
 
-            var defaultResult = parser.ParseNestedExprSingle();
-            expression = new SwitchExpression(parser.SpanFrom(start), operand, clauses, defaultResult);
+            // The default clause is optional only inside curly brackets.
+            Expression? defaultResult = null;
+            if (!braced || IsWord(ref parser, "default"))
+            {
+                if (!TakeWord(ref parser, "default") || !TakeWord(ref parser, "return"))
+                {
+                    throw parser.Failure();
+                }
+
+                defaultResult = parser.ParseNestedExprSingle();
+            }
+
+            if (braced)
+            {
+                parser.Expect(XPathTokenKind.RightBrace);
+            }
+
+            expression = new SwitchExpression(parser.SpanFrom(start), operand, clauses, defaultResult, version40);
             return true;
         }
     }

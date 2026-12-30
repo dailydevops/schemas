@@ -3,7 +3,10 @@ namespace NetEvolve.Schemas.XQuery.Flow.Typeswitch;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
-/// <summary>A typeswitch expression (XQuery 1.0, section 3.12.2): <c>typeswitch (E) case $v as T return R ... default $d return R</c>.</summary>
+/// <summary>
+/// A typeswitch expression (XQuery 1.0, section 3.12.2): <c>typeswitch (E) case $v as T return R ... default $d return R</c>. XQuery 4.0 adds the braced form,
+/// where the default clause is optional, and a union <c>T1 | T2</c> of sequence types in a case clause.
+/// </summary>
 internal sealed class TypeswitchExpression : Expression
 {
     /// <summary>Initializes a new instance of the <see cref="TypeswitchExpression"/> class.</summary>
@@ -11,13 +14,13 @@ internal sealed class TypeswitchExpression : Expression
     /// <param name="operand">The operand, evaluated once.</param>
     /// <param name="cases">The case clauses in source order, at least one.</param>
     /// <param name="defaultVariable">The variable of the default clause, or <see langword="null"/>.</param>
-    /// <param name="defaultResult">The return expression of the default clause.</param>
+    /// <param name="defaultResult">The return expression of the default clause, <see langword="null"/> when the braced form has none.</param>
     public TypeswitchExpression(
         SourceSpan location,
         Expression operand,
         IReadOnlyList<TypeswitchCase> cases,
         QualifiedName? defaultVariable,
-        Expression defaultResult
+        Expression? defaultResult
     )
         : base(location)
     {
@@ -36,8 +39,8 @@ internal sealed class TypeswitchExpression : Expression
     /// <summary>Gets the variable of the default clause, or <see langword="null"/>.</summary>
     public QualifiedName? DefaultVariable { get; }
 
-    /// <summary>Gets the return expression of the default clause.</summary>
-    public Expression DefaultResult { get; }
+    /// <summary>Gets the return expression of the default clause, or <see langword="null"/> when the braced form has none.</summary>
+    public Expression? DefaultResult { get; }
 
     /// <inheritdoc />
     public override IReadOnlyList<SyntaxNode> Children
@@ -47,11 +50,19 @@ internal sealed class TypeswitchExpression : Expression
             List<SyntaxNode> children = [Operand];
             foreach (var clause in Cases)
             {
-                children.Add(clause.Type);
+                foreach (var type in clause.Types)
+                {
+                    children.Add(type);
+                }
+
                 children.Add(clause.Result);
             }
 
-            children.Add(DefaultResult);
+            if (DefaultResult is not null)
+            {
+                children.Add(DefaultResult);
+            }
+
             return children.AsReadOnly();
         }
     }

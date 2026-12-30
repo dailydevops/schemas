@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XQuery.Flow.Typeswitch;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
@@ -12,7 +13,8 @@ using NetEvolve.Schemas.XQuery.Registration;
 
 /// <summary>
 /// The feature file of the typeswitch expression (XQuery 1.0, section 3.12.2): its module initializer stages the handler that reads
-/// <c>typeswitch (E) case ($v as)? T return R+ default $d? return R</c> and the lowering. A union of types in one case is XQuery 3.0 and is not read.
+/// <c>typeswitch (E) case ($v as)? T return R+ default $d? return R</c> and the lowering. From XQuery 4.0 on it also reads the braced form
+/// <c>typeswitch (E) { case ($v as)? T return R+ (default $d? return R)? }</c> and a union <c>T1 | T2</c> of types in a case clause.
 /// </summary>
 /// <remarks>
 /// The XPath 2.0 lexer does not know the keywords: they are names, so the parser matches them by their text and restarts the lexer behind each one,
@@ -41,28 +43,37 @@ internal static class TypeswitchRegistration
         for (var i = 0; i < cases.Length; i++)
         {
             var clause = node.Cases[i];
-            var type = SequenceTypeMatcher.Create(clause.Type, context.StaticContext);
-            cases[i] = LowerBranch(context, type, clause.Variable, clause.Result);
+            var types = new SequenceTypeMatcher[clause.Types.Count];
+            for (var j = 0; j < types.Length; j++)
+            {
+                types[j] = SequenceTypeMatcher.Create(clause.Types[j], context.StaticContext);
+            }
+
+            cases[i] = LowerBranch(context, types, clause.Variable, clause.Result);
         }
 
-        return new TypeswitchNode(operand, cases, LowerBranch(context, null, node.DefaultVariable, node.DefaultResult));
+        return new TypeswitchNode(
+            operand,
+            cases,
+            node.DefaultResult is null ? null : LowerBranch(context, null, node.DefaultVariable, node.DefaultResult)
+        );
     }
 
     private static TypeswitchNode.Branch LowerBranch(
         LoweringContext context,
-        SequenceTypeMatcher? type,
+        SequenceTypeMatcher[]? types,
         QualifiedName? variable,
         Expression result
     )
     {
         if (variable is null)
         {
-            return new TypeswitchNode.Branch(type, null, context.Lower(result));
+            return new TypeswitchNode.Branch(types, null, context.Lower(result));
         }
 
         using var scope = context.DeclareVariable(variable);
         var name = context.ResolveVariable(variable);
-        return new TypeswitchNode.Branch(type, name, context.Lower(result));
+        return new TypeswitchNode.Branch(types, name, context.Lower(result));
     }
 
     private static bool IsWord(ref ExpressionParser parser, string word) =>
@@ -116,9 +127,17 @@ internal static class TypeswitchRegistration
 
             var start = parser.Current.Span.Offset;
             _ = TakeWord(ref parser, "typeswitch");
+            var version40 = parser.Version >= XPathVersion.V40;
             parser.Expect(XPathTokenKind.LeftParen);
             var operand = parser.ParseNestedExpr();
             parser.Expect(XPathTokenKind.RightParen);
+
+            // XQuery 4.0: the clauses may be enclosed in curly brackets.
+            var braced = version40 && parser.Current.Kind == XPathTokenKind.LeftBrace;
+            if (braced)
+            {
+                parser.Expect(XPathTokenKind.LeftBrace);
+            }
 
             var cases = new List<TypeswitchCase>();
             while (IsWord(ref parser, "case"))
@@ -131,28 +150,53 @@ internal static class TypeswitchRegistration
                     throw parser.Failure();
                 }
 
-                var type = parser.ParseSequenceTypeHost();
+                var types = new List<SequenceType> { parser.ParseSequenceTypeHost() };
+
+                // XQuery 4.0: SequenceTypeUnion ::= SequenceType ("|" SequenceType)*
+                while (version40 && parser.Current.Kind == XPathTokenKind.Pipe)
+                {
+                    parser.Expect(XPathTokenKind.Pipe);
+                    types.Add(parser.ParseSequenceTypeHost());
+                }
+
                 if (!TakeWord(ref parser, "return"))
                 {
                     throw parser.Failure();
                 }
 
                 var result = parser.ParseNestedExprSingle();
-                cases.Add(new TypeswitchCase(parser.SpanFrom(caseStart), variable, type, result));
+                cases.Add(new TypeswitchCase(parser.SpanFrom(caseStart), variable, types, result));
             }
 
-            if (cases.Count == 0 || !TakeWord(ref parser, "default"))
+            if (cases.Count == 0)
             {
                 throw parser.Failure();
             }
 
-            var defaultVariable = ReadVariable(ref parser);
-            if (!TakeWord(ref parser, "return"))
+            // The default clause is optional only inside curly brackets.
+            QualifiedName? defaultVariable = null;
+            Expression? defaultResult = null;
+            if (!braced || IsWord(ref parser, "default"))
             {
-                throw parser.Failure();
+                if (!TakeWord(ref parser, "default"))
+                {
+                    throw parser.Failure();
+                }
+
+                defaultVariable = ReadVariable(ref parser);
+                if (!TakeWord(ref parser, "return"))
+                {
+                    throw parser.Failure();
+                }
+
+                defaultResult = parser.ParseNestedExprSingle();
             }
 
-            var defaultResult = parser.ParseNestedExprSingle();
+            if (braced)
+            {
+                parser.Expect(XPathTokenKind.RightBrace);
+            }
+
             expression = new TypeswitchExpression(
                 parser.SpanFrom(start),
                 operand,
