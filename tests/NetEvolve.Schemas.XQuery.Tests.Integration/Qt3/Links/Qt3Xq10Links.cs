@@ -64,7 +64,7 @@ internal static class Qt3Xq10Links
         [2918] = "A text constructor with an empty string does not yield a zero-length text node.",
         [3028] =
             "Left after the prolog settings reach constructed nodes: the case needs a schema type (XQTY0086, XPST0008), or an unusable xml:base to be answered as the URI or as empty.",
-        [3131] = "The case needs a source validated against a schema, and the engine is not schema-aware.",
+        [3397] = "A node copied under construction preserve does not keep its type annotation, so the copy is untyped.",
         [2933] = "The case uses a direct constructor and fails for a gap of the engine outside the constructors.",
         [2873] = "The case calls fn:string-join with one argument, which XQuery 1.0 does not have.",
         [2790] = "The main module body, the version declaration, or a string literal is not handled yet.",
@@ -190,15 +190,7 @@ internal static class Qt3Xq10Links
             or "fn-id/fn-id-4"
             or "fn-idref/fn-idref-4" => 2933,
             "misc-CombinedErrorCodes/XQST0046_09" => 3065,
-            "misc-CombinedErrorCodes/XQTY0086_1"
-            or "prod-DirElemContent/Constr-cont-constrmod-9"
-            or "prod-DirElemContent/Constr-cont-constrmod-10"
-            or "prod-DirElemContent/Constr-cont-nsmode-7"
-            or "prod-DirElemContent/Constr-cont-nsmode-8"
-            or "prod-DirElemContent/Constr-cont-nsmode-10"
-            or "prod-ForClause/ForExprType009"
-            or "misc-CombinedErrorCodes/XQTY0086_2"
-            or "misc-CombinedErrorCodes/XQTY0086_3" => 3131,
+            "prod-DirElemContent/Constr-cont-constrmod-9" or "prod-DirElemContent/Constr-cont-constrmod-10" => 3397,
             "misc-StaticContext/static-context-1" => 3028,
             "prod-VarDecl/K-InternalVariablesWith-15a" => 3289,
             _ => null,
