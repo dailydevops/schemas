@@ -111,6 +111,30 @@ public class FlworClauseOrderTests
         await Assert.That(Run30(query).Code).IsEqualTo("XQST0089");
 
     [Test]
+    [Arguments("for $x allowing empty in 1 to 5 return $x", "1 2 3 4 5")]
+    [Arguments("for $i allowing empty in () return count($i)", "0")]
+    [Arguments("for $i allowing empty at $p in () return (count($i), $p)", "0 0")]
+    [Arguments("for $i allowing empty at $p in (5, 6) return $p", "1 2")]
+    [Arguments("for $i in (1, 2), $j allowing empty in () return ($i, count($j))", "1 0 2 0")]
+    [Arguments("for member $m in [1, 2], $j allowing empty in () return ($m, count($j))", "1 0 2 0")]
+    [Arguments("for $j allowing empty in (), member $m in [1, 2] return ($m, count($j))", "1 0 2 0")]
+    [Arguments("for $i as xs:integer? allowing empty in () return count($i)", "0")]
+    [Arguments("for $i as xs:double allowing empty in (1) return $i instance of xs:double", "true")]
+    public async Task For_AllowingEmpty_UnderVersion40_BehavesAsUnderVersion30(string query, string expected) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("for $i as xs:integer allowing empty in () return 1", "XPTY0004")]
+    [Arguments("for $i as xs:integer+ allowing empty in () return 1", "XPTY0004")]
+    [Arguments("for $i allowing empty at $i in () return 1", "XQST0089")]
+    [Arguments("for $i allowing in () return 1", "XPST0003")]
+    [Arguments("for member $m allowing empty in [] return 1", "XPST0003")]
+    [Arguments("for key $k allowing empty in map {} return 1", "XPST0003")]
+    [Arguments("for value $v allowing empty in map {} return 1", "XPST0003")]
+    public async Task For_AllowingEmpty_UnderVersion40_Errors_RaiseTheirCode(string query, string code) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40).Code).IsEqualTo(code);
+
+    [Test]
     public async Task Flwor_Version30_ShadowedVariablesAreRestoredAfterAMidStreamSort()
     {
         const string query = "let $i := 'outer' return (for $i in (2, 1) order by $i for $j in (1) return $i * $j, $i)";
@@ -153,9 +177,11 @@ public class FlworClauseOrderTests
         }
     }
 
-    private static (string Value, string Code) Run30(string query)
+    private static (string Value, string Code) Run30(string query) => RunAt(query, XQueryVersion.V30);
+
+    private static (string Value, string Code) RunAt(string query, XQueryVersion level)
     {
-        var compiled = XQueryCompiler.TryCompile(query, version: XQueryVersion.V30);
+        var compiled = XQueryCompiler.TryCompile(query, version: level);
         if (!compiled.Success)
         {
             return (string.Empty, compiled.Diagnostic.Code);
