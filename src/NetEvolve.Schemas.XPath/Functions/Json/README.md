@@ -19,5 +19,7 @@ The 4.0 forms are separate registrations with the version mask `V40`; XPath 3.1 
 ## Limitations
 
 - The option `validate` of `fn:json-to-xml` is not supported (FOJS0004).
+- The result tree of `fn:json-to-xml` is XML 1.0: a control character (U+0001 to U+001F except tab, carriage return, and line feed) that the input
+  writes as an escape sequence becomes U+FFFD there, although `fn:parse-json` keeps it. The base URI of the result document is not set.
 - The option `liberal` accepts trailing commas, raw control characters, unknown escape sequences, and leading zeros; it does not accept a plus sign.
 - `fn:json-doc` does not look at the media type of the resource, and the permitted characters of its text are those of `fn:unparsed-text`.
