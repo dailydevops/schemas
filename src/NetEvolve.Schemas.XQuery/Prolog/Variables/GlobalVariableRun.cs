@@ -3,7 +3,9 @@ namespace NetEvolve.Schemas.XQuery.Prolog.Variables;
 using System;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Prolog.ContextItem;
@@ -83,13 +85,16 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
         return scope;
     }
 
-    // The initial context item (XQuery 3.0, section 4.15): the value of the declaration that has one, the item of the host for an external declaration, and
-    // then every declared type of every module has to accept it, without a conversion. The expressions run without a focus, so they cannot read the item
+    // The initial context value (XQuery 3.0, section 4.15; XQuery 4.0, "Context Value Declaration"): the value of the declaration that has one or the item of
+    // the host for an external declaration. An "item" declaration requires one item. XQuery 4.0 coerces the value to the type of the main module; then every
+    // declared type of every module has to accept it, without a conversion. The expressions run without a focus, so they cannot read the item
     // that they define; a variable that they read is computed on the way, and a variable that needs the focus is an error.
     private void EnterContextItem()
     {
         var first = -1;
         var valued = -1;
+        var itemRequired = false;
+        CoercionPlan? coercion = null;
         for (var i = 0; i < _globals.Variables.Count; i++)
         {
             if (_globals.Variables[i].Declaration is not ContextItemDeclaration declaration)
@@ -99,6 +104,8 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
 
             first = first < 0 ? i : first;
             valued = declaration.Initializer is not null ? i : valued;
+            itemRequired |= !declaration.IsValue;
+            coercion ??= _globals.Variables[i].Coercion;
         }
 
         if (first < 0)
@@ -107,36 +114,55 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
         }
 
         var hostItem = _initialFocus.Item;
-        XdmItem item;
+        XdmSequence value;
         if (valued >= 0 && (!_globals.Variables[valued].Declaration.IsExternal || hostItem is null))
         {
-            var value = Evaluate(valued, default);
-            if (value.Count != 1)
+            value = Evaluate(valued, default);
+            var declaration = (ContextItemDeclaration)_globals.Variables[valued].Declaration;
+            if (!declaration.IsValue && value.Count != 1)
             {
-                var span = _globals.Variables[valued].Declaration.Location;
-                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, span.Offset, span.Length);
+                throw XPathErrors.Exception(
+                    XPathErrorCodes.XPTY0004,
+                    declaration.Location.Offset,
+                    declaration.Location.Length
+                );
             }
-
-            item = value[0];
         }
         else if (hostItem is { } supplied)
         {
-            item = supplied;
+            value = XdmSequence.Create(supplied);
         }
-        else
+        else if (itemRequired)
         {
             // An external declaration without a default value, or a library module that constrains the type, and no item from the host.
             var location = _globals.Variables[first].Declaration.Location;
             throw XPathErrors.Exception(XPathErrorCodes.XPDY0002, location.Offset, location.Length);
         }
+        else
+        {
+            // "declare context value" without any value leaves the context value absent; only an expression that reads it fails.
+            return;
+        }
 
-        var single = XdmSequence.Create(item);
+        if (coercion is not null)
+        {
+            value = coercion.Coerce(value, _context.Annotations, _context.Limits, _context);
+            if (value.Count > _context.Limits.MaxSequenceSize)
+            {
+                var location = _globals.Variables[first].Declaration.Location;
+                throw XPathLimitErrors.SequenceSize(
+                    _context.Limits.MaxSequenceSize,
+                    new SourceSpan(location.Offset, location.Length)
+                );
+            }
+        }
+
         foreach (var variable in _globals.Variables)
         {
             if (
                 variable.Declaration is ContextItemDeclaration
                 && variable.Type is { } type
-                && !type.Matches(single, _context.Annotations)
+                && !type.Matches(value, _context.Annotations)
             )
             {
                 throw XPathErrors.Exception(
@@ -147,7 +173,7 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
             }
         }
 
-        _ = _context.EnterFocus(in item, 1, 1);
+        _ = _context.EnterFixedFocus(value);
         _initialFocus = _context.Focus;
     }
 

@@ -46,6 +46,9 @@ internal sealed class GlobalVariable
     /// <summary>Gets the matcher of the declared type, <see langword="null"/> when the declaration has none.</summary>
     public SequenceTypeMatcher? Type { get; internal set; }
 
+    /// <summary>Gets the coercion to the declared type of the context value declaration of an XQuery 4.0 main module, <see langword="null"/> for every other variable.</summary>
+    public CoercionPlan? Coercion { get; internal set; }
+
     /// <summary>Gets the compiled initializing expression, <see langword="null"/> for an external variable.</summary>
     public XPathExpression? Initializer { get; internal set; }
 

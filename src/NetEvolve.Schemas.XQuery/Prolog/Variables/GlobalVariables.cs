@@ -216,6 +216,16 @@ internal sealed class GlobalVariables
             if (declaration.Type is { } type)
             {
                 variable.Type = SequenceTypeMatcher.Create(type, current);
+
+                // XQuery 4.0 coerces the context value to the type of the main module; the types of library modules only have to match.
+                if (
+                    declaration is ContextItemDeclaration
+                    && variable.Name.NamespaceName == ContextItemDeclaration.ReservedNamespace
+                    && LanguageLevel.Of(context.Version) >= XQueryVersion.V40
+                )
+                {
+                    variable.Coercion = CoercionPlan.Create(type, current);
+                }
             }
 
             if (declaration.Initializer is { } initializer)
