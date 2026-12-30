@@ -48,26 +48,27 @@ public class ParseXmlOptionsTests
 
     [Test]
     [Arguments(
-        "string(parse-xml('<a/>', { 'base-uri': 'http://saxonica.com/' }) ! base-uri(.))",
+        "parse-xml('<a/>', { 'base-uri': 'http://saxonica.com/' }) ! string(base-uri(.))",
         "http://saxonica.com/"
     )]
-    [Arguments("parse-xml('<a/>', { 'base-uri': 'http://example.com' }) ! base-uri(.)", "http://example.com")]
-    [Arguments("parse-xml('<a/>', { 'base-uri': 'urn:x' }) ! base-uri(.)", "urn:x")]
-    [Arguments("parse-xml('<a/>', { 'base-uri': xs:anyURI('urn:y') }) ! base-uri(.)", "urn:y")]
+    [Arguments("parse-xml('<a/>', { 'base-uri': 'http://example.com' }) ! string(base-uri(.))", "http://example.com")]
+    [Arguments("parse-xml('<a/>', { 'base-uri': 'urn:x' }) ! string(base-uri(.))", "urn:x")]
+    [Arguments("parse-xml('<a/>', { 'base-uri': xs:anyURI('urn:y') }) ! string(base-uri(.))", "urn:y")]
     [Arguments(
-        "parse-xml(\"<a xml:base='welcome.xml'/>\", { 'base-uri': 'http://saxonica.com/' })/a ! base-uri(.)",
+        "parse-xml(\"<a xml:base='welcome.xml'/>\", { 'base-uri': 'http://saxonica.com/' })/a ! string(base-uri(.))",
         "http://saxonica.com/welcome.xml"
     )]
     [Arguments(
-        "parse-xml-fragment('<a/><b/>', { 'base-uri': 'http://saxonica.com/' }) ! base-uri(.)",
+        "parse-xml-fragment('<a/><b/>', { 'base-uri': 'http://saxonica.com/' }) ! string(base-uri(.))",
         "http://saxonica.com/"
     )]
     [Arguments(
-        "parse-xml-fragment(\"<a xml:base='welcome.xml'/><b/>\", { 'base-uri': 'http://saxonica.com/' })/a ! base-uri(.)",
+        "parse-xml-fragment(\"<a xml:base='welcome.xml'/><b/>\", { 'base-uri': 'http://saxonica.com/' })/a ! string(base-uri(.))",
         "http://saxonica.com/welcome.xml"
     )]
-    [Arguments("parse-xml('<a/>') ! base-uri(.)", BaseUri)]
-    [Arguments("parse-xml-fragment('<a/>') ! base-uri(.)", BaseUri)]
+    [Arguments("parse-xml('<a> </a>', { 'base-uri': 'urn:x', 'strip-space': 'all' }) ! string(base-uri(.))", "urn:x")]
+    [Arguments("parse-xml('<a/>') ! string(base-uri(.))", BaseUri)]
+    [Arguments("parse-xml-fragment('<a/>') ! string(base-uri(.))", BaseUri)]
     public async Task BaseUriOption_SetsTheBaseUriOfTheResult(
         string query,
         string expected,
@@ -81,7 +82,7 @@ public class ParseXmlOptionsTests
 
         await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Ok);
         _ = result.Value[0].TryGetString(out var text);
-        await Assert.That(text ?? result.Value[0].ToString()).IsEqualTo(expected);
+        await Assert.That(text).IsEqualTo(expected);
     }
 
     [Test]
@@ -382,14 +383,17 @@ public class ParseXmlOptionsTests
         {
             ResourceResolver = resolver,
             AllowExternalEntities = true,
-            MaxExternalResources = 0,
+            MaxExternalResources = 1,
         };
-        context.Variables.Set(new XPathQName(string.Empty, "v"), Delta3Harness.Str(ExternalEntity));
+        context.Variables.Set(
+            new XPathQName(string.Empty, "v"),
+            Delta3Harness.Str("<!DOCTYPE a SYSTEM 'a.dtd' [<!ENTITY foo SYSTEM 'foo.entity'>]><a>&foo;</a>")
+        );
 
         var result = Evaluate("parse-xml($v, { 'trust-external': true() })", context);
 
         await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Error);
-        await Assert.That(resolver.Calls).IsEqualTo(0);
+        await Assert.That(resolver.Calls).IsEqualTo(1);
     }
 
     [Test]

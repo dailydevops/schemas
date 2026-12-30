@@ -72,7 +72,7 @@ public class ParseXmlValidationTests
     )]
     [Arguments("'xsd-validation': 'full'", "<list/>", Sum, "FODC0008")]
     [Arguments("'xsd-validation': 'type Q{urn:t}t'", "<list/>", Sum, "FODC0009")]
-    [Arguments("'dtd-validation': true()", "<list/>", Sum, "FODC0013")]
+    [Arguments("'dtd-validation': true()", "<list/>", Sum, "FODC0007")]
     public async Task ParseXml_WithTheImportedSchema_AssessesTheParsedString(
         string options,
         string xml,

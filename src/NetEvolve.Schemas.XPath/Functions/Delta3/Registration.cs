@@ -39,8 +39,12 @@ internal static class Registration
         builder.Add(new TokenizeWhitespaceFunction());
         builder.Add(new ContainsTokenFunction());
         builder.Add(new CollationKeyFunction());
-        builder.Add(new ParseXmlFunction());
+        // XPath 4.0: binary input, the option map, and secure external access; the V40 forms come first, the unchanged 3.1 form after them.
+        builder.Add(new ParseXmlFunction(false, version40: true));
         builder.Add(new ParseXmlFunction(true));
+        builder.Add(new ParseXmlFunction());
+        builder.Add(new ParseXmlFragmentFunction(false, version40: true));
+        builder.Add(new ParseXmlFragmentFunction(true));
         builder.Add(new ParseXmlFragmentFunction());
         // Decision 3 of #2989: under XPath 4.0 the two-argument form reads the Serialization 4.0 parameters and the csv method; the V40 overload comes first.
         builder.Add(new SerializeFunction(withParameters: true, version40: true));
@@ -92,8 +96,16 @@ internal static class Registration
         builder.Declare("contains-token", "xs:boolean");
         builder.Declare("collation-key", "xs:base64Binary");
         builder.Declare("parse-xml", "document-node(element())?");
+        builder.DeclareParameter("parse-xml", 0, "(xs:string | xs:hexBinary | xs:base64Binary)?", XPathVersionMask.V40);
         builder.DeclareParameter("parse-xml", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("parse-xml-fragment", "document-node()?");
+        builder.DeclareParameter(
+            "parse-xml-fragment",
+            0,
+            "(xs:string | xs:hexBinary | xs:base64Binary)?",
+            XPathVersionMask.V40
+        );
+        builder.DeclareParameter("parse-xml-fragment", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("serialize", "xs:string");
         builder.Declare("environment-variable", "xs:string?");
         builder.Declare("available-environment-variables", "xs:string*");

@@ -117,6 +117,7 @@ internal static class XPathErrorCodes
         "FODC0005",
         "Invalid argument to fn:doc or fn:doc-available."
     );
+    internal static readonly XPathErrorCode FODC0007 = Define("FODC0007", "The document is not valid against its DTD.");
     internal static readonly XPathErrorCode FODC0008 = Define(
         "FODC0008",
         "Invalid xsd-validation option of fn:doc or document."
@@ -130,6 +131,10 @@ internal static class XPathErrorCodes
         "The XML parser does not support the requested options of fn:parse-xml."
     );
     internal static readonly XPathErrorCode FODC0014 = Define("FODC0014", "The document is not valid.");
+    internal static readonly XPathErrorCode FODC0016 = Define(
+        "FODC0016",
+        "An external resource is required, but external access is not trusted."
+    );
     internal static readonly XPathErrorCode FODT0001 = Define(
         "FODT0001",
         "Overflow or underflow in date or time operation."

@@ -6,6 +6,22 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
+/// <summary>The function whose option map <see cref="DocumentLoadOptionReader"/> reads; each one has its own set of keys.</summary>
+internal enum DocumentOptionsOf
+{
+    /// <summary><c>fn:doc</c> and <c>fn:doc-available</c>.</summary>
+    Doc,
+
+    /// <summary><c>document()</c>, which also knows <c>base-uri</c> and <c>schema</c>.</summary>
+    Document,
+
+    /// <summary><c>fn:parse-xml</c>: the options of <c>fn:doc</c> and <c>base-uri</c>.</summary>
+    ParseXml,
+
+    /// <summary><c>fn:parse-xml-fragment</c>: <c>base-uri</c>, <c>strip-space</c>, and <c>retain-location</c> only.</summary>
+    ParseXmlFragment,
+}
+
 /// <summary>
 /// Reads the option map of <c>fn:doc</c> and <c>document()</c> (XPath 4.0 Functions and Operators, <c>fn:doc</c>; XSLT 4.0, <c>document</c>)
 /// into <see cref="XPathDocumentLoadOptions"/>.
@@ -32,9 +48,23 @@ internal static class DocumentLoadOptionReader
     /// <param name="baseUri">The value of <c>base-uri</c>, <see langword="null"/> when it is absent.</param>
     /// <returns>The options.</returns>
     /// <exception cref="XPathException">A key or a value is invalid (XPTY0004), or <c>xsd-validation</c> is no mode (FODC0008).</exception>
-    internal static XPathDocumentLoadOptions Read(XdmMap map, bool forDocument, out string? baseUri)
+    internal static XPathDocumentLoadOptions Read(XdmMap map, bool forDocument, out string? baseUri) =>
+        Read(map, forDocument ? DocumentOptionsOf.Document : DocumentOptionsOf.Doc, out baseUri);
+
+    /// <summary>Reads an option map for one function.</summary>
+    /// <param name="map">The option map.</param>
+    /// <param name="function">The function whose options the map holds.</param>
+    /// <param name="baseUri">The value of <c>base-uri</c>, <see langword="null"/> when it is absent.</param>
+    /// <returns>The options.</returns>
+    /// <exception cref="XPathException">A key or a value is invalid (XPTY0004), or <c>xsd-validation</c> is no mode (FODC0008).</exception>
+    internal static XPathDocumentLoadOptions Read(XdmMap map, DocumentOptionsOf function, out string? baseUri)
     {
         ArgumentNullException.ThrowIfNull(map);
+
+        // fn:parse-xml-fragment knows base-uri, strip-space, and retain-location only: no DTD, XInclude, schema, or external resource.
+        var fragment = function == DocumentOptionsOf.ParseXmlFragment;
+        var forDocument = function == DocumentOptionsOf.Document;
+        var withBaseUri = forDocument || function is DocumentOptionsOf.ParseXml or DocumentOptionsOf.ParseXmlFragment;
 
         baseUri = null;
         var options = XPathDocumentLoadOptions.Default;
@@ -60,32 +90,32 @@ internal static class DocumentLoadOptionReader
 
             switch (name)
             {
-                case "trust-external":
-                    options = options.WithTrustExternal(Flag(value));
-                    break;
-                case "dtd-validation":
-                    options = options.WithDtdValidation(Flag(value));
-                    break;
-                case "xinclude":
-                    options = options.WithXInclude(Flag(value));
-                    break;
-                case "use-xsi-schema-location":
-                    options = options.WithUseXsiSchemaLocation(Flag(value));
-                    break;
                 case "retain-location":
                     options = options.WithRetainLocation(Flag(value));
                     break;
                 case "strip-space":
                     options = options.WithStripSpace(StripSpace(value));
                     break;
-                case "stable":
+                case "base-uri" when withBaseUri:
+                    baseUri = Text(value, allowAnyUri: true);
+                    break;
+                case "trust-external" when !fragment:
+                    options = options.WithTrustExternal(Flag(value));
+                    break;
+                case "dtd-validation" when !fragment:
+                    options = options.WithDtdValidation(Flag(value));
+                    break;
+                case "xinclude" when !fragment:
+                    options = options.WithXInclude(Flag(value));
+                    break;
+                case "use-xsi-schema-location" when !fragment:
+                    options = options.WithUseXsiSchemaLocation(Flag(value));
+                    break;
+                case "stable" when !fragment:
                     _ = Flag(value);
                     break;
-                case "xsd-validation":
+                case "xsd-validation" when !fragment:
                     options = XsdValidation(options, Text(value));
-                    break;
-                case "base-uri" when forDocument:
-                    baseUri = Text(value, allowAnyUri: true);
                     break;
                 case "schema" when forDocument:
                     _ = Text(value);

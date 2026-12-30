@@ -49,6 +49,9 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <see langword="false"/> by default: an external entity is refused (FODC0006) and nothing is requested. When <see langword="true"/>,
     /// the entity is requested through <see cref="ResourceResolver"/>, resolved against the static base URI, and refused as before
     /// when there is no resolver or the resolver denies the URI. External subsets and parameter entities stay unread.
+    /// Under XPath 4.0 the switch is necessary but not sufficient: the external subset, the external parameter entities, and the external
+    /// general entities are read only when the option <c>trust-external</c> of the call is <see langword="true"/> as well, so an expression
+    /// cannot widen the policy of the host; a document that needs one of them otherwise is FODC0016, and the resolver is not asked.
     /// </remarks>
     public bool AllowExternalEntities { get; set; }
 
