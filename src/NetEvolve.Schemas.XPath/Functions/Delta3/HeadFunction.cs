@@ -13,10 +13,11 @@ internal sealed class HeadFunction : Delta3Function
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var argument = invocation.Arguments[0];
-        if (!argument.IsEmpty)
+        // A cursor reads the first item only, so the head of an unbounded sequence ends.
+        using var cursor = invocation.Arguments[0].Open();
+        if (cursor.MoveNext())
         {
-            invocation.Result = XdmSequence.Create(argument[0]);
+            invocation.Result = XdmSequence.Create(cursor.Current);
         }
 
         return XPathEvaluationStatus.Ok;
