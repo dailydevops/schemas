@@ -50,7 +50,7 @@ internal abstract class Xpath4TextFunction : TextFunction
     /// <param name="names">The names of the options that the function defines.</param>
     /// <returns>The value of each option in the order of <paramref name="names"/>; <see langword="null"/> for an option that is not supplied.</returns>
     /// <exception cref="XPathException">The argument is not a map, or a key is not a string or has no meaning here (XPTY0004).</exception>
-    protected static XdmSequence?[] ReadOptions(ref XPathFunctionCall invocation, int index, string[] names)
+    internal static XdmSequence?[] ReadOptions(ref XPathFunctionCall invocation, int index, string[] names)
     {
         var values = new XdmSequence?[names.Length];
         if (index >= invocation.Arguments.Length || invocation.Arguments[index].IsEmpty)
