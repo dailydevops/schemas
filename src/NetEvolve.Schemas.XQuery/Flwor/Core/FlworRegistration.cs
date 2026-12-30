@@ -104,7 +104,11 @@ internal static class FlworRegistration
         public bool TryParse(ref ExpressionParser parser, out Expression? expression)
         {
             expression = null;
-            if (!StartsClause(ref parser, "for") && !StartsClause(ref parser, "let"))
+            if (
+                !StartsClause(ref parser, "for")
+                && !StartsClause(ref parser, "let")
+                && !Members.MembersRegistration.StartsStructuredFor(ref parser)
+            )
             {
                 return false;
             }
