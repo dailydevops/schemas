@@ -148,6 +148,7 @@ internal static class XPathErrorCodes
         "Overflow or underflow in duration operation."
     );
     internal static readonly XPathErrorCode FODT0003 = Define("FODT0003", "Invalid timezone value.");
+    internal static readonly XPathErrorCode FODT0004 = Define("FODT0004", "No timezone information available.");
     internal static readonly XPathErrorCode FONS0004 = Define("FONS0004", "No namespace found for prefix.");
     internal static readonly XPathErrorCode FONS0005 = Define(
         "FONS0005",
