@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Functions.Csv;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Functions.QNames;
@@ -209,6 +210,7 @@ internal sealed class FunctionRegistry
                 context.StaticBase
             ),
             UnparsedTextLinesFunction lines => new UnparsedTextLinesFunction(lines.TakesOptions, context.StaticBase),
+            CsvDocFunction => new CsvDocFunction(context.StaticBase),
             _ => candidate,
         };
 
