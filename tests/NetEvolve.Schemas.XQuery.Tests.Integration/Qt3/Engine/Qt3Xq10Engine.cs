@@ -140,10 +140,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
 
         var program = compiled.Program!;
 
-        // The catalog check loads every test-set file of the suite with doc(): it is served the files below the suite root, and its
-        // number of resolver requests is raised. Every other case is served the sources and resources of its environment only, under
-        // the default limit.
-        var walksSuite = IsCatalogCheck(testCase);
+        // The catalog check cases load every test-set file of the suite with doc() (#2934, #3056, #3293): they are served the files below the
+        // suite root, and their number of resolver requests is raised. Every other case is served the sources and resources of its
+        // environment only, under the default limit.
+        var walksSuite = testCase.TestSet == "app-CatalogCheck";
         using var context = new XPathEvaluationContext
         {
             // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
@@ -178,17 +178,6 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         var result = program.TryEvaluate(context);
         return result.Status == XPathEvaluationStatus.Ok ? Value(result.Value) : Failure(result.Diagnostic);
     }
-
-    // The cases that check the catalog itself by loading every test-set file with doc() (#2934, #3056).
-    private static bool IsCatalogCheck(Qt3Case testCase) =>
-        testCase.TestSet == "app-CatalogCheck"
-        && testCase.Name
-            is "Catalog001"
-                or "Catalog003"
-                or "Catalog005"
-                or "Catalog006"
-                or "Catalog012"
-                or "Catalog013";
 
     private static XPathStaticContext Statics(Qt3Environment environment, bool isAssertion)
     {

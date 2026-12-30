@@ -1,7 +1,3 @@
-app-CatalogCheck/Catalog004	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-app-CatalogCheck/Catalog008	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-app-CatalogCheck/Catalog010	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
-app-CatalogCheck/Catalog011	#2793	The FLWOR clauses for, let, where, return, and the positional variable are not implemented yet.
 fn-subsequence/fn-subsequence-mix-args-025	#2933	The case uses a direct constructor and fails for a gap of the engine outside the constructors.
 misc-CombinedErrorCodes/XQTY0086_1	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.
 misc-CombinedErrorCodes/XQTY0086_2	#3131	The case needs a source validated against a schema: the type annotation of the copied node (xs:QName, xs:NOTATION) decides XQTY0086, and the engine is not schema-aware.

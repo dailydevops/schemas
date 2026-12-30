@@ -152,16 +152,19 @@ public class Qt3Xq10EngineTests
     [Test]
     [Arguments("Catalog001")]
     [Arguments("Catalog003")]
+    [Arguments("Catalog004")]
     [Arguments("Catalog005")]
     [Arguments("Catalog006")]
+    [Arguments("Catalog007")]
+    [Arguments("Catalog008")]
+    [Arguments("Catalog009")]
+    [Arguments("Catalog010")]
+    [Arguments("Catalog011")]
     [Arguments("Catalog012")]
     [Arguments("Catalog013")]
+    [Arguments("Catalog014")]
     public async Task Evaluate_CatalogCheckCase_LoadsTheSuiteFilesBeyondTheDefaultLimit(string caseName) =>
         await Assert.That(RunSuiteWalk("app-CatalogCheck", caseName)).IsEqualTo(CaseOutcome.Pass);
-
-    [Test]
-    public async Task Evaluate_OtherCatalogCheckCase_KeepsTheDefaultLimitAndServesNoSuiteFile() =>
-        await Assert.That(RunSuiteWalk("app-CatalogCheck", "Catalog004")).IsNotEqualTo(CaseOutcome.Pass);
 
     [Test]
     public async Task Evaluate_CaseOfAnotherTestSet_KeepsTheDefaultLimitAndServesNoSuiteFile() =>
