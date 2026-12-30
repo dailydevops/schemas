@@ -11,7 +11,9 @@ fn-serialize/serialize-json-208
 fn-serialize/serialize-json-209
 fn-serialize/serialize-json-210
 fn-serialize/serialize-json-211
+fn-serialize/serialize-json-212
 fn-serialize/serialize-json-213
+fn-serialize/serialize-json-214
 fn-serialize/serialize-json-300
 fn-serialize/serialize-json-301
 fn-serialize/serialize-json-302
@@ -46,7 +48,6 @@ fn-serialize/serialize-json-343
 fn-serialize/serialize-json-344
 fn-serialize/serialize-json-346
 fn-serialize/serialize-xhtml-149
-fn-serialize/serialize-xhtml-150
 fn-serialize/serialize-xhtml-151
 fn-serialize/serialize-xml-005b
 fn-serialize/serialize-xml-007b
@@ -83,7 +84,6 @@ fn-serialize/serialize-xml-145
 fn-serialize/serialize-xml-146
 fn-serialize/serialize-xml-147
 fn-serialize/serialize-xml-149
-fn-serialize/serialize-xml-150
 fn-serialize/serialize-xml-162
 fn-serialize/serialize-xml-163
 fn-serialize/serialize-xml-164
