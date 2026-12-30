@@ -54,40 +54,28 @@ internal sealed class StructuredForStage : FlworStage
     }
 
     /// <inheritdoc />
-    internal override void Run(XPathEvaluationContext context, FlworRun run)
-    {
-        var loop = new ForNode(
-            _name,
-            _source,
-            new PassOn(_next, run),
-            _binding,
-            _position,
-            _itemType,
-            _binding,
-            _structured
-        );
-        try
-        {
-            _ = loop.Evaluate(context);
-        }
-        catch (StopSignal) when (run.Stopped)
-        {
-            // A `while` clause after this one ended the stream; the loop of the XPath package has no way to stop other than to unwind it.
-        }
-    }
+    internal override void Run(XPathEvaluationContext context, FlworRun run) =>
+        _ = new Loop(_name, _source, _position, _itemType, _binding, _structured, _next, run).Evaluate(context);
 
-    // Thrown by the body of the loop to end it once a `while` clause has ended the tuple stream.
-#pragma warning disable CA1032, CA1064, RCS1194 // Private control-flow exception that never leaves the stage.
-    private sealed class StopSignal : Exception { }
-#pragma warning restore CA1032, CA1064, RCS1194
-
-    // The body of the loop: each binding runs the stages after this one and yields nothing, as they collect into the run.
-    private sealed class PassOn : ExecutableNode
+    // The loop of the XPath package with a body that passes each binding on to the stages after this one; a visit that returns false ends the loop, which is how a `while` clause
+    // after this stage ends the iteration without the remaining members being read.
+    private sealed class Loop : BindingNode
     {
         private readonly FlworStage _next;
         private readonly FlworRun _run;
 
-        public PassOn(FlworStage next, FlworRun run)
+        public Loop(
+            XPathQName name,
+            ExecutableNode source,
+            XPathQName? position,
+            SequenceTypeMatcher? itemType,
+            SourceSpan binding,
+            StructuredBinding structured,
+            FlworStage next,
+            FlworRun run
+        )
+            // The body of a binding node is not used here: the visit runs the stages after this one.
+            : base(name, source, source, position, itemType, binding, structured)
         {
             _next = next;
             _run = run;
@@ -95,8 +83,15 @@ internal sealed class StructuredForStage : FlworStage
 
         public override XdmSequence Evaluate(XPathEvaluationContext context)
         {
+            var state = new BindingState(default, false);
+            _ = Iterate(context, ref state);
+            return default;
+        }
+
+        protected override bool Visit(XPathEvaluationContext context, ref BindingState state)
+        {
             _next.Run(context, _run);
-            return _run.Stopped ? throw new StopSignal() : default;
+            return !_run.Stopped;
         }
     }
 }
