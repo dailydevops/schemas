@@ -47,6 +47,12 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
     /// <returns>A motionless analysis, or the reason the accumulator is not guaranteed to be streamable.</returns>
     internal StreamAnalysis AnalyzeAccumulator(XPathNode accumulator)
     {
+        // A rule that reads another accumulator would depend on the order of the updates.
+        if (ReadsAccumulator(accumulator))
+        {
+            return StreamAnalysis.NotStreamable("a rule that reads an accumulator is outside the streamable subset");
+        }
+
         var result = Value(accumulator, "initial-value", StreamPosture.Striding);
         for (var child = accumulator.Node.FirstChild; !child.IsEmpty && IsMotionless(result); child = child.NextSibling)
         {
@@ -77,6 +83,27 @@ internal sealed class StreamabilityInstructionAnalyzer(Func<XPathQName, bool> is
         return !result.IsStreamable || IsMotionless(result)
             ? result
             : StreamAnalysis.NotStreamable("an accumulator must not read beyond the matched node");
+    }
+
+    private static bool ReadsAccumulator(XPathNode accumulator)
+    {
+        if (
+            XsltElementReader.TryGetAttribute(accumulator, "initial-value", out var initial)
+            && initial.AsSpan().IndexOf("accumulator-".AsSpan()) >= 0
+        )
+        {
+            return true;
+        }
+
+        for (var child = accumulator.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Element && StreamedSourcePlan.Mentions(new XPathNode(child), "accumulator-"))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsMotionless(StreamAnalysis analysis) =>

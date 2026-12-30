@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
@@ -31,7 +32,9 @@ internal sealed class StreamedDocumentReader : IDisposable
     private readonly DocumentLocation _location;
     private readonly string _uri;
     private readonly int _depth;
+    private readonly XsltAccumulatorProvider.Pass? _accumulators;
     private readonly List<Tag> _spine = [];
+    private readonly List<(string Text, XmlTextKind Kind)> _text = [];
     private readonly XmlTreeBuilder _builder;
     private ResourceResult _resource;
     private LimitedReadStream? _limited;
@@ -44,12 +47,14 @@ internal sealed class StreamedDocumentReader : IDisposable
     /// <param name="run">The run that opens the resource.</param>
     /// <param name="uri">The absolute URI of the document.</param>
     /// <param name="depth">The depth of the elements of a burst, one for the document element.</param>
+    /// <param name="accumulators">The accumulators that are updated while the document is read, when the schema declares any.</param>
     /// <param name="location">The location of the instruction.</param>
     internal StreamedDocumentReader(
         XsltFrame frame,
         IXsltStreamingRun run,
         string uri,
         int depth,
+        XsltAccumulatorProvider.Pass? accumulators,
         DocumentLocation location
     )
     {
@@ -57,6 +62,7 @@ internal sealed class StreamedDocumentReader : IDisposable
         _run = run;
         _uri = uri;
         _depth = depth;
+        _accumulators = accumulators;
         _location = location;
         _builder = new XmlTreeBuilder(null, uri) { BaseUriString = uri };
     }
@@ -79,7 +85,7 @@ internal sealed class StreamedDocumentReader : IDisposable
         if (_whole is { } whole)
         {
             _whole = null;
-            burst = Focus(whole);
+            burst = new QueryFocus(Root(whole), 1, 1);
             return true;
         }
 
@@ -92,27 +98,49 @@ internal sealed class StreamedDocumentReader : IDisposable
         {
             while (Read())
             {
-                if (_reader!.NodeType != XmlNodeType.Element)
-                {
-                    continue;
-                }
-
+                var type = _reader!.NodeType;
                 var level = _reader.Depth;
-                if (level < _depth - 1)
+                if (
+                    type
+                    is XmlNodeType.Text
+                        or XmlNodeType.CDATA
+                        or XmlNodeType.Whitespace
+                        or XmlNodeType.SignificantWhitespace
+                )
                 {
-                    _spine.RemoveRange(level, _spine.Count - level);
-                    _spine.Add(Tag.Read(_reader));
+                    // Adjacent text is one node. Outside the document element there is only white space, which is no node.
+                    if (level > 0 && _accumulators is { Tracks: true })
+                    {
+                        _text.Add((_reader.Value, type == XmlNodeType.CDATA ? XmlTextKind.CData : XmlTextKind.Text));
+                    }
+
                     continue;
                 }
 
-                var tree = Materialize();
-                if (tree is null)
+                // The pending text is inside the element that ends here.
+                var parents = type == XmlNodeType.EndElement ? level + 1 : level;
+                if (_text.Count > 0 && !Update(_accumulators!.Leaf(Spine(parents, XmlNodeType.Text), parents)))
                 {
                     return false;
                 }
 
-                burst = Focus(tree);
-                return true;
+                if (type == XmlNodeType.Element && level >= _depth - 1)
+                {
+                    var tree = Materialize();
+                    if (tree is null)
+                    {
+                        return false;
+                    }
+
+                    var root = Root(tree);
+                    burst = new QueryFocus(root, 1, 1);
+                    return _accumulators is null || Update(_accumulators.Burst(root, level));
+                }
+
+                if (!Pass(type, level))
+                {
+                    return false;
+                }
             }
         }
         catch (XmlException error)
@@ -133,14 +161,14 @@ internal sealed class StreamedDocumentReader : IDisposable
         _builder.Dispose();
     }
 
-    private QueryFocus Focus(XmlDocumentTree tree)
+    private XPathNode Root(XmlDocumentTree tree)
     {
         if (_run.DocumentFilter is { } filter)
         {
             tree = filter(tree);
         }
 
-        return new QueryFocus(new XPathNode(new Xml.Contracts.XmlNode(tree, 0)), 1, 1);
+        return new XPathNode(new Xml.Contracts.XmlNode(tree, 0));
     }
 
     private bool Open()
@@ -309,15 +337,92 @@ internal sealed class StreamedDocumentReader : IDisposable
         return true;
     }
 
+    // A node outside the bursts: it extends or shortens the spine, and the accumulators see it.
+    private bool Pass(XmlNodeType type, int level)
+    {
+        var tracks = _accumulators is { Tracks: true };
+        switch (type)
+        {
+            case XmlNodeType.Element:
+                _spine.RemoveRange(level, _spine.Count - level);
+                var empty = _reader!.IsEmptyElement;
+                _spine.Add(Tag.Read(_reader));
+                return !tracks
+                    || (
+                        Update(_accumulators!.Enter(Spine(level + 1), level))
+                        && (!empty || Update(_accumulators.Leave(Spine(level + 1), level)))
+                    );
+            case XmlNodeType.EndElement:
+                return !tracks || Update(_accumulators!.Leave(Spine(level + 1), level));
+            case XmlNodeType.Comment:
+            case XmlNodeType.ProcessingInstruction:
+                return !tracks || Update(_accumulators!.Leaf(Spine(level, type), level));
+            default:
+                return true;
+        }
+    }
+
+    // The open elements down to the given count, and the pending text or the current comment or processing instruction inside.
+    private XPathNode Spine(int count, XmlNodeType leaf = XmlNodeType.None)
+    {
+        Open(count);
+        switch (leaf)
+        {
+            case XmlNodeType.Text:
+                foreach (var (text, kind) in _text)
+                {
+                    _builder.Text(text.AsSpan(), kind);
+                }
+
+                _text.Clear();
+                break;
+            case XmlNodeType.Comment:
+                _builder.Comment(_reader!.Value.AsSpan());
+                break;
+            case XmlNodeType.ProcessingInstruction:
+                _builder.ProcessingInstruction(Intern(_reader!.Name), _reader.Value.AsSpan());
+                break;
+        }
+
+        return Root(Close(count));
+    }
+
+    private void Open(int count)
+    {
+        _builder.StartDocument(default);
+        for (var i = 0; i < count; i++)
+        {
+            _ = Start(_spine[i]);
+        }
+    }
+
+    private XmlDocumentTree Close(int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            _builder.EndElement(default);
+        }
+
+        _builder.EndDocument();
+        return _builder.Complete();
+    }
+
+    private bool Update(QueryStatus status)
+    {
+        if (status != QueryStatus.Problem)
+        {
+            return true;
+        }
+
+        var problem = _accumulators!.Problem;
+        return Fail(in problem);
+    }
+
     // The reader is on the start tag of the element of the burst; the builder receives the spine, the element, and its content.
     private XmlDocumentTree? Materialize()
     {
         var level = _reader!.Depth;
-        _builder.StartDocument(default);
-        for (var i = 0; i < level; i++)
-        {
-            _ = Start(_spine[i]);
-        }
+        Open(level);
 
         var open = level;
         while (true)
@@ -370,13 +475,7 @@ internal sealed class StreamedDocumentReader : IDisposable
         }
 
         // An unfinished element ends in an XmlException of Read, so only the spine is open here.
-        for (var i = 0; i < level; i++)
-        {
-            _builder.EndElement(default);
-        }
-
-        _builder.EndDocument();
-        return _builder.Complete();
+        return Close(level);
     }
 
     private XmlName Start(Tag tag)

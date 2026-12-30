@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 
 using System;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
@@ -20,12 +21,14 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 /// <remarks>
 /// Limitations: <c>streamable</c> is read and ignored, because the package has no streaming engine and no streamability analysis (#31);
-/// <c>use-accumulators</c> is the unsupported construct error, and <c>validation</c> together with <c>type</c> is XTSE1505. <c>type</c>
+/// <c>validation</c> together with <c>type</c> is XTSE1505. <c>type</c>
 /// needs <c>xslt4</c> and exactly one <c>xsl:import-schema</c> without a <c>role</c>; it validates the document element against that type
 /// (XTTE1540), a type that the schema does not define is XTSE1520, and
 /// <c>xs:untyped</c> is <c>validation="strip"</c> while <c>xs:untypedAtomic</c> is unsupported. <c>validation</c> with <c>preserve</c> or <c>strip</c> has no effect on a freshly loaded document; <c>strict</c> and
 /// <c>lax</c> need <c>xslt4</c> and exactly one <c>xsl:import-schema</c> without a <c>role</c>, and an invalid document is XTTE1510 or
-/// XTTE1515 (XTTE1512 is not told apart). Under <c>xslt4</c> the six load
+/// XTTE1515 (XTTE1512 is not told apart).
+/// <c>use-accumulators</c> restricts the accumulators of a
+/// streamed document only (#2509); a tree has all of them. Under <c>xslt4</c> the six load
 /// options (<see cref="XsltLoadOptions"/>) are the option map of <c>document()</c> (#2903, #2986); under <c>xslt3</c> they are ignored.
 /// <c>stable</c> of <c>xslt4</c> is validated and has no further effect, because <c>document()</c> returns the same node for the same URI
 /// and option set; under <c>xslt3</c> it is ignored.
@@ -77,14 +80,6 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
             return false;
         }
 
-        foreach (var name in new[] { "use-accumulators" })
-        {
-            if (XsltElementReader.TryGetAttribute(element, name, out _))
-            {
-                return Unsupported(context, $"The {name} attribute of xsl:source-document is not supported (#31).");
-            }
-        }
-
         var ok = FlowCompile.TryReadChoice(context, element, "streamable", "xsl:source-document", YesNo, out _);
         // stable needs no work beyond validation: document() pools per URI and option set, so every load is already stable.
         if (QueryBindingNames.IsXslt4(binding.Name))
@@ -99,6 +94,7 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
             );
         }
 
+        ok &= XsltUseAccumulators.TryRead(context, out _);
         ok &= XsltLoadOptions.TryRead(context, element, "xsl:source-document", out var options);
         if (
             !FlowCompile.TryReadChoice(

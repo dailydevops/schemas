@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Streaming;
+﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Streaming;
 
 using NetEvolve.Schemas.Schematron.Xslt.Streaming;
 
@@ -489,6 +489,26 @@ public class StreamabilityAnalyzerTests
             .That(() => StreamabilityAnalyzer.AnalyzeExpression(null!, StreamPosture.Grounded))
             .Throws<ArgumentNullException>();
         await Assert.That(() => StreamabilityAnalyzer.AnalyzePattern(null!)).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    [Arguments("accumulator-before('c')", StreamPosture.Striding, StreamSweep.Motionless)]
+    [Arguments("accumulator-after('c')", StreamPosture.Striding, StreamSweep.Consuming)]
+    [Arguments("accumulator-after('c')", StreamPosture.Grounded, StreamSweep.Motionless)]
+    public async Task Expression_AccumulatorCall_HasTheSweepOfItsPhase(string text, object context, object sweep)
+    {
+        var result = StreamabilityAnalyzer.AnalyzeExpression(text, (StreamPosture)context);
+
+        await Assert.That(result.IsStreamable).IsTrue();
+        await Assert.That(result.Sweep).IsEqualTo((StreamSweep)sweep);
+    }
+
+    [Test]
+    public async Task Pattern_WithAnAccumulatorCall_IsNotStreamable()
+    {
+        var result = StreamabilityAnalyzer.AnalyzePattern("item[accumulator-before('c') = 1]");
+
+        await Assert.That(result.IsStreamable).IsFalse();
     }
 
     [Test]

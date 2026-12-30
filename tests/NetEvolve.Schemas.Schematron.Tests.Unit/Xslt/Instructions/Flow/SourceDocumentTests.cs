@@ -84,7 +84,6 @@ public class SourceDocumentTests
             .IsEqualTo(SchematronDiagnosticCodes.AttributeMissing);
 
     [Test]
-    [Arguments("xslt3", "href=\"a.xml\" use-accumulators=\"x\"")]
     [Arguments("xslt3", "href=\"a.xml\" validation=\"strict\"")]
     [Arguments("xslt3", "href=\"a.xml\" type=\"xs:string\"")]
     [Arguments("xslt2", "href=\"a.xml\"")]

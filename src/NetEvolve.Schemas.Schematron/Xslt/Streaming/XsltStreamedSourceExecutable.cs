@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Streaming.Interop;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
 /// A streamed <c>xsl:source-document</c> (#2509): the one instruction of its constructor runs over the bursts of the document. A loop
@@ -17,6 +18,7 @@ internal sealed class XsltStreamedSourceExecutable(
     XsltExecutable instruction,
     QueryExpression uri,
     int depth,
+    XPathQName[] accumulators,
     DocumentLocation location
 ) : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
@@ -38,7 +40,10 @@ internal sealed class XsltStreamedSourceExecutable(
             return tree.TryExecute(frame, sink);
         }
 
-        using var document = new StreamedDocumentReader(frame, run, absolute, depth, location);
+        var pass = frame.Run is IXsltFunctionRun { FunctionCalls: XsltFunctionHost { Accumulators: { } provider } }
+            ? provider.BeginStream(accumulators)
+            : null;
+        using var document = new StreamedDocumentReader(frame, run, absolute, depth, pass, location);
         if (instruction is IXsltStreamedLoop loop)
         {
             return loop.TryExecuteStreamed(frame, sink, document);

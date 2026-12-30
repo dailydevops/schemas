@@ -575,6 +575,11 @@ internal static class StreamabilityAnalyzer
                     : StreamAnalysis.NotStreamable("last() needs the size of the stream");
             }
 
+            if (name is "accumulator-before" or "accumulator-after" && arguments.Count == 1)
+            {
+                return AnalyzeAccumulatorCall(name, arguments[0], focus);
+            }
+
             if (!Atomizing.Contains(name))
             {
                 return StreamAnalysis.NotStreamable($"the function {name} is outside the streamable subset");
@@ -586,6 +591,23 @@ internal static class StreamabilityAnalyzer
             }
 
             return AtomizeAll(arguments, focus);
+        }
+
+        // XSLT 3.0 section 19.8.9: the value before the descendants is known at the start tag, the one after them needs the subtree.
+        // Patterns, and so the predicates of a selection, must not read accumulators.
+        private StreamAnalysis AnalyzeAccumulatorCall(string name, Expression argument, Focus focus)
+        {
+            var operand = Analyze(argument, focus);
+            if (pattern || !operand.IsStreamable || operand.Posture != StreamPosture.Grounded)
+            {
+                return StreamAnalysis.NotStreamable($"{name} is outside the streamable subset here");
+            }
+
+            return Grounded(
+                name == "accumulator-after" && focus.Posture != StreamPosture.Grounded
+                    ? StreamSweep.Consuming
+                    : operand.Sweep
+            );
         }
 
         private StreamAnalysis AnalyzeFold(string name, IReadOnlyList<Expression> arguments, Focus focus)
