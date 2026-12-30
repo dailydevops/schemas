@@ -22,6 +22,7 @@ dotnet add package NetEvolve.Schemas.XQuery
 | XQuery 4.0 | Draft specification, partial: the language level `XQueryVersion.V40` with the XPath 4.0 grammar and functions. It follows the W3C QT4 Community Group draft at `qt4cg/qtspecs` commit `f0c99407` and may change with it |
 | Public API | Provisional |
 | Schematron `xquery` query binding | Implemented: every expression is a main module body without a prolog ([#2805](https://github.com/dailydevops/schemas/issues/2805)) |
+| Schematron `xquery4` query binding | Draft, as the XQuery 4.0 level: every expression is a main module body without a prolog ([#3327](https://github.com/dailydevops/schemas/issues/3327)) |
 
 ## Quick Start
 

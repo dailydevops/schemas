@@ -10,12 +10,17 @@ using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
 
 /// <summary>
-/// The binding of the names <c>xquery</c> (XQuery 1.0; design #2292, decision D9) and <c>xquery3</c> (XQuery 3.0, #3251). Every expression of the schema (<c>test</c>,
+/// The binding of the names <c>xquery</c> (XQuery 1.0; design #2292, decision D9), <c>xquery3</c> (XQuery 3.0, #3251),
+/// <c>xquery31</c> (XQuery 3.1, #3252), and <c>xquery4</c> (XQuery 4.0, #3327). Every expression of the schema (<c>test</c>,
 /// <see langword="select"/>, <c>path</c>, <c>subject</c>, the <see langword="value"/> of a <see langword="let"/>, and the dynamic attributes) is the body of an XQuery
 /// main module without a prolog. The <c>ns</c> declarations of the schema are the namespaces of the static context, and the
 /// <see langword="let"/> variables are external variables of it, bound by slot as the XPath bindings bind them.
 /// </summary>
 /// <remarks>
+/// <para>
+/// <c>xquery4</c> is a draft: XQuery 4.0 is not a W3C Recommendation, and the binding follows the draft of the W3C QT4 Community
+/// Group at <c>qt4cg/qtspecs</c> commit <c>f0c99407</c>. Its behavior can change when the specification does.
+/// </para>
 /// <para>
 /// The static context and the run are those of <see cref="XPathQueryBinding"/>; only the compilation differs: the text goes through
 /// the XQuery compiler, so FLWOR expressions and node constructors compile. A version declaration, a prolog declaration, and an
