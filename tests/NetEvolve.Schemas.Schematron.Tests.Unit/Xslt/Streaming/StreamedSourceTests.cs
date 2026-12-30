@@ -84,6 +84,8 @@ public class StreamedSourceTests
     [Arguments("<xsl:copy-of select=\"l:list/l:i\"/>")]
     [Arguments("<xsl:copy-of select=\"snapshot(l:list/l:i)\"/>")]
     [Arguments("<xsl:copy-of select=\"copy-of(l:list/l:i)\"/>")]
+    [Arguments("<xsl:for-each select=\"l:list/l:i\"><xsl:copy-of select=\"copy-of()\"/></xsl:for-each>")]
+    [Arguments("<xsl:for-each select=\"l:list/l:i\"><xsl:sequence select=\"string(snapshot()/..)\"/></xsl:for-each>")]
     [Arguments("<xsl:for-each select=\"snapshot(l:list/l:i)\"><xsl:sequence select=\"string(../@k)\"/></xsl:for-each>")]
     [Arguments(
         "<xsl:iterate select=\"l:list/l:i\"><xsl:param name=\"t\" select=\"0\"/>"

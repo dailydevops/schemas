@@ -17,6 +17,20 @@ public class StreamabilityAnalyzerTests
     }
 
     [Test]
+    [Arguments("snapshot()", "snapshot(.)")]
+    [Arguments("copy-of()", "copy-of(.)")]
+    public async Task Expression_ZeroArgumentCopies_AnalyzeAsTheContextItemForm(string text, string explicitForm)
+    {
+        var result = StreamabilityAnalyzer.AnalyzeExpression(text, StreamPosture.Striding);
+        var expected = StreamabilityAnalyzer.AnalyzeExpression(explicitForm, StreamPosture.Striding);
+
+        await Assert.That(result.IsStreamable).IsTrue();
+        await Assert.That(result.Posture).IsEqualTo(StreamPosture.Grounded);
+        await Assert.That(result.Sweep).IsEqualTo(expected.Sweep);
+        await Assert.That(result.IsStreamable).IsEqualTo(expected.IsStreamable);
+    }
+
+    [Test]
     public async Task Expression_CopyOfCrawlingElements_IsNotStreamable()
     {
         var result = StreamabilityAnalyzer.AnalyzeExpression("snapshot(.//item)", StreamPosture.Striding);

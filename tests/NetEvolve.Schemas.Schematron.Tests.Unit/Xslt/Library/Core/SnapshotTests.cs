@@ -34,6 +34,65 @@ public class SnapshotTests
     [Test]
     [Arguments("snapshot")]
     [Arguments("copy-of")]
+    public async Task ZeroArgumentForm_IsRegisteredForXslt3Only(string local)
+    {
+        await Assert.That(Scope("xslt3").TryResolve(Fn(local), 0, out _)).IsTrue();
+        await Assert.That(Scope("xslt3").IsAvailable(Fn(local), 0)).IsTrue();
+        await Assert.That(Scope("xslt2").TryResolve(Fn(local), 0, out _)).IsFalse();
+        await Assert.That(Scope("xpath2").TryResolve(Fn(local), 0, out _)).IsFalse();
+        await Assert.That(Scope("xslt3").TryResolve(Fn(local), 2, out _)).IsFalse();
+    }
+
+    [Test]
+    public async Task CopyOf_WithoutArgument_CopiesTheContextItem()
+    {
+        var target = Target();
+        var copy = CallWithContext("copy-of", target);
+
+        await Assert.That(copy.Node.Equals(target.Node)).IsFalse();
+        await Assert.That(copy.Node.Name.Local.Value).IsEqualTo(target.Node.Name.Local.Value);
+        await Assert.That(copy.Node.StringValue).IsEqualTo("t");
+        await Assert.That(copy.Node.Parent.Kind).IsEqualTo(XmlNodeKind.Document);
+    }
+
+    [Test]
+    public async Task Snapshot_WithoutArgument_KeepsTheAncestorsOfTheContextItem()
+    {
+        var target = Target();
+        var copy = CallWithContext("snapshot", target);
+
+        await Assert.That(copy.Node.Equals(target.Node)).IsFalse();
+        await Assert.That(copy.Node.StringValue).IsEqualTo("t");
+        await Assert.That(copy.Node.Parent.FirstAttribute.StringValue).IsEqualTo("1");
+        await Assert.That(copy.Node.NextSibling.IsEmpty).IsTrue();
+    }
+
+    [Test]
+    [Arguments("snapshot")]
+    [Arguments("copy-of")]
+    public async Task ZeroArgumentForm_OfAnAtomicContextItem_ReturnsTheValue(string local)
+    {
+        using var context = new XPathEvaluationContext();
+        context.SetContextItem(S("x"));
+
+        await Assert.That(RunIn(Scope("xslt3"), context, local)).IsEqualTo("string:x");
+    }
+
+    [Test]
+    [Arguments("snapshot")]
+    [Arguments("copy-of")]
+    public async Task ZeroArgumentForm_WithoutContextItem_IsXPDY0002(string local)
+    {
+        using var context = new XPathEvaluationContext();
+        // The current item is set, but it is not the context item: the function must not fall back to it.
+        context.Host.CurrentItem = XdmItem.FromNode(Target());
+
+        await Assert.That(RunIn(Scope("xslt3"), context, local)).IsEqualTo("error:XPDY0002");
+    }
+
+    [Test]
+    [Arguments("snapshot")]
+    [Arguments("copy-of")]
     public async Task Function_PassesAtomicValuesUnchanged(string local)
     {
         await Assert.That(Run(Scope("xslt3"), local, S("x"))).IsEqualTo("string:x");
@@ -135,6 +194,17 @@ public class SnapshotTests
 
     private static XPathNode Target() =>
         new(XmlDocumentLoader.Load(Xml.AsSpan()).Document.FirstChild.FirstChild.NextSibling);
+
+    private static XPathNode CallWithContext(string local, XPathNode node)
+    {
+        _ = Scope("xslt3").TryResolve(Fn(local), 0, out var function);
+        using var context = new XPathEvaluationContext();
+        context.SetContextItem(XdmItem.FromNode(node));
+        var call = new XPathFunctionCall(context, []);
+        _ = function!.Invoke(ref call);
+        _ = call.Result[0].TryGetNode(out var result);
+        return result;
+    }
 
     private static XPathNode Call(string local, XPathNode node)
     {
