@@ -105,7 +105,10 @@ internal static class MapKeys
             : Exact(in left).CompareTo(Exact(in right)) == 0;
     }
 
-    private static XsdDecimal Exact(in XdmItem item)
+    /// <summary>Gets the exact value of a number that is neither NaN nor infinite.</summary>
+    /// <param name="item">The number.</param>
+    /// <returns>The value as a decimal, without rounding.</returns>
+    internal static XsdDecimal Exact(in XdmItem item)
     {
         if (item.TryGetDecimal(out var number))
         {

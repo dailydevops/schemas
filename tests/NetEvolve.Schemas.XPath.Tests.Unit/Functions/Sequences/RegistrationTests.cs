@@ -44,12 +44,13 @@ public class RegistrationTests
                 await Assert.That(function.MinArity).IsEqualTo(minArity);
                 await Assert.That(function.MaxArity).IsEqualTo(maxArity);
                 // fn:min, fn:max, and fn:error have a second registration for XPath 3.1 (binary ordering; an empty error code);
-                // fn:deep-equal has one for XPath 4.0 (function items), which the registry tries first.
+                // fn:deep-equal and fn:index-of have one for XPath 4.0, which the registry tries first.
                 await Assert
                     .That(function.Versions)
                     .IsEqualTo(
                         local is "min" or "max" or "error" ? XPathVersionMask.V20 | XPathVersionMask.V30
-                        : local is "deep-equal" ? XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31
+                        : local is "deep-equal" or "index-of"
+                            ? XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31
                         : XPathVersionMask.All
                     );
                 await Assert.That(function.HostRequirements).IsEqualTo(XPathHostRequirements.None);

@@ -36,11 +36,15 @@ internal static class Registration
         builder.Add(new ExactlyOneFunction());
         builder.Add(new SumFunction());
         builder.Add(new AverageFunction());
+        // XPath 4.0: each function of its own version comes first, because the registry takes the first match.
+        builder.Add(MinFunction.CreateForXPath40());
         builder.Add(new MinFunction());
         builder.Add(new MinFunction(binaryOrdering: true));
+        builder.Add(MaxFunction.CreateForXPath40());
         builder.Add(new MaxFunction());
         builder.Add(new MaxFunction(binaryOrdering: true));
         builder.Add(new DistinctValuesFunction());
+        builder.Add(IndexOfFunction.CreateForXPath40());
         builder.Add(new IndexOfFunction());
         // The registry takes the first match, so the function of XPath 4.0, which the version mask of 4.0 alone admits, comes first.
         builder.Add(DeepEqualFunction.CreateForXPath40());
