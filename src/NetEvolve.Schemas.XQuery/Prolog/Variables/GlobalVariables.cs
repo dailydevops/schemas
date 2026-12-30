@@ -233,6 +233,16 @@ internal sealed class GlobalVariables
                 }
 
                 variable.Initializer = compiled.Expression;
+
+                // The one variable that the forward scope does not give to its own initializer.
+                if (forward && variable.References.Contains(variable.Slot))
+                {
+                    throw XPathErrors.Exception(
+                        XPathErrorCodes.XPST0008,
+                        declaration.Location.Offset,
+                        declaration.Location.Length
+                    );
+                }
             }
 
             if (forward)

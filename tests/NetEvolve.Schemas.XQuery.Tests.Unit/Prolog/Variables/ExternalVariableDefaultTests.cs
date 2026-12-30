@@ -100,8 +100,8 @@ public class ExternalVariableDefaultTests
             .IsEqualTo(("5", string.Empty));
 
     [Test]
-    public async Task VariableThatDependsOnItself_IsAnXQDY0054UnderVersion30() =>
-        await Assert.That(Run30("declare variable $a := $a + 1; $a")).IsEqualTo((string.Empty, "XQDY0054"));
+    public async Task VariableThatReferencesItself_IsAnXPST0008UnderVersion30() =>
+        await Assert.That(Run30("declare variable $a := $a + 1; $a")).IsEqualTo((string.Empty, "XPST0008"));
 
     [Test]
     public async Task Default_SeesTheContextItemOfTheHost() =>
