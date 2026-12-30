@@ -26,13 +26,23 @@ internal readonly struct XmlToJsonWriter
 
     private readonly StringBuilder _json;
     private readonly bool _indent;
+    private readonly bool _v40;
+    private readonly bool _escapeSolidus;
     private readonly XPathEvaluationContext _context;
     private readonly XmlNameTable _names;
 
-    private XmlToJsonWriter(bool indent, XPathEvaluationContext context, XmlNameTable names)
+    private XmlToJsonWriter(
+        bool indent,
+        bool v40,
+        bool escapeSolidus,
+        XPathEvaluationContext context,
+        XmlNameTable names
+    )
     {
         _json = new StringBuilder();
         _indent = indent;
+        _v40 = v40;
+        _escapeSolidus = escapeSolidus;
         _context = context;
         _names = names;
     }
@@ -41,11 +51,19 @@ internal readonly struct XmlToJsonWriter
     /// <param name="node">An element or a document node with one element child.</param>
     /// <param name="indent">Whether the text is indented.</param>
     /// <param name="context">The evaluation context, for the recursion limit.</param>
+    /// <param name="v40"><see langword="true"/> for the XPath 4.0 rules: a number keeps its lexical form, and keys are compared after their escape sequences are resolved.</param>
+    /// <param name="escapeSolidus">Whether the solidus is written as <c>\/</c>; always <see langword="true"/> before XPath 4.0.</param>
     /// <returns>The JSON text.</returns>
     /// <exception cref="XPathException">The node is no XML representation of JSON (FOJS0006), or an escaped string is invalid (FOJS0007).</exception>
-    internal static string Write(in XPathNode node, bool indent, XPathEvaluationContext context)
+    internal static string Write(
+        in XPathNode node,
+        bool indent,
+        XPathEvaluationContext context,
+        bool v40 = false,
+        bool escapeSolidus = true
+    )
     {
-        var writer = new XmlToJsonWriter(indent, context, node.Tree!.Names);
+        var writer = new XmlToJsonWriter(indent, v40, escapeSolidus, context, node.Tree!.Names);
         var root = node.Node;
         if (root.Kind == XmlNodeKind.Document)
         {
@@ -224,7 +242,7 @@ internal readonly struct XmlToJsonWriter
         _ = c switch
         {
             '"' => _json.Append("\\\""),
-            '/' => _json.Append("\\/"),
+            '/' => _escapeSolidus ? _json.Append("\\/") : _json.Append('/'),
             '\b' => _json.Append("\\b"),
             '\f' => _json.Append("\\f"),
             '\n' => _json.Append("\\n"),
@@ -291,6 +309,12 @@ internal readonly struct XmlToJsonWriter
     private void Number(XmlNode element)
     {
         var text = Content(element, allowElements: false).Trim();
+        if (_v40)
+        {
+            _ = TryNormalizeNumber(text, out var normalized) ? _json.Append(normalized) : throw Invalid();
+            return;
+        }
+
         var parsed = XsdFloatingPoint.ParseDouble(text.AsSpan(), XsdVersion.V10);
         var value = parsed.Value;
         if (
@@ -305,6 +329,123 @@ internal readonly struct XmlToJsonWriter
         }
 
         _ = _json.Append(NumberText.FormatFloating(value, single: false));
+    }
+
+    // XPath 4.0: the input has the lexical form of an xs:double without INF and NaN; the output keeps it, adjusted to the JSON grammar.
+    private static bool TryNormalizeNumber(string text, out string result)
+    {
+        result = string.Empty;
+        var i = 0;
+        var sign = string.Empty;
+        if (i < text.Length && text[i] is '+' or '-')
+        {
+            sign = text[i] == '-' ? "-" : string.Empty;
+            i++;
+        }
+
+        var integerStart = i;
+        i = SkipDigits(text, i);
+        var integer = text.Substring(integerStart, i - integerStart);
+        string? fraction = null;
+        if (i < text.Length && text[i] == '.')
+        {
+            i++;
+            var fractionStart = i;
+            i = SkipDigits(text, i);
+            fraction = text.Substring(fractionStart, i - fractionStart);
+        }
+
+        if (integer.Length == 0 && string.IsNullOrEmpty(fraction))
+        {
+            return false;
+        }
+
+        var exponent = string.Empty;
+        if (i < text.Length && text[i] is 'e' or 'E')
+        {
+            var exponentStart = i++;
+            if (i < text.Length && text[i] is '+' or '-')
+            {
+                i++;
+            }
+
+            var digitsStart = i;
+            i = SkipDigits(text, i);
+            if (i == digitsStart)
+            {
+                return false;
+            }
+
+            exponent = text.Substring(exponentStart, i - exponentStart);
+        }
+
+        if (i != text.Length)
+        {
+            return false;
+        }
+
+        var significant = integer.TrimStart('0');
+        var builder = new StringBuilder(sign).Append(significant.Length == 0 ? "0" : significant);
+        if (fraction is not null)
+        {
+            _ = builder.Append('.').Append(fraction.Length == 0 ? "0" : fraction);
+        }
+
+        result = builder.Append(exponent).ToString();
+        return true;
+    }
+
+    private static int SkipDigits(string text, int start)
+    {
+        while (start < text.Length && text[start] is >= '0' and <= '9')
+        {
+            start++;
+        }
+
+        return start;
+    }
+
+    // The normalized key of XPath 4.0: the key with its escape sequences resolved when it is marked as escaped.
+    private static string NormalizedKey(string key, bool escaped)
+    {
+        if (!escaped || key.IndexOf('\\', StringComparison.Ordinal) < 0)
+        {
+            return key;
+        }
+
+        var builder = new StringBuilder(key.Length);
+        for (var i = 0; i < key.Length; i++)
+        {
+            if (key[i] != '\\' || i + 1 >= key.Length)
+            {
+                _ = builder.Append(key[i]);
+                continue;
+            }
+
+            var next = key[++i];
+            if (next == 'u' && i + 4 < key.Length && IsHex(key, i + 1))
+            {
+                _ = builder.Append(
+                    (char)int.Parse(key.AsSpan(i + 1, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture)
+                );
+                i += 4;
+                continue;
+            }
+
+            _ = builder.Append(
+                next switch
+                {
+                    'b' => '\b',
+                    'f' => '\f',
+                    'n' => '\n',
+                    'r' => '\r',
+                    't' => '\t',
+                    _ => next,
+                }
+            );
+        }
+
+        return builder.ToString();
     }
 
     private void Boolean(XmlNode element) =>
@@ -338,7 +479,7 @@ internal readonly struct XmlToJsonWriter
         foreach (var child in Members(element))
         {
             var (key, escapedKey) = KeyOf(child);
-            if (!keys.Add(key))
+            if (!keys.Add(_v40 ? NormalizedKey(key, escapedKey) : key))
             {
                 throw Invalid();
             }
