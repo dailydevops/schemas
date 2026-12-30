@@ -71,6 +71,12 @@ internal static class ComputedConstructorRegistration
             if (named && !IsBrace(ref parser, '{'))
             {
                 _ = TryReadName(ref parser, out var token);
+                // From 4.0 on a name that equals a keyword is written as a QName literal (`element #return {}`); the XPath parser reads that form.
+                if (parser.Version >= XPathVersion.V40 && ComputedNameKeywords.IsKeyword(parser.TextOf(token)))
+                {
+                    throw parser.Failure();
+                }
+
                 literal = CreateName(ref parser, token, kind);
                 parser.ResumeAt(token.Span.End);
             }

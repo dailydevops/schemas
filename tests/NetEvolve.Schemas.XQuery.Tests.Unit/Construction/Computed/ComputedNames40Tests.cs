@@ -31,6 +31,7 @@ public class ComputedNames40Tests
     [Test]
     [Arguments("element a {1}", "a||1")]
     [Arguments("element p:a {1}", "a|urn:p|1")]
+    [Arguments("element p:return {1}", "return|urn:p|1")]
     [Arguments("attribute a {1}", "a||1")]
     [Arguments("element {'a'} {1}", "a||1")]
     public async Task Element_OrAttribute_WithAPlainName_UnderV40_IsConstructed(string query, string expected) =>
@@ -39,7 +40,6 @@ public class ComputedNames40Tests
     [Test]
     [Arguments("element return {1}")]
     [Arguments("element div {1}")]
-    [Arguments("element p:return {1}")]
     [Arguments("attribute if {1}")]
     [Arguments("attribute and {1}")]
     [Arguments("processing-instruction for {1}")]
