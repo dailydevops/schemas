@@ -18,12 +18,6 @@ prod-StringConstructor/string-constructor-017
 prod-StringConstructor/string-constructor-018
 prod-StringConstructor/string-constructor-019
 prod-StringConstructor/string-constructor-020
-prod-StringConstructor/string-constructor-021
-prod-StringConstructor/string-constructor-022
-prod-StringConstructor/string-constructor-023
-prod-StringConstructor/string-constructor-024
-prod-StringConstructor/string-constructor-025
-prod-StringConstructor/string-constructor-026
 prod-StringConstructor/string-constructor-028
 prod-StringConstructor/string-constructor-029
 prod-StringConstructor/string-constructor-030

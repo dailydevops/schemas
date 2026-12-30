@@ -710,7 +710,7 @@ internal ref partial struct ExpressionParser
             case XPathTokenKind.StringLiteral:
                 _ = Advance();
                 return new StringLiteral(token.Span, UnquoteString(token));
-            case XPathTokenKind.Backtick:
+            case XPathTokenKind.Backtick when _v40:
                 return ParseStringTemplate();
             case XPathTokenKind.Hash when _v40:
                 return ParseQNameLiteral();
