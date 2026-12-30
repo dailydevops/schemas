@@ -129,7 +129,6 @@ app-spec-examples/fo-test-fn-html-doc-001
 app-spec-examples/fo-test-fn-invisible-xml-001
 app-spec-examples/fo-test-fn-invisible-xml-002
 app-spec-examples/fo-test-fn-invisible-xml-003
-app-spec-examples/fo-test-fn-json-to-xml-004
 app-spec-examples/fo-test-fn-load-xquery-module-001
 app-spec-examples/fo-test-fn-map-to-element-001
 app-spec-examples/fo-test-fn-map-to-element-002
@@ -172,8 +171,6 @@ app-spec-examples/fo-test-fn-parse-csv-013
 app-spec-examples/fo-test-fn-parse-csv-014
 app-spec-examples/fo-test-fn-parse-csv-015
 app-spec-examples/fo-test-fn-parse-csv-016
-app-spec-examples/fo-test-fn-parse-json-004
-app-spec-examples/fo-test-fn-parse-json-009
 app-spec-examples/fo-test-fn-parts-of-dateTime-001
 app-spec-examples/fo-test-fn-parts-of-dateTime-002
 app-spec-examples/fo-test-fn-parts-of-dateTime-003
