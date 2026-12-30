@@ -172,4 +172,89 @@ public class JsonParseOptions40Tests
                 )
             )
             .IsEqualTo("[\"a\",null]");
+
+    [Test]
+    public async Task V40_Strings_KeepCharactersBeyondTheBasicPlane()
+    {
+        await Assert.That(V40("parse-json('\"\\uD83D\\uDE00\"') => string-to-codepoints()")).IsEqualTo("128512");
+        await Assert
+            .That(V40("parse-json('\"\\uD83D\\uDE00\"', map { 'escape': true() }) => string-to-codepoints()"))
+            .IsEqualTo("128512");
+        await Assert
+            .That(V40("parse-json('\"' || codepoints-to-string(128512) || '\"') => string-to-codepoints()"))
+            .IsEqualTo("128512");
+        await Assert
+            .That(
+                V40(
+                    "parse-json('\"' || codepoints-to-string(128512) || '\"', map { 'escape': true() }) => string-length()"
+                )
+            )
+            .IsEqualTo("1");
+    }
+
+    [Test]
+    public async Task V40_Escape_WritesTheControlCharactersAndUnpairedSurrogatesInEscapedForm()
+    {
+        await Assert
+            .That(V40("parse-json('\"\\u007F\\u0085\"', map { 'escape': true() })"))
+            .IsEqualTo("\\u007F\\u0085");
+        await Assert.That(V40("parse-json('\"\\uDEAD\"', map { 'escape': true() })")).IsEqualTo("\\uDEAD");
+        await Assert
+            .That(V40("parse-json('\"\\uFFFF\\u0000\"', map { 'escape': true() })"))
+            .IsEqualTo("\\uFFFF\\u0000");
+        await Assert
+            .That(V40("parse-json('\"\\b\\f\\r\\t\\\"\"', map { 'escape': true() })"))
+            .IsEqualTo("\\b\\f\\r\\t\"");
+        await Assert.That(V40("parse-json('\"\\uDEAD\"') => string-to-codepoints()")).IsEqualTo("65533");
+        await Assert
+            .That(V40("parse-json('\"\\uD83Dx\"', map { 'fallback': function($s) { '[' || $s || ']' } })"))
+            .IsEqualTo("[\\uD83D]x");
+    }
+
+    [Test]
+    public async Task V40_UnknownEscapeSequences_AreAnErrorUnlessLiberal()
+    {
+        await Assert.That(V40("parse-json('\"\\q\"')")).IsEqualTo("error:FOJS0001");
+        await Assert.That(V40("parse-json('\"\\q\"', map { 'liberal': true() })")).IsEqualTo("q");
+        await Assert.That(V40("parse-json('\"\\u12\"')")).IsEqualTo("error:FOJS0001");
+        await Assert.That(V40("parse-json(codepoints-to-string(65279))")).IsEqualTo("error:FOJS0001");
+    }
+
+    [Test]
+    public async Task V40_Numbers_OfTheDecimalAndAdaptiveFormats()
+    {
+        await Assert
+            .That(V40("parse-json('-5', map { 'number-format': 'decimal' }) instance of xs:integer"))
+            .IsEqualTo("true");
+        await Assert
+            .That(V40("parse-json('1e-2', map { 'number-format': 'decimal' }) instance of xs:decimal"))
+            .IsEqualTo("true");
+        await Assert
+            .That(V40("parse-json('1E2', map { 'number-format': 'adaptive' }) instance of xs:double"))
+            .IsEqualTo("true");
+        await Assert.That(V40("parse-json('-1.5', map { 'number-format': 'adaptive' }) = -1.5")).IsEqualTo("true");
+        await Assert.That(V40("parse-json('1e999', map { 'number-format': 'decimal' })")).StartsWith("error:");
+        await Assert
+            .That(V40("parse-json('1e999', map { 'number-format': 'adaptive' }) = xs:double('INF')"))
+            .IsEqualTo("true");
+        await Assert
+            .That(V40("parse-json('[1.5]', map { 'number-format': 'decimal' })?1 instance of xs:decimal"))
+            .IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task V40_OptionValues_AreChecked()
+    {
+        await Assert.That(V40("parse-json('1', map { 'duplicates': 'amalgamate' })")).IsEqualTo("error:FOJS0005");
+        await Assert.That(V40("parse-json('1', map { 'liberal': 'yes' })")).IsEqualTo("error:XPTY0004");
+        await Assert.That(V40("parse-json('1', map { 'fallback': (), 'escape': true() }) = 1")).IsEqualTo("true");
+        await Assert.That(V40("parse-json('1', map { 'fallback': 'x' })")).IsEqualTo("error:XPTY0004");
+        await Assert.That(V40("parse-json('1', 5)")).IsEqualTo("error:XPTY0004");
+        await Assert
+            .That(V40("parse-json('{\"a\":1,\"a\":2}', map { 'duplicates': 'use-last' })?a = 2"))
+            .IsEqualTo("true");
+        await Assert
+            .That(V40("parse-json('{\"a\":1,\"a\":2}', map { 'duplicates': 'reject' })"))
+            .IsEqualTo("error:FOJS0003");
+    }
 }

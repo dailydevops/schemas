@@ -105,4 +105,49 @@ public class XmlToJsonOptions40Tests
                 Json($"<array xmlns='{Fn}'><number>1</number></array>", ", map { 'indent': true() }", XPathVersion.V40)
             )
             .Contains("1");
+
+    [Test]
+    [Arguments("1.2.3")]
+    [Arguments("+")]
+    [Arguments(".")]
+    [Arguments("1e+")]
+    [Arguments("1 2")]
+    [Arguments("0x10")]
+    public async Task V40_MalformedNumbers_RaiseFOJS0006(string input) =>
+        await Assert.That(Number(input, XPathVersion.V40)).IsEqualTo("error:FOJS0006");
+
+    [Test]
+    [Arguments("+.5", "0.5")]
+    [Arguments("-.5e3", "-0.5e3")]
+    [Arguments("000", "0")]
+    [Arguments("5", "5")]
+    public async Task V40_NumbersWithoutADigitBesideThePoint_GetOne(string input, string expected) =>
+        await Assert.That(Number(input, XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("\\b", "\\u0008")]
+    [Arguments("\\f", "\\u000C")]
+    [Arguments("\\r", "\\u000d")]
+    [Arguments("\\t", "\\u0009")]
+    [Arguments("\\/", "/")]
+    [Arguments("\\\\", "\\u005C")]
+    public async Task V40_KeysWithEveryKindOfEscapeSequence_AreDuplicatesOfTheirResolvedForm(
+        string first,
+        string second
+    )
+    {
+        var xml =
+            $"<map xmlns='{Fn}'><null key='{first}' escaped-key='true'/><null key='{second}' escaped-key='true'/></map>";
+
+        await Assert.That(Json(xml, string.Empty, XPathVersion.V40)).IsEqualTo("error:FOJS0006");
+    }
+
+    [Test]
+    public async Task V40_Indent_WritesNestedValuesOnSeparateLines()
+    {
+        var xml =
+            $"<map xmlns='{Fn}'><array key='a'><number>1.0</number><string>x</string></array><map key='b'/></map>";
+
+        await Assert.That(Json(xml, ", map { 'indent': true() }", XPathVersion.V40)).Contains("\n");
+    }
 }

@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
+namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
 
 using System;
 using System.Text;
@@ -229,5 +229,113 @@ public class UnparsedTextOptionsTests
             .That(DocumentsHarness.Run($"unparsed-text('{T}')", ServingBytes(0x68, 0xFF), version: XPathVersion.V31))
             .IsEqualTo("error:FOUT1190");
         await Assert.That(Encoding.UTF8.GetString(new byte[] { 0x68 })).IsEqualTo("h");
+    }
+
+    [Test]
+    public async Task V40_Fallback_ReplacesBytesOfTheOtherEncodings()
+    {
+        await Assert
+            .That(
+                Run($"unparsed-text('{T}', {{ 'encoding': 'us-ascii' }})", ServingBytes(0x68, 0xE9), XPathVersion.V40)
+            )
+            .IsEqualTo("error:FOUT1190");
+        await Assert
+            .That(
+                Run(
+                    $"unparsed-text('{T}', {{ 'encoding': 'us-ascii', 'fallback': true() }})",
+                    ServingBytes(0x68, 0xE9, 0x69),
+                    XPathVersion.V40
+                )
+            )
+            .IsEqualTo("h\uFFFDi");
+        await Assert
+            .That(
+                Run(
+                    $"unparsed-text('{T}', {{ 'encoding': 'utf-16le', 'fallback': true() }})",
+                    ServingBytes(0x68, 0x00, 0x69),
+                    XPathVersion.V40
+                )
+            )
+            .IsEqualTo("h\uFFFD");
+        await Assert
+            .That(
+                Run(
+                    $"unparsed-text('{T}', {{ 'encoding': 'utf-16be', 'fallback': true() }})",
+                    ServingBytes(0x00, 0x68, 0x69),
+                    XPathVersion.V40
+                )
+            )
+            .IsEqualTo("h\uFFFD");
+        await Assert
+            .That(
+                Run(
+                    $"unparsed-text('{T}', {{ 'encoding': 'utf-16le' }})",
+                    ServingBytes(0x68, 0x00, 0x69),
+                    XPathVersion.V40
+                )
+            )
+            .IsEqualTo("error:FOUT1190");
+    }
+
+    [Test]
+    public async Task V40_Fallback_KeepsCharactersBeyondTheBasicPlane_AndReplacesNonCharacters()
+    {
+        // U+1F600, a control character, U+1F600 again.
+        var bytes = ServingBytes(0xF0, 0x9F, 0x98, 0x80, 0x01, 0xF0, 0x9F, 0x98, 0x80);
+
+        await Assert
+            .That(
+                Run(
+                    $"unparsed-text('{T}', {{ 'fallback': true() }}) => string-to-codepoints() => string-join(' ')",
+                    bytes,
+                    XPathVersion.V40
+                )
+            )
+            .IsEqualTo("128512 65533 128512");
+        await Assert
+            .That(
+                Run(
+                    $"unparsed-text('{T}', {{ 'fallback': true() }}) => string-length()",
+                    ServingBytes(0xEF, 0xBF, 0xBF),
+                    XPathVersion.V40
+                )
+            )
+            .IsEqualTo("1");
+    }
+
+    [Test]
+    public async Task V40_NormalizeNewlines_HandlesALoneCarriageReturnAtTheEnd()
+    {
+        await Assert
+            .That(
+                Run(
+                    $"unparsed-text('{T}', {{ 'normalize-newlines': true() }}) => string-to-codepoints() => string-join(' ')",
+                    Serving("a\r"),
+                    XPathVersion.V40
+                )
+            )
+            .IsEqualTo("97 10");
+        await Assert
+            .That(
+                Run(
+                    $"unparsed-text('{T}', {{ 'normalize-newlines': true() }}) => string-to-codepoints() => string-join(' ')",
+                    Serving("a\r\r\nb"),
+                    XPathVersion.V40
+                )
+            )
+            .IsEqualTo("97 10 10 98");
+    }
+
+    [Test]
+    public async Task V40_EmptySource_ChecksTheOptionsStill()
+    {
+        await Assert
+            .That(Run("unparsed-text((), { 'fallback': 'x' })", null, XPathVersion.V40))
+            .IsEqualTo("error:XPTY0004");
+        await Assert
+            .That(Run("unparsed-text-lines((), { 'fallback': 'x' })", null, XPathVersion.V40))
+            .IsEqualTo("error:XPTY0004");
+        await Assert.That(Run("unparsed-text((), ())", null, XPathVersion.V40)).IsEqualTo("");
+        await Assert.That(Run("unparsed-text-lines((), 'utf-8')", null, XPathVersion.V40)).IsEqualTo("");
     }
 }
