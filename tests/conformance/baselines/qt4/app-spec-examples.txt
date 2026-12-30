@@ -72,7 +72,6 @@ app-spec-examples/fo-test-fn-matching-segments-009
 app-spec-examples/fo-test-fn-matching-segments-010
 app-spec-examples/fo-test-fn-matching-segments-011
 app-spec-examples/fo-test-fn-matching-segments-012
-app-spec-examples/fo-test-fn-message-001
 app-spec-examples/fo-test-fn-minutes-from-dateTime-003
 app-spec-examples/fo-test-fn-minutes-from-dateTime-004
 app-spec-examples/fo-test-fn-month-from-dateTime-004
@@ -123,9 +122,6 @@ app-spec-examples/fo-test-fn-substring-before-004
 app-spec-examples/fo-test-fn-substring-before-005
 app-spec-examples/fo-test-fn-substring-before-006
 app-spec-examples/fo-test-fn-substring-before-007
-app-spec-examples/fo-test-fn-system-properties-001
-app-spec-examples/fo-test-fn-system-properties-002
-app-spec-examples/fo-test-fn-system-properties-003
 app-spec-examples/fo-test-fn-timezone-from-dateTime-004
 app-spec-examples/fo-test-fn-timezone-from-dateTime-005
 app-spec-examples/fo-test-fn-tokenize-006
