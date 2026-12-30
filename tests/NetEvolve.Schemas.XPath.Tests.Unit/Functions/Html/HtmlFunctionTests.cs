@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Html;
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Api;
@@ -17,11 +18,18 @@ public class HtmlFunctionTests
     private static string Run(string expression, DocumentsHarness.FakeResolver? resolver = null) =>
         DocumentsHarness.Run(expression, resolver, version: XPathVersion.V40);
 
-    private static string Literal(string html) => "'" + html.Replace("'", "''", System.StringComparison.Ordinal) + "'";
+    private static string Literal(string html)
+    {
+        ArgumentNullException.ThrowIfNull(html);
+
+        return "'" + html.Replace("'", "''", StringComparison.Ordinal) + "'";
+    }
 
     // The dump of the body of the document that a string parses to; the document type declaration is given, so the parse is clean.
     private static string BodyOf(string html) =>
-        Run($"parse-html({Literal("<!DOCTYPE html>" + html)}) ! ({Dump.Replace("//*:body", "*:html/*:body", System.StringComparison.Ordinal)})");
+        Run(
+            $"parse-html({Literal("<!DOCTYPE html>" + html)}) ! ({Dump.Replace("//*:body", "*:html/*:body", StringComparison.Ordinal)})"
+        );
 
     [Test]
     [Arguments("parse-html")]
@@ -100,10 +108,7 @@ public class HtmlFunctionTests
     [Arguments("<p>a<div>b</div>", "<p@1> \"a\" <div@1> \"b\"")]
     [Arguments("<form><form>x</form>", "<form@1> \"x\"")]
     [Arguments("<ol><li><ol><li>a</ol><li>b</ol>", "<ol@1> <li@2> <ol@3> <li@4> \"a\" <li@2> \"b\"")]
-    [Arguments(
-        "<table><caption>c<tr><td>d</table>",
-        "<table@1> <caption@2> \"c\" <tbody@2> <tr@3> <td@4> \"d\""
-    )]
+    [Arguments("<table><caption>c<tr><td>d</table>", "<table@1> <caption@2> \"c\" <tbody@2> <tr@3> <td@4> \"d\"")]
     [Arguments("<button><button>x", "<button@1> <button@1> \"x\"")]
     [Arguments("<p>a<hr>b", "<p@1> \"a\" <hr@1> \"b\"")]
     [Arguments("<em>a<div>b</em>c</div>", "<em@1> \"a\" <div@1> <em@2> \"b\" \"c\"")]
@@ -215,7 +220,9 @@ public class HtmlFunctionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var actual = Run($"parse-html({Literal("<!--a--><!DOCTYPE html><!--b--><html></html><!--c-->")}) ! string-join(node() ! (if (. instance of comment()) then 'c:' || . else 'e'), ',')");
+        var actual = Run(
+            $"parse-html({Literal("<!--a--><!DOCTYPE html><!--b--><html></html><!--c-->")}) ! string-join(node() ! (if (. instance of comment()) then 'c:' || . else 'e'), ',')"
+        );
 
         await Assert.That(actual).IsEqualTo("c:a,c:b,e,c:c");
     }
@@ -225,7 +232,9 @@ public class HtmlFunctionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var actual = Run("parse-html('<p>a' || codepoints-to-string((1, 12, 98)) || '</p>') ! string-to-codepoints(string(//*:p)) => string-join(',')");
+        var actual = Run(
+            "parse-html('<p>a' || codepoints-to-string((1, 12, 98)) || '</p>') ! string-to-codepoints(string(//*:p)) => string-join(',')"
+        );
 
         await Assert.That(actual).IsEqualTo("97,65533,65533,98");
     }
@@ -246,9 +255,7 @@ public class HtmlFunctionTests
 
         await Assert.That(actual).IsEqualTo("svg:svg,p:html");
         await Assert.That(attribute).IsEqualTo("viewBox");
-        await Assert
-            .That(inner)
-            .IsEqualTo("foreignObject:http://www.w3.org/1999/xhtml,circle:");
+        await Assert.That(inner).IsEqualTo("foreignObject:http://www.w3.org/1999/xhtml,circle:");
     }
 
     [Test]
@@ -359,9 +366,17 @@ public class HtmlFunctionTests
     [Arguments("xs:hexBinary('FFFE3C0070003E00E4003C002F0070003E00')", "map{}", "ä")]
     [Arguments("xs:hexBinary('FEFF003C0070003E00E4003C002F0070003E')", "map{}", "ä")]
     [Arguments("xs:base64Binary('PHA+w6Q8L3A+')", "map{}", "ä")]
-    [Arguments("xs:hexBinary('3C6D657461206368617273657420203D77696E646F77732D31323531223E3C703EE43C2F703E')", "map{}", "д")]
+    [Arguments(
+        "xs:hexBinary('3C6D657461206368617273657420203D77696E646F77732D31323531223E3C703EE43C2F703E')",
+        "map{}",
+        "д"
+    )]
     [Arguments("xs:hexBinary('3C6D657461206368617273657420203D2231323531223E3C703EE43C2F703E')", "map{}", "д")]
-    [Arguments("xs:hexBinary('3C6D65746120687474702D65717569763D22436F6E74656E742D547970652220636F6E74656E743D22746578742F68746D6C3B20636861727365743D77696E646F77732D31323531223E3C703EE43C2F703E')", "map{}", "д")]
+    [Arguments(
+        "xs:hexBinary('3C6D65746120687474702D65717569763D22436F6E74656E742D547970652220636F6E74656E743D22746578742F68746D6C3B20636861727365743D77696E646F77732D31323531223E3C703EE43C2F703E')",
+        "map{}",
+        "д"
+    )]
     public async Task Binary_IsDecodedByTheDeterminedEncoding(
         string value,
         string options,
@@ -412,7 +427,7 @@ public class HtmlFunctionTests
         );
 
         // Either the tree is built, or the limits of the context refuse it with a dynamic error; never a crash.
-        await Assert.That(actual == "tree" || actual.StartsWith("error:", System.StringComparison.Ordinal)).IsTrue();
+        await Assert.That(actual == "tree" || actual.StartsWith("error:", StringComparison.Ordinal)).IsTrue();
     }
 
     [Test]
@@ -437,7 +452,10 @@ public class HtmlFunctionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var resolver = new DocumentsHarness.FakeResolver().Add(Uri, new byte[] { 0x3C, 0x70, 0x3E, 0xE4, 0x3C, 0x2F, 0x70, 0x3E });
+        var resolver = new DocumentsHarness.FakeResolver().Add(
+            Uri,
+            new byte[] { 0x3C, 0x70, 0x3E, 0xE4, 0x3C, 0x2F, 0x70, 0x3E }
+        );
 
         await Assert
             .That(Run($"html-doc('{Uri}', map{{'encoding': 'windows-1251'}}) ! string(//*:p)", resolver))
