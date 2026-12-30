@@ -169,7 +169,7 @@ Not supported:
 The engine is measured against the XQuery 1.0 selection of the W3C QT3 test suite.
 
 <!-- conformance:xquery10:begin -->
-**6,581 of 6,592 cases pass, a rate of 99.8%** on `net10.0`. The other 11 are known failures, and 531 skipped cases do not count. The 11 baseline entries are the files of `tests/conformance/baselines/qt3-xq10`, one file per test set that has a known failure (215 test sets), and the run fails on a regression and on a listed case that passes.
+**6,581 of 6,590 cases pass, a rate of 99.8%** on `net10.0`. The other 9 are known failures, and 533 skipped cases do not count. The 9 baseline entries are the files of `tests/conformance/baselines/qt3-xq10`, one file per test set that has a known failure (215 test sets), and the run fails on a regression and on a listed case that passes.
 <!-- conformance:xquery10:end -->
 
 ## Package graph
