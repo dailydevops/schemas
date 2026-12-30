@@ -165,7 +165,7 @@ public class TraceClauseTests
         foreach (var trace in traces)
         {
             await Assert.That(trace.StartsWith(code + ":", StringComparison.Ordinal)).IsTrue();
-            await Assert.That(trace.EndsWith(':')).IsTrue();
+            await Assert.That(trace[^1] == ':').IsTrue();
         }
     }
 
