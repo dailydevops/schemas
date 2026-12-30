@@ -23,7 +23,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Cancellation is no <see cref="XPathException"/>, so it is never caught. An error of the engine, which is every breach of a limit, is not caught
 /// either, so a query cannot swallow a limit of the host. The error that computing a global variable raises on its first read inside the target
 /// is not caught, because the specification catches the errors of the target only and not those of a binding made outside it.
-/// The finally clause also runs on a limit breach and on cancellation, but an error it raises then is dropped, so it cannot replace them.
+/// The finally clause also runs on a limit breach, on cancellation, and on an exception of the host, but an error it raises then is dropped, so it cannot replace them.
 /// <c>err:stack-trace</c> is always empty, so no internals of the engine reach a query.
 /// </remarks>
 internal sealed class TryCatchNode : ExecutableNode
@@ -51,7 +51,7 @@ internal sealed class TryCatchNode : ExecutableNode
         ? type
         : throw new InvalidOperationException("The built-in record type fn:error-details-record is not defined.");
 
-    // Set while a finally clause runs on behalf of a limit breach or cancellation: a further one below it skips its own finally clause,
+    // Set while a finally clause runs on behalf of a host failure: a further one below it skips its own finally clause,
     // because a recursion in both try and finally would otherwise do exponential work after the recursion limit.
     [ThreadStatic]
     private static bool _unwinding;
@@ -155,9 +155,9 @@ internal sealed class TryCatchNode : ExecutableNode
         }
     }
 
-    // Cancellation or a breach of a limit.
+    // Everything that is no error of the query: cancellation, a breach of a limit, or an exception of the host.
     private static bool IsHostFailure(Exception exception) =>
-        exception is OperationCanceledException || (exception is XPathException error && !IsCaught(error));
+        !(exception is XPathException error && IsCaught(error));
 
     private void RunFinallyAfterHostFailure(XPathEvaluationContext context, in XPathFocus focus)
     {
