@@ -255,7 +255,7 @@ internal abstract class XmlTextFunction : Delta3Function
             loadOptions.TrustExternal && context.AllowExternalEntities,
             pool.TryReserveRequest
         );
-        var readerOptions = _options.WithExternalAccess(Access(entities));
+        var readerOptions = _options.WithExternalAccess(ExternalAccessGate.Access(entities));
         XmlDocumentTree tree;
         try
         {
@@ -309,7 +309,7 @@ internal abstract class XmlTextFunction : Delta3Function
     )
     {
         // The probe reads through an empty resolver: it needs the declaration only, and must not fetch anything.
-        var probeOptions = _options.WithExternalAccess(Access(EmptyResourceResolver.Instance));
+        var probeOptions = _options.WithExternalAccess(ExternalAccessGate.Access(EmptyResourceResolver.Instance));
         var hasDoctype = binary
             ? DoctypeProbe.HasDoctype(octets.Span, probeOptions)
             : DoctypeProbe.HasDoctype(text.AsMemory(), probeOptions);
@@ -318,13 +318,7 @@ internal abstract class XmlTextFunction : Delta3Function
             throw XPathErrors.Exception(XPathErrorCodes.FODC0007);
         }
 
-        var validator = SchemaValidator
-            .ForDtd()
-            .WithAllowExternalSubset(true)
-            .WithAllowExternalGeneralEntities(true)
-            .WithAllowExternalParameterEntities(true)
-            .WithResolver(gate)
-            .Build();
+        var validator = ExternalAccessGate.CreateValidator(gate);
         var systemId = UriReference.AbsoluteOrNull(baseUri);
         var result = binary
             ? validator.Validate(octets.Span, systemId, context.CancellationToken)
@@ -364,13 +358,6 @@ internal abstract class XmlTextFunction : Delta3Function
     }
 
     private static XPathException Refusal() => XPathErrors.Exception(XPathErrorCodes.FODC0016);
-
-    private static DtdValidationOptions Access(IResourceResolver resolver) =>
-        DtdValidationOptions
-            .Default.WithResolver(resolver)
-            .WithAllowExternalSubset(true)
-            .WithAllowExternalParameterEntities(true)
-            .WithAllowExternalGeneralEntities(true);
 
     // XPath 3.1: external general entities are read only when the context opts in and has a resolver; the resolver decides about each URI.
     private XmlReaderOptions ExternalEntityOptions(XPathEvaluationContext context) =>

@@ -71,14 +71,45 @@ URI, so nothing is read from a file system or a network.
 pooled. The pool keeps the annotated tree, and every context that holds a validator reads its types; `XPathEvaluationContext.TypedDocument`
 takes precedence for the nodes it annotates. Schema location hints go through the resolver only under `trust-external`. An unknown key without a namespace or a value of the wrong type is XPTY0004; a key
 that is an `xs:QName` in a namespace is ignored. Every option set has its own pooled document, an option never widens what the resolver
-serves, and `xinclude` fetches a target only under `trust-external`. A load that the options make impossible is FODC0002 (the draft's
-FODC0007, FODC0013, and FODC0016 are not told apart yet). Under the `xslt4` binding of Schematron, `document($uris, $options)` takes the
+serves, and `xinclude` fetches a target only under `trust-external`. Under XPath 4.0 a load that the options make impossible is told apart by its error code, see
+below; under XPath 3.1 and lower it is FODC0002. Under the `xslt4` binding of Schematron, `document($uris, $options)` takes the
 same map plus `base-uri` and applies it to every reference, and `doc` has the same two-argument form; the other bindings are unchanged.
 
 `retain-location` is accepted and has no effect: element positions are always retained, and `fn:location` reports them.
 
 `use-xsi-schema-location` is accepted and has no effect: it applies only when XSD validation takes place on load, which is not offered
 (tracked in [#3145](https://github.com/dailydevops/schemas/issues/3145)).
+
+### `fn:doc` and `fn:doc-available` under XPath 4.0
+
+Checked against qt4cg/qtspecs commit `f0c99407` ([#3356](https://github.com/dailydevops/schemas/issues/3356)). The `V40` forms of both functions
+load a document the way `fn:parse-xml` does: a document type declaration is read, and the internal subset serves the entity expansion, which
+XPath 3.1 and lower (and `document()`) still refuse. `fn:doc-available` has the same two-argument form as `fn:doc`.
+
+- External resources are secure by default. The external subset, the external parameter entities, and the external general entities are read only
+  when the option `trust-external` is `true` **and** the host has set `XPathEvaluationContext.AllowExternalEntities`, so an expression cannot
+  widen the policy of the host. A document that needs one of them otherwise is FODC0016 and the resolver is not asked for it. With both set the
+  resolver still decides about every URI, and every request counts against `MaxExternalResources`; an exhausted limit is FODC0002.
+- `xinclude` needs `trust-external` alone, as for `fn:parse-xml`. Without it an include that needs a fetch is FODC0016 (an include with a fallback, or
+  one that needs no fetch, still works), and a failed include is FODC0002.
+- `dtd-validation` needs a document type declaration and checks the content against it: FODC0007 for a document without one and for an invalid one.
+  The external subset is read only when it is trusted (see above). Whitespace-only text that the DTD marks as ignorable (directly within an element
+  with element content) is dropped under `dtd-validation`, whatever `strip-space` says; without `dtd-validation` the DTD does not take part, and
+  `strip-space` alone decides.
+- `stable` is accepted with either value; every load is stable. `retain-location` is accepted, as before.
+- `fn:doc-available` is `false` instead of raising an error whenever `fn:doc` would raise FODC0002, FODC0005, FODC0007, FODC0014, or FODC0016, and
+  for FODC0009 (a validation that the host cannot do, a processor limitation). It raises XPTY0004 for an invalid option map and FODC0008 for an
+  `xsd-validation` mode that does not exist, as `fn:doc` does.
+- A failed load is pooled with its error code, so `fn:doc-available` followed by `fn:doc` gives the same code without a second request. A
+  load under `trust-external` while the host allows external entities is pooled apart from one that does not, so turning the switch off never
+  returns a tree that was loaded with it, and a switch that is turned on is honored by the next call. A failure of the load of XPath 4.0 is a plain
+  retrieval failure (FODC0002) for XPath 3.1 and lower, and a retrieval failure of the load of XPath 3.1 and lower (the members of
+  `fn:collection` still load that way) is tried again by `fn:doc` under XPath 4.0.
+
+Limitations: `fn:collection` still loads its members the way XPath 3.1 does (its options are a later slice) and shares the pool with `fn:doc`. With
+`dtd-validation` the content is parsed up to three times (the load, the DTD validator, and the reader of the declarations for the ignorable
+whitespace), each of which requests a trusted external subset; every request counts against the limit, and a limit that is reached in any of the
+three is FODC0002. Schema validation (`xsd-validation` and its modes) is unchanged: it needs the validator of the host.
 
 ### `fn:parse-xml` and `fn:parse-xml-fragment` under XPath 4.0
 

@@ -190,8 +190,12 @@ internal sealed class FunctionRegistry
                 fragment.IsVersion40
             ),
             TransformFunction => new TransformFunction(context.StaticBase),
-            DocFunction doc => new DocFunction(doc.TakesOptions, context.StaticBase),
-            DocAvailableFunction => new DocAvailableFunction(context.StaticBase),
+            DocFunction doc => new DocFunction(doc.TakesOptions, doc.IsVersion40, context.StaticBase),
+            DocAvailableFunction available => new DocAvailableFunction(
+                available.TakesOptions,
+                available.IsVersion40,
+                context.StaticBase
+            ),
             CollectionFunction => new CollectionFunction(context.StaticBase),
             UriCollectionFunction => new UriCollectionFunction(context.StaticBase),
             Xslt20UnparsedTextFunction => new Xslt20UnparsedTextFunction(context.StaticBase),

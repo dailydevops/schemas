@@ -2,11 +2,12 @@ namespace NetEvolve.Schemas.XPath.Abstractions;
 
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Reader.Pipeline;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 
 /// <summary>Finds out whether a document has a document type declaration: the tree of the XDM keeps none, and a validating load needs one.</summary>
-internal sealed class DoctypeProbe : IXmlSink
+internal sealed class DoctypeProbe : IXmlDoctypeDeclarationsSink
 {
     private readonly SpanInterningNameTable _names = new(XmlReaderLimits.Default.MaxDistinctNames);
 
@@ -16,6 +17,8 @@ internal sealed class DoctypeProbe : IXmlSink
     public XmlNameTable Names => _names;
 
     private bool Found { get; set; }
+
+    private IDtdDeclarations? Declarations { get; set; }
 
     /// <summary>Reads a document and reports its document type declaration.</summary>
     /// <param name="content">The encoded document.</param>
@@ -28,6 +31,19 @@ internal sealed class DoctypeProbe : IXmlSink
         var sink = probe;
         _ = reader.Pump(ref sink);
         return probe.Found;
+    }
+
+    /// <summary>Reads a document and reports the declarations of its document type declaration.</summary>
+    /// <param name="content">The encoded document.</param>
+    /// <param name="options">The reader options; DTD processing has to be on.</param>
+    /// <returns>The declarations, <see langword="null"/> when the document has no document type declaration.</returns>
+    internal static IDtdDeclarations? ReadDeclarations(ReadOnlySpan<byte> content, XmlReaderOptions options)
+    {
+        using var reader = XmlPipelineReader.Create(content, options);
+        var probe = new DoctypeProbe();
+        var sink = probe;
+        _ = reader.Pump(ref sink);
+        return probe.Declarations;
     }
 
     /// <summary>Reads a document of characters and reports its document type declaration.</summary>
@@ -45,6 +61,9 @@ internal sealed class DoctypeProbe : IXmlSink
 
     /// <inheritdoc />
     public void Doctype(in XmlDoctypeInfo doctype) => Found = true;
+
+    /// <inheritdoc />
+    public void DoctypeDeclarations(IDtdDeclarations declarations) => Declarations = declarations;
 
     /// <inheritdoc />
     public void StartDocument(in XmlDeclaration declaration) { }

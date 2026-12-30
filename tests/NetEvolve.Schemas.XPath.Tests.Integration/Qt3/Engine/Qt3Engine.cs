@@ -60,6 +60,7 @@ internal sealed class Qt3Engine : IQt3Engine
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static readonly Dictionary<(XPathVersion, bool), Qt3Engine> s_shared = [];
 
+    private readonly string _suiteRoot;
     private readonly XPathVersion _version;
     private readonly bool _staticTyping;
     private readonly Qt3EnvironmentCatalog _environments;
@@ -72,6 +73,7 @@ internal sealed class Qt3Engine : IQt3Engine
     /// <param name="staticTyping">Whether the queries of the cases (not the expressions of their assertions) are compiled with static typing on.</param>
     public Qt3Engine(string suiteRoot, XPathVersion version = XPathVersion.V20, bool staticTyping = false)
     {
+        _suiteRoot = suiteRoot;
         _environments = new Qt3EnvironmentCatalog(suiteRoot);
         _version = version;
         _staticTyping = staticTyping;
@@ -165,6 +167,16 @@ internal sealed class Qt3Engine : IQt3Engine
         {
             directoryRoot ??= _environments.TestSetDirectory(testCase);
         }
+        // The XPath 4.0 test sets of fn:doc and fn:doc-available read the documents below the suite (../docs/...) relative to the test-set
+        // file, so the test-set directory is the base and the whole suite is served; the lower tiers keep their baselines.
+        var servesSuiteDocuments = _version == XPathVersion.V40 && testCase.TestSet is "fn-doc" or "fn-doc-available";
+        var serveRoot = directoryRoot;
+        if (servesSuiteDocuments)
+        {
+            directoryRoot ??= _environments.TestSetDirectory(testCase);
+            serveRoot = _suiteRoot;
+            serveFiles = true;
+        }
         if (directoryRoot is not null && environment.StaticBaseUri is null)
         {
             environment = environment with
@@ -201,7 +213,7 @@ internal sealed class Qt3Engine : IQt3Engine
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
                 environment.StaticBaseUri,
-                directoryRoot,
+                serveRoot,
                 serveFiles
             ),
         };

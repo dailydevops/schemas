@@ -30,9 +30,13 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        // The version 4.0 forms come first: XPath 4.0 sees the functions of XPath 3.1 as well, and the first match wins.
+        builder.Add(new DocFunction(false, version40: true));
         builder.Add(new DocFunction());
         builder.Add(new DocFunction(true));
+        builder.Add(new DocAvailableFunction(false, version40: true));
         builder.Add(new DocAvailableFunction());
+        builder.Add(new DocAvailableFunction(true));
         builder.Add(new CollectionFunction());
         builder.Add(new UriCollectionFunction());
 
@@ -55,6 +59,7 @@ internal static class Registration
         builder.Declare("doc", "document-node()?");
         builder.DeclareParameter("doc", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("doc-available", "xs:boolean");
+        builder.DeclareParameter("doc-available", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("collection", "item()*");
         builder.Declare("uri-collection", "xs:anyURI*");
         builder.Declare("unparsed-text", "xs:string?");

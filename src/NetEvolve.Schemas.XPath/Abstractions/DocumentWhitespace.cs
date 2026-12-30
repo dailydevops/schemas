@@ -3,6 +3,8 @@ namespace NetEvolve.Schemas.XPath.Abstractions;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Traversal;
 
@@ -29,14 +31,52 @@ internal static class DocumentWhitespace
         {
             BaseUriString = documentUri is null ? tree.Document.BaseUriString : null,
         };
+        CopyDeclarationFacts(tree, builder);
         var sink = new StripSink(builder);
         XmlTreePump.Pump(tree.Document, sink);
         return builder.Complete();
     }
 
-    private sealed class StripSink(XmlTreeBuilder inner) : IXmlSink
+    /// <summary>Rebuilds a tree without the whitespace-only text nodes that its DTD marks as ignorable: the ones directly within an element with element content.</summary>
+    /// <param name="tree">The tree.</param>
+    /// <param name="declarations">The declarations of the document type declaration of the document.</param>
+    /// <returns>The stripped tree.</returns>
+    internal static XmlDocumentTree StripIgnorable(XmlDocumentTree tree, IDtdDeclarations declarations)
+    {
+        ArgumentNullException.ThrowIfNull(tree);
+        ArgumentNullException.ThrowIfNull(declarations);
+
+        var documentUri = tree.Document.DocumentUriString;
+        using var builder = new XmlTreeBuilder(tree.Names, documentUri)
+        {
+            BaseUriString = documentUri is null ? tree.Document.BaseUriString : null,
+        };
+        CopyDeclarationFacts(tree, builder);
+        var sink = new StripSink(builder, declarations);
+        XmlTreePump.Pump(tree.Document, sink);
+        return builder.Complete();
+    }
+
+    // With declarations, only the whitespace within an element with element content goes (xml:space does not matter, because the
+    // whitespace is ignorable by definition); without them, every whitespace-only text node goes unless xml:space preserves it.
+    // The unparsed entities and the notations of the document type declaration are no part of the events, so the rebuilt tree gets them from the old one.
+    private static void CopyDeclarationFacts(XmlDocumentTree tree, XmlTreeBuilder builder)
+    {
+        foreach (var entity in tree.UnparsedEntities)
+        {
+            builder.AddUnparsedEntity(entity);
+        }
+
+        foreach (var notation in tree.Notations)
+        {
+            builder.AddNotation(notation);
+        }
+    }
+
+    private sealed class StripSink(XmlTreeBuilder inner, IDtdDeclarations? declarations = null) : IXmlAttributeInfoSink
     {
         private readonly List<bool> _preserve = [];
+        private readonly List<bool> _elementContent = [];
         private char[] _pending = new char[64];
         private int _pendingLength;
         private XmlTextKind _pendingKind;
@@ -59,6 +99,7 @@ internal static class DocumentWhitespace
 
             // xml:space is inherited; the attribute of this element, if any, arrives before the first child.
             _preserve.Add(_preserve.Count > 0 && _preserve[_preserve.Count - 1]);
+            _elementContent.Add(IsElementContent(name));
             inner.StartElement(name, position);
         }
 
@@ -83,10 +124,14 @@ internal static class DocumentWhitespace
 
         public void EndAttributes() => inner.EndAttributes();
 
+        // The declared type of an attribute (ID, IDREF, and the others) that the reader reports after the attribute.
+        public void AttributeInfo(in ValidationAttributeInfo attribute) => inner.AttributeInfo(in attribute);
+
         public void EndElement(XmlName name)
         {
             Flush();
             _preserve.RemoveAt(_preserve.Count - 1);
+            _elementContent.RemoveAt(_elementContent.Count - 1);
             inner.EndElement(name);
         }
 
@@ -95,7 +140,9 @@ internal static class DocumentWhitespace
             if (!_inText)
             {
                 _inText = true;
-                _passing = _preserve.Count > 0 && _preserve[_preserve.Count - 1];
+                _passing = declarations is null
+                    ? _preserve.Count > 0 && _preserve[_preserve.Count - 1]
+                    : _elementContent.Count == 0 || !_elementContent[_elementContent.Count - 1];
                 _pendingLength = 0;
                 _pendingKind = kind;
             }
@@ -144,6 +191,20 @@ internal static class DocumentWhitespace
             _inText = false;
             _passing = false;
             _pendingLength = 0;
+        }
+
+        private bool IsElementContent(XmlName name)
+        {
+            if (declarations is null)
+            {
+                return false;
+            }
+
+            var prefix = inner.Names.GetString(name.Prefix);
+            var local = inner.Names.GetString(name.Local);
+            var qualified = string.IsNullOrEmpty(prefix) ? local : prefix + ":" + local;
+            return declarations.Elements.TryGetValue(qualified, out var declaration)
+                && declaration.ContentKind == DtdContentKind.Children;
         }
 
         private bool IsXmlSpace(XmlName name) =>
