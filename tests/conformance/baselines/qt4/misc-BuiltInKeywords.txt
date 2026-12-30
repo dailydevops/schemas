@@ -124,7 +124,6 @@ misc-BuiltInKeywords/Keywords-fn-trace-1
 misc-BuiltInKeywords/Keywords-fn-transform-1
 misc-BuiltInKeywords/Keywords-fn-trim-space-1
 misc-BuiltInKeywords/Keywords-fn-unix-dateTime-1
-misc-BuiltInKeywords/Keywords-fn-unparsed-binary-1
 misc-BuiltInKeywords/Keywords-fn-update-1
 misc-BuiltInKeywords/Keywords-fn-uri-collection-1
 misc-BuiltInKeywords/Keywords-fn-xml-to-json-1

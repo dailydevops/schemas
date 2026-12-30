@@ -1,6 +1,6 @@
 # Document, text, and ID functions
 
-The functions that reach documents and text resources (`fn:doc`, `fn:doc-available`, `fn:collection`, `fn:unparsed-text`,
+The functions that reach documents and text resources (`fn:doc`, `fn:doc-available`, `fn:collection`, `fn:unparsed-binary`, `fn:unparsed-text`,
 `fn:unparsed-text-available`, `fn:unparsed-text-lines`) and the ID functions (`fn:id`, `fn:idref`) on top of the function registry
 (`Functions/Binding`). One registration file (`Registration.cs`) stages the group into the default catalog. **Every access goes through the
 resolver of the evaluation context, which denies by default**: a context without a resolver, and `DenyAllResourceResolver`, refuse every
@@ -15,6 +15,7 @@ URI, so nothing is read from a file system or a network.
 | `fn:collection`               | 2     | 4.0                                   | `node()*`                  | option map (see below); XPTY0004, FORX0001, FORX0002, FODC0002                           |
 | `fn:uri-collection`           | 0..1  | 3.0, 3.1                              | `xs:anyURI*`               | the member URIs, nothing loaded; FODC0002, FODC0004 (DEF-49, #61)                        |
 | `fn:uri-collection`           | 2     | 4.0                                   | `xs:anyURI*`               | option map (see below); XPTY0004, FORX0001, FORX0002, FODC0002                           |
+| `fn:unparsed-binary`          | 1     | 4.0                                   | `xs:base64Binary?`         | the octets as loaded, pooled with the text functions; a fragment identifier is refused; FOUT1170 |
 | `fn:unparsed-text`            | 1..2  | 3.0, 3.1; 2.0 with the XSLT 2.0 host  | `xs:string?`               | FOUT1170, FOUT1190, FOUT1200                                                             |
 | `fn:unparsed-text-available`  | 1..2  | 3.0, 3.1; 2.0 with the XSLT 2.0 host  | `xs:boolean`               | never raises an error                                                                    |
 | `fn:unparsed-text-lines`      | 1..2  | 3.0, 3.1                              | `xs:string*`               | a line ends at LF, CR, or CR LF only                                                     |
