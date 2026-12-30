@@ -98,8 +98,6 @@ misc-BuiltInKeywords/Keywords-fn-parse-csv-1
 misc-BuiltInKeywords/Keywords-fn-parse-html-1
 misc-BuiltInKeywords/Keywords-fn-parse-json-1
 misc-BuiltInKeywords/Keywords-fn-parse-uri-1
-misc-BuiltInKeywords/Keywords-fn-parse-xml-1
-misc-BuiltInKeywords/Keywords-fn-parse-xml-fragment-1
 misc-BuiltInKeywords/Keywords-fn-partial-apply-1
 misc-BuiltInKeywords/Keywords-fn-parts-of-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-path-1

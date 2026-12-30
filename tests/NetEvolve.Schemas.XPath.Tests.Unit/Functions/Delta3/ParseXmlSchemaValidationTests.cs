@@ -163,14 +163,17 @@ public class ParseXmlSchemaValidationTests
     }
 
     [Test]
-    [Arguments("dtd-validation")]
-    [Arguments("xinclude")]
-    public async Task ParseXml_WithAnOptionTheParserCannotHonor_RaisesFODC0013(string option)
+    public async Task ParseXml_WithDtdValidationAndAnInclusion_NoLongerRaisesFODC0013(
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         using var context = Context(new FakeValidator());
 
-        await Assert.That(Run($"parse-xml('<r/>', map{{'{option}': true()}})", context)).IsEqualTo("error:FODC0013");
-        await Assert.That(Run($"count(parse-xml('<r/>', map{{'{option}': false()}})/r)", context)).IsEqualTo("1");
+        await Assert.That(Run("parse-xml('<r/>', map{'dtd-validation': true()})", context)).IsEqualTo("error:FODC0007");
+        await Assert.That(Run("count(parse-xml('<r/>', map{'xinclude': true()})/r)", context)).IsEqualTo("1");
+        await Assert.That(Run("count(parse-xml('<r/>', map{'dtd-validation': false()})/r)", context)).IsEqualTo("1");
     }
 
     [Test]
@@ -183,13 +186,13 @@ public class ParseXmlSchemaValidationTests
     }
 
     [Test]
-    public async Task ParseXmlFragment_HasNoOptionsFormInThisSlice()
+    public async Task ParseXmlFragment_HasNoXsdValidationOption()
     {
         using var context = Context(new FakeValidator());
 
         var result = Run("parse-xml-fragment('<r/>', map{'xsd-validation': 'strict'})", context);
 
-        await Assert.That(result).IsEqualTo("error:XPST0017");
+        await Assert.That(result).IsEqualTo("error:XPTY0004");
     }
 
     private sealed class FakeValidator : IXPathDocumentValidator

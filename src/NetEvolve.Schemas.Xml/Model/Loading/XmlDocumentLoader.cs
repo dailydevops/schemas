@@ -381,6 +381,18 @@ public static class XmlDocumentLoader
         return Build(reader, options, null, baseUri);
     }
 
+    // The encoded form of fn:parse-xml: the reader detects the encoding, and the URI is the base URI of the tree only.
+    internal static XmlDocumentTree LoadFromMemoryWithBaseUri(
+        ReadOnlyMemory<byte> input,
+        XmlReaderOptions options,
+        string? baseUri
+    )
+    {
+        options = WithSystemId(options ?? XmlReaderOptions.Default, baseUri);
+        using var reader = XmlPipelineReader.CreateFromMemory(input, options);
+        return Build(reader, options, null, baseUri);
+    }
+
     // An absolute base URI is the base of the relative system identifier of the document type declaration.
     internal static XmlReaderOptions WithSystemId(XmlReaderOptions options, string? systemId) =>
         UriReference.IsAbsolute(systemId) ? options.WithBaseUri(systemId) : options;

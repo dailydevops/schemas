@@ -74,16 +74,33 @@ same map plus `base-uri` and applies it to every reference, and `doc` has the sa
 `use-xsi-schema-location` is accepted and has no effect: it applies only when XSD validation takes place on load, which is not offered
 (tracked in [#3145](https://github.com/dailydevops/schemas/issues/3145)).
 
-### `fn:parse-xml` with options (XPath 4.0)
+### `fn:parse-xml` and `fn:parse-xml-fragment` under XPath 4.0
 
-`fn:parse-xml($value, $options)` (a `V40` form; checked against qt4cg/qtspecs commit `f0c99407`) reads the same option map and shares the
-validator seam of `fn:doc`: `xsd-validation` takes `skip`, `strict`, `lax`, and `type …`. `strict` and `lax` validate the parsed tree with
-`XPathHostSlots.DocumentValidator`, so the nodes carry the schema defaults and types (FODC0009 without a validator and for `type …`,
-FODC0008 for any other value, FODC0014 when the document is not valid). `strip-space` is applied before the validation. `dtd-validation` and
-`xinclude` set to `true` are FODC0013, because the parser has no DTD validation and no XInclude for this function. Schema location hints
-(`use-xsi-schema-location`) are never fetched: the validator gets a resolver that denies every request, so a document that needs a hint is
-not valid.
+Checked against qt4cg/qtspecs commit `f0c99407`. The `V40` forms of both functions take an `xs:hexBinary` or `xs:base64Binary` `$value` as well
+as a string, and a two-argument form with an option map. The encoding of a binary value of `fn:parse-xml` is detected from a byte order mark or the
+XML declaration; the one of `fn:parse-xml-fragment` is a byte order mark of UTF-16, else UTF-8, as for `fn:unparsed-text`, and a text declaration
+is ignored. A string ignores a byte order mark and the encoding of its declaration. The one-argument form of XPath 3.1 and its behavior are unchanged.
 
-Limitations: the pinned draft defines `xsd-validation` for `fn:parse-xml` only, so `fn:parse-xml-fragment` has no options form here. The
-option `base-uri` and a binary `$value` of the draft are not supported yet (`base-uri` is XPTY0004). `trust-external` is read and has no
-effect. The result is not pooled; every call validates its own tree.
+`fn:parse-xml($value, $options)` reads `base-uri` (also the base against which the parser resolves a relative system identifier; it is
+returned as given and defaults to the static base URI), `dtd-validation`, `xinclude`, `trust-external`, `strip-space` (default `none`),
+`retain-location` (accepted and ignored, because the tree keeps no location), and the `xsd-validation` and `use-xsi-schema-location`
+options, which share the validator seam of `fn:doc`: `xsd-validation` takes `skip`, `strict`, `lax`, and `type …`. `strict` and `lax`
+validate the parsed tree with `XPathHostSlots.DocumentValidator`, so the nodes carry the schema defaults and types (FODC0009 without a
+validator and for `type …`, FODC0008 for any other value, FODC0014 when the document is not valid). `strip-space` is applied before the
+validation. Schema location hints (`use-xsi-schema-location`) are never fetched: the validator gets a resolver that denies every request, so
+a document that needs a hint is not valid. `dtd-validation` needs a document type declaration and checks the content against it (FODC0007
+for a document without one and for an invalid one); the external subset is read only when it is trusted, see below.
+
+`fn:parse-xml-fragment($value, $options)` reads `base-uri`, `strip-space`, and `retain-location` only; every other key is XPTY0004, and a
+fragment never reads an external resource.
+
+External resources are secure by default under `V40`. The external subset, the external parameter entities, and the external general
+entities of `fn:parse-xml` are read only when the option `trust-external` is `true` **and** the host has set
+`XPathEvaluationContext.AllowExternalEntities`, so an expression cannot widen the policy of the host. A document that needs one of them
+otherwise is FODC0016, and the resolver is not asked at all. With both set, the resolver still decides about every URI, and every request
+counts against `MaxExternalResources`. `xinclude` needs `trust-external` alone; without it a document with an include that needs a fetch is
+FODC0016 (an include that has a fallback, or that needs no fetch, still works), and a failed include is FODC0002.
+
+Limitations: whitespace that a DTD marks as ignorable is not removed under `strip-space="none"`. With `dtd-validation` the content is parsed a
+second time by the DTD validator, which requests the external subset a second time; both requests count against the limit. The result is
+not pooled; every call validates its own tree.

@@ -22,7 +22,13 @@ internal static class DocumentWhitespace
     {
         ArgumentNullException.ThrowIfNull(tree);
 
-        using var builder = new XmlTreeBuilder(tree.Names, tree.Document.DocumentUriString);
+        var documentUri = tree.Document.DocumentUriString;
+
+        // A tree without a document URI (fn:parse-xml) keeps the base URI that it was given.
+        using var builder = new XmlTreeBuilder(tree.Names, documentUri)
+        {
+            BaseUriString = documentUri is null ? tree.Document.BaseUriString : null,
+        };
         var sink = new StripSink(builder);
         XmlTreePump.Pump(tree.Document, sink);
         return builder.Complete();

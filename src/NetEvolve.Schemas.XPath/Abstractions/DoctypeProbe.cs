@@ -30,6 +30,19 @@ internal sealed class DoctypeProbe : IXmlSink
         return probe.Found;
     }
 
+    /// <summary>Reads a document of characters and reports its document type declaration.</summary>
+    /// <param name="content">The document.</param>
+    /// <param name="options">The reader options; DTD processing has to be on.</param>
+    /// <returns><see langword="true"/> when the document has a document type declaration.</returns>
+    internal static bool HasDoctype(ReadOnlyMemory<char> content, XmlReaderOptions options)
+    {
+        using var reader = XmlPipelineReader.CreateFromMemory(content, options);
+        var probe = new DoctypeProbe();
+        var sink = probe;
+        _ = reader.Pump(ref sink);
+        return probe.Found;
+    }
+
     /// <inheritdoc />
     public void Doctype(in XmlDoctypeInfo doctype) => Found = true;
 
