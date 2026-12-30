@@ -162,4 +162,14 @@ public class JsonParseOptions40Tests
             .IsEqualTo("error:FOUT1170");
         await Assert.That(V40($"json-doc('{Uri}', map {{ 'null': 42 }})?2")).IsEqualTo("error:FOUT1170");
     }
+
+    [Test]
+    public async Task V40_TheQNameFnNull_IsSerializedAsJsonNull() =>
+        await Assert
+            .That(
+                V40(
+                    "parse-json('[\"a\", null]', map { 'null': xs:QName('fn:null') }) => serialize(map { 'method': 'json', 'indent': false() })"
+                )
+            )
+            .IsEqualTo("[\"a\",null]");
 }
