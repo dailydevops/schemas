@@ -139,7 +139,10 @@ returned as given and defaults to the static base URI), `dtd-validation`, `xincl
 `retain-location` (accepted and ignored, because the tree keeps no location), and the `xsd-validation` and `use-xsi-schema-location`
 options, which share the validator seam of `fn:doc`: `xsd-validation` takes `skip`, `strict`, `lax`, and `type …`. `strict` and `lax`
 validate the parsed tree with `XPathHostSlots.DocumentValidator`, so the nodes carry the schema defaults and types (FODC0009 without a
-validator and for `type …`, FODC0008 for any other value, FODC0014 when the document is not valid). `strip-space` is applied before the
+validator, FODC0008 for any other value, FODC0014 when the document is not valid). `type Q{uri}local` validates the document element against
+that simple or complex type, as for `fn:doc`: it needs a validator that can assess a type (FODC0009 for any other validator, which never gets
+the load as a plain strict one) and a type that the schema defines (FODC0008 otherwise, raised before the string is parsed). The option is
+additive: a host without a type-capable validator sees the FODC0009 of before. `fn:parse-xml-fragment` has no `xsd-validation` option. `strip-space` is applied before the
 validation. Schema location hints (`use-xsi-schema-location`) are never fetched: the validator gets a resolver that denies every request, so
 a document that needs a hint is not valid. `dtd-validation` needs a document type declaration and checks the content against it (FODC0007
 for a document without one and for an invalid one); the external subset is read only when it is trusted, see below.

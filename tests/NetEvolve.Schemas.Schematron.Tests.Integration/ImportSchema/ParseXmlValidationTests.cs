@@ -11,9 +11,8 @@ public class ParseXmlValidationTests
 {
     private const string List = """
         <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
-          <xs:element name="list">
-            <xs:complexType><xs:sequence><xs:element name="i" type="xs:integer" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
-          </xs:element>
+          <xs:complexType name="listType"><xs:sequence><xs:element name="i" type="xs:integer" maxOccurs="unbounded"/></xs:sequence></xs:complexType>
+          <xs:element name="list" type="listType"/>
         </xs:schema>
         """;
 
@@ -71,7 +70,9 @@ public class ParseXmlValidationTests
         "1"
     )]
     [Arguments("'xsd-validation': 'full'", "<list/>", Sum, "FODC0008")]
-    [Arguments("'xsd-validation': 'type Q{urn:t}t'", "<list/>", Sum, "FODC0009")]
+    [Arguments("'xsd-validation': 'type Q{}listType'", "<list><i>1</i><i>3</i></list>", Sum, "4")]
+    [Arguments("'xsd-validation': 'type Q{}listType'", "<list><i>x</i></list>", Sum, "FODC0014")]
+    [Arguments("'xsd-validation': 'type Q{}nope'", "<list/>", Sum, "FODC0008")]
     [Arguments("'dtd-validation': true()", "<list/>", Sum, "FODC0007")]
     public async Task ParseXml_WithTheImportedSchema_AssessesTheParsedString(
         string options,
