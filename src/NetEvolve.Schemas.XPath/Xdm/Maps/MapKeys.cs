@@ -26,20 +26,30 @@ internal static class MapKeys
 {
     private const int NaNHash = 0x7FF8;
 
-    /// <summary>Determines whether two atomic values are the same key.</summary>
+    /// <summary>Determines whether two atomic values are the same key, by the year numbering of the expression that runs.</summary>
     /// <param name="left">The first key.</param>
     /// <param name="right">The second key.</param>
     /// <returns><see langword="true"/> when the keys are the same key.</returns>
-    public static bool SameKey(in XdmItem left, in XdmItem right)
+    public static bool SameKey(in XdmItem left, in XdmItem right) => SameKey(in left, in right, YearNumbering.Xsd11);
+
+    /// <summary>Determines whether two atomic values are the same key.</summary>
+    /// <param name="left">The first key.</param>
+    /// <param name="right">The second key.</param>
+    /// <param name="xsd11">
+    /// Whether the years of a date and time key with a timezone are numbered by XML Schema 1.1, which XPath 4.0 follows: the year 0 exists and -1 precedes it.
+    /// For XPath 3.1 and lower, which follow XML Schema 1.0, -1 precedes 1.
+    /// </param>
+    /// <returns><see langword="true"/> when the keys are the same key.</returns>
+    public static bool SameKey(in XdmItem left, in XdmItem right, bool xsd11)
     {
         if (left.IsBeyondCap || right.IsBeyondCap)
         {
-            return SameBeyondCap(in left, in right);
+            return SameBeyondCap(in left, in right, xsd11);
         }
 
         if (left.TryGetTemporal(out var a))
         {
-            return right.TryGetTemporal(out var b) && left.Kind == right.Kind && SameMoment(in a, in b);
+            return right.TryGetTemporal(out var b) && left.Kind == right.Kind && SameMoment(in a, in b, xsd11);
         }
 
         if (left.TryGetDuration(out var x))
@@ -63,14 +73,14 @@ internal static class MapKeys
     }
 
     // One of the keys is beyond the cap. Only a date or time with a timezone can then equal a key within the cap.
-    private static bool SameBeyondCap(in XdmItem left, in XdmItem right)
+    private static bool SameBeyondCap(in XdmItem left, in XdmItem right, bool xsd11)
     {
         if (left.TryGetBigTemporal(out var a))
         {
             return right.TryGetBigTemporal(out var b)
                 && left.Kind == right.Kind
                 && a.TimezoneOffsetMinutes.HasValue == b.TimezoneOffsetMinutes.HasValue
-                && TemporalValues.Instant(in a, 0).CompareTo(TemporalValues.Instant(in b, 0)) == 0;
+                && TemporalValues.Instant(in a, 0, xsd11).CompareTo(TemporalValues.Instant(in b, 0, xsd11)) == 0;
         }
 
         return left.TryGetBigDuration(out var x) && right.TryGetBigDuration(out var y) && x.Equals(y);
@@ -124,7 +134,7 @@ internal static class MapKeys
         return DecimalArithmetic.FromDouble(promoted).Value;
     }
 
-    private static bool SameMoment(in XsdDateTime a, in XsdDateTime b)
+    private static bool SameMoment(in XsdDateTime a, in XsdDateTime b, bool xsd11)
     {
         var zoned = a.TimezoneOffsetMinutes.HasValue;
         if (zoned != b.TimezoneOffsetMinutes.HasValue)
@@ -133,27 +143,35 @@ internal static class MapKeys
         }
 
         // Without a timezone the fields decide and nothing is allocated; with one, both values go to the timeline.
-        return zoned ? TemporalValues.Instant(in a, 0).CompareTo(TemporalValues.Instant(in b, 0)) == 0 : a.Equals(b);
+        return zoned
+            ? TemporalValues.Instant(in a, 0, xsd11).CompareTo(TemporalValues.Instant(in b, 0, xsd11)) == 0
+            : a.Equals(b);
     }
 
-    private static int MomentHash(in XsdDateTime value) =>
+    private static int MomentHash(in XsdDateTime value, bool xsd11) =>
         value.TimezoneOffsetMinutes.HasValue
-            ? unchecked(((int)value.Kind * 31) + TemporalValues.Instant(in value, 0).GetHashCode())
+            ? unchecked(((int)value.Kind * 31) + TemporalValues.Instant(in value, 0, xsd11).GetHashCode())
             : value.GetHashCode();
 
-    /// <summary>Gets the hash of a key; the same for every key that <see cref="SameKey"/> finds the same.</summary>
+    /// <summary>Gets the hash of a key by the year numbering of the expression that runs.</summary>
     /// <param name="key">The key.</param>
     /// <returns>The hash code.</returns>
-    public static int Hash(in XdmItem key)
+    public static int Hash(in XdmItem key) => Hash(in key, YearNumbering.Xsd11);
+
+    /// <summary>Gets the hash of a key; the same for every key that <see cref="SameKey(in XdmItem, in XdmItem, bool)"/> finds the same.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="xsd11">Whether the years are numbered by XML Schema 1.1; the setting that <see cref="SameKey(in XdmItem, in XdmItem, bool)"/> compares by.</param>
+    /// <returns>The hash code.</returns>
+    public static int Hash(in XdmItem key, bool xsd11)
     {
         if (key.IsBeyondCap)
         {
-            return BeyondCapHash(in key);
+            return BeyondCapHash(in key, xsd11);
         }
 
         if (key.TryGetTemporal(out var value))
         {
-            return MomentHash(in value);
+            return MomentHash(in value, xsd11);
         }
 
         if (key.TryGetDuration(out var duration))
@@ -177,11 +195,11 @@ internal static class MapKeys
             return Exact(in key).GetHashCode();
         }
 
-        return key.TryGetQName(out var name) ? name!.GetHashCode() : AtomicEquality.HashCode(in key);
+        return key.TryGetQName(out var name) ? name!.GetHashCode() : AtomicEquality.HashCode(in key, xsd11: xsd11);
     }
 
     // The hashes of SameBeyondCap: that of a date or time is the one of MomentHash, on the timeline of any width.
-    private static int BeyondCapHash(in XdmItem key)
+    private static int BeyondCapHash(in XdmItem key, bool xsd11)
     {
         if (!key.TryGetBigTemporal(out var value))
         {
@@ -190,7 +208,7 @@ internal static class MapKeys
         }
 
         return value.TimezoneOffsetMinutes.HasValue
-            ? unchecked(((int)value.Kind * 31) + TemporalValues.Instant(in value, 0).GetHashCode())
+            ? unchecked(((int)value.Kind * 31) + TemporalValues.Instant(in value, 0, xsd11).GetHashCode())
             : value.GetHashCode();
     }
 

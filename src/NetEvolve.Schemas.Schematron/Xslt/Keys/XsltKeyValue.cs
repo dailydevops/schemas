@@ -88,9 +88,9 @@ internal static class XsltKeyValue
         if (item.TryGetTemporal(out var moment))
         {
             // The kind is part of the key because a date never equals a dateTime; the instant is the one that eq compares.
-            // Under atomic-equal the implicit timezone is not used, so a value with a timezone and one without never share a key.
+            // The years are numbered by XML Schema 1.0 as XSLT 3.0 refers to XPath 3.1. Under atomic-equal the implicit timezone is not used, so a value with a timezone and one without never share a key.
             var zone = atomicEqual ? (moment.TimezoneOffsetMinutes.HasValue ? "Z" : "L") : string.Empty;
-            key = $"T{(int)item.Kind}{zone}:{TemporalValues.Instant(in moment, 0).ToString()}";
+            key = $"T{(int)item.Kind}{zone}:{TemporalValues.Instant(in moment, 0, false).ToString()}";
             return XsltKeyValueStatus.Ok;
         }
 

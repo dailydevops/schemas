@@ -176,7 +176,7 @@ internal sealed class LoweringContext
             );
         }
 
-        var lowered = ExpressionOptimizer.Rewrite(lowering!(node, this), _optimizations);
+        var lowered = ExpressionOptimizer.Rewrite(lowering!(node, this), _optimizations, StaticContext.Version);
         _depth--;
         return lowered;
     }

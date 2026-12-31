@@ -123,12 +123,14 @@ internal static class AtomicEquality
     /// <param name="implicitTimezoneMinutes">The implicit timezone in minutes from UTC.</param>
     /// <param name="collation">The collation whose equality the strings follow, <see langword="null"/> for the codepoint collation.</param>
     /// <param name="exactNumbers"><see langword="true"/> when no <c>xs:float</c> and no <c>xs:double</c> is among the values that are compared, so that an integer or a decimal hashes by its exact value.</param>
+    /// <param name="xsd11">Whether the years are numbered by XML Schema 1.1, which XPath 4.0 follows; the same setting that <see cref="AreEqual"/> reads from its context.</param>
     /// <returns>The hash code.</returns>
     public static int HashCode(
         in XdmItem item,
         int implicitTimezoneMinutes = 0,
         XPathCollation? collation = null,
-        bool exactNumbers = false
+        bool exactNumbers = false,
+        bool xsd11 = false
     )
     {
         switch (FamilyOf(item))
@@ -173,11 +175,11 @@ internal static class AtomicEquality
                 if (item.IsBeyondCap)
                 {
                     _ = item.TryGetBigTemporal(out var bigMoment);
-                    return TemporalValues.Instant(in bigMoment, implicitTimezoneMinutes).GetHashCode();
+                    return TemporalValues.Instant(in bigMoment, implicitTimezoneMinutes, xsd11).GetHashCode();
                 }
 
                 _ = item.TryGetTemporal(out var moment);
-                return TemporalValues.Instant(in moment, implicitTimezoneMinutes).GetHashCode();
+                return TemporalValues.Instant(in moment, implicitTimezoneMinutes, xsd11).GetHashCode();
             default:
                 return item.GetHashCode();
         }
@@ -247,6 +249,6 @@ internal static class AtomicEquality
             AreEqual(in x, in y, nanEqual: true, context, collation, exactComparison);
 
         public int GetHashCode(XdmItem obj) =>
-            HashCode(in obj, context.ImplicitTimezoneMinutes, collation, exactNumbers);
+            HashCode(in obj, context.ImplicitTimezoneMinutes, collation, exactNumbers, context.Xsd11Years);
     }
 }

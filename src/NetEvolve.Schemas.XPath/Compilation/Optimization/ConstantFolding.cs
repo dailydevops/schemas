@@ -24,25 +24,29 @@ internal static class ConstantFolding
 {
     /// <summary>Folds a node whose operands are literals.</summary>
     /// <param name="node">The lowered node.</param>
+    /// <param name="version">The language version of the expression: the fold numbers the years of a date by it.</param>
     /// <returns>A constant, the taken branch of a conditional, or the node itself.</returns>
-    public static ExecutableNode Rewrite(ExecutableNode node) =>
+    public static ExecutableNode Rewrite(ExecutableNode node, XPathVersion version) =>
         node switch
         {
-            ArithmeticNode { Left: ConstantNode, Right: ConstantNode } => Fold(node),
-            UnaryArithmeticNode { Operand: ConstantNode } => Fold(node),
+            ArithmeticNode { Left: ConstantNode, Right: ConstantNode } => Fold(node, version),
+            UnaryArithmeticNode { Operand: ConstantNode } => Fold(node, version),
             CompatibilityArithmeticNode { Left: ConstantNode left, Right: ConstantNode right }
-                when IsNumber(left, right) => Fold(node),
-            CompatibilityUnaryNode { Operand: ConstantNode operand } when IsNumber(operand.Value) => Fold(node),
+                when IsNumber(left, right) => Fold(node, version),
+            CompatibilityUnaryNode { Operand: ConstantNode operand } when IsNumber(operand.Value) => Fold(
+                node,
+                version
+            ),
             CompatibilityGeneralComparisonNode { Left: ConstantNode left, Right: ConstantNode right }
-                when IsNumber(left, right) => Fold(node),
+                when IsNumber(left, right) => Fold(node, version),
             ValueComparisonNode { Left: ConstantNode left, Right: ConstantNode right } when IsNumber(left, right) =>
-                Fold(node),
+                Fold(node, version),
             GeneralComparisonNode { Left: ConstantNode left, Right: ConstantNode right } when IsNumber(left, right) =>
-                Fold(node),
-            CastNode { Operand: ConstantNode } => Fold(node),
-            CastableNode { Operand: ConstantNode } => Fold(node),
-            CallNode { Function: ConstructorFunction } call when IsConstant(call) => Fold(node),
-            LogicalNode { Left: ConstantNode, Right: ConstantNode } => Fold(node),
+                Fold(node, version),
+            CastNode { Operand: ConstantNode } => Fold(node, version),
+            CastableNode { Operand: ConstantNode } => Fold(node, version),
+            CallNode { Function: ConstructorFunction } call when IsConstant(call) => Fold(node, version),
+            LogicalNode { Left: ConstantNode, Right: ConstantNode } => Fold(node, version),
             IfNode { Condition: ConstantNode condition } conditional => Branch(conditional, condition),
             _ => node,
         };
@@ -72,9 +76,9 @@ internal static class ConstantFolding
             || value[0].TryGetFloat(out _)
         );
 
-    private static ExecutableNode Fold(ExecutableNode node)
+    private static ExecutableNode Fold(ExecutableNode node, XPathVersion version)
     {
-        using var context = new XPathEvaluationContext();
+        using var context = new XPathEvaluationContext { Xsd11Years = version == XPathVersion.V40 };
         try
         {
             return new ConstantNode(node.Evaluate(context));

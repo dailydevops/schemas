@@ -52,19 +52,22 @@ internal static class TemporalArithmetic
     /// <summary>Adds a duration to a date, a time, or a dateTime, in either order of the operands.</summary>
     /// <param name="left">The moment or the duration.</param>
     /// <param name="right">The duration or the moment.</param>
+    /// <param name="xsd11">Whether the years are numbered by XML Schema 1.1, which XPath 4.0 follows: a year 0 exists and -1 precedes it.</param>
     /// <returns>The moment moved by the duration, of the type of the moment.</returns>
     /// <exception cref="XPathException">The year of the result has more than 17 digits (FODT0001), or the operands are not a moment and a duration (XPTY0004).</exception>
-    public static XdmItem AddToMoment(in XdmItem left, in XdmItem right) =>
+    public static XdmItem AddToMoment(in XdmItem left, in XdmItem right, bool xsd11) =>
         left.Kind is XdmItemKind.DateTime or XdmItemKind.Date or XdmItemKind.Time
-            ? MoveMoment(in left, in right, false)
-            : MoveMoment(in right, in left, false);
+            ? MoveMoment(in left, in right, false, xsd11)
+            : MoveMoment(in right, in left, false, xsd11);
 
     /// <summary>Subtracts a duration from a date, a time, or a dateTime.</summary>
     /// <param name="left">The moment.</param>
     /// <param name="right">The duration.</param>
+    /// <param name="xsd11">Whether the years are numbered by XML Schema 1.1 (XPath 4.0).</param>
     /// <returns>The moment moved back by the duration, of the type of the moment.</returns>
     /// <exception cref="XPathException">The year of the result has more than 17 digits (FODT0001), or the operands are not a moment and a duration (XPTY0004).</exception>
-    public static XdmItem SubtractFromMoment(in XdmItem left, in XdmItem right) => MoveMoment(in left, in right, true);
+    public static XdmItem SubtractFromMoment(in XdmItem left, in XdmItem right, bool xsd11) =>
+        MoveMoment(in left, in right, true, xsd11);
 
     /// <summary>Subtracts two dates, two times, or two dateTimes: <c>op:subtract-dates</c>, <c>op:subtract-times</c>, and <c>op:subtract-dateTimes</c>.</summary>
     /// <param name="left">The minuend.</param>
@@ -83,7 +86,8 @@ internal static class TemporalArithmetic
                 ArithmeticOperator.Subtract,
                 in left,
                 in right,
-                context.ImplicitTimezoneMinutes
+                context.ImplicitTimezoneMinutes,
+                context.Xsd11Years
             );
         }
 
@@ -93,9 +97,12 @@ internal static class TemporalArithmetic
         }
 
         var timezone = context.ImplicitTimezoneMinutes;
+        var xsd11 = context.Xsd11Years;
         try
         {
-            var difference = TemporalValues.Instant(in a, timezone).Subtract(TemporalValues.Instant(in b, timezone));
+            var difference = TemporalValues
+                .Instant(in a, timezone, xsd11)
+                .Subtract(TemporalValues.Instant(in b, timezone, xsd11));
             return DayTime(TemporalRange.CheckSeconds(difference, XPathErrorCodes.FODT0001));
         }
         catch (OverflowException)
@@ -128,7 +135,7 @@ internal static class TemporalArithmetic
     {
         if (left.IsBeyondCap || right.IsBeyondCap)
         {
-            return BigTemporalArithmetic.Apply(ArithmeticOperator.Divide, in left, in right);
+            return BigTemporalArithmetic.Apply(ArithmeticOperator.Divide, in left, in right, 0, false);
         }
 
         if (!left.TryGetDuration(out var a) || !right.TryGetDuration(out var b))
@@ -155,7 +162,7 @@ internal static class TemporalArithmetic
         if (left.IsBeyondCap || right.IsBeyondCap)
         {
             var @operator = subtract ? ArithmeticOperator.Subtract : ArithmeticOperator.Add;
-            return BigTemporalArithmetic.Apply(@operator, in left, in right);
+            return BigTemporalArithmetic.Apply(@operator, in left, in right, 0, false);
         }
 
         if (!left.TryGetDuration(out var a) || !right.TryGetDuration(out var b))
@@ -181,12 +188,12 @@ internal static class TemporalArithmetic
         }
     }
 
-    private static XdmItem MoveMoment(in XdmItem moment, in XdmItem duration, bool subtract)
+    private static XdmItem MoveMoment(in XdmItem moment, in XdmItem duration, bool subtract, bool xsd11)
     {
         if (moment.IsBeyondCap || duration.IsBeyondCap)
         {
             var @operator = subtract ? ArithmeticOperator.Subtract : ArithmeticOperator.Add;
-            return BigTemporalArithmetic.Apply(@operator, in moment, in duration);
+            return BigTemporalArithmetic.Apply(@operator, in moment, in duration, 0, xsd11);
         }
 
         if (!moment.TryGetDateTime(out var value) || !duration.TryGetDuration(out var span))
@@ -197,7 +204,7 @@ internal static class TemporalArithmetic
         try
         {
             return XdmItem.FromDateTime(
-                TemporalValues.AddDuration(in value, subtract ? TemporalValues.Negate(in span) : span)
+                TemporalValues.AddDuration(in value, subtract ? TemporalValues.Negate(in span) : span, xsd11)
             );
         }
         catch (OverflowException)
@@ -211,7 +218,7 @@ internal static class TemporalArithmetic
         if (duration.IsBeyondCap)
         {
             var @operator = divide ? ArithmeticOperator.Divide : ArithmeticOperator.Multiply;
-            return BigTemporalArithmetic.Apply(@operator, in duration, in number);
+            return BigTemporalArithmetic.Apply(@operator, in duration, in number, 0, false);
         }
 
         if (!duration.TryGetDuration(out var span) || !NumericPromotion.TryToDouble(in number, out var factor))

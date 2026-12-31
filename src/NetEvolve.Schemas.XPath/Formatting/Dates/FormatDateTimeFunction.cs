@@ -180,7 +180,9 @@ internal sealed class FormatDateTimeFunction : XPathFunction
 
             prefix += fallback ? "[Calendar: AD]" : string.Empty;
             // The time zone data of a place does not reach beyond the cap.
-            value = beyondCap is null ? DatePlace.Apply(in value, Optional(arguments, 4), out zoneName) : value;
+            value = beyondCap is null
+                ? DatePlace.Apply(in value, Optional(arguments, 4), invocation.Context.Xsd11Years, out zoneName)
+                : value;
         }
 
         invocation.Result = XdmSequence.Create(

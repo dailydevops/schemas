@@ -50,12 +50,12 @@ internal sealed class CivilTimezoneFunction : DateTimeFunction
         var minutes =
             arguments.Length == 1 || arguments[1].IsEmpty
                 ? implicitMinutes
-                : OffsetAt(arguments[0][0], arguments[1][0], implicitMinutes);
+                : OffsetAt(arguments[0][0], arguments[1][0], implicitMinutes, invocation.Context.Xsd11Years);
         invocation.Result = XdmSequence.Create(DateTimeValues.TimezoneItem(minutes));
         return XPathEvaluationStatus.Ok;
     }
 
-    private static int OffsetAt(in XdmItem item, in XdmItem placeItem, int implicitMinutes)
+    private static int OffsetAt(in XdmItem item, in XdmItem placeItem, int implicitMinutes, bool xsd11)
     {
         _ = placeItem.TryGetString(out var text);
         var place = text!;
@@ -77,10 +77,10 @@ internal sealed class CivilTimezoneFunction : DateTimeFunction
         {
             if (value.TimezoneOffsetMinutes is null)
             {
-                value = DateTimeValues.Adjust(in value, implicitMinutes);
+                value = DateTimeValues.Adjust(in value, implicitMinutes, xsd11);
             }
 
-            var utc = DateTimeValues.Adjust(in value, 0);
+            var utc = DateTimeValues.Adjust(in value, 0, xsd11);
             if (utc.Year is >= 1 and <= 9999)
             {
                 var instant = new DateTimeOffset(

@@ -46,7 +46,7 @@ internal sealed class UnixDateTimeFunction : Xpath4DateTimeFunction
         );
         var shift = XdmItem.FromDuration(new XsdDuration(0, seconds), DurationKind.DayTime);
         invocation.Result = XdmSequence.Create(
-            TemporalArithmetic.AddToMoment(in Epoch, in shift).WithTypeId(DateTimeStamp)
+            TemporalArithmetic.AddToMoment(in Epoch, in shift, true).WithTypeId(DateTimeStamp)
         );
         return XPathEvaluationStatus.Ok;
     }

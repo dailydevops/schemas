@@ -112,8 +112,8 @@ internal static class Xpath4Comparison
         }
 
         order = Math.Sign(
-            Instant(in left, context.ImplicitTimezoneMinutes)
-                .CompareTo(Instant(in right, context.ImplicitTimezoneMinutes))
+            Instant(in left, context.ImplicitTimezoneMinutes, context.Xsd11Years)
+                .CompareTo(Instant(in right, context.ImplicitTimezoneMinutes, context.Xsd11Years))
         );
         return true;
     }
@@ -161,15 +161,15 @@ internal static class Xpath4Comparison
             : MapKeys.Exact(in left).CompareTo(MapKeys.Exact(in right));
     }
 
-    private static XsdDecimal Instant(in XdmItem item, int implicitTimezoneMinutes)
+    private static XsdDecimal Instant(in XdmItem item, int implicitTimezoneMinutes, bool xsd11)
     {
         if (item.IsBeyondCap)
         {
             _ = item.TryGetBigTemporal(out var big);
-            return TemporalValues.Instant(in big, implicitTimezoneMinutes);
+            return TemporalValues.Instant(in big, implicitTimezoneMinutes, xsd11);
         }
 
         _ = item.TryGetTemporal(out var value);
-        return TemporalValues.Instant(in value, implicitTimezoneMinutes);
+        return TemporalValues.Instant(in value, implicitTimezoneMinutes, xsd11);
     }
 }

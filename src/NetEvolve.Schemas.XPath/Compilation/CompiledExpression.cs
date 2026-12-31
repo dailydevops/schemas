@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -54,7 +55,15 @@ internal sealed class CompiledExpression
 
         // One comparison per evaluation: the tree is as deep as the recursion of the operators below it.
         context.Limits.ThrowIfTreeTooDeep(Depth, _location);
-        return Root.Evaluate(context);
+        var outer = Enter(context, out var outerAmbient);
+        try
+        {
+            return Root.Evaluate(context);
+        }
+        finally
+        {
+            Leave(context, outer, outerAmbient);
+        }
     }
 
     /// <summary>Evaluates the expression to its effective boolean value.</summary>
@@ -66,6 +75,31 @@ internal sealed class CompiledExpression
         ArgumentNullException.ThrowIfNull(context);
 
         context.Limits.ThrowIfTreeTooDeep(Depth, _location);
-        return Root.EvaluateBoolean(context);
+        var outer = Enter(context, out var outerAmbient);
+        try
+        {
+            return Root.EvaluateBoolean(context);
+        }
+        finally
+        {
+            Leave(context, outer, outerAmbient);
+        }
+    }
+
+    // The numbering of the years is the one of the language version of the expression that runs; an evaluation may run inside another one
+    // (a module, a function item of another version), so the setting of the enclosing run is restored.
+    private bool Enter(XPathEvaluationContext context, out bool outerAmbient)
+    {
+        var xsd11 = Version == XPathVersion.V40;
+        var outer = context.Xsd11Years;
+        context.Xsd11Years = xsd11;
+        outerAmbient = YearNumbering.Enter(xsd11);
+        return outer;
+    }
+
+    private static void Leave(XPathEvaluationContext context, bool outer, bool outerAmbient)
+    {
+        context.Xsd11Years = outer;
+        YearNumbering.Leave(outerAmbient);
     }
 }

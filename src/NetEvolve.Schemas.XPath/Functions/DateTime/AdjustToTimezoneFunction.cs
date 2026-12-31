@@ -65,14 +65,16 @@ internal abstract class AdjustToTimezoneFunction : DateTimeFunction
             // The calendar repeats every 400 years: the value with its year reduced into the cycle is moved and the year follows it.
             _ = arguments[0][0].TryGetBigTemporal(out var big);
             var reduced = big.Kind == XsdDateTimeKind.Time ? big.Reduced : InCycle(in big);
-            var moved = DateTimeValues.Adjust(in reduced, timezone);
+            var moved = DateTimeValues.Adjust(in reduced, timezone, invocation.Context.Xsd11Years);
             var year = big.Year + (moved.Year - reduced.Year);
             invocation.Result = XdmSequence.Create(XdmItem.FromBigTemporal(XsdBigDateTime.Normalize(moved, year)));
             return XPathEvaluationStatus.Ok;
         }
 
         _ = arguments[0][0].TryGetDateTime(out var value);
-        invocation.Result = XdmSequence.Create(XdmItem.FromDateTime(DateTimeValues.Adjust(in value, timezone)));
+        invocation.Result = XdmSequence.Create(
+            XdmItem.FromDateTime(DateTimeValues.Adjust(in value, timezone, invocation.Context.Xsd11Years))
+        );
         return XPathEvaluationStatus.Ok;
     }
 

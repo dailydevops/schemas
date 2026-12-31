@@ -229,6 +229,11 @@ public sealed class XPathEvaluationContext : IDisposable
     // Set by XPathExpression for the run of an XPath 4.0 expression, which follows XSD 1.1: the implicit conversions accept +INF (#3439).
     internal bool Xsd11Floating { get; set; }
 
+    // Set by CompiledExpression for the run of an XPath 4.0 expression: XPath 4.0 follows XML Schema 1.1, so the comparison, the arithmetic, the
+    // timezone adjustment, and the hashes of date and time values number the years with a year 0 and -1 before it; XPath 3.1 and lower follow
+    // XML Schema 1.0, which has no year 0 (#3566).
+    internal bool Xsd11Years { get; set; }
+
     internal XPathFocus Focus { get; private set; }
 
     /// <summary>Gets or sets the number of function items that are being called; a call of a function item recurses, so the depth is bounded by <see cref="XPathLimits.MaxRecursionDepth"/>.</summary>
