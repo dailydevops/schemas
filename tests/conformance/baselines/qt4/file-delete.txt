@@ -1,5 +1,0 @@
-file-delete/EXPath-file-delete-002
-file-delete/EXPath-file-delete-003
-file-delete/EXPath-file-delete-005
-file-delete/EXPath-file-delete-007
-file-delete/EXPath-file-delete-008
