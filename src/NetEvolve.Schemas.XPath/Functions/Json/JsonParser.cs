@@ -79,10 +79,10 @@ internal ref struct JsonParser
         return parser._position == text.Length ? xml.ToString() : throw Syntax();
     }
 
-    // XPath 4.0: a byte order mark at the start of the text is skipped.
+    // A byte order mark at the start of the text is skipped by fn:json-to-xml and, in XPath 4.0, by fn:parse-json.
     private void SkipByteOrderMark()
     {
-        if (_options.V40 && _text.Length > 0 && _text[0] == '\uFEFF')
+        if ((_options.V40 || _xml is not null) && _text.Length > 0 && _text[0] == '\uFEFF')
         {
             _position = 1;
         }
@@ -382,12 +382,12 @@ internal ref struct JsonParser
         }
 
         var literal = _text.AsSpan(start, _position - start);
-        if (_options.V40 && _xml is not null)
+        if (_xml is not null)
         {
             return Leaf("number", NumberContent(literal.ToString()), XdmSequence.Empty);
         }
 
-        if (_options.V40 && _xml is null && _options.NumberFormat != JsonNumberFormat.Double)
+        if (_options.V40 && _options.NumberFormat != JsonNumberFormat.Double)
         {
             return XdmSequence.Create(NumberOf(literal.ToString()));
         }
@@ -395,11 +395,7 @@ internal ref struct JsonParser
         // The literal is valid JSON, so it parses; an overflow gives the infinity of its sign.
         var value = XsdFloatingPoint.ParseDouble(literal, XsdVersion.V10).Value;
 
-        return Leaf(
-            "number",
-            _xml is null ? null : NumberText.FormatFloating(value, single: false),
-            XdmSequence.Create(XdmItem.FromDouble(value))
-        );
+        return XdmSequence.Create(XdmItem.FromDouble(value));
     }
 
     // The number-format option of XPath 4.0: a literal without an exponent is a decimal (an integer when it has no fractional part) for
@@ -449,7 +445,7 @@ internal ref struct JsonParser
         return number;
     }
 
-    // XPath 4.0: the number element keeps the lexical form of the input, or the string value of what the number-parser function returns for it.
+    // The number element keeps the lexical form of the input, or the string value of what the number-parser function returns for it.
     private string NumberContent(string literal)
     {
         if (_options.NumberParser is not { } function)
