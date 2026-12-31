@@ -242,6 +242,7 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
             CallDepth = parent.CallDepth,
             FrameDepth = parent.FrameDepth,
             ModuleProvider = this,
+            SchemaImportRejected = parent.SchemaImportRejected,
         };
 
         // The modules and the caller read from one pool, so a resource counts once against the limit of the evaluation and a document is one node everywhere.

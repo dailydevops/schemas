@@ -2,7 +2,3 @@ prod-CastableExpr/K-SeqExprCastable-5a
 prod-CastableExpr/K-SeqExprCastable-6a
 prod-CastableExpr/K2-SeqExprCastable-6a
 prod-CastableExpr/K2-SeqExprCastable-7a
-prod-CastableExpr/cbcl-castable-gYear-002a
-prod-CastableExpr/cbcl-castable-gYear-003a
-prod-CastableExpr/cbcl-castable-gYearMonth-003a
-prod-CastableExpr/cbcl-castable-gYearMonth-004a

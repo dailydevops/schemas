@@ -213,7 +213,6 @@ fn-analyze-string/analyzeString-040	#3503	Support named capture groups, back ref
 fn-analyze-string/analyzeString-041	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-analyze-string/analyzeString-044	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-analyze-string/analyzeString-045	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
-fn-build-dateTime/fn-build-dateTime-year-zero-from-map	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 fn-char/char-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-collation-available/collation-available-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation-key/collation-key-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1202,15 +1201,16 @@ fn-substring/substring-40-005	#3350	The declared signature, argument types, or a
 fn-substring/substring-40-017	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-020	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-023	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+fn-system-properties/fn-system-properties-0021	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-supports-binary-library	#3510	Report the supported capabilities in fn:system-properties.
+fn-system-properties/fn-system-properties-supports-binary-library-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-system-properties/fn-system-properties-supports-dtd-validation	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-system-properties/fn-system-properties-supports-dynamic-xquery	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-system-properties/fn-system-properties-supports-dynamic-xslt	#3510	Report the supported capabilities in fn:system-properties.
 fn-system-properties/fn-system-properties-supports-file-library	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-supports-xinclude	#3510	Report the supported capabilities in fn:system-properties.
+fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
@@ -3409,10 +3409,6 @@ prod-CastExpr.composite/cast-map-909	#3469	Cast and castable as array, map, and 
 prod-CastExpr.composite/cast-record-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-record-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-record-014	#3582	A named record type declaration gives another result or error.
-prod-CastExpr.derived/cbcl-cast-gYear-002a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYear-003b	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYearMonth-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYearMonth-004a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 prod-CastExpr/K-SeqExprCast-4a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
 prod-CastExpr/K-SeqExprCast-5a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
 prod-CastExpr/K-SeqExprCast-7a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
@@ -3445,10 +3441,6 @@ prod-CastableExpr/K-SeqExprCastable-5a	#3596	Cast to xs:anySimpleType, xs:untype
 prod-CastableExpr/K-SeqExprCastable-6a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
 prod-CastableExpr/K2-SeqExprCastable-6a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastableExpr/K2-SeqExprCastable-7a	#3419	The lexical check of xs:anyURI is not applied in casts.
-prod-CastableExpr/cbcl-castable-gYear-002a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYear-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYearMonth-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYearMonth-004a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-109	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
