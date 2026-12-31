@@ -1,4 +1,0 @@
-prod-CastExpr/K-SeqExprCast-4a
-prod-CastExpr/K-SeqExprCast-5a
-prod-CastExpr/K-SeqExprCast-7a
-prod-CastExpr/K-SeqExprCast-9a
