@@ -7,14 +7,19 @@ using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
 public class Qt3Xq10LinkTests
 {
     [Test]
-    public async Task Baseline_EveryEntry_LinksAKnownOpenIssue(CancellationToken cancellationToken)
+    [Arguments(XQueryVersion.V10)]
+    [Arguments(XQueryVersion.V30)]
+    [Arguments(XQueryVersion.V31)]
+    public async Task Baseline_EveryEntry_LinksAKnownOpenIssue(XQueryVersion level, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var baselines = Qt3Xq10Suite.LoadBaselines(XQueryVersion.V10);
+        var baselines = Qt3Xq10Suite.LoadBaselines(level);
         var ids = baselines.Values.SelectMany(baseline => baseline.Ids).ToList();
-        var links = Qt3Xq10Links.ParseLinks(await File.ReadAllTextAsync(Qt3Xq10Links.LinksPath, cancellationToken));
+        var links = Qt3Xq10Links.ParseLinks(
+            await File.ReadAllTextAsync(Qt3Xq10Links.LinksPathOf(level), cancellationToken)
+        );
         var open = Qt3Xq10Links.ParseIssues(
-            await File.ReadAllTextAsync(Qt3Xq10Links.OpenIssuesPath, cancellationToken)
+            await File.ReadAllTextAsync(Qt3Xq10Links.OpenIssuesPathOf(level), cancellationToken)
         );
 
         var problems = Qt3Xq10Links.Verify(ids, links, open);
@@ -23,6 +28,21 @@ public class Qt3Xq10LinkTests
         await Assert.That(baselines).IsNotEmpty();
         await Assert.That(problems).IsEmpty().Because(string.Join('\n', problems.Take(20)));
     }
+
+    [Test]
+    public async Task Keep_FailingCaseWithALink_KeepsItAndDropsTheLinkOfAPassingCase()
+    {
+        var kept = Qt3Xq10Links.Keep(["set/a"], "set/a\t#7\treason\nset/b\t#8\tother\n");
+
+        await Assert.That(kept).IsEquivalentTo([("set/a", 7, "reason")]);
+    }
+
+    [Test]
+    public async Task Keep_FailingCaseWithoutALink_Throws() =>
+        await Assert
+            .That(() => Qt3Xq10Links.Keep(["set/a", "set/c"], "set/a\t#7\treason\n"))
+            .Throws<InvalidOperationException>()
+            .WithMessageContaining("set/c", StringComparison.Ordinal);
 
     [Test]
     public async Task Verify_EntryWithoutLink_IsAProblem()

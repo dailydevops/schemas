@@ -17,9 +17,6 @@ internal static class Qt3Xq10Suite
 
     public static string RepositoryRoot { get; } = FindRepositoryRoot();
 
-    /// <summary>Gets the baseline directory of XQuery 1.0, which also holds the links of its entries.</summary>
-    public static string BaselineDirectory { get; } = BaselineDirectoryOf(XQueryVersion.V10);
-
     /// <summary>Gets the baseline directory of a level.</summary>
     /// <param name="level">The language level.</param>
     /// <returns>The directory.</returns>
@@ -121,7 +118,7 @@ internal static class Qt3Xq10Suite
 
     /// <summary>
     /// Rewrites the baseline files with the baseline writer: one file per test set with included cases, none for any other set, each
-    /// listing the cases that do not pass with the engine, and for XQuery 1.0 the links file of the entries.
+    /// listing the cases that do not pass with the engine, and for XQuery 1.0, 3.0 and 3.1 the links file of the entries.
     /// </summary>
     /// <param name="selection">The selection to record.</param>
     /// <param name="engine">The engine that decides which cases pass.</param>
@@ -152,9 +149,10 @@ internal static class Qt3Xq10Suite
             BaselineFiles.Save(directory, testSet, ids);
         }
 
-        if (level == XQueryVersion.V10)
+        // XQuery 4.0 has no links file yet (#3416).
+        if (level != XQueryVersion.V40)
         {
-            Qt3Xq10Links.Write(failing);
+            Qt3Xq10Links.Write(failing, level);
         }
     }
 
