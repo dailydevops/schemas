@@ -40,8 +40,10 @@ A lookbehind is limited, as the draft says, to alternatives of single-character 
 in it, such as a group, a quantifier, or an anchor, is `FORX0002`. A pattern with a lookaround assertion runs on the backtracking machine of the Xml package
 under its step ceiling (`XP0007` when it is reached); one budget covers the assertions nested in a search. A word boundary is a zero-width test of the linear
 simulation, like an anchor, and has the larger ceiling of that simulation. A lookahead is matched once and keeps the
-captures of the first way that works; the captures of a negative assertion are undone. `fn:matches`, `fn:regex`, and `fn:matching-segments` share the
-syntax under XPath 4.0; `fn:analyze-string` keeps the XPath 3.1 syntax for now.
+captures of the first way that works; the captures of a negative assertion are undone. `fn:matches`, `fn:regex`, `fn:matching-segments`, and `fn:analyze-string` share the
+syntax under XPath 4.0. `fn:analyze-string` has its own registration there (#3417): it accepts the empty sequence for `$flags`, keeps `FORX0003` for a pattern
+that matches the zero-length string (raised when a zero-length match is found, so also for `\b` and a lookahead), and omits a group that captured text outside the
+match, as a lookahead can, because the `match` element cannot hold it.
 
 Not part of this slice, and still in the QT4 baselines: named capture groups, `\k<name>`, and `$<name>` in the replacement; the flag `c` (comments); the
 properties `\p{Script=...}`; the hyphen rules inside character classes of XSD 1.1.
