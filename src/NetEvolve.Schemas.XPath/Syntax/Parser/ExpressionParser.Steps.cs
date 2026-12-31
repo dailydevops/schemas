@@ -269,7 +269,7 @@ internal ref partial struct ExpressionParser
                     NameTestKind.AnyLocalName,
                     null,
                     null,
-                    NormalizeBracedUri(braced.Slice(2, braced.Length - 4))
+                    BracedUri(braced.Slice(2, braced.Length - 4), token.Span.Offset + 2)
                 );
             case XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName:
                 if (_v40 && PeekKind() == XPathTokenKind.LeftParen && IsName(token, "jnode"))
@@ -1025,7 +1025,7 @@ internal ref partial struct ExpressionParser
                 NameTestKind.QualifiedName,
                 null,
                 NameCache.Intern(text.Slice(close + 1)),
-                NormalizeBracedUri(text.Slice(2, close - 2))
+                BracedUri(text.Slice(2, close - 2), token.Span.Offset + 2)
             );
         }
 
@@ -1040,6 +1040,15 @@ internal ref partial struct ExpressionParser
                 null
             );
     }
+
+    // The URI of a Q{uri}local name as the host language reads it: XQuery expands the references of its BracedURILiteral (XQuery 3.0, A.1.1),
+    // XPath has none. Either way the result is whitespace normalized.
+    private readonly string BracedUri(ReadOnlySpan<char> content, int offset) =>
+        NormalizeBracedUri(
+            _extension is IDecodesStringLiterals host && content.IndexOf('&') >= 0
+                ? host.DecodeBracedUri(content, offset).AsSpan()
+                : content
+        );
 
     // XPath 3.0/3.1 section 2: the URI of a URIQualifiedName is whitespace normalized like xs:anyURI
     // (whiteSpace=collapse): leading and trailing whitespace is removed, inner runs collapse to one space.
@@ -1107,7 +1116,7 @@ internal ref partial struct ExpressionParser
                 token.Span,
                 null,
                 NameCache.Intern(text.Slice(close + 1)),
-                NormalizeBracedUri(text.Slice(2, close - 2))
+                BracedUri(text.Slice(2, close - 2), token.Span.Offset + 2)
             );
         }
 

@@ -290,6 +290,19 @@ internal sealed class XQueryConstructionSink : IDisposable
             return;
         }
 
+        if (item.Kind == XdmItemKind.JNode)
+        {
+            // XPath 4.0 (constructing complex content): a JNode is replaced by its jvalue before the arrays are flattened.
+            _ = item.TryGetJNode(out var jnode);
+            var value = jnode.Value;
+            for (var i = 0; i < value.Count; i++)
+            {
+                Item(value[i]);
+            }
+
+            return;
+        }
+
         if (item.Kind == XdmItemKind.Function)
         {
             Flatten(in item);

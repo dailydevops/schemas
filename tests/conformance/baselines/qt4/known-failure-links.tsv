@@ -1548,22 +1548,7 @@ prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and r
 prod-ChoiceItemType/choice-type-109	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CompAttrConstructor/K2-ComputeConAttr-54	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompAttrConstructor/K2-ComputeConAttr-55	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompDocConstructor/Constr-compdoc-jnode-1	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompElemConstructor/Constr-compelem-compname-26	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompElemConstructor/Constr-compelem-eqname-1	#3467	Computed constructors reject a name given as a Q{uri}local string.
-prod-CompElemConstructor/Constr-compelem-eqname-2	#3467	Computed constructors reject a name given as a Q{uri}local string.
-prod-CompElemConstructor/Constr-compelem-name-20	#3467	Computed constructors reject a name given as a Q{uri}local string.
-prod-CompElemConstructor/Constr-compelem-name-21	#3467	Computed constructors reject a name given as a Q{uri}local string.
-prod-CompElemConstructor/Constr-compelem-name-22	#3467	Computed constructors reject a name given as a Q{uri}local string.
-prod-CompElemConstructor/Constr-compelem-name-23	#3467	Computed constructors reject a name given as a Q{uri}local string.
 prod-CompElemConstructor/K2-ComputeConElem-19	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-CompElemConstructor/K2-ComputeConElem-29	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompElemConstructor/K2-ComputeConElem-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompElemConstructor/K2-ComputeConElem-31	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompNamespaceConstructor/nscons-042	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompPIConstructor/Constr-comppi-compname-20a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default element namespace.
 prod-DynamicFunctionCall/DynamicFunctionCall-126	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-127	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
