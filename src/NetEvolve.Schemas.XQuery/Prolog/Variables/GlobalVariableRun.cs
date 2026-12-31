@@ -66,15 +66,21 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
     /// returned scope when the evaluation ends.
     /// </summary>
     /// <returns>The scope.</returns>
-    /// <exception cref="XPathException">The initial context item cannot be computed (XPDY0002), is not one item or does not match a declared type (XPTY0004).</exception>
-    public Scope Enter()
+    /// <param name="suppliedItemMismatch">
+    /// The error code for a context item that the host supplied and that does not match a declared type, <see langword="null"/> for XPTY0004. An item that a
+    /// declaration computes keeps XPTY0004 either way.
+    /// </param>
+    /// <exception cref="XPathException">
+    /// The initial context item cannot be computed (XPDY0002), is not one item or does not match a declared type (XPTY0004, or <paramref name="suppliedItemMismatch"/> for an item of the host).
+    /// </exception>
+    public Scope Enter(XPathErrorCode? suppliedItemMismatch = null)
     {
         var hostFocus = _context.Focus;
         _context.Variables.SlotResolver = this;
         var scope = new Scope(this, hostFocus);
         try
         {
-            EnterContextItem();
+            EnterContextItem(suppliedItemMismatch);
         }
         catch
         {
@@ -89,7 +95,7 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
     // the host for an external declaration. An "item" declaration requires one item. XQuery 4.0 coerces the value to the type of the main module; then every
     // declared type of every module has to accept it, without a conversion. The expressions run without a focus, so they cannot read the item
     // that they define; a variable that they read is computed on the way, and a variable that needs the focus is an error.
-    private void EnterContextItem()
+    private void EnterContextItem(XPathErrorCode? suppliedItemMismatch)
     {
         var first = -1;
         var valued = -1;
@@ -114,6 +120,7 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
         }
 
         var hostItem = _initialFocus.Item;
+        var fromHost = false;
         XdmSequence value;
         if (valued >= 0 && (!_globals.Variables[valued].Declaration.IsExternal || hostItem is null))
         {
@@ -131,6 +138,7 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
         else if (hostItem is { } supplied)
         {
             value = XdmSequence.Create(supplied);
+            fromHost = true;
         }
         else if (itemRequired)
         {
@@ -144,6 +152,7 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
             return;
         }
 
+        var mismatch = fromHost && suppliedItemMismatch is { } code ? code : XPathErrorCodes.XPTY0004;
         if (coercion is not null)
         {
             value = coercion.Coerce(value, _context.Annotations, _context.Limits, _context);
@@ -165,11 +174,21 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
                 && !type.Matches(value, _context.Annotations)
             )
             {
-                throw XPathErrors.Exception(
-                    XPathErrorCodes.XPTY0004,
-                    variable.Declaration.Location.Offset,
-                    variable.Declaration.Location.Length
-                );
+                throw mismatch == XPathErrorCodes.XPTY0004
+                    ? XPathErrors.Exception(
+                        mismatch,
+                        variable.Declaration.Location.Offset,
+                        variable.Declaration.Location.Length
+                    )
+                    : new XPathException(
+                        new XPathDiagnostic(
+                            mismatch,
+                            XPathErrorKind.Function,
+                            "The context item does not match the type declared by the module.",
+                            variable.Declaration.Location.Offset,
+                            variable.Declaration.Location.Length
+                        )
+                    );
             }
         }
 
