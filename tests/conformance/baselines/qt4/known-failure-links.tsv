@@ -409,29 +409,6 @@ fn-build-dateTime/fn-build-dateTime-year-zero-from-map	#3518	Accept year zero in
 fn-build-uri/fn-build-uri-020	#3514	Apply the XPath 4.0 rules of fn:resolve-uri and the unc-path option of fn:parse-uri.
 fn-build-uri/fn-build-uri-023	#3514	Apply the XPath 4.0 rules of fn:resolve-uri and the unc-path option of fn:parse-uri.
 fn-char/char-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-char/char-205	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-char/char-206	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-char/char-310	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-char/char-311	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-char/char-312	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-char/char-313	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-char/char-319	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-char/char-320	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-char/char-321	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/K-CodepointToStringFunc-11a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/K-CodepointToStringFunc-11b	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/K-CodepointToStringFunc-12a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/K-CodepointToStringFunc-12b	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/K-CodepointToStringFunc-14a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/K-CodepointToStringFunc-15a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/K-CodepointToStringFunc-8a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/K-CodepointToStringFunc-8b	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/cbcl-codepoints-to-string-023a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/cbcl-codepoints-to-string-024a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/fn-codepoints-to-string-40-001	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/fn-codepoints-to-string-40-003	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/fn-codepoints-to-string-40-004	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-codepoints-to-string/fn-codepoints-to-string-40-008	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-collation-available/collation-available-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation-key/collation-key-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation-key/collation-key-009l	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -509,14 +486,9 @@ fn-concat/K4-concat-14	#3350	The declared signature, argument types, or arity of
 fn-concat/K4-concat-15	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-concat/K4-concat-16	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-concat/K4-concat-17	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-contains-token/fn-contains-token-20	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-contains-token/fn-contains-token-20a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-contains-token/fn-contains-token-50	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-contains-token/fn-contains-token-50a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-82	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-contains-token/fn-contains-token-90	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-contains/fn-contains-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-contains/fn-contains-18	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-contains/fn-contains-19	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -671,8 +643,6 @@ fn-function-arity/fn-function-arity-010	#3509	Run the staticTyping cases of the 
 fn-function-arity/fn-function-arity-012	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-function-lookup/fn-function-lookup-530a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-function-lookup/fn-function-lookup-713	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-function-lookup/fn-function-lookup-760	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-function-lookup/fn-function-lookup-764	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-function-lookup/fn-function-lookup-766b	#3512	Apply the option rules and error codes of fn:transform.
 fn-function-name/fn-function-name-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-name/fn-function-name-025	#3480	Return the name of the function in fn:function-name for a partial application.
@@ -694,105 +664,11 @@ fn-generate-id/generate-id-032	#3551	Complete the JNode cases that remain after 
 fn-generate-id/generate-id-033	#3551	Complete the JNode cases that remain after the data model.
 fn-generate-id/generate-id-034	#3551	Complete the JNode cases that remain after the data model.
 fn-generate-id/generate-id-035	#3551	Complete the JNode cases that remain after the data model.
-fn-graphemes/graphemes-009	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-010	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-057	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-058	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1017	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1018	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-1045	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1046	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-graphemes/graphemes-105	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-106	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1065	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1066	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1113	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1114	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-1177	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1187	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1188	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-graphemes/graphemes-147	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-148	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-149	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-150	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-151	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-152	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-153	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-154	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-155	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-156	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-157	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-158	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-159	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-160	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-161	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-162	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-163	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-164	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-165	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-166	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-167	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-168	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-169	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-170	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-171	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-172	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-173	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-174	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-175	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-176	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-177	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-178	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-179	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-180	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-181	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-182	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-183	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-184	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-185	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-186	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-187	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-188	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-189	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-190	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-191	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-192	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-193	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-194	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-201	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-202	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-249	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-250	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-297	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-298	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-345	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-346	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-393	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-394	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-441	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-442	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-489	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-490	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-537	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-538	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-585	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-586	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-633	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-634	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-681	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-682	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-729	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-730	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-777	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-778	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-825	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-826	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-873	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-874	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-921	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-922	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-969	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-970	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-has-children/fn-has-children-012	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-has-children/fn-has-children-013	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-has-children/fn-has-children-040	#3551	Complete the JNode cases that remain after the data model.
@@ -842,8 +718,6 @@ fn-json-doc/fn-json-doc-bom-002	#3454	fn:json-doc ignores the static base URI, s
 fn-json-doc/fn-json-doc-bom-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-004	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-005	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-json-doc/json-doc-022a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-json-doc/json-doc-025a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-json-doc/json-doc-044a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
 fn-json-to-xml/fn-json-to-xml-709	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
 fn-json-to-xml/fn-json-to-xml-737	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
@@ -862,67 +736,14 @@ fn-json-to-xml/json-to-xml-039	#3539	Decide how the QT4 runner compares white sp
 fn-json-to-xml/json-to-xml-040	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-json-to-xml/json-to-xml-043	#3539	Decide how the QT4 runner compares white space in assert-xml results.
-fn-json-to-xml/json-to-xml-error-027	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-json-to-xml/json-to-xml-error-027a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-json-to-xml/json-to-xml-error-028	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-error-042	#3485	Validate the XML representation of JSON against its schema.
-fn-load-xquery-module/fn-load-xquery-module-003	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-004	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-005	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-006	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-007	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-008	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-009	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-010	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-011	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-012	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-013	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-014	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-015	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-018	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-019	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-020	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-021	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-022a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-022b	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-023a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-024	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-025	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-026	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-027	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-028	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-029	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-030	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-033	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-034	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-035	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-036	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-037	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-040	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-041	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-042	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-045	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-046	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-050	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-051	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-060	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-061	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-062	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-063	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-064	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-065	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-066	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-067	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-068	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-069	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-070a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-071	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-072	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-073	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-074	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-075	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-076	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-077	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-empty	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-location/fn-location-004	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-001	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -1160,26 +981,6 @@ fn-map-to-element/map-to-element-259	#3343	fn:map-to-element is not implemented.
 fn-map-to-element/map-to-element-260	#3343	fn:map-to-element is not implemented.
 fn-map-to-element/map-to-element-261	#3343	fn:map-to-element is not implemented.
 fn-map-to-element/map-to-element-262	#3343	fn:map-to-element is not implemented.
-fn-matches.re/re00056a	#3501	Accept the character class range forms of XPath 4.0 regular expressions that are rejected today.
-fn-matches.re/re00056b	#3501	Accept the character class range forms of XPath 4.0 regular expressions that are rejected today.
-fn-matches.re/re00086a	#3501	Accept the character class range forms of XPath 4.0 regular expressions that are rejected today.
-fn-matches.re/re00086b	#3501	Accept the character class range forms of XPath 4.0 regular expressions that are rejected today.
-fn-matches.re/re00102	#3501	Accept the character class range forms of XPath 4.0 regular expressions that are rejected today.
-fn-matches.re/re00102b	#3501	Accept the character class range forms of XPath 4.0 regular expressions that are rejected today.
-fn-matches.re/re01100	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches.re/re01101	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches.re/re01102	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches.re/re01103	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches.re/re01120	#3515	Use the XML 1.0 fifth edition name characters in xs:NCName and the regular expression escapes \i and \c.
-fn-matches.re/re01130	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches.re/re01131	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches.re/re01132	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches.re/re01133	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches.re/re01138	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches.re/re01139	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches.re/re01140	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-matches/K2-MatchesFunc-16	#3501	Accept the character class range forms of XPath 4.0 regular expressions that are rejected today.
-fn-matches/K2-MatchesFunc-16b	#3501	Accept the character class range forms of XPath 4.0 regular expressions that are rejected today.
 fn-matches/matches-40-002	#3502	Support the c flag (comments) of the regular expression functions.
 fn-matches/matches-40-003	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-matches/matches-40-004	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -1190,7 +991,6 @@ fn-matches/matches-40-024	#3504	Support the Script property in regular expressio
 fn-matches/matches-40-025	#3504	Support the Script property in regular expression category escapes.
 fn-matches/matches-40-026	#3504	Support the Script property in regular expression category escapes.
 fn-matches/matches-40-027	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-914	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-matching-segments/matching-segments-017	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 fn-matching-segments/matching-segments-020	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-matching-segments/matching-segments-021	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -1219,8 +1019,6 @@ fn-normalize-space/fn-normalize-space-41	#3350	The declared signature, argument 
 fn-normalize-space/fn-normalize-space-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-normalize-space/normalize-space-40-001	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-normalize-space/normalize-space-40-002	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-normalize-unicode/fn-normalize-unicode-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1270,14 +1068,6 @@ fn-parse-html/fn-parse-html-015	#3506	Bind the context item of assert expression
 fn-parse-html/fn-parse-html-017	#3506	Bind the context item of assert expressions in the QT4 runner.
 fn-parse-html/fn-parse-html-022	#3506	Bind the context item of assert expressions in the QT4 runner.
 fn-parse-html/fn-parse-html-030	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-ietf-date/parse-ietf-date-errs40	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-ietf-date/parse-ietf-date-errs51	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-integer/parse-integer-930	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-integer/parse-integer-940	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-055a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-058a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-061a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-064a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-parse-json/fn-parse-json-065a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
 fn-parse-json/fn-parse-json-101	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-102	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -1286,14 +1076,7 @@ fn-parse-json/fn-parse-json-104	#3507	Serve the test resources of the QT4 select
 fn-parse-json/fn-parse-json-105	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-714	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
 fn-parse-json/fn-parse-json-737	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
-fn-parse-json/fn-parse-json-919a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-parse-json/fn-parse-json-925a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
-fn-parse-json/fn-parse-json-943a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-956	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-958	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-964	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-970	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-971	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-parse-xml-fragment/parse-xml-fragment-001	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-xml-fragment/parse-xml-fragment-022-st	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-parse-xml-fragment/parse-xml-fragment-501	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -1357,7 +1140,6 @@ fn-replace/fn-replace-333	#3503	Support named capture groups, back references, a
 fn-replace/fn-replace-334	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-replace/fn-replace-335	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-replace/fn-replace-340	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-350	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-resolve-uri/fn-resolve-uri-26a	#3514	Apply the XPath 4.0 rules of fn:resolve-uri and the unc-path option of fn:parse-uri.
 fn-resolve-uri/fn-resolve-uri-26b	#3514	Apply the XPath 4.0 rules of fn:resolve-uri and the unc-path option of fn:parse-uri.
 fn-resolve-uri/fn-resolve-uri-35	#3514	Apply the XPath 4.0 rules of fn:resolve-uri and the unc-path option of fn:parse-uri.
@@ -1374,20 +1156,14 @@ fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-06	#3471	Accept xs:date, xs
 fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-serialize/serialize-adaptive-004a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-adaptive-137	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-html-008	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-json-114	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-122a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-json-209	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-json-330	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-331	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-332	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-340	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-341	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-342	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-json-343	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-json-344	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-json-346	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-xhtml-151	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-xml-005b	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-007b	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-009b	#3455	fn:serialize does not check the serialization parameters as required.
@@ -1422,14 +1198,7 @@ fn-serialize/serialize-xml-144	#3455	fn:serialize does not check the serializati
 fn-serialize/serialize-xml-145	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-146	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-162	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-xml-163	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-xml-164	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-xml-165	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-xml-166	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-xml-167	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-xml-168	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-xml-169	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-xml-canonical-5	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-siblings/fn-siblings-011	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 fn-slice/slice-195	#3483	Handle positions beyond the xs:long range in fn:subsequence and fn:slice.
@@ -1469,7 +1238,6 @@ fn-string-length/fn-string-length-42	#3350	The declared signature, argument type
 fn-string-length/fn-string-length-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-46	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string-length/string-length-40-001	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-string/fn-string-61	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-string/fn-string-62	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-subsequence/subsequence-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1559,7 +1327,6 @@ fn-system-properties/fn-system-properties-schema-aware	#3510	Report the supporte
 fn-system-properties/fn-system-properties-supports-binary-library	#3510	Report the supported capabilities in fn:system-properties.
 fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dtd-validation	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-system-properties/fn-system-properties-supports-dynamic-xquery	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-file-library	#3550	Give the QT4 runner a file access policy for the expath-file cases.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
@@ -1578,10 +1345,7 @@ fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-14	#3471	Accept xs:date, 
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-15	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-16	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-17	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-tokenize/fn-tokenize-50	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-tokenize/fn-tokenize-50a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-tokenize/tokenize-40-005	#3502	Support the c flag (comments) of the regular expression functions.
-fn-tokenize/tokenize-40-010	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-trace/trace-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-transform/fn-transform-401	#3558	Run the XSLT 4.0 select expressions of fn:transform cases 401 and 402.
 fn-transform/fn-transform-402	#3558	Run the XSLT 4.0 select expressions of fn:transform cases 401 and 402.
@@ -1834,7 +1598,6 @@ misc-UCACollation/UCA-collation-022a	#2584	Collation URIs with a language, alter
 misc-UCACollation/UCA-collation-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-XMLEdition/XML10-5ed-Included-char-3	#3515	Use the XML 1.0 fifth edition name characters in xs:NCName and the regular expression escapes \i and \c.
 op-QName-equal/K-QNameEQ-10a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-QName-equal/K-QNameEQ-7a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-QName-equal/K-QNameEQ-8a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
@@ -2020,24 +1783,6 @@ prod-CastableExpr/CastableAs666a	#3469	Cast and castable as array, map, and reco
 prod-CastableExpr/CastableAs668a	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr/K2-SeqExprCastable-6a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastableExpr/K2-SeqExprCastable-7a	#3419	The lexical check of xs:anyURI is not applied in casts.
-prod-CastableExpr/castable-whitespace-010	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-011	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-012	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-013	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-014	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-015	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-016	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-017	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-018	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-019	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-036	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-037	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-038	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-039	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-040	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-041	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-042	#3470	Accept the control characters that XPath 4.0 allows in strings.
-prod-CastableExpr/castable-whitespace-043	#3470	Accept the control characters that XPath 4.0 allows in strings.
 prod-CastableExpr/cbcl-castable-date-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-date-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
@@ -2141,17 +1886,11 @@ prod-ForClause/ForExpr031	#3517	Raise XQST0089 for a positional variable with th
 prod-ForClause/ForExprType046a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ForClause/K2-ForExprWith-2	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/FunctionCall-464	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-465	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-466	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-467	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-FunctionCall/function-call-promotion-410	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-411	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/function-call-reserved-function-names-024a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-GeneralComp.eq/GenCompEq-28	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/GenCompEq-33	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/GenCompEq-34	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/K2-GenCompEq-7a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 prod-GeneralComp.eq/general-comp-numeric-eq-001	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/general-comp-numeric-eq-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/general-comp-numeric-eq-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -2190,7 +1929,6 @@ prod-LetClause/let-map-020	#3478	Apply the static and type rules of let destruct
 prod-LetClause/xquery30keywords	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-Literal/Literals-40-908	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Lookup/Lookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
@@ -2198,8 +1936,6 @@ prod-Lookup/Lookup-019a	#3488	Accept decimal keys with an integer value in the l
 prod-Lookup/Lookup-030	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-118a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-119a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-460	#3486	Do not raise dynamic errors in operands that the result does not need.
-prod-Lookup/Lookup-462	#3486	Do not raise dynamic errors in operands that the result does not need.
 prod-MapConstructor/MapConstructor-010a	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-011a	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-025a	#3489	Apply the XPath 4.0 map constructor syntax variants.
@@ -2228,8 +1964,6 @@ prod-MapType/MapType-065a	#3491	Type a map as function(xs:anyAtomicType) as item
 prod-MethodCall/method-902	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-910	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-MethodCall/method-920	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-005a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-012	#3551	Complete the JNode cases that remain after the data model.
@@ -2237,7 +1971,6 @@ prod-PathExpr.J/PathExpr-J-013	#3551	Complete the JNode cases that remain after 
 prod-PathExpr.J/PathExpr-J-112	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-113	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-307	#3551	Complete the JNode cases that remain after the data model.
-prod-Predicate/predicate-530	#3486	Do not raise dynamic errors in operands that the result does not need.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
