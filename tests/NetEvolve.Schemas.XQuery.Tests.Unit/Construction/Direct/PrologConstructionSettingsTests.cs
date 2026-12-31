@@ -72,6 +72,19 @@ public class PrologConstructionSettingsTests
     }
 
     [Test]
+    public async Task NoPreserve_AnAttributeOfADescendant_KeepsItsPrefix()
+    {
+        var (node, _) = EvalNode(
+            "declare copy-namespaces no-preserve, inherit; "
+                + "<w xmlns:p=\"urn:w\">{ <q:b xmlns:q=\"urn:q\"><c p:a=\"1\" xmlns:p=\"urn:p\"/></q:b> }</w>"
+        );
+
+        var c = node!.Value.FirstChild.FirstChild;
+
+        await Assert.That(c.InScope()).Contains("p=urn:p");
+    }
+
+    [Test]
     [Arguments("inherit", "w=urn:w")]
     [Arguments("no-inherit", "")]
     public async Task NoPreserve_DescendantsOfACopy_DoNotTakeTheNamespacesThatTheirCopiedParentNeeds(

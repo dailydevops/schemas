@@ -1039,10 +1039,6 @@ internal sealed class XQueryConstructionSink : IDisposable
             _copyFloor = _floor;
             _copyMark = _scope.Count;
         }
-        else if (!_options.PreserveNamespaces && (_scope.Count > _copyMark || !_options.InheritNamespaces))
-        {
-            TakeNamespacesOfTheConstructedParent(name);
-        }
 
         if (declares)
         {
@@ -1057,6 +1053,11 @@ internal sealed class XQueryConstructionSink : IDisposable
         {
             Charge();
             _attributes.Add((MapName(at), ValueOf(at).ToString(), SnapshotOf(at)));
+        }
+
+        if (!isRoot && !_options.PreserveNamespaces && (_scope.Count > _copyMark || !_options.InheritNamespaces))
+        {
+            TakeNamespacesOfTheConstructedParent(name);
         }
     }
 
@@ -1075,7 +1076,9 @@ internal sealed class XQueryConstructionSink : IDisposable
         for (var i = _copyMark - 1; i >= _copyFloor; i--)
         {
             var (prefix, uri) = _scope[i];
-            var taken = prefix == name.Prefix && uri != name.NamespaceUri;
+            var taken =
+                (prefix == name.Prefix && uri != name.NamespaceUri)
+                || _attributes.Exists(a => !prefix.IsEmpty && a.Name.Prefix == prefix && a.Name.NamespaceUri != uri);
             if (!taken && !uri.IsEmpty && !_explicit.Exists(e => e.Prefix == prefix))
             {
                 _explicit.Add((prefix, uri));
