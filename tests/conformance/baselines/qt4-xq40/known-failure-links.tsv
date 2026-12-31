@@ -1651,7 +1651,7 @@ misc-BuiltInKeywords/Keywords-map-put-1	#3350	The declared signature, argument t
 misc-BuiltInKeywords/Keywords-map-remove-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-map-size-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-math-pow-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-CombinedErrorCodes/XPTY0019-XPTY0020a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
+misc-CombinedErrorCodes/XPTY0019-XPTY0020a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
 misc-CombinedErrorCodes/XQST0045-1a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 misc-CombinedErrorCodes/XQST0060a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 misc-HigherOrderFunctions/hof-919a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -3684,12 +3684,12 @@ prod-AxisStep.J/JAxes-042	#3573	The QT4 XQuery 4.0 run does not serve the resour
 prod-AxisStep.J/JAxes-217	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.preceding-or-self/preceding-or-self-23	#3589	Namespace nodes of a constructed or copied element give another result.
-prod-AxisStep/K2-Axes-38a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep/K2-Axes-39a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep/K2-Axes-40a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep/K2-Axes-41a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
+prod-AxisStep/K2-Axes-38a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
+prod-AxisStep/K2-Axes-39a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
+prod-AxisStep/K2-Axes-40a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
+prod-AxisStep/K2-Axes-41a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
 prod-AxisStep/K2-Axes-99a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-AxisStep/axis-err-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
+prod-AxisStep/axis-err-1a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
 prod-ButWithExpr/butWith-008	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-ButWithExpr/butWith-907	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-CastExpr.composite/cast-array-001	#3469	Cast and castable as array, map, and record target types.
