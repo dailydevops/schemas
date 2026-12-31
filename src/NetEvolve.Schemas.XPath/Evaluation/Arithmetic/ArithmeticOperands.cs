@@ -14,9 +14,10 @@ internal static class ArithmeticOperands
 {
     /// <summary>Checks that an atomized operand is one item and casts it when it is <c>xs:untypedAtomic</c>.</summary>
     /// <param name="atomized">The atomized operand, not empty.</param>
+    /// <param name="xsd11Floating">Whether <c>+INF</c> is a double (XPath 4.0).</param>
     /// <returns>The item, an <c>xs:double</c> when the operand was <c>xs:untypedAtomic</c>.</returns>
     /// <exception cref="XPathException">The operand has more than one item (XPTY0004), or its text is not a double (FORG0001).</exception>
-    public static XdmItem Single(in XdmSequence atomized)
+    public static XdmItem Single(in XdmSequence atomized, bool xsd11Floating = false)
     {
         if (atomized.Count != 1)
         {
@@ -29,6 +30,6 @@ internal static class ArithmeticOperands
             return item;
         }
 
-        return UntypedAtomicCast.Cast(lexical!, XPathItemType.Double);
+        return UntypedAtomicCast.Cast(lexical!, XPathItemType.Double, xsd11Floating: xsd11Floating);
     }
 }

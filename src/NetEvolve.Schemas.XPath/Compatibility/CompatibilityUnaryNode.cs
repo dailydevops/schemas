@@ -56,7 +56,7 @@ internal sealed class CompatibilityUnaryNode : ExecutableNode
             return NaN;
         }
 
-        var item = CompatibilityOperands.ArithmeticOperand(operand[0]);
+        var item = CompatibilityOperands.ArithmeticOperand(operand[0], context.Xsd11Floating);
         return _table.TryGet(_operator, item.TypeId, out var implementation)
             ? XdmSequence.Create(implementation!(item))
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);

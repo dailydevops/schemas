@@ -94,7 +94,13 @@ internal static class FunctionConversion
             return !MatchesOccurrence(atomic.Count, type.Occurrence)
                     ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
                 : atomic.IsEmpty ? atomic
-                : ConvertAtomic(atomic, atomic.Count, type, context?.UnboundedTemporal == true);
+                : ConvertAtomic(
+                    atomic,
+                    atomic.Count,
+                    type,
+                    context?.UnboundedTemporal == true,
+                    type.Xsd11Floating || context?.Xsd11Floating == true
+                );
         }
 
         // XPath 4.0, Coercion Rules: a JNode does not match xnode(), so it is replaced by its value. ponytail: every such parameter takes at most one item.
@@ -261,13 +267,14 @@ internal static class FunctionConversion
         in XdmSequence atomic,
         int count,
         XPathParameterType target,
-        bool unboundedTemporal
+        bool unboundedTemporal,
+        bool xsd11Floating
     )
     {
         if (count == 1)
         {
             var only = atomic[0];
-            var converted = ConvertItem(only, target, unboundedTemporal);
+            var converted = ConvertItem(only, target, unboundedTemporal, xsd11Floating);
             return converted.TypeId == only.TypeId ? atomic : XdmSequence.Create(converted);
         }
 
@@ -279,7 +286,7 @@ internal static class FunctionConversion
             for (var i = 0; i < count; i++)
             {
                 var item = atomic[i];
-                var converted = ConvertItem(item, target, unboundedTemporal);
+                var converted = ConvertItem(item, target, unboundedTemporal, xsd11Floating);
                 if (items is null)
                 {
                     if (converted.TypeId == item.TypeId)
@@ -313,7 +320,12 @@ internal static class FunctionConversion
         }
     }
 
-    private static XdmItem ConvertItem(in XdmItem item, XPathParameterType target, bool unboundedTemporal)
+    private static XdmItem ConvertItem(
+        in XdmItem item,
+        XPathParameterType target,
+        bool unboundedTemporal,
+        bool xsd11Floating
+    )
     {
         var itemType = target.ItemType;
         if (itemType == XPathItemType.AnyAtomic)
@@ -337,13 +349,13 @@ internal static class FunctionConversion
             if (target.UserCast is { } user)
             {
                 // XTTE0790 at the call site: a lexical form outside the user-defined type is the error of the cast.
-                var status = user.TryCast(item, null, out var typed, unboundedTemporal);
+                var status = user.TryCast(item, null, out var typed, unboundedTemporal, xsd11Floating);
                 return status == CastStatus.Ok ? typed : throw XPathErrors.Exception(status.ToErrorCode());
             }
 
             return itemType == XPathItemType.Numeric
-                ? UntypedAtomicCast.Cast(lexical!, XPathItemType.Double)
-                : UntypedAtomicCast.Cast(lexical!, target.AtomicTypeId, unboundedTemporal);
+                ? UntypedAtomicCast.Cast(lexical!, XPathItemType.Double, xsd11Floating: xsd11Floating)
+                : UntypedAtomicCast.Cast(lexical!, target.AtomicTypeId, unboundedTemporal, xsd11Floating);
         }
 
         if (Matches(target, item))

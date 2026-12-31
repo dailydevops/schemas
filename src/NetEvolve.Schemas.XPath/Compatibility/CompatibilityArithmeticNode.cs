@@ -74,8 +74,8 @@ internal sealed class CompatibilityArithmeticNode : ExecutableNode
             return NaN;
         }
 
-        var leftItem = CompatibilityOperands.ArithmeticOperand(left[0]);
-        var rightItem = CompatibilityOperands.ArithmeticOperand(right[0]);
+        var leftItem = CompatibilityOperands.ArithmeticOperand(left[0], context.Xsd11Floating);
+        var rightItem = CompatibilityOperands.ArithmeticOperand(right[0], context.Xsd11Floating);
         return _table.TryGetContextual(_operator, leftItem.TypeId, rightItem.TypeId, out var implementation)
             ? XdmSequence.Create(implementation!(leftItem, rightItem, context))
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);

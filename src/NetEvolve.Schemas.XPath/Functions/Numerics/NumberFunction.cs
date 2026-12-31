@@ -41,18 +41,22 @@ internal sealed class NumberFunction : NumericFunction
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        invocation.Result = XdmSequence.Create(argument.IsEmpty ? NaN : ToDouble(argument[0]));
+        invocation.Result = XdmSequence.Create(
+            argument.IsEmpty ? NaN : ToDouble(argument[0], invocation.Context.Xsd11Floating)
+        );
         return XPathEvaluationStatus.Ok;
     }
 
-    internal static XdmItem ToDouble(in XdmItem item)
+    internal static XdmItem ToDouble(in XdmItem item, bool xsd11Floating = false)
     {
         if (item.Kind == XdmItemKind.XsDouble)
         {
             return item;
         }
 
-        var status = CastingCatalog.Default.Table.TryCast(item, XdmTypeId.XsDouble, out var result);
+        var status = CastingCatalog
+            .Default.Table.With(unboundedTemporal: false, xsd11Floating)
+            .TryCast(item, XdmTypeId.XsDouble, out var result);
         return status switch
         {
             CastStatus.Ok => result,

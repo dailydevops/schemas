@@ -304,7 +304,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
 
         if (other.Kind is XdmItemKind.XsInteger or XdmItemKind.XsDecimal or XdmItemKind.XsFloat or XdmItemKind.XsDouble)
         {
-            var number = UntypedAtomicCast.ToDouble(text);
+            var number = UntypedAtomicCast.ToDouble(text, context.Xsd11Floating);
             _ = NumericPromotion.TryToDouble(other, out var otherNumber);
             return textIsLeft
                 ? NumericComparison.Holds(_relation, number, otherNumber)
@@ -317,7 +317,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
 
     private bool Holds(XdmItem left, XdmItem right, XPathEvaluationContext context)
     {
-        ComparisonOperands.CastUntypedAtomic(ref left, ref right, context.UnboundedTemporal);
+        ComparisonOperands.CastUntypedAtomic(ref left, ref right, context.UnboundedTemporal, context.Xsd11Floating);
 
         if (_collation is not null && TextComparison.TryCompare(_collation, _relation, left, right, out var holds))
         {

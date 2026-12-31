@@ -33,12 +33,18 @@ internal static class ComparisonOperands
     /// <param name="left">The left item, replaced when it is <c>xs:untypedAtomic</c>.</param>
     /// <param name="right">The right item, replaced when it is <c>xs:untypedAtomic</c>.</param>
     /// <param name="unboundedTemporal">Whether an untyped date, time, or duration beyond the cap is kept.</param>
+    /// <param name="xsd11Floating">Whether <c>+INF</c> is a float and a double (XPath 4.0).</param>
     /// <remarks>
     /// Two <c>xs:untypedAtomic</c> items become strings. One against another type is cast to <c>xs:double</c> for a number, and to the
     /// type of the other item otherwise (<c>xs:string</c> for a string, the primitive type for a type derived from it).
     /// </remarks>
     /// <exception cref="XPathException">The text is not a value of the type it is cast to (FORG0001), or the other item has a type without a cast (XPTY0004).</exception>
-    public static void CastUntypedAtomic(ref XdmItem left, ref XdmItem right, bool unboundedTemporal = false)
+    public static void CastUntypedAtomic(
+        ref XdmItem left,
+        ref XdmItem right,
+        bool unboundedTemporal = false,
+        bool xsd11Floating = false
+    )
     {
         var leftUntyped = left.TryGetUntypedAtomic(out var leftText);
         var rightUntyped = right.TryGetUntypedAtomic(out var rightText);
@@ -49,19 +55,19 @@ internal static class ComparisonOperands
         }
         else if (leftUntyped)
         {
-            left = CastLike(leftText!, in right, unboundedTemporal);
+            left = CastLike(leftText!, in right, unboundedTemporal, xsd11Floating);
         }
         else if (rightUntyped)
         {
-            right = CastLike(rightText!, in left, unboundedTemporal);
+            right = CastLike(rightText!, in left, unboundedTemporal, xsd11Floating);
         }
     }
 
     // The Gregorian and binary types have no XPathItemType: their primitive type id goes straight to the casting table.
-    private static XdmItem CastLike(string lexical, in XdmItem other, bool unboundedTemporal) =>
+    private static XdmItem CastLike(string lexical, in XdmItem other, bool unboundedTemporal, bool xsd11Floating) =>
         other.Kind is >= XdmItemKind.GYearMonth and <= XdmItemKind.Base64Binary
-            ? UntypedAtomicCast.Cast(lexical, other.TypeId, unboundedTemporal)
-            : UntypedAtomicCast.Cast(lexical, TargetOf(other), unboundedTemporal);
+            ? UntypedAtomicCast.Cast(lexical, other.TypeId, unboundedTemporal, xsd11Floating)
+            : UntypedAtomicCast.Cast(lexical, TargetOf(other), unboundedTemporal, xsd11Floating);
 
     // The kind of an item is its primitive type, and the two duration types keep their own cast (XPath 2.0, 3.5.2).
     private static XPathItemType TargetOf(in XdmItem other) =>

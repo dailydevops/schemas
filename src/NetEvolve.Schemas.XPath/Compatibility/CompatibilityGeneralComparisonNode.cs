@@ -120,12 +120,12 @@ internal sealed class CompatibilityGeneralComparisonNode : ExecutableNode
             || CompatibilityOperands.IsNumeric(right)
         )
         {
-            left = CompatibilityOperands.ToNumber(left);
-            right = CompatibilityOperands.ToNumber(right);
+            left = CompatibilityOperands.ToNumber(left, context.Xsd11Floating);
+            right = CompatibilityOperands.ToNumber(right, context.Xsd11Floating);
         }
         else
         {
-            ComparisonOperands.CastUntypedAtomic(ref left, ref right, context.UnboundedTemporal);
+            ComparisonOperands.CastUntypedAtomic(ref left, ref right, context.UnboundedTemporal, context.Xsd11Floating);
 
             if (_collation is not null && TextComparison.TryCompare(_collation, _relation, left, right, out var holds))
             {

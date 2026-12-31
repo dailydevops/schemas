@@ -15,9 +15,11 @@ internal static class CompatibilityOperands
 {
     /// <summary>Converts an atomic value to <c>xs:double</c> by <c>fn:number</c>.</summary>
     /// <param name="atomic">The atomic value.</param>
+    /// <param name="xsd11Floating">Whether <c>+INF</c> is a double (XPath 4.0).</param>
     /// <returns>The <c>xs:double</c>; NaN when the value cannot be converted.</returns>
     /// <exception cref="Errors.XPathException">The text is beyond the digit cap of the datatype layer (FOCA0001).</exception>
-    public static XdmItem ToNumber(in XdmItem atomic) => NumberFunction.ToDouble(atomic);
+    public static XdmItem ToNumber(in XdmItem atomic, bool xsd11Floating = false) =>
+        NumberFunction.ToDouble(atomic, xsd11Floating);
 
     /// <summary>
     /// Prepares an operand of an arithmetic operator (XPath 2.0, 3.4): a boolean, a string, a decimal (an integer included), a float,
@@ -25,9 +27,10 @@ internal static class CompatibilityOperands
     /// duration types among them, stays as it is.
     /// </summary>
     /// <param name="atomic">The atomic value.</param>
+    /// <param name="xsd11Floating">Whether <c>+INF</c> is a double (XPath 4.0).</param>
     /// <returns>The prepared value.</returns>
     /// <exception cref="Errors.XPathException">The text is beyond the digit cap of the datatype layer (FOCA0001).</exception>
-    public static XdmItem ArithmeticOperand(in XdmItem atomic) =>
+    public static XdmItem ArithmeticOperand(in XdmItem atomic, bool xsd11Floating = false) =>
         atomic.Kind
             is XdmItemKind.Boolean
                 or XdmItemKind.XsString
@@ -35,7 +38,7 @@ internal static class CompatibilityOperands
                 or XdmItemKind.XsInteger
                 or XdmItemKind.XsFloat
                 or XdmItemKind.UntypedAtomic
-            ? ToNumber(atomic)
+            ? ToNumber(atomic, xsd11Floating)
             : atomic;
 
     /// <summary>Tells whether an atomic value has a numeric type: an integer, a decimal, a float, or a double.</summary>

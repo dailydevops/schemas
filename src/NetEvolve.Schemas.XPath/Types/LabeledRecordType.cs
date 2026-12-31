@@ -284,12 +284,9 @@ internal sealed class LabeledRecordType
                     throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
                 }
 
-                var table = CastingCatalog.Default.Table;
-                var status = (context?.UnboundedTemporal == true ? table.Unbounded : table).TryCast(
-                    atomized[0],
-                    field.CastTarget,
-                    out var cast
-                );
+                var status = CastingCatalog
+                    .Default.Table.For(context)
+                    .TryCast(atomized[0], field.CastTarget, out var cast);
                 items.Add(status == CastStatus.Ok ? cast : throw XPathErrors.Exception(status.ToErrorCode()));
             }
         }
@@ -362,7 +359,7 @@ internal sealed class LabeledRecordType
                     itemType,
                     new ContextItemExpression(itemType.Location),
                     declared,
-                    CastingCatalog.Default.Table
+                    CastingCatalog.Default.Table.For(declared)
                 );
             }
             else if (Strip(type.ItemType) is AtomicType atomic)

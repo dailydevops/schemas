@@ -100,7 +100,7 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
         return XdmSequence.Create(
             family switch
             {
-                Family.Numeric => PickNumber(items, rank),
+                Family.Numeric => PickNumber(items, rank, context.Xsd11Floating),
                 Family.Text => PickText(items, collation),
                 Family.Temporal => PickTemporal(items, context),
                 Family.Binary => PickBinary(items),
@@ -113,11 +113,11 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
     // the result at once, whatever follows it.
     private XdmItem PickXpath4(ReadOnlySpan<XdmItem> items, XPathEvaluationContext context, XPathCollation collation)
     {
-        var best = AggregateInput.Normalize(At(items, 0));
+        var best = AggregateInput.Normalize(At(items, 0), context.Xsd11Floating);
         var count = items.Length;
         for (var i = 1; i < count && !Xpath4Comparison.IsNaN(in best); i++)
         {
-            var item = AggregateInput.Normalize(At(items, i));
+            var item = AggregateInput.Normalize(At(items, i), context.Xsd11Floating);
             if (!Xpath4Comparison.TryCompare(in item, in best, context, collation, out var order))
             {
                 // A NaN is not comparable with a value of another family, and it is the result all the same.
@@ -189,14 +189,14 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
             _ => throw XPathErrors.Exception(XPathErrorCodes.FORG0006),
         };
 
-    private XdmItem PickNumber(ReadOnlySpan<XdmItem> items, Rank rank)
+    private XdmItem PickNumber(ReadOnlySpan<XdmItem> items, Rank rank, bool xsd11Floating)
     {
         var best = default(XdmItem);
         var seenNaN = false;
         var count = items.Length;
         for (var i = 0; i < count; i++)
         {
-            var value = Promote(AggregateInput.Number(At(items, i)), rank);
+            var value = Promote(AggregateInput.Number(At(items, i), xsd11Floating), rank);
             if (IsNaN(in value))
             {
                 seenNaN = true;
