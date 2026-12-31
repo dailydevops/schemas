@@ -76,7 +76,8 @@ internal sealed class SerializeFunction : Delta3Function
                     invocation.Arguments[1],
                     _version40 ? SerializationProfile.V40 : SerializationProfile.V31
                 )
-                : SerializationParameters.Default;
+            : _version40 ? SerializationParameters.Read(XdmSequence.Empty, SerializationProfile.V40)
+            : SerializationParameters.Default;
         invocation.Result = XdmSequence.Create(
             XdmItem.FromString(SerializeItems(invocation.Arguments[0], parameters, invocation.Context.Limits))
         );
@@ -213,11 +214,17 @@ internal sealed class SerializeFunction : Delta3Function
         var html = parameters.Method == SerializationMethod.Html;
         var names = new SpanInterningNameTable(MaxDistinctNames);
         IXmlSink sink = html ? new HtmlSerializationSink(names) : new XhtmlSerializationSink(names);
+
+        // XPath 4.0 strings may hold control characters: XHTML is XML, so version 1.0 rejects them, and HTML writes them as references (#3470).
+        var control = parameters.IsVersion40
+            ? new ControlCharacterSink(sink, reject: !html && !IsXml11(parameters))
+            : null;
+        var inner = control is null ? sink : control;
         var indenting =
             parameters.Indent && !html
-                ? new IndentingXmlSink(sink, parameters.SuppressIndentation, parameters.IndentUnit)
+                ? new IndentingXmlSink(inner, parameters.SuppressIndentation, parameters.IndentUnit)
                 : null;
-        var target = new HtmlMarkupSink(indenting is null ? sink : indenting, !html, parameters, limits);
+        var target = new HtmlMarkupSink(indenting is null ? inner : indenting, !html, parameters, limits);
         var previous = false;
         var none = new StringBuilder();
         for (var i = 0; i < items.Count; i++)
@@ -233,6 +240,11 @@ internal sealed class SerializeFunction : Delta3Function
         }
 
         var markup = SerializationEncoding.ApplyToMarkup(layout, parameters, null);
+        if (control is not null)
+        {
+            markup = control.Restore(markup);
+        }
+
         var prolog = parameters.OmitDeclaration || html ? string.Empty : Declaration(parameters);
         return prolog + MarkupDoctype(in items, parameters, html, markup) + markup;
     }
@@ -248,10 +260,13 @@ internal sealed class SerializeFunction : Delta3Function
         writer.StartElement(wrapper, default);
         writer.EndAttributes();
 
+        // XPath 4.0 strings may hold control characters: XML 1.0 rejects them, XML 1.1 writes them as references (#3470).
+        var control = parameters.IsVersion40 ? new ControlCharacterSink(writer, reject: !IsXml11(parameters)) : null;
+        var inner = control is null ? (IXmlSink)writer : control;
         var indenting = parameters.Indent
-            ? new IndentingXmlSink(writer, parameters.SuppressIndentation, parameters.IndentUnit)
+            ? new IndentingXmlSink(inner, parameters.SuppressIndentation, parameters.IndentUnit)
             : null;
-        var target = indenting is null ? (IXmlSink)writer : indenting;
+        var target = indenting is null ? inner : indenting;
         if (parameters.CdataSectionElements is { } cdata)
         {
             target = new CdataSectionSink(target, cdata);
@@ -292,6 +307,11 @@ internal sealed class SerializeFunction : Delta3Function
             written = restored.Restore(written);
         }
 
+        if (control is not null)
+        {
+            written = control.Restore(written);
+        }
+
         // The writer emits no declaration here, so the result is "<w>...</w>" or "<w/>"; strip the wrapper by length.
         var body = written.Equals("<w/>", StringComparison.Ordinal)
             ? string.Empty
@@ -299,6 +319,9 @@ internal sealed class SerializeFunction : Delta3Function
         var prolog = parameters.OmitDeclaration ? string.Empty : Declaration(parameters);
         return prolog + Doctype(in items, parameters, body) + body;
     }
+
+    private static bool IsXml11(SerializationParameters parameters) =>
+        string.Equals(parameters.Version, "1.1", StringComparison.Ordinal);
 
     // The XML declaration: the version (default 1.0), the encoding the result is delivered in, and the standalone pseudo-attribute.
     private static string Declaration(SerializationParameters parameters) =>
