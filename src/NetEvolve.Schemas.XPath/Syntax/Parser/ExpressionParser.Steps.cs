@@ -252,13 +252,15 @@ internal ref partial struct ExpressionParser
         return new AxisStep(Span(start), axis, test, predicates);
     }
 
+    private readonly bool RejectsNamespaceAxis => _extension is IRejectsNamespaceAxis { RejectsNamespaceAxis: true };
+
     // The default axis is child, except for an attribute test, which selects attributes, and for namespace-node(), which
     // selects from the namespace axis (XPath 3.0, section 3.3.5); a host without that axis reports XQST0134.
     private readonly Axis DefaultAxis(NodeTest test) =>
         test switch
         {
             AttributeTest or SchemaAttributeTest => Axis.Attribute,
-            NamespaceNodeTest when _extension is IRejectsNamespaceAxis => throw XPathErrors.Exception(
+            NamespaceNodeTest when RejectsNamespaceAxis => throw XPathErrors.Exception(
                 XPathErrorCodes.XQST0134,
                 test.Location.Offset,
                 test.Location.Length
@@ -279,7 +281,7 @@ internal ref partial struct ExpressionParser
             "descendant-or-self" => Axis.DescendantOrSelf,
             "following-sibling" => Axis.FollowingSibling,
             "following" => Axis.Following,
-            "namespace" when _extension is not IRejectsNamespaceAxis => Axis.Namespace,
+            "namespace" when !RejectsNamespaceAxis => Axis.Namespace,
             "parent" => Axis.Parent,
             "ancestor" => Axis.Ancestor,
             "preceding-sibling" => Axis.PrecedingSibling,

@@ -3112,19 +3112,8 @@ misc-Namespaces/namespaces-023	#3495	Support the ##any default element namespace
 misc-Namespaces/namespaces-035	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-037	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-067	#3589	Namespace nodes of a constructed or copied element give another result.
-misc-Namespaces/namespaces-100	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-101	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-102	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-103	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-104	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-105	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-106	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-107	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-108	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-111	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 misc-Namespaces/namespaces-114	#3589	Namespace nodes of a constructed or copied element give another result.
-misc-Namespaces/namespaces-124	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-125	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-147	#3589	Namespace nodes of a constructed or copied element give another result.
 misc-Namespaces/namespaces-165	#3495	Support the ##any default element namespace.
 misc-Namespaces/namespaces-194	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
@@ -3429,9 +3418,6 @@ prod-CompElemConstructor/K2-ComputeConElem-21	#3575	The QT4 XQuery 4.0 run does 
 prod-CompNamespaceConstructor/nscons-043a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-046	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-048	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-prod-CompNamespaceConstructor/nscons-053	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-prod-CompNamespaceConstructor/nscons-054	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-prod-CompNamespaceConstructor/nscons-055	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 prod-CompPIConstructor/K2-ComputeConPI-15	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompPIConstructor/K2-ComputeConPI-17	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
