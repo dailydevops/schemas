@@ -1,2 +1,0 @@
-file-path-to-uri/EXPath-file-pathToUri-001
-file-path-to-uri/EXPath-file-pathToUri-002

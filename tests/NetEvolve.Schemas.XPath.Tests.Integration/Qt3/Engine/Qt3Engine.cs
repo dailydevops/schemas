@@ -14,6 +14,7 @@ using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+using NetEvolve.Schemas.XPath.Tests.Integration.Qt4;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd;
@@ -67,6 +68,7 @@ internal sealed class Qt3Engine : IQt3Engine
     private readonly Qt3EnvironmentCatalog _environments;
     private readonly ConcurrentDictionary<string, Lazy<XmlDocumentTree>> _documents = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, Lazy<IXsdValidator>> _validators = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, XPathFileAccess> _fileAccess = new(StringComparer.Ordinal);
 
     /// <summary>Initializes a new instance of the <see cref="Qt3Engine"/> class.</summary>
     /// <param name="suiteRoot">The directory of the QT3 suite, <c>catalog.xml</c> inside.</param>
@@ -223,6 +225,8 @@ internal sealed class Qt3Engine : IQt3Engine
             AllowExternalEntities = true,
             // A case that names a default language gets it as the default language of the dynamic context.
             DefaultLanguage = DefaultLanguageOf(testCase),
+            // The expath-file cases read and write a private copy of their sandpit; every other case keeps file access denied.
+            FileAccess = FileAccessOf(testCase),
             ResourceResolver = new Qt3SourceResolver(
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
@@ -280,6 +284,23 @@ internal sealed class Qt3Engine : IQt3Engine
 
         var result = compiled.Expression!.TryEvaluate(context);
         return result.Status == XPathEvaluationStatus.Ok ? Value(result.Value) : Failure(result.Diagnostic);
+    }
+
+    // The query of a case gets a new sandbox; the assertions of the case are later evaluations and see the files that the query wrote.
+    private XPathFileAccess? FileAccessOf(Qt3Case testCase)
+    {
+        var needsFiles =
+            testCase.TestSet.StartsWith("file-", StringComparison.Ordinal)
+            || testCase.Dependencies.Any(d => d is { Satisfied: true, Type: "feature", Value: "expath-file" });
+        if (_version != XPathVersion.V40 || !needsFiles)
+        {
+            return null;
+        }
+
+        var sandpit = Path.Combine(_environments.TestSetDirectory(testCase), "sandpit");
+        return testCase.ResultVariable is null
+            ? _fileAccess[testCase.Id] = Qt4FileSandbox.Create(sandpit)
+            : _fileAccess.GetOrAdd(testCase.Id, _ => Qt4FileSandbox.Create(sandpit));
     }
 
     // The internal overload compiles under XPath 3.0 and 3.1; the public one stays XPath 2.0. The prefix math is predeclared from XPath 3.0 on.
