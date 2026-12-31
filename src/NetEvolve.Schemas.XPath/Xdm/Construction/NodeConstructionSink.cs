@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
+using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -197,6 +198,7 @@ internal sealed class NodeConstructionSink : IDisposable
     {
         ArgumentNullException.ThrowIfNull(value);
 
+        name = WithPrefix(name);
         CheckName(name, "XQDY0044");
         AddAttribute(name, value.AsSpan());
     }
@@ -301,7 +303,77 @@ internal sealed class NodeConstructionSink : IDisposable
             return;
         }
 
+        if (item.Kind == XdmItemKind.JNode)
+        {
+            // XPath 4.0 (constructing complex content): a JNode is replaced by its jvalue before the arrays are flattened.
+            _ = item.TryGetJNode(out var jnode);
+            var value = jnode.Value;
+            for (var i = 0; i < value.Count; i++)
+            {
+                Item(value[i]);
+            }
+
+            return;
+        }
+
+        if (item.Kind == XdmItemKind.Function)
+        {
+            Flatten(in item);
+            return;
+        }
+
         Atomic(in item);
+    }
+
+    // A work list instead of recursion, so that the nesting depth of an array does not limit the stack: each entry is an array with the
+    // position of its next member and the sequence of the member being read.
+    private void Flatten(in XdmItem array)
+    {
+        var pending = new Stack<(XdmArray Array, int Member, XdmSequence Items, int Position)>();
+        PushArray(pending, in array);
+        while (pending.Count > 0)
+        {
+            var (current, member, items, position) = pending.Pop();
+            if (position < items.Count)
+            {
+                pending.Push((current, member, items, position + 1));
+                var next = items[position];
+                if (next.Kind == XdmItemKind.Function)
+                {
+                    PushArray(pending, in next);
+                }
+                else
+                {
+                    Item(in next);
+                }
+
+                continue;
+            }
+
+            if (member + 1 < current.Size)
+            {
+                pending.Push((current, member + 1, current[member + 1], 0));
+            }
+        }
+    }
+
+    private static void PushArray(
+        Stack<(XdmArray Array, int Member, XdmSequence Items, int Position)> pending,
+        in XdmItem item
+    )
+    {
+        if (!XdmArray.TryGet(in item, out var array) || array is null)
+        {
+            throw new NodeConstructionException(
+                "XQTY0105",
+                "The content sequence of an element or document constructor contains a function item."
+            );
+        }
+
+        if (array.Size > 0)
+        {
+            pending.Push((array, 0, array[0], 0));
+        }
     }
 
     /// <summary>Adds an atomic value as text; it is separated by one space from an atomic value right before it.</summary>
@@ -524,7 +596,23 @@ internal sealed class NodeConstructionSink : IDisposable
         }
 
         var names = node.Tree!.Names;
-        _explicit.Add((MapSymbol(names, node.Name.Local), _builder.Names.Intern(node.StringValue.AsSpan())));
+        var prefix = MapSymbol(names, node.Name.Local);
+        var uri = _builder.Names.Intern(node.StringValue.AsSpan());
+        var element = _frames[_frames.Count - 1].Name;
+
+        // A default namespace cannot be bound on an element whose unprefixed name is in another namespace or in none (XPath 4.0, 4.12.3.1).
+        if (
+            (prefix.IsEmpty && !uri.IsEmpty && element.Prefix.IsEmpty && element.NamespaceUri != uri)
+            || _explicit.Exists(e => e.Prefix == prefix && e.Uri != uri)
+        )
+        {
+            throw new NodeConstructionException(
+                "XQDY0102",
+                "A namespace node conflicts with another namespace binding of the element."
+            );
+        }
+
+        _explicit.Add((prefix, uri));
     }
 
     private void AddText(ReadOnlySpan<char> text)
@@ -768,6 +856,24 @@ internal sealed class NodeConstructionSink : IDisposable
         }
 
         _floor = frame.SavedFloor;
+    }
+
+    // A computed name can have a namespace and no prefix, which an attribute cannot (XPath 4.0, 4.12.3.2): the XML namespace takes
+    // "xml", a parentless attribute takes a generated prefix. On an element, the namespace fix-up chooses it.
+    private XmlName WithPrefix(XmlName name)
+    {
+        if (!name.Prefix.IsEmpty || name.NamespaceUri.IsEmpty)
+        {
+            return name;
+        }
+
+        var prefix =
+            IsXml(name.NamespaceUri) ? "xml"
+            : _frames.Count == 0 ? "ns1"
+            : string.Empty;
+        return prefix.Length == 0
+            ? name
+            : new XmlName(_builder.Names.Intern(prefix.AsSpan()), name.Local, name.NamespaceUri);
     }
 
     private bool IsXml(XmlSymbol uri) =>

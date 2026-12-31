@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Registration;
+using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
 /// The feature file of the computed constructors (XQuery 1.0, section 3.7.3): its module initializer stages the primary expression handler that
@@ -277,7 +278,9 @@ internal static class ComputedConstructorRegistration
                     token.Span,
                     null,
                     text.Substring(close + 1),
-                    PrologReader.Collapse(text.Substring(2, close - 2))
+                    PrologReader.Collapse(
+                        XQueryStringLiterals.DecodeReferences(text.AsSpan(2, close - 2), token.Span.Offset + 2)
+                    )
                 );
             }
 

@@ -102,10 +102,10 @@ internal sealed partial class StaticTypeInferrer
         var merges = false;
         foreach (var entry in node.Entries)
         {
-            if (entry.Value is null)
+            if (entry.Key is null)
             {
-                // An entry of maps and JNodes (XPath 4.0): its keys are known only when it is evaluated.
-                _ = Infer(entry.Key);
+                // The maps of the expression are merged in: nothing is known of their keys and values.
+                _ = Infer(entry.Value);
                 merges = true;
                 continue;
             }
@@ -125,7 +125,7 @@ internal sealed partial class StaticTypeInferrer
             value = value is null ? entryValue : value.Union(entryValue);
         }
 
-        return key is { } keyType && !merges
+        return !merges && key is { } keyType
             ? StaticType.Of(StaticItemType.Map(keyType, value!), StaticOccurrence.ExactlyOne)
             : StaticType.Of(StaticItemType.AnyMap, StaticOccurrence.ExactlyOne);
     }

@@ -17,11 +17,12 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 internal sealed class MapConstructorNode : ExecutableNode
 {
-    private readonly ExecutableNode[] _keys;
-    private readonly ExecutableNode?[] _values;
+    // A null key stands for an entry that merges the maps of its value (XPath 4.0).
+    private readonly ExecutableNode?[] _keys;
+    private readonly ExecutableNode[] _values;
     private readonly SourceSpan[] _locations;
 
-    private MapConstructorNode(ExecutableNode[] keys, ExecutableNode?[] values, SourceSpan[] locations)
+    private MapConstructorNode(ExecutableNode?[] keys, ExecutableNode[] values, SourceSpan[] locations)
     {
         _keys = keys;
         _values = values;
@@ -39,13 +40,13 @@ internal sealed class MapConstructorNode : ExecutableNode
         ArgumentNullException.ThrowIfNull(context);
 
         var count = node.Entries.Count;
-        var keys = new ExecutableNode[count];
-        var values = new ExecutableNode?[count];
+        var keys = new ExecutableNode?[count];
+        var values = new ExecutableNode[count];
         var locations = new SourceSpan[count];
         for (var i = 0; i < count; i++)
         {
-            keys[i] = context.Lower(node.Entries[i].Key);
-            values[i] = node.Entries[i].Value is { } value ? context.Lower(value) : null;
+            keys[i] = node.Entries[i].Key is { } key ? context.Lower(key) : null;
+            values[i] = context.Lower(node.Entries[i].Value);
             locations[i] = node.Entries[i].Location;
         }
 
@@ -65,6 +66,42 @@ internal sealed class MapConstructorNode : ExecutableNode
         return false;
     }
 
+    // XPath 4.0: each item of an entry without a colon is a map or a JNode. A map adds its entries, a JNode with a key adds that key and its
+    // value, and the value of a JNode without a key (the root) is read as an entry again; any other item is XPTY0004. A key that is already
+    // there is XQDY0137.
+    private static XdmMap Merge(XdmMap map, in XdmSequence maps, SourceSpan location)
+    {
+        RuntimeHelpers.EnsureSufficientExecutionStack();
+        for (var i = 0; i < maps.Count; i++)
+        {
+            if (maps[i].TryGetJNode(out var jnode))
+            {
+                map = jnode.Key is { } jnodeKey
+                    ? Add(map, jnodeKey, jnode.Value, location)
+                    : Merge(map, jnode.Value, location);
+                continue;
+            }
+
+            if (!XdmMap.TryRead(XdmSequence.Create(maps[i]), out var other))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
+            }
+
+            var entries = other!.Entries();
+            for (var j = 0; j < entries.Length; j++)
+            {
+                map = Add(map, entries[j].Key, entries[j].Value, location);
+            }
+        }
+
+        return map;
+    }
+
+    private static XdmMap Add(XdmMap map, in XdmItem key, in XdmSequence value, SourceSpan location) =>
+        map.TryGetEntry(key, out _)
+            ? throw XPathErrors.Exception(XPathErrorCodes.XQDY0137, location.Offset, location.Length)
+            : map.Put(key, value);
+
     /// <inheritdoc />
     public override XdmSequence Evaluate(XPathEvaluationContext context)
     {
@@ -73,14 +110,14 @@ internal sealed class MapConstructorNode : ExecutableNode
         var map = XdmMap.Empty;
         for (var i = 0; i < _keys.Length; i++)
         {
-            var keyValue = _keys[i].Evaluate(context);
             var location = _locations[i];
-            if (_values[i] is not { } valueNode)
+            if (_keys[i] is not { } keyNode)
             {
-                map = Merge(map, in keyValue, location, context);
+                map = Merge(map, _values[i].Evaluate(context), location);
                 continue;
             }
 
+            var keyValue = keyNode.Evaluate(context);
             if (HasJNode(keyValue))
             {
                 // Decision 4 of #3011: a JNode is no map key.
@@ -93,42 +130,9 @@ internal sealed class MapConstructorNode : ExecutableNode
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
             }
 
-            map = Add(map, key[0], valueNode.Evaluate(context), location);
+            map = Add(map, key[0], _values[i].Evaluate(context), location);
         }
 
         return map.ToSequence();
-    }
-
-    private static XdmMap Add(XdmMap map, in XdmItem key, in XdmSequence value, SourceSpan location) =>
-        map.TryGetEntry(key, out _)
-            ? throw XPathErrors.Exception(XPathErrorCodes.XQDY0137, location.Offset, location.Length)
-            : map.Put(key, value);
-
-    private static XdmMap Merge(XdmMap map, in XdmSequence entries, SourceSpan location, XPathEvaluationContext context)
-    {
-        RuntimeHelpers.EnsureSufficientExecutionStack();
-        for (var i = 0; i < entries.Count; i++)
-        {
-            var item = entries[i];
-            if (item.TryGetJNode(out var jnode))
-            {
-                map = jnode.Key is { } jnodeKey
-                    ? Add(map, jnodeKey, jnode.Value, location)
-                    : Merge(map, jnode.Value, location, context);
-            }
-            else if (item.TryGetFunction(out var function) && function is XdmMap source)
-            {
-                foreach (var entry in source.Entries())
-                {
-                    map = Add(map, entry.Key, entry.Value, location);
-                }
-            }
-            else
-            {
-                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
-            }
-        }
-
-        return map;
     }
 }

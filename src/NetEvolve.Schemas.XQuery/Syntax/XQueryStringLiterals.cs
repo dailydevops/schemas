@@ -58,6 +58,37 @@ internal static class XQueryStringLiterals
         return builder.ToString();
     }
 
+    /// <summary>
+    /// Expands the references of the URI of a <c>Q{uri}local</c> name (the BracedURILiteral of XQuery 3.0, section A.1.1): the predefined entity
+    /// references and the character references stand for their character; a quote and a line break stay as they are.
+    /// </summary>
+    /// <param name="content">The text between the braces, as it stands in the query text.</param>
+    /// <param name="offset">The offset of the text in the query text; diagnostics refer to it.</param>
+    /// <returns>The text with its references expanded.</returns>
+    /// <exception cref="XPathException">A reference is not valid (XPST0003), or it names a character that XML does not allow (XQST0090).</exception>
+    public static string DecodeReferences(ReadOnlySpan<char> content, int offset)
+    {
+        if (content.IndexOf('&') < 0)
+        {
+            return content.ToString();
+        }
+
+        var builder = new StringBuilder(content.Length);
+        for (var i = 0; i < content.Length; i++)
+        {
+            if (content[i] == '&')
+            {
+                i = AppendReference(builder, content, i, offset);
+            }
+            else
+            {
+                _ = builder.Append(content[i]);
+            }
+        }
+
+        return builder.ToString();
+    }
+
     // Appends the character of the reference that starts at an index and returns the index of its semicolon.
     private static int AppendReference(StringBuilder builder, ReadOnlySpan<char> content, int start, int contentOffset)
     {

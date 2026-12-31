@@ -42,7 +42,7 @@ internal sealed class DuplicateValuesFunction : Xpath4SequenceFunction, ICollati
         }
 
         var seen = new Dictionary<XdmItem, int>(
-            AtomicEquality.CreateDistinctComparer(invocation.Context, collation, exact)
+            AtomicEquality.CreateDistinctComparer(invocation.Context, collation, exact, exactComparison: true)
         );
         var kept = default(XdmItemList);
         try

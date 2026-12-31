@@ -53,6 +53,22 @@ public class StaticTypeInferrerTests
 
     private static string Infer(string text) => Inferrer().Infer(Parse(text)).ToString();
 
+    // XPath 4.0: an entry without a colon merges maps, so nothing is known of the keys and values of the result.
+    [Test]
+    [Arguments("map { 'a': 1 }")]
+    [Arguments("map { 'a': 1, map { 'b': 2 } }")]
+    [Arguments("map { map { 'b': 2 } }")]
+    [Arguments("map { $m, 'a': 1 }")]
+    public async Task Infer_MapConstructor_WithAnEntryThatMergesMaps_IsAMap(string expression)
+    {
+        var environment = Context.ToBuilder().WithVersion(XPathVersion.V40).WithVariable(Name("m"), "map(*)").Build();
+        _ = XPathParser.TryParse(expression, XPathVersion.V40, 100, out var syntax, out _);
+
+        var type = new StaticTypeInferrer(StaticTypeEnvironment.Create(environment)).Infer(syntax!).ToString();
+
+        await Assert.That(type).StartsWith("map(");
+    }
+
     [Test]
     [Arguments("1", "xs:integer")]
     [Arguments("1.5", "xs:decimal")]
