@@ -1669,8 +1669,6 @@ prod-GeneralComp.gt/general-comp-numeric-gt-001	#3465	Compare xs:decimal, xs:flo
 prod-GeneralComp.gt/general-comp-numeric-gt-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.gt/general-comp-numeric-gt-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-LetClause/let-map-016	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
@@ -1679,31 +1677,20 @@ prod-Lookup/Lookup-019a	#3488	Accept decimal keys with an integer value in the l
 prod-Lookup/Lookup-030	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-118a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-119a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-MapConstructor/MapConstructor-010a	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-011a	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-025a	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-450	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-451	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-452	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-453	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-454	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-456	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-500	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-501	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-502	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-503	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-504	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-505	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-506	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-510	#3551	Complete the JNode cases that remain after the data model.
 prod-MapConstructor/MapConstructor-511	#3551	Complete the JNode cases that remain after the data model.
-prod-MapConstructor/MapConstructor-512	#3551	Complete the JNode cases that remain after the data model.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-MethodCall/method-902	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-910	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
-prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
