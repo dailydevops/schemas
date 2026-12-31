@@ -56,6 +56,17 @@ public class PathSteps40Tests
     }
 
     [Test]
+    [Arguments("count(document { <a>7</a> }/.[/<a/>])", "1")]
+    [Arguments("count(document { <a>7</a> }/.[/<a x=\"3\"/>])", "1")]
+    [Arguments("count(document { <a>7</a> }/.[/<a x='3' y=\"4\"></a>])", "1")]
+    [Arguments("declare variable $var := document { <a>123</a> }; count($var[/<a/>])", "1")]
+    [Arguments("declare variable $var := document { <a>123</a> }; count($var[/<a div=\"3\"/>])", "1")]
+    public async Task LoneSlash_BeforeADirectElementConstructor_StillStartsAStepUnderVersion40(
+        string query,
+        string expected
+    ) => await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
+
+    [Test]
     [Arguments("count(document { <a/> }/<b/>)")]
     [Arguments("count(<r><a/></r>/(/<a/>))")]
     public async Task LoneSlash_BeforeADirectConstructorBeforeVersion40_KeepsItsMeaning(string query)

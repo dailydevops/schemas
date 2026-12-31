@@ -23,10 +23,15 @@ internal ref partial struct ExpressionParser
 
                 // A host that reads `<` as the start of a constructor (XQuery 1.0, A.3.1, the leading lone slash): behind the slash it starts a step,
                 // and the host handler or the parser rejects what is no constructor, so `/ < 5` is XPST0003. Under 4.0 the tokenization is revised
-                // (qt4cg issue 1321): the slash stands alone before `<`, which is the comparison operator.
+                // (qt4cg issue 1321): `<` starts a step only where a direct element constructor begins (`/<a/>`); otherwise the slash stands alone
+                // and `<` is the comparison operator (`/<a div 3`).
                 if (
                     StartsStep(_current.Kind)
-                    || (_extension is not null && !_v40 && _current.Kind == XPathTokenKind.Less)
+                    || (
+                        _extension is not null
+                        && _current.Kind == XPathTokenKind.Less
+                        && (!_v40 || BeginsDirectElement(_text, _current.Span.Offset))
+                    )
                 )
                 {
                     ParseRelativeSteps();
@@ -72,6 +77,89 @@ internal ref partial struct ExpressionParser
 
             Push(ParseStep());
         }
+    }
+
+    // Whether the text at the offset of a "<" begins a direct element constructor: a name directly after the "<", then attributes
+    // (name, "=", a quoted value), and the end of the start tag, ">" or "/>". Whitespace after the "<" or a name followed by anything else
+    // (`< a`, `<a div 3`, `<a * 3`, `<9`) is a comparison.
+    private static bool BeginsDirectElement(ReadOnlySpan<char> text, int offset)
+    {
+        var i = offset + 1;
+        if (!SkipName(text, ref i))
+        {
+            return false;
+        }
+
+        while (true)
+        {
+            var spaced = false;
+            while (i < text.Length && char.IsWhiteSpace(text[i]))
+            {
+                i++;
+                spaced = true;
+            }
+
+            if (i >= text.Length)
+            {
+                return false;
+            }
+
+            if (text[i] == '>' || (text[i] == '/' && i + 1 < text.Length && text[i + 1] == '>'))
+            {
+                return true;
+            }
+
+            if (!spaced || !SkipName(text, ref i))
+            {
+                return false;
+            }
+
+            while (i < text.Length && char.IsWhiteSpace(text[i]))
+            {
+                i++;
+            }
+
+            if (i >= text.Length || text[i] != '=')
+            {
+                return false;
+            }
+
+            i++;
+            while (i < text.Length && char.IsWhiteSpace(text[i]))
+            {
+                i++;
+            }
+
+            if (i >= text.Length || (text[i] != '"' && text[i] != '\''))
+            {
+                return false;
+            }
+
+            var close = text.Slice(i + 1).IndexOf(text[i]);
+            if (close < 0)
+            {
+                return false;
+            }
+
+            i += close + 2;
+        }
+    }
+
+    private static bool SkipName(ReadOnlySpan<char> text, ref int index)
+    {
+        var i = index;
+        if (i >= text.Length || !(char.IsLetter(text[i]) || text[i] == '_'))
+        {
+            return false;
+        }
+
+        while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] is '_' or '-' or '.' or ':'))
+        {
+            i++;
+        }
+
+        index = i;
+        return true;
     }
 
     private static bool StartsStep(XPathTokenKind kind) =>
