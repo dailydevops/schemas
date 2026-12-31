@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Xdm.Values;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Types;
@@ -10,7 +11,7 @@ using NetEvolve.Schemas.XPath.Types;
 /// the function body together with the closure that the subclass holds. Immutable; a function item is equal to itself only.
 /// </summary>
 /// <remarks>
-/// Limitation: the annotations of a function item and the base URI are not part of the model (they serve XQuery and the later maps and arrays).
+/// Limitation: the base URI is not part of the model.
 /// </remarks>
 internal abstract class XdmFunction
 {
@@ -43,6 +44,12 @@ internal abstract class XdmFunction
     /// <returns>The result.</returns>
     /// <exception cref="NetEvolve.Schemas.XPath.Errors.XPathException">An argument or the result does not match the declared type (XPTY0004), or the body raises an error.</exception>
     public abstract XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments);
+
+    /// <summary>
+    /// Gets the annotations of the function item (XQuery 4.0) in source order; none for a function without any, which has the visibility <c>%public</c>.
+    /// A partial application and a coerced function keep the annotations of the function they derive from.
+    /// </summary>
+    internal virtual IReadOnlyList<FunctionAnnotation> Annotations => FunctionAnnotation.None;
 
     /// <summary>Gets the depth of the tree that a call evaluates, the evaluation recursing once per level; zero for a function that evaluates no tree of its own.</summary>
     internal virtual int BodyDepth => 0;

@@ -322,19 +322,19 @@ internal sealed class LabeledRecordType
         return names;
     }
 
-    // The label goes on first, so that a constraint reads the record as the candidate; the constraints of the base types apply as well.
+    // A constraint reads the entries as the candidate, a map that does not carry the label yet and is no instance of the type (XPath 4.0, Record Types); the
+    // constraints of the base types apply as well.
     private XdmMap Finish(XdmMap entries, XPathEvaluationContext? context)
     {
-        var record = entries.WithLabel(this);
         for (var type = this; type is not null; type = type.BaseType)
         {
-            if (type._constraint is { } constraint && !constraint(record, context))
+            if (type._constraint is { } constraint && !constraint(entries, context))
             {
                 throw XPathErrors.Exception(XPathErrorCodes.XPDY0157);
             }
         }
 
-        return record;
+        return entries.WithLabel(this);
     }
 
     private BoundField[] Bind()

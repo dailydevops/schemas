@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.HigherOrder;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -24,8 +25,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// XPath 3.1 bodies stay in <see cref="HigherOrderBodies"/> and are not changed.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>fn:function-annotations</c> always gives the empty sequence, because the engine has no function annotations.
-/// <c>fn:transitive-closure</c> works on XNodes and JNodes (slice 5 of #3011), and its parameter is checked in the body. <c>fn:op</c> does not accept <c>but with</c>, because the
+/// Limitations: <c>fn:transitive-closure</c> works on XNodes and JNodes (slice 5 of #3011), and its parameter is checked in the body. <c>fn:op</c> does not accept <c>but with</c>, because the
 /// engine has no record update expression. <c>fn:highest</c> and <c>fn:lowest</c> order by the value comparison operators of the repository,
 /// like <c>fn:sort</c>. A loop of <c>fn:while-do</c> or <c>fn:do-until</c> that never ends stops at the work budget of the evaluation context,
 /// when the host has set one.
@@ -580,10 +580,37 @@ internal static class Xpath4HigherOrderBodies
         return XPathEvaluationStatus.Ok;
     }
 
-    /// <summary><c>fn:function-annotations</c>: the annotations of a function item; the engine has no annotations, so the sequence is empty.</summary>
+    /// <summary>
+    /// <c>fn:function-annotations</c>: the annotations of a function item (XQuery 4.0), one single-entry map per annotation in source order: the key is
+    /// the name as an <c>xs:QName</c> and the value the sequence of the literals of the annotation, empty for an annotation without any.
+    /// </summary>
     public static XPathEvaluationStatus FunctionAnnotations(ref XPathFunctionCall invocation)
     {
-        invocation.Result = default;
+        if (
+            invocation.Arguments[0].Count != 1
+            || !invocation.Arguments[0][0].TryGetFunction(out var function)
+            || function!.Annotations.Count == 0
+        )
+        {
+            invocation.Result = default;
+            return XPathEvaluationStatus.Ok;
+        }
+
+        var annotations = function.Annotations;
+        var maps = new XdmItem[annotations.Count];
+        for (var i = 0; i < maps.Length; i++)
+        {
+            var name = annotations[i].Name;
+            var key = XdmItem.FromQName(
+                new XdmQName(
+                    new XsdQName(name.NamespaceName.Length == 0 ? null : name.NamespaceName, name.LocalName),
+                    null
+                )
+            );
+            maps[i] = XdmItem.FromFunction(XdmMap.Empty.Put(key, XdmSequence.Create(annotations[i].Values)));
+        }
+
+        invocation.Result = XdmSequence.Create(maps);
         return XPathEvaluationStatus.Ok;
     }
 

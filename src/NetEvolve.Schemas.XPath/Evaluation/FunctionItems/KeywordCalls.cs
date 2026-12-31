@@ -274,8 +274,8 @@ internal static class KeywordCalls
 
     // The keyword call of a constructor function is the map of the supplied fields coerced to the record type, which is what the
     // constructor does with its arguments: a field that is left out, at any position, takes its initial value from the coercion.
-    // ponytail: the placeholder ? is not accepted here (XPST0017); it needs a function item with the parameters of the constructor.
-    private static CoerceExpression ToRecord(
+    // A placeholder ? leaves its field open: the call is the partial application of an inline function that builds the record (XPath 4.0, Partial Function Application).
+    private static Expression ToRecord(
         FunctionCall node,
         LabeledRecordType record,
         string namespaceName,
@@ -300,11 +300,15 @@ internal static class KeywordCalls
             context,
             activeHost
         );
-        if (!constructor.IsRecordConstructor || FunctionItemLowerings.HasPlaceholder(node.Arguments))
+        if (!constructor.IsRecordConstructor)
         {
             throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
         }
 
+        // A placeholder leaves a field open: the call is the inline function of the open fields, which builds the record (XPath 4.0, Partial Function Application).
+        var hasPlaceholder = false;
+        var positionalPlaceholder = false;
+        var keywordSeen = false;
         var values = new Expression?[parameters.Count];
         for (var i = 0; i < node.Arguments.Count; i++)
         {
@@ -319,6 +323,16 @@ internal static class KeywordCalls
                 argument = keyword.Value;
             }
 
+            keywordSeen |= node.Arguments[i] is KeywordArgument;
+
+            // A positional placeholder cannot be mixed with keyword arguments; a keyword may take the placeholder as its value.
+            if (argument is ArgumentPlaceholder && node.Arguments[i] is not KeywordArgument)
+            {
+                positionalPlaceholder = true;
+            }
+
+            hasPlaceholder |= argument is ArgumentPlaceholder;
+
             if (index < 0 || index >= values.Length || values[index] is not null)
             {
                 throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
@@ -327,12 +341,29 @@ internal static class KeywordCalls
             values[index] = argument;
         }
 
+        if (positionalPlaceholder && keywordSeen)
+        {
+            throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
+        }
+
+        // With a placeholder every supplied argument becomes a parameter of an inline function that builds the record, and the call is a partial application of
+        // that function: the fixed arguments are evaluated once, when the function item is created. The parameter names hold a space, so no variable of the query has one.
         var entries = new List<MapEntry>(node.Arguments.Count);
+        var functionParameters = new List<FunctionParameter>();
+        var callArguments = new List<Expression>();
         for (var i = 0; i < values.Length; i++)
         {
             if (values[i] is { } value)
             {
                 var key = new StringLiteral(node.Location, parameters[i].Name);
+                if (hasPlaceholder)
+                {
+                    var name = new QualifiedName(node.Location, null, $"field {i}", null);
+                    functionParameters.Add(new FunctionParameter(node.Location, name, null));
+                    callArguments.Add(value);
+                    value = new VariableReference(node.Location, name);
+                }
+
                 entries.Add(new MapEntry(node.Location, key, value));
             }
             else if (parameters[i].Initializer is null)
@@ -345,11 +376,18 @@ internal static class KeywordCalls
             node.Location,
             new QualifiedName(node.Location, null, node.Name.LocalName, namespaceName)
         );
-        return new CoerceExpression(
+        var built = new CoerceExpression(
             node.Location,
             new MapConstructor(node.Location, entries),
             new SequenceType(node.Location, type, Occurrence.ExactlyOne)
         );
+        return hasPlaceholder
+            ? new DynamicFunctionCall(
+                node.Location,
+                new InlineFunctionExpression(node.Location, functionParameters, null, built),
+                callArguments
+            )
+            : built;
     }
 
     // A function of the fn namespace is keyed by its local name, one of the map, array, and math namespaces by its prefix and local name.

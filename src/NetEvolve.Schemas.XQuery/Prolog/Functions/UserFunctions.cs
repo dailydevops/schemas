@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
@@ -118,6 +119,7 @@ internal sealed class UserFunctions : IXPathFunctionResolver
             }
 
             var isPrivate = AnnotationRules.Check(function.Annotations, context, AnnotationSite.Function);
+            var annotations = FunctionAnnotationResolver.Resolve(function.Annotations, context);
             foreach (var parameter in function.Parameters)
             {
                 AnnotationWalker.Check(parameter.Type, context);
@@ -125,7 +127,7 @@ internal sealed class UserFunctions : IXPathFunctionResolver
 
             AnnotationWalker.Check(function.ReturnType, context);
             AnnotationWalker.Check(function.Body, context);
-            var name = ExpandName(function, context, targetNamespace);
+            var name = ExpandName(function, context, targetNamespace, isPrivate);
             var parameterNames = new XPathQName[function.Parameters.Count];
             var seen = new HashSet<XPathQName>();
             for (var i = 0; i < parameterNames.Length; i++)
@@ -224,6 +226,7 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 )
                 {
                     IsPrivate = isPrivate,
+                    DeclaredAnnotations = annotations,
                 };
 
                 // The signature of a function item of this function (XQuery 3.0, section 3.1.7) is the declared one, so that a function test matches it.
@@ -404,12 +407,16 @@ internal sealed class UserFunctions : IXPathFunctionResolver
     }
 
     // An unprefixed name is in the default function namespace (XQuery 1.0, section 4.15); the namespace must be set and must not belong to the language.
+    // Under XQuery 4.0 a function can be in no namespace: an unprefixed name is in no namespace while the default function namespace is the initial one,
+    // and the namespace of a library module is the only one that its public functions can have, so only a private function of a module is in no namespace.
     private static XPathQName ExpandName(
         FunctionDeclaration function,
         XPathStaticContext context,
-        string? targetNamespace
+        string? targetNamespace,
+        bool isPrivate
     )
     {
+        var noNamespaceAllowed = context.Version >= XPathVersion.V40;
         string namespaceName;
         if (function.NamespaceUri is not null)
         {
@@ -417,7 +424,10 @@ internal sealed class UserFunctions : IXPathFunctionResolver
         }
         else if (function.Prefix is null)
         {
-            namespaceName = context.DefaultFunctionNamespace;
+            namespaceName =
+                noNamespaceAllowed && context.HasInitialDefaultFunctionNamespace
+                    ? string.Empty
+                    : context.DefaultFunctionNamespace;
         }
         else if (!context.TryResolveNamespace(function.Prefix, out var bound) || bound is null)
         {
@@ -428,7 +438,12 @@ internal sealed class UserFunctions : IXPathFunctionResolver
             namespaceName = bound;
         }
 
-        if (targetNamespace is not null && !string.Equals(namespaceName, targetNamespace, StringComparison.Ordinal))
+        var privateNoNamespace = noNamespaceAllowed && isPrivate && namespaceName.Length == 0;
+        if (
+            targetNamespace is not null
+            && !privateNoNamespace
+            && !string.Equals(namespaceName, targetNamespace, StringComparison.Ordinal)
+        )
         {
             throw XQueryErrors.CreateException(
                 ModuleErrorCodes.OutsideTargetNamespace,
@@ -438,7 +453,7 @@ internal sealed class UserFunctions : IXPathFunctionResolver
             );
         }
 
-        if (namespaceName.Length == 0)
+        if (namespaceName.Length == 0 && !noNamespaceAllowed)
         {
             throw XQueryErrors.CreateException(
                 "XQST0060",

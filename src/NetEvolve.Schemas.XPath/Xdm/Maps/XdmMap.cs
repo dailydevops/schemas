@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Xdm.Maps;
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -184,7 +185,13 @@ internal class XdmMap : XdmFunction
         ArgumentNullException.ThrowIfNull(context);
 
         var key = FunctionConversion.Convert(arguments[0], Signature.Parameter(0).Conversion, context.Annotations);
-        return _entries.TryGet(key[0], out var value) ? value : default;
+        if (_entries.TryGet(key[0], out var value))
+        {
+            return value;
+        }
+
+        // The record type of a labeled record names all its fields, so a key that is none of them is a mistake and not an absent entry (XPath 4.0, Record Types).
+        return Label is null ? default : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
     }
 
     // A record carries its type in a subclass, so that every other map does not pay for the field.

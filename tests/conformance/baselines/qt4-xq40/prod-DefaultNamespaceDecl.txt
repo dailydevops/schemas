@@ -1,9 +1,3 @@
-prod-DefaultNamespaceDecl/default-namespace-40-06
-prod-DefaultNamespaceDecl/default-namespace-40-07
-prod-DefaultNamespaceDecl/default-namespace-40-08
-prod-DefaultNamespaceDecl/default-namespace-40-09
-prod-DefaultNamespaceDecl/default-namespace-40-10
-prod-DefaultNamespaceDecl/default-namespace-40-14
 prod-DefaultNamespaceDecl/default-namespace-40-15
 prod-DefaultNamespaceDecl/default-namespace-40-16
 prod-DefaultNamespaceDecl/default-namespace-40-17

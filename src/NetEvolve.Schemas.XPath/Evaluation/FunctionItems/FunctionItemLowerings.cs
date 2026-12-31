@@ -344,7 +344,10 @@ internal static class FunctionItemLowerings
                 bodyDepth,
                 node.TokenSequence(),
                 context.StaticContext
-            );
+            )
+            {
+                Annotations = FunctionAnnotationResolver.Resolve(node.Annotations, context.StaticContext),
+            };
         }
         finally
         {

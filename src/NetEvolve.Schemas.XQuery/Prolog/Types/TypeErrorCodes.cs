@@ -11,6 +11,9 @@ internal static class TypeErrorCodes
     /// <summary>XQST0021: a labeled record type has two fields of one name.</summary>
     public const string DuplicateField = "XQST0021";
 
+    /// <summary>XPST0021: a labeled record type redeclares an inherited field that is not fixed in both the base type and the derived one.</summary>
+    public const string RedeclaredField = "XPST0021";
+
     /// <summary>XQST0155: a labeled record type extends something that is no labeled record type or itself, or redeclares a fixed field with a type that is no subtype.</summary>
     public const string BadBase = "XQST0155";
 
