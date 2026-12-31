@@ -154,6 +154,11 @@ internal sealed class FunctionRegistry
     // The same holds for the collation arguments: a function that takes one gets the registry and the static base URI of the static context (#752).
     private static XPathFunction BindStaticBaseUri(XPathFunction candidate, XPathStaticContext context)
     {
+        if (context.BoundFunctions.TryGetValue(candidate, out var known))
+        {
+            return known;
+        }
+
         var bound = BindCore(candidate, context);
         if (!ReferenceEquals(bound, candidate))
         {
@@ -161,7 +166,7 @@ internal sealed class FunctionRegistry
             bound.CopyDeclarationsFrom(candidate);
         }
 
-        return bound;
+        return context.BoundFunctions.GetOrAdd(candidate, bound);
     }
 
     private static XPathFunction BindCore(XPathFunction candidate, XPathStaticContext context) =>

@@ -403,12 +403,6 @@ fn-collation-key/collation-key-013	#2584	Collation URIs with a language, alterna
 fn-collation-key/collation-key-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-collation-key/collation-key-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-collation-key/collation-key-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-collation-key/collation-key-404	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-405	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-406	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-407	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-408	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-409	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-collation/fn-collation-UCA-012	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation/fn-collation-UCA-013	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation/fn-collation-UCA-014	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -452,10 +446,6 @@ fn-compare/compare-042	#2584	Collation URIs with a language, alternate, numeric,
 fn-compare/compare-043	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-compare/compare-044	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-compare/compare-045	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-408	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-compare/compare-409	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-compare/compare-410	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-compare/compare-411	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-compare/compare-QName-05	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -484,13 +474,6 @@ fn-contains/fn-contains-37	#2584	Collation URIs with a language, alternate, nume
 fn-contains/fn-contains-38	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-contains/fn-contains-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-contains/fn-contains-44	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-45	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-46	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-50	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-51	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-52	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-53	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-csv-doc/csv-doc-002	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-csv-doc/csv-doc-003	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-csv-doc/csv-doc-004	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -1141,8 +1124,6 @@ fn-starts-with/fn-starts-with-43	#3350	The declared signature, argument types, o
 fn-starts-with/fn-starts-with-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-starts-with/fn-starts-with-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-starts-with/fn-starts-with-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-starts-with/fn-starts-with-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-string-join/K-StringJoinFunc-7a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-join/fn-string-join-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1155,7 +1136,6 @@ fn-string-length/fn-string-length-46	#3350	The declared signature, argument type
 fn-string/fn-string-61	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-string/fn-string-62	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-subsequence/subsequence-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring-after-last/substring-after-last-017	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-after-last/substring-after-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after-last/substring-after-last-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after-last/substring-after-last-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1188,9 +1168,6 @@ fn-substring-after/fn-substring-after-46	#2584	Collation URIs with a language, a
 fn-substring-after/fn-substring-after-47	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after/fn-substring-after-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after/fn-substring-after-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-substring-after/fn-substring-after-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-substring-before-last/substring-before-last-017	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-before-last/substring-before-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before-last/substring-before-last-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before-last/substring-before-last-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1223,8 +1200,6 @@ fn-substring-before/fn-substring-before-46	#2584	Collation URIs with a language,
 fn-substring-before/fn-substring-before-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before/fn-substring-before-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before/fn-substring-before-52	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-substring-before/fn-substring-before-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring/substring-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.

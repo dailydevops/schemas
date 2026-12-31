@@ -3,7 +3,6 @@ fn-deep-equal/deep-equal-40-function-items-012
 fn-deep-equal/deep-equal-40-function-items-020
 fn-deep-equal/deep-equal-40-function-items-021
 fn-deep-equal/deep-equal-40-function-items-025
-fn-deep-equal/deep-equal-40-function-items-027
 fn-deep-equal/deep-equal-40-function-items-032
 fn-deep-equal/deep-equal-40-function-items-043
 fn-deep-equal/deep-equal-40-function-items-047
@@ -28,7 +27,6 @@ fn-deep-equal/deep-equal-40-function-items-115
 fn-deep-equal/deep-equal-40-function-items-119
 fn-deep-equal/deep-equal-40-function-items-120
 fn-deep-equal/deep-equal-40-function-items-122
-fn-deep-equal/deep-equal-40-functions-007
 fn-deep-equal/deep-equal-40-functions-013
 fn-deep-equal/deep-equal-40-functions-016
 fn-deep-equal/deep-equal-40-normalize-unicode-006
