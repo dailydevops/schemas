@@ -72,6 +72,27 @@ public class ComputedNamespaceConstructorTests
         await Assert.That(Eval(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
+    [Arguments("element a { namespace xml {\"http://www.w3.org/XML/1998/namespace\"} }", "<a/>")]
+    [Arguments(
+        "element a { attribute xml:space {\"preserve\"}, namespace xml {\"http://www.w3.org/XML/1998/namespace\"}, element b {} }",
+        "<a xml:space=\"preserve\"><b/></a>"
+    )]
+    [Arguments(
+        "<a xml:space=\"preserve\">{ namespace xml {\"http://www.w3.org/XML/1998/namespace\"} }</a>",
+        "<a xml:space=\"preserve\"/>"
+    )]
+    public async Task Constructor_ForThePrefixXml_AddsNoDeclaration(string query, string expected) =>
+        await Assert.That(Eval("serialize(" + query + ")")).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    public async Task Constructor_ForThePrefixXml_KeepsOneInScopePrefix() =>
+        await Assert
+            .That(
+                Eval("count(in-scope-prefixes(element a { namespace xml {\"http://www.w3.org/XML/1998/namespace\"} }))")
+            )
+            .IsEqualTo(("1", string.Empty));
+
+    [Test]
     [Arguments("namespace xmlns {\"urn:x\"}", "XQDY0101")]
     [Arguments("namespace {\"xmlns\"} {\"urn:x\"}", "XQDY0101")]
     [Arguments("namespace xml {\"urn:x\"}", "XQDY0101")]

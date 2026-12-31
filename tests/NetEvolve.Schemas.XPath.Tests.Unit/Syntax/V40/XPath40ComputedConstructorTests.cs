@@ -228,6 +228,12 @@ public class XPath40ComputedConstructorTests
     public async Task Evaluate_Constructor_UnboundPrefix_RaisesXPST0081() =>
         await Assert.That(RunError("element u:a { }")).IsEqualTo("XPST0081");
 
+    [Test]
+    public async Task Evaluate_NamespaceConstructorForThePrefixXml_AddsNoDeclaration() =>
+        await Assert
+            .That(Run("serialize(element a { namespace xml { 'http://www.w3.org/XML/1998/namespace' } })"))
+            .Contains("<a/>");
+
     private static readonly XPathStaticContext Statics = XPathStaticContext
         .Default.ToBuilder()
         .WithVersion(XPathVersion.V40)

@@ -13,9 +13,7 @@ misc-Namespaces/namespaces-106
 misc-Namespaces/namespaces-107
 misc-Namespaces/namespaces-108
 misc-Namespaces/namespaces-111
-misc-Namespaces/namespaces-113
 misc-Namespaces/namespaces-114
-misc-Namespaces/namespaces-115
 misc-Namespaces/namespaces-124
 misc-Namespaces/namespaces-125
 misc-Namespaces/namespaces-127

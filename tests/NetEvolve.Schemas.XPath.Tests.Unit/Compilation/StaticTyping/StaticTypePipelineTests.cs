@@ -72,7 +72,7 @@ public class StaticTypePipelineTests
     [Arguments("'x' -> child::a", "XPTY0020")]
     [Arguments("$s -> a", "XPTY0020")]
     [Arguments("$s -> /", "XPTY0004")]
-    [Arguments("(1, 2) -> ./a", "XPTY0019")]
+    [Arguments("(1, 2) -> ./a", "XPTY0004")]
     public async Task Infer_Pipeline_ANonNodeContextValue_RaisesTheStaticPathError(string expression, string code) =>
         await Assert.That(Code(expression)).IsEqualTo(code);
 
