@@ -1,9 +1,9 @@
-app-UseCaseJSON/UseCaseJSON-001	#3507	Serve the test resources of the QT4 selection to the resolver.
-app-UseCaseJSON/UseCaseJSON-007	#3507	Serve the test resources of the QT4 selection to the resolver.
-app-UseCaseJSON/UseCaseJSON-014	#3507	Serve the test resources of the QT4 selection to the resolver.
-app-UseCaseNLP/UseCaseNLP-003	#3507	Serve the test resources of the QT4 selection to the resolver.
+app-UseCaseJSON/UseCaseJSON-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+app-UseCaseJSON/UseCaseJSON-007	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+app-UseCaseJSON/UseCaseJSON-014	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+app-UseCaseNLP/UseCaseNLP-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 app-spec-examples/fo-test-fn-QName-002	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-app-spec-examples/fo-test-fn-analyze-string-002	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
+app-spec-examples/fo-test-fn-analyze-string-002	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 app-spec-examples/fo-test-fn-analyze-string-003	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 app-spec-examples/fo-test-fn-analyze-string-004	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 app-spec-examples/fo-test-fn-analyze-string-005	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
@@ -62,15 +62,15 @@ app-spec-examples/fo-test-fn-month-from-dateTime-005	#3471	Accept xs:date, xs:ti
 app-spec-examples/fo-test-fn-node-type-annotation-003	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-node-type-annotation-004	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-parse-QName-005	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-app-spec-examples/fo-test-fn-random-number-generator-003	#3500	Label the maps that built-in functions return with their built-in record type.
-app-spec-examples/fo-test-fn-random-number-generator-004	#3500	Label the maps that built-in functions return with their built-in record type.
+app-spec-examples/fo-test-fn-random-number-generator-003	#3542	Add the take entry to the map that fn:random-number-generator returns.
+app-spec-examples/fo-test-fn-random-number-generator-004	#3542	Add the take entry to the map that fn:random-number-generator returns.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-replace-015	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-replace-016	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-seconds-from-dateTime-002	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-seconds-from-dateTime-003	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-serialize-003	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
+app-spec-examples/fo-test-fn-serialize-003	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-starts-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-starts-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -93,7 +93,7 @@ app-spec-examples/fo-test-fn-year-from-dateTime-006	#3471	Accept xs:date, xs:tim
 app-spec-examples/fo-test-fn-year-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-map-merge-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 array-filter/array-filter-404	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-array-index-where/array-index-where-123	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+array-index-where/array-index-where-123	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 array-sort-by/array-sort-by-106	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 bin-bin/bin-bin13	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
@@ -426,12 +426,12 @@ fn-analyze-string/analyzeString-039	#3503	Support named capture groups, back ref
 fn-analyze-string/analyzeString-041	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 fn-analyze-string/analyzeString-042	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 fn-analyze-string/analyzeString-043	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
-fn-analyze-string/analyzeString-044	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
-fn-analyze-string/analyzeString-045	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
+fn-analyze-string/analyzeString-044	#3539	Decide how the QT4 runner compares white space in assert-xml results.
+fn-analyze-string/analyzeString-045	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-build-dateTime/fn-build-dateTime-year-zero-from-map	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 fn-build-uri/fn-build-uri-020	#3514	Apply the XPath 4.0 rules of fn:resolve-uri and the unc-path option of fn:parse-uri.
 fn-build-uri/fn-build-uri-023	#3514	Apply the XPath 4.0 rules of fn:resolve-uri and the unc-path option of fn:parse-uri.
-fn-char/char-001	#3507	Serve the test resources of the QT4 selection to the resolver.
+fn-char/char-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-char/char-205	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-char/char-206	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-char/char-310	#3470	Accept the control characters that XPath 4.0 allows in strings.
@@ -536,9 +536,9 @@ fn-contains-token/fn-contains-token-20	#3470	Accept the control characters that 
 fn-contains-token/fn-contains-token-20a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-contains-token/fn-contains-token-50	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-contains-token/fn-contains-token-50a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-contains-token/fn-contains-token-80	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-contains-token/fn-contains-token-81	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-contains-token/fn-contains-token-82	#3470	Accept the control characters that XPath 4.0 allows in strings.
+fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+fn-contains-token/fn-contains-token-82	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-90	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-contains/fn-contains-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-contains/fn-contains-18	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -633,7 +633,7 @@ fn-doc/fn-doc-40-064	#3473	Apply the xsd-validation option of fn:doc and fn:doc-
 fn-doc/fn-doc-40-065	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc/fn-doc-40-066	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc/fn-doc-40-067	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
-fn-drop-while/drop-while-014	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
+fn-drop-while/drop-while-014	#3536	The case exceeds an engine limit that is intentional.
 fn-duplicate-values/duplicate-values-407	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-duplicate-values/fn-duplicate-values-1a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-duplicate-values/fn-duplicate-values-mixed-args-012	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -854,8 +854,8 @@ fn-element-to-map/element-to-map-741	#3342	fn:element-to-map and fn:element-to-m
 fn-element-to-map/element-to-map-742	#3342	fn:element-to-map and fn:element-to-map-plan are not implemented.
 fn-element-to-map/element-to-map-743	#3342	fn:element-to-map and fn:element-to-map-plan are not implemented.
 fn-element-to-map/element-to-map-744	#3342	fn:element-to-map and fn:element-to-map-plan are not implemented.
-fn-ends-with-subsequence/ends-with-subsequence-012	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-fn-ends-with-subsequence/ends-with-subsequence-013	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
+fn-ends-with-subsequence/ends-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
+fn-ends-with-subsequence/ends-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with/fn-ends-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-ends-with/fn-ends-with-18	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-ends-with/fn-ends-with-19	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -884,25 +884,25 @@ fn-error/fn-error-40-003	#3350	The declared signature, argument types, or arity 
 fn-error/fn-error-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-error/fn-error-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-error/fn-error-52	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-every/every-37	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+fn-every/every-37	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 fn-filter/fn-filter-007	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-filter/fn-filter-016	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-filter/fn-filter-019	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-filter/fn-filter-022	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-filter/fn-filter-406	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-fn-fold-left/fold-left-022	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-fn-fold-left/fold-left-023	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-fn-fold-right/fold-right-022	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-fn-fold-right/fold-right-023	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
+fn-fold-left/fold-left-022	#3536	The case exceeds an engine limit that is intentional.
+fn-fold-left/fold-left-023	#3536	The case exceeds an engine limit that is intentional.
+fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is intentional.
+fn-fold-right/fold-right-023	#3536	The case exceeds an engine limit that is intentional.
 fn-for-each-pair/fn-for-each-pair-032	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-format-date/format-date-011	#3355	The formatting functions lack the XPath 4.0 options and arities.
+fn-format-date/format-date-011	#3541	Apply the week-in-month and era components of the picture string of fn:format-date and fn:format-dateTime.
 fn-format-date/format-date-049	#3355	The formatting functions lack the XPath 4.0 options and arities.
 fn-format-date/format-date-050	#3355	The formatting functions lack the XPath 4.0 options and arities.
 fn-format-date/format-date-051	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-date/format-date-en142	#3355	The formatting functions lack the XPath 4.0 options and arities.
+fn-format-date/format-date-en142	#3541	Apply the week-in-month and era components of the picture string of fn:format-date and fn:format-dateTime.
 fn-format-date/format-date-inpt-er4a	#3355	The formatting functions lack the XPath 4.0 options and arities.
 fn-format-dateTime/format-dateTime-019	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-dateTime/format-dateTime-en141a	#3355	The formatting functions lack the XPath 4.0 options and arities.
+fn-format-dateTime/format-dateTime-en141a	#3541	Apply the week-in-month and era components of the picture string of fn:format-date and fn:format-dateTime.
 fn-format-dateTime/format-dateTime-inpt-er4a	#3355	The formatting functions lack the XPath 4.0 options and arities.
 fn-format-integer/format-integer-077	#3355	The formatting functions lack the XPath 4.0 options and arities.
 fn-format-integer/format-integer-40-001	#3355	The formatting functions lack the XPath 4.0 options and arities.
@@ -950,12 +950,12 @@ fn-format-number/numberformat-564	#3355	The formatting functions lack the XPath 
 fn-format-number/numberformat-570	#3355	The formatting functions lack the XPath 4.0 options and arities.
 fn-format-number/numberformat-571	#3355	The formatting functions lack the XPath 4.0 options and arities.
 fn-format-number/numberformat-572	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-time/format-time-030	#3355	The formatting functions lack the XPath 4.0 options and arities.
+fn-format-time/format-time-030	#3535	The time zone names of the [ZN] picture are not implemented.
 fn-format-time/format-time-031	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-time/format-time-032	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-time/format-time-033	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-time/format-time-034	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-time/format-time-035	#3355	The formatting functions lack the XPath 4.0 options and arities.
+fn-format-time/format-time-032	#3535	The time zone names of the [ZN] picture are not implemented.
+fn-format-time/format-time-033	#3535	The time zone names of the [ZN] picture are not implemented.
+fn-format-time/format-time-034	#3535	The time zone names of the [ZN] picture are not implemented.
+fn-format-time/format-time-035	#3535	The time zone names of the [ZN] picture are not implemented.
 fn-format-time/format-time-inpt-er4a	#3355	The formatting functions lack the XPath 4.0 options and arities.
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -969,7 +969,7 @@ fn-function-lookup/fn-function-lookup-713	#3509	Run the staticTyping cases of th
 fn-function-lookup/fn-function-lookup-760	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-function-lookup/fn-function-lookup-764	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-function-lookup/fn-function-lookup-766b	#3512	Apply the option rules and error codes of fn:transform.
-fn-function-name/fn-function-name-010	#3480	Return the name of the function in fn:function-name for a partial application.
+fn-function-name/fn-function-name-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-name/fn-function-name-025	#3480	Return the name of the function in fn:function-name for a partial application.
 fn-function-name/fn-function-name-026	#3480	Return the name of the function in fn:function-name for a partial application.
 fn-function-name/fn-function-name-028	#3480	Return the name of the function in fn:function-name for a partial application.
@@ -995,17 +995,17 @@ fn-graphemes/graphemes-057	#3470	Accept the control characters that XPath 4.0 al
 fn-graphemes/graphemes-058	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-1017	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-1018	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1045	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1046	#3470	Accept the control characters that XPath 4.0 allows in strings.
+fn-graphemes/graphemes-1045	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-graphemes/graphemes-1046	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-105	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-106	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-1065	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-1066	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-1113	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-1114	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1177	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1187	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-graphemes/graphemes-1188	#3470	Accept the control characters that XPath 4.0 allows in strings.
+fn-graphemes/graphemes-1177	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-graphemes/graphemes-1187	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-graphemes/graphemes-1188	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-147	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-148	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-149	#3470	Accept the control characters that XPath 4.0 allows in strings.
@@ -1101,7 +1101,7 @@ fn-has-children/fn-has-children-047	#3011	The JNode data model is not implemente
 fn-highest/highest-001	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-highest/highest-002	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-highest/highest-005	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-highest/highest-120	#3507	Serve the test resources of the QT4 selection to the resolver.
+fn-highest/highest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-highest/highest-901	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-highest/highest-902	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-hours-from-dateTime/fn-hours-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
@@ -1132,31 +1132,31 @@ fn-innermost/fn-innermost-019	#3494	Return the in-scope namespace nodes of the n
 fn-innermost/fn-innermost-020	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 fn-innermost/fn-innermost-021	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 fn-innermost/fn-innermost-022	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-fn-json-doc/fn-json-doc-bom-001	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-json-doc/fn-json-doc-bom-002	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-json-doc/fn-json-doc-bom-003	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-json-doc/fn-json-doc-bom-004	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-json-doc/fn-json-doc-bom-005	#3507	Serve the test resources of the QT4 selection to the resolver.
+fn-json-doc/fn-json-doc-bom-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+fn-json-doc/fn-json-doc-bom-002	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+fn-json-doc/fn-json-doc-bom-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+fn-json-doc/fn-json-doc-bom-004	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+fn-json-doc/fn-json-doc-bom-005	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/json-doc-022a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-json-doc/json-doc-025a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-json-doc/json-doc-044a	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/fn-json-to-xml-709	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/fn-json-to-xml-737	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/json-to-xml-015	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
+fn-json-doc/json-doc-044a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
+fn-json-to-xml/fn-json-to-xml-709	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
+fn-json-to-xml/fn-json-to-xml-737	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
+fn-json-to-xml/json-to-xml-015	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-016	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-017	#3485	Validate the XML representation of JSON against its schema.
-fn-json-to-xml/json-to-xml-018	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/json-to-xml-019	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/json-to-xml-021	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/json-to-xml-022a	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/json-to-xml-025a	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/json-to-xml-036	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
+fn-json-to-xml/json-to-xml-018	#3539	Decide how the QT4 runner compares white space in assert-xml results.
+fn-json-to-xml/json-to-xml-019	#3539	Decide how the QT4 runner compares white space in assert-xml results.
+fn-json-to-xml/json-to-xml-021	#3539	Decide how the QT4 runner compares white space in assert-xml results.
+fn-json-to-xml/json-to-xml-022a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
+fn-json-to-xml/json-to-xml-025a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
+fn-json-to-xml/json-to-xml-036	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
-fn-json-to-xml/json-to-xml-039	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/json-to-xml-040	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/json-to-xml-041	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-json-to-xml/json-to-xml-043	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
+fn-json-to-xml/json-to-xml-039	#3539	Decide how the QT4 runner compares white space in assert-xml results.
+fn-json-to-xml/json-to-xml-040	#3539	Decide how the QT4 runner compares white space in assert-xml results.
+fn-json-to-xml/json-to-xml-041	#3458	fn:json-to-xml returns a result without the static base URI.
+fn-json-to-xml/json-to-xml-043	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-error-027	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-json-to-xml/json-to-xml-error-027a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-json-to-xml/json-to-xml-error-028	#3485	Validate the XML representation of JSON against its schema.
@@ -1224,7 +1224,7 @@ fn-lowest/lowest-001	#3507	Serve the test resources of the QT4 selection to the 
 fn-lowest/lowest-002	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-003	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-005	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-lowest/lowest-120	#3507	Serve the test resources of the QT4 selection to the resolver.
+fn-lowest/lowest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-lowest/lowest-901	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-902	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-map-to-element/map-to-element-001	#3343	fn:map-to-element is not implemented.
@@ -1516,8 +1516,8 @@ fn-normalize-space/fn-normalize-space-43	#3350	The declared signature, argument 
 fn-normalize-space/fn-normalize-space-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/normalize-space-40-001	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-normalize-space/normalize-space-40-002	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3493	Raise FOCH0003 for the FULLY-NORMALIZED form of fn:normalize-unicode.
-fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	#3493	Raise FOCH0003 for the FULLY-NORMALIZED form of fn:normalize-unicode.
+fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-normalize-unicode/fn-normalize-unicode-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-unicode/fn-normalize-unicode2args-5a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-number/fn-numberdec1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -1573,16 +1573,16 @@ fn-parse-json/fn-parse-json-055a	#3470	Accept the control characters that XPath 
 fn-parse-json/fn-parse-json-058a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-parse-json/fn-parse-json-061a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-parse-json/fn-parse-json-064a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-065a	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
+fn-parse-json/fn-parse-json-065a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
 fn-parse-json/fn-parse-json-101	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-102	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-103	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-104	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-105	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-parse-json/fn-parse-json-714	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
-fn-parse-json/fn-parse-json-737	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
+fn-parse-json/fn-parse-json-714	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
+fn-parse-json/fn-parse-json-737	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
 fn-parse-json/fn-parse-json-919a	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-parse-json/fn-parse-json-925a	#3484	Apply the remaining XPath 4.0 rules of fn:json-to-xml, fn:parse-json, and fn:json-doc.
+fn-parse-json/fn-parse-json-925a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
 fn-parse-json/fn-parse-json-943a	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-parse-json/fn-parse-json-956	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-parse-json/fn-parse-json-958	#3470	Accept the control characters that XPath 4.0 allows in strings.
@@ -1604,15 +1604,15 @@ fn-path/path012	#3494	Return the in-scope namespace nodes of the namespace axis 
 fn-random-number-generator/fn-random-number-generator-35a	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-random-number-generator/fn-random-number-generator-36a	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-random-number-generator/fn-random-number-generator-37a	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-47	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-48	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-49	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-50	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-51	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-52	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-53	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-54	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-55	#3500	Label the maps that built-in functions return with their built-in record type.
+fn-random-number-generator/fn-random-number-generator-47	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-48	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-49	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-50	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-51	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-52	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-53	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-54	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-55	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-regex/fn-regex-001	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-regex/fn-regex-003	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-regex/fn-regex-015	#3500	Label the maps that built-in functions return with their built-in record type.
@@ -1667,70 +1667,70 @@ fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-04	#3471	Accept xs:date, xs
 fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-serialize/serialize-adaptive-004a	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-adaptive-137	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
+fn-serialize/serialize-adaptive-004a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
+fn-serialize/serialize-adaptive-137	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-html-008	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-json-114	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-json-122a	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
+fn-serialize/serialize-json-114	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
+fn-serialize/serialize-json-122a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-209	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-json-330	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-json-331	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-json-332	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-json-340	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-json-341	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-json-342	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
+fn-serialize/serialize-json-330	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
+fn-serialize/serialize-json-331	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
+fn-serialize/serialize-json-332	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
+fn-serialize/serialize-json-340	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
+fn-serialize/serialize-json-341	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
+fn-serialize/serialize-json-342	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-343	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-json-344	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-json-346	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-xhtml-151	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-xml-005b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-007b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-009b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-014b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-015b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-016b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-017b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-018b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-019b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-020b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-021b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-022b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-023b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-024b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-025b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-029b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-030b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-031b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
+fn-serialize/serialize-xml-005b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-007b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-009b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-014b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-015b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-016b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-017b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-018b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-019b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-020b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-021b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-022b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-023b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-024b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-025b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-029b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-030b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-031b	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-035b	#3516	Load XML 1.1 source documents in the QT4 runner.
 fn-serialize/serialize-xml-036b	#3516	Load XML 1.1 source documents in the QT4 runner.
-fn-serialize/serialize-xml-106a	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-107-40	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-120b-40	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-126	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
+fn-serialize/serialize-xml-106a	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-107-40	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-120b-40	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-126	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-131a	#3516	Load XML 1.1 source documents in the QT4 runner.
 fn-serialize/serialize-xml-135	#3516	Load XML 1.1 source documents in the QT4 runner.
 fn-serialize/serialize-xml-136	#3516	Load XML 1.1 source documents in the QT4 runner.
-fn-serialize/serialize-xml-140c	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-142b	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-143	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-144	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-145	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-146	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-147	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
+fn-serialize/serialize-xml-140c	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-142b	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-143	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-144	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-145	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-146	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-162	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-xml-163	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-xml-164	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-xml-165	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
-fn-serialize/serialize-xml-166	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
+fn-serialize/serialize-xml-165	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
+fn-serialize/serialize-xml-166	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-xml-167	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-xml-168	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-serialize/serialize-xml-169	#3470	Accept the control characters that XPath 4.0 allows in strings.
-fn-serialize/serialize-xml-canonical-5	#3508	Complete the XPath 4.0 serialization parameters of fn:serialize.
+fn-serialize/serialize-xml-canonical-5	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-siblings/fn-siblings-011	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 fn-slice/slice-195	#3483	Handle positions beyond the xs:long range in fn:subsequence and fn:slice.
-fn-some/some-37	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-starts-with-subsequence/starts-with-subsequence-012	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-fn-starts-with-subsequence/starts-with-subsequence-013	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
+fn-some/some-37	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
+fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
+fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with/fn-starts-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-starts-with/fn-starts-with-18	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-starts-with/fn-starts-with-19	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1849,15 +1849,15 @@ fn-substring/substring-40-017	#3350	The declared signature, argument types, or a
 fn-substring/substring-40-020	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-023	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-system-properties/fn-system-properties-0022	#3510	Report the supported capabilities in fn:system-properties.
-fn-system-properties/fn-system-properties-accepts-typed-data-false	#3510	Report the supported capabilities in fn:system-properties.
+fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-schema-aware	#3510	Report the supported capabilities in fn:system-properties.
 fn-system-properties/fn-system-properties-supports-binary-library	#3510	Report the supported capabilities in fn:system-properties.
 fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dtd-validation	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dynamic-xquery	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3510	Report the supported capabilities in fn:system-properties.
-fn-system-properties/fn-system-properties-supports-file-library	#3510	Report the supported capabilities in fn:system-properties.
-fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3510	Report the supported capabilities in fn:system-properties.
+fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-system-properties/fn-system-properties-supports-file-library	#3360	The EXPath file module functions are not implemented.
+fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-xinclude	#3510	Report the supported capabilities in fn:system-properties.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
@@ -1882,14 +1882,14 @@ fn-transform/fn-transform-401	#3418	A stylesheet that needs XSLT 4.0 does not co
 fn-transform/fn-transform-402	#3418	A stylesheet that needs XSLT 4.0 does not compile in fn:transform.
 fn-transform/fn-transform-403	#3418	A stylesheet that needs XSLT 4.0 does not compile in fn:transform.
 fn-transform/fn-transform-405	#3512	Apply the option rules and error codes of fn:transform.
-fn-transform/fn-transform-901	#3511	QT4 fn:transform cases that expect no XSLT processor stay baselined as a documented deviation.
-fn-transform/fn-transform-902	#3511	QT4 fn:transform cases that expect no XSLT processor stay baselined as a documented deviation.
+fn-transform/fn-transform-901	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-transform/fn-transform-902	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-transform/fn-transform-92	#3512	Apply the option rules and error codes of fn:transform.
 fn-transform/fn-transform-93	#3512	Apply the option rules and error codes of fn:transform.
 fn-transform/fn-transform-94	#3512	Apply the option rules and error codes of fn:transform.
-fn-transform/fn-transform-err-14	#3511	QT4 fn:transform cases that expect no XSLT processor stay baselined as a documented deviation.
+fn-transform/fn-transform-err-14	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-transform/fn-transform-err-18	#3512	Apply the option rules and error codes of fn:transform.
-fn-trim-space/trim-space-027	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+fn-trim-space/trim-space-027	#3543	Accept sequences of atomic items as operands of the || operator.
 fn-trim-space/trim-space-033	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-trim-space/trim-space-041	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-trim-space/trim-space-042	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1952,13 +1952,13 @@ fn-unparsed-text/fn-unparsed-text-utf8-007	#3507	Serve the test resources of the
 fn-unparsed-text/fn-unparsed-text-utf8-008	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-unparsed-text/fn-unparsed-text-utf8-009	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-unparsed-text/fn-unparsed-text-utf8-010	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-update/fn-update-map-029	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-update/fn-update-map-030	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-update/fn-update-map-031	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-update/fn-update-map-032	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-update/fn-update-map-033	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-update/fn-update-map-034	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-update/fn-update-map-035	#3507	Serve the test resources of the QT4 selection to the resolver.
+fn-update/fn-update-map-029	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+fn-update/fn-update-map-030	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+fn-update/fn-update-map-031	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+fn-update/fn-update-map-032	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+fn-update/fn-update-map-033	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+fn-update/fn-update-map-034	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
+fn-update/fn-update-map-035	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-update/fn-update-mixed-009	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
 fn-update/fn-update-mixed-010	#3342	fn:element-to-map and fn:element-to-map-plan are not implemented.
 fn-update/fn-update-mixed-011	#3342	fn:element-to-map and fn:element-to-map-plan are not implemented.
@@ -2016,8 +2016,8 @@ misc-BuiltInKeywords/Keywords-array-tail-1	#3350	The declared signature, argumen
 misc-BuiltInKeywords/Keywords-array-trunk-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-analyze-string-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-apply-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-build-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-build-uri-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-build-dateTime-1	#3500	Label the maps that built-in functions return with their built-in record type.
+misc-BuiltInKeywords/Keywords-fn-build-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-char-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-collation-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-collation-key-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -2026,19 +2026,19 @@ misc-BuiltInKeywords/Keywords-fn-concat-1	#3350	The declared signature, argument
 misc-BuiltInKeywords/Keywords-fn-contains-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-contains-subsequence-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-contains-token-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-csv-doc-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-csv-doc-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-csv-to-xml-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-current-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-data-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-day-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-deep-equal-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-distinct-values-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-divide-decimals-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-divide-decimals-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-element-to-map-1	#3342	fn:element-to-map and fn:element-to-map-plan are not implemented.
 misc-BuiltInKeywords/Keywords-fn-element-to-map-plan-1	#3342	fn:element-to-map and fn:element-to-map-plan are not implemented.
 misc-BuiltInKeywords/Keywords-fn-ends-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-ends-with-subsequence-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-error-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-error-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-expanded-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -2056,11 +2056,11 @@ misc-BuiltInKeywords/Keywords-fn-jkey-1	#3350	The declared signature, argument t
 misc-BuiltInKeywords/Keywords-fn-json-doc-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-json-to-xml-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-jtree-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-load-xquery-module-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-load-xquery-module-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-local-name-from-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-location-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-location-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-map-to-element-1	#3343	fn:map-to-element is not implemented.
-misc-BuiltInKeywords/Keywords-fn-matching-segments-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-matching-segments-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-minutes-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-month-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-namespace-uri-for-prefix-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -2069,15 +2069,15 @@ misc-BuiltInKeywords/Keywords-fn-normalize-space-1	#3350	The declared signature,
 misc-BuiltInKeywords/Keywords-fn-normalize-unicode-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-op-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-pad-string-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-parse-csv-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-parse-csv-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-parse-html-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-parse-json-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-parse-uri-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-parse-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-partial-apply-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-parts-of-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-parts-of-dateTime-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-prefix-from-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-random-number-generator-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-regex-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-fn-random-number-generator-1	#3500	Label the maps that built-in functions return with their built-in record type.
+misc-BuiltInKeywords/Keywords-fn-regex-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-remove-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-replicate-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-resolve-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -2156,9 +2156,9 @@ op-base64Binary-less-than/base64Binary-lt-40-02	#3464	Compare xs:hexBinary and x
 op-base64Binary-less-than/base64Binary-lt-40-03	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-less-than/base64Binary-lt-40-04	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-less-than/base64Binary-lt-40-05	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-concat/op-concat-24	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-op-concat/op-concat-25	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-op-concat/op-concat-26	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+op-concat/op-concat-24	#3543	Accept sequences of atomic items as operands of the || operator.
+op-concat/op-concat-25	#3543	Accept sequences of atomic items as operands of the || operator.
+op-concat/op-concat-26	#3543	Accept sequences of atomic items as operands of the || operator.
 op-divide-dayTimeDuration/divide-duration-403	#3475	Multiply and divide xs:duration values by a number.
 op-divide-dayTimeDuration/divide-duration-404	#3475	Multiply and divide xs:duration values by a number.
 op-divide-dayTimeDuration/divide-duration-405	#3475	Multiply and divide xs:duration values by a number.
@@ -2203,16 +2203,16 @@ op-multiply-dayTimeDuration/multiply-duration-405	#3475	Multiply and divide xs:d
 op-multiply-dayTimeDuration/multiply-duration-406	#3475	Multiply and divide xs:duration values by a number.
 op-multiply-dayTimeDuration/multiply-duration-407	#3475	Multiply and divide xs:duration values by a number.
 op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-to/RangeExpr-408f	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-op-to/RangeExpr-408g	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-op-to/RangeExpr-408i	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-op-to/RangeExpr-408j	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-op-to/RangeExpr-408k	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-op-to/RangeExpr-410f	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-op-to/RangeExpr-410g	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-op-to/RangeExpr-410i	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-op-to/RangeExpr-410j	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
-op-to/RangeExpr-410k	#3492	QT4 range cases beyond the MaxRangeSize limit stay baselined as a documented deviation.
+op-to/RangeExpr-408f	#3536	The case exceeds an engine limit that is intentional.
+op-to/RangeExpr-408g	#3536	The case exceeds an engine limit that is intentional.
+op-to/RangeExpr-408i	#3536	The case exceeds an engine limit that is intentional.
+op-to/RangeExpr-408j	#3536	The case exceeds an engine limit that is intentional.
+op-to/RangeExpr-408k	#3536	The case exceeds an engine limit that is intentional.
+op-to/RangeExpr-410f	#3536	The case exceeds an engine limit that is intentional.
+op-to/RangeExpr-410g	#3536	The case exceeds an engine limit that is intentional.
+op-to/RangeExpr-410i	#3536	The case exceeds an engine limit that is intentional.
+op-to/RangeExpr-410j	#3536	The case exceeds an engine limit that is intentional.
+op-to/RangeExpr-410k	#3536	The case exceeds an engine limit that is intentional.
 prod-ArrayType/ArrayType-090	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ArrayType/ArrayType-098	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ArrayType/ArrayType-100	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -2355,30 +2355,30 @@ prod-CastableExpr/cbcl-castable-gYearMonth-003	#3518	Accept year zero in xs:gYea
 prod-CastableExpr/cbcl-castable-gYearMonth-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 prod-CastableExpr/cbcl-castable-gYearMonth-004	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 prod-CastableExpr/cbcl-castable-gYearMonth-004a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-ChoiceItemType/choice-type-108	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-ChoiceItemType/choice-type-109	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
+prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and record target types.
+prod-ChoiceItemType/choice-type-109	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ChoiceItemType/choice-type-157	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ChoiceItemType/choice-type-158	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-003	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-017	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CompAttrConstructor/K2-ComputeConAttr-54	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompAttrConstructor/K2-ComputeConAttr-55	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompDocConstructor/Constr-compdoc-jnode-1	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompElemConstructor/Constr-compelem-compname-26	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompElemConstructor/Constr-compelem-eqname-1	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompElemConstructor/Constr-compelem-eqname-2	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompElemConstructor/Constr-compelem-name-20	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompElemConstructor/Constr-compelem-name-21	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompElemConstructor/Constr-compelem-name-22	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompElemConstructor/Constr-compelem-name-23	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
+prod-CompAttrConstructor/K2-ComputeConAttr-54	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
+prod-CompAttrConstructor/K2-ComputeConAttr-55	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
+prod-CompDocConstructor/Constr-compdoc-jnode-1	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
+prod-CompElemConstructor/Constr-compelem-compname-26	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
+prod-CompElemConstructor/Constr-compelem-eqname-1	#3467	Computed constructors reject a name given as a Q{uri}local string.
+prod-CompElemConstructor/Constr-compelem-eqname-2	#3467	Computed constructors reject a name given as a Q{uri}local string.
+prod-CompElemConstructor/Constr-compelem-name-20	#3467	Computed constructors reject a name given as a Q{uri}local string.
+prod-CompElemConstructor/Constr-compelem-name-21	#3467	Computed constructors reject a name given as a Q{uri}local string.
+prod-CompElemConstructor/Constr-compelem-name-22	#3467	Computed constructors reject a name given as a Q{uri}local string.
+prod-CompElemConstructor/Constr-compelem-name-23	#3467	Computed constructors reject a name given as a Q{uri}local string.
 prod-CompElemConstructor/K2-ComputeConElem-19	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-CompElemConstructor/K2-ComputeConElem-29	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompElemConstructor/K2-ComputeConElem-30	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompElemConstructor/K2-ComputeConElem-31	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompNamespaceConstructor/nscons-042	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
-prod-CompPIConstructor/Constr-comppi-compname-20a	#3477	Accept EQName strings, xs:anyURI, and arrays as names and content of computed constructors.
+prod-CompElemConstructor/K2-ComputeConElem-29	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
+prod-CompElemConstructor/K2-ComputeConElem-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
+prod-CompElemConstructor/K2-ComputeConElem-31	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
+prod-CompNamespaceConstructor/nscons-042	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
+prod-CompPIConstructor/Constr-comppi-compname-20a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default element namespace.
 prod-DynamicFunctionCall/DynamicFunctionCall-080	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-082	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -2391,7 +2391,7 @@ prod-DynamicFunctionCall/DynamicFunctionCall-131	#3468	Apply the XPath 4.0 coerc
 prod-DynamicFunctionCall/DynamicFunctionCall-132	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-133	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-137	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-142	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
+prod-DynamicFunctionCall/DynamicFunctionCall-142	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-DynamicFunctionCall/DynamicFunctionCall-143	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-DynamicFunctionCall/DynamicFunctionCall-144	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-145	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -2457,9 +2457,9 @@ prod-ForClause/ForExpr031	#3517	Raise XQST0089 for a positional variable with th
 prod-ForClause/ForExprType046a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ForClause/K2-ForExprWith-2	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/FunctionCall-464	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/FunctionCall-465	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/FunctionCall-466	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
+prod-FunctionCall/FunctionCall-464	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
+prod-FunctionCall/FunctionCall-465	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
+prod-FunctionCall/FunctionCall-466	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-FunctionCall/FunctionCall-467	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-FunctionCall/function-call-promotion-410	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-411	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -2501,13 +2501,13 @@ prod-InstanceofExpr/instanceof406	#3350	The declared signature, argument types, 
 prod-InstanceofExpr/instanceof407	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 prod-LetClause/let-arr-020	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-LetClause/let-arr-021	#3478	Apply the static and type rules of let destructuring and keyword variable names.
-prod-LetClause/let-map-016	#3478	Apply the static and type rules of let destructuring and keyword variable names.
+prod-LetClause/let-map-016	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-LetClause/let-map-020	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-LetClause/letexprwith-30	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-LetClause/xquery30keywords	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-Literal/Literals-40-908	#3499	Accept all QName literal and EQName forms of XPath 4.0.
+prod-Literal/Literals-40-908	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Lookup/Lookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
@@ -2579,7 +2579,7 @@ prod-QuantifiedExpr/quantexpr-40-007	#3468	Apply the XPath 4.0 coercion rules to
 prod-RecordType/RecordType-010	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-015	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-018	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-SequenceType/built-in-record-type-004	#3500	Label the maps that built-in functions return with their built-in record type.
+prod-SequenceType/built-in-record-type-004	#3542	Add the take entry to the map that fn:random-number-generator returns.
 prod-SequenceType/built-in-record-type-102	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 prod-SequenceType/built-in-record-type-103	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-104	#3500	Label the maps that built-in functions return with their built-in record type.
