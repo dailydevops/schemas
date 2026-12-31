@@ -62,6 +62,11 @@ public class ItemTypeDeclarationTests
     [Test]
     [Arguments("declare type local:m as map(xs:string, xs:integer); local:m(map{})")]
     [Arguments("declare type local:r as record(a as xs:integer); local:r(map{'a': 1})")]
+    [Arguments("declare type local:t as (xs:integer | map(*)); local:t(1)")]
+    [Arguments("declare record local:r(a as xs:integer); declare type local:t as (xs:integer | local:r); local:t(1)")]
+    [Arguments("declare record local:r(a as xs:integer); declare type local:t as (local:r); local:t(1)")]
+    [Arguments("declare type local:t as (item()); local:t(1)")]
+    [Arguments("declare type local:n as xs:integer; local:n(1, 2)")]
     [Arguments("declare type local:n as xs:integer; declare function local:n($x) { 1 }; 1")]
     public async Task Constructor_OfAnotherItemType_IsNotDeclared(string query) =>
         await Assert.That(Run40(query).Code).IsNotEqualTo(string.Empty);
