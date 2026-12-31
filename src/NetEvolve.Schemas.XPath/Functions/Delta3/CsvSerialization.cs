@@ -23,7 +23,7 @@ internal static class CsvSerialization
     /// <param name="parameters">The serialization parameters.</param>
     /// <param name="limits">The evaluation limits.</param>
     /// <returns>The CSV text, with line feeds as row ends.</returns>
-    /// <exception cref="Errors.XPathException">The input is not a CSV structure or a field is not one atomic value (SERE0025), or a character cannot be represented in the encoding (SERE0008).</exception>
+    /// <exception cref="Errors.XPathException">The input is not a CSV structure or a field cannot be cast to a string (SERE0025), or a character cannot be represented in the encoding (SERE0008).</exception>
     public static string Serialize(in XdmSequence items, SerializationParameters parameters, XPathLimits limits)
     {
         var input = items;
@@ -35,10 +35,9 @@ internal static class CsvSerialization
         var output = new StringBuilder();
         if (input.Count == 1 && input[0].TryGetFunction(out var function) && function is XdmMap map)
         {
-            if (
-                !map.TryGet(XdmItem.FromString(RowsKey), out var rows)
-                || !map.TryGet(XdmItem.FromString(ColumnsKey), out var columns)
-            )
+            // Both entries of the record allow the empty sequence, so one of them may be absent; a map with neither is no CSV record.
+            var hasRows = map.TryGet(XdmItem.FromString(RowsKey), out var rows);
+            if (!map.TryGet(XdmItem.FromString(ColumnsKey), out var columns) && !hasRows)
             {
                 throw SerializeErrors.NotCsvInput();
             }
@@ -84,18 +83,38 @@ internal static class CsvSerialization
                 throw SerializeErrors.NotCsvInput();
             }
 
-            for (var member = 0; member < array.Size; member++)
-            {
-                var field = array[member];
-                if (field.Count != 1)
-                {
-                    throw SerializeErrors.NotCsvInput();
-                }
-
-                WriteField(member, FieldText(field[0]), parameters, output);
-            }
+            var index = 0;
+            WriteMembers(array, 1, ref index, parameters, limits, output);
 
             _ = output.Append('\n');
+        }
+    }
+
+    // A row is cast to array(xs:anyAtomicType)*: every item of every member is a field, and a nested array is atomized.
+    private static void WriteMembers(
+        XdmArray array,
+        int depth,
+        ref int index,
+        SerializationParameters parameters,
+        XPathLimits limits,
+        StringBuilder output
+    )
+    {
+        limits.ThrowIfTooDeep(depth, new(-1, 0));
+        for (var member = 0; member < array.Size; member++)
+        {
+            var value = array[member];
+            for (var i = 0; i < value.Count; i++)
+            {
+                if (value[i].TryGetFunction(out var function) && function is XdmArray nested)
+                {
+                    WriteMembers(nested, depth + 1, ref index, parameters, limits, output);
+                }
+                else
+                {
+                    WriteField(index++, FieldText(value[i]), parameters, output);
+                }
+            }
         }
     }
 

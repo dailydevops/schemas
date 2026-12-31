@@ -1,7 +1,5 @@
 fn-serialize/serialize-adaptive-004a
 fn-serialize/serialize-adaptive-137
-fn-serialize/serialize-csv-006
-fn-serialize/serialize-csv-007
 fn-serialize/serialize-html-004
 fn-serialize/serialize-html-005
 fn-serialize/serialize-html-006
