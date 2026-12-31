@@ -71,6 +71,15 @@ public class Qt4SelectionTests
     }
 
     [Test]
+    public async Task Select_CaseForAProcessorWithoutTheFileModule_IsExcluded()
+    {
+        var selection = Select(string.Empty, Dependency("feature", "expath-file", "false"));
+
+        await Assert.That(selection.Selected.Count).IsEqualTo(0);
+        await Assert.That(selection.Excluded[0].Reason).Contains("expath-file");
+    }
+
+    [Test]
     [Arguments("feature", "higherOrderFunctions")]
     [Arguments("feature", "schemaImport")]
     [Arguments("xml-version", "1.1")]
