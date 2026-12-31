@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
+using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
@@ -72,6 +73,26 @@ internal sealed class FunctionItemNode : ExecutableNode
 
     /// <summary>Gets the static context the expression was compiled under.</summary>
     public object? Statics { get; }
+
+    /// <summary>Finds the positions among the free variables of the body of the variables that a function item captured.</summary>
+    /// <param name="captured">The names of the captured variables, which are free variables in the order of the body.</param>
+    /// <returns>The zero-based position of each captured variable, which the token sequence names it by.</returns>
+    internal int[] FreePositions(XPathQName[] captured)
+    {
+        var positions = new int[captured.Length];
+        var next = 0;
+        for (var i = 0; i < captured.Length; i++)
+        {
+            while (next < _free.Length && _free[next] != captured[i])
+            {
+                next++;
+            }
+
+            positions[i] = next++;
+        }
+
+        return positions;
+    }
 
     /// <inheritdoc />
     public override XdmSequence Evaluate(XPathEvaluationContext context)
