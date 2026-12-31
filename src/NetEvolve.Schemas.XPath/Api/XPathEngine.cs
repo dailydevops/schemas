@@ -80,6 +80,12 @@ internal static class XPathEngine
 
     // XPath 2.0 and 3.0 raise XPTY0004 for the ordering of the binary types; only XPath 3.1 orders them.
     private static readonly ComparisonOperatorTable ComparisonBefore31 = CreateComparison(binaryOrdering: false);
+
+    // XPath 4.0 compares numbers of different types by their exact values and a hexBinary with a base64Binary.
+    internal static readonly ComparisonOperatorTable ComparisonV40 = CreateComparison(
+        binaryOrdering: true,
+        xpath40: true
+    );
     private static readonly LoweringRegistry DefaultRegistry = CreateRegistry(AllSlots);
 
     // One registry per host flag combination instead of one per compilation: building it allocates a dictionary and a delegate per lowering.
@@ -177,7 +183,7 @@ internal static class XPathEngine
         SequenceTypeLowerings.Register(registry);
         CastingLowerings.Register(registry);
         ArithmeticLowerings.Register(registry, Arithmetic, UnboundedArithmetic, Arithmetic40, UnboundedArithmetic40);
-        ComparisonLowerings.Register(registry, Comparison, ComparisonBefore31);
+        ComparisonLowerings.Register(registry, Comparison, ComparisonBefore31, ComparisonV40);
         FunctionItemLowerings.Register(registry, activeHost);
         ArrayLowerings.Register(registry);
         LookupLowerings.Register(registry);
@@ -197,10 +203,10 @@ internal static class XPathEngine
         return table;
     }
 
-    private static ComparisonOperatorTable CreateComparison(bool binaryOrdering)
+    private static ComparisonOperatorTable CreateComparison(bool binaryOrdering, bool xpath40 = false)
     {
-        var table = new ComparisonOperatorTable();
-        ComparisonOperators.Register(table, binaryOrdering);
+        var table = new ComparisonOperatorTable(xpath40);
+        ComparisonOperators.Register(table, binaryOrdering, xpath40);
         TemporalOperators.Register(table);
         return table;
     }

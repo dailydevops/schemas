@@ -1,2 +1,0 @@
-bin-unpack-integer/EXPath-binary-unpack-integer-001
-bin-unpack-integer/bin-unpack-integer16

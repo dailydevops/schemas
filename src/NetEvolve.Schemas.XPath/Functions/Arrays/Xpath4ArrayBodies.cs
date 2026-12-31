@@ -158,7 +158,7 @@ internal static class Xpath4ArrayBodies
 
         return ReturnArray(
             ref invocation,
-            Reordered(array, new ArrayBodies.KeyComparer(keys, invocation.Context, collation))
+            Reordered(array, new ArrayBodies.KeyComparer(keys, invocation.Context, collation, exactNumbers: true))
         );
     }
 
@@ -409,7 +409,7 @@ internal static class Xpath4ArrayBodies
                 );
             }
 
-            var comparer = new ArrayBodies.KeyComparer(keys, context, collation);
+            var comparer = new ArrayBodies.KeyComparer(keys, context, collation, exactNumbers: true);
             comparers[d] = descending ? new ReversedComparer(comparer) : comparer;
         }
 

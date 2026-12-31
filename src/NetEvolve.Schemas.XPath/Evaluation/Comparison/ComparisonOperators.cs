@@ -38,16 +38,22 @@ internal static class ComparisonOperators
 
     /// <summary>Registers the entries of the numeric, string, and boolean types.</summary>
     /// <param name="table">The table.</param>
-    /// <param name="binaryOrdering">Whether <c>lt</c>, <c>le</c>, <c>gt</c>, and <c>ge</c> are registered for the binary types (XPath 3.1 only).</param>
+    /// <param name="binaryOrdering">Whether <c>lt</c>, <c>le</c>, <c>gt</c>, and <c>ge</c> are registered for the binary types (XPath 3.1 and above).</param>
+    /// <param name="xpath40">Whether the entries follow XPath 4.0: numbers of different types compare by their exact values, and an <c>xs:hexBinary</c> compares with an <c>xs:base64Binary</c> by its octets.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.InvalidOperationException">An entry is already registered.</exception>
-    public static void Register(ComparisonOperatorTable table, bool binaryOrdering = true)
+    public static void Register(ComparisonOperatorTable table, bool binaryOrdering = true, bool xpath40 = false)
     {
         ArgumentNullException.ThrowIfNull(table);
 
         for (var relation = ComparisonRelation.Equal; relation <= ComparisonRelation.GreaterThanOrEqual; relation++)
         {
-            RegisterPairs(table, relation, NumericTypes, NumericComparison.Compare);
+            RegisterPairs(
+                table,
+                relation,
+                NumericTypes,
+                xpath40 ? NumericComparison.CompareExact : NumericComparison.Compare
+            );
             RegisterPairs(table, relation, TextTypes, TextComparison.Compare);
             table.Register(relation, XdmTypeId.Boolean, XdmTypeId.Boolean, BooleanComparison.Compare);
         }
@@ -59,6 +65,12 @@ internal static class ComparisonOperators
         {
             table.Register(relation, HexBinary, HexBinary, EqualityComparison.CompareBinary);
             table.Register(relation, Base64Binary, Base64Binary, EqualityComparison.CompareBinary);
+            if (xpath40)
+            {
+                // The two binary types are one family in XPath 4.0 (F&O 4.0, comparing base64Binary and hexBinary values).
+                table.Register(relation, HexBinary, Base64Binary, EqualityComparison.CompareBinary);
+                table.Register(relation, Base64Binary, HexBinary, EqualityComparison.CompareBinary);
+            }
         }
 
         // xs:QName has equality only (F&O, 11.2); the ordering operators stay without an entry.

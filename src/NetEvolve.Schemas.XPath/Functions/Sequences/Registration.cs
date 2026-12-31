@@ -44,6 +44,7 @@ internal static class Registration
         builder.Add(MaxFunction.CreateForXPath40());
         builder.Add(new MaxFunction());
         builder.Add(new MaxFunction(binaryOrdering: true));
+        builder.Add(DistinctValuesFunction.CreateForXPath40());
         builder.Add(new DistinctValuesFunction());
         builder.Add(IndexOfFunction.CreateForXPath40());
         builder.Add(new IndexOfFunction());
