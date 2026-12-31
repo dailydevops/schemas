@@ -183,7 +183,7 @@ internal sealed class FunctionRegistry
         : candidate switch
         {
             StaticBaseUriFunction => new StaticBaseUriFunction(context.StaticBase),
-            ResolveUriFunction => new ResolveUriFunction(context.StaticBase),
+            ResolveUriFunction resolve => new ResolveUriFunction(context.StaticBase, resolve.IsVersion40),
             ParseXmlFunction parse => new ParseXmlFunction(
                 parse.TakesOptions,
                 context.StaticBase,
@@ -196,7 +196,7 @@ internal sealed class FunctionRegistry
                 null,
                 fragment.IsVersion40
             ),
-            TransformFunction => new TransformFunction(context.StaticBase),
+            TransformFunction transform => new TransformFunction(context.StaticBase, transform.IsVersion40),
             DocFunction doc => new DocFunction(doc.TakesOptions, doc.IsVersion40, context.StaticBase),
             XsdValidatorFunction => new XsdValidatorFunction(context.StaticBase),
             DocAvailableFunction available => new DocAvailableFunction(

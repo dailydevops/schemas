@@ -413,7 +413,6 @@ public class UriFunctionTests
     [Arguments("build-uri(map { 'scheme': 'http', 'host': 'a.b', 'unknown': 1 })")]
     [Arguments("build-uri(map { 'scheme': 'http', 'host': 'a.b' }, map { 'omit-default-ports': 'yes' })")]
     [Arguments("build-uri(map { 'scheme': 'http', 'host': 'a.b' }, map { 'unknown': 1 })")]
-    [Arguments("build-uri(map { 'scheme': 'http', 'host': 'a.b' }, map { 'unc-path': true() })")]
     [Arguments("build-uri(map { 'scheme': 'http', 'host': 'a.b', 'path-segments': (1, 2) })")]
     [Arguments("build-uri(map { 'scheme': ('a', 'b') })")]
     public async Task InvalidArguments_RaiseXPTY0004(string expression, CancellationToken token)
@@ -654,5 +653,16 @@ public class UriFunctionTests
                 Show("build-uri(map { 'scheme': 'https', 'host': 'h', 'query': 'q=1', 'query-parameters': map { } })")
             )
             .IsEqualTo("https://h");
+    }
+
+    [Test]
+    [Arguments("file:////uncname/path")]
+    [Arguments("file:///c:/path")]
+    public async Task BuildUri_AcceptsTheUncPathOptionAndRoundTripsFileUris(string file, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+
+        var expression = $"let $o := map {{ 'unc-path': true() }} return build-uri(parse-uri('{file}', $o), $o)";
+        await Assert.That(Show(expression)).IsEqualTo(file);
     }
 }
