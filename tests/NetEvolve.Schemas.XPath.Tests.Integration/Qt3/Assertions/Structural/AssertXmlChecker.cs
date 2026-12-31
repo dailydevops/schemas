@@ -58,9 +58,7 @@ internal static class AssertXmlChecker
 
         try
         {
-            var expected = Serialize(assertion.IgnorePrefixes, sink =>
-                WriteChildren(expectedTree.Document.FirstChild, sink)
-            );
+            var expected = Serialize(assertion.IgnorePrefixes, sink => WriteExpected(assertion, expectedTree, sink));
             var serialized = Serialize(assertion.IgnorePrefixes, sink => WriteResult(items, strings, sink));
             return string.Equals(expected, serialized, StringComparison.Ordinal)
                 ? new(CaseOutcome.Pass)
@@ -154,6 +152,39 @@ internal static class AssertXmlChecker
         sink.EndElement(wrapper);
         sink.EndDocument();
         return output.WrittenSpan.ToString();
+    }
+
+    // An inline expected value that is a document (one element and no other text) is compared without the white space around that
+    // element, which is the layout of the catalog file. A fragment is compared as it is.
+    private static void WriteExpected(Qt3Assertion assertion, XmlDocumentTree expected, IXmlSink sink)
+    {
+        var wrapper = expected.Document.FirstChild;
+        var document = assertion.File is null && IsDocument(wrapper);
+        for (var node = wrapper.FirstChild; !node.IsEmpty; node = node.NextSibling)
+        {
+            if (!document || node.Kind != XmlNodeKind.Text)
+            {
+                XmlTreePump.Pump(node, sink);
+            }
+        }
+    }
+
+    private static bool IsDocument(XmlNode wrapper)
+    {
+        var elements = 0;
+        for (var node = wrapper.FirstChild; !node.IsEmpty; node = node.NextSibling)
+        {
+            if (node.Kind == XmlNodeKind.Element)
+            {
+                elements++;
+            }
+            else if (node.Kind == XmlNodeKind.Text && !string.IsNullOrWhiteSpace(node.StringValue))
+            {
+                return false;
+            }
+        }
+
+        return elements == 1;
     }
 
     private static void WriteChildren(XmlNode container, IXmlSink sink)

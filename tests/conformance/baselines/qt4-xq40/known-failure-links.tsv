@@ -15,8 +15,6 @@ app-UseCaseR31/UseCaseR31-028	#3573	The QT4 XQuery 4.0 run does not serve the re
 app-UseCaseR31/UseCaseR31-030	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-Walmsley/d1e74610	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-Walmsley/d1e78807c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-Walmsley/d1e78807d	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 app-Walmsley/d1e78807j	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-spec-examples/fo-test-fn-QName-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-QName-002	#3499	Accept all QName literal and EQName forms of XPath 4.0.
@@ -332,11 +330,9 @@ fn-fold-left/fold-left-022	#3536	The case exceeds an engine limit that is intent
 fn-fold-left/fold-left-023	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-023	#3536	The case exceeds an engine limit that is intentional.
-fn-format-dateTime/format-dateTime-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-integer/format-integer-077	#2584	Collation and CLDR data beyond the supported parameters are not available.
 fn-format-number/numberformat121	#3536	The case exceeds an engine limit by design of the case.
 fn-format-number/numberformat122	#3536	The case exceeds an engine limit by design of the case.
-fn-format-time/format-time-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -377,16 +373,8 @@ fn-json-doc/fn-json-doc-bom-002	#3454	fn:json-doc ignores the static base URI, s
 fn-json-doc/fn-json-doc-bom-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-004	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-005	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-json-to-xml/json-to-xml-015	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
-fn-json-to-xml/json-to-xml-018	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
-fn-json-to-xml/json-to-xml-019	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
-fn-json-to-xml/json-to-xml-021	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-json-to-xml/json-to-xml-022a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
 fn-json-to-xml/json-to-xml-025a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
-fn-json-to-xml/json-to-xml-036	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
-fn-json-to-xml/json-to-xml-039	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
-fn-json-to-xml/json-to-xml-040	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
-fn-json-to-xml/json-to-xml-043	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-load-xquery-module/fn-load-xquery-module-003	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-004	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-022a	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
