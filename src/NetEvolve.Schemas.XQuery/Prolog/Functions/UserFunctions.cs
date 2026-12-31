@@ -10,6 +10,8 @@ using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XQuery.Api;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Construction.Direct;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Modules;
@@ -438,10 +440,10 @@ internal sealed class UserFunctions : IXPathFunctionResolver
             namespaceName = bound;
         }
 
-        var privateNoNamespace = noNamespaceAllowed && isPrivate && namespaceName.Length == 0;
+        // XQuery 4.0 requires only the public names of a library module to be in its target namespace.
         if (
             targetNamespace is not null
-            && !privateNoNamespace
+            && !(noNamespaceAllowed && isPrivate)
             && !string.Equals(namespaceName, targetNamespace, StringComparison.Ordinal)
         )
         {

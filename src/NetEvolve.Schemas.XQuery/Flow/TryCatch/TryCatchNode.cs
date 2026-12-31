@@ -355,6 +355,8 @@ internal sealed class TryCatchNode : ExecutableNode
             }
         }
 
+        public bool IsPending(int slot) => inner.IsPending(slot);
+
         public bool Contains(XPathException exception) => _raised is not null && _raised.Contains(exception);
     }
 }

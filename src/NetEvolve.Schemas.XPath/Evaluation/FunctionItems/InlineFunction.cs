@@ -151,7 +151,11 @@ internal class InlineFunction : XdmFunction
             {
                 // The variable is bound by now, or it is the one whose value is being computed: it stays unbound, so a read is
                 // the unbound-variable error, and a variable of the caller that has the same name stays hidden.
-                if (late!.Variables.TryGetSlot(late.Slots[i], out var value))
+                // The second read is for a function that left a loaded module: the slots it was created with are current on this context only.
+                if (
+                    late!.Variables.TryGetSlot(late.Slots[i], out var value)
+                    || variables.TryGetSlot(late.Slots[i], out value)
+                )
                 {
                     variables.Set(lateNames[i], value);
                 }

@@ -23,6 +23,9 @@ internal sealed class RunSlotResolver : IHostSlotResolver
     }
 
     /// <inheritdoc/>
+    public bool IsPending(int slot) => _run.IsPending(slot) || (_outer is not null && _outer.IsPending(slot));
+
+    /// <inheritdoc/>
     public bool TryResolve(int slot, out XdmSequence value)
     {
         if (_run.TryResolve(slot, out value))

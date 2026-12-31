@@ -45,6 +45,10 @@ internal sealed class HostVariableSnapshot : IHostSlotResolver
     }
 
     /// <inheritdoc/>
+    public bool IsPending(int slot) =>
+        (uint)(slot - SlotBase) >= (uint)_values.Length && _outer is not null && _outer.IsPending(slot);
+
+    /// <inheritdoc/>
     public bool TryResolve(int slot, out XdmSequence value)
     {
         var index = slot - SlotBase;

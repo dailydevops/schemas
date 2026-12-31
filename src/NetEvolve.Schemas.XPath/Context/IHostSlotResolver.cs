@@ -10,4 +10,12 @@ internal interface IHostSlotResolver
     /// <param name="value">The value when the resolver owns the slot.</param>
     /// <returns><see langword="true"/> when the resolver owns the slot.</returns>
     bool TryResolve(int slot, out XdmSequence value);
+
+    /// <summary>
+    /// Tells whether the value of a slot is being computed and may be referred to meanwhile (XQuery 4.0, a variable is in scope in its own
+    /// initializer), so that a function item created now reads it when it is called instead of capturing it.
+    /// </summary>
+    /// <param name="slot">The slot.</param>
+    /// <returns><see langword="true"/> when the slot is pending.</returns>
+    bool IsPending(int slot);
 }
