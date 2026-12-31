@@ -4,14 +4,17 @@ namespace NetEvolve.Schemas.Xsd;
 
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
-using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
+using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 using NetEvolve.Schemas.Xsd.Validation.Tree;
+using NetEvolve.Schemas.Xsd.XPathSchema;
 using ValidationResult = NetEvolve.Schemas.ValidationResult;
 
 /// <summary>The outcome of a tree validation: the issues and the annotated tree (XSD-79, #361; design #146 DP-18).</summary>
@@ -31,16 +34,15 @@ using ValidationResult = NetEvolve.Schemas.ValidationResult;
 /// Limitations: the model holds no
 /// document type declaration and no unparsed entities, so a case that depends on them can differ from the streaming path (#731); an XPath
 /// expression reads the type annotations and typed values of the annotated tree when the result is set as
-/// <c>XPathEvaluationContext.TypedDocument</c>, because the result implements <see cref="IXPathTypedDocument"/>; a user-defined atomic type is
-/// annotated by its handle only for the types that the schema provider of the validator resolves (named atomic simple types), and
-/// <c>schema-element()</c> and <c>schema-attribute()</c> are not supported (#2307); an issue of an attribute maps to the element that owns it. The type of an annotation is the declared or <c>xsi:type</c> type, and
-/// anonymous types have no name (#792).
+/// <c>XPathEvaluationContext.TypedDocument</c>, because the result implements <see cref="IXPathTypedDocument"/>; a user-defined atomic type, named
+/// or anonymous, is annotated by its handle, and a typed value carries it, only when the schema provider of the validator resolves it, and
+/// <c>schema-element()</c> and <c>schema-attribute()</c> are not supported (#2307); the type annotation functions of XPath 4.0 describe a
+/// complex type, and an anonymous atomic type, only through this result; an anonymous list or union type is reported by its built-in data model type; an issue of an attribute maps to the element that owns it. The type of an annotation is the declared or <c>xsi:type</c> type, and
+/// anonymous types have no name (#792); they have none in the type annotation functions either (#3422).
 /// </para>
 /// </remarks>
-public sealed class XsdAnnotatedResult : IXPathTypedDocument
+public sealed class XsdAnnotatedResult : IXPathTypedDocument, IXdmNodeTypeSource
 {
-    private const string SchemaNamespace = "http://www.w3.org/2001/XMLSchema";
-
     private readonly AnnotationSource _source;
     private readonly TreeIssueLog _issues;
     private readonly IXPathSchemaProvider? _provider;
@@ -110,22 +112,20 @@ public sealed class XsdAnnotatedResult : IXPathTypedDocument
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// A node of a valid atomic type that the schema provider of the validator resolves, named or anonymous, is annotated by the handle of
+    /// that type; an anonymous list or union type, and a complex type, keep the built-in data model type.
+    /// </remarks>
     public bool TryGetTypeAnnotation(in XPathNode node, out XdmTypeId type)
     {
         if (_source.TryGetAnnotation(node.Node, out var annotation))
         {
             type = annotation.DataModelType;
             if (
-                _provider is not null
+                _provider is XsdXPathSchemaProvider provider
                 && annotation.Validity == XsdValidity.Valid
-                && annotation.TypeName is { IsAnonymous: false } name
-                && !string.Equals(name.NamespaceName, SchemaNamespace, StringComparison.Ordinal)
-                && XdmUserTypes.TryResolve(
-                    _provider,
-                    new XPathQName(name.NamespaceName, name.LocalName),
-                    out var id,
-                    out _
-                )
+                && annotation.TypeDefinition is SimpleTypeDefinition { Variety: DatatypeVariety.Atomic } definition
+                && provider.TryGetHandle(definition, out var id)
             )
             {
                 type = id;
@@ -136,6 +136,18 @@ public sealed class XsdAnnotatedResult : IXPathTypedDocument
 
         type = node.TypeAnnotation;
         return false;
+    }
+
+    /// <inheritdoc />
+    bool IXdmNodeTypeSource.TryGetComplexType(in XPathNode node, out IXdmComplexTypeView? view)
+    {
+        view = null;
+        return _provider is XsdXPathSchemaProvider provider
+            && _source.TryGetAnnotation(node.Node, out var annotation)
+            && annotation.Validity == XsdValidity.Valid
+            && node.Kind == XdmNodeKind.Element
+            && annotation.TypeDefinition is ComplexTypeDefinition definition
+            && (view = new XsdXPathComplexType(definition, provider)) is not null;
     }
 
     /// <inheritdoc />

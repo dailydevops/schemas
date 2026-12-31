@@ -12,12 +12,21 @@ using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// Builds the <c>fn:schema-type-record</c> of a built-in type or of a simple type of a schema provider (Functions and Operators 4.0,
-/// qt4cg/qtspecs commit f0c99407). A field that the specification calls absent has no entry.
+/// Builds the <c>fn:schema-type-record</c> of a built-in type, of a simple type of a schema provider, or of a complex type that the
+/// provider or the typed document describes (Functions and Operators 4.0, qt4cg/qtspecs commit f0c99407). A field that the specification
+/// calls absent has no entry.
 /// </summary>
 /// <remarks>
-/// Limitations: the field <c>simple-content-type</c> is always absent, because no complex type with simple content is in scope; a list
-/// or union type of a provider has no <c>constructor</c>.
+/// <para>
+/// An anonymous type has no <c>name</c> entry. Two records are deep-equal when they describe the same type, so the function items of
+/// the fields compare the name of a named type and the identity of an anonymous one.
+/// </para>
+/// <para>
+/// Limitations: a list or union type of a provider has no <c>constructor</c>; an anonymous list or union type has no representation, so
+/// a node of such a type reports its built-in data model type; a complex type is described only when the provider implements
+/// <see cref="IXdmSchemaTypeSource"/> and the typed document <see cref="IXdmNodeTypeSource"/>, which the XSD provider and its annotated
+/// result do.
+/// </para>
 /// </remarks>
 internal static class SchemaTypeRecord
 {
@@ -53,12 +62,25 @@ internal static class SchemaTypeRecord
     public static XdmSequence Of(XdmTypeId id, IXPathSchemaProvider? provider) =>
         Record(FromId(id, provider), provider);
 
+    /// <summary>Describes a complex type.</summary>
+    /// <param name="type">The complex type.</param>
+    /// <param name="provider">The schema provider of the static context.</param>
+    /// <returns>The record.</returns>
+    public static XdmSequence Of(IXdmComplexTypeView type, IXPathSchemaProvider? provider) =>
+        Record(new SchemaType(type.Name, default, null, type), provider);
+
     /// <summary>Describes a named type of the in-scope schema types.</summary>
     /// <param name="name">The expanded name.</param>
     /// <param name="provider">The schema provider of the static context.</param>
     /// <returns>The record, or the empty sequence when no type of that name is in scope.</returns>
     public static XdmSequence Of(XPathQName name, IXPathSchemaProvider? provider) =>
         Find(name, provider) is { } type ? Record(type, provider) : XdmSequence.Empty;
+
+    private static XdmSequence Of(in XdmTypeRef reference, IXPathSchemaProvider? provider) =>
+        reference.Complex is { } complex ? Of(complex, provider)
+        : reference.Name != default ? Of(reference.Name, provider)
+        : reference.Id != default ? Of(reference.Id, provider)
+        : XdmSequence.Empty;
 
     private static SchemaType FromId(XdmTypeId id, IXPathSchemaProvider? provider)
     {
@@ -68,6 +90,14 @@ internal static class SchemaTypeRecord
         }
 
         IXPathSchemaType? view = null;
+        if (XdmUserTypes.IsAnonymous(id))
+        {
+            // Only the provider that registered the type can describe it; without it the type reports its nearest named ancestor.
+            return provider is not null && XdmUserTypes.TryGetAnonymousView(provider, id, out view) && view is not null
+                ? new(default, id, view)
+                : FromId(XdmUserTypes.NearestNamed(id), provider);
+        }
+
         _ = provider?.TryGetSimpleType(name, out view);
         return new(name, id, view);
     }
@@ -80,6 +110,15 @@ internal static class SchemaTypeRecord
             return name.LocalName == "numeric" ? new SchemaType(name, default, null)
                 : XdmTypes.TryGet(name.NamespaceName, name.LocalName, out var builtIn) ? FromId(builtIn, provider)
                 : null;
+        }
+
+        if (
+            provider is IXdmSchemaTypeSource source
+            && source.TryGetComplexType(in name, out var complex)
+            && complex is not null
+        )
+        {
+            return new SchemaType(name, default, null, complex);
         }
 
         if (provider is null || !provider.TryGetSimpleType(name, out var view) || view is null)
@@ -97,8 +136,8 @@ internal static class SchemaTypeRecord
 
     private static XdmSequence Record(SchemaType type, IXPathSchemaProvider? provider)
     {
-        var numeric = type.View is null && type.Id == default;
-        var complex = type.Id == AnyType || type.Id == XdmTypeId.Untyped;
+        var numeric = type.View is null && type.Id == default && type.Complex is null;
+        var complex = type.Complex is not null || type.Id == AnyType || type.Id == XdmTypeId.Untyped;
         var atomic = XdmTypes.IsAtomic(type.Id);
         var list =
             type.View?.Variety == XPathSchemaTypeVariety.List
@@ -107,7 +146,8 @@ internal static class SchemaTypeRecord
                 && type.Name.LocalName is "ENTITIES" or "IDREFS" or "NMTOKENS"
             );
         var variety =
-            complex ? "mixed"
+            type.Complex is { } described ? described.Variety
+            : complex ? "mixed"
             : type.Id == AnySimpleType ? null
             : atomic ? "atomic"
             : list ? "list"
@@ -115,10 +155,14 @@ internal static class SchemaTypeRecord
 
         var record = XdmMap.Empty;
         var prefix = type.Name.NamespaceName == XdmTypes.SchemaNamespace ? "xs" : null;
-        Put(
-            "name",
-            XdmItem.FromQName(new XdmQName(new XsdQName(type.Name.NamespaceName, type.Name.LocalName), prefix))
-        );
+        if (type.Name != default)
+        {
+            Put(
+                "name",
+                XdmItem.FromQName(new XdmQName(new XsdQName(type.Name.NamespaceName, type.Name.LocalName), prefix))
+            );
+        }
+
         Put("is-simple", XdmItem.FromBoolean(!complex));
         PutField("base-type", FieldKind.BaseType);
         if (atomic && type.Id != AnyAtomicType)
@@ -129,6 +173,11 @@ internal static class SchemaTypeRecord
         if (variety is not null)
         {
             Put("variety", XdmItem.FromString(variety));
+        }
+
+        if (type.Complex is { Variety: "simple" })
+        {
+            PutField("simple-content-type", FieldKind.SimpleContentType);
         }
 
         if (!complex && variety is "union" or "list")
@@ -165,6 +214,11 @@ internal static class SchemaTypeRecord
 
     private static XPathFunction? Constructor(SchemaType type)
     {
+        if (type.Complex is not null)
+        {
+            return null;
+        }
+
         var table = CastingCatalog.Default.Table;
         if (type.View is null)
         {
@@ -207,6 +261,11 @@ internal static class SchemaTypeRecord
 
     private static XdmSequence BaseType(SchemaType type, IXPathSchemaProvider? provider)
     {
+        if (type.Complex is { } complex)
+        {
+            return Of(complex.BaseType, provider);
+        }
+
         if (type.Id != default)
         {
             var parent = XdmTypes.ParentOf(type.Id);
@@ -292,8 +351,15 @@ internal static class SchemaTypeRecord
         return false;
     }
 
-    private readonly struct SchemaType(XPathQName name, XdmTypeId id, IXPathSchemaType? view)
+    private readonly struct SchemaType(
+        XPathQName name,
+        XdmTypeId id,
+        IXPathSchemaType? view,
+        IXdmComplexTypeView? complex = null
+    )
     {
+        public IXdmComplexTypeView? Complex { get; } = complex;
+
         public XPathQName Name { get; } = name;
 
         public XdmTypeId Id { get; } = id;
@@ -308,6 +374,7 @@ internal static class SchemaTypeRecord
         Members,
         Matches,
         Constructor,
+        SimpleContentType,
     }
 
     private sealed class Field : XdmFunction
@@ -318,7 +385,7 @@ internal static class SchemaTypeRecord
         private readonly XPathFunction? _constructor;
 
         public Field(SchemaType type, FieldKind kind, IXPathSchemaProvider? provider, XPathFunction? constructor)
-            : base(kind == FieldKind.Constructor ? type.Name : null, SignatureOf(kind))
+            : base(kind == FieldKind.Constructor && type.Name != default ? type.Name : null, SignatureOf(kind))
         {
             _type = type;
             _kind = kind;
@@ -351,6 +418,8 @@ internal static class SchemaTypeRecord
                     return PrimitiveType(_type, _provider);
                 case FieldKind.Members:
                     return Members(_type, _provider);
+                case FieldKind.SimpleContentType:
+                    return Of(_type.Complex!.SimpleContentType, _provider);
                 case FieldKind.Matches:
                     var value = FunctionConversion.Convert(
                         arguments[0],
@@ -367,6 +436,14 @@ internal static class SchemaTypeRecord
 
         // Two records of the same type are deep-equal (the rules of the three functions), so their fields are equivalent.
         internal override bool IsRecognizablyEquivalent(XdmFunction other, XPathEvaluationContext context, int depth) =>
-            other is Field field && field._kind == _kind && field._type.Name == _type.Name;
+            other is Field field && field._kind == _kind && Describes(field._type, _type);
+
+        // A named type is the same by its name; an anonymous one has none, so the handle or the identity of the definition decides.
+        private static bool Describes(in SchemaType left, in SchemaType right) =>
+            left.Name != default
+                ? left.Name == right.Name
+                : right.Name == default
+                    && left.Id == right.Id
+                    && ReferenceEquals(left.Complex?.Identity, right.Complex?.Identity);
     }
 }

@@ -9,6 +9,7 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 using NetEvolve.Schemas.Xsd.Validation.Assembly;
+using NetEvolve.Schemas.Xsd.XPathSchema;
 using ValidationResult = NetEvolve.Schemas.ValidationResult;
 
 /// <summary>Validates a document or an element subtree of the document model and returns the annotated result (XSD-79, #361).</summary>
@@ -86,12 +87,18 @@ internal sealed class TreeValidator
         XmlDocumentTree copy,
         AnnotationTable table,
         TreeIssueLog issues
-    ) =>
-        new(
+    )
+    {
+        var provider = _provider?.Invoke();
+        return new(
             result,
             copy,
-            new AnnotationSource(table, copy, _core.Assessor, (_core as ValidationCore)?.Schema),
+            new AnnotationSource(table, copy, _core.Assessor, (_core as ValidationCore)?.Schema)
+            {
+                UserTypes = provider as XsdXPathSchemaProvider,
+            },
             issues,
-            _provider?.Invoke()
+            provider
         );
+    }
 }

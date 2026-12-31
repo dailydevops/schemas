@@ -184,6 +184,9 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
             _ => 0,
         };
 
+    /// <summary>Gets the type that assessed the node, <see langword="null"/> when none did.</summary>
+    internal IXsdComponent? TypeDefinition => _record.Type;
+
     /// <summary>Gets the data model type of the node, which is what the annotation slot of the XPath node adapter reads.</summary>
     internal XdmTypeId DataModelType
     {
@@ -347,7 +350,8 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
             Text,
             _source!.Assessor,
             items,
-            new ElementNamespaces(new XPathNode(owner))
+            new ElementNamespaces(new XPathNode(owner)),
+            _record.Validity == XsdValidity.Valid ? _source.UserTypes : null
         );
         return items;
     }
