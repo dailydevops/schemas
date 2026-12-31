@@ -81,7 +81,6 @@ app-spec-examples/fo-test-fn-has-children-008
 app-spec-examples/fo-test-fn-has-children-009
 app-spec-examples/fo-test-fn-hours-from-dateTime-006
 app-spec-examples/fo-test-fn-hours-from-dateTime-007
-app-spec-examples/fo-test-fn-html-doc-001
 app-spec-examples/fo-test-fn-invisible-xml-001
 app-spec-examples/fo-test-fn-invisible-xml-002
 app-spec-examples/fo-test-fn-invisible-xml-003
