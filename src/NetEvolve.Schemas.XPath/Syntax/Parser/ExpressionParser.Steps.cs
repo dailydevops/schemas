@@ -548,6 +548,12 @@ internal ref partial struct ExpressionParser
         {
             case XPathTokenKind.Name:
                 _ = Advance();
+                // XPath 4.0 reads "a:b" as one QName token, which no key specifier allows; the rule of 3.1 reads the name "a" only.
+                if (_v40 && ContinuesAsQName(token))
+                {
+                    throw Unexpected();
+                }
+
                 return new LookupExpression(Span(start), operand, LookupKeyKind.Name, TextOf(token).ToString(), null);
             case XPathTokenKind.IntegerLiteral:
                 _ = Advance();
@@ -575,6 +581,14 @@ internal ref partial struct ExpressionParser
                 throw Unexpected();
         }
     }
+
+    // Whether the current token is a colon that is directly followed by a name, with no space on either side of it after the name
+    // "name": "name:local" is one QName token in XPath 4.0.
+    private bool ContinuesAsQName(XPathToken name) =>
+        _current.Kind == XPathTokenKind.Colon
+        && _current.Span.Offset == name.Span.Offset + name.Span.Length
+        && PeekKind() == XPathTokenKind.Name
+        && _peeked.Span.Offset == _current.Span.Offset + _current.Span.Length;
 
     // XPath 3.1 [MapConstructor]: map { key : value, ... }; the keys and values are ExprSingle, so they enter the depth
     // bound through ParseExprSingle.
@@ -607,6 +621,7 @@ internal ref partial struct ExpressionParser
         return new MapConstructor(Span(start), entries);
     }
 
+    // An entry without a colon is the shorthand of a variable reference, or an expression of maps and JNodes whose entries join the map.
     private MapEntry ShorthandEntry(int entryStart, Expression expression)
     {
         var span = Span(entryStart);

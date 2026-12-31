@@ -25,6 +25,7 @@ internal static class LookupLowerings
             node.KeyName,
             node.Key is null ? null : context.Lower(node.Key),
             node.Location,
+            context.StaticContext.Version >= XPathVersion.V40,
             context.StaticContext.Version >= XPathVersion.V40
         );
 }

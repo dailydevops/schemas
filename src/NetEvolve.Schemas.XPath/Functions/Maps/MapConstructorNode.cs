@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Functions.Maps;
 
+using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -10,7 +11,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The executable form of a map constructor (XPath 3.1, 3.11.1.1): the key of each entry is atomized and must be one atomic value, the
-/// value is any sequence, and two entries with the same key (<see cref="MapKeys"/>) are XQDY0137.
+/// value is any sequence, and two entries with the same key (<see cref="MapKeys"/>) are XQDY0137. Under XPath 4.0 an entry without a
+/// value is an expression of maps and JNodes: each map adds its entries, a JNode with a key adds that key and its value, and the
+/// value of a JNode without a key (the root) is read as an entry again; any other item is XPTY0004.
 /// </summary>
 internal sealed class MapConstructorNode : ExecutableNode
 {
@@ -63,12 +66,22 @@ internal sealed class MapConstructorNode : ExecutableNode
         return false;
     }
 
-    // XPath 4.0: each item of an entry without a colon is a map; its entries join the result, and a key that is already there is XQDY0137.
-    // Limitation: a JNode is no map here (XPTY0004), although the draft converts it.
+    // XPath 4.0: each item of an entry without a colon is a map or a JNode. A map adds its entries, a JNode with a key adds that key and its
+    // value, and the value of a JNode without a key (the root) is read as an entry again; any other item is XPTY0004. A key that is already
+    // there is XQDY0137.
     private static XdmMap Merge(XdmMap map, in XdmSequence maps, SourceSpan location)
     {
+        RuntimeHelpers.EnsureSufficientExecutionStack();
         for (var i = 0; i < maps.Count; i++)
         {
+            if (maps[i].TryGetJNode(out var jnode))
+            {
+                map = jnode.Key is { } jnodeKey
+                    ? Add(map, jnodeKey, jnode.Value, location)
+                    : Merge(map, jnode.Value, location);
+                continue;
+            }
+
             if (!XdmMap.TryRead(XdmSequence.Create(maps[i]), out var other))
             {
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
@@ -77,17 +90,17 @@ internal sealed class MapConstructorNode : ExecutableNode
             var entries = other!.Entries();
             for (var j = 0; j < entries.Length; j++)
             {
-                if (map.TryGetEntry(entries[j].Key, out _))
-                {
-                    throw XPathErrors.Exception(XPathErrorCodes.XQDY0137, location.Offset, location.Length);
-                }
-
-                map = map.Put(entries[j].Key, entries[j].Value);
+                map = Add(map, entries[j].Key, entries[j].Value, location);
             }
         }
 
         return map;
     }
+
+    private static XdmMap Add(XdmMap map, in XdmItem key, in XdmSequence value, SourceSpan location) =>
+        map.TryGetEntry(key, out _)
+            ? throw XPathErrors.Exception(XPathErrorCodes.XQDY0137, location.Offset, location.Length)
+            : map.Put(key, value);
 
     /// <inheritdoc />
     public override XdmSequence Evaluate(XPathEvaluationContext context)
@@ -117,12 +130,7 @@ internal sealed class MapConstructorNode : ExecutableNode
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
             }
 
-            if (map.TryGetEntry(key[0], out _))
-            {
-                throw XPathErrors.Exception(XPathErrorCodes.XQDY0137, location.Offset, location.Length);
-            }
-
-            map = map.Put(key[0], _values[i].Evaluate(context));
+            map = Add(map, key[0], _values[i].Evaluate(context), location);
         }
 
         return map.ToSequence();
