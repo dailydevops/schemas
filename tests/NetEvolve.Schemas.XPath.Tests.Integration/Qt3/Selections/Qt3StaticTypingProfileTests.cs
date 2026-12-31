@@ -115,6 +115,42 @@ public class Qt3StaticTypingProfileTests
     }
 
     [Test]
+    public async Task Evaluate_CaseMarkedForStaticTyping_RaisesTheStaticTypeErrorWithoutTheEngineOption()
+    {
+        using var directory = new TempDirectory();
+        var root = WriteSuite(
+            directory,
+            (
+                "set",
+                "<test-case name=\"c1\"><test>if (false()) then 1 + 'a' else 2</test><result><assert-eq>2</assert-eq></result></test-case>"
+            )
+        );
+        var testCase = Qt3CatalogReader.Read(root)[0].Cases[0];
+
+        var unmarked = new Qt3Engine(root).Evaluate(testCase);
+        var marked = new Qt3Engine(root).Evaluate(testCase with { StaticTyping = true });
+
+        await Assert.That(unmarked.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(marked.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(marked.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "XPTY0004"));
+    }
+
+    [Test]
+    public async Task Evaluate_CaseMarkedForStaticTyping_DoesNotTypeTheExpressionOfAnAssertion()
+    {
+        using var directory = new TempDirectory();
+        var root = WriteSuite(
+            directory,
+            ("set", "<test-case name=\"c1\"><test>1 + 1</test><result><assert-eq>2</assert-eq></result></test-case>")
+        );
+        var testCase = Qt3CatalogReader.Read(root)[0].Cases[0] with { StaticTyping = true };
+
+        var result = Qt3Runner.Run(testCase, new Qt3Engine(root));
+
+        await Assert.That(result.Outcome).IsEqualTo(NetEvolve.Schemas.Conformance.Results.CaseOutcome.Pass);
+    }
+
+    [Test]
     public async Task Evaluate_StaticTypingOn_DoesNotTypeTheExpressionOfAnAssertion()
     {
         using var directory = new TempDirectory();
