@@ -25,6 +25,23 @@ public sealed class ListLexicalEnumerationFacet : ILexicalFacet
     /// <inheritdoc />
     public FacetKind Kind => FacetKind.Enumeration;
 
+    /// <summary>Gets a value indicating whether every value of the enumeration is the zero-length string.</summary>
+    internal bool AdmitsOnlyEmpty
+    {
+        get
+        {
+            foreach (var value in _values)
+            {
+                if (value.Length != 0)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+
     /// <inheritdoc />
     public bool IsSatisfiedBy(ReadOnlySpan<char> lexical)
     {

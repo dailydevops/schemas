@@ -3,11 +3,14 @@ namespace NetEvolve.Schemas.XPath.Functions.ElementMaps;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Functions.QNames;
 using NetEvolve.Schemas.XPath.Limits;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -15,11 +18,29 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>Converts an element tree to the maps and arrays of <c>fn:element-to-map</c>.</summary>
 /// <remarks>
-/// Limitation: type annotations are not read, so a schema-validated element is converted as an untyped one: no schema-determined
-/// layout, no typed values, and no nilled mapping.
+/// <para>
+/// Schema-validated input (Functions and Operators 4.0, "Schema-based conversion"): an element that the plan does not name gets the
+/// layout that its type determines, the values of annotated nodes are their typed values (a list type gives an array), and a nilled
+/// element gets the mapping of its layout for nilled elements. The facts of the types come from a typed document that implements the
+/// internal <see cref="IXdmNodeContentSource"/>; the typed document of the <c>NetEvolve.Schemas.Xsd</c> package does.
+/// </para>
+/// <para>
+/// Limitations: a typed document that supplies annotations but no content source gives typed values and the nilled mapping, and the
+/// layout of its elements follows the rules for untyped input. A type is zero-length when a <c>length</c> or <c>maxLength</c> facet
+/// of 0 says so; the cases of an enumeration or a pattern that admit only the empty string are not recognized. A name that two
+/// element declarations of a content model share is counted once and its occurrences are added for a sequence and an all group, and
+/// the largest is taken for a choice. Substitution groups are not expanded.
+/// </para>
 /// </remarks>
-internal sealed class ElementMapConverter(ElementMapOptions options, XPathLimits limits)
+internal sealed class ElementMapConverter(
+    ElementMapOptions options,
+    XPathLimits limits,
+    IXdmTypeAnnotationSource annotations,
+    IXdmNodeContentSource? content
+)
 {
+    private static readonly XdmTypeId AnyType = XdmTypes.Get("anyType");
+
     /// <summary>Converts an element to its key and value; <see langword="false"/> when the plan skips it.</summary>
     /// <param name="element">The element.</param>
     /// <param name="parentUri">The namespace of the parent; <see langword="null"/> for the element passed to the function.</param>
@@ -37,7 +58,7 @@ internal sealed class ElementMapConverter(ElementMapOptions options, XPathLimits
             return false;
         }
 
-        value = Content(in element, plan);
+        value = annotations.IsNilled(in element) ? Nilled(in element, plan) : Content(in element, plan);
         return true;
     }
 
@@ -57,6 +78,13 @@ internal sealed class ElementMapConverter(ElementMapOptions options, XPathLimits
                 throw Failure();
             }
         }
+        else if (SchemaPlan(in element) is { } schema)
+        {
+            if (Fits(in element, schema))
+            {
+                return schema;
+            }
+        }
         else if (fallback is null)
         {
             var shape = new ElementShape();
@@ -68,6 +96,51 @@ internal sealed class ElementMapConverter(ElementMapOptions options, XPathLimits
             ? fallback
             : throw Failure();
     }
+
+    // The layout that the type of an element determines.
+    private ElementPlan? SchemaPlan(in XPathNode element)
+    {
+        if (content is null || !content.TryGetContent(in element, out var info) || info is null)
+        {
+            return null;
+        }
+
+        var type = Scalar(info.Type);
+        switch (info.Kind)
+        {
+            case XdmContentKind.SimpleType:
+                return info.ZeroLength ? new(ElementLayout.Empty, null, null) : new(ElementLayout.Simple, null, type);
+            case XdmContentKind.Empty:
+                return new(info.HasAttributes ? ElementLayout.EmptyPlus : ElementLayout.Empty, null, null);
+            case XdmContentKind.SimpleContent:
+                return info.ZeroLength
+                    ? new(info.HasAttributes ? ElementLayout.EmptyPlus : ElementLayout.Empty, null, null)
+                    : new(info.HasAttributes ? ElementLayout.SimplePlus : ElementLayout.Simple, null, type);
+            case XdmContentKind.ElementOnly:
+                if (info.NoWildcards && info.ChildNames == 1 && info.ChildRepeats && info.OnlyChild is not null)
+                {
+                    return new(info.HasAttributes ? ElementLayout.ListPlus : ElementLayout.List, info.OnlyChild, null);
+                }
+
+                return new(
+                    info.NoWildcards && !info.ChildRepeats ? ElementLayout.Record : ElementLayout.Sequence,
+                    null,
+                    null
+                );
+            default:
+                return new(ElementLayout.Mixed, null, null);
+        }
+    }
+
+    private static ScalarType Scalar(XdmContentType type) =>
+        type switch
+        {
+            XdmContentType.Boolean => ScalarType.Boolean,
+            XdmContentType.Integer => ScalarType.Integer,
+            XdmContentType.Decimal => ScalarType.Decimal,
+            XdmContentType.Double => ScalarType.Double,
+            _ => ScalarType.String,
+        };
 
     private static bool Fits(in XPathNode element, ElementPlan plan)
     {
@@ -113,9 +186,9 @@ internal sealed class ElementMapConverter(ElementMapOptions options, XPathLimits
             case ElementLayout.EmptyPlus:
                 return Build(Attributes(in element), []);
             case ElementLayout.Simple:
-                return Atom(element.StringValue(), plan.Type);
+                return ElementAtom(in element, plan.Type);
             case ElementLayout.SimplePlus:
-                return Build(Attributes(in element), [], Atom(element.StringValue(), plan.Type));
+                return Build(Attributes(in element), [], ElementAtom(in element, plan.Type));
             case ElementLayout.List:
                 return Array(Items(in element).Values);
             case ElementLayout.ListPlus:
@@ -138,6 +211,36 @@ internal sealed class ElementMapConverter(ElementMapOptions options, XPathLimits
                         )
                     )
                 );
+        }
+    }
+
+    // The mapping of a nilled element (the mapping for nilled elements of each layout).
+    private XdmSequence Nilled(in XPathNode element, ElementPlan plan)
+    {
+        var nil = One(XdmItem.FromQName(new XdmQName(new XsdQName(FunctionNamespace, "null"), null)));
+        switch (plan.Layout)
+        {
+            case ElementLayout.Empty:
+            case ElementLayout.Simple:
+            case ElementLayout.List:
+                return nil;
+            case ElementLayout.EmptyPlus:
+            case ElementLayout.SimplePlus:
+            case ElementLayout.ListPlus:
+            case ElementLayout.Record:
+                return Build(Attributes(in element), [], nil);
+            case ElementLayout.Sequence:
+            case ElementLayout.Mixed:
+                var members = new List<XdmSequence>();
+                foreach (var (key, value) in Attributes(in element))
+                {
+                    members.Add(Entry(options.AttributeMarker + key, value));
+                }
+
+                members.Add(Entry(options.ContentKey, nil));
+                return Array(members);
+            default:
+                return Content(in element, plan);
         }
     }
 
@@ -198,10 +301,11 @@ internal sealed class ElementMapConverter(ElementMapOptions options, XPathLimits
                 continue;
             }
 
-            var type = options.AttributeType(ElementNames.PlanName(in a));
+            var planName = ElementNames.PlanName(in a);
+            var type = options.AttributeType(planName);
             if (type != ScalarType.Skip)
             {
-                attributes.Add((ElementNames.Key(in a, null, options), Atom(a.StringValue(), type)));
+                attributes.Add((ElementNames.Key(in a, null, options), AttributeAtom(in a, planName, type)));
             }
         }
 
@@ -321,6 +425,93 @@ internal sealed class ElementMapConverter(ElementMapOptions options, XPathLimits
         return Array(members);
     }
 
+    private XdmSequence ElementAtom(in XPathNode element, ScalarType? planned) =>
+        IsAnnotated(in element) ? Typed(in element, planned) : Atom(element.StringValue(), planned);
+
+    // An attribute without an entry in the plan gets the type that the schema selects for it.
+    private XdmSequence AttributeAtom(in XPathNode attribute, string planName, ScalarType? planned)
+    {
+        if (!IsAnnotated(in attribute))
+        {
+            return Atom(attribute.StringValue(), planned);
+        }
+
+        if (
+            !options.HasAttribute(planName)
+            && content is not null
+            && content.TryGetContent(in attribute, out var info)
+            && info is not null
+        )
+        {
+            planned = Scalar(info.Type);
+        }
+
+        return Typed(in attribute, planned);
+    }
+
+    private bool IsAnnotated(in XPathNode node)
+    {
+        if (content is not null && content.TryGetContent(in node, out _))
+        {
+            return true;
+        }
+
+        var type = annotations.GetTypeAnnotation(in node);
+        return type != XdmTypeId.Untyped && type != XdmTypeId.UntypedAtomic && type != AnyType;
+    }
+
+    // The typed value of an annotated node, as the draft prescribes for schema-validated input.
+    private XdmSequence Typed(in XPathNode node, ScalarType? planned)
+    {
+        var text = node.StringValue();
+        XdmSequence values;
+        if (!annotations.HasTypedValue(in node))
+        {
+            // An element with element-only content has no typed value: its string value stands in for it.
+            values = One(XdmItem.FromUntypedAtomic(text));
+        }
+        else if (!annotations.TryGetTypedValues(in node, out values))
+        {
+            return Atom(text, planned);
+        }
+
+        var list = values.Count > 1;
+        if (!list && content is not null && content.TryGetContent(in node, out var info) && info is not null)
+        {
+            list = info.IsList;
+        }
+
+        if (list)
+        {
+            var members = new List<XdmSequence>(values.Count);
+            for (var i = 0; i < values.Count; i++)
+            {
+                members.Add(One(values[i]));
+            }
+
+            return Array(members);
+        }
+
+        var value = values.Count == 0 ? XdmItem.FromUntypedAtomic(text) : values[0];
+        if (planned is null or ScalarType.String || ElementNames.IsWhitespace(text))
+        {
+            return One(value);
+        }
+
+        XdmItem result;
+        var status = planned switch
+        {
+            ScalarType.Boolean => PrimitiveConversions.ToBoolean(value, out result),
+            ScalarType.Integer => PrimitiveConversions.ToInteger(value, out result),
+            ScalarType.Decimal => PrimitiveConversions.ToDecimal(value, out result),
+            _ => PrimitiveConversions.ToDouble(value, out result),
+        };
+
+        return status == CastStatus.Ok ? One(result)
+            : options.Liberal ? One(value)
+            : throw XPathErrors.Exception(XPathErrorCodes.FOJS0010);
+    }
+
     // The value of an element or attribute in the type of the plan, or in the type that its string value suggests.
     private XdmSequence Atom(string text, ScalarType? planned)
     {
@@ -360,6 +551,8 @@ internal sealed class ElementMapConverter(ElementMapOptions options, XPathLimits
 
     private static XdmSequence Array(List<XdmSequence> members) =>
         One(XdmItem.FromFunction(XdmArray.Create([.. members])));
+
+    private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
 
     private static XPathException Failure() => XPathErrors.Exception(XPathErrorCodes.FOJS0008);
 }

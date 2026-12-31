@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 internal static class ElementNames
 {
     internal const string XsiNamespace = "http://www.w3.org/2001/XMLSchema-instance";
-    private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
+    internal const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
 
     private static readonly char[] Whitespace = [' ', '\t', '\r', '\n'];
 
@@ -129,7 +129,8 @@ internal static class ElementNames
             && codePoint is (>= 0x20 and < 0xD800) or (>= 0xE000 and <= 0xFFFD) or (>= 0x10000 and <= 0x10FFFF);
     }
 
-    private static string Encode(string key)
+    /// <summary>Escapes a key as the SQL/XML mapping of names does: the inverse of <see cref="Decode"/>.</summary>
+    internal static string Encode(string key)
     {
         if (key.Length == 0)
         {

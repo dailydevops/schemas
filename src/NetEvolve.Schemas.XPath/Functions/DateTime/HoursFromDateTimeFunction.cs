@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary><c>fn:hours-from-dateTime</c>: the hours of an <c>xs:dateTime</c> value, read from its local value.</summary>
-internal sealed class HoursFromDateTimeFunction : DateTimeComponentFunction
+internal sealed class HoursFromDateTimeFunction : LegacyDateTimeComponentFunction
 {
     /// <summary>Initializes a new instance of the <see cref="HoursFromDateTimeFunction"/> class.</summary>
     public HoursFromDateTimeFunction()

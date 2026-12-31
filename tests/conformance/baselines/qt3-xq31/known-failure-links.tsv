@@ -419,12 +419,3 @@ prod-StringConstructor/string-constructor-031	#3453	The QT3 XQuery runner does n
 prod-StringConstructor/string-constructor-032	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-033	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-034	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-TypeswitchExpr/typeswitch-union-branch-1	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-1-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-2	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-2-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-both	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-both-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-multi	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-nomatch	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-nomatch-2	#3490	A union of sequence types in a typeswitch case is not implemented.
