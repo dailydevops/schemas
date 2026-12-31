@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Casting.Derived;
+using NetEvolve.Schemas.XPath.Casting.Other;
 using NetEvolve.Schemas.XPath.Casting.Temporal;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Types;
@@ -157,12 +158,18 @@ internal sealed class CastingTable
             return status;
         }
 
-        // XPath 4.0 follows XSD 1.1: +INF is a float and a double (#3420), and a name may have the characters of the fifth edition of XML 1.0 (#3515).
-        var nameStatus = DerivedRegistration.ConvertXsd11Name(in source, target, out var name);
-        if (nameStatus != CastStatus.NotAllowed)
+        // XPath 4.0 follows XSD 1.1: +INF is a float and a double (#3420), the types derived from xs:string and xs:anyURI take the characters of XML 1.1 and
+        // the name characters of the fifth edition of XML 1.0 (#3470, #3515).
+        var stringStatus = DerivedRegistration.ConvertXsd11String(in source, target, out var text);
+        if (stringStatus == CastStatus.NotAllowed && target == XdmTypeId.AnyUri)
         {
-            result = name;
-            return nameStatus == CastStatus.Ok ? CastStatus.Ok : status;
+            stringStatus = OtherConversions.ToAnyUriXsd11(in source, out text);
+        }
+
+        if (stringStatus != CastStatus.NotAllowed)
+        {
+            result = text;
+            return stringStatus == CastStatus.Ok ? CastStatus.Ok : status;
         }
 
         return PrimitiveConversions.ParseXsd11Floating(in source, target, status, out result);

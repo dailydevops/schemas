@@ -151,22 +151,34 @@ internal static class DerivedRegistration
         }
     }
 
-    // The types derived from xs:string whose lexical space depends on the name characters of XML: the fifth edition of XML 1.0 applies to them in XPath 4.0.
-    private static readonly string[] NameTypeNames = ["Name", "NCName", "ID", "IDREF", "ENTITY", "NMTOKEN"];
+    // The types derived from xs:string whose lexical space follows the characters of XML: XPath 4.0 applies XSD 1.1 to them, which takes the
+    // name characters of the fifth edition of XML 1.0 and the characters of XML 1.1 (#3515, #3470).
+    private static readonly string[] Xsd11StringNames =
+    [
+        "normalizedString",
+        "token",
+        "language",
+        "Name",
+        "NCName",
+        "ID",
+        "IDREF",
+        "ENTITY",
+        "NMTOKEN",
+    ];
 
-    private static readonly Lazy<Dictionary<int, DerivedStringType>> Xsd11NameTypes = new(CreateXsd11NameTypes);
+    private static readonly Lazy<Dictionary<int, DerivedStringType>> Xsd11StringTypes = new(CreateXsd11StringTypes);
 
     /// <summary>
-    /// Converts a value to a name type by the rules of XSD 1.1, which use the name characters of the fifth edition of XML 1.0. XPath 4.0 retries
-    /// a cast to a name type that failed under XSD 1.0 with it, so a name of the fifth edition is accepted and every name of the older rules stays one (#3515).
+    /// Converts a value to a type derived from <c>xs:string</c> by the rules of XSD 1.1, which use the name characters of the fifth edition of XML 1.0
+    /// and the characters of XML 1.1. XPath 4.0 retries a cast that failed under XSD 1.0 with it, so every value of the older rules stays valid (#3515, #3470).
     /// </summary>
     /// <param name="source">The source value, an item of one of the primitive types.</param>
     /// <param name="target">The target type.</param>
     /// <param name="result">The result, <see langword="default"/> unless the status is <see cref="CastStatus.Ok"/>.</param>
-    /// <returns><see cref="CastStatus.NotAllowed"/> when <paramref name="target"/> is not a name type, otherwise the status of the conversion.</returns>
-    internal static CastStatus ConvertXsd11Name(in XdmItem source, XdmTypeId target, out XdmItem result)
+    /// <returns><see cref="CastStatus.NotAllowed"/> when <paramref name="target"/> is not such a type, otherwise the status of the conversion.</returns>
+    internal static CastStatus ConvertXsd11String(in XdmItem source, XdmTypeId target, out XdmItem result)
     {
-        if (Xsd11NameTypes.Value.TryGetValue(target.Value, out var type))
+        if (Xsd11StringTypes.Value.TryGetValue(target.Value, out var type))
         {
             return type.Convert(in source, out result);
         }
@@ -175,19 +187,22 @@ internal static class DerivedRegistration
         return CastStatus.NotAllowed;
     }
 
-    /// <summary>Determines whether a type is one of the name types whose lexical space follows the name characters of XML (<see cref="ConvertXsd11Name"/>).</summary>
+    /// <summary>Determines whether a type is one of the string types that <see cref="ConvertXsd11String"/> retries.</summary>
     /// <param name="type">The type.</param>
-    /// <returns><see langword="true"/> for <c>xs:Name</c>, <c>xs:NCName</c>, <c>xs:ID</c>, <c>xs:IDREF</c>, <c>xs:ENTITY</c>, and <c>xs:NMTOKEN</c>.</returns>
-    internal static bool IsNameType(XdmTypeId type) => Xsd11NameTypes.Value.ContainsKey(type.Value);
+    /// <returns><see langword="true"/> for the types derived from <c>xs:string</c> except <c>xs:string</c> itself.</returns>
+    internal static bool IsXsd11StringType(XdmTypeId type) => Xsd11StringTypes.Value.ContainsKey(type.Value);
 
-    private static Dictionary<int, DerivedStringType> CreateXsd11NameTypes()
+    private static Dictionary<int, DerivedStringType> CreateXsd11StringTypes()
     {
         var registry = BuiltInDatatypes.For(XsdVersion.V11);
-        var types = new Dictionary<int, DerivedStringType>(NameTypeNames.Length);
-        for (var i = 0; i < NameTypeNames.Length; i++)
+        var types = new Dictionary<int, DerivedStringType>(Xsd11StringNames.Length);
+        for (var i = 0; i < Xsd11StringNames.Length; i++)
         {
-            var id = XdmTypes.Get(NameTypeNames[i]);
-            types.Add(id.Value, new DerivedStringType(id, (AtomicDescriptor<XsdString>)registry.Get(NameTypeNames[i])));
+            var id = XdmTypes.Get(Xsd11StringNames[i]);
+            types.Add(
+                id.Value,
+                new DerivedStringType(id, (AtomicDescriptor<XsdString>)registry.Get(Xsd11StringNames[i]))
+            );
         }
 
         return types;

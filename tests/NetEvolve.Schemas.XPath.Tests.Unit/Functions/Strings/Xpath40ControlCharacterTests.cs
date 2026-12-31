@@ -59,9 +59,32 @@ public class Xpath40ControlCharacterTests
         "matches(codepoints-to-string(8), '^[' || codepoints-to-string(1) || '-' || codepoints-to-string(8) || ']$')",
         "true"
     )]
+    [Arguments("parse-json('\"\\u0001\"') ! string-to-codepoints(.)", "1")]
     [Arguments("normalize-space(codepoints-to-string((1, 32, 32, 2)))", "\u0001 \u0002")]
     public async Task ControlCharacter_IsHandledByTheStringFunctions(string expression, string expected) =>
         await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("string-to-codepoints(string(xs:token(char(11) || 'a')))", "11,97")]
+    [Arguments("string-to-codepoints(string(xs:normalizedString(char(11) || 'a')))", "11,97")]
+    [Arguments("string-to-codepoints(string(xs:anyURI(char(11) || 'a')))", "11,97")]
+    [Arguments("(char(11) || 'a') castable as xs:token", "true")]
+    [Arguments("(char(11) || 'a') castable as xs:NMTOKEN", "false")]
+    [Arguments("(char(11) || 'a') castable as xs:NCName", "false")]
+    [Arguments("xs:untypedAtomic(char(11) || '1') castable as xs:integer", "false")]
+    public async Task ControlCharacter_IsAValueOfTheStringTypesInXPath40(string expression, string expected) =>
+        await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("(codepoints-to-string(11) || 'a') castable as xs:token")]
+    [Arguments("(codepoints-to-string(1) || 'a') castable as xs:normalizedString")]
+    public async Task StringTypeCast_BeforeXPath40_IsFOCH0001(string expression)
+    {
+        foreach (var version in new[] { XPathVersion.V30, XPathVersion.V31 })
+        {
+            await Assert.That(MapFixture.Code(expression, version)).IsEqualTo("FOCH0001");
+        }
+    }
 
     // The string values of the items, joined by a comma: the fixture describes a string as "string:" and its value.
     private static string Run(string expression) =>
