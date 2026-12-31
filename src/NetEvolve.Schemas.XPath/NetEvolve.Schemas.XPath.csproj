@@ -19,6 +19,10 @@
     <EmbeddedResource Include="Collations/Uca/Ducet.bin" LogicalName="NetEvolve.Schemas.XPath.Collations.Uca.Ducet.bin" />
     <EmbeddedResource Include="Collations/Uca/Nfd.bin" LogicalName="NetEvolve.Schemas.XPath.Collations.Uca.Nfd.bin" />
   </ItemGroup>
+  <!-- The schema for the XML representation of JSON: the validate option of fn:json-to-xml (#3485). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Functions/Json/schema-for-json.xsd" LogicalName="NetEvolve.Schemas.XPath.Functions.Json.schema-for-json.xsd" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../NetEvolve.Schemas.Xml/NetEvolve.Schemas.Xml.csproj" />
   </ItemGroup>

@@ -368,6 +368,12 @@ internal sealed class ValidationCore : IValidationCore
             var builder = new XmlTreeBuilder(inner.Names, node.DocumentUriString);
             try
             {
+                // The base URI of a document (for example the static base URI of a tree that a function built) belongs to the copy as well.
+                if (node.Kind == XmlNodeKind.Document)
+                {
+                    builder.BaseUriString = node.BaseUriString;
+                }
+
                 var isElement = node.Kind == XmlNodeKind.Element;
                 var sink = new TreeRunSink(
                     inner,

@@ -24,6 +24,26 @@ internal sealed class ValidatedTreeAnnotationSource : IXdmTypeAnnotationSource, 
     internal static void Register(XPathValidatedDocument validated) =>
         _ = Trees.GetValue(validated.Document, _ => new TypedDocumentAnnotationSource(validated.Types));
 
+    /// <summary>Gets the typed document that was registered for the tree of a node.</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="document">The typed document of the tree.</param>
+    /// <returns><see langword="true"/> when the tree of the node is a validated tree.</returns>
+    internal static bool TryGetTypedDocument(in XPathNode node, out IXPathTypedDocument? document)
+    {
+        if (
+            node.Tree is { } tree
+            && Trees.TryGetValue(tree, out var source)
+            && source is TypedDocumentAnnotationSource typed
+        )
+        {
+            document = typed.Document;
+            return true;
+        }
+
+        document = null;
+        return false;
+    }
+
     /// <inheritdoc />
     public XdmTypeId GetTypeAnnotation(in XPathNode node) => SourceOf(in node).GetTypeAnnotation(in node);
 
