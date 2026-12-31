@@ -138,6 +138,9 @@ public class JNodeFunctionTests
     // The context item is absent.
     [Arguments("jkey()", "XPDY0002")]
     [Arguments("jvalue()", "XPDY0002")]
+    // A context value of several items is no argument.
+    [Arguments("(1, 2) -> jkey()", "XPTY0004")]
+    [Arguments("(1, 2) -> jvalue()", "XPTY0004")]
     public async Task Evaluate_RaisesTheError(string query, string code, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
