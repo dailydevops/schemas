@@ -75,7 +75,7 @@ internal static class Xpath4ArrayBodies
         {
             call[0] = array[i];
             call[1] = XdmSequence.Create(XdmItem.FromInteger(i + 1));
-            if (Callbacks.Truth(Callbacks.Call(test, invocation.Context, call)))
+            if (Callbacks.Truth(Callbacks.Call(test, invocation.Context, call), invocation.Context))
             {
                 kept.Add(array[i]);
             }
@@ -198,7 +198,7 @@ internal static class Xpath4ArrayBodies
         {
             call[0] = array[i];
             call[1] = XdmSequence.Create(XdmItem.FromInteger(i + 1));
-            if (Callbacks.Truth(Callbacks.Call(predicate, invocation.Context, call)))
+            if (Callbacks.Truth(Callbacks.Call(predicate, invocation.Context, call), invocation.Context))
             {
                 positions.Add(XdmItem.FromInteger(i + 1));
             }
@@ -549,13 +549,13 @@ internal static class Xpath4ArrayBodies
     private static XPathEvaluationStatus ReturnArray(ref XPathFunctionCall invocation, XdmArray result) =>
         Return(ref invocation, XdmSequence.Create(result.ToItem()));
 
+    // A JNode is replaced by its value before the type check (XPath 4.0, Coercion Rules).
     private static XdmArray ArrayOf(in XdmItem item) =>
-        XdmArray.TryGet(item, out var array) ? array! : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        item.TryGetJNode(out var jnode) && jnode.Value.Count == 1 ? ArrayOf(jnode.Value[0])
+        : XdmArray.TryGet(item, out var array) ? array!
+        : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 
-    private static XdmArray ArrayAt(ReadOnlySpan<XdmSequence> arguments, int index) =>
-        XdmArray.TryGet(arguments[index][0], out var array)
-            ? array!
-            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    private static XdmArray ArrayAt(ReadOnlySpan<XdmSequence> arguments, int index) => ArrayOf(arguments[index][0]);
 
     // Compares in the reverse direction, so a descending order keeps equal members in their input order under a stable sort.
     private sealed class ReversedComparer(IComparer<int> inner) : IComparer<int>

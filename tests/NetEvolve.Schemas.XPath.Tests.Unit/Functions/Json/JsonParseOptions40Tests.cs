@@ -114,7 +114,7 @@ public class JsonParseOptions40Tests
             )
             .IsEqualTo("%|\\\\");
         await Assert.That(V40("parse-json('\"\\u0007\"', map { 'escape': true() })")).IsEqualTo("\\u0007");
-        await Assert.That(V31("parse-json('\"\\u0025\"', map { 'escape': true() })")).IsEqualTo("\\u0025");
+        await Assert.That(V31("parse-json('\"\\u0025\"', map { 'escape': true() })")).IsEqualTo("%");
     }
 
     [Test]
@@ -143,7 +143,7 @@ public class JsonParseOptions40Tests
             .That(V40("parse-json('\"a\\u0000c\"', map { 'fallback': function($s) { 'INVALID' } })"))
             .IsEqualTo("aINVALIDc");
         await Assert.That(V40("parse-json('\"\\u0001\"') => string-to-codepoints()")).IsEqualTo("1");
-        await Assert.That(V31("parse-json('\"\\uFFFF\"') => string-to-codepoints()")).IsEqualTo("65535");
+        await Assert.That(V31("parse-json('\"\\uFFFF\"') => string-to-codepoints()")).IsEqualTo("65533");
     }
 
     [Test]

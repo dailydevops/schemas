@@ -53,8 +53,8 @@ public class XPath40PipelineStepTests
     [Test]
     [Arguments("(1, 2) -> @id")]
     [Arguments("(/r/e/@id, 1) -> ..")]
-    public async Task Evaluate_AxisStepOverASequenceWithAnAtomicValue_RaisesXPTY0020(string expression) =>
-        await Assert.That(Run(expression)).IsEqualTo("error:XPTY0020");
+    public async Task Evaluate_AxisStepOverASequenceWithAnAtomicValue_RaisesXPTY0004(string expression) =>
+        await Assert.That(Run(expression)).IsEqualTo("error:XPTY0004");
 
     [Test]
     public async Task Evaluate_AxisStepOverASequence_ThenTheOuterFocusIsRestored() =>

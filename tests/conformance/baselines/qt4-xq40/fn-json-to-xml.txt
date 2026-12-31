@@ -1,5 +1,3 @@
-fn-json-to-xml/fn-json-to-xml-709
-fn-json-to-xml/fn-json-to-xml-737
 fn-json-to-xml/json-to-xml-015
 fn-json-to-xml/json-to-xml-018
 fn-json-to-xml/json-to-xml-019

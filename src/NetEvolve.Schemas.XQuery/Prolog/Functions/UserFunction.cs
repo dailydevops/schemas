@@ -24,6 +24,7 @@ internal sealed class UserFunction : XPathFunction
     private readonly int _tableArity;
     private readonly ulong _skipped;
     private KeywordParameter[]? _keywordParameters;
+    private IReadOnlyList<FunctionAnnotation> _annotations = FunctionAnnotation.None;
 
     /// <summary>Initializes a new instance of the <see cref="UserFunction"/> class.</summary>
     /// <param name="declaration">The declaration.</param>
@@ -76,6 +77,7 @@ internal sealed class UserFunction : XPathFunction
         _tableArity = arity;
         _skipped = skipped;
         _keywordParameters = origin._keywordParameters;
+        _annotations = origin._annotations;
     }
 
     // The types of the parameters that the call supplies, in order: the base class converts its arguments by position.
@@ -127,6 +129,16 @@ internal sealed class UserFunction : XPathFunction
 
     /// <summary>Gets a value indicating whether the function is <c>%private</c>: a module that imports its module does not see it (XQuery 3.0, section 4.15).</summary>
     public bool IsPrivate { get; internal set; }
+
+    /// <summary>Gets the annotations of the declaration (XQuery 4.0), which a function item of the function keeps.</summary>
+    internal IReadOnlyList<FunctionAnnotation> DeclaredAnnotations
+    {
+        get => _annotations;
+        set => _annotations = value;
+    }
+
+    /// <inheritdoc />
+    internal override IReadOnlyList<FunctionAnnotation> Annotations => _annotations;
 
     /// <summary>Gets the expanded names of the parameters.</summary>
     public XPathQName[] ParameterNames => _parameterNames;

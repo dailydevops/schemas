@@ -21,8 +21,6 @@ app-spec-examples/fo-test-fn-id-001
 app-spec-examples/fo-test-fn-id-002
 app-spec-examples/fo-test-fn-idref-001
 app-spec-examples/fo-test-fn-idref-002
-app-spec-examples/fo-test-fn-json-to-xml-004
-app-spec-examples/fo-test-fn-parse-json-004
 app-spec-examples/fo-test-fn-starts-with-004
 app-spec-examples/fo-test-fn-starts-with-005
 app-spec-examples/fo-test-fn-starts-with-006

@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
 using System.Numerics;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
@@ -45,6 +46,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
     private readonly ExecutableNode _right;
     private readonly ComparisonOperatorTable _table;
     private readonly XPathCollation? _collation;
+    private readonly INamespaceContext? _namespaces;
 
     /// <summary>Initializes a new instance of the <see cref="GeneralComparisonNode"/> class.</summary>
     /// <param name="operator">The operator, one of =, !=, &lt;, &lt;=, &gt;, and &gt;=.</param>
@@ -52,6 +54,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
     /// <param name="right">The right operand.</param>
     /// <param name="table">The operator table; entries added to it later are seen.</param>
     /// <param name="collation">The default collation of the static context for strings, <see langword="null"/> for the codepoint collation.</param>
+    /// <param name="namespaces">The namespaces of the static context that resolve the prefix of an <c>xs:untypedAtomic</c> value compared with an <c>xs:QName</c> (XPath 3.0 and later); <see langword="null"/> when that comparison is a type error.</param>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="operator"/> is not a general comparison operator.</exception>
     public GeneralComparisonNode(
@@ -59,7 +62,8 @@ internal sealed class GeneralComparisonNode : ExecutableNode
         ExecutableNode left,
         ExecutableNode right,
         ComparisonOperatorTable table,
-        XPathCollation? collation = null
+        XPathCollation? collation = null,
+        INamespaceContext? namespaces = null
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(
@@ -81,6 +85,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
         _right = right;
         _table = table;
         _collation = collation;
+        _namespaces = namespaces;
     }
 
     /// <summary>Gets the relation.</summary>
@@ -317,7 +322,13 @@ internal sealed class GeneralComparisonNode : ExecutableNode
 
     private bool Holds(XdmItem left, XdmItem right, XPathEvaluationContext context)
     {
-        ComparisonOperands.CastUntypedAtomic(ref left, ref right, context.UnboundedTemporal, context.Xsd11Floating);
+        ComparisonOperands.CastUntypedAtomic(
+            ref left,
+            ref right,
+            context.UnboundedTemporal,
+            context.Xsd11Floating,
+            _namespaces
+        );
 
         if (_collation is not null && TextComparison.TryCompare(_collation, _relation, left, right, out var holds))
         {

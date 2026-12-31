@@ -206,16 +206,26 @@ public sealed class XPathStaticContext
 
     /// <summary>
     /// Gets the namespace of an unprefixed function name for a call with an arity. Under XPath 4.0 a function in no namespace that
-    /// the host registered with that name and arity comes first; otherwise the name is in <see cref="DefaultFunctionNamespace"/>
+    /// the host registered with that name and arity comes first, while the default function namespace is the initial one; otherwise the name is in <see cref="DefaultFunctionNamespace"/>
     /// (XSLT 4.0 draft, "Function Name and Arity").
     /// </summary>
     /// <param name="localName">The local name.</param>
     /// <param name="arity">The number of arguments.</param>
     /// <returns>The empty string for a no-namespace function of the host, otherwise the default function namespace.</returns>
     internal string UnprefixedFunctionNamespace(string localName, int arity) =>
-        Version == XPathVersion.V40 && TryResolveFunction(new XPathQName(string.Empty, localName), arity, out _)
+        Version == XPathVersion.V40
+        && HasInitialDefaultFunctionNamespace
+        && TryResolveFunction(new XPathQName(string.Empty, localName), arity, out _)
             ? string.Empty
             : DefaultFunctionNamespace;
+
+    /// <summary>
+    /// Gets a value indicating whether the default function namespace is the function namespace, its initial value. Under XPath 4.0 only then
+    /// does a function in no namespace take precedence over a function of the default function namespace; a declared default function namespace
+    /// is the only namespace of an unprefixed name.
+    /// </summary>
+    internal bool HasInitialDefaultFunctionNamespace =>
+        string.Equals(DefaultFunctionNamespace, FunctionNamespace, StringComparison.Ordinal);
 
     internal bool TryResolveFunction(XPathQName name, int arity, out XPathHostFunction? function)
     {

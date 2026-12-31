@@ -8,6 +8,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Functions.Arrays;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -25,6 +26,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal static class HigherOrderBodies
 {
     private static readonly SourceSpan NoLocation = new(-1, 0);
+
+    private static readonly XPathParameterType OneBoolean = new(XPathItemType.Boolean, Occurrence.ExactlyOne);
 
     /// <summary><c>fn:for-each</c>: the concatenation of the results of a function over the items.</summary>
     /// <exception cref="XPathException">The action is no function item of arity one (XPTY0004), or the result is too large.</exception>
@@ -66,7 +69,17 @@ internal static class HigherOrderBodies
             {
                 call[0] = XdmSequence.Create(input[i]);
                 var verdict = Call(test, invocation.Context, call);
-                if (verdict.Count != 1 || !verdict[0].TryGetBoolean(out var keep))
+
+                // The result of the callback is coerced to xs:boolean (the function conversion rules): a node or an array is atomized and an
+                // xs:untypedAtomic value is cast, so an inline function without a declared result type may return an element.
+                var converted = FunctionConversion.Convert(
+                    in verdict,
+                    OneBoolean,
+                    invocation.Context.Annotations,
+                    invocation.Context.Limits,
+                    invocation.Context
+                );
+                if (converted.Count != 1 || !converted[0].TryGetBoolean(out var keep))
                 {
                     throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
                 }

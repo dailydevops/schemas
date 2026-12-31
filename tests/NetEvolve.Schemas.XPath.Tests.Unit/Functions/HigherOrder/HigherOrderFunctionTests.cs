@@ -43,6 +43,35 @@ public class HigherOrderFunctionTests
     }
 
     [Test]
+    [Arguments("filter(1 to 4, function($x) { xs:untypedAtomic(string($x mod 2)) })", "integer:1, integer:3")]
+    [Arguments("filter(1 to 3, function($x) { xs:untypedAtomic('true') })", "integer:1, integer:2, integer:3")]
+    [Arguments("filter(1 to 3, function($x) { [xs:untypedAtomic('false')] })", "()")]
+    public async Task Filter_AnUntypedResultOfTheCallback_IsCastToBoolean(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(expression)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("filter(1 to 3, function($x) { xs:untypedAtomic('maybe') })", "FORG0001")]
+    [Arguments("filter(1 to 3, function($x) { (xs:untypedAtomic('true'), xs:untypedAtomic('false')) })", "XPTY0004")]
+    public async Task Filter_AnUntypedResultThatIsNoBooleanOrNotASingleValue_RaisesAnError(
+        string expression,
+        string code,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Diagnose(expression).QName.LocalName).IsEqualTo(code);
+    }
+
+    [Test]
     [Arguments("filter(1 to 3, function($x) { 1 })")]
     [Arguments("filter(1 to 3, function($x) { () })")]
     [Arguments("filter(1 to 3, function($x) { (true(), false()) })")]

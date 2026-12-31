@@ -15,8 +15,12 @@ the engine, the suite helper, and the baseline writer take the level as a parame
 
 ## Baselines and rate
 
-- `tests/conformance/baselines/qt4-xq40/<test set>.txt` lists the failing XQuery 4.0 cases, one file per test set with an included case (empty when all pass), with no links file. The 4.0 slices of #49 shrink it.
+- `tests/conformance/baselines/qt4-xq40/<test set>.txt` lists the failing XQuery 4.0 cases, one file per test set with an included case (empty when all pass). The 4.0 slices of #49 shrink it.
   A case shared with a lower level is recorded in each baseline directory, because the levels run it with different grammars.
 - Regenerate it with the explicit test `Qt4Xq40BaselineRegenerationTests.Baseline_RegenerateXQuery40`, which uses the baseline writer.
+- `known-failure-links.tsv` links every entry to the open issue that fixes it (case id, `#issue`, reason, tab separated), and `known-open-issues.lst` lists those issue numbers; a test
+  (`Qt3Xq10LinkTests`, level 4.0) fails when an entry has no link, when a link names an issue outside the list, and when a line of the links file has no baseline entry. The test needs no network.
+  The baseline writer keeps the link of every case that still fails and drops the link of a case that passes now; a new failure has no link, so the writer throws until the line is added by hand.
+  A slice that makes cases pass removes their ids from the baseline files and their lines from the links file.
 - `Qt4Xq40ConformanceTests` (explicit, category `Conformance`) runs one test per test set and fails on a regression and on an unexpected pass. It adds the row
   `NetEvolve.Schemas.XQuery XQuery 4.0` to the job summary, the rate line of XQuery 4.0.
