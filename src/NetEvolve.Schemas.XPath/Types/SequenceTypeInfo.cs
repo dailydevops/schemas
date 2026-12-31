@@ -141,6 +141,14 @@ internal sealed partial class SequenceTypeInfo
             item = parenthesized.Inner;
         }
 
+        // XPath 4.0: xs:error has no value, so xs:error? and xs:error* are empty-sequence(), and xs:error and xs:error+ have no value at all.
+        if (ItemTypeMatcher.IsErrorType(item, context))
+        {
+            return syntax.Occurrence is Occurrence.ZeroOrOne or Occurrence.ZeroOrMore
+                ? new(ItemKind.Any, default, null, null, Occurrence.ZeroOrOne, emptySequence: true, conversion)
+                : new(ItemKind.Never, default, null, null, syntax.Occurrence, false, conversion);
+        }
+
         item = NamedItemTypes.Expand(item, context, out context)!;
 
         if (LabeledRecordTypes.TryResolve(item, context, out var labeled))
@@ -312,6 +320,9 @@ internal sealed partial class SequenceTypeInfo
 
         switch (_kind)
         {
+            case ItemKind.Never:
+                // No value belongs to the type, so it is a subtype of every type.
+                return true;
             case ItemKind.Atomic:
                 return other._kind switch
                 {
@@ -510,6 +521,7 @@ internal sealed partial class SequenceTypeInfo
         Labeled = 7,
         AnyRecord = 8,
         JNode = 9,
+        Never = 10,
     }
 
     private const string XNodeKey = "xnode()";

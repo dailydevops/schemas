@@ -91,6 +91,8 @@ internal readonly struct ItemTypeMatcher
                 return new(ItemTypeKind.AnyItem, default, default);
             case AtomicType atomic when IsNumericName(atomic.Name, context):
                 return new(ItemTypeKind.Numeric, default, default);
+            case AtomicType atomic when IsErrorName(atomic.Name, context):
+                return new(ItemTypeKind.Never, default, default);
             case AtomicType atomic
                 when TryResolveStructured(atomic.Name, context, CastingCatalog.Default.Table, out var structured):
                 return new(ItemTypeKind.AtomicSet, default, default, structured!.LeafTypes);
@@ -184,6 +186,8 @@ internal readonly struct ItemTypeMatcher
         {
             case ItemTypeKind.AnyItem:
                 return true;
+            case ItemTypeKind.Never:
+                return false;
             case ItemTypeKind.Atomic:
                 return !item.IsGNode && item.Kind != XdmItemKind.Function && XdmTypes.IsDerivedFrom(item.TypeId, _type);
             case ItemTypeKind.AtomicSet:
@@ -687,6 +691,31 @@ internal readonly struct ItemTypeMatcher
             : throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
     }
 
+    /// <summary>Tells whether an item type is <c>xs:error</c> (XPath 4.0), which has no value: no item matches it.</summary>
+    /// <param name="itemType">The syntax of the item type; parentheses around it are looked through.</param>
+    /// <param name="context">The static context that resolves prefixes and the default namespace.</param>
+    /// <returns><see langword="true"/> for the name <c>xs:error</c> under XPath 4.0; before it the name is not a type.</returns>
+    /// <exception cref="XPathException">The prefix of the name is not bound (XPST0081).</exception>
+    internal static bool IsErrorType(ItemType? itemType, XPathStaticContext context)
+    {
+        while (itemType is ParenthesizedItemType parenthesized)
+        {
+            itemType = parenthesized.Inner;
+        }
+
+        return itemType is AtomicType atomic && IsErrorName(atomic.Name, context);
+    }
+
+    /// <summary>Tells whether a name is <c>xs:error</c> under XPath 4.0.</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="context">The static context that resolves prefixes and the default namespace.</param>
+    /// <returns><see langword="true"/> when the version is XPath 4.0 and the name expands to <c>xs:error</c>.</returns>
+    /// <exception cref="XPathException">The prefix of the name is not bound (XPST0081).</exception>
+    internal static bool IsErrorName(QualifiedName name, XPathStaticContext context) =>
+        context.Version >= XPathVersion.V40
+        && string.Equals(name.LocalName, "error", StringComparison.Ordinal)
+        && string.Equals(ExpandTypeNamespace(name, context), XdmTypes.SchemaNamespace, StringComparison.Ordinal);
+
     // xs:numeric is a predefined union type of XPath 3.1 (2.5.1); before that it is not an in-scope type.
     private static bool IsNumericName(QualifiedName name, XPathStaticContext context) =>
         context.Version >= XPathVersion.V31
@@ -768,5 +797,6 @@ internal readonly struct ItemTypeMatcher
         Enumeration = 14,
         AnyGNode = 16,
         JNode = 17,
+        Never = 18,
     }
 }
