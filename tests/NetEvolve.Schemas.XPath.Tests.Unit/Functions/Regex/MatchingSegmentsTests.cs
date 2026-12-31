@@ -53,9 +53,13 @@ public class MatchingSegmentsTests
     }
 
     [Test]
-    // The empty input and the empty sequence have no segments.
+    // The empty input and the empty sequence are the empty string: a pattern that needs a character has no match in it, and one that does not need one matches once.
     [Arguments("count(matching-segments('', 'abc'))", "0")]
     [Arguments("count(matching-segments((), 'abc'))", "0")]
+    [Arguments("matching-segments('', 'b?') ! ?position", "1")]
+    [Arguments("matching-segments((), 'b?') ! ?position", "1")]
+    [Arguments("matching-segments('', 'b?') ! ?substring", "")]
+    [Arguments("matching-segments('', 'b?') ! map:size(?groups)", "0")]
     [Arguments("count(matching-segments('banana', 'custard'))", "0")]
     // The substrings and positions of the matches; the parts between the matches are not returned.
     [Arguments("matching-segments('banana', 'a') ! ?substring", "a|a|a")]
@@ -143,7 +147,7 @@ public class MatchingSegmentsTests
     [Arguments("matching-segments('abc', '') ! ?substring", "|||")]
     [Arguments("count(matching-segments('abc', 'a|b|c?'))", "4")]
     [Arguments("matching-segments('abc', 'a|b|c?') ! ?substring", "a|b|c|")]
-    [Arguments("count(matching-segments('', ''))", "0")]
+    [Arguments("count(matching-segments('', ''))", "1")]
     [Arguments("matching-segments('abc', 'x*') ! ?position", "1|2|3|4")]
     public async Task ZeroLengthMatches_AreSegmentsToo(
         string query,
@@ -213,6 +217,15 @@ public class MatchingSegmentsTests
     [Arguments("matching-segments('a', 'a') instance of map(*)", "true")]
     [Arguments("matching-segments('aa', 'a') instance of map(*)+", "true")]
     [Arguments("matching-segments('a', 'b') instance of empty-sequence()", "true")]
+    // The records are labeled: a match is an fn:matching-segment-record, and each captured group an fn:captured-group-record.
+    [Arguments("matching-segments('banana', '(b)(x?)') instance of fn:matching-segment-record", "true")]
+    [Arguments(
+        "matching-segments('banana', '(b)(x?)')?groups instance of map(xs:integer, fn:captured-group-record)+",
+        "true"
+    )]
+    [Arguments("matching-segments('banana', '(b)(x?)')?groups?1 instance of fn:captured-group-record", "true")]
+    [Arguments("matching-segments('banana', '(b)(x?)')?groups?2 instance of fn:captured-group-record", "true")]
+    [Arguments("matching-segments('banana', 'n') instance of fn:matching-segment-record+", "true")]
     [Arguments("matching-segments('a', '(a)')?groups instance of map(xs:integer, map(*))", "true")]
     // The named function reference and the keyword arguments.
     [Arguments("function-arity(matching-segments#2)", "2")]

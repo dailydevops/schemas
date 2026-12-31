@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Maps;
 /// <summary>
 /// The XPath 4.0 regular expression syntax of <c>fn:analyze-string</c> (Functions and Operators 4.0, qt4cg/qtspecs commit f0c99407): the
 /// word boundaries <c>\b</c> and <c>\B</c>, the lookahead and lookbehind assertions, and the empty sequence for <c>$flags</c>. XPath 3.0
-/// and 3.1 keep the dialect without them, and a pattern that matches the zero-length string stays FORX0003 in every version. The
+/// and 3.1 keep the dialect without them, and a pattern that matches the zero-length string is FORX0003 before XPath 4.0. The
 /// segments are rendered as <c>kind:text</c> pairs.
 /// </summary>
 public class Xpath40AnalyzeStringRegexTests
@@ -77,8 +77,8 @@ public class Xpath40AnalyzeStringRegexTests
     [Arguments("analyze-string('a b', '\\b')")]
     [Arguments("analyze-string('ab', '(?=a)')")]
     [Arguments("analyze-string('', '\\B')")]
-    public async Task ZeroLengthMatch_IsFORX0003_AlsoUnderXPath40(string expression) =>
-        await Assert.That(MapFixture.Code(expression, XPathVersion.V40)).IsEqualTo("FORX0003");
+    public async Task ZeroLengthMatch_UnderXPath40_IsNotAnError(string expression) =>
+        await Assert.That(MapFixture.Code(expression, XPathVersion.V40)).IsEqualTo(string.Empty);
 
     [Test]
     public async Task RegexRecord_AnalyzeString_FollowsTheXPath40Syntax() =>
