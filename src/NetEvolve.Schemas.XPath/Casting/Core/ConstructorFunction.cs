@@ -83,7 +83,7 @@ internal sealed class ConstructorFunction : XPathFunction
                 this,
                 CastingLowerings.NamespacesFor(argument, statics, _table, _user?.BuiltIn ?? _target)
             )
-            : Unbounded(statics);
+            : Rebound(statics);
     }
 
     /// <summary>Binds the function to the static context of a function item, a named reference or <c>fn:function-lookup</c>.</summary>
@@ -99,14 +99,24 @@ internal sealed class ConstructorFunction : XPathFunction
 
         return _table.IsNamespaceSensitive(_user?.BuiltIn ?? _target)
             ? new ConstructorFunction(this, new StaticNamespaceContext(statics))
-            : Unbounded(statics);
+            : Rebound(statics);
     }
 
-    // A user-defined type keeps its own table, so it stays within the cap.
-    private ConstructorFunction Unbounded(XPathStaticContext statics) =>
-        statics.UnboundedTemporal && !_numeric && _user is null
-            ? new ConstructorFunction(Name, _target, _table.Unbounded)
-            : this;
+    // A user-defined type keeps the table of its registration. Another table casts differently only for a temporal target under the
+    // opt-in and for a float or double target (xs:numeric included) under XPath 4.0.
+    private ConstructorFunction Rebound(XPathStaticContext statics)
+    {
+        var floating = _target == XdmTypeId.XsDouble || _target == XdmTypeId.XsFloat;
+        if (_user is not null || !(statics.UnboundedTemporal || (floating && statics.Version == XPathVersion.V40)))
+        {
+            return this;
+        }
+
+        var table = _table.For(statics);
+        var bound = _numeric ? new ConstructorFunction(Name, table) : new ConstructorFunction(Name, _target, table);
+        bound.CopyDeclarationsFrom(this);
+        return bound;
+    }
 
     /// <inheritdoc />
     /// <remarks><c>xs:dateTimeStamp</c> and <c>xs:numeric</c> are types of XPath 3.1 alone, so their constructor functions are too.</remarks>

@@ -2,7 +2,9 @@ namespace NetEvolve.Schemas.XPath.Casting.Core;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Casting.Temporal;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -38,16 +40,41 @@ internal sealed class CastingTable
         }
     }
 
-    /// <summary>Gets the number of rows.</summary>
     private readonly bool _unboundedTemporal;
+    private readonly bool _xsd11Floating;
     private CastingTable? _unbounded;
+    private CastingTable? _xsd11;
 
-    private CastingTable(CastingTable source)
-        : this(source._rows, source._targets) => _unboundedTemporal = true;
+    private CastingTable(CastingTable source, bool unboundedTemporal, bool xsd11Floating)
+        : this(source._rows, source._targets)
+    {
+        _unboundedTemporal = unboundedTemporal;
+        _xsd11Floating = xsd11Floating;
+    }
 
     /// <summary>Gets the table of a static context that opted into the unbounded temporal types.</summary>
-    public CastingTable Unbounded => _unboundedTemporal ? this : _unbounded ??= new CastingTable(this);
+    public CastingTable Unbounded =>
+        _unboundedTemporal ? this : _unbounded ??= new CastingTable(this, true, _xsd11Floating);
 
+    private CastingTable Xsd11Floating =>
+        _xsd11Floating ? this : _xsd11 ??= new CastingTable(this, _unboundedTemporal, true);
+
+    /// <summary>
+    /// Gets the table of a static context: XPath 4.0 follows XSD 1.1, so <c>+INF</c> is a float and a double there (#3420), and a
+    /// context that opted into the unbounded temporal types keeps the values beyond the caps.
+    /// </summary>
+    /// <param name="statics">The static context.</param>
+    /// <returns>The table.</returns>
+    /// <exception cref="System.ArgumentNullException"><paramref name="statics"/> is <see langword="null"/>.</exception>
+    public CastingTable For(XPathStaticContext statics)
+    {
+        ArgumentNullException.ThrowIfNull(statics);
+
+        var table = statics.Version == XPathVersion.V40 ? Xsd11Floating : this;
+        return statics.UnboundedTemporal ? table.Unbounded : table;
+    }
+
+    /// <summary>Gets the number of rows.</summary>
     public int RowCount => _rows.Count;
 
     /// <summary>Gets the target types that have at least one row; a constructor function exists for each.</summary>
@@ -116,11 +143,18 @@ internal sealed class CastingTable
             : Retry(row.Conversion(in typed, out result), in typed, target, ref result);
     }
 
-    // Only an opted-in table retries, and only a cast that ended at a temporal cap: every value within the cap keeps its path.
-    private CastStatus Retry(CastStatus status, in XdmItem source, XdmTypeId target, ref XdmItem result) =>
-        _unboundedTemporal && status is CastStatus.DateTimeOverflow or CastStatus.DurationOverflow
-            ? TemporalConversions.ParseBeyondCap(in source, target, status, out result)
+    // Only a flagged table retries, and only a failed cast: every value within the caps and every other lexical form keeps its path.
+    private CastStatus Retry(CastStatus status, in XdmItem source, XdmTypeId target, ref XdmItem result)
+    {
+        if (_unboundedTemporal && status is CastStatus.DateTimeOverflow or CastStatus.DurationOverflow)
+        {
+            return TemporalConversions.ParseBeyondCap(in source, target, status, out result);
+        }
+
+        return _xsd11Floating && status == CastStatus.InvalidLexical
+            ? PrimitiveConversions.ParseXsd11Floating(in source, target, status, out result)
             : status;
+    }
 
     internal static long Key(XdmTypeId source, XdmTypeId target) => ((long)source.Value << 32) | (uint)target.Value;
 
