@@ -6,6 +6,7 @@ using System.Text;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -25,7 +26,7 @@ internal sealed class XsltEvaluateExecutable : XsltExecutable, IXsltSlotReader, 
     private readonly QueryExpression _xpath;
     private readonly QueryExpression? _contextItem;
     private readonly QueryExpression? _namespaceContext;
-    private readonly string? _declaredType;
+    private readonly XsltSequenceType? _declaredType;
     private readonly bool _trusted;
     private readonly int[] _parameterSlots;
     private readonly QueryExpression[] _parameterValues;
@@ -41,7 +42,7 @@ internal sealed class XsltEvaluateExecutable : XsltExecutable, IXsltSlotReader, 
         QueryExpression xpath,
         QueryExpression? contextItem,
         QueryExpression? namespaceContext,
-        string? declaredType,
+        XsltSequenceType? declaredType,
         bool trusted,
         int[] parameterSlots,
         QueryExpression[] parameterValues,
@@ -64,7 +65,7 @@ internal sealed class XsltEvaluateExecutable : XsltExecutable, IXsltSlotReader, 
         _location = location;
         SlotEnd = variableNames.Length;
 
-        var key = new StringBuilder().Append(id).Append('\u0001').Append(declaredType).Append('\u0001');
+        var key = new StringBuilder().Append(id).Append('\u0001').Append(declaredType?.Text).Append('\u0001');
         foreach (var slot in parameterSlots)
         {
             _ = key.Append(slot).Append('=').Append(variableNames[slot]).Append(';');
@@ -150,7 +151,7 @@ internal sealed class XsltEvaluateExecutable : XsltExecutable, IXsltSlotReader, 
         }
     }
 
-    // The attribute "as" holds one of the atomic types of the variable declarations: the result is exactly one item of that type.
+    // The attribute "as": the result is converted by the coercion rules of the type and checked against it (XTTE3090).
     private QueryStatus TryEvaluateTyped(
         XsltFrame frame,
         QueryExpression expression,
@@ -158,37 +159,36 @@ internal sealed class XsltEvaluateExecutable : XsltExecutable, IXsltSlotReader, 
         ISequenceSink sink
     )
     {
-        using var items = new ItemBuffer(2);
+        if (!ConstructionOutput.TryNewItems(frame, sink, _location, out var items))
+        {
+            return QueryStatus.Problem;
+        }
+
         if (frame.Run.TryEvaluate(expression, focus, items) == QueryStatus.Problem)
         {
             return QueryStatus.Problem;
         }
 
-        if (items.Count != 1 || items.Overflow || !Satisfies(items.Get(0).Kind, _declaredType!))
+        var value = items.Result;
+        if (!_declaredType!.TryConvert(in value, out value, out var diagnostic, frame.Run))
         {
-            return Fail(
-                frame,
-                $"The result of the expression of xsl:evaluate does not match the type '{_declaredType}'."
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationFailed,
+                    $"The result of the expression of xsl:evaluate does not match the type '{_declaredType.Text}' (XTTE3090): {diagnostic.Message}",
+                    _location,
+                    diagnostic.Code
+                )
             );
         }
 
-        var item = items.Get(0);
-        sink.Item(in item);
+        foreach (var item in value)
+        {
+            sink.Item(in item);
+        }
+
         return QueryStatus.Ok;
     }
-
-    private static bool Satisfies(XdmItemKind kind, string type) =>
-        type switch
-        {
-            "xs:boolean" => kind == XdmItemKind.Boolean,
-            "xs:integer" => kind == XdmItemKind.XsInteger,
-            "xs:double" => kind
-                is XdmItemKind.XsDouble
-                    or XdmItemKind.XsInteger
-                    or XdmItemKind.XsDecimal
-                    or XdmItemKind.XsFloat,
-            _ => kind is XdmItemKind.XsString or XdmItemKind.AnyUri,
-        };
 
     private DynamicCompilation Compile(string text, IReadOnlyList<SchematronNamespace> namespaces)
     {

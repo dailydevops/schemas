@@ -13,16 +13,25 @@ internal sealed class XsltNextIterationExecutable : XsltExecutable, IXsltSlotRea
 {
     private readonly int[] _indexes;
     private readonly QueryExpression[] _values;
+    private readonly XsltSequenceType?[] _types;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
 
-    internal XsltNextIterationExecutable(int[] indexes, QueryExpression[] values, DocumentLocation location)
+    internal XsltNextIterationExecutable(
+        int[] indexes,
+        QueryExpression[] values,
+        XsltSequenceType?[] types,
+        DocumentLocation location
+    )
     {
+        ArgumentNullException.ThrowIfNull(types);
+
         ArgumentNullException.ThrowIfNull(indexes);
         ArgumentNullException.ThrowIfNull(values);
 
         _indexes = indexes;
         _values = values;
+        _types = types;
         _location = location;
         var slots = new SlotSet();
         foreach (var value in values)
@@ -82,7 +91,20 @@ internal sealed class XsltNextIterationExecutable : XsltExecutable, IXsltSlotRea
                 );
             }
 
-            iteration.Values[_indexes[i]] = items.ToSequence();
+            var value = items.ToSequence();
+            if (_types[i] is { } type && !type.TryConvert(in value, out value, out var diagnostic, frame.Run))
+            {
+                return frame.Fail(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.EvaluationFailed,
+                        $"A parameter of xsl:next-iteration does not match the declared type '{type.Text}' (XTTE0590): {diagnostic.Message}",
+                        _location,
+                        diagnostic.Code
+                    )
+                );
+            }
+
+            iteration.Values[_indexes[i]] = value;
         }
 
         foreach (var index in _indexes)

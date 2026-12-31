@@ -207,6 +207,38 @@ public class IterateErrorTests
     }
 
     [Test]
+    public async Task NextIteration_ValueOfAnotherType_IsAProblem()
+    {
+        var harness = new FlowHarness(
+            Iterate(
+                "(1, 2)",
+                10,
+                IterParamTyped("t", "0", "xs:integer", 11),
+                ValueOf("$t", null, 12),
+                NextIteration(13, WithParam("t", "'a'", 14))
+            )
+        );
+
+        await Assert.That(Run(harness)).IsEqualTo("problem");
+    }
+
+    [Test]
+    public async Task NextIteration_SequenceForSingleItemParameter_IsAProblem()
+    {
+        var harness = new FlowHarness(
+            Iterate(
+                "(1, 2)",
+                10,
+                IterParamTyped("t", "0", "xs:integer", 11),
+                ValueOf("$t", null, 12),
+                NextIteration(13, WithParam("t", "(1, 2)", 14))
+            )
+        );
+
+        await Assert.That(Run(harness)).IsEqualTo("problem");
+    }
+
+    [Test]
     public async Task Compile_ParameterWithAnUnsupportedType_IsAnError()
     {
         var harness = new FlowHarness(
