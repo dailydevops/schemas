@@ -1,2 +1,1 @@
 fn-type-of/type-of-206
-fn-type-of/type-of-208

@@ -1,12 +1,14 @@
 namespace NetEvolve.Schemas.XPath.Functions.DateTime;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
 /// The registration file of the date and time group: its module initializer stages <see cref="Register"/> into the default catalog
 /// (#123, AP8, option B), so no shared list names the group. The group holds the component extraction functions, the timezone
-/// adjustment functions, the context functions that read the current date and time, and <c>parse-ietf-date</c>.
+/// adjustment functions, the context functions that read the current date and time, <c>parse-ietf-date</c>, and the functions of XPath 4.0 for durations in seconds,
+/// Unix time, the parts of a date and time, and the length of a month.
 /// </summary>
 /// <remarks>
 /// Limitation: the context functions live in this folder because the work package owns it; the design names a <c>Functions/Context</c> group for them.
@@ -58,6 +60,14 @@ internal static class Registration
         builder.Add(new CivilTimezoneFunction());
         builder.Add(new ParseIetfDateFunction());
 
+        // The functions of XPath 4.0 (#3333): each one is visible in that version only.
+        builder.Add(new SecondsFunction());
+        builder.Add(new DurationToSecondsFunction());
+        builder.Add(new UnixDateTimeFunction());
+        builder.Add(new PartsOfDateTimeFunction());
+        builder.Add(new BuildDateTimeFunction());
+        builder.Add(new DaysInMonthFunction());
+
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("year-from-dateTime", "xs:integer?");
         builder.Declare("month-from-dateTime", "xs:integer?");
@@ -90,5 +100,23 @@ internal static class Registration
         builder.Declare("implicit-timezone", "xs:dayTimeDuration");
         builder.Declare("parse-ietf-date", "xs:dateTime?");
         builder.Declare("civil-timezone", "xs:dayTimeDuration");
+
+        // The signatures of the XPath 4.0 draft (qt4cg/qtspecs f0c99407). The conversion at run time keeps the parameter types of the
+        // functions, which accept more: an xs:duration without months for xs:dayTimeDuration. The parameter of fn:seconds stays undeclared,
+        // because it takes any number (xs:double included), which a declaration of xs:decimal? would reject statically. The record
+        // fn:dateTime-record is declared as map(*), because these declarations bind in an XPath 3.1 context, which has no record types.
+        const string Gregorian =
+            "(xs:dateTime | xs:date | xs:time | xs:gYear | xs:gYearMonth | xs:gMonth | xs:gMonthDay | xs:gDay)";
+        builder.Declare("seconds", "xs:dayTimeDuration?");
+        builder.Declare("duration-to-seconds", "xs:decimal?");
+        builder.DeclareParameter("duration-to-seconds", 0, "xs:dayTimeDuration?", XPathVersionMask.V40);
+        builder.Declare("unix-dateTime", "xs:dateTimeStamp");
+        builder.DeclareParameter("unix-dateTime", 0, "xs:integer?", XPathVersionMask.V40);
+        builder.Declare("parts-of-dateTime", "map(*)?");
+        builder.DeclareParameter("parts-of-dateTime", 0, Gregorian + "?", XPathVersionMask.V40);
+        builder.Declare("build-dateTime", Gregorian + "?");
+        builder.DeclareParameter("build-dateTime", 0, "map(*)?", XPathVersionMask.V40);
+        builder.Declare("days-in-month", "xs:integer?");
+        builder.DeclareParameter("days-in-month", 0, "(xs:dateTime | xs:date | xs:gYearMonth)?", XPathVersionMask.V40);
     }
 }
