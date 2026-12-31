@@ -20,7 +20,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Pessimistic: an expression form without a rule here (function calls, maps, arrays, and so on) has the type
 /// <c>item()*</c> and is not entered. XPTY0004 is raised only where no combination of the operand types can succeed; an operand type
-/// that is not known precisely (<c>item()</c>, <c>xs:anyAtomicType</c>) is accepted. XPTY0019 is raised for a step over an operand that
+/// that is not known precisely (<c>item()</c>, <c>xs:anyAtomicType</c>) is accepted. XPTY0019 (XPTY0004 under XPath 4.0) is raised for a step over an operand that
 /// cannot be a node, XPTY0020 for an axis step or a leading slash whose context item cannot be a node (XPTY0004 for the leading slash under XPath 4.0), and XPST0005 for a path, filter,
 /// conditional, or binding expression whose static type is the empty sequence (the expression <c>()</c> itself is allowed).
 /// </para>

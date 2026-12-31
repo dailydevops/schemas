@@ -1,2 +1,1 @@
 prod-LetClause/let-map-016
-prod-LetClause/xquery30keywords

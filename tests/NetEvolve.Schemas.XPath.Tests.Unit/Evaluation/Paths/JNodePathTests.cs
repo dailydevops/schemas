@@ -321,9 +321,8 @@ public class JNodePathTests
     [Arguments("jtree(" + M + ")/b/jvalue()", "XPDY0002")]
     [Arguments("jtree(" + M + ")/b/data()", "XPDY0002")]
     [Arguments("jtree(" + M + ")/b/(.)/c ! jvalue()", "")]
-    // A step over a value that is neither a node nor a map or an array. The draft renames XPTY0019 and XPTY0020 to XPTY0004 for XPath 4.0; the
-    // rename is a change of its own, so the codes stay as they are.
-    [Arguments("1/a", "XPTY0019")]
+    // A step over a value that is neither a node nor a map or an array: XPath 4.0 raises XPTY0004 for an atomic value before the last step.
+    [Arguments("1/a", "XPTY0004")]
     // A sequence of steps is navigational only when every operand is; with a number among them the whole is a selector, which runs without a focus.
     [Arguments("count(jtree(" + M + ")/(* , 1))", "XPDY0002")]
     public async Task Path_RaisesTheError(string query, string code, CancellationToken cancellationToken)
