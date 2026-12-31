@@ -1,3 +1,2 @@
-prod-NamedRecordTypeDecl/recordTypeDecl-036
 prod-NamedRecordTypeDecl/recordTypeDecl-120
 prod-NamedRecordTypeDecl/recordTypeDecl-126

@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary><c>fn:seconds-from-dateTime</c>: the seconds with their fraction of an <c>xs:dateTime</c> value, read from its local value.</summary>
-internal sealed class SecondsFromDateTimeFunction : DateTimeComponentFunction
+internal sealed class SecondsFromDateTimeFunction : LegacyDateTimeComponentFunction
 {
     /// <summary>Initializes a new instance of the <see cref="SecondsFromDateTimeFunction"/> class.</summary>
     public SecondsFromDateTimeFunction()
