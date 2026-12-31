@@ -25,6 +25,11 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>fn:string</c> of the engine. The expected XML, inline or from the file attribute, is a fragment that is parsed in the wrapper element.
 /// </para>
 /// <para>
+/// The suites indent the expected XML for reading (QT4: line breaks between elements and after the fragment). When the exact
+/// comparison fails, it is repeated without the white-space-only text of the expected XML that holds a line break; the result of the
+/// query is never changed.
+/// </para>
+/// <para>
 /// Limitations: the canonical form of the writer is a documented subset of the W3C form, so a case can fail on a detail the subset does
 /// not cover. With <c>ignore-prefixes</c> both sides are written through <see cref="PrefixlessSink"/>, which ignores prefixes and
 /// namespace declarations alike.
@@ -68,6 +73,13 @@ internal static class AssertXmlChecker
             }
 
             return string.Equals(expected, serialized, StringComparison.Ordinal)
+                || string.Equals(
+                    Serialize(assertion.IgnorePrefixes, sink =>
+                        WriteChildren(expectedTree.Document.FirstChild, new UnindentedSink(sink))
+                    ),
+                    serialized,
+                    StringComparison.Ordinal
+                )
                 ? new(CaseOutcome.Pass)
                 : new(
                     CaseOutcome.Fail,
