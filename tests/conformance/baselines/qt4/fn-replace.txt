@@ -1,6 +1,3 @@
-fn-replace/fn-replace-111
-fn-replace/fn-replace-112
-fn-replace/fn-replace-113
 fn-replace/fn-replace-300
 fn-replace/fn-replace-301
 fn-replace/fn-replace-302
