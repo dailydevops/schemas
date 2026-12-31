@@ -64,6 +64,8 @@ public class XPathSeamTests
         $"{SourceAssemblies.XPath}.Tests.Architecture",
         $"{SourceAssemblies.XPath}.Tests.Unit",
         $"{SourceAssemblies.XPath}.Tests.Integration",
+        // The QT4 XQuery 4.0 run compiles the expressions of its assertions as XPath 4.0 expressions through the host overload of the compiler (#3578).
+        $"{SourceAssemblies.XQuery}.Tests.Integration",
         // The Schematron tests build an xs:integer beyond 64 bits, which no public cast produces yet (#719).
         SourceAssemblies.Schematron + ".Tests.Unit",
         // The benchmarks measure the lexer, the parser, and the compiler separately, which the public API folds into one call (#316).
