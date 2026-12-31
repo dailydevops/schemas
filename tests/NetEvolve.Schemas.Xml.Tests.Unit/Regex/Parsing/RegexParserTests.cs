@@ -25,6 +25,22 @@ public class RegexParserTests
         return tree.GetSet(tree.Nodes[tree.Root].Value);
     }
 
+    // A class whose only member is a set without code points is invalid in the XSD dialect; only the Script property of XPath 4.0
+    // (Katakana_Or_Hiragana has no code points) makes such a member legal (#3504).
+    [Test]
+    [Arguments("[\\P{IsNope}]")]
+    [Arguments("[\\P{IsNope}\\P{IsNope}]")]
+    public async Task Parse_Xsd11_ClassWithOnlyAnEmptySet_IsInvalid(string pattern)
+    {
+        // XSD 1.1 mode: a block name that is not known stands for all characters, so its complement has no code points.
+        var result = RegexParser.Parse(
+            pattern,
+            new RegexSyntax(RegexDialect.Xsd, NameEdition.Xml10FifthEdition, legacyUnicode: false)
+        );
+
+        await Assert.That(result.Error).IsEqualTo(RegexError.InvalidCharacterClass);
+    }
+
     [Test]
     [Arguments("", "E")]
     [Arguments("a", "c61")]

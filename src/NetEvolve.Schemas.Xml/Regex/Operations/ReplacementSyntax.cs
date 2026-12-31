@@ -10,7 +10,10 @@ internal static class ReplacementSyntax
     private const char Dollar = '$';
 
     // A $ must be followed by a digit and a backslash by a backslash or a $.
-    internal static bool IsValid(ReadOnlySpan<char> replacement)
+    internal static bool IsValid(ReadOnlySpan<char> replacement) => IsValid(replacement, null);
+
+    // XPath 4.0 (#3503): a $ may also be followed by <name>, where the name must be that of a named capturing group of the pattern.
+    internal static bool IsValid(ReadOnlySpan<char> replacement, RegexOperations? names)
     {
         for (var i = 0; i < replacement.Length; i++)
         {
@@ -23,9 +26,25 @@ internal static class ReplacementSyntax
 
                 i++;
             }
-            else if (replacement[i] == Dollar && (i + 1 >= replacement.Length || !IsDigit(replacement[i + 1])))
+            else if (replacement[i] == Dollar)
             {
-                return false;
+                if (i + 1 < replacement.Length && IsDigit(replacement[i + 1]))
+                {
+                    continue;
+                }
+
+                if (names is null || i + 1 >= replacement.Length || replacement[i + 1] != '<')
+                {
+                    return false;
+                }
+
+                var close = replacement.Slice(i + 2).IndexOf('>');
+                if (close < 0 || names.GetGroupNumber(replacement.Slice(i + 2, close).ToString()) < 1)
+                {
+                    return false;
+                }
+
+                i += close + 2;
             }
         }
 

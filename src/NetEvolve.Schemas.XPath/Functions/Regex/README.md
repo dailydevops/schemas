@@ -34,6 +34,9 @@ the two.
 | Function replacement  | `fn:replace` takes a function item of arity 0, 1, or 2: it gets the match and a map from the group number to the group text, both `xs:untypedAtomic`; the string value of its result is the replacement |
 | Word boundaries       | `\b` and `\B`, over the word characters `\w` of the dialect (so `_` is not a word character and symbols are)                                |
 | Lookaround            | `(?=...)`, `(?!...)`, `(?<=...)`, `(?<!...)` and the spellings `(*positive_lookahead:...)`, `(*negative_lookahead:...)`, `(*positive_lookbehind:...)`, `(*negative_lookbehind:...)` |
+| Comments (flag `c`)   | `#` opens a comment that ends after the next `#` or at the end of the pattern, outside character classes and unless escaped; `\#` is a literal hash sign; `c` is ignored with `q`; `FORX0001` before XPath 4.0 |
+| Script property       | `\p{Script=Greek}` and `\P{Script=Grek}`, also in character classes: the long name, the short name, or another alias of Unicode 18.0.0, matched exactly (case counts); an unknown name is `FORX0002`; `Script_Extensions` is not supported |
+| Named groups          | `(?<name>...)`, with a name of an ASCII letter followed by ASCII letters and digits, is a capturing group with its number; a name that is invalid or used twice is `FORX0002`. `\k<name>` is the back-reference to that group, which must exist and be closed before it. `$<name>` in the replacement string is that group (empty when it took no part); a name that the pattern does not have, or a `$<` without `>`, is `FORX0004`, also when nothing matches. In the group maps of `fn:replace` and `fn:matching-segments` a named group is keyed by its name only, otherwise by its number; the `name` field of the record and the `name` attribute of `fn:group` and `fn:lookahead-group` of `fn:analyze-string` carry it |
 | Quantified assertions | `^`, `$`, `\b`, `\B`, and the lookaround assertions cannot be followed by a quantifier (`FORX0002`)                                        |
 
 A lookbehind is limited, as the draft says, to alternatives of single-character constructs, so every alternative has a fixed length; anything else
@@ -45,8 +48,7 @@ syntax under XPath 4.0. `fn:analyze-string` has its own registration there (#341
 that matches the zero-length string (raised when a zero-length match is found, so also for `\b` and a lookahead), and omits a group that captured text outside the
 match, as a lookahead can, because the `match` element cannot hold it.
 
-Not part of this slice, and still in the QT4 baselines: named capture groups, `\k<name>`, and `$<name>` in the replacement; the flag `c` (comments); the
-properties `\p{Script=...}`; the hyphen rules inside character classes of XSD 1.1.
+Not part of this slice, and still in the QT4 baselines: the hyphen rules inside character classes of XSD 1.1, and `\p{Script_Extensions=...}`.
 
 ## The match-segment iterator
 

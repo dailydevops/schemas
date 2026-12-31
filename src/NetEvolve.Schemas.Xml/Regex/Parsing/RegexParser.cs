@@ -62,35 +62,49 @@ public static class RegexParser
             return new Parser(pattern, syntax, limits.MaxNesting, null, pattern.Length, pattern.Length).RunLiteral();
         }
 
-        if ((syntax.Options & RegexOptions.FreeSpacing) == RegexOptions.None)
+        if ((syntax.Options & (RegexOptions.FreeSpacing | RegexOptions.Comments)) == RegexOptions.None)
         {
             return new Parser(pattern, syntax, limits.MaxNesting, null, pattern.Length, pattern.Length).Run();
         }
 
         var buffer = new char[pattern.Length];
         var map = new int[pattern.Length];
-        var count = RemoveWhitespace(pattern, buffer, map);
+        var count = RemoveIgnorable(pattern, buffer, map, syntax.Options);
         return new Parser(buffer.AsSpan(0, count), syntax, limits.MaxNesting, map, count, pattern.Length).Run();
     }
 
-    // The flag x: whitespace outside character classes is removed before the pattern is read; the map keeps the index of each
+    // The flag x: whitespace outside character classes is removed before the pattern is read; the flag c (#3502): a comment outside
+    // character classes, from a # to the next # or to the end of the pattern, is removed as well. The map keeps the index of each
     // remaining character in the original pattern for the error positions. A backslash does not protect a whitespace character
-    // after it, but it keeps the character after it from opening or closing a class.
-    private static int RemoveWhitespace(ReadOnlySpan<char> pattern, char[] buffer, int[] map)
+    // after it, but it keeps the character after it from opening or closing a class or a comment.
+    private static int RemoveIgnorable(ReadOnlySpan<char> pattern, char[] buffer, int[] map, RegexOptions options)
     {
+        var freeSpacing = (options & RegexOptions.FreeSpacing) != RegexOptions.None;
+        var comments = (options & RegexOptions.Comments) != RegexOptions.None;
         var count = 0;
         var depth = 0;
         for (var i = 0; i < pattern.Length; i++)
         {
             var c = pattern[i];
-            if (depth == 0 && WhitespaceNormalizer.IsXmlSpace(c))
+            if (depth == 0 && comments && c == '#')
+            {
+                var close = pattern.Slice(i + 1).IndexOf('#');
+                i = close < 0 ? pattern.Length : i + 1 + close;
+                continue;
+            }
+
+            if (depth == 0 && freeSpacing && WhitespaceNormalizer.IsXmlSpace(c))
             {
                 continue;
             }
 
             buffer[count] = c;
             map[count++] = i;
-            if (c == '\\' && i + 1 < pattern.Length && (depth > 0 || !WhitespaceNormalizer.IsXmlSpace(pattern[i + 1])))
+            if (
+                c == '\\'
+                && i + 1 < pattern.Length
+                && (depth > 0 || !freeSpacing || !WhitespaceNormalizer.IsXmlSpace(pattern[i + 1]))
+            )
             {
                 i++;
                 buffer[count] = pattern[i];
@@ -183,6 +197,9 @@ public static class RegexParser
         private readonly List<RegexCharacterSet> _sets;
         private bool[] _closed;
         private int _groupCount;
+
+        // The names of the capturing groups by group number (entry 0 unused), created at the first named group (#3503).
+        private List<string?>? _groupNames;
         private RegexSetMath.Builder? _literals;
         private int _literalNode = RegexNode.NoNode;
         private int _literalCodePoint;
@@ -236,7 +253,20 @@ public static class RegexParser
             // Only an unmatched ')' stops the top level before the end.
             return _pos < _p.Length
                 ? new(RegexError.Unbalanced, Original(_pos))
-                : new(new RegexTree(_nodes, _count, root, _sets.ToArray(), _dialect, _options));
+                : new(new RegexTree(_nodes, _count, root, _sets.ToArray(), _dialect, _options, GroupNames()));
+        }
+
+        private readonly string?[]? GroupNames()
+        {
+            if (_groupNames is null)
+            {
+                return null;
+            }
+
+            // Every group opened after the last named one has no name; the list is padded to one entry per group, entry 0 included.
+            var names = new string?[_groupCount + 1];
+            _groupNames.CopyTo(names);
+            return names;
         }
 
         // The flag q: every code point is a character, which the flag i widens to its case variants.
@@ -825,6 +855,17 @@ public static class RegexParser
                     {
                         Array.Resize(ref _closed, _closed.Length * 2);
                     }
+
+                    if (
+                        _xpath40
+                        && _pos + 1 < _p.Length
+                        && _p[_pos] == '?'
+                        && _p[_pos + 1] == '<'
+                        && !ReadGroupName(number)
+                    )
+                    {
+                        return RegexNode.NoNode;
+                    }
                 }
             }
 
@@ -846,6 +887,65 @@ public static class RegexParser
             }
 
             return Add(RegexNode.Group(inner, number));
+        }
+
+        // XPath 4.0 (#3503), _pos at the '?' of "(?<name>": reads the name of capturing group number and moves past the '>'. A name is an ASCII
+        // letter followed by ASCII letters and digits, and no two groups have the same name; the error is set when it is not.
+        private bool ReadGroupName(int number)
+        {
+            var start = _pos;
+            _pos += 2;
+            if (!ReadName(out var name))
+            {
+                SetError(RegexError.InvalidEscape, start);
+                return false;
+            }
+
+            if (_groupNames is null)
+            {
+                _groupNames = [null];
+            }
+
+            if (_groupNames.Contains(name))
+            {
+                SetError(RegexError.InvalidEscape, start);
+                return false;
+            }
+
+            while (_groupNames.Count < number)
+            {
+                _groupNames.Add(null);
+            }
+
+            _groupNames.Add(name);
+            return true;
+        }
+
+        // The name up to a '>' at _pos, moving past it; false for an empty name, a character that is not an ASCII letter or digit, or a missing '>'.
+        private bool ReadName(out string name)
+        {
+            name = string.Empty;
+            var length = 0;
+            while (_pos + length < _p.Length && _p[_pos + length] != '>')
+            {
+                var c = _p[_pos + length];
+                var letter = c is >= 'A' and <= 'Z' or >= 'a' and <= 'z';
+                if (!letter && !(length > 0 && c is >= '0' and <= '9'))
+                {
+                    return false;
+                }
+
+                length++;
+            }
+
+            if (length == 0 || _pos + length >= _p.Length)
+            {
+                return false;
+            }
+
+            name = _p.Slice(_pos, length).ToString();
+            _pos += length + 1;
+            return true;
         }
 
         private const int NoLook = -1;
@@ -1158,6 +1258,11 @@ public static class RegexParser
             if (set is not null)
             {
                 builder.AddAll(set);
+                if (_xpath40)
+                {
+                    builder.MarkMember();
+                }
+
                 return true;
             }
 
@@ -1256,6 +1361,12 @@ public static class RegexParser
                 case '$' when IsXPath:
                     codePoint = c;
                     return EscapeKind.Single;
+                case '#' when _xpath40:
+                    // XPath 4.0 (#3502): the escaped hash sign, which the flag c needs to match a literal #.
+                    codePoint = c;
+                    return EscapeKind.Single;
+                case 'k' when !inClass && _xpath40:
+                    return ParseNamedBackReference(start, out codePoint);
                 case >= '1' and <= '9' when !inClass && IsXPath:
                     return ParseBackReference(c - '0', start, out codePoint);
                 case >= '1' and <= '9' when !inClass:
@@ -1265,6 +1376,35 @@ public static class RegexParser
                     SetError(RegexError.InvalidEscape, start);
                     return EscapeKind.Failed;
             }
+        }
+
+        // XPath 4.0 (#3503), _pos is after "\k": a back-reference to a named group, which is the back-reference with the number of that group.
+        // The group must exist and be closed before the reference, as for a numbered back-reference.
+        private EscapeKind ParseNamedBackReference(int start, out int groupNumber)
+        {
+            groupNumber = 0;
+            if (_pos >= _p.Length || _p[_pos] != '<')
+            {
+                SetError(RegexError.InvalidBackReference, start);
+                return EscapeKind.Failed;
+            }
+
+            _pos++;
+            if (!ReadName(out var name))
+            {
+                SetError(RegexError.InvalidBackReference, start);
+                return EscapeKind.Failed;
+            }
+
+            var number = _groupNames?.IndexOf(name) ?? -1;
+            if (number < 1 || !_closed[number])
+            {
+                SetError(RegexError.InvalidBackReference, start);
+                return EscapeKind.Failed;
+            }
+
+            groupNumber = number;
+            return EscapeKind.BackReference;
         }
 
         // _pos is after the first digit of a back reference. Further digits belong to it only while the number does not exceed
@@ -1312,7 +1452,11 @@ public static class RegexParser
             var name = _p.Slice(_pos + 1, close - 1);
             _pos += close + 1;
             var isBlock = name.Length > 2 && name[0] == 'I' && name[1] == 's';
-            set = isBlock ? BlockRanges(name.Slice(2)) : CategoryRanges(name);
+            var isScript = _xpath40 && name.StartsWith("Script=".AsSpan(), StringComparison.Ordinal);
+            set =
+                isScript ? ScriptRanges(name.Slice("Script=".Length))
+                : isBlock ? BlockRanges(name.Slice(2))
+                : CategoryRanges(name);
             if (set is null && isBlock && _xsd11Classes)
             {
                 // XSD 1.1: a block name that is not known stands for all characters.
@@ -1331,6 +1475,20 @@ public static class RegexParser
             }
 
             return EscapeKind.Set;
+        }
+
+        // XPath 4.0 (#3504): the Script property by its long name, its short name, or another alias of Unicode; the match is exact.
+        private static int[]? ScriptRanges(ReadOnlySpan<char> name)
+        {
+            var script = UnicodeTables.FindScript(name);
+            if (script == UnicodeTables.NoScript)
+            {
+                return null;
+            }
+
+            var builder = new RegexSetMath.Builder();
+            builder.AddAll(UnicodeTables.ScriptRanges(script));
+            return builder.Build();
         }
 
         private int[]? BlockRanges(ReadOnlySpan<char> name)

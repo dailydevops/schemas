@@ -29,6 +29,112 @@ public class UnicodeTablesTests
     }
 
     [Test]
+    public async Task GetScript_EveryCodePoint_MatchesPinnedScripts(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ucd = await UcdData.GetAsync(cancellationToken);
+        var failures = new List<string>();
+        for (var cp = 0; cp < UcdData.CodePointCount && failures.Count < MaxReported; cp++)
+        {
+            if (UnicodeTables.GetScript(cp) != ucd.ScriptOfCodePoint[cp])
+            {
+                failures.Add($"U+{cp:X4}");
+            }
+        }
+
+        await AssertNoMismatch(failures);
+    }
+
+    [Test]
+    public async Task GetScriptName_EveryScript_MatchesPinnedAliases(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ucd = await UcdData.GetAsync(cancellationToken);
+        var failures = new List<string>();
+        for (var i = 0; i < ucd.Scripts.Count; i++)
+        {
+            if (!string.Equals(UnicodeTables.GetScriptName(i), ucd.Scripts[i][1], StringComparison.Ordinal))
+            {
+                failures.Add(ucd.Scripts[i][1]);
+            }
+        }
+
+        await AssertNoMismatch(failures);
+    }
+
+    [Test]
+    public async Task FindScript_EveryLongShortAndOtherName_ResolvesToItsScript(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ucd = await UcdData.GetAsync(cancellationToken);
+        var failures = new List<string>();
+        for (var i = 0; i < ucd.Scripts.Count; i++)
+        {
+            foreach (var name in ucd.Scripts[i])
+            {
+                if (UnicodeTables.FindScript(name) != i)
+                {
+                    failures.Add(name);
+                }
+            }
+        }
+
+        await AssertNoMismatch(failures);
+    }
+
+    [Test]
+    [Arguments("greek")]
+    [Arguments("GREEK")]
+    [Arguments("grek")]
+    [Arguments("")]
+    [Arguments("Greek ")]
+    [Arguments("Old Italic")]
+    [Arguments("BadScriptName")]
+    public async Task FindScript_NameThatIsNotExact_IsNotFound(string name) =>
+        await Assert.That(UnicodeTables.FindScript(name)).IsEqualTo(UnicodeTables.NoScript);
+
+    [Test]
+    [Arguments(0x3B1, "Greek")]
+    [Arguments(0x1F00, "Greek")]
+    [Arguments(0x10300, "Old_Italic")]
+    [Arguments(0x61, "Latin")]
+    [Arguments(0x31, "Common")]
+    [Arguments(0x301, "Inherited")]
+    [Arguments(0x378, "Unknown")]
+    [Arguments(0x2C80, "Coptic")]
+    public async Task GetScriptName_OfACodePoint_IsTheLongName(int codePoint, string expected) =>
+        await Assert.That(UnicodeTables.GetScriptName(UnicodeTables.GetScript(codePoint))).IsEqualTo(expected);
+
+    [Test]
+    public async Task ScriptRanges_OfAScript_CoverExactlyItsCodePoints()
+    {
+        var ranges = UnicodeTables.ScriptRanges(UnicodeTables.FindScript("Greek"));
+
+        await Assert.That(ranges.Length % 2).IsEqualTo(0);
+        var count = 0;
+        for (var i = 0; i < ranges.Length; i += 2)
+        {
+            for (var cp = ranges[i]; cp <= ranges[i + 1]; cp++)
+            {
+                count++;
+                await Assert.That(UnicodeTables.GetScriptName(UnicodeTables.GetScript(cp))).IsEqualTo("Greek");
+            }
+        }
+
+        var all = 0;
+        for (var cp = 0; cp < UcdData.CodePointCount; cp++)
+        {
+            if (UnicodeTables.GetScript(cp) == UnicodeTables.FindScript("Greek"))
+            {
+                all++;
+            }
+        }
+
+        await Assert.That(count).IsEqualTo(all);
+        await Assert.That(UnicodeTables.ScriptRanges(UnicodeTables.FindScript("Hrkt"))).IsEmpty();
+    }
+
+    [Test]
     public async Task GetBlock_EveryCodePoint_MatchesPinnedBlocks(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

@@ -14,7 +14,11 @@ internal static class RegexSetMath
         private long[] _items = new long[8];
         private int _count;
 
-        internal bool IsEmpty => _count == 0;
+        // A set without code points, such as the Script value Katakana_Or_Hiragana, is still a member of a class.
+        private bool _hasMembers;
+
+        /// <summary>Gets a value indicating whether nothing was added, not even a set without code points.</summary>
+        internal bool IsEmpty => _count == 0 && !_hasMembers;
 
         internal void Add(int first, int last)
         {
@@ -25,6 +29,9 @@ internal static class RegexSetMath
 
             _items[_count++] = ((long)first << 32) | (uint)last;
         }
+
+        // The member of a class that has no code points, which only the XPath 4.0 Script property can produce (#3504).
+        internal void MarkMember() => _hasMembers = true;
 
         internal void AddAll(int[] ranges)
         {

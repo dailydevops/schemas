@@ -59,6 +59,20 @@ public class RegexOptionsParserTests
         await Assert.That(position).IsEqualTo(-1);
     }
 
+    // The flag c of Functions and Operators 4.0 (#3502): # opens a comment. The function layer rejects it before XPath 4.0.
+    [Test]
+    [Arguments("c", RegexOptions.Comments)]
+    [Arguments("cx", RegexOptions.Comments | RegexOptions.FreeSpacing)]
+    [Arguments("cq", RegexOptions.Comments | RegexOptions.Literal)]
+    [Arguments("scc", RegexOptions.Comments | RegexOptions.DotAll)]
+    public async Task TryParse_FlagC_IsTheCommentsOption(string letters, RegexOptions expected)
+    {
+        var error = RegexOptionsParser.TryParse(letters, out var flags, out _);
+
+        await Assert.That(error).IsEqualTo(RegexError.None);
+        await Assert.That(flags).IsEqualTo(expected);
+    }
+
     [Test]
     [Arguments("a", 0)]
     [Arguments("S", 0)]

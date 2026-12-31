@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.Xml.Regex.Operations;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -58,7 +59,11 @@ internal sealed class AnalyzeStringFunction : RegexFunction
             throw XPathErrors.Exception(XPathErrorCodes.FORX0003);
         }
 
-        var groups = new GroupShape(_patterns.GroupParents(operations), _patterns.GroupsInLookahead(operations));
+        var groups = new GroupShape(
+            _patterns.GroupParents(operations),
+            _patterns.GroupsInLookahead(operations),
+            operations
+        );
         var input = Text(invocation.Arguments[0]);
         var positions = new CodePointCursor(input);
         using var builder = new XmlTreeBuilder(trackPositions: false);
@@ -172,6 +177,13 @@ internal sealed class AnalyzeStringFunction : RegexFunction
                 names.Name("nr", false),
                 candidate.Number.ToString(CultureInfo.InvariantCulture).AsSpan()
             );
+
+            // A named capturing subexpression (#3503) also carries its name.
+            if (groups.NameOf(candidate.Number) is { } groupName)
+            {
+                builder.Attribute(names.Name("name", false), groupName.AsSpan());
+            }
+
             if (candidate.IsLookahead)
             {
                 builder.Attribute(names.Name("value", false), segment.GetGroupText(candidate.Number));
@@ -284,9 +296,11 @@ internal sealed class AnalyzeStringFunction : RegexFunction
     }
 
     /// <summary>The shape of the capture groups of a pattern: the enclosing group of each, and whether it lies inside a lookahead.</summary>
-    private sealed class GroupShape(int[] parents, bool[] lookaheads)
+    private sealed class GroupShape(int[] parents, bool[] lookaheads, RegexOperations operations)
     {
         public int[] Parents => parents;
+
+        public string? NameOf(int number) => operations.GetGroupName(number);
 
         public int ParentOf(int number) => parents[number];
 

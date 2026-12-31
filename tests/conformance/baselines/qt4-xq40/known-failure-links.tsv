@@ -1,6 +1,5 @@
 app-CatalogCheck/Catalog014	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-CatalogCheck/Catalog016	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-Demos/calculator	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
 app-Demos/fun-dense	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
 app-Demos/fun-glyph-forge	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
 app-Demos/mandelbrot-anonymous	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
@@ -21,7 +20,7 @@ app-spec-examples/fo-test-fn-QName-002	#3499	Accept all QName literal and EQName
 app-spec-examples/fo-test-fn-analyze-string-002	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 app-spec-examples/fo-test-fn-analyze-string-003	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 app-spec-examples/fo-test-fn-analyze-string-004	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
-app-spec-examples/fo-test-fn-analyze-string-006	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
+app-spec-examples/fo-test-fn-analyze-string-006	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 app-spec-examples/fo-test-fn-atomic-equal-015	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-atomic-type-annotation-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-atomic-type-annotation-003	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
@@ -41,18 +40,12 @@ app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-function-name-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 app-spec-examples/fo-test-fn-map-to-element-004	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-matches-010	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-matches-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-matching-segments-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-matching-segments-012	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-node-name-007	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-node-type-annotation-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-node-type-annotation-002	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-parse-QName-005	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-app-spec-examples/fo-test-fn-replace-015	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-replace-016	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-resolve-QName-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-resolve-QName-002	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-schema-type-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
@@ -166,15 +159,12 @@ file-write/EXPath-file-write3-001	#3549	Implement the EXPath file module functio
 file-write/EXPath-file-write3-002	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-write/EXPath-file-write3-003	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-write/EXPath-file-write3-010	#3549	Implement the EXPath file module functions that are registered but always denied.
-fn-analyze-string/analyzeString-030	#3502	The flag c (comments) of the regular expression functions is not supported.
 fn-analyze-string/analyzeString-031	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-analyze-string/analyzeString-032	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-analyze-string/analyzeString-033	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-analyze-string/analyzeString-034	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-analyze-string/analyzeString-035	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
-fn-analyze-string/analyzeString-038	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-analyze-string/analyzeString-039	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-analyze-string/analyzeString-040	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
+fn-analyze-string/analyzeString-040	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-analyze-string/analyzeString-041	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-analyze-string/analyzeString-044	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-analyze-string/analyzeString-045	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
@@ -482,23 +472,6 @@ fn-lowest/lowest-005	#3573	The QT4 XQuery 4.0 run does not serve the resource th
 fn-lowest/lowest-901	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-lowest/lowest-902	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-matches/fn-matches-50a	#3534	Sub-tests of the regular expression case fail.
-fn-matches/matches-40-002	#3502	Support the c flag (comments) of the regular expression functions.
-fn-matches/matches-40-003	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matches/matches-40-004	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matches/matches-40-020	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-022	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-023	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-024	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-025	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-026	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-027	#3504	Support the Script property in regular expression category escapes.
-fn-matching-segments/matching-segments-020	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-021	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-022	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-023	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-024	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-025	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-030	#3502	Support the c flag (comments) of the regular expression functions.
 fn-max/fn-max-42	#3551	Complete the JNode cases that remain after the data model.
 fn-min/fn-min-42	#3551	Complete the JNode cases that remain after the data model.
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-25	#3589	Namespace nodes of a constructed or copied element give another result.
@@ -562,35 +535,6 @@ fn-remove/remove-402	#3350	The declared signature, argument types, or arity of a
 fn-remove/remove-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-404	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-406	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-replace/fn-replace-300	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-301	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-302	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-303	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-304	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-305	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-309	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-310	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-311	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-312	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-313	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-314	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-315	#3502	Support the c flag (comments) of the regular expression functions.
-fn-replace/fn-replace-319	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-320	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-321	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-322	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-323	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-324	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-326	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-327	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-328	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-329	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-331	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-332	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-333	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-334	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-335	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-340	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-round-half-to-even/fn-round-half-to-even-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-serialize/serialize-adaptive-004a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-adaptive-137	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
@@ -767,7 +711,6 @@ fn-system-properties/fn-system-properties-supports-dynamic-xslt	#3510	Report the
 fn-system-properties/fn-system-properties-supports-file-library	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-tokenize/tokenize-40-005	#3502	Support the c flag (comments) of the regular expression functions.
 fn-trace/trace-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-transform/fn-transform-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-10	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.

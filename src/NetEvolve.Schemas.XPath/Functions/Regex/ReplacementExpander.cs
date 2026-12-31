@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Regex;
 
 using System;
+using NetEvolve.Schemas.Xml.Regex.Operations;
 using NetEvolve.Schemas.XPath.Functions.Strings;
 
 /// <summary>
@@ -19,8 +20,14 @@ internal static class ReplacementExpander
     /// <param name="builder">The builder.</param>
     /// <param name="replacement">The replacement string, which must be valid.</param>
     /// <param name="match">The matching segment.</param>
+    /// <param name="operations">The compiled pattern, whose named capturing groups the marker <c>$&lt;name&gt;</c> refers to (XPath 4.0, #3503).</param>
     /// <exception cref="NetEvolve.Schemas.XPath.Errors.XPathException">The text would be longer than the limit (XP0006).</exception>
-    internal static void Append(ref TextBuilder builder, ReadOnlySpan<char> replacement, in MatchSegment match)
+    internal static void Append(
+        ref TextBuilder builder,
+        ReadOnlySpan<char> replacement,
+        in MatchSegment match,
+        RegexOperations operations
+    )
     {
         var run = 0;
         var i = 0;
@@ -38,6 +45,14 @@ internal static class ReplacementExpander
             {
                 builder.Append(replacement[i + 1]);
                 i += 2;
+            }
+            else if (replacement[i + 1] == '<')
+            {
+                // The marker $<name>, which the check before has shown to name a group; a group that took no part gives the zero-length string.
+                var close = replacement.Slice(i + 2).IndexOf('>');
+                var number = operations.GetGroupNumber(replacement.Slice(i + 2, close).ToString());
+                builder.Append(match.TryGetGroup(number, out _) ? match.GetGroupText(number) : default);
+                i += close + 3;
             }
             else
             {

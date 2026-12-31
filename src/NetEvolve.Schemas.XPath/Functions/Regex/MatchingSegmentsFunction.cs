@@ -60,7 +60,7 @@ internal sealed class MatchingSegmentsFunction : BoundRegexFunction
                 offset = segment.Index;
                 if (segment.Kind == MatchSegmentKind.Match)
                 {
-                    items.Add(XdmItem.FromFunction(ToRecord(input, segment, codePoints)));
+                    items.Add(XdmItem.FromFunction(ToRecord(input, segment, codePoints, operations)));
                 }
             }
 
@@ -80,7 +80,7 @@ internal sealed class MatchingSegmentsFunction : BoundRegexFunction
         return XPathEvaluationStatus.Ok;
     }
 
-    private static XdmMap ToRecord(string input, in MatchSegment segment, int position)
+    private static XdmMap ToRecord(string input, in MatchSegment segment, int position, RegexOperations operations)
     {
         var groups = XdmMap.Empty;
         for (var number = 1; number <= segment.GroupCount; number++)
@@ -91,12 +91,18 @@ internal sealed class MatchingSegmentsFunction : BoundRegexFunction
             }
 
             var before = position + CountCodePoints(input.AsSpan(segment.Index, range.Offset - segment.Index));
+
+            // A named capturing subexpression (#3503) is keyed by its name, and any other group by its number.
+            var name = operations.GetGroupName(number);
             var group = XdmMap
                 .Empty.Put(Key("value"), Text(input.Substring(range.Offset, range.Length)))
                 .Put(Key("position"), Number(before + 1))
                 .Put(Key("nr"), Number(number))
-                .Put(Key("name"), XdmSequence.Empty);
-            groups = groups.Put(XdmItem.FromInteger(number), Labeled(group, GroupRecord).ToSequence());
+                .Put(Key("name"), name is null ? XdmSequence.Empty : Text(name));
+            groups = groups.Put(
+                name is null ? XdmItem.FromInteger(number) : XdmItem.FromString(name),
+                Labeled(group, GroupRecord).ToSequence()
+            );
         }
 
         return Labeled(

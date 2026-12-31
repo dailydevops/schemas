@@ -2038,6 +2038,7 @@ namespace NetEvolve.Schemas.Xml.Regex.XPathDialect
         FreeSpacing = 8,
         Literal = 16,
         FullCaseFolding = 32,
+        Comments = 64,
     }
     public static class RegexOptionsParser
     {
