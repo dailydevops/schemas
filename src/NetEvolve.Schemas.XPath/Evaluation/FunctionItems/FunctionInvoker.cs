@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
 using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -32,6 +34,43 @@ internal static class FunctionInvoker
         }
 
         throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
+    }
+
+    /// <summary>
+    /// Reads the functions from the value of the function expression of a dynamic call under XPath 4.0, where the target can be a
+    /// sequence of function items, or the empty sequence.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <param name="location">The location reported for the error.</param>
+    /// <returns>The functions in order; none for the empty sequence.</returns>
+    /// <exception cref="XPathException">An item is no function item (XPTY0004).</exception>
+    public static List<XdmFunction> RequireAll(in XdmSequence value, in SourceSpan location)
+    {
+        var functions = new List<XdmFunction>(value.Count);
+        Collect(value, location, functions);
+        return functions;
+    }
+
+    private static void Collect(in XdmSequence value, in SourceSpan location, List<XdmFunction> functions)
+    {
+        RuntimeHelpers.EnsureSufficientExecutionStack();
+        for (var i = 0; i < value.Count; i++)
+        {
+            var item = value[i];
+            if (item.TryGetJNode(out var jnode))
+            {
+                // XPath 4.0, Coercion Rules: a JNode is no function, so it is replaced by the items of its value.
+                Collect(jnode.Value, location, functions);
+            }
+            else if (item.TryGetFunction(out var function))
+            {
+                functions.Add(function!);
+            }
+            else
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
+            }
+        }
     }
 
     /// <summary>Calls a function item.</summary>

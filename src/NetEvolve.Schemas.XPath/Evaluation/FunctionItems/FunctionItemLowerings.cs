@@ -273,7 +273,12 @@ internal static class FunctionItemLowerings
             arguments[i] = context.Lower(node.Arguments[i]);
         }
 
-        return new DynamicCallNode(function, arguments, node.Location);
+        return new DynamicCallNode(
+            function,
+            arguments,
+            node.Location,
+            context.StaticContext.Version == XPathVersion.V40
+        );
     }
 
     private static ExecutableNode?[] LowerPartialArguments(IReadOnlyList<Expression> arguments, LoweringContext context)
