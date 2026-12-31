@@ -21,7 +21,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Limitation: the cell of a string to <c>xs:anyURI</c> is value dependent, but the lexical check of the datatype layer is lax until the strict
 /// checkers land (#411, #412), so the cast adds a minimal check of its own: a percent sign needs two hexadecimal digits, and a colon that ends a
-/// scheme needs a scheme before it. Every other string of XML characters is a URI, and the value is the string with its whitespace collapsed; a
+/// scheme needs a scheme before it (XPath 4.0 skips both checks, see <see cref="ToAnyUriXsd11"/>). Every other string of XML characters is a URI, and the value is the string with its whitespace collapsed; a
 /// string with a character outside the XML <c>Char</c> production or one of the two malformed forms is rejected (FORG0001).
 /// </para>
 /// </remarks>
@@ -88,7 +88,7 @@ internal static class OtherConversions
     /// <returns>The status.</returns>
     public static CastStatus ToAnyUri(in XdmItem source, out XdmItem result) => ToAnyUri(in source, false, out result);
 
-    /// <summary>Converts to <c>xs:anyURI</c> with the characters of XML 1.1; XPath 4.0 retries a failed cast with it (#3470). The datatype layer of this library keeps the characters of XML 1.0 for <c>xs:anyURI</c> in XSD 1.1 as well, so the check is made here.</summary>
+    /// <summary>Converts to <c>xs:anyURI</c> with the characters of XML 1.1 and without a check of the URI reference; XPath 4.0 retries a failed cast with it (#3470, #3419). The datatype layer of this library keeps the characters of XML 1.0 for <c>xs:anyURI</c> in XSD 1.1 as well, so the check is made here.</summary>
     /// <param name="source">The source value.</param>
     /// <param name="result">The result.</param>
     /// <returns>The status.</returns>
@@ -111,7 +111,8 @@ internal static class OtherConversions
             }
 
             var collapsed = WhitespaceText.Apply(lexical!, WhitespaceMode.Collapse);
-            if (!IsUriReference(collapsed))
+            // XPath 4.0 follows XSD 1.1, where every string of XML characters is an xs:anyURI (#3419).
+            if (!xml11 && !IsUriReference(collapsed))
             {
                 return CastStatus.InvalidLexical;
             }
