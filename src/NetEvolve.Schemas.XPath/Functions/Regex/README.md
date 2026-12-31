@@ -35,6 +35,7 @@ the two.
 | Word boundaries       | `\b` and `\B`, over the word characters `\w` of the dialect (so `_` is not a word character and symbols are)                                |
 | Lookaround            | `(?=...)`, `(?!...)`, `(?<=...)`, `(?<!...)` and the spellings `(*positive_lookahead:...)`, `(*negative_lookahead:...)`, `(*positive_lookbehind:...)`, `(*negative_lookbehind:...)` |
 | Comments (flag `c`)   | `#` opens a comment that ends after the next `#` or at the end of the pattern, outside character classes and unless escaped; `\#` is a literal hash sign; `c` is ignored with `q`; `FORX0001` before XPath 4.0 |
+| Script property       | `\p{Script=Greek}` and `\P{Script=Grek}`, also in character classes: the long name, the short name, or another alias of Unicode 18.0.0, matched exactly (case counts); an unknown name is `FORX0002`; `Script_Extensions` is not supported |
 | Quantified assertions | `^`, `$`, `\b`, `\B`, and the lookaround assertions cannot be followed by a quantifier (`FORX0002`)                                        |
 
 A lookbehind is limited, as the draft says, to alternatives of single-character constructs, so every alternative has a fixed length; anything else
@@ -47,7 +48,7 @@ that matches the zero-length string (raised when a zero-length match is found, s
 match, as a lookahead can, because the `match` element cannot hold it.
 
 Not part of this slice, and still in the QT4 baselines: named capture groups, `\k<name>`, and `$<name>` in the replacement; the
-properties `\p{Script=...}`; the hyphen rules inside character classes of XSD 1.1.
+hyphen rules inside character classes of XSD 1.1.
 
 ## The match-segment iterator
 

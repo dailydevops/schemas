@@ -1,6 +1,6 @@
 # Embedded Unicode tables
 
-Lookup tables for the Unicode general category, the block, and the simple case folding of a code point, embedded
+Lookup tables for the Unicode general category, the block, the script, and the simple case folding of a code point, embedded
 in the Xml package so the regex engine gives the same answers on every target framework (`netstandard2.0`,
 `net10.0`, `net11.0`). The runtime's own Unicode data is never consulted.
 
@@ -19,6 +19,9 @@ never committed.
 | `GetBlock(int)` / `GetBlockName(int)`     | Position of the block in `Blocks.txt` (`NoBlock` for `No_Block`) and its name           |
 | `FindBlock(ReadOnlySpan<char>)`           | Handle for a normalized block name (spaces and underscores removed, hyphens and case kept) |
 | `IsInBlock(int handle, int codePoint)`    | Whether a code point is in the named block                                              |
+| `GetScript(int)` / `GetScriptName(int)`   | Script ordinal of a code point (`Scripts.txt`; unlisted code points are `Unknown`) and its long name |
+| `FindScript(ReadOnlySpan<char>)`          | Script ordinal by its long name, short name, or other alias of `PropertyValueAliases.txt`; exact match, `NoScript` when unknown |
+| `ScriptRanges(int)`                       | The code points of a script as pairs of first and last code point                      |
 | `SimpleCaseFold(int)`                     | Simple case folding (`C` and `S` entries of `CaseFolding.txt`)                          |
 | `FullCaseFold(int, Span<int>)`            | Full case folding (`F` entries): 2 or 3 code points, or 0 when the code point has none  |
 

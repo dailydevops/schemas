@@ -19,7 +19,9 @@ internal sealed class UcdData
         List<(int First, int Last, string Name)> blocks,
         short[] blockOfCodePoint,
         List<(int Key, int Value)> folds,
-        List<(int Key, int[] Value)> fullFolds
+        List<(int Key, int[] Value)> fullFolds,
+        List<string[]> scripts,
+        short[] scriptOfCodePoint
     )
     {
         Manifest = manifest;
@@ -28,6 +30,8 @@ internal sealed class UcdData
         BlockOfCodePoint = blockOfCodePoint;
         Folds = folds;
         FullFolds = fullFolds;
+        Scripts = scripts;
+        ScriptOfCodePoint = scriptOfCodePoint;
     }
 
     internal SuiteManifest Manifest { get; }
@@ -46,6 +50,12 @@ internal sealed class UcdData
 
     /// <summary>Gets the full foldings (status F of <c>CaseFolding.txt</c>), sorted by key.</summary>
     internal List<(int Key, int[] Value)> FullFolds { get; }
+
+    /// <summary>Gets the <c>sc</c> rows of <c>PropertyValueAliases.txt</c> in file order: the short name, the long name, and the other names.</summary>
+    internal List<string[]> Scripts { get; }
+
+    /// <summary>Gets the index into <see cref="Scripts"/> per code point; code points that <c>Scripts.txt</c> does not list are Unknown.</summary>
+    internal short[] ScriptOfCodePoint { get; }
 
     internal static async Task<UcdData> GetAsync(CancellationToken cancellationToken = default)
     {
@@ -99,6 +109,12 @@ internal sealed class UcdData
         var foldLines = await File.ReadAllLinesAsync(Path.Combine(root, "CaseFolding.txt"), cancellationToken)
             .ConfigureAwait(false);
 
+        var aliasLines = await File.ReadAllLinesAsync(Path.Combine(root, "PropertyValueAliases.txt"), cancellationToken)
+            .ConfigureAwait(false);
+        var scriptLines = await File.ReadAllLinesAsync(Path.Combine(root, "Scripts.txt"), cancellationToken)
+            .ConfigureAwait(false);
+
+        var scripts = ParseScriptNames(aliasLines);
         var (blocks, blockOf) = ParseBlocks(blockLines);
         return new UcdData(
             manifest,
@@ -106,7 +122,9 @@ internal sealed class UcdData
             blocks,
             blockOf,
             ParseFolds(foldLines),
-            ParseFullFolds(foldLines)
+            ParseFullFolds(foldLines),
+            scripts,
+            ParseScripts(scriptLines, scripts)
         );
     }
 
@@ -159,6 +177,49 @@ internal sealed class UcdData
         }
 
         return (blocks, blockOf);
+    }
+
+    internal static List<string[]> ParseScriptNames(string[] lines)
+    {
+        var scripts = new List<string[]>();
+        foreach (var line in lines)
+        {
+            if (!line.StartsWith("sc ", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var fields = line.Split('#')[0].Split(';');
+            if (fields[0].Trim() == "sc")
+            {
+                scripts.Add(Array.ConvertAll(fields[1..], static field => field.Trim()));
+            }
+        }
+
+        return scripts;
+    }
+
+    internal static short[] ParseScripts(string[] lines, List<string[]> scripts)
+    {
+        var unknown = scripts.FindIndex(static names => names[1] == "Unknown");
+        var scriptOf = new short[CodePointCount];
+        Array.Fill(scriptOf, (short)unknown);
+        foreach (var line in lines)
+        {
+            if (line.Length == 0 || line[0] == '#')
+            {
+                continue;
+            }
+
+            var fields = line.Split('#')[0].Split(';');
+            var range = fields[0].Trim().Split("..");
+            var first = Hex(range[0]);
+            var last = range.Length == 2 ? Hex(range[1]) : first;
+            var name = fields[1].Trim();
+            Array.Fill(scriptOf, (short)scripts.FindIndex(names => names[1] == name), first, last - first + 1);
+        }
+
+        return scriptOf;
     }
 
     private static List<(int Key, int Value)> ParseFolds(string[] lines)

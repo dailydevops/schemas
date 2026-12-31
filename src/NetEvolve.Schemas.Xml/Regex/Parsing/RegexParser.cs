@@ -1172,6 +1172,11 @@ public static class RegexParser
             if (set is not null)
             {
                 builder.AddAll(set);
+                if (_xpath40)
+                {
+                    builder.MarkMember();
+                }
+
                 return true;
             }
 
@@ -1330,7 +1335,11 @@ public static class RegexParser
             var name = _p.Slice(_pos + 1, close - 1);
             _pos += close + 1;
             var isBlock = name.Length > 2 && name[0] == 'I' && name[1] == 's';
-            set = isBlock ? BlockRanges(name.Slice(2)) : CategoryRanges(name);
+            var isScript = _xpath40 && name.StartsWith("Script=".AsSpan(), StringComparison.Ordinal);
+            set =
+                isScript ? ScriptRanges(name.Slice("Script=".Length))
+                : isBlock ? BlockRanges(name.Slice(2))
+                : CategoryRanges(name);
             if (set is null && isBlock && _xsd11Classes)
             {
                 // XSD 1.1: a block name that is not known stands for all characters.
@@ -1349,6 +1358,20 @@ public static class RegexParser
             }
 
             return EscapeKind.Set;
+        }
+
+        // XPath 4.0 (#3504): the Script property by its long name, its short name, or another alias of Unicode; the match is exact.
+        private static int[]? ScriptRanges(ReadOnlySpan<char> name)
+        {
+            var script = UnicodeTables.FindScript(name);
+            if (script == UnicodeTables.NoScript)
+            {
+                return null;
+            }
+
+            var builder = new RegexSetMath.Builder();
+            builder.AddAll(UnicodeTables.ScriptRanges(script));
+            return builder.Build();
         }
 
         private int[]? BlockRanges(ReadOnlySpan<char> name)

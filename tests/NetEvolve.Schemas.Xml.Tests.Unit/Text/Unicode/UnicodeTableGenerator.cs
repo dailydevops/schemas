@@ -58,6 +58,25 @@ internal static class UnicodeTableGenerator
 
         AppendNameTable(ucd.Blocks, Aliases, sb);
 
+        var (scriptStarts, scriptValues) = Runs(ucd.ScriptOfCodePoint.Length, cp => ucd.ScriptOfCodePoint[cp]);
+        AppendArray("int", "ScriptStarts", scriptStarts, sb);
+        AppendArray("short", "ScriptValues", scriptValues, sb);
+        AppendStrings("ScriptNames", ucd.Scripts.ConvertAll(names => names[1]), sb);
+
+        // Every name of a script (short, long, and other) in sorted order, each with the index of its script; matching is exact.
+        var scriptKeys = new List<(string Name, int Script)>();
+        for (var i = 0; i < ucd.Scripts.Count; i++)
+        {
+            foreach (var name in ucd.Scripts[i])
+            {
+                scriptKeys.Add((name, i));
+            }
+        }
+
+        scriptKeys.Sort(static (a, b) => string.CompareOrdinal(a.Name, b.Name));
+        AppendStrings("ScriptKeys", scriptKeys.ConvertAll(key => key.Name), sb);
+        AppendArray("short", "ScriptKeyValues", scriptKeys.ConvertAll(key => key.Script), sb);
+
         AppendArray("int", "FoldKeys", ucd.Folds.ConvertAll(f => f.Key), sb);
         AppendArray("int", "FoldValues", ucd.Folds.ConvertAll(f => f.Value), sb);
 

@@ -418,13 +418,6 @@ fn-lowest/lowest-901	#3507	Serve the test resources of the QT4 selection to the 
 fn-lowest/lowest-902	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-matches/matches-40-003	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-matches/matches-40-004	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matches/matches-40-020	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-022	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-023	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-024	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-025	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-026	#3504	Support the Script property in regular expression category escapes.
-fn-matches/matches-40-027	#3504	Support the Script property in regular expression category escapes.
 fn-matching-segments/matching-segments-020	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-matching-segments/matching-segments-021	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-matching-segments/matching-segments-022	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
