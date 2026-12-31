@@ -48,7 +48,7 @@ internal static class DatePlace
 
     // The display names are localized by the platform; they are read under en-US, the language the abbreviations derive from. The platform
     // keeps the names it read with the zone, so a zone first resolved here keeps the English names for the process.
-    private static bool TryFind(string place, out TimeZoneInfo? zone, out string? standard, out string? daylight)
+    internal static bool TryFind(string place, out TimeZoneInfo? zone, out string? standard, out string? daylight)
     {
         var culture = CultureInfo.CurrentUICulture;
         try
