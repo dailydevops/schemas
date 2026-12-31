@@ -432,6 +432,134 @@ public class SerializeParameterChecksTests
             .IsEqualTo("XPTY0004");
     }
 
+    [Test]
+    public async Task Element_UndeclarePrefixes_IsCheckedAndHasNoEffect(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Error(Parameters("<output:undeclare-prefixes value=\" yes \"/>"))).IsEqualTo("none");
+        await Assert.That(Error(Parameters("<output:undeclare-prefixes value=\"maybe\"/>"))).IsEqualTo("SEPM0017");
+        await Assert
+            .That(Capture(() => SerializationParameters.Read(Map(("undeclare-prefixes", Bool(true))))))
+            .IsEqualTo("none");
+        await Assert
+            .That(Capture(() => SerializationParameters.Read(Map(("undeclare-prefixes", Str("yes"))))))
+            .IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    public async Task Element_IgnoresCommentsAndAttributesOfTheXmlNamespace(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var element = Root(
+            $"<output:serialization-parameters xmlns:output=\"{Output}\" xml:lang=\"en\"><!--c--><output:indent xml:lang=\"en\" value=\"yes\"/> <?pi x?></output:serialization-parameters>"
+        );
+
+        await Assert.That(SerializationParameters.Read(element).Indent).IsTrue();
+    }
+
+    [Test]
+    public async Task Element_CharacterMap_ReadsASurrogatePairAndSkipsWhitespaceAndComments(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var content =
+            "<output:use-character-maps> <!--c--><output:character-map character=\"\U0001D11E\" map-string=\"G\" xml:lang=\"en\"> </output:character-map></output:use-character-maps>";
+
+        await Assert.That(SerializationParameters.Read(Parameters(content)).CharacterMap).IsNotNull();
+        await Assert
+            .That(Error(Parameters("<output:use-character-maps>text</output:use-character-maps>")))
+            .IsEqualTo("SEPM0017");
+        await Assert
+            .That(
+                Error(
+                    Parameters(
+                        "<output:use-character-maps><output:character-map character=\"a\" map-string=\"b\">x</output:character-map></output:use-character-maps>"
+                    )
+                )
+            )
+            .IsEqualTo("SEPM0017");
+        await Assert
+            .That(
+                Error(
+                    Parameters(
+                        "<output:use-character-maps><output:character-map character=\"a\" map-string=\"b\" other:x=\"1\" xmlns:other=\"http://other.example/\"/></output:use-character-maps>"
+                    )
+                )
+            )
+            .IsEqualTo("SEPM0017");
+    }
+
+    [Test]
+    public async Task Map_WithAKeyThatIsNeitherAStringNorAQName_IsSepm0016(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Capture(() => SerializationParameters.Read(Map((XdmItem.FromInteger(1), Bool(true))))))
+            .IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    public async Task Map_ConvertsUntypedValuesOfTheOtherParameters(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = SerializationParameters.Read(
+            Map(
+                ("method", Untyped("xml")),
+                ("json-node-output-method", Untyped("xml")),
+                ("html-version", Untyped("5.0")),
+                ("omit-xml-declaration", Untyped("false")),
+                ("standalone", Untyped("true")),
+                ("allow-duplicate-names", Untyped("1"))
+            )
+        );
+
+        await Assert.That(parameters.Html5).IsTrue();
+        await Assert.That(parameters.OmitDeclaration).IsFalse();
+        await Assert.That(parameters.Standalone).IsTrue();
+        await Assert.That(parameters.AllowDuplicateNames).IsTrue();
+        await Assert
+            .That(Capture(() => SerializationParameters.Read(Map(("html-version", Untyped("five"))))))
+            .IsEqualTo("FORG0001");
+        await Assert
+            .That(Capture(() => SerializationParameters.Read(Map(("html-version", Str("5"))))))
+            .IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    public async Task Map_StandaloneStrings_AreAcceptedAsAnExtension(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(SerializationParameters.Read(Map(("standalone", Str("no")))).Standalone).IsFalse();
+        await Assert.That(SerializationParameters.Read(Map(("standalone", Str("omit")))).Standalone).IsNull();
+        await Assert
+            .That(Capture(() => SerializationParameters.Read(Map(("standalone", Str("maybe"))))))
+            .IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    public async Task Map_Version40_ReadsAndConvertsTheNewParametersAndUnknownVendorKeys(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = SerializationParameters.Read(
+            Map(("canonical", Untyped("true")), ("json-lines", Bool(true)), ("indent-unit", Untyped("  "))),
+            SerializationProfile.V40
+        );
+
+        await Assert.That(parameters.Canonical).IsTrue();
+        await Assert.That(parameters.JsonLines).IsTrue();
+        await Assert.That(parameters.IndentUnit).IsEqualTo("  ");
+    }
+
     private static string Error(XdmSequence parameters) => Capture(() => _ = SerializationParameters.Read(parameters));
 
     private static string Capture(Action action)
