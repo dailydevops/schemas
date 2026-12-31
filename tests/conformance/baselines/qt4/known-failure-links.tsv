@@ -2579,7 +2579,7 @@ prod-QuantifiedExpr/quantexpr-40-007	#3468	Apply the XPath 4.0 coercion rules to
 prod-RecordType/RecordType-010	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-015	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-018	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-SequenceType/built-in-record-type-004	#3542	Add the take entry to the map that fn:random-number-generator returns.
+prod-SequenceType/built-in-record-type-004	#3412	A map coerced to a built-in record type is not labeled with the type.
 prod-SequenceType/built-in-record-type-102	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 prod-SequenceType/built-in-record-type-103	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-104	#3500	Label the maps that built-in functions return with their built-in record type.
