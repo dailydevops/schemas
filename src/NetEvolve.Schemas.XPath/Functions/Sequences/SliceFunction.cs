@@ -15,13 +15,13 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// step is inferred from the order of the bounds when it is zero. A negative step reads the input in reverse.
 /// </summary>
 /// <remarks>
-/// Limitation: an <c>xs:integer</c> argument beyond 2<sup>62</sup> in magnitude is read as 2<sup>62</sup> with its sign, which selects the
+/// Limitation: an <c>xs:integer</c> argument beyond the <c>xs:long</c> range is read as the nearest end of that range, which selects the
 /// same items as the exact value because no input has that many items, except that the alignment of the positions of a step then follows
-/// the clamped start.
+/// the clamped start. A position inside the range is exact, so the alignment of a step is kept there.
 /// </remarks>
 internal sealed class SliceFunction : Xpath4SequenceFunction
 {
-    private const long Limit = 1L << 62;
+    private const long Limit = long.MaxValue;
 
     private static readonly XPathParameterType OptionalInteger = new(XPathItemType.Integer, Occurrence.ZeroOrOne);
 
@@ -253,8 +253,10 @@ internal sealed class SliceFunction : Xpath4SequenceFunction
             return 0;
         }
 
+        // The step is never negated at its minimum: a step of that magnitude selects only the first position, as the one before it does.
+        var lowest = index == 3 ? -Limit : long.MinValue;
         return value > Limit ? Limit
-            : value < -Limit ? -Limit
+            : value < lowest ? lowest
             : (long)value;
     }
 }
