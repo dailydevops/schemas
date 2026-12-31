@@ -27,7 +27,7 @@ public class CopiedAnnotationSourceTests
 
         await Assert.That(Source.GetTypeAnnotation(in node)).IsEqualTo(XdmTypeId.XsInteger);
         await Assert.That(Source.TryGetTypedValue(in node, out var one)).IsTrue();
-        await Assert.That(one.Kind).IsEqualTo(XdmItemKind.Integer);
+        await Assert.That(one.Kind).IsEqualTo(XdmItemKind.XsInteger);
         await Assert.That(Source.TryGetTypedValues(in node, out var all)).IsTrue();
         await Assert.That(all.Count).IsEqualTo(1);
         await Assert.That(Source.HasTypedValue(in node)).IsTrue();
