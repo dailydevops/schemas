@@ -15,7 +15,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// <para>
 /// A type has one handle per provider instance and expanded name; the registry holds plain data only (names and handles), never the
-/// provider or a type view, so a provider stays collectable. Limitation: the data of a handle lives for the process, which is a few
+/// provider or a type view, so a provider stays collectable. The views of the anonymous types, which have no name to look them up
+/// by, are kept per provider instance and collect with it. Limitation: the data of a handle lives for the process, which is a few
 /// words per distinct type of every provider instance that was ever compiled against; a host that creates a provider per request
 /// should share the provider instead.
 /// </para>
@@ -27,9 +28,11 @@ internal static class XdmUserTypes
 
     private const int MaxDerivationDepth = 128;
 
+    /// <summary>The number of anonymous types one provider can register; a further type is not given a handle and keeps its built-in ancestor.</summary>
+    internal const int MaxAnonymousTypes = 1 << 16;
+
     private static readonly object Gate = new();
-    private static readonly ConditionalWeakTable<IXPathSchemaProvider, Dictionary<XPathQName, XdmTypeId>> ByProvider =
-        new();
+    private static readonly ConditionalWeakTable<IXPathSchemaProvider, ProviderTypes> ByProvider = new();
     private static Entry[] _entries = new Entry[16];
     private static int _count;
 
@@ -60,12 +63,93 @@ internal static class XdmUserTypes
     internal static XdmTypeId BuiltInAncestor(XdmTypeId id) =>
         id.Value >= FirstHandle && TryGet(id.Value, out var entry) ? new XdmTypeId(entry.BuiltIn) : id;
 
+    /// <summary>Registers an anonymous atomic type of a provider, which has no name to resolve it by.</summary>
+    /// <param name="provider">The provider that owns the type.</param>
+    /// <param name="identity">The object that identifies the type definition; the same object gets the same handle.</param>
+    /// <param name="parent">The handle of the base type: a built-in type, or a named or anonymous type of the provider.</param>
+    /// <param name="view">The view of the type, which validates a lexical form.</param>
+    /// <param name="id">The handle.</param>
+    /// <returns><see langword="true"/> when the type has a handle; <see langword="false"/> when <paramref name="parent"/> is not an atomic type or the provider holds <see cref="MaxAnonymousTypes"/> anonymous types already.</returns>
+    internal static bool TryRegisterAnonymous(
+        IXPathSchemaProvider provider,
+        object identity,
+        XdmTypeId parent,
+        IXPathSchemaType view,
+        out XdmTypeId id
+    )
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(identity);
+        ArgumentNullException.ThrowIfNull(view);
+
+        id = default;
+        lock (Gate)
+        {
+            var known = ByProvider.GetOrCreateValue(provider);
+            if (known.Anonymous.TryGetValue(identity, out id))
+            {
+                return true;
+            }
+
+            if (parent.Value < 1 || !XdmTypes.IsAtomic(parent) || known.Anonymous.Count >= MaxAnonymousTypes)
+            {
+                return false;
+            }
+
+            if (_count == _entries.Length)
+            {
+                Array.Resize(ref _entries, _entries.Length * 2);
+            }
+
+            _entries[_count] = new Entry(default, parent.Value, BuiltInAncestor(parent).Value);
+            id = new XdmTypeId(FirstHandle + _count);
+            _count++;
+            known.Anonymous[identity] = id;
+            known.Views[id.Value] = view;
+            return true;
+        }
+    }
+
+    /// <summary>Gets the view of an anonymous type that a provider registered.</summary>
+    /// <param name="provider">The provider.</param>
+    /// <param name="id">The handle.</param>
+    /// <param name="view">The view.</param>
+    /// <returns><see langword="true"/> when the provider registered the handle.</returns>
+    internal static bool TryGetAnonymousView(IXPathSchemaProvider provider, XdmTypeId id, out IXPathSchemaType? view)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+
+        view = null;
+        lock (Gate)
+        {
+            return ByProvider.TryGetValue(provider, out var known) && known.Views.TryGetValue(id.Value, out view);
+        }
+    }
+
+    /// <summary>Determines whether a handle is a user-defined type without a name.</summary>
+    /// <param name="id">The handle.</param>
+    /// <returns><see langword="true"/> for an anonymous type.</returns>
+    internal static bool IsAnonymous(XdmTypeId id) => TryGet(id.Value, out var entry) && entry.Name == default;
+
+    /// <summary>Gets the nearest type that has a name: the type itself, or the closest named ancestor of an anonymous type.</summary>
+    /// <param name="id">The handle.</param>
+    /// <returns>The handle of a built-in or named type.</returns>
+    internal static XdmTypeId NearestNamed(XdmTypeId id)
+    {
+        while (TryGet(id.Value, out var entry) && entry.Name == default)
+        {
+            id = new XdmTypeId(entry.Parent);
+        }
+
+        return id;
+    }
+
     internal static int ParentOf(int handle) => TryGet(handle, out var entry) ? entry.Parent : 0;
 
     /// <summary>Gets the expanded name of a user-defined type.</summary>
     /// <param name="id">The handle.</param>
     /// <param name="name">The name when the result is <see langword="true"/>.</param>
-    /// <returns><see langword="true"/> when the handle is a user-defined type.</returns>
+    /// <returns><see langword="true"/> when the handle is a user-defined type; the name is <see langword="default"/> for an anonymous type, see <see cref="IsAnonymous"/>.</returns>
     internal static bool TryGetName(XdmTypeId id, out XPathQName name)
     {
         var found = TryGet(id.Value, out var entry);
@@ -103,7 +187,7 @@ internal static class XdmUserTypes
             return false;
         }
 
-        var known = ByProvider.GetOrCreateValue(provider);
+        var known = ByProvider.GetOrCreateValue(provider).Named;
         if (!provider.TryGetSimpleType(name, out type) || type is null || type.Variety != XPathSchemaTypeVariety.Atomic)
         {
             type = null;
@@ -155,6 +239,16 @@ internal static class XdmUserTypes
         _count++;
         known[name] = id;
         return true;
+    }
+
+    // The data of one provider instance; the registry methods hold the gate while they read or write it.
+    private sealed class ProviderTypes
+    {
+        public Dictionary<XPathQName, XdmTypeId> Named { get; } = [];
+
+        public Dictionary<object, XdmTypeId> Anonymous { get; } = new(ReferenceIdentityComparer.Instance);
+
+        public Dictionary<int, IXPathSchemaType> Views { get; } = [];
     }
 
     private readonly struct Entry(XPathQName name, int parent, int builtIn)

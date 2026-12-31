@@ -1,3 +1,0 @@
-fn-node-type-annotation/node-type-annotation-102
-fn-node-type-annotation/node-type-annotation-103
-fn-node-type-annotation/node-type-annotation-104

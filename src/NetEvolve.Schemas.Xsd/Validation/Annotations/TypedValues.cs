@@ -15,6 +15,7 @@ using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Validation.Core;
+using NetEvolve.Schemas.Xsd.XPathSchema;
 
 /// <summary>
 /// Derives the typed value of a node from its simple type and its text (XDM, typed-value accessor; design #146 DP-18): the lexical mapping
@@ -96,12 +97,14 @@ internal static class TypedValues
     /// <param name="assessor">The datatype contract, which tells the accepting member of a union.</param>
     /// <param name="items">The list that receives the items.</param>
     /// <param name="namespaces">The namespaces in scope of the node, which resolve a value of <c>xs:QName</c> or <c>xs:NOTATION</c>; <see langword="null"/> keeps such a value untyped.</param>
+    /// <param name="userTypes">The provider that gives a handle to a user-defined atomic type, so that an item carries the type of the item, the item type of a list, or the accepting member of a union; <see langword="null"/> keeps the built-in type.</param>
     internal static void Append(
         IXsdComponent type,
         string text,
         ISimpleValueAssessor assessor,
         List<XdmItem> items,
-        INamespaceContext? namespaces = null
+        INamespaceContext? namespaces = null,
+        XsdXPathSchemaProvider? userTypes = null
     )
     {
         ArgumentNullException.ThrowIfNull(type);
@@ -112,7 +115,7 @@ internal static class TypedValues
         switch (type)
         {
             case SimpleTypeDefinition definition:
-                AppendDefinition(definition, text, assessor, items, namespaces);
+                AppendDefinition(definition, text, assessor, items, namespaces, userTypes);
                 break;
             case XsdBuiltInType { Descriptor.Variety: DatatypeVariety.List } list:
                 AppendBuiltInList(list.Name.LocalName, text, assessor, items, namespaces);
@@ -128,13 +131,14 @@ internal static class TypedValues
         string text,
         ISimpleValueAssessor assessor,
         List<XdmItem> items,
-        INamespaceContext? namespaces
+        INamespaceContext? namespaces,
+        XsdXPathSchemaProvider? userTypes
     )
     {
         switch (definition.Variety)
         {
             case DatatypeVariety.List when definition.ItemType is { } itemType:
-                AppendTokens(itemType, text, assessor, items, namespaces);
+                AppendTokens(itemType, text, assessor, items, namespaces, userTypes);
                 break;
             case DatatypeVariety.List:
                 // A definition that wraps a built-in list datatype has no item type component.
@@ -149,7 +153,7 @@ internal static class TypedValues
                 }
                 else
                 {
-                    Append(definition.MemberTypes[member], text, assessor, items, namespaces);
+                    Append(definition.MemberTypes[member], text, assessor, items, namespaces, userTypes);
                 }
 
                 break;
@@ -160,7 +164,7 @@ internal static class TypedValues
                 {
                     if (baseType.Variety is DatatypeVariety.List or DatatypeVariety.Union)
                     {
-                        AppendDefinition(baseType, text, assessor, items, namespaces);
+                        AppendDefinition(baseType, text, assessor, items, namespaces, userTypes);
                         return;
                     }
 
@@ -170,6 +174,7 @@ internal static class TypedValues
                 if (IsSchemaType(current.Name))
                 {
                     AppendBuiltIn(current.Name.LocalName, text, assessor, items, namespaces);
+                    Tag(definition, userTypes, items);
                 }
                 else
                 {
@@ -180,18 +185,37 @@ internal static class TypedValues
         }
     }
 
+    // The item that the cast produced takes the type of the definition when the provider has a handle for it; an item that stayed
+    // untyped because the cast failed keeps that.
+    private static void Tag(SimpleTypeDefinition definition, XsdXPathSchemaProvider? userTypes, List<XdmItem> items)
+    {
+        if (
+            userTypes is null
+            || IsSchemaType(definition.Name)
+            || items.Count == 0
+            || items[items.Count - 1].TypeId == XdmTypeId.UntypedAtomic
+            || !userTypes.TryGetHandle(definition, out var id)
+        )
+        {
+            return;
+        }
+
+        items[items.Count - 1] = items[items.Count - 1].WithTypeId(id);
+    }
+
     private static void AppendTokens(
         IXsdComponent itemType,
         string text,
         ISimpleValueAssessor assessor,
         List<XdmItem> items,
-        INamespaceContext? namespaces
+        INamespaceContext? namespaces,
+        XsdXPathSchemaProvider? userTypes
     )
     {
         var cursor = new XsdListCursor(new TextRange(0, text.Length));
         while (cursor.TryNext(text.AsSpan(), out var token))
         {
-            Append(itemType, text.Substring(token.Offset, token.Length), assessor, items, namespaces);
+            Append(itemType, text.Substring(token.Offset, token.Length), assessor, items, namespaces, userTypes);
         }
     }
 

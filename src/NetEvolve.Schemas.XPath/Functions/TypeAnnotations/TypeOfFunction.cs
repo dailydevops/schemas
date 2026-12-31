@@ -76,12 +76,14 @@ internal sealed class TypeOfFunction : XPathFunction
             };
         }
 
-        if (XdmUserTypes.TryGetName(item.TypeId, out var name))
+        // An anonymous type has no name to write, so the nearest named ancestor stands for it; it matches the value too.
+        var typeId = XdmUserTypes.NearestNamed(item.TypeId);
+        if (XdmUserTypes.TryGetName(typeId, out var name))
         {
             return Uri(name);
         }
 
-        return $"xs:{XdmTypes.NameOf(item.TypeId)}";
+        return $"xs:{XdmTypes.NameOf(typeId)}";
     }
 
     private static string Uri(XPathQName name) =>

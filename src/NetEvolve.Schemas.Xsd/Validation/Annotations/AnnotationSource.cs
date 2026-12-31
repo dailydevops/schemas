@@ -10,6 +10,7 @@ using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
 using NetEvolve.Schemas.Xsd.Validation.Core;
+using NetEvolve.Schemas.Xsd.XPathSchema;
 
 /// <summary>
 /// Reads the annotations of one run tree-based, by the nodes of a tree of the same document: it fills the annotation slot of the XPath
@@ -159,6 +160,12 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
 
     /// <summary>Gets the datatype contract.</summary>
     internal ISimpleValueAssessor Assessor { get; }
+
+    /// <summary>
+    /// Gets or sets the schema provider that gives a handle to the user-defined atomic types, so that a typed value carries the type of its
+    /// schema and not only its built-in ancestor; <see langword="null"/> keeps the built-in type.
+    /// </summary>
+    internal XsdXPathSchemaProvider? UserTypes { get; set; }
 
     /// <summary>Gets the annotation of a node.</summary>
     /// <param name="node">The element or attribute.</param>
