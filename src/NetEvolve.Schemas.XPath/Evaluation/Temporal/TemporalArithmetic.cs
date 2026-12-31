@@ -224,13 +224,11 @@ internal static class TemporalArithmetic
             throw XPathErrors.Exception(XPathErrorCodes.FOCA0005);
         }
 
-        var yearMonth = duration.Kind == XdmItemKind.YearMonthDuration;
+        var kind = duration.Kind;
         if (double.IsInfinity(factor))
         {
             // A division by an infinity is zero; a multiplication by one is out of range.
-            return divide
-                ? (yearMonth ? YearMonth(0) : DayTime(XsdDecimal.Zero))
-                : throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
+            return divide ? Build(kind, 0, XsdDecimal.Zero) : throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
         }
 
         if (divide && factor == 0)
@@ -241,26 +239,44 @@ internal static class TemporalArithmetic
         try
         {
             var exact = TemporalValues.ToDecimal(factor);
-            if (yearMonth)
+            var months = span.Months;
+            if (kind != XdmItemKind.DayTimeDuration)
             {
-                var months = new XsdDecimal(span.Months, 0);
-                var scaled = divide ? Quotient(months, exact) : months.Multiply(exact);
+                var monthsValue = new XsdDecimal(span.Months, 0);
+                var scaled = divide ? Quotient(monthsValue, exact) : monthsValue.Multiply(exact);
                 var whole = DecimalArithmetic.ToBigInteger(DecimalArithmetic.Round(scaled));
-                return whole.Success
-                    ? YearMonth(TemporalRange.CheckMonths(whole.Value))
+                months = whole.Success
+                    ? TemporalRange.CheckMonths(whole.Value)
                     : throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
             }
 
-            var seconds = divide
-                ? Quotient(span.Seconds, exact)
-                : DecimalArithmetic.RoundHalfToEven(span.Seconds.Multiply(exact), FractionDigits);
-            return DayTime(TemporalRange.CheckSeconds(seconds, XPathErrorCodes.FODT0002));
+            var seconds = XsdDecimal.Zero;
+            if (kind != XdmItemKind.YearMonthDuration)
+            {
+                seconds = TemporalRange.CheckSeconds(
+                    divide
+                        ? Quotient(span.Seconds, exact)
+                        : DecimalArithmetic.RoundHalfToEven(span.Seconds.Multiply(exact), FractionDigits),
+                    XPathErrorCodes.FODT0002
+                );
+            }
+
+            return Build(kind, months, seconds);
         }
         catch (OverflowException)
         {
             throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
         }
     }
+
+    // The duration of the kind of the operand: a year-month duration keeps the months, a day-time duration the seconds, and an xs:duration both.
+    private static XdmItem Build(XdmItemKind kind, long months, XsdDecimal seconds) =>
+        kind switch
+        {
+            XdmItemKind.YearMonthDuration => YearMonth(months),
+            XdmItemKind.DayTimeDuration => DayTime(seconds),
+            _ => XdmItem.FromDuration(new XsdDuration(months, seconds), DurationKind.Duration),
+        };
 
     private static XsdDecimal Quotient(XsdDecimal dividend, XsdDecimal divisor)
     {
@@ -269,7 +285,7 @@ internal static class TemporalArithmetic
     }
 
     private static bool IsDuration(in XdmItem item) =>
-        item.Kind is XdmItemKind.YearMonthDuration or XdmItemKind.DayTimeDuration;
+        item.Kind is XdmItemKind.Duration or XdmItemKind.YearMonthDuration or XdmItemKind.DayTimeDuration;
 
     private static XdmItem YearMonth(long months) =>
         XdmItem.FromDuration(new XsdDuration(months, XsdDecimal.Zero), DurationKind.YearMonth);

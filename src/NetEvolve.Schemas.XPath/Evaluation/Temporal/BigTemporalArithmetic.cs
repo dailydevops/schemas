@@ -176,10 +176,10 @@ internal static class BigTemporalArithmetic
             throw XPathErrors.Exception(XPathErrorCodes.FOCA0005);
         }
 
-        var yearMonth = duration.Kind == XdmItemKind.YearMonthDuration;
+        var kind = duration.Kind;
         if (double.IsInfinity(factor) && divide)
         {
-            return yearMonth ? YearMonth(BigInteger.Zero) : DayTime(XsdDecimal.Zero);
+            return Build(kind, BigInteger.Zero, XsdDecimal.Zero);
         }
 
         if (double.IsInfinity(factor) || (divide && factor == 0))
@@ -188,29 +188,46 @@ internal static class BigTemporalArithmetic
         }
 
         var exact = TemporalValues.ToDecimal(factor);
-        var value = yearMonth ? new XsdDecimal(span.Months, 0) : span.Seconds;
-        XsdDecimal scaled;
-        if (divide)
+        var months = BigInteger.Zero;
+        if (kind != XdmItemKind.DayTimeDuration)
         {
-            var quotient = DecimalArithmetic.Divide(value, exact);
-            scaled = quotient.Success ? quotient.Value : throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
-        }
-        else
-        {
-            scaled = value.Multiply(exact);
-            scaled = yearMonth
-                ? scaled
-                : DecimalArithmetic.RoundHalfToEven(scaled, DecimalArithmetic.DefaultFractionDigits);
+            var scaled = Scaled(new XsdDecimal(span.Months, 0), exact, divide);
+            var whole = DecimalArithmetic.ToBigInteger(DecimalArithmetic.Round(scaled));
+            months = whole.Success ? whole.Value : throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
         }
 
-        if (!yearMonth)
+        var seconds = XsdDecimal.Zero;
+        if (kind != XdmItemKind.YearMonthDuration)
         {
-            return DayTime(scaled);
+            seconds = Scaled(span.Seconds, exact, divide);
+            if (!divide)
+            {
+                seconds = DecimalArithmetic.RoundHalfToEven(seconds, DecimalArithmetic.DefaultFractionDigits);
+            }
         }
 
-        var whole = DecimalArithmetic.ToBigInteger(DecimalArithmetic.Round(scaled));
-        return whole.Success ? YearMonth(whole.Value) : throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
+        return Build(kind, months, seconds);
     }
+
+    private static XsdDecimal Scaled(XsdDecimal value, XsdDecimal factor, bool divide)
+    {
+        if (!divide)
+        {
+            return value.Multiply(factor);
+        }
+
+        var quotient = DecimalArithmetic.Divide(value, factor);
+        return quotient.Success ? quotient.Value : throw XPathErrors.Exception(XPathErrorCodes.FODT0002);
+    }
+
+    // The duration of the kind of the operand: a year-month duration keeps the months, a day-time duration the seconds, and an xs:duration both.
+    private static XdmItem Build(XdmItemKind kind, BigInteger months, XsdDecimal seconds) =>
+        kind switch
+        {
+            XdmItemKind.YearMonthDuration => YearMonth(months),
+            XdmItemKind.DayTimeDuration => DayTime(seconds),
+            _ => XdmItem.FromBigDuration(XsdBigDuration.From(months, seconds), DurationKind.Duration),
+        };
 
     private static XdmItem YearMonth(BigInteger months) =>
         XdmItem.FromBigDuration(XsdBigDuration.From(months, XsdDecimal.Zero), DurationKind.YearMonth);
