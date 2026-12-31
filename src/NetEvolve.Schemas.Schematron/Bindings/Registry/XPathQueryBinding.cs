@@ -437,17 +437,22 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             statics = statics.ToBuilder().WithVersion(XPathVersion.V31).Build();
         }
 
-        // The four atomic types of the first release keep their dedicated check; any other sequence type is bound here (#392).
+        // The four atomic types of the first release keep their dedicated check; any other sequence type is bound here (#392). XSLT 4.0
+        // binds the four too, so that its coercion rules apply; the URI form does not depend on what the schema binds xs to.
         SequenceTypeCheck? typeCheck = null;
-        if (
-            scope.DeclaredType is { } declared
-            && !SequenceTypeCheck.IsCanonicalAtomic(declared)
-            && !SequenceTypeCheck.TryCreate(declared, statics, out typeCheck, out var typeDiagnostic)
-        )
+        if (scope.DeclaredType is { } declared)
         {
-            expression = null!;
-            problem = StaticProblem(declared, scope, typeDiagnostic);
-            return false;
+            var atomic = SequenceTypeCheck.IsCanonicalAtomic(declared);
+            var bound = atomic ? "Q{http://www.w3.org/2001/XMLSchema}" + declared.Split(':')[1] : declared;
+            if (
+                (!atomic || QueryBindingNames.IsXslt4(Name))
+                && !SequenceTypeCheck.TryCreate(bound, statics, out typeCheck, out var typeDiagnostic)
+            )
+            {
+                expression = null!;
+                problem = StaticProblem(declared, scope, typeDiagnostic);
+                return false;
+            }
         }
 
         // One copy of the text: the compiled expression keeps it and a static problem reads it.
