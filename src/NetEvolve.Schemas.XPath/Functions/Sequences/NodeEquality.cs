@@ -19,7 +19,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </para>
 /// <para>
 /// Limitations: the data model has no typed values yet (DEF-40, #52), so an element and an attribute are compared by the characters of
-/// their content, as <c>xs:untypedAtomic</c> compares them, and namespace nodes are not exposed (#54), so the in-scope namespaces of
+/// their content, as <c>xs:untypedAtomic</c> compares them, and the in-scope namespaces of
 /// two elements are not compared, which the specification leaves out too. Two elements whose children differ only in how adjacent
 /// text is split into text nodes are different, as the data model never splits it.
 /// </para>
@@ -160,6 +160,13 @@ internal static class NodeEquality
 
     internal static bool NameEquals(in XPathNode a, in XPathNode b)
     {
+        if (a.Kind == XdmNodeKind.Namespace)
+        {
+            // The prefix is the name; the implicit xml node has none in the table when the document never used the prefix.
+            return b.Kind == XdmNodeKind.Namespace
+                && string.Equals(a.NamespacePrefix(), b.NamespacePrefix(), StringComparison.Ordinal);
+        }
+
         var x = a.Name();
         var y = b.Name();
         var namesA = a.Tree!.Names;

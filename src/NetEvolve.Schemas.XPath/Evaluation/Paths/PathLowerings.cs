@@ -272,6 +272,12 @@ internal static class PathLowerings
             typed = ItemTypeMatcher.Bind(new KindItemType(location, (KindTest)nodeTest), context.StaticContext);
         }
 
+        // XPath 4.0: every element has the implicit xml namespace node, so the namespace axis delivers it; the earlier versions do not.
+        if (axis == Axis.Namespace && IsV40(context))
+        {
+            test = test.WithImplicitXml(true);
+        }
+
         var lowered = LowerPredicates(predicates, context);
 
         // A positional predicate at the front is decided before the step exists, so no step and no path is built twice for it (the step

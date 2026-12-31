@@ -11,7 +11,8 @@ internal sealed class NameFunction : NodeNameFunction
         : base("name") { }
 
     /// <inheritdoc />
-    protected override string Part(in XPathNode node) => LexicalNames.Get(node.Tree!.Names, node.Name());
+    protected override string Part(in XPathNode node) =>
+        node.Kind == XdmNodeKind.Namespace ? node.NamespacePrefix() : LexicalNames.Get(node.Tree!.Names, node.Name());
 
     /// <inheritdoc />
     protected override XdmItem Create(string text) => XdmItem.FromString(text);

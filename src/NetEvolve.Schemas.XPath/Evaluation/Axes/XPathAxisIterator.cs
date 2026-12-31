@@ -13,8 +13,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// keeps all state in fields, so a walk allocates nothing.
 /// </summary>
 /// <remarks>
-/// Use it with <see langword="foreach"/> or <see cref="MoveNext"/>; copying it copies the position. Limitations: the namespace axis delivers no implicit xml namespace node (#54),
-/// and because the document model links siblings forward only, finding the previous sibling scans the siblings from the first
+/// Use it with <see langword="foreach"/> or <see cref="MoveNext"/>; copying it copies the position. Limitations: because the document model links siblings forward only, finding the previous sibling scans the siblings from the first
 /// one, which makes the preceding-sibling and preceding axes quadratic in the number of siblings of a walked level.
 /// </remarks>
 [StructLayout(LayoutKind.Auto)]
@@ -69,6 +68,7 @@ internal struct XPathAxisIterator
         _afterSelf = false;
         _rows =
             axis is Axis.Child or Axis.Attribute or Axis.Descendant or Axis.DescendantOrSelf
+            && !context.IsImplicitXml
             && context.Node.Tree is XmlDocumentTree tree
                 ? tree
                 : null;
@@ -280,8 +280,12 @@ internal struct XPathAxisIterator
             case Axis.Namespace:
                 return Set(
                     first
-                        ? (_context.Kind == XdmNodeKind.Element ? _context.FirstNamespace() : default)
-                        : _current.NextNamespace()
+                        ? (
+                            _context.Kind == XdmNodeKind.Element
+                                ? _context.FirstNamespace(_matcher.IncludesImplicitXml)
+                                : default
+                        )
+                        : _current.NextNamespace(_matcher.IncludesImplicitXml)
                 );
             case Axis.Parent:
                 return first && Set(_context.Parent());

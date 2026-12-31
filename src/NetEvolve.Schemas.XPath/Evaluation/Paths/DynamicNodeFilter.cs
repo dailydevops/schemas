@@ -124,7 +124,7 @@ internal sealed class DynamicNodeFilter : StepNodeFilter
 
             var table = node.Tree!.Names;
             var name = node.Name();
-            var local = table.GetString(name.Local);
+            var local = _principal == XdmNodeKind.Namespace ? node.NamespacePrefix() : table.GetString(name.Local);
             if (_principal == XdmNodeKind.Namespace && local.Length == 0)
             {
                 return false;

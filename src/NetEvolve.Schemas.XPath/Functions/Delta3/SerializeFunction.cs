@@ -450,12 +450,12 @@ internal sealed class SerializeFunction : Delta3Function
             return false;
         }
 
-        if (node.Node.Kind == XmlNodeKind.Element)
+        if (node.Kind == XdmNodeKind.Element)
         {
             return true;
         }
 
-        if (node.Node.Kind != XmlNodeKind.Document)
+        if (node.Kind != XdmNodeKind.Document)
         {
             return false;
         }
@@ -525,6 +525,11 @@ internal sealed class SerializeFunction : Delta3Function
             }
 
             previous = parameters.ItemSeparator is not null;
+            if (node.Kind == XdmNodeKind.Namespace)
+            {
+                throw SerializeErrors.NotSerializable();
+            }
+
             WriteNode(node.Node, parameters, writer, builder);
             return;
         }

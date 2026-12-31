@@ -293,7 +293,7 @@ internal sealed class PathFunction : Delta3Function
                 Position(builder, node, options, context);
                 break;
             default:
-                var prefix = names.GetString(name.Local);
+                var prefix = node.NamespacePrefix();
                 _ =
                     prefix.Length == 0
                         ? builder.Append("namespace::*[").Append(options.FunctionName("local-name")).Append("()=\"\"]")

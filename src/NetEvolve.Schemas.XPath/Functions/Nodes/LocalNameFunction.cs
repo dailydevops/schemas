@@ -11,7 +11,8 @@ internal sealed class LocalNameFunction : NodeNameFunction
         : base("local-name") { }
 
     /// <inheritdoc />
-    protected override string Part(in XPathNode node) => node.Tree!.Names.GetString(node.Name().Local);
+    protected override string Part(in XPathNode node) =>
+        node.Kind == XdmNodeKind.Namespace ? node.NamespacePrefix() : node.Tree!.Names.GetString(node.Name().Local);
 
     /// <inheritdoc />
     protected override XdmItem Create(string text) => XdmItem.FromString(text);

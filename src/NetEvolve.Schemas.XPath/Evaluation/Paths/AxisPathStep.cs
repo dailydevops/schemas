@@ -34,6 +34,7 @@ internal class AxisPathStep : PathStep
     private readonly byte _testKind;
     private readonly bool _testRequiresDocumentElement;
     private readonly XPathNameForm _testNameForm;
+    private readonly bool _testImplicitXml;
     private bool _implicitJTree;
     private bool _numericSequences;
 
@@ -66,6 +67,7 @@ internal class AxisPathStep : PathStep
             out _testNameForm
         );
         _testKind = (byte)kind;
+        _testImplicitXml = test.HasImplicitXml();
         _special = typed.HasValue ? new StrongBox<ItemTypeMatcher>(typed.GetValueOrDefault()) : null;
         _predicates = predicates;
     }
@@ -208,7 +210,8 @@ internal class AxisPathStep : PathStep
             _testLocal,
             _testNamespace,
             _testRequiresDocumentElement,
-            names
+            names,
+            _testImplicitXml
         );
 
     // The matcher of the type name of the step, null for a step without one.
@@ -216,13 +219,15 @@ internal class AxisPathStep : PathStep
 
     /// <summary>Gets the node test.</summary>
     public XPathNodeTest Test =>
-        XPathNodeTest.FromParts(
-            (XPathNodeTestKind)_testKind,
-            _testLocal,
-            _testNamespace,
-            _testRequiresDocumentElement,
-            _testNameForm
-        );
+        XPathNodeTest
+            .FromParts(
+                (XPathNodeTestKind)_testKind,
+                _testLocal,
+                _testNamespace,
+                _testRequiresDocumentElement,
+                _testNameForm
+            )
+            .WithImplicitXml(_testImplicitXml);
 
     /// <summary>Gets a value indicating whether the step is a plain axis and node test: no predicate, no cutoff, and no type name to check.</summary>
     public bool IsPlain => _predicates.Length == 0 && _special is null && Cutoff is null;

@@ -21,21 +21,35 @@ internal readonly struct XPathNodeTest
     private readonly string? _namespaceUri;
     private readonly bool _requireDocumentElement;
     private readonly XPathNameForm _nameForm;
+    private readonly bool _implicitXml;
 
     private XPathNodeTest(
         XPathNodeTestKind kind,
         string? local,
         string? namespaceUri,
         bool requireDocumentElement,
-        XPathNameForm nameForm = XPathNameForm.None
+        XPathNameForm nameForm = XPathNameForm.None,
+        bool implicitXml = false
     )
     {
+        _implicitXml = implicitXml;
         _nameForm = nameForm;
         _kind = kind;
         _local = local;
         _namespaceUri = namespaceUri;
         _requireDocumentElement = requireDocumentElement;
     }
+
+    /// <summary>Returns the test with the implicit <c>xml</c> namespace node of the namespace axis switched on or off (XPath 4.0); the lowering switches it on under V40.</summary>
+    /// <param name="implicitXml">Whether the namespace axis delivers the node.</param>
+    /// <returns>The test.</returns>
+    public XPathNodeTest WithImplicitXml(bool implicitXml) =>
+        new(_kind, _local, _namespaceUri, _requireDocumentElement, _nameForm, implicitXml);
+
+    /// <summary>Determines whether the namespace axis delivers the implicit <c>xml</c> namespace node, see <see cref="WithImplicitXml"/>.</summary>
+    /// <returns><see langword="true"/> when it does.</returns>
+    /// <remarks>A method and not a property: the characterization of the lowered trees renders the properties of the nodes, and this is no part of what a step means before XPath 4.0.</remarks>
+    internal bool HasImplicitXml() => _implicitXml;
 
     /// <summary>Gets the kind of the test.</summary>
     public XPathNodeTestKind Kind => _kind;
@@ -181,7 +195,7 @@ internal readonly struct XPathNodeTest
     /// <param name="names">The name table of the tree to search; a name the table does not contain cannot match any node of it.</param>
     /// <returns>The matcher.</returns>
     public XPathNodeMatcher Bind(XmlNameTable names) =>
-        Bind(_kind, _local, _namespaceUri, _requireDocumentElement, names);
+        Bind(_kind, _local, _namespaceUri, _requireDocumentElement, names, _implicitXml);
 
     /// <summary>Binds a test given as its parts, see <see cref="Deconstruct"/>; the same as <see cref="Bind(XmlNameTable)"/> without the struct.</summary>
     /// <param name="kind">The kind.</param>
@@ -189,13 +203,15 @@ internal readonly struct XPathNodeTest
     /// <param name="namespaceUri">The namespace URI, <see langword="null"/> for any.</param>
     /// <param name="requireDocumentElement">Whether a document test names the element of the document.</param>
     /// <param name="names">The name table of the tree to search.</param>
+    /// <param name="implicitXml">Whether the namespace axis delivers the implicit <c>xml</c> namespace node.</param>
     /// <returns>The matcher.</returns>
     internal static XPathNodeMatcher Bind(
         XPathNodeTestKind kind,
         string? local,
         string? namespaceUri,
         bool requireDocumentElement,
-        XmlNameTable names
+        XmlNameTable names,
+        bool implicitXml = false
     )
     {
         ArgumentNullException.ThrowIfNull(names);
@@ -213,7 +229,9 @@ internal readonly struct XPathNodeTest
             local is null,
             namespaceUri is null,
             requireDocumentElement,
-            missing
+            missing,
+            implicitXml,
+            string.Equals(local, "xml", StringComparison.Ordinal)
         );
     }
 
@@ -239,7 +257,9 @@ internal readonly struct XPathNodeTest
             _local is null,
             _namespaceUri is null,
             _requireDocumentElement,
-            missing
+            missing,
+            _implicitXml,
+            string.Equals(_local, "xml", StringComparison.Ordinal)
         );
     }
 

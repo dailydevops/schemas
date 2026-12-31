@@ -233,7 +233,13 @@ public readonly struct XdmItem : IEquatable<XdmItem>
         var tree = node.Node.Tree;
         ArgumentNullException.ThrowIfNull(tree);
 
-        return new(XdmItemKind.Node, node.TypeAnnotation, node.Node.Index, tree);
+        // The owner part of a namespace node rides in the upper half of the bits, so the node that comes out is the node that went in.
+        return new(
+            XdmItemKind.Node,
+            node.TypeAnnotation,
+            unchecked((uint)node.Node.Index) | ((long)node.OwnerPart << 32),
+            tree
+        );
     }
 
     /// <summary>Creates a JNode item.</summary>
@@ -528,7 +534,12 @@ public readonly struct XdmItem : IEquatable<XdmItem>
     /// <returns><see langword="true"/> when the item is a node.</returns>
     public bool TryGetNode(out XPathNode node)
     {
-        node = IsNode ? new XPathNode(new XmlNode((XmlTree)_reference!, (int)_bits)) : default;
+        node = IsNode
+            ? XPathNode.FromParts(
+                new XmlNode((XmlTree)_reference!, unchecked((int)_bits)),
+                unchecked((int)(_bits >> 32))
+            )
+            : default;
         return IsNode;
     }
 

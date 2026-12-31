@@ -158,7 +158,7 @@ public class XPath40UnionAndDynamicNodeTestTests
     [Arguments("child::(element(b)|element(p:e))", "b1 b2 e")]
     [Arguments("descendant::(element(i, xs:untyped)|comment())", "c i")]
     [Arguments("namespace::{'p'}", "ns")]
-    [Arguments("namespace::(p|xml)", "ns")]
+    [Arguments("namespace::(p|xml)", "ns nsxml")]
     [Arguments("descendant::{'i'}", "i")]
     [Arguments(".//child::{'b'}[1]", "b1")]
     [Arguments("*/child::{'i'}", "i")]
