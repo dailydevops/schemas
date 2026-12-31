@@ -16,7 +16,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// The json output method (XSLT and XQuery Serialization 3.1, 10): arrays, maps, numbers, booleans, strings, and the empty sequence as null.
 /// With the <c>canonical</c> parameter of Serialization 4.0 the output follows RFC 8785: the entries of a map sorted by the UTF-16 code units
 /// of the key, a number written as an <c>xs:double</c> the way ECMAScript does, strings with the minimal escapes, no indentation, and no
-/// character map; a value that has no such form (NaN, an infinity, an unpaired surrogate) is <c>SERE0024</c>.
+/// character map; an unpaired surrogate is <c>SERE0024</c>, and NaN or an infinity is <c>SERE0020</c>.
 /// </summary>
 internal static class JsonSerialization
 {
@@ -315,7 +315,8 @@ internal static class JsonSerialization
             {
                 if (double.IsNaN(number) || double.IsInfinity(number))
                 {
-                    throw SerializeErrors.CanonicalizationFailed();
+                    // RFC 8785 has no form for them.
+                    throw SerializeErrors.NotAJsonNumber();
                 }
 
                 _ = _output.Append(EcmaScriptNumber.Format(number));
@@ -327,7 +328,18 @@ internal static class JsonSerialization
                 _ = item.TryGetDouble(out var value);
                 if (double.IsNaN(value) || double.IsInfinity(value))
                 {
-                    throw SerializeErrors.NotAJsonNumber();
+                    // Serialization 4.0 writes NaN as null and an infinity as a number that is too large for a double.
+                    if (!_parameters.IsVersion40)
+                    {
+                        throw SerializeErrors.NotAJsonNumber();
+                    }
+
+                    _ = _output.Append(
+                        double.IsNaN(value) ? "null"
+                        : value > 0 ? "1e9999"
+                        : "-1e9999"
+                    );
+                    return;
                 }
             }
 
