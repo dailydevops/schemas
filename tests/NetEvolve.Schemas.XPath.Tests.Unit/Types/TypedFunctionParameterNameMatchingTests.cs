@@ -13,8 +13,8 @@ public class TypedFunctionParameterNameMatchingTests
     [Arguments("abs#1 instance of fn($n as xs:string) as xs:numeric", "boolean:False")]
     [Arguments("abs#1 instance of fn($n as xs:numeric?) as xs:string", "boolean:False")]
     [Arguments("abs#1 instance of fn($n as xs:numeric?, $m as xs:numeric?) as xs:numeric?", "boolean:False")]
-    [Arguments("concat#2 instance of fn($a as xs:anyAtomicType?, xs:anyAtomicType?) as xs:string", "boolean:True")]
-    [Arguments("concat#2 instance of fn(xs:anyAtomicType?, $b as xs:anyAtomicType?) as xs:string", "boolean:True")]
+    [Arguments("contains#2 instance of fn($a as xs:string?, xs:string?) as xs:boolean", "boolean:True")]
+    [Arguments("contains#2 instance of fn(xs:string?, $b as xs:string?) as xs:boolean", "boolean:True")]
     [Arguments(
         "fn($x as xs:integer) as xs:integer { $x } instance of fn($y as xs:integer) as xs:integer",
         "boolean:True"

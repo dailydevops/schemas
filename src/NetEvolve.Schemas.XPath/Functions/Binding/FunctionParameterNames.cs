@@ -5,7 +5,7 @@ using System.Collections.Generic;
 /// <summary>
 /// The parameter names of the built-in functions of the fn, math, map, and array namespaces and of the EXPath Binary and File Modules, as Functions and Operators 4.0 declares
 /// them (qt4cg/qtspecs commit f0c99407, 2026-12-15, <c>function-catalog.xml</c>), with the default of a parameter where the draft gives a
-/// plain literal one. A keyword argument of a static call binds by these names. The names are internal; a function of the fn namespace is
+/// plain literal one or the string value of the context item (<c>fn:string(.)</c>). A keyword argument of a static call binds by these names. The names are internal; a function of the fn namespace is
 /// keyed by its local name, one of the map, array, and math namespaces by its prefix and local name. Generated from the catalog; the
 /// longest signature of a function lists the names.
 /// </summary>
@@ -71,6 +71,7 @@ internal static class FunctionParameterNames
         ["collation-key"] = [("value", null), ("collation", null)],
         ["collection"] = [("source", "()"), ("options", "{}")],
         ["compare"] = [("value1", null), ("value2", null), ("collation", null)],
+        ["concat"] = [("values", null)],
         ["contains"] = [("value", null), ("substring", null), ("collation", null)],
         ["contains-subsequence"] = [("input", null), ("subsequence", null), ("compare", "()")],
         ["contains-token"] = [("value", null), ("token", null), ("collation", null)],
@@ -289,7 +290,7 @@ internal static class FunctionParameterNames
         ["transform"] = [("options", null)],
         ["transitive-closure"] = [("node", null), ("step", null)],
         ["translate"] = [("value", null), ("replace", null), ("with", null)],
-        ["trim-space"] = [("value", null), ("options", "{}")],
+        ["trim-space"] = [("value", "fn:string(.)"), ("options", "{}")],
         ["trunk"] = [("input", null)],
         ["type-of"] = [("value", null)],
         ["unix-dateTime"] = [("value", "0")],

@@ -1,7 +1,1 @@
 fn-trim-space/trim-space-027
-fn-trim-space/trim-space-033
-fn-trim-space/trim-space-041
-fn-trim-space/trim-space-042
-fn-trim-space/trim-space-043
-fn-trim-space/trim-space-044
-fn-trim-space/trim-space-050

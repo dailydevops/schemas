@@ -13,9 +13,6 @@ app-spec-examples/fo-test-fn-collation-available-002	#2584	Collation URIs with a
 app-spec-examples/fo-test-fn-compare-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-compare-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-compare-026	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-app-spec-examples/fo-test-fn-concat-002	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-app-spec-examples/fo-test-fn-concat-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-app-spec-examples/fo-test-fn-concat-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-contains-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -73,7 +70,6 @@ app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3507	Serve the test resour
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3507	Serve the test resources of the QT4 selection to the resolver.
 app-spec-examples/fo-test-fn-year-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-year-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-map-merge-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 array-filter/array-filter-404	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 array-index-where/array-index-where-123	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 array-sort-by/array-sort-by-106	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -465,20 +461,6 @@ fn-compare/compare-409	#3463	Add the unicode-case-insensitive collation of XPath
 fn-compare/compare-410	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-compare/compare-411	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-compare/compare-QName-05	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-fn-concat/K4-concat-01	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-02	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-03	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-04	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-05	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-06	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-07	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-11	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-12	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-13	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-14	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-15	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-16	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-17	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-82	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1301,8 +1283,6 @@ fn-substring-before/fn-substring-before-52	#2584	Collation URIs with a language,
 fn-substring-before/fn-substring-before-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-before/fn-substring-before-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring/substring-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring/substring-40-002	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring/substring-40-003	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-017	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1341,12 +1321,6 @@ fn-transform/fn-transform-901	#3511	QT4 cases that expect an absent optional fea
 fn-transform/fn-transform-902	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-transform/fn-transform-err-14	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-trim-space/trim-space-027	#3543	Accept sequences of atomic items as operands of the || operator.
-fn-trim-space/trim-space-033	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-trim-space/trim-space-041	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-trim-space/trim-space-042	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-trim-space/trim-space-043	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-trim-space/trim-space-044	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-trim-space/trim-space-050	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-type-of/type-of-206	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-unparsed-binary/fn-unparsed-binary-027	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-unparsed-binary/fn-unparsed-binary-031	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -1419,147 +1393,28 @@ fn-year-from-dateTime/fn-year-from-dateTime-40-04	#3471	Accept xs:date, xs:time,
 fn-year-from-dateTime/fn-year-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-year-from-dateTime/fn-year-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-year-from-dateTime/fn-year-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-map-build/map-build-123	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 map-get/map-get-406b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-map-merge/map-merge-026a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-409	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-410	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-411	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-412	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-413	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-414	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 map-put/map-put-028b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-misc-BuiltInKeywords/Keywords-array-append-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-build-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-empty-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-filter-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-foot-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-for-each-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-for-each-pair-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-get-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-get-2	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-head-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-index-of-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-index-where-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-insert-before-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-items-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-join-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-put-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-remove-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-reverse-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-size-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-slice-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-sort-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-sort-by-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-sort-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-split-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-subarray-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-tail-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-trunk-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-analyze-string-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-apply-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-build-dateTime-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-build-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-char-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-collation-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-collation-key-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-collection-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-concat-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-contains-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-contains-subsequence-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-contains-token-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-csv-doc-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-csv-to-xml-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-current-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-data-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-day-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-deep-equal-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-distinct-values-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-divide-decimals-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-ends-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-ends-with-subsequence-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-error-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-expanded-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-function-annotations-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-function-lookup-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-hash-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-hours-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-html-doc-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-idref-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-in-scope-namespaces-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-in-scope-prefixes-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-invisible-xml-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-jkey-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-json-doc-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-json-to-xml-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-jtree-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-load-xquery-module-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-local-name-from-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-location-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-map-to-element-1	#3343	fn:map-to-element is not implemented.
 misc-BuiltInKeywords/Keywords-fn-matching-segments-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-minutes-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-month-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-namespace-uri-for-prefix-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-namespace-uri-from-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-normalize-space-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-normalize-unicode-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-op-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-pad-string-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-parse-csv-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-parse-html-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-parse-json-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-parse-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-partial-apply-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-parts-of-dateTime-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-prefix-from-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-random-number-generator-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-regex-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-remove-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-replicate-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-resolve-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-round-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-round-half-to-even-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-scan-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-seconds-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-seconds-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-sort-by-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-sort-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-starts-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-starts-with-subsequence-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-string-join-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-string-length-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-subsequence-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-substring-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-substring-after-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-substring-before-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-timezone-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-trace-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-transform-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-trim-space-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-update-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-uri-collection-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-xml-to-json-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-year-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-build-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-contains-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-empty-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-entries-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-filter-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-for-each-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-get-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-items-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-keys-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-merge-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-put-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-remove-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-size-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-math-pow-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-HigherOrderFunctions/xqhof11a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 misc-HigherOrderFunctions/xqhof12a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 misc-UCACollation/UCA-collation-012	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1654,7 +1509,6 @@ op-to/RangeExpr-410i	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410j	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410k	#3536	The case exceeds an engine limit that is intentional.
 prod-ArrowExpr/ArrowExpr-428	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-ArrowExpr/ArrowPostfix-010a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.ancestor-or-self/ancestorself-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep.ancestor/ancestor-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
@@ -1903,8 +1757,6 @@ prod-GeneralComp.gt/general-comp-numeric-gt-001	#3465	Compare xs:decimal, xs:flo
 prod-GeneralComp.gt/general-comp-numeric-gt-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.gt/general-comp-numeric-gt-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-InstanceofExpr/instanceof406	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-prod-InstanceofExpr/instanceof407	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 prod-LetClause/let-arr-020	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-LetClause/let-arr-021	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-LetClause/let-map-016	#3489	Apply the XPath 4.0 map constructor syntax variants.
@@ -1974,7 +1826,6 @@ prod-SequenceType/built-in-record-type-102	#3487	Provide an XQuery module provid
 prod-SequenceType/built-in-record-type-103	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-104	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-106	#3500	Label the maps that built-in functions return with their built-in record type.
-prod-TreatExpr/treat-as-32	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 prod-UnaryLookup/UnaryLookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-UnaryLookup/UnaryLookup-019a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-ValueComp/value-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.

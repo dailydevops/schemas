@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Types;
@@ -20,7 +21,7 @@ internal class NamedFunction : XdmFunction
 
     /// <summary>Initializes a new instance of the <see cref="NamedFunction"/> class.</summary>
     /// <param name="function">The function.</param>
-    /// <param name="signature">The signature, see <see cref="SignatureOf"/>.</param>
+    /// <param name="signature">The signature, see <see cref="SignatureOf(XPathFunction, int)"/>.</param>
     /// <param name="focus">The focus the function runs with.</param>
     /// <exception cref="ArgumentNullException"><paramref name="function"/> or <paramref name="signature"/> is <see langword="null"/>.</exception>
     public NamedFunction(XPathFunction function, FunctionSignature signature, in XPathFocus focus)
@@ -40,7 +41,7 @@ internal class NamedFunction : XdmFunction
 
     /// <summary>Creates the function item, which keeps the host slots of the context when a module provider is in force.</summary>
     /// <param name="function">The function.</param>
-    /// <param name="signature">The signature, see <see cref="SignatureOf"/>.</param>
+    /// <param name="signature">The signature, see <see cref="SignatureOf(XPathFunction, int)"/>.</param>
     /// <param name="context">The evaluation context that creates the item; its focus is the one the function runs with.</param>
     /// <returns>The function item.</returns>
     public static NamedFunction Create(
@@ -57,16 +58,38 @@ internal class NamedFunction : XdmFunction
     /// <param name="arity">The arity, within the range of the function.</param>
     /// <returns>The signature.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="function"/> is <see langword="null"/>.</exception>
-    public static FunctionSignature SignatureOf(XPathFunction function, int arity)
+    public static FunctionSignature SignatureOf(XPathFunction function, int arity) =>
+        Describe(function, arity, XPathVersion.V31, approximations: true);
+
+    /// <summary>Describes the signature of a library function of a given arity under a language version.</summary>
+    /// <param name="function">The function.</param>
+    /// <param name="arity">The arity, within the range of the function.</param>
+    /// <param name="version">The language version; XPath 4.0 reports the types that Functions and Operators 4.0 declares where <see cref="BuiltInSignatures40"/> lists the function, every other version the declared types of the function.</param>
+    /// <returns>The signature. Only a signature under XPath 4.0 records which parameter types are approximations, because only a function test of XPath 4.0 asks for it.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="function"/> is <see langword="null"/>.</exception>
+    public static FunctionSignature SignatureOf(XPathFunction function, int arity, XPathVersion version) =>
+        Describe(function, arity, version, approximations: version == XPathVersion.V40);
+
+    private static FunctionSignature Describe(
+        XPathFunction function,
+        int arity,
+        XPathVersion version,
+        bool approximations
+    )
     {
         ArgumentNullException.ThrowIfNull(function);
+
+        if (version == XPathVersion.V40 && BuiltInSignatures40.TryGet(function, arity, out var listed))
+        {
+            return listed!;
+        }
 
         var parameters = new SequenceTypeInfo[arity];
         List<int>? approximate = null;
         for (var i = 0; i < parameters.Length; i++)
         {
             var declared = function.DeclaredParameter(i);
-            if (declared is null)
+            if (declared is null && approximations)
             {
                 (approximate ??= []).Add(i);
             }

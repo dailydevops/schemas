@@ -75,7 +75,7 @@ internal class FunctionSignature
     /// <param name="kept">The zero-based positions, in order.</param>
     /// <returns>The signature of a partial application: the kept parameters and the same result.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="kept"/> is <see langword="null"/>.</exception>
-    public FunctionSignature Keep(IReadOnlyList<int> kept)
+    public virtual FunctionSignature Keep(IReadOnlyList<int> kept)
     {
         ArgumentNullException.ThrowIfNull(kept);
 

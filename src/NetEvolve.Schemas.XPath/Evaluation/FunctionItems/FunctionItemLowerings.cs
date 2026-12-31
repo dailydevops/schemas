@@ -31,7 +31,11 @@ internal static class FunctionItemLowerings
         registry.Register<InlineFunctionExpression>(static (node, context) => LowerInline(node, context));
         registry.Register<NamedFunctionReference>(
             (node, context) =>
-                new NamedReferenceNode(Resolve(node.Name, node.Arity, node.Location, context, activeHost), node.Arity)
+                new NamedReferenceNode(
+                    Resolve(node.Name, node.Arity, node.Location, context, activeHost),
+                    node.Arity,
+                    context.StaticContext.Version
+                )
         );
         registry.Register<DynamicFunctionCall>(static (node, context) => LowerDynamic(node, context));
     }
@@ -120,7 +124,7 @@ internal static class FunctionItemLowerings
         ArgumentNullException.ThrowIfNull(context);
 
         return new PartialApplicationNode(
-            new NamedReferenceNode(function, node.Arguments.Count),
+            new NamedReferenceNode(function, node.Arguments.Count, context.StaticContext.Version),
             LowerPartialArguments(node.Arguments, context),
             node.Location,
             keywordsInOrder && RetainsName(node.Arguments, context)
