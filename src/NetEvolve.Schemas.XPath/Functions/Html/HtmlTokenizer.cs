@@ -272,7 +272,7 @@ internal sealed class HtmlTokenizer
             {
                 if (_input[_position] == '&')
                 {
-                    ReadCharacterReference(text, attribute: false, '\0');
+                    ReadCharacterReference(text, attribute: false);
                 }
                 else
                 {
@@ -716,7 +716,7 @@ internal sealed class HtmlTokenizer
             {
                 if (_input[_position] == '&')
                 {
-                    ReadCharacterReference(text, attribute: true, quote);
+                    ReadCharacterReference(text, attribute: true);
                 }
                 else
                 {
@@ -754,7 +754,7 @@ internal sealed class HtmlTokenizer
             var c = _input[_position];
             if (c == '&')
             {
-                ReadCharacterReference(text, attribute: true, '>');
+                ReadCharacterReference(text, attribute: true);
                 continue;
             }
 
@@ -788,7 +788,7 @@ internal sealed class HtmlTokenizer
             var c = _input[_position];
             if (decode && c == '&')
             {
-                ReadCharacterReference(text, attribute: false, '\0');
+                ReadCharacterReference(text, attribute: false);
             }
             else
             {
@@ -832,7 +832,7 @@ internal sealed class HtmlTokenizer
     }
 
     // Consumes a character reference at an ampersand and appends what it stands for (13.2.5.72 and following).
-    private void ReadCharacterReference(StringBuilder text, bool attribute, char terminator)
+    private void ReadCharacterReference(StringBuilder text, bool attribute)
     {
         var next = _position + 1 < _input.Length ? _input[_position + 1] : '\0';
         if (next == '#')

@@ -9,7 +9,7 @@ using NetEvolve.Schemas.Xml.Model.Loading;
 /// <summary>
 /// The HTML parser behind <c>fn:parse-html</c> and <c>fn:html-doc</c>: the tokenizer and the tree construction of the HTML Living Standard,
 /// written for this library (no dependency), and the mapping of the result to the XDM tree. The input is never used to reach a resource: a
-/// <c>link</c>, <c>script</c>, <c>img</c>, <c>iframe</c>, or <c>base</c> element is an element like any other, nothing is fetched, and no
+/// <c>link</c>, <c>script</c>, <c>img</c>, <c>iframe</c>, or <see langword="base"/> element is an element like any other, nothing is fetched, and no
 /// script runs.
 /// </summary>
 internal static class HtmlParser
@@ -22,6 +22,7 @@ internal static class HtmlParser
     /// <exception cref="Errors.XPathException">The content has a parse error and <paramref name="failOnError"/> is set, or breaks a limit (FODC0011).</exception>
     internal static XmlDocumentTree Parse(string text, bool failOnError, CancellationToken cancellation)
     {
+        cancellation.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(text);
 
         var errors = new HtmlParseErrors();
@@ -57,6 +58,7 @@ internal static class HtmlParser
         CancellationToken cancellation
     )
     {
+        cancellation.ThrowIfCancellationRequested();
         if (!HtmlEncoding.TryDecode(octets, encoding, out var text))
         {
             throw HtmlErrors.NotWellFormed("the encoding is not supported");

@@ -913,7 +913,7 @@ internal sealed partial class HtmlTreeBuilder
     {
         var commonAncestor = _open[OpenIndex(formatting) - 1];
         var bookmark = formattingIndex;
-        var node = furthest;
+        HtmlNode node;
         var lastNode = furthest;
         var nodeIndex = OpenIndex(furthest);
         var inner = 0;

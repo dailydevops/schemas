@@ -51,7 +51,7 @@ internal sealed partial class HtmlTreeBuilder
             case HtmlTokenKind.Character
                 when Current.NamespaceUri == HtmlNames.Html
                     && Current.Name is "table" or "tbody" or "tfoot" or "thead" or "tr":
-                _pendingTableText.Clear();
+                _ = _pendingTableText.Clear();
                 _originalMode = _mode;
                 _mode = HtmlInsertionMode.InTableText;
                 return true;
@@ -198,7 +198,7 @@ internal sealed partial class HtmlTreeBuilder
         }
 
         var pending = _pendingTableText.ToString();
-        _pendingTableText.Clear();
+        _ = _pendingTableText.Clear();
         if (pending.Length > 0)
         {
             var allSpace = true;
