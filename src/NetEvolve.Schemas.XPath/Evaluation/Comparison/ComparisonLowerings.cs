@@ -21,21 +21,21 @@ internal static class ComparisonLowerings
     /// <param name="registry">The registry.</param>
     /// <param name="table">The operator table that the value and general comparisons dispatch through.</param>
     /// <param name="tableBefore31">The table for XPath 2.0 and 3.0, <see langword="null"/> for <paramref name="table"/>.</param>
-    /// <param name="table40">The table for XPath 4.0, <see langword="null"/> for <paramref name="table"/>.</param>
+    /// <param name="tableV40">The table for XPath 4.0, <see langword="null"/> for <paramref name="table"/>.</param>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="System.InvalidOperationException">The comparison expression already has a lowering.</exception>
     public static void Register(
         LoweringRegistry registry,
         ComparisonOperatorTable table,
         ComparisonOperatorTable? tableBefore31 = null,
-        ComparisonOperatorTable? table40 = null
+        ComparisonOperatorTable? tableV40 = null
     )
     {
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(table);
 
         registry.Register<ComparisonExpression>(
-            (node, context) => Lower(node, context, table, tableBefore31 ?? table, table40 ?? table)
+            (node, context) => Lower(node, context, table, tableBefore31 ?? table, tableV40 ?? table)
         );
     }
 
@@ -44,7 +44,7 @@ internal static class ComparisonLowerings
         LoweringContext context,
         ComparisonOperatorTable table,
         ComparisonOperatorTable tableBefore31,
-        ComparisonOperatorTable table40
+        ComparisonOperatorTable tableV40
     )
     {
         ArgumentNullException.ThrowIfNull(node);
@@ -54,9 +54,9 @@ internal static class ComparisonLowerings
         {
             table = tableBefore31;
         }
-        else if (context.StaticContext.Version == XPathVersion.V40)
+        else if (context.StaticContext.Version >= XPathVersion.V40)
         {
-            table = table40;
+            table = tableV40;
         }
 
         var left = context.Lower(node.Left);

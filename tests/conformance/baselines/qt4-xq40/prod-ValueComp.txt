@@ -1,5 +1,0 @@
-prod-ValueComp/value-comp-numeric-001
-prod-ValueComp/value-comp-numeric-002
-prod-ValueComp/value-comp-numeric-003
-prod-ValueComp/value-comp-numeric-004
-prod-ValueComp/value-comp-numeric-005

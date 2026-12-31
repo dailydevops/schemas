@@ -111,12 +111,34 @@ public class BinaryNumberTests
     [Test]
     [Arguments("bin:pack-integer(1, 2, 'X')")]
     [Arguments("bin:pack-integer(1, 2, 'le')")]
+    [Arguments("bin:pack-integer(0, 1, 'MOST-sign-first')")]
     [Arguments("bin:unpack-integer(bin:hex('00'), 0, 0, 'X')")]
     [Arguments("bin:unpack-unsigned-integer(bin:hex('00'), 0, 0, 'X')")]
     [Arguments("bin:pack-double(1, 'X')")]
     [Arguments("bin:pack-float(xs:float(1), 'X')")]
     [Arguments("bin:unpack-double(bin:hex('0000000000000000'), 0, 'X')")]
     [Arguments("bin:unpack-float(bin:hex('00000000'), 0, 'X')")]
+    public async Task Order_ThatIsNotInTheEnumeration_RaisesUnknownSignificanceOrder(
+        string expression,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(BinaryHarness.Code(expression)).IsEqualTo(BinaryHarness.Err("unknown-significance-order"));
+    }
+
+    [Test]
+    [Arguments("bin:pack-integer(1, 2, 1)")]
+    [Arguments("bin:pack-double(1, 1)")]
+    public async Task Order_OfTheWrongType_AreATypeError(string expression, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(BinaryHarness.Code(expression)).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
     [Arguments("bin:pack-integer(1.5, 2)")]
     [Arguments("bin:pack-integer('1', 2)")]
     [Arguments("bin:part(bin:hex('00'), 0.5)")]

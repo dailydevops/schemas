@@ -440,12 +440,11 @@ internal static class ArrayBodies
     }
 
     // Orders two keys, which are sequences of atomic values: item by item, and a shorter key before a longer one that starts with it.
-    // The functions of XPath 4.0 order the values with the comparison table of XPath 4.0, which orders more pairs of types.
     internal sealed class KeyComparer(
         XdmSequence[] keys,
         XPathEvaluationContext context,
         XPathCollation collation,
-        bool xpath4 = false
+        bool exactNumbers = false
     ) : IComparer<int>
     {
         public int Compare(int x, int y)
@@ -494,7 +493,7 @@ internal static class ArrayBodies
         }
 
         private bool Holds(ComparisonRelation relation, in XdmItem left, in XdmItem right) =>
-            (xpath4 ? XPathEngine.Comparison40 : XPathEngine.Comparison).TryGetContextual(
+            (exactNumbers ? XPathEngine.ComparisonV40 : XPathEngine.Comparison).TryGetContextual(
                 relation,
                 left.TypeId,
                 right.TypeId,

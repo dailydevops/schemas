@@ -163,7 +163,7 @@ internal static class Xpath4HigherOrderBodies
         var collation = invocation.Collations.Resolve(arguments, 1);
         var key = arguments.Length > 2 && !arguments[2].IsEmpty ? Callbacks.Require(arguments[2], 1) : null;
         var keys = KeysOf(input, key, invocation.Context, convertUntyped: false);
-        var comparer = new ArrayBodies.KeyComparer(keys, invocation.Context, collation, xpath4: true);
+        var comparer = new ArrayBodies.KeyComparer(keys, invocation.Context, collation, exactNumbers: true);
         invocation.Result = Reordered(input, Xpath4ArrayBodies.SortedOrder(keys.Length, comparer));
         return XPathEvaluationStatus.Ok;
     }
@@ -621,7 +621,7 @@ internal static class Xpath4HigherOrderBodies
         var collation = invocation.Collations.Resolve(arguments, 1);
         var key = arguments.Length > 2 && !arguments[2].IsEmpty ? Callbacks.Require(arguments[2], 1) : null;
         var keys = KeysOf(input, key, invocation.Context, convertUntyped: true);
-        var comparer = new ArrayBodies.KeyComparer(keys, invocation.Context, collation, xpath4: true);
+        var comparer = new ArrayBodies.KeyComparer(keys, invocation.Context, collation, exactNumbers: true);
         var best = 0;
         for (var i = 1; i < keys.Length; i++)
         {
