@@ -116,7 +116,8 @@ internal static class FunctionItemLowerings
         return new PartialApplicationNode(
             new NamedReferenceNode(function, node.Arguments.Count),
             LowerPartialArguments(node.Arguments, context),
-            node.Location
+            node.Location,
+            RetainsName(context)
         );
     }
 
@@ -212,6 +213,9 @@ internal static class FunctionItemLowerings
         return new KeywordDynamicCallNode(function, [.. positional], [.. names], [.. values], node.Location);
     }
 
+    // XPath 4.0 keeps the name of the function that a partial application binds; XPath 3.1 and lower give an anonymous function.
+    private static bool RetainsName(LoweringContext context) => context.StaticContext.Version == XPathVersion.V40;
+
     private static ExecutableNode LowerDynamic(DynamicFunctionCall node, LoweringContext context)
     {
         var function = context.Lower(node.Function);
@@ -222,7 +226,12 @@ internal static class FunctionItemLowerings
 
         if (HasPlaceholder(node.Arguments))
         {
-            return new PartialApplicationNode(function, LowerPartialArguments(node.Arguments, context), node.Location);
+            return new PartialApplicationNode(
+                function,
+                LowerPartialArguments(node.Arguments, context),
+                node.Location,
+                RetainsName(context)
+            );
         }
 
         var arguments = new ExecutableNode[node.Arguments.Count];

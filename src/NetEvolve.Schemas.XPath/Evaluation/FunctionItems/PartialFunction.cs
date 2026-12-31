@@ -8,7 +8,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The function item of a partial function application (XPath 3.0, 3.1.8): a function with some arguments fixed. The fixed arguments were
-/// evaluated and converted once, when the item was created; the item is anonymous and its arity is the number of placeholders.
+/// evaluated and converted once, when the item was created; its arity is the number of placeholders. The item is anonymous under XPath 3.1 and
+/// lower; under XPath 4.0 it keeps the name of the function that it binds.
 /// </summary>
 internal sealed class PartialFunction : XdmFunction
 {
@@ -21,9 +22,16 @@ internal sealed class PartialFunction : XdmFunction
     /// <param name="target">The function that the application calls.</param>
     /// <param name="fixedArguments">One value per parameter of the target; the values at the open positions are ignored.</param>
     /// <param name="open">The zero-based positions of the placeholders, in order.</param>
+    /// <param name="retainName"><see langword="true"/> to give the item the name of the target (XPath 4.0); otherwise the item is anonymous.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public PartialFunction(FunctionSignature signature, XdmFunction target, XdmSequence[] fixedArguments, int[] open)
-        : base(null, signature)
+    public PartialFunction(
+        FunctionSignature signature,
+        XdmFunction target,
+        XdmSequence[] fixedArguments,
+        int[] open,
+        bool retainName = false
+    )
+        : base(retainName ? target?.Name : null, signature)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(fixedArguments);
