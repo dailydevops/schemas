@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arrow;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -17,7 +18,6 @@ public class StringFunctionTests
 
     [Test]
     [Arguments("string-join", 1)]
-    [Arguments("tokenize", 1)]
     [Arguments("contains-token", 2)]
     [Arguments("contains-token", 3)]
     public async Task Registry_ResolvesInXPath30AndLater_ButNotInXPath20(
@@ -31,6 +31,32 @@ public class StringFunctionTests
         await Assert.That(Delta3Harness.TryResolve(local, arity, out _, XPathVersion.V20)).IsFalse();
         await Assert.That(Delta3Harness.TryResolve(local, arity, out _, XPathVersion.V30)).IsTrue();
         await Assert.That(Delta3Harness.TryResolve(local, arity, out _, XPathVersion.V31)).IsTrue();
+    }
+
+    [Test]
+    public async Task Registry_TheOneArgumentTokenize_ResolvesInXPath31AndLater_ButNotInXPath30(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Delta3Harness.TryResolve("tokenize", 1, out _, XPathVersion.V20)).IsFalse();
+        await Assert.That(Delta3Harness.TryResolve("tokenize", 1, out _, XPathVersion.V30)).IsFalse();
+        await Assert.That(Delta3Harness.TryResolve("tokenize", 1, out _, XPathVersion.V31)).IsTrue();
+        await Assert.That(Delta3Harness.TryResolve("tokenize", 1, out _, XPathVersion.V40)).IsTrue();
+    }
+
+    [Test]
+    public async Task Compile_TheOneArgumentTokenize_InXPath30_ReturnsXpst0017(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(ArrowFixture.Diagnose("tokenize('a')", XPathVersion.V30).QName.LocalName)
+            .IsEqualTo("XPST0017");
+        await Assert
+            .That(ArrowFixture.Diagnose("tokenize('a')", XPathVersion.V31).QName.LocalName)
+            .IsNotEqualTo("XPST0017");
     }
 
     [Test]
