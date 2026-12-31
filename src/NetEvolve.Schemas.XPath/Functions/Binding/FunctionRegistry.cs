@@ -144,7 +144,7 @@ internal sealed class FunctionRegistry
             return false;
         }
 
-        table = context.UnboundedTemporal ? table.Unbounded : table;
+        table = table.For(context);
         function = new ConstructorFunction(name, id, table, new UserAtomicCast(id, type!, table));
         return true;
     }

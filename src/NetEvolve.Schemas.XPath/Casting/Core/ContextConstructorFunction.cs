@@ -36,12 +36,18 @@ internal sealed class ContextConstructorFunction : XPathFunction
     {
         ArgumentNullException.ThrowIfNull(statics);
 
-        return
-            _inner is ConstructorFunction constructor
-            && constructor.BindTo(statics) is { } bound
-            && !ReferenceEquals(bound, constructor)
-            ? new ContextConstructorFunction(bound)
-            : this;
+        if (
+            _inner is not ConstructorFunction constructor
+            || constructor.BindTo(statics) is not { } bound
+            || ReferenceEquals(bound, constructor)
+        )
+        {
+            return this;
+        }
+
+        var rebound = new ContextConstructorFunction(bound);
+        rebound.CopyDeclarationsFrom(this);
+        return rebound;
     }
 
     /// <inheritdoc />

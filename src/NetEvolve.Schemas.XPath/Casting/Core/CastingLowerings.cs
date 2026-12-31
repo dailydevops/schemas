@@ -41,7 +41,7 @@ internal static class CastingLowerings
         registry.Register<CastExpression>(
             (node, context) =>
             {
-                var casts = Select(table, context.StaticContext);
+                var casts = table.For(context.StaticContext);
                 if (LabeledRecordTypes.TryResolve(node.Type.Name, context.StaticContext, out var record))
                 {
                     return new LabeledRecordCastNode(
@@ -91,7 +91,7 @@ internal static class CastingLowerings
         registry.Register<CastableExpression>(
             (node, context) =>
             {
-                var casts = Select(table, context.StaticContext);
+                var casts = table.For(context.StaticContext);
                 if (LabeledRecordTypes.TryResolve(node.Type.Name, context.StaticContext, out var record))
                 {
                     return new LabeledRecordCastNode(
@@ -149,7 +149,7 @@ internal static class CastingLowerings
                         node.Target,
                         node.Operand,
                         context.StaticContext,
-                        Select(table, context.StaticContext)
+                        table.For(context.StaticContext)
                     ),
                     node.AllowsEmpty,
                     castable: false,
@@ -164,7 +164,7 @@ internal static class CastingLowerings
                         node.Target,
                         node.Operand,
                         context.StaticContext,
-                        Select(table, context.StaticContext)
+                        table.For(context.StaticContext)
                     ),
                     node.AllowsEmpty,
                     castable: true,
@@ -172,9 +172,6 @@ internal static class CastingLowerings
                 )
         );
     }
-
-    private static CastingTable Select(CastingTable table, XPathStaticContext statics) =>
-        statics.UnboundedTemporal ? table.Unbounded : table;
 
     /// <summary>Gets the namespaces for the cast of an operand to a target type.</summary>
     /// <param name="operand">The operand of the cast.</param>

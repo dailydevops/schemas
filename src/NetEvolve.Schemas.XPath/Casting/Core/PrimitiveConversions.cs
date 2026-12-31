@@ -18,7 +18,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// <para>
 /// A lexical form goes through the built-in datatype of the target, which collapses whitespace and checks the lexical space by the
-/// XSD 1.0 rules, as XPath 2.0 refers to XML Schema 1.0, so <c>+INF</c> is not a double. A form beyond the digit cap of the datatype
+/// XSD 1.0 rules, as XPath 2.0 refers to XML Schema 1.0, so <c>+INF</c> is not a double (XPath 4.0 follows XSD 1.1, see
+/// <see cref="ParseXsd11Floating"/>). A form beyond the digit cap of the datatype
 /// layer (4,096 digits) is an implementation limit: FOCA0003 for an integer, FOCA0001 for a decimal, a float, or a double, whose digit
 /// cap applies to the mantissa.
 /// </para>
@@ -39,6 +40,11 @@ internal static class PrimitiveConversions
         (IDatatypeDescriptor<XsdDecimal>)V10.Get("decimal");
     private static readonly IDatatypeDescriptor<float> FloatType = (IDatatypeDescriptor<float>)V10.Get("float");
     private static readonly IDatatypeDescriptor<double> DoubleType = (IDatatypeDescriptor<double>)V10.Get("double");
+
+    private static readonly IDatatypeDescriptor<float> Float11Type =
+        (IDatatypeDescriptor<float>)BuiltInDatatypes.For(XsdVersion.V11).Get("float");
+    private static readonly IDatatypeDescriptor<double> Double11Type =
+        (IDatatypeDescriptor<double>)BuiltInDatatypes.For(XsdVersion.V11).Get("double");
 
     // 2^63 as a double, exactly: the integer range is [-2^63, 2^63).
     private const double LongRange = 9223372036854775808.0;
@@ -125,6 +131,37 @@ internal static class PrimitiveConversions
         }
 
         return CastStatus.Ok;
+    }
+
+    /// <summary>Reads a string or untyped value as a float or a double by the XSD 1.1 rules, which add <c>+INF</c> (XPath 4.0).</summary>
+    /// <param name="source">The source value.</param>
+    /// <param name="target">The target type.</param>
+    /// <param name="failed">The status of the XSD 1.0 cast, kept when this one does not apply or fails too.</param>
+    /// <param name="result">The result.</param>
+    /// <returns>The status.</returns>
+    internal static CastStatus ParseXsd11Floating(
+        in XdmItem source,
+        XdmTypeId target,
+        CastStatus failed,
+        out XdmItem result
+    )
+    {
+        result = default;
+        if ((target != XdmTypeId.XsDouble && target != XdmTypeId.XsFloat) || !TryGetLexical(source, out var lexical))
+        {
+            return failed;
+        }
+
+        if (target == XdmTypeId.XsDouble)
+        {
+            var wide = Double11Type.Parse(lexical.AsSpan());
+            result = wide.Success ? XdmItem.FromDouble(wide.Value) : default;
+            return wide.Success ? CastStatus.Ok : failed;
+        }
+
+        var narrow = Float11Type.Parse(lexical.AsSpan());
+        result = narrow.Success ? XdmItem.FromFloat(narrow.Value) : default;
+        return narrow.Success ? CastStatus.Ok : failed;
     }
 
     /// <summary>Parses a lexical form as <c>xs:double</c> without a string or an item.</summary>
