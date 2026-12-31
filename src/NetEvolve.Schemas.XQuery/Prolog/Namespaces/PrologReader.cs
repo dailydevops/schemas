@@ -117,7 +117,9 @@ internal static class PrologReader
             throw cursor.Failure("A name without a colon follows the brace of a 'Q{' name.", close + 1);
         }
 
-        namespaceUri = Collapse(text.Substring(start + 2, close - start - 2));
+        namespaceUri = Collapse(
+            XQueryStringLiterals.DecodeReferences(text.AsSpan(start + 2, close - start - 2), start + 2)
+        );
         cursor.Reset(close + 1);
         var local = ReadNcName(cursor, out var localSpan);
         prefix = string.Empty;

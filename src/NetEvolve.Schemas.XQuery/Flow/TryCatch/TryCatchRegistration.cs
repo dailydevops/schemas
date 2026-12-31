@@ -11,7 +11,9 @@ using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
+using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Registration;
+using NetEvolve.Schemas.XQuery.Syntax;
 
 /// <summary>
 /// The feature file of the try/catch expression (XQuery 3.0, section 3.15): its module initializer stages the handler that reads
@@ -221,7 +223,9 @@ internal static class TryCatchRegistration
                 throw parser.Failure();
             }
 
-            namespaceUri = text.Slice(position + 2, close).ToString().Trim();
+            namespaceUri = PrologReader.Collapse(
+                XQueryStringLiterals.DecodeReferences(text.Slice(position + 2, close), position + 2)
+            );
             position += close + 3;
             (localName, position) = ReadLocalPart(ref parser, text, position);
         }
