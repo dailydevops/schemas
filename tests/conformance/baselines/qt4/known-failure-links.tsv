@@ -1497,11 +1497,6 @@ prod-EQName/eqname-914	#3499	Accept all QName literal and EQName forms of XPath 
 prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-033	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-034	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-057	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-058	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-059	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-060	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-062	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause/ForExprType046a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ForClause/K2-ForExprWith-2	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
