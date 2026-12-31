@@ -244,7 +244,7 @@ internal static class AdaptiveSerialization
         return negative ? -result : result;
     }
 
-    internal static string TypeName(XdmItemKind kind) =>
+    private static string TypeName(XdmItemKind kind) =>
         kind switch
         {
             XdmItemKind.XsFloat => "float",

@@ -12,6 +12,7 @@ using NetEvolve.Schemas.XPath.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Functions.Strings;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -134,7 +135,7 @@ internal sealed class PathFunction : Delta3Function
     }
 
     // The step of a JNode is derived from its key. A string key that casts to xs:NCName (which trims XML whitespace) is written as the
-    // result of the cast. Limitation: an atomic item keeps no derived type such as xs:dateTimeStamp, so the primitive name is written.
+    // result of the cast. Any other type is named by its most specific built-in type, so a user-defined type gives its built-in ancestor.
     private static void KeyStep(StringBuilder builder, in XdmItem key)
     {
         switch (key.Kind)
@@ -165,7 +166,7 @@ internal sealed class PathFunction : Delta3Function
             default:
                 _ = builder
                     .Append("child::{xs:")
-                    .Append(AdaptiveSerialization.TypeName(key.Kind))
+                    .Append(XdmTypes.NameOf(XdmUserTypes.BuiltInAncestor(key.TypeId)))
                     .Append("(\"")
                     .Append(StringFunction.OfAtomic(in key))
                     .Append("\")}");

@@ -221,6 +221,11 @@ public class JNodeNodeFunctionTests
     [Arguments("path(jtree(map { false(): 1 })/*)", "/false()")]
     [Arguments("path(jtree(map { xs:dayTimeDuration('PT6H'): 1 })/*)", "/child::{xs:dayTimeDuration(\"PT6H\")}")]
     [Arguments("path(jtree(map { xs:hexBinary('0A'): 1 })/*)", "/child::{xs:hexBinary(\"0A\")}")]
+    // The most specific built-in type of a key is named.
+    [Arguments(
+        "path(jtree(map { xs:dateTimeStamp('2026-01-01T00:00:00Z'): 1 })/*)",
+        "/child::{xs:dateTimeStamp(\"2026-01-01T00:00:00Z\")}"
+    )]
     // The item axis node has the key one; the options of names and positions have no effect on JNode steps.
     [Arguments("path(jtree([ 5 ])/item::*)", "/1")]
     [Arguments(Tree + "path($t/a/b, map { 'lexical': true(), 'indexes': false() })", "/a/b")]
