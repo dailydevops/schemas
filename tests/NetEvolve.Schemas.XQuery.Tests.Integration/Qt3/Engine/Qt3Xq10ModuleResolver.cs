@@ -16,18 +16,21 @@ internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver, Api.IXQuery
 
     private Qt3Xq10ModuleResolver(List<Entry> entries) => _entries = entries;
 
+    /// <summary>Gets a value indicating whether the case lists no module.</summary>
+    public bool IsEmpty => _entries.Count == 0;
+
     /// <summary>Reads the modules of a case: its own <c>module</c> entries and those of the environment it uses.</summary>
     /// <param name="suiteRoot">The directory of the suite.</param>
     /// <param name="testSetFile">The test-set file of the case.</param>
     /// <param name="caseName">The name of the case.</param>
-    /// <returns>The resolver; it serves nothing when the case lists no module.</returns>
-    public static Qt3Xq10ModuleResolver? ForCase(string suiteRoot, string testSetFile, string caseName)
+    /// <returns>The resolver; it serves nothing when the case lists no module, so that <c>fn:load-xquery-module</c> still reads its <c>content</c> option and denies every location.</returns>
+    public static Qt3Xq10ModuleResolver ForCase(string suiteRoot, string testSetFile, string caseName)
     {
         var set = XDocument.Load(testSetFile).Root!;
         var testCase = set.Elements(Ns + "test-case").FirstOrDefault(c => (string?)c.Attribute("name") == caseName);
         if (testCase is null)
         {
-            return null;
+            return new Qt3Xq10ModuleResolver([]);
         }
 
         var entries = new List<Entry>();
@@ -59,7 +62,7 @@ internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver, Api.IXQuery
             }
         }
 
-        return entries.Count == 0 ? null : new Qt3Xq10ModuleResolver(entries);
+        return new Qt3Xq10ModuleResolver(entries);
     }
 
     /// <summary>Serves <c>fn:load-xquery-module</c> from the same modules: the first module of the namespace that the hint, if any, selects.</summary>
