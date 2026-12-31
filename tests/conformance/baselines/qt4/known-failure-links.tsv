@@ -1704,8 +1704,6 @@ prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty
 prod-MethodCall/method-910	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
-prod-PathExpr.J/PathExpr-J-013	#3551	Complete the JNode cases that remain after the data model.
-prod-PathExpr.J/PathExpr-J-307	#3551	Complete the JNode cases that remain after the data model.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
