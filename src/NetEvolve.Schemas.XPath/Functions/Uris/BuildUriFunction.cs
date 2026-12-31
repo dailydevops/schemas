@@ -39,10 +39,8 @@ internal sealed class BuildUriFunction : Delta4Function
     /// <exception cref="XPathException">The record or an option is invalid (XPTY0004), or the result is longer than the limit of the string length.</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var options = UriOptions.Read(
-            invocation.Arguments.Length > 1 ? invocation.Arguments[1] : XdmSequence.Empty,
-            acceptsUncPath: false
-        );
+        // unc-path is accepted and has no effect: the path of a UNC file URI already carries its two slashes (QT4 fn-build-uri-020).
+        var options = UriOptions.Read(invocation.Arguments.Length > 1 ? invocation.Arguments[1] : XdmSequence.Empty);
         if (!XdmMap.TryRead(invocation.Arguments[0], out var map))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);

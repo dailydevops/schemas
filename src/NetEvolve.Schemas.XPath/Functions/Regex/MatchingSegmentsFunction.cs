@@ -7,14 +7,16 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>fn:matching-segments($value as xs:string?, $pattern as xs:string, $flags as xs:string? := "") as fn:matching-segment-record*</c>
 /// (Functions and Operators 4.0, qt4cg/qtspecs commit f0c99407): the matches of the pattern in the input, in input order. Each is a record
-/// with the fields <c>substring</c>, <c>position</c>, and <c>groups</c>. The empty sequence is the empty input, which has no match; a pattern that
-/// matches the zero-length string is allowed, as for <c>fn:matches</c>. It exists in XPath 4.0 only.
+/// with the fields <c>substring</c>, <c>position</c>, and <c>groups</c>. The empty sequence is the empty input, which has one match for a pattern
+/// that matches the zero-length string and none otherwise; a pattern that matches the zero-length string is allowed, as for <c>fn:matches</c>.
+/// It exists in XPath 4.0 only. The records are labeled <c>fn:matching-segment-record</c> and <c>fn:captured-group-record</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -23,7 +25,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// with an empty capture is present, and a group that took no part is absent.
 /// </para>
 /// <para>
-/// Limitations: the records are ordinary maps without a record label; named capture groups are not part of the
+/// Limitations: named capture groups are not part of the
 /// regular expression dialect of the Xml package, so a pattern with <c>(?&lt;name&gt;</c> is FORX0002 and <c>name</c> is always the empty
 /// sequence; the flag <c>c</c> (comments) is not a flag of the dialect (FORX0001). A group inside a loop reports its last iteration. The pattern follows
 /// the syntax of XPath 4.0, so word boundaries and lookaround assertions are allowed, and a group inside a lookahead takes part like any other.
@@ -31,6 +33,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class MatchingSegmentsFunction : BoundRegexFunction
 {
+    private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
+
     /// <summary>Initializes a new instance of the <see cref="MatchingSegmentsFunction"/> class.</summary>
     /// <param name="cache">The cache of the compiled patterns.</param>
     /// <exception cref="ArgumentNullException"><paramref name="cache"/> is <see langword="null"/>.</exception>
@@ -40,12 +44,8 @@ internal sealed class MatchingSegmentsFunction : BoundRegexFunction
     /// <inheritdoc />
     internal override XPathEvaluationStatus InvokeBound(ref XPathFunctionCall invocation, RegexOperations operations)
     {
+        // The empty sequence is the empty string, which a pattern that matches the zero-length string matches once.
         var input = Text(invocation.Arguments[0]);
-        if (input.Length == 0)
-        {
-            return XPathEvaluationStatus.Ok;
-        }
-
         var items = new XdmItemList(invocation.Context.Limits.MaxSequenceSize, new SourceSpan(-1, 0));
         var segments = new MatchSegmentEnumerator(operations, input.AsSpan());
         try
@@ -96,14 +96,25 @@ internal sealed class MatchingSegmentsFunction : BoundRegexFunction
                 .Put(Key("position"), Number(before + 1))
                 .Put(Key("nr"), Number(number))
                 .Put(Key("name"), XdmSequence.Empty);
-            groups = groups.Put(XdmItem.FromInteger(number), group.ToSequence());
+            groups = groups.Put(XdmItem.FromInteger(number), Labeled(group, GroupRecord).ToSequence());
         }
 
-        return XdmMap
-            .Empty.Put(Key("substring"), Text(input.Substring(segment.Index, segment.Length)))
-            .Put(Key("position"), Number(position + 1))
-            .Put(Key("groups"), groups.ToSequence());
+        return Labeled(
+            XdmMap
+                .Empty.Put(Key("substring"), Text(input.Substring(segment.Index, segment.Length)))
+                .Put(Key("position"), Number(position + 1))
+                .Put(Key("groups"), groups.ToSequence()),
+            SegmentRecord
+        );
     }
+
+    private static readonly XPathQName SegmentRecord = new(FunctionNamespace, "matching-segment-record");
+
+    private static readonly XPathQName GroupRecord = new(FunctionNamespace, "captured-group-record");
+
+    // The records are labeled, so that they are instances of the built-in record types; a function that changes one (map:remove) gives an unlabeled map.
+    private static XdmMap Labeled(XdmMap map, XPathQName name) =>
+        BuiltInRecordTypes.TryGet(name, out var record) ? map.WithLabel(record) : map;
 
     private static int CountCodePoints(ReadOnlySpan<char> text)
     {

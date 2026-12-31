@@ -24,8 +24,26 @@ internal static class KeywordCalls
     private const string ArrayNamespace = FunctionNamespace + "/array";
     private const string MathNamespace = FunctionNamespace + "/math";
 
-    public static Expression ToPositional(FunctionCall node, LoweringContext context, XPathHostRequirements activeHost)
+    public static Expression ToPositional(
+        FunctionCall node,
+        LoweringContext context,
+        XPathHostRequirements activeHost
+    ) => ToPositional(node, context, activeHost, out _);
+
+    /// <summary>Rewrites the keyword call of a function that has a table of parameter names to a positional call.</summary>
+    /// <param name="node">The call.</param>
+    /// <param name="context">The lowering context.</param>
+    /// <param name="activeHost">The host slots and flags that the host provides.</param>
+    /// <param name="inParameterOrder"><see langword="true"/> when the keyword arguments name their parameters in the order of the signature, so that the call does not reorder them.</param>
+    /// <returns>The positional call, or the expression that stands for it.</returns>
+    public static Expression ToPositional(
+        FunctionCall node,
+        LoweringContext context,
+        XPathHostRequirements activeHost,
+        out bool inParameterOrder
+    )
     {
+        inParameterOrder = true;
         var statics = context.StaticContext;
         var namespaceName = node.Name.NamespaceUri
             ?? (
@@ -73,6 +91,8 @@ internal static class KeywordCalls
                     throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
                 }
 
+                // A keyword that names a parameter before one that an earlier keyword named reorders the parameters of a partial application.
+                inParameterOrder &= index >= arity;
                 slots[index] = keyword.Value;
                 arity = Math.Max(arity, index + 1);
             }

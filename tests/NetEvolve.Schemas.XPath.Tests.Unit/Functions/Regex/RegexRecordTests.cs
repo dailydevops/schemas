@@ -146,7 +146,6 @@ public class RegexRecordTests
     [Arguments("let $r := regex('(') return 1", "FORX0002")]
     // The field functions keep the errors of the functions that define them.
     [Arguments("regex('a')?replace('abc', '$')", "FORX0004")]
-    [Arguments("regex('a*')?analyze-string('abc')", "FORX0003")]
     [Arguments("regex(1)", "XPTY0004")]
     [Arguments("regex(('a', 'b'))", "XPTY0004")]
     [Arguments("regex('a', ('i', 's'))", "XPTY0004")]

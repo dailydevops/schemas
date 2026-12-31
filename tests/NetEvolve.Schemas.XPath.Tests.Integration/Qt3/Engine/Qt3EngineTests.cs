@@ -652,4 +652,48 @@ public class Qt3EngineTests
 
         await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Fail);
     }
+
+    [Test]
+    public async Task Run_Xpath40AssertOfASingleResultItem_StartsAtTheContextItem()
+    {
+        using var directory = new TempDirectory();
+        var read = Prepare(directory, CaseXml("map { 'a': 1 }", "<assert>?a = 1</assert>"));
+
+        var result = Qt3Runner.Run(read, new Qt3Engine(directory.Path, XPathVersion.V40));
+
+        await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Pass).Because(result.Reason);
+    }
+
+    [Test]
+    public async Task Run_Xpath40AssertOfAResultSequence_HasNoContextItem()
+    {
+        using var directory = new TempDirectory();
+        var read = Prepare(directory, CaseXml("(1, 2)", "<assert>. = 1</assert>"));
+
+        var result = Qt3Runner.Run(read, new Qt3Engine(directory.Path, XPathVersion.V40));
+
+        await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Fail);
+    }
+
+    [Test]
+    public async Task Run_Xpath40AssertOfASingleResultItem_KeepsTheContextItemOfTheEnvironment()
+    {
+        using var directory = new TempDirectory();
+        var read = Prepare(directory, Environment + CaseXml("1", "<assert>exists(/p:root)</assert>", UseE));
+
+        var result = Qt3Runner.Run(read, new Qt3Engine(directory.Path, XPathVersion.V40));
+
+        await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Pass).Because(result.Reason);
+    }
+
+    [Test]
+    public async Task Run_Xpath20AssertOfASingleResultItem_StaysWithoutAContextItem()
+    {
+        using var directory = new TempDirectory();
+        var read = Prepare(directory, CaseXml("1", "<assert>. = 1</assert>"));
+
+        var result = Qt3Runner.Run(read, new Qt3Engine(directory.Path));
+
+        await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Fail);
+    }
 }

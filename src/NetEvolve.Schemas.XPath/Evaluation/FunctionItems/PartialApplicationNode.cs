@@ -19,12 +19,19 @@ internal sealed class PartialApplicationNode : ExecutableNode
     private readonly ExecutableNode?[] _arguments;
     private readonly int[] _open;
     private readonly SourceSpan _location;
+    private readonly bool _retainName;
 
     /// <summary>Initializes a new instance of the <see cref="PartialApplicationNode"/> class.</summary>
     /// <param name="function">The function expression; for a static call, the named reference of the function.</param>
     /// <param name="arguments">The arguments; <see langword="null"/> stands for a placeholder.</param>
     /// <param name="location">The location of the call.</param>
-    public PartialApplicationNode(ExecutableNode function, ExecutableNode?[] arguments, SourceSpan location)
+    /// <param name="retainName"><see langword="true"/> when the item keeps the name of the function it binds (XPath 4.0).</param>
+    public PartialApplicationNode(
+        ExecutableNode function,
+        ExecutableNode?[] arguments,
+        SourceSpan location,
+        bool retainName = false
+    )
     {
         ArgumentNullException.ThrowIfNull(function);
         ArgumentNullException.ThrowIfNull(arguments);
@@ -32,6 +39,7 @@ internal sealed class PartialApplicationNode : ExecutableNode
         _function = function;
         _arguments = arguments;
         _location = location;
+        _retainName = retainName;
 
         var open = new System.Collections.Generic.List<int>();
         for (var i = 0; i < arguments.Length; i++)
@@ -80,7 +88,9 @@ internal sealed class PartialApplicationNode : ExecutableNode
         }
 
         var signature = target.Signature.Keep(_open);
-        return XdmSequence.Create(XdmItem.FromFunction(new PartialFunction(signature, target, fixedArguments, _open)));
+        return XdmSequence.Create(
+            XdmItem.FromFunction(new PartialFunction(signature, target, fixedArguments, _open, _retainName))
+        );
     }
 
     private static bool TakesFewerParameters(in XdmSequence value, XPathParameterType expected) =>

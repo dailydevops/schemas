@@ -41,6 +41,8 @@ internal static class Registration
         }
         builder.Add(new NamespaceUriForPrefixFunction());
         builder.Add(new InScopePrefixesFunction());
+        // The XPath 4.0 instance comes first: an XPath 4.0 context also matches the XPath 3.1 mask, and the first match wins.
+        builder.Add(new ResolveUriFunction(null, version40: true));
         builder.Add(new ResolveUriFunction());
         builder.Add(new BaseUriFunction());
         builder.Add(new StaticBaseUriFunction());

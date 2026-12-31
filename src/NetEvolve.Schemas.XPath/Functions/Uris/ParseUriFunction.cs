@@ -29,10 +29,7 @@ internal sealed class ParseUriFunction : Delta4Function
     /// <exception cref="XPathException">An option is invalid (XPTY0004), or the authority has an open square bracket without a closing one (FOUR0001).</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var options = UriOptions.Read(
-            invocation.Arguments.Length > 1 ? invocation.Arguments[1] : XdmSequence.Empty,
-            acceptsUncPath: true
-        );
+        var options = UriOptions.Read(invocation.Arguments.Length > 1 ? invocation.Arguments[1] : XdmSequence.Empty);
         var argument = invocation.Arguments[0];
         if (argument.Count == 0 || !argument[0].TryGetString(out var value))
         {

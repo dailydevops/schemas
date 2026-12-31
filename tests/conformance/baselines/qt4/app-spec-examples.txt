@@ -2,7 +2,6 @@ app-spec-examples/fo-test-fn-QName-002
 app-spec-examples/fo-test-fn-analyze-string-002
 app-spec-examples/fo-test-fn-analyze-string-003
 app-spec-examples/fo-test-fn-analyze-string-004
-app-spec-examples/fo-test-fn-analyze-string-005
 app-spec-examples/fo-test-fn-analyze-string-006
 app-spec-examples/fo-test-fn-atomic-equal-015
 app-spec-examples/fo-test-fn-collation-available-001
@@ -32,8 +31,6 @@ app-spec-examples/fo-test-fn-load-xquery-module-001
 app-spec-examples/fo-test-fn-map-to-element-001
 app-spec-examples/fo-test-fn-matches-010
 app-spec-examples/fo-test-fn-matches-011
-app-spec-examples/fo-test-fn-matching-segments-004
-app-spec-examples/fo-test-fn-matching-segments-005
 app-spec-examples/fo-test-fn-matching-segments-011
 app-spec-examples/fo-test-fn-matching-segments-012
 app-spec-examples/fo-test-fn-minutes-from-dateTime-003

@@ -171,6 +171,11 @@ internal sealed class Qt3Engine : IQt3Engine
         // file, so the test-set directory is the base and the whole suite is served; the lower tiers keep their baselines.
         var servesSuiteDocuments = _version == XPathVersion.V40 && testCase.TestSet is "fn-doc" or "fn-doc-available";
         var serveRoot = directoryRoot;
+        // The XPath 4.0 cases of fn:resolve-uri without a base resolve against the URI of the test-set file (QT4 fn-resolve-uri-35, 37).
+        if (_version == XPathVersion.V40 && testCase.TestSet is "fn-resolve-uri" && environment.StaticBaseUri is null)
+        {
+            directoryRoot ??= _environments.TestSetDirectory(testCase);
+        }
         if (servesSuiteDocuments)
         {
             directoryRoot ??= _environments.TestSetDirectory(testCase);
@@ -186,6 +191,12 @@ internal sealed class Qt3Engine : IQt3Engine
                 ).AbsoluteUri,
             };
         }
+        // An XPath 4.0 fn:transform case whose query is a file resolves against that file, not against the test set (QT4 fn-transform-94).
+        if (_version == XPathVersion.V40 && testCase is { TestSet: "fn-transform", QueryFile: { } queryFile })
+        {
+            environment = environment with { StaticBaseUri = new Uri(Path.GetFullPath(queryFile)).AbsoluteUri };
+        }
+
         var query = testCase.QueryFile is null ? testCase.Query : File.ReadAllText(testCase.QueryFile);
 
         var provider = SchemaProvider(environment);
@@ -254,6 +265,12 @@ internal sealed class Qt3Engine : IQt3Engine
                 sequence[i] = ToItem(items[i]);
             }
             variables.Add((Result, XdmSequence.Create(sequence)));
+            // Under XPath 4.0 an assertion expression starts at the result when it is a single item (for example ?columns or
+            // /html); an environment that binds its own context item keeps it, and a sequence leaves the context item absent.
+            if (_version == XPathVersion.V40 && sequence.Length == 1 && !HasContextItemSource(environment))
+            {
+                context.SetContextItem(sequence[0]);
+            }
         }
         foreach (var (name, value) in variables)
         {
@@ -449,6 +466,18 @@ internal sealed class Qt3Engine : IQt3Engine
     }
 
     private static bool IsVariableRole(string role) => role.Length > 0 && role[0] == '$';
+
+    private static bool HasContextItemSource(Qt3Environment environment)
+    {
+        foreach (var source in environment.Sources)
+        {
+            if (string.Equals(source.Role, ".", StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     internal static XPathQName VariableName(string name, Qt3Environment environment)
     {
