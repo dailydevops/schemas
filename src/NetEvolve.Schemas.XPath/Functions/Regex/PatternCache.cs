@@ -31,10 +31,10 @@ using NetEvolve.Schemas.XPath.Errors;
 /// </remarks>
 internal sealed class PatternCache
 {
-    // One slot per set of flags: the five flags of RegexOptions give the values 0 to 31, and the patterns of XPath 4.0, which read a
-    // larger syntax, have the slots 32 to 63, so that one string never gets the operations of the other syntax.
-    private const int Slots = 64;
-    private const int Xpath40Slots = 32;
+    // One slot per set of flags: the flags of RegexOptions, including the flag c, give the values 0 to 127, and the patterns of XPath 4.0,
+    // which read a larger syntax, have the slots 128 to 255, so that one string never gets the operations of the other syntax.
+    private const int Slots = 256;
+    private const int Xpath40Slots = 128;
 
     private readonly ConditionalWeakTable<string, RegexOperations?[]> _entries = new();
     private readonly ConditionalWeakTable<RegexOperations, int[]> _parents = new();
@@ -52,7 +52,7 @@ internal sealed class PatternCache
     /// <param name="pattern">The pattern.</param>
     /// <param name="flags">The flag letters of the call, the empty string for none.</param>
     /// <param name="allowLiteral">Whether the flag <c>q</c> is valid; it is not under XPath 2.0.</param>
-    /// <param name="xpath40">Whether the pattern follows the regular expression syntax of XPath 4.0, which adds the word boundaries and the lookaround assertions.</param>
+    /// <param name="xpath40">Whether the pattern follows the regular expression syntax of XPath 4.0, which adds the word boundaries, the lookaround assertions, and the flag <c>c</c>.</param>
     /// <returns>The operations.</returns>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="XPathException">A flag is invalid (FORX0001), the pattern is invalid (FORX0002), or it exceeds a limit of the regex engine.</exception>
@@ -62,7 +62,11 @@ internal sealed class PatternCache
         ArgumentNullException.ThrowIfNull(flags);
 
         var error = RegexOptionsParser.TryParse(flags.AsSpan(), out var options, out _);
-        if (error != RegexError.None || (!allowLiteral && (options & RegexOptions.Literal) != RegexOptions.None))
+        if (
+            error != RegexError.None
+            || (!allowLiteral && (options & RegexOptions.Literal) != RegexOptions.None)
+            || (!xpath40 && (options & RegexOptions.Comments) != RegexOptions.None)
+        )
         {
             throw RegexErrors.Pattern(error == RegexError.None ? RegexError.InvalidFlag : error);
         }

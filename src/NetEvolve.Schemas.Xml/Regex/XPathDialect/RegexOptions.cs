@@ -31,4 +31,11 @@ public enum RegexOptions
     /// there is no flag letter, because the Functions and Operators text defines case variants as single characters.
     /// </summary>
     FullCaseFolding = 32,
+
+    /// <summary>
+    /// <c>c</c>: comments mode (Functions and Operators 4.0): outside a character class, a <c>#</c> that no backslash escapes opens a comment
+    /// that ends after the next <c>#</c> or at the end of the pattern, and the parser removes it. It is ignored under <see cref="Literal"/>.
+    /// Whether a language version allows it is decided by the caller, not by the options.
+    /// </summary>
+    Comments = 64,
 }

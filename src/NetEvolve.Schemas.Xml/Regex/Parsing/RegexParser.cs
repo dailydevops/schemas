@@ -62,35 +62,49 @@ public static class RegexParser
             return new Parser(pattern, syntax, limits.MaxNesting, null, pattern.Length, pattern.Length).RunLiteral();
         }
 
-        if ((syntax.Options & RegexOptions.FreeSpacing) == RegexOptions.None)
+        if ((syntax.Options & (RegexOptions.FreeSpacing | RegexOptions.Comments)) == RegexOptions.None)
         {
             return new Parser(pattern, syntax, limits.MaxNesting, null, pattern.Length, pattern.Length).Run();
         }
 
         var buffer = new char[pattern.Length];
         var map = new int[pattern.Length];
-        var count = RemoveWhitespace(pattern, buffer, map);
+        var count = RemoveIgnorable(pattern, buffer, map, syntax.Options);
         return new Parser(buffer.AsSpan(0, count), syntax, limits.MaxNesting, map, count, pattern.Length).Run();
     }
 
-    // The flag x: whitespace outside character classes is removed before the pattern is read; the map keeps the index of each
+    // The flag x: whitespace outside character classes is removed before the pattern is read; the flag c (#3502): a comment outside
+    // character classes, from a # to the next # or to the end of the pattern, is removed as well. The map keeps the index of each
     // remaining character in the original pattern for the error positions. A backslash does not protect a whitespace character
-    // after it, but it keeps the character after it from opening or closing a class.
-    private static int RemoveWhitespace(ReadOnlySpan<char> pattern, char[] buffer, int[] map)
+    // after it, but it keeps the character after it from opening or closing a class or a comment.
+    private static int RemoveIgnorable(ReadOnlySpan<char> pattern, char[] buffer, int[] map, RegexOptions options)
     {
+        var freeSpacing = (options & RegexOptions.FreeSpacing) != RegexOptions.None;
+        var comments = (options & RegexOptions.Comments) != RegexOptions.None;
         var count = 0;
         var depth = 0;
         for (var i = 0; i < pattern.Length; i++)
         {
             var c = pattern[i];
-            if (depth == 0 && WhitespaceNormalizer.IsXmlSpace(c))
+            if (depth == 0 && comments && c == '#')
+            {
+                var close = pattern.Slice(i + 1).IndexOf('#');
+                i = close < 0 ? pattern.Length : i + 1 + close;
+                continue;
+            }
+
+            if (depth == 0 && freeSpacing && WhitespaceNormalizer.IsXmlSpace(c))
             {
                 continue;
             }
 
             buffer[count] = c;
             map[count++] = i;
-            if (c == '\\' && i + 1 < pattern.Length && (depth > 0 || !WhitespaceNormalizer.IsXmlSpace(pattern[i + 1])))
+            if (
+                c == '\\'
+                && i + 1 < pattern.Length
+                && (depth > 0 || !freeSpacing || !WhitespaceNormalizer.IsXmlSpace(pattern[i + 1]))
+            )
             {
                 i++;
                 buffer[count] = pattern[i];
@@ -1254,6 +1268,10 @@ public static class RegexParser
                 case 'p' or 'P':
                     return ParseProperty(c == 'P', start, out set);
                 case '$' when IsXPath:
+                    codePoint = c;
+                    return EscapeKind.Single;
+                case '#' when _xpath40:
+                    // XPath 4.0 (#3502): the escaped hash sign, which the flag c needs to match a literal #.
                     codePoint = c;
                     return EscapeKind.Single;
                 case >= '1' and <= '9' when !inClass && IsXPath:
