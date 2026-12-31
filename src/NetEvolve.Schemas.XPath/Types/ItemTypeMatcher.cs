@@ -299,6 +299,17 @@ internal readonly struct ItemTypeMatcher
             return false;
         }
 
+        // Parameter types are invariant under XPath 4.0: a map is an instance of function(xs:anyAtomicType) as item()* and of no
+        // function type with another parameter type (qt4cg/qtspecs pull request 3100).
+        if (
+            function is XdmMap
+            && test.InvariantParameters
+            && !function.Signature.Parameter(0).IsSubtypeOf(test.Parameter(0))
+        )
+        {
+            return false;
+        }
+
         if (function is XdmMap map)
         {
             // A key that is not in the map gives the empty sequence, so the result type of the test has to admit it.

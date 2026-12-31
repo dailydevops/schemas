@@ -261,6 +261,12 @@ internal sealed class Qt3Engine : IQt3Engine
                 sequence[i] = ToItem(items[i]);
             }
             variables.Add((Result, XdmSequence.Create(sequence)));
+            // Under XPath 4.0 an assertion expression starts at the result when it is a single item (for example ?columns or
+            // /html); an environment that binds its own context item keeps it, and a sequence leaves the context item absent.
+            if (_version == XPathVersion.V40 && sequence.Length == 1 && !HasContextItemSource(environment))
+            {
+                context.SetContextItem(sequence[0]);
+            }
         }
         foreach (var (name, value) in variables)
         {
@@ -456,6 +462,18 @@ internal sealed class Qt3Engine : IQt3Engine
     }
 
     private static bool IsVariableRole(string role) => role.Length > 0 && role[0] == '$';
+
+    private static bool HasContextItemSource(Qt3Environment environment)
+    {
+        foreach (var source in environment.Sources)
+        {
+            if (string.Equals(source.Role, ".", StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     internal static XPathQName VariableName(string name, Qt3Environment environment)
     {
