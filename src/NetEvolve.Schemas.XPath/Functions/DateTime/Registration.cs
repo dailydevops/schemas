@@ -28,6 +28,16 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        // The component and timezone functions named after xs:dateTime also take the other date and time types in XPath 4.0 (PR1481). The
+        // context of XPath 4.0 also finds the functions of XPath 3.1, and the first match wins, so these come before them.
+        builder.Add(new Xpath4ComponentFunction("year-from-dateTime", DateTimeComponent.Year));
+        builder.Add(new Xpath4ComponentFunction("month-from-dateTime", DateTimeComponent.Month));
+        builder.Add(new Xpath4ComponentFunction("day-from-dateTime", DateTimeComponent.Day));
+        builder.Add(new Xpath4ComponentFunction("hours-from-dateTime", DateTimeComponent.Hours));
+        builder.Add(new Xpath4ComponentFunction("minutes-from-dateTime", DateTimeComponent.Minutes));
+        builder.Add(new Xpath4ComponentFunction("seconds-from-dateTime", DateTimeComponent.Seconds));
+        builder.Add(new Xpath4ComponentFunction("timezone-from-dateTime", DateTimeComponent.Timezone));
+
         builder.Add(new YearFromDateTimeFunction());
         builder.Add(new MonthFromDateTimeFunction());
         builder.Add(new DayFromDateTimeFunction());
@@ -116,6 +126,21 @@ internal static class Registration
         builder.DeclareParameter("parts-of-dateTime", 0, Gregorian + "?", XPathVersionMask.V40);
         builder.Declare("build-dateTime", Gregorian + "?");
         builder.DeclareParameter("build-dateTime", 0, "map(*)?", XPathVersionMask.V40);
+        string[] extraction =
+        [
+            "year-from-dateTime",
+            "month-from-dateTime",
+            "day-from-dateTime",
+            "hours-from-dateTime",
+            "minutes-from-dateTime",
+            "seconds-from-dateTime",
+            "timezone-from-dateTime",
+        ];
+        foreach (var name in extraction)
+        {
+            builder.DeclareParameter(name, 0, Gregorian + "?", XPathVersionMask.V40);
+        }
+
         builder.Declare("days-in-month", "xs:integer?");
         builder.DeclareParameter("days-in-month", 0, "(xs:dateTime | xs:date | xs:gYearMonth)?", XPathVersionMask.V40);
     }

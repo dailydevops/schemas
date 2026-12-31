@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary><c>fn:minutes-from-dateTime</c>: the minutes of an <c>xs:dateTime</c> value, read from its local value.</summary>
-internal sealed class MinutesFromDateTimeFunction : DateTimeComponentFunction
+internal sealed class MinutesFromDateTimeFunction : LegacyDateTimeComponentFunction
 {
     /// <summary>Initializes a new instance of the <see cref="MinutesFromDateTimeFunction"/> class.</summary>
     public MinutesFromDateTimeFunction()
