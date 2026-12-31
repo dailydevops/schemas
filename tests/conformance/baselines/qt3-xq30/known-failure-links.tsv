@@ -83,7 +83,6 @@ fn-serialize/serialize-xml-031	#3455	fn:serialize does not check or apply the se
 fn-serialize/serialize-xml-031b	#3455	fn:serialize does not check or apply the serialization parameters.
 fn-tokenize/K-TokenizeFunc-1	#3531	The one-argument fn:tokenize is available under XQuery 3.0.
 fn-unparsed-text/fn-unparsed-text-054a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-misc-CombinedErrorCodes/XQST0093a	#3523	A module import cycle raises XQST0093.
 prod-AxisStep/Axes112	#3528	A step to namespace nodes does not raise XQST0134.
 prod-CastExpr/K-SeqExprCast-4a	#3505	An invalid cast target type reports XPST0051.
 prod-CastExpr/K-SeqExprCast-5a	#3505	An invalid cast target type reports XPST0051.
@@ -122,38 +121,9 @@ prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a
 prod-ContextItemDecl/contextDecl-056	#3521	import schema and validate are not implemented.
 prod-ContextItemDecl/contextDecl-057	#3521	import schema and validate are not implemented.
 prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-12a	#3505	An invalid cast target type reports XPST0051.
-prod-DirAttributeList/K2-DirectConElemAttr-6a	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
-prod-DirElemConstructor/Constr-elem-matchtag-1	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
-prod-DirElemConstructor/Constr-elem-matchtag-2a	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
-prod-DirElemConstructor/K2-DirectConElem-15	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
-prod-DirElemContent.namespace/K2-DirectConElemNamespace-2	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
-prod-DirElemContent.namespace/K2-DirectConElemNamespace-3	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
 prod-EQName/eqname-008	#3474	A character reference in a braced URI literal is not expanded.
 prod-EQName/eqname-029	#3474	A character reference in a braced URI literal is not expanded.
-prod-FunctionDecl/function-decl-reserved-function-names-002	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-004	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-006	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-008	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-010	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-012	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-014	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-016	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-018	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-020	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-022	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-024	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-026	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-028	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-030	#3482	A reserved function name is accepted in a declaration.
-prod-FunctionDecl/function-decl-reserved-function-names-032	#3482	A reserved function name is accepted in a declaration.
 prod-GeneralComp.eq/GenCompEq-22	#3530	An untyped value is not cast to xs:QName in a general comparison.
-prod-ModuleImport/errata8-001a	#3523	A module import cycle raises XQST0093.
-prod-ModuleImport/errata8-002a	#3523	A module import cycle raises XQST0093.
-prod-ModuleImport/modules-28a	#3523	A module import cycle raises XQST0093.
-prod-ModuleImport/modules-30	#3524	Only the module of the first location hint is imported.
-prod-ModuleImport/modules-31	#3524	Only the module of the first location hint is imported.
-prod-ModuleImport/modules-32	#3524	Only the module of the first location hint is imported.
-prod-OptionDecl/K-OptionDeclarationProlog-1b	#3526	A pragma or option name in no namespace raises XPST0081.
 prod-TryCatchExpr/try-catch-err-code-variable-1	#3513	The names of a caught error lose their prefix.
 prod-TryCatchExpr/try-catch-err-code-variable-10	#3513	The names of a caught error lose their prefix.
 prod-TryCatchExpr/try-catch-err-code-variable-14	#3513	The names of a caught error lose their prefix.

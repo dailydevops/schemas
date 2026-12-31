@@ -136,7 +136,11 @@ internal sealed class ModuleLinker
             CheckCollisions(unit);
         }
 
-        CheckCycles(units);
+        // XQuery 3.0 removed the restriction on cycles of module imports (XQST0093): a cycle of variables is the dynamic error XQDY0054 when the run reads it.
+        if (host.Version == XPathVersion.V20)
+        {
+            CheckCycles(units);
+        }
 
         var hostNames = UserFunctions.HostVariableNames(host);
         var parts = new List<GlobalVariables>(units.Count);
@@ -239,9 +243,45 @@ internal sealed class ModuleLinker
                 }
             }
         }
+
+        if (_host.Version != XPathVersion.V20)
+        {
+            ShareNamespaces(main);
+        }
     }
 
-    // One request per location hint in the order they are written, the first hint that yields modules wins; an import without a hint asks once without one.
+    // XQuery 3.0, section 4.12: an import of a namespace makes the declarations of every loaded module of that namespace visible, also of a module that another
+    // import brought in. This only links modules that are loaded already; it never asks the resolver again.
+    private void ShareNamespaces(ModuleUnit main)
+    {
+        AddSameNamespace(main);
+        foreach (var unit in _libraries)
+        {
+            AddSameNamespace(unit);
+        }
+    }
+
+    private void AddSameNamespace(ModuleUnit importer)
+    {
+        foreach (var import in importer.Imports)
+        {
+            foreach (var library in _libraries)
+            {
+                if (
+                    library != importer
+                    && string.Equals(library.TargetNamespace, import.TargetNamespace, StringComparison.Ordinal)
+                    && !importer.Imported.Contains(library)
+                )
+                {
+                    importer.Imported.Add(library);
+                }
+            }
+        }
+    }
+
+    // One request per location hint in the order they are written; an import without a hint asks once without one. Under XQuery 1.0 the first hint that yields
+    // modules wins; from XQuery 3.0 on every hint is asked and the modules of all of them are imported (a hint that yields nothing is skipped, the import fails only
+    // when no hint yields a module), so every request still passes the limits of the graph.
     private IReadOnlyList<XQueryModuleSource> Resolve(ModuleUnit importer, ModuleImportDeclaration import)
     {
         if (_resolver is not null)
@@ -256,13 +296,32 @@ internal sealed class ModuleLinker
                 }
             }
 
+            var all = _host.Version == XPathVersion.V20 ? null : new List<XQueryModuleSource>();
             foreach (var hint in import.LocationHints)
             {
                 var found = _resolver.Resolve(new XQueryModuleRequest(import.TargetNamespace, hint, baseUri));
-                if (found is { Count: > 0 })
+                if (found is not { Count: > 0 })
+                {
+                    continue;
+                }
+
+                if (all is null)
                 {
                     return found;
                 }
+
+                foreach (var source in found)
+                {
+                    if (!Contains(all, source))
+                    {
+                        all.Add(source);
+                    }
+                }
+            }
+
+            if (all is { Count: > 0 })
+            {
+                return all;
             }
         }
 
@@ -272,6 +331,19 @@ internal sealed class ModuleLinker
                 $"No module was found for the namespace '{import.TargetNamespace}'."
             )
             : NotFound(import, $"No module was found for the namespace '{import.TargetNamespace}'.");
+    }
+
+    private static bool Contains(List<XQueryModuleSource> sources, XQueryModuleSource candidate)
+    {
+        foreach (var source in sources)
+        {
+            if (string.Equals(source.Location, candidate.Location, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private ModuleUnit Create(ModuleUnit importer, ModuleImportDeclaration import, XQueryModuleSource source)
