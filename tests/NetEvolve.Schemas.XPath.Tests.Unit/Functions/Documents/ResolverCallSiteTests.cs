@@ -72,10 +72,16 @@ public class ResolverCallSiteTests
         frame?.Dispose();
         sites["ExternalEntityLoader"] = entity;
 
-        foreach (var function in new[] { "doc", "unparsed-text", "collection" })
+        foreach (var function in new[] { "doc", "unparsed-text", "collection", "json-doc", "unparsed-binary" })
         {
             var recorder = new DocumentsHarness.FakeResolver();
-            Evaluate($"{function}('{reference}')", recorder, baseUri);
+            var version = function switch
+            {
+                "json-doc" => XPathVersion.V31,
+                "unparsed-binary" => XPathVersion.V40,
+                _ => XPathVersion.V30,
+            };
+            Evaluate($"{function}('{reference}')", recorder, baseUri, version);
             sites["fn:" + function] = recorder;
         }
 
@@ -89,10 +95,15 @@ public class ResolverCallSiteTests
         }
     }
 
-    private static void Evaluate(string expression, IXPathResourceResolver resolver, string? baseUri)
+    private static void Evaluate(
+        string expression,
+        IXPathResourceResolver resolver,
+        string? baseUri,
+        XPathVersion version
+    )
     {
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
-        var builder = XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V30);
+        var builder = XPathStaticContext.Default.ToBuilder().WithVersion(version);
         if (baseUri is not null)
         {
             builder = builder.WithBaseUri(new Uri(baseUri));

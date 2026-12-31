@@ -1,23 +1,5 @@
-app-UseCaseJSON/UseCaseJSON-001	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-002	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-003	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-UseCaseJSON/UseCaseJSON-004	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-005	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-006	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-007	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-010	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-011	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-014	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-001	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-002	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-003	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-004	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-005	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-006a	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-006b	#3454	fn:json-doc ignores the static base URI.
 app-UseCaseR31/UseCaseR31-028	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-UseCaseR31/UseCaseR31-030	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-Walmsley/d1e42340	#3454	fn:json-doc ignores the static base URI.
 app-Walmsley/d1e74610	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.

@@ -1,7 +1,3 @@
-app-UseCaseJSON/UseCaseJSON-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-app-UseCaseJSON/UseCaseJSON-007	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-app-UseCaseJSON/UseCaseJSON-014	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-app-UseCaseNLP/UseCaseNLP-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 app-spec-examples/fo-test-fn-QName-002	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-analyze-string-002	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 app-spec-examples/fo-test-fn-analyze-string-003	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
@@ -1268,8 +1264,6 @@ fn-transform/fn-transform-902	#3511	QT4 cases that expect an absent optional fea
 fn-transform/fn-transform-err-14	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-trim-space/trim-space-027	#3543	Accept sequences of atomic items as operands of the || operator.
 fn-type-of/type-of-206	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-unparsed-binary/fn-unparsed-binary-027	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-unparsed-binary/fn-unparsed-binary-031	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-unparsed-text-available/fn-unparsed-text-available-007	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-unparsed-text-available/fn-unparsed-text-available-009	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-unparsed-text-available/fn-unparsed-text-available-011	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.

@@ -210,6 +210,35 @@ public class JsonFunctionTests
     }
 
     [Test]
+    [Arguments(XPathVersion.V31, "json-doc('a.json')?1")]
+    [Arguments(XPathVersion.V31, "json-doc('a.json', map { })?1")]
+    [Arguments(XPathVersion.V40, "json-doc('a.json')?1")]
+    [Arguments(XPathVersion.V40, "json-doc('a.json', ())?1")]
+    [Arguments(XPathVersion.V31, "function-lookup(xs:QName('fn:json-doc'), 1)('a.json')?1")]
+    public async Task JsonDoc_RelativeReference_ResolvesAgainstTheStaticBaseUri(
+        XPathVersion version,
+        string expression,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new DocumentsHarness.FakeResolver().Add("http://example.com/dir/a.json", "[7]");
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithVersion(version)
+            .WithBaseUri(new Uri("http://example.com/dir/"))
+            .Build();
+        var compiled = XPathExpression.TryCompile(expression.AsSpan(), statics, XPathHostRequirements.None);
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+
+        var result = compiled.Expression!.Evaluate(context);
+
+        _ = result[0].TryGetDouble(out var value);
+        await Assert.That(value).IsEqualTo(7d);
+    }
+
+    [Test]
     public async Task JsonDoc_DefaultResolver_RaisesFOUT1170(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
