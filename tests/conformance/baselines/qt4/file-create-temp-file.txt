@@ -1,4 +1,0 @@
-file-create-temp-file/EXPath-file-createTempFile-001
-file-create-temp-file/EXPath-file-createTempFile-002
-file-create-temp-file/EXPath-file-createTempFile-003
-file-create-temp-file/EXPath-file-createTempFile-004

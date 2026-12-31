@@ -45,6 +45,33 @@ public class Qt4FileAccessTests
     }
 
     [Test]
+    public async Task Evaluate_ExtendedFunctions_WorkInsideTheCaseDirectoryOnly(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var temp = new TempDirectory();
+        var engine = new Qt3Engine(Suite(temp), XPathVersion.V40);
+        var outside = Path.Combine(temp.Path, "outside");
+
+        var copy = engine.Evaluate(
+            Query("Q{http://expath.org/ns/file}copy('a.txt', 'b.txt'), Q{http://expath.org/ns/file}read-text('b.txt')")
+        );
+        var created = engine.Evaluate(
+            Query("Q{http://expath.org/ns/file}create-temp-dir('t', '') ! Q{http://expath.org/ns/file}is-dir(.)")
+        );
+        var escape = engine.Evaluate(
+            Query($"Q{{http://expath.org/ns/file}}copy('a.txt', '{new Uri(outside).AbsoluteUri}')")
+        );
+
+        await Assert.That(copy.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(copy.Items[^1]).IsEqualTo("old");
+        await Assert.That(created.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(escape.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(escape.ErrorCode.LocalName).IsEqualTo("access-denied");
+        await Assert.That(File.Exists(outside)).IsFalse();
+        await Assert.That(File.Exists(Path.Combine(temp.Path, "sandpit", "b.txt"))).IsFalse();
+    }
+
+    [Test]
     public async Task Evaluate_PathOutsideTheSandbox_IsDenied(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
