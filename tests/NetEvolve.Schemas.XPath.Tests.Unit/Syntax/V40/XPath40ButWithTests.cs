@@ -62,18 +62,43 @@ public class XPath40ButWithTests
     public async Task Parse_ButAndWithAsNames_AreStillNameTestsInVersion40(string text) =>
         await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(Tree(text, XPathVersion.V31));
 
+    private const string Date = "parts-of-dateTime(xs:date('2026-09-13'))";
+
     [Test]
-    [Arguments("(map { 'a': 1, 'b': 2 } but with map { 'a': 3 })?a", "integer:3")]
-    [Arguments("(map { 'a': 1, 'b': 2 } but with map { 'a': 3 })?b", "integer:2")]
-    [Arguments("(map { 'a': 1 } but with map { 'c': 5 })?c", "integer:5")]
-    [Arguments("count((map { 'a': 1 } but with map { 'b': 2 })?*)", "integer:2")]
-    [Arguments("count((map { 'a': 1 } but with map { })?*)", "integer:1")]
-    [Arguments("(map { 'a': 1 } but with map { 'a': () })?a", "()")]
-    [Arguments("(map { 'a': 1 } but with map { 'a': 2 } but with map { 'a': 3 })?a", "integer:3")]
-    [Arguments("(map { 'a': 1 } but with map { 'a': 2 }) instance of map(*)", "boolean:True")]
-    [Arguments("let $m := map { 'a': 1 } return (($m but with map { 'a': 2 })?a, $m?a)", "integer:2, integer:1")]
-    public async Task Evaluate_ButWith_MergesTheRightMapOverTheLeftMap(string expression, string expected) =>
+    [Arguments("(" + Date + " but with map { 'year': 2030, 'month': 10 })?year", "integer:2030")]
+    [Arguments("(" + Date + " but with map { 'year': 2030, 'month': 10 })?day", "integer:13")]
+    [Arguments("(" + Date + " but with map { 'month': 10 })?month", "integer:10")]
+    [Arguments("Q{http://www.w3.org/2005/xpath-functions/map}size(" + Date + " but with map { })", "integer:7")]
+    [Arguments("(" + Date + " but with map { 'year': 2030 } but with map { 'year': 2031 })?year", "integer:2031")]
+    [Arguments("(" + Date + " but with map { 'year': 2030 }) instance of map(*)", "boolean:True")]
+    [Arguments(
+        "let $m := " + Date + " return (($m but with map { 'year': 2030 })?year, $m?year)",
+        "integer:2030, integer:2026"
+    )]
+    [Arguments(
+        "(" + Date + " but with { 'timezone': xs:duration('PT1H') })?timezone instance of xs:dayTimeDuration",
+        "boolean:True"
+    )]
+    public async Task Evaluate_ButWith_MergesTheRightMapOverTheRecord(string expression, string expected) =>
         await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("(" + Date + " but with [map { 'year': 2027 }]/1)?year", "integer:2027")]
+    [Arguments("(" + Date + " but with [map { 'year': 2027 }]/1) => build-dateTime() => string()", "string:2027-09-13")]
+    [Arguments(
+        "(" + Date + " but with { 'year': 2027, 'month': 10 }) => build-dateTime() => string()",
+        "string:2027-10-13"
+    )]
+    public async Task Evaluate_ButWith_CoercesAJNodeToItsValue(string expression, string expected) =>
+        await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("map { 'a': 2, 'b': 3 } but with map { 'a': 1 }")]
+    [Arguments("{'a': 2, 'b': 3} but with {'a': 1}")]
+    [Arguments("map { 'a': 1 } but with map { 'c': 5 }")]
+    [Arguments("map { } but with map { }")]
+    public async Task Evaluate_ButWith_WithAPlainMapOnTheLeft_RaisesXPTY0004(string expression) =>
+        await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPTY0004");
 
     [Test]
     [Arguments("[1, 2] but with map { 'a': 1 }")]

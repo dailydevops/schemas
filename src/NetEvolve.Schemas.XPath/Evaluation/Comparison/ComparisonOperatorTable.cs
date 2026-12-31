@@ -37,14 +37,19 @@ internal sealed class ComparisonOperatorTable
     private readonly List<Entry>[] _byRelation;
 
     /// <summary>Initializes a new instance of the <see cref="ComparisonOperatorTable"/> class, empty.</summary>
-    public ComparisonOperatorTable()
+    /// <param name="exactNumbers">Whether the table belongs to XPath 4.0, which compares numbers of different types by their exact values and casts an untyped value to the primitive type of the number it is compared with.</param>
+    public ComparisonOperatorTable(bool exactNumbers = false)
     {
+        ExactNumbers = exactNumbers;
         _byRelation = new List<Entry>[(int)ComparisonRelation.GreaterThanOrEqual + 1];
         for (var i = 0; i < _byRelation.Length; i++)
         {
             _byRelation[i] = [];
         }
     }
+
+    /// <summary>Gets a value indicating whether numbers of different types compare by their exact values (XPath 4.0) and not after promotion to the wider type.</summary>
+    public bool ExactNumbers { get; }
 
     /// <summary>Registers the implementation of a relation for a pair of operand types.</summary>
     /// <param name="relation">The relation.</param>

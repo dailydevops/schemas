@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Evaluation.Construction;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -255,6 +256,24 @@ internal sealed class ComputedConstructorNode : ExecutableNode
         if (_kind == ComputedConstructorKind.ProcessingInstruction)
         {
             return new ComputedName(string.Empty, null, text);
+        }
+
+        // The string form Q{uri}local of an expanded name (XQuery 3.0, 3.9.3.1): its namespace is the URI, and no default namespace applies.
+        if (_staticContext.Version >= XPathVersion.V30)
+        {
+            var expanded = BracedQualifiedName.TryParse(
+                text,
+                _staticContext.Version >= XPathVersion.V40,
+                out var uri,
+                out var qualifier,
+                out var local
+            );
+            if (expanded.HasValue)
+            {
+                return expanded.Value
+                    ? new ComputedName(uri, qualifier, local)
+                    : throw Error("XQDY0074", $"'{text}' is not a lexical QName or a URIQualifiedName.");
+            }
         }
 
         return ParseLexicalQName(text);

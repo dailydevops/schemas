@@ -500,8 +500,8 @@ public class Xpath4HigherOrderFunctionTests
     [Arguments("op('or')(true(), false())", "boolean:True")]
     [Arguments("op('||')('a', 'b')", "string:ab")]
     [Arguments("op(',')(1, 2)", "integer:1, integer:2")]
-    [Arguments("op('but with')(map { 'a': 1, 'b': 2 }, map { 'a': 3 })?a", "integer:3")]
-    [Arguments("op('but with')(map { 'a': 1, 'b': 2 }, map { 'a': 3 })?b", "integer:2")]
+    [Arguments("op('but with')(parts-of-dateTime(xs:date('2026-09-13')), map { 'year': 3000 })?year", "integer:3000")]
+    [Arguments("op('but with')(parts-of-dateTime(xs:date('2026-09-13')), map { 'year': 3000 })?month", "integer:9")]
     [Arguments("op('to')(1, 3) ! string()", "string:1, string:2, string:3")]
     [Arguments("op('otherwise')((), 3)", "integer:3")]
     [Arguments("op('union')(1 to 0, ()) ! string()", "()")]
@@ -564,6 +564,7 @@ public class Xpath4HigherOrderFunctionTests
 
     [Test]
     [Arguments("op('but with')(1, map { })")]
+    [Arguments("op('but with')(map { 'a': 1 }, map { 'a': 3 })")]
     [Arguments("op('but with')(map { }, ())")]
     [Arguments("op('but with')((map { }, map { }), map { })")]
     public async Task Op_ButWithOfAnOperandThatIsNoSingleMap_RaisesXpty0004(

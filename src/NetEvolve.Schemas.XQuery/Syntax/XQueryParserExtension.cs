@@ -38,6 +38,10 @@ internal sealed class XQueryParserExtension
         XQueryStringLiterals.Decode(literal, offset);
 
     /// <inheritdoc/>
+    public string DecodeBracedUri(ReadOnlySpan<char> content, int offset) =>
+        XQueryStringLiterals.DecodeReferences(content, offset);
+
+    /// <inheritdoc/>
     public bool TryParseExprSingle(ref ExpressionParser parser, out Expression? expression)
     {
         foreach (var handler in _exprSingleHandlers)

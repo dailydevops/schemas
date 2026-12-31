@@ -99,8 +99,17 @@ internal sealed partial class StaticTypeInferrer
     {
         XdmTypeId? key = null;
         StaticType? value = null;
+        var merges = false;
         foreach (var entry in node.Entries)
         {
+            if (entry.Key is null)
+            {
+                // The maps of the expression are merged in: nothing is known of their keys and values.
+                _ = Infer(entry.Value);
+                merges = true;
+                continue;
+            }
+
             var keyTypes = Atomize(Infer(entry.Key));
             if (keyTypes.Alternatives.Count == 0)
             {
@@ -116,7 +125,7 @@ internal sealed partial class StaticTypeInferrer
             value = value is null ? entryValue : value.Union(entryValue);
         }
 
-        return key is { } keyType
+        return !merges && key is { } keyType
             ? StaticType.Of(StaticItemType.Map(keyType, value!), StaticOccurrence.ExactlyOne)
             : StaticType.Of(StaticItemType.AnyMap, StaticOccurrence.ExactlyOne);
     }

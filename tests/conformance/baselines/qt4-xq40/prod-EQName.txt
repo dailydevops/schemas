@@ -1,5 +1,3 @@
-prod-EQName/eqname-008
-prod-EQName/eqname-029
 prod-EQName/eqname-040
 prod-EQName/eqname-041
 prod-EQName/eqname-042

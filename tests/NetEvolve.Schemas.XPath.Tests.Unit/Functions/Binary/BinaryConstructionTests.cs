@@ -17,6 +17,12 @@ public class BinaryConstructionTests
     [Arguments("bin:hex('abc')", "b64:0ABC")]
     [Arguments("bin:hex('')", "b64:")]
     [Arguments("bin:hex(())", "()")]
+    [Arguments("bin:hex(' 41 ') eq xs:hexBinary('41')", "boolean:True")]
+    [Arguments("bin:hex(' 41 _ 4_2 _') eq xs:hexBinary('4142')", "boolean:True")]
+    [Arguments("bin:bin(' 01 ') eq xs:hexBinary('01')", "boolean:True")]
+    [Arguments("bin:bin('0 _ 1 _0     _1 ') eq xs:hexBinary('05')", "boolean:True")]
+    [Arguments("bin:octal(' 1 _ 0 ') eq xs:hexBinary('08')", "boolean:True")]
+    [Arguments("bin:hex('41') eq xs:hexBinary('42')", "boolean:False")]
     [Arguments("bin:hex('1122') instance of xs:base64Binary", "boolean:True")]
     // bin:bin
     [Arguments("bin:bin('1101_0001_1101_0101')", "b64:D1D5")]
@@ -121,17 +127,45 @@ public class BinaryConstructionTests
     [Test]
     [Arguments("bin:from-octets((256))")]
     [Arguments("bin:from-octets((-1))")]
-    [Arguments("bin:from-octets(('a'))")]
+    [Arguments("bin:from-octets((1, 2, 277))")]
     [Arguments("bin:pad-left(bin:hex('FF'), 2, 256)")]
+    [Arguments("bin:pad-left(bin:hex('FF'), 1, -3)")]
     [Arguments("bin:pad-right(bin:hex('FF'), 2, -1)")]
-    public async Task Octets_OutsideTheUnsignedByteRange_AreATypeError(
+    [Arguments("bin:pad-right(bin:hex('FF'), 1, 333)")]
+    public async Task Octets_OutsideTheUnsignedByteRange_RaiseOctetOutOfRange(
         string expression,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        await Assert.That(BinaryHarness.Code(expression)).IsEqualTo(BinaryHarness.Err("octet-out-of-range"));
+    }
+
+    [Test]
+    [Arguments("bin:from-octets(('a'))")]
+    [Arguments("bin:from-octets((1.5))")]
+    [Arguments("bin:pad-left(bin:hex('FF'), 2, 'a')")]
+    public async Task Octets_OfTheWrongType_AreATypeError(string expression, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         await Assert.That(BinaryHarness.Code(expression)).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    [Arguments("bin:from-octets((0, 255))", "b64:00FF")]
+    [Arguments("bin:pad-left(bin:hex('FF'), 1, 255)", "b64:FFFF")]
+    [Arguments("bin:pad-right(bin:hex('FF'), 1, 0)", "b64:FF00")]
+    public async Task Octets_AtTheBoundsOfTheRange_AreAccepted(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(BinaryHarness.Run(expression)).IsEqualTo(expected);
     }
 
     [Test]

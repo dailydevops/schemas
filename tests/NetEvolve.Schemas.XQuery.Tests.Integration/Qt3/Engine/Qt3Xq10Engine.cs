@@ -184,6 +184,17 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         {
             context.MaxExternalResources = CatalogCheckResourceLimit;
         }
+
+        // The validator of the environment is the imported schema of fn:xsd-validator (XQuery 4.0). A case that describes a processor without
+        // schema validation (the dependency schemaValidation with satisfied="false") gets none, as in the XPath runner.
+        if (
+            _level == XQueryVersion.V40
+            && !testCase.Dependencies.Any(d => d is { Satisfied: false, Type: "feature", Value: "schemaValidation" })
+        )
+        {
+            context.Host.DocumentValidator = GetValidator(environment).ToXPathDocumentValidator();
+        }
+
         var variables = Bind(environment, context);
         if (testCase.ResultVariable is { } items)
         {
