@@ -5,8 +5,8 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
-/// The registration file of the element-to-map group (Functions and Operators 4.0, #3342): its module initializer stages
-/// <see cref="Register"/> into the default catalog (#123, AP8, option B). Both functions exist in XPath 4.0 only.
+/// The registration file of the element-to-map group (Functions and Operators 4.0, #3342, #3343): its module initializer stages
+/// <see cref="Register"/> into the default catalog (#123, AP8, option B). The functions exist in XPath 4.0 only.
 /// </summary>
 internal static class Registration
 {
@@ -25,9 +25,13 @@ internal static class Registration
 
         builder.Add(new ElementToMapFunction());
         builder.Add(new ElementToMapPlanFunction());
+        builder.Add(new MapToElementFunction());
 
         builder.Declare("element-to-map", "map(xs:string, item()?)?");
         builder.DeclareParameter("element-to-map", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("element-to-map-plan", "map(xs:string, record(*))");
+        builder.Declare("map-to-element", "element()?");
+        builder.DeclareParameter("map-to-element", 0, "map(*)?", XPathVersionMask.V40);
+        builder.DeclareParameter("map-to-element", 1, "map(*)?", XPathVersionMask.V40);
     }
 }

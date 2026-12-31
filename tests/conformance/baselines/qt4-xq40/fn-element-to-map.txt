@@ -1,5 +1,2 @@
 fn-element-to-map/element-to-map-101
 fn-element-to-map/element-to-map-507
-fn-element-to-map/element-to-map-594
-fn-element-to-map/element-to-map-712
-fn-element-to-map/element-to-map-726
