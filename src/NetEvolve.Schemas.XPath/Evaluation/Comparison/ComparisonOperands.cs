@@ -1,7 +1,10 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -34,16 +37,19 @@ internal static class ComparisonOperands
     /// <param name="right">The right item, replaced when it is <c>xs:untypedAtomic</c>.</param>
     /// <param name="unboundedTemporal">Whether an untyped date, time, or duration beyond the cap is kept.</param>
     /// <param name="xsd11Floating">Whether <c>+INF</c> is a float and a double (XPath 4.0).</param>
+    /// <param name="namespaces">The namespaces of the static context that resolve the prefix of an untyped value compared with an <c>xs:QName</c> (XPath 3.0); <see langword="null"/> when that comparison is a type error, as in XPath 2.0.</param>
     /// <remarks>
     /// Two <c>xs:untypedAtomic</c> items become strings. One against another type is cast to <c>xs:double</c> for a number, and to the
-    /// type of the other item otherwise (<c>xs:string</c> for a string, the primitive type for a type derived from it).
+    /// type of the other item otherwise (<c>xs:string</c> for a string, the primitive type for a type derived from it). An <c>xs:QName</c>
+    /// takes the cast with the namespaces of the static context, which an unbound prefix (FONS0004) or a bad name (FORG0001) fails.
     /// </remarks>
     /// <exception cref="XPathException">The text is not a value of the type it is cast to (FORG0001), or the other item has a type without a cast (XPTY0004).</exception>
     public static void CastUntypedAtomic(
         ref XdmItem left,
         ref XdmItem right,
         bool unboundedTemporal = false,
-        bool xsd11Floating = false
+        bool xsd11Floating = false,
+        INamespaceContext? namespaces = null
     )
     {
         var leftUntyped = left.TryGetUntypedAtomic(out var leftText);
@@ -55,19 +61,38 @@ internal static class ComparisonOperands
         }
         else if (leftUntyped)
         {
-            left = CastLike(leftText!, in right, unboundedTemporal, xsd11Floating);
+            left = CastLike(leftText!, in right, unboundedTemporal, xsd11Floating, namespaces);
         }
         else if (rightUntyped)
         {
-            right = CastLike(rightText!, in left, unboundedTemporal, xsd11Floating);
+            right = CastLike(rightText!, in left, unboundedTemporal, xsd11Floating, namespaces);
         }
     }
 
     // The Gregorian and binary types have no XPathItemType: their primitive type id goes straight to the casting table.
-    private static XdmItem CastLike(string lexical, in XdmItem other, bool unboundedTemporal, bool xsd11Floating) =>
+    private static XdmItem CastLike(
+        string lexical,
+        in XdmItem other,
+        bool unboundedTemporal,
+        bool xsd11Floating,
+        INamespaceContext? namespaces
+    ) =>
         other.Kind is >= XdmItemKind.GYearMonth and <= XdmItemKind.Base64Binary
             ? UntypedAtomicCast.Cast(lexical, other.TypeId, unboundedTemporal, xsd11Floating)
-            : UntypedAtomicCast.Cast(lexical, TargetOf(other), unboundedTemporal, xsd11Floating);
+        : other.Kind == XdmItemKind.QName && namespaces is not null ? CastToQName(lexical, namespaces)
+        : UntypedAtomicCast.Cast(lexical, TargetOf(other), unboundedTemporal, xsd11Floating);
+
+    // XPath 3.0, 3.7.2: the untyped value is cast to xs:QName with the in-scope namespaces of the expression.
+    private static XdmItem CastToQName(string lexical, INamespaceContext namespaces)
+    {
+        var status = CastingCatalog.Default.Table.TryCast(
+            XdmItem.FromUntypedAtomic(lexical),
+            XdmTypes.Get("QName"),
+            namespaces,
+            out var result
+        );
+        return status == CastStatus.Ok ? result : throw XPathErrors.Exception(status.ToErrorCode());
+    }
 
     // The kind of an item is its primitive type, and the two duration types keep their own cast (XPath 2.0, 3.5.2).
     private static XPathItemType TargetOf(in XdmItem other) =>

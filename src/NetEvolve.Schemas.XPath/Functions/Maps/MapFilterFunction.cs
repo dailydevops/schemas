@@ -33,7 +33,7 @@ internal sealed class MapFilterFunction : Xpath4MapFunction
             call[0] = XdmSequence.Create(entries[i].Key);
             call[1] = entries[i].Value;
             call[2] = XdmSequence.Create(XdmItem.FromInteger(i + 1));
-            if (Callbacks.Truth(Callbacks.Call(predicate, invocation.Context, call)))
+            if (Callbacks.Truth(Callbacks.Call(predicate, invocation.Context, call), invocation.Context))
             {
                 result = result.Put(entries[i].Key, entries[i].Value);
                 kept++;

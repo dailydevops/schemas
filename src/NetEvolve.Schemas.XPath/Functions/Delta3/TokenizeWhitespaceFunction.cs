@@ -18,6 +18,10 @@ internal sealed class TokenizeWhitespaceFunction : Delta3Function
         : base("tokenize", 1, 1, [OptionalString]) { }
 
     /// <inheritdoc />
+    /// <remarks>Functions and Operators 3.0 has no one-argument form; it arrives with 3.1, so XPath 3.0 and XQuery 3.0 report XPST0017.</remarks>
+    public override XPathVersionMask Versions => XPathVersionMask.V31;
+
+    /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var argument = invocation.Arguments[0];

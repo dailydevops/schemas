@@ -148,6 +148,39 @@ public class Xpath4HigherOrderFunctionTests
     }
 
     [Test]
+    [Arguments("filter(1 to 4, function($i) { xs:untypedAtomic(string($i mod 2)) })", "integer:1, integer:3")]
+    [Arguments("every((1, 2), function($i) { xs:untypedAtomic('true') })", "boolean:True")]
+    [Arguments("some((1, 2), function($i) { [xs:untypedAtomic('false')] })", "boolean:False")]
+    [Arguments("take-while(1 to 4, function($i) { xs:untypedAtomic(string($i lt 3)) })", "integer:1, integer:2")]
+    [Arguments("index-where((5, 6, 7), function($i) { xs:untypedAtomic(string($i = 6)) })", "integer:2")]
+    [Arguments("array:index-where([5, 6, 7], function($i) { xs:untypedAtomic(string($i = 7)) })", "integer:3")]
+    public async Task Predicate_AnUntypedResultOfTheCallback_IsCastToBoolean(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(expression)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("filter(1 to 3, function($i) { xs:untypedAtomic('maybe') })", "FORG0001")]
+    [Arguments("filter(1 to 3, function($i) { 'true' })", "XPTY0004")]
+    [Arguments("every(1 to 3, function($i) { (true(), false()) })", "XPTY0004")]
+    public async Task Predicate_ABadResultOfTheCallback_RaisesAnError(
+        string expression,
+        string code,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Code(expression)).IsEqualTo(code);
+    }
+
+    [Test]
     [Arguments("every(())", "boolean:True")]
     [Arguments("every((1 = 1, 2 = 2, 3 = 4))", "boolean:False")]
     [Arguments("every((), boolean#1)", "boolean:True")]

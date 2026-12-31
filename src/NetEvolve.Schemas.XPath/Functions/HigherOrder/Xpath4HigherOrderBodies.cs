@@ -207,7 +207,7 @@ internal static class Xpath4HigherOrderBodies
             invocation.Context.Charge(1);
             call[0] = value;
             call[1] = Position(pos);
-            if (!Callbacks.Truth(Callbacks.Call(predicate, invocation.Context, call)))
+            if (!Callbacks.Truth(Callbacks.Call(predicate, invocation.Context, call), invocation.Context))
             {
                 break;
             }
@@ -237,7 +237,7 @@ internal static class Xpath4HigherOrderBodies
             value = Callbacks.Call(action, invocation.Context, call).Materialize();
             call[0] = value;
             call[1] = Position(pos);
-            if (Callbacks.Truth(Callbacks.Call(predicate, invocation.Context, call)))
+            if (Callbacks.Truth(Callbacks.Call(predicate, invocation.Context, call), invocation.Context))
             {
                 break;
             }
@@ -378,7 +378,7 @@ internal static class Xpath4HigherOrderBodies
             call[0] = Range(input, start, i);
             call[1] = XdmSequence.Create(input[i]);
             call[2] = Position(i);
-            if (Callbacks.Truth(Callbacks.Call(split, invocation.Context, call)))
+            if (Callbacks.Truth(Callbacks.Call(split, invocation.Context, call), invocation.Context))
             {
                 partitions.Add(Wrap(input, start, i));
                 start = i;
@@ -700,7 +700,7 @@ internal static class Xpath4HigherOrderBodies
     {
         call[0] = XdmSequence.Create(item);
         call[1] = Position(index);
-        return Callbacks.Truth(Callbacks.Call(test, context, call));
+        return Callbacks.Truth(Callbacks.Call(test, context, call), context);
     }
 
     // The index of the first item for which the predicate of the call is not true, or the count when there is none.

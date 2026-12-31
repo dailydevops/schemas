@@ -67,7 +67,6 @@ app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3507	Serve the test resour
 app-spec-examples/fo-test-fn-year-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-year-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 array-filter/array-filter-404	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-array-index-where/array-index-where-123	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 array-sort-by/array-sort-by-106	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 bin-bin/bin-bin13	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
@@ -591,7 +590,6 @@ fn-error/fn-error-40-003	#3350	The declared signature, argument types, or arity 
 fn-error/fn-error-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-error/fn-error-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-error/fn-error-52	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-every/every-37	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 fn-filter/fn-filter-007	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-filter/fn-filter-016	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-filter/fn-filter-019	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
@@ -1116,7 +1114,6 @@ fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serializati
 fn-serialize/serialize-xml-165	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-xml-canonical-5	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-siblings/fn-siblings-011	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-fn-some/some-37	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with/fn-starts-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
