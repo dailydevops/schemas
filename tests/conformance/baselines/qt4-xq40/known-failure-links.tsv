@@ -2863,11 +2863,6 @@ prod-CastExpr.composite/cast-map-909	#3469	Cast and castable as array, map, and 
 prod-CastExpr.composite/cast-record-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-record-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-record-014	#3582	A named record type declaration gives another result or error.
-prod-CastExpr/K2-SeqExprCast-210a	#3419	The lexical check of xs:anyURI is not applied in casts.
-prod-CastExpr/K2-SeqExprCast-422a	#3419	The lexical check of xs:anyURI is not applied in casts.
-prod-CastExpr/K2-SeqExprCast-423a	#3419	The lexical check of xs:anyURI is not applied in casts.
-prod-CastExpr/K2-SeqExprCast-424a	#3419	The lexical check of xs:anyURI is not applied in casts.
-prod-CastExpr/K2-SeqExprCast-505a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastableExpr.composite/castable-array-001	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-003	#3469	Cast and castable as array, map, and record target types.
@@ -2888,8 +2883,6 @@ prod-CastableExpr.composite/castable-map-007	#3469	Cast and castable as array, m
 prod-CastableExpr.composite/castable-map-008	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-record-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-record-003	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr/K2-SeqExprCastable-6a	#3419	The lexical check of xs:anyURI is not applied in casts.
-prod-CastableExpr/K2-SeqExprCastable-7a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-109	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
