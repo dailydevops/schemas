@@ -76,6 +76,7 @@ public class XPathErrorCodesTests
         "XQST0039",
         "XQST0052",
         "XQST0070",
+        "XQST0134",
         "FOTY0013",
         "FOTY0014",
         "FOTY0015",

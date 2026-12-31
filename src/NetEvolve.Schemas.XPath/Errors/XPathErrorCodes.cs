@@ -224,6 +224,7 @@ internal static class XPathErrorCodes
         "XQST0052",
         "The target type of a cast or castable expression is not a simple type in scope."
     );
+    internal static readonly XPathErrorCode XQST0134 = Define("XQST0134", "The namespace axis is not supported.");
     internal static readonly XPathErrorCode XQST0039 = Define(
         "XQST0039",
         "Two parameters of an inline function expression have the same name."
