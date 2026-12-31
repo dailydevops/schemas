@@ -1,7 +1,0 @@
-app-UseCaseNLP/UseCaseNLP-001
-app-UseCaseNLP/UseCaseNLP-002
-app-UseCaseNLP/UseCaseNLP-003
-app-UseCaseNLP/UseCaseNLP-004
-app-UseCaseNLP/UseCaseNLP-005
-app-UseCaseNLP/UseCaseNLP-006a
-app-UseCaseNLP/UseCaseNLP-006b
