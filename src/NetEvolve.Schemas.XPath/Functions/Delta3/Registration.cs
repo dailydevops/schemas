@@ -34,6 +34,7 @@ internal static class Registration
         builder.Add(new NodeSelectionFunction(outermost: true));
         builder.Add(new PathFunction(generic: true));
         builder.Add(new PathFunction());
+        builder.Add(new HasChildrenFunction(generic: true));
         builder.Add(new HasChildrenFunction());
         builder.Add(new StringJoinItemsFunction());
         builder.Add(new StringJoinItemsFunction(atomic: true));
@@ -99,6 +100,7 @@ internal static class Registration
         builder.DeclareParameter("path", 0, "node()?", XPathVersionMask.V40);
         builder.DeclareParameter("path", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("has-children", "xs:boolean");
+        builder.DeclareParameter("has-children", 0, "node()?", XPathVersionMask.V40);
         builder.Declare("contains-token", "xs:boolean");
         builder.Declare("collation-key", "xs:base64Binary");
         builder.Declare("parse-xml", "document-node(element())?");

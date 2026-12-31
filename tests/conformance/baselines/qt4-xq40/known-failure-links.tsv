@@ -41,8 +41,6 @@ app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-function-name-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
-app-spec-examples/fo-test-fn-has-children-008	#3551	Complete the JNode cases that remain after the data model.
-app-spec-examples/fo-test-fn-has-children-009	#3551	Complete the JNode cases that remain after the data model.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 app-spec-examples/fo-test-fn-map-to-element-004	#3343	fn:map-to-element is not implemented.
 app-spec-examples/fo-test-fn-matches-010	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -353,30 +351,11 @@ fn-function-name/fn-function-name-033	#3578	The assert expression is compiled as
 fn-function-name/fn-function-name-034	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 fn-function-name/fn-function-name-035	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 fn-function-name/fn-function-name-037	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
-fn-generate-id/generate-id-025	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-026	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-027	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-028	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-029	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-030	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-031	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-032	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-033	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-034	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-035	#3551	Complete the JNode cases that remain after the data model.
 fn-graphemes/graphemes-1045	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1046	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1177	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1187	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1188	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-has-children/fn-has-children-040	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-041	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-042	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-043	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-044	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-045	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-046	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-047	#3551	Complete the JNode cases that remain after the data model.
 fn-highest/highest-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -2873,7 +2852,7 @@ prod-CastExpr.composite/cast-array-003	#3469	Cast and castable as array, map, an
 prod-CastExpr.composite/cast-array-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-007	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-008	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-012	#3551	Complete the JNode cases that remain after the data model.
+prod-CastExpr.composite/cast-array-012	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-014	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-016	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-017	#3469	Cast and castable as array, map, and record target types.
@@ -2889,7 +2868,7 @@ prod-CastExpr.composite/cast-map-002	#3469	Cast and castable as array, map, and 
 prod-CastExpr.composite/cast-map-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-007	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-008	#3551	Complete the JNode cases that remain after the data model.
+prod-CastExpr.composite/cast-map-008	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-901	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-904	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-905	#3469	Cast and castable as array, map, and record target types.
@@ -2909,7 +2888,7 @@ prod-CastableExpr.composite/castable-array-003	#3469	Cast and castable as array,
 prod-CastableExpr.composite/castable-array-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-007	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-008	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-012	#3551	Complete the JNode cases that remain after the data model.
+prod-CastableExpr.composite/castable-array-012	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-014	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-016	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-017	#3469	Cast and castable as array, map, and record target types.
@@ -2920,7 +2899,7 @@ prod-CastableExpr.composite/castable-map-002	#3469	Cast and castable as array, m
 prod-CastableExpr.composite/castable-map-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-map-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-map-007	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-map-008	#3551	Complete the JNode cases that remain after the data model.
+prod-CastableExpr.composite/castable-map-008	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-record-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-record-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr/K2-SeqExprCastable-6a	#3419	The lexical check of xs:anyURI is not applied in casts.
