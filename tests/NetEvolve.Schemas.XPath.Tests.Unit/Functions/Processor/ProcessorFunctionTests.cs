@@ -44,24 +44,21 @@ public class ProcessorFunctionTests
     [Arguments("message('x') instance of empty-sequence()", "true")]
     [Arguments("for-each(('a', 'b'), message#1)", "")]
     [Arguments("(1 to 3) ! (message(.), .)", "1|2|3")]
-    // The XSD version and the features that the package does not have.
+    // The XSD version and the features of the package.
     [Arguments("string(system-properties()?#xpath-version)", "4")]
     [Arguments("system-properties()?#xpath-version instance of xs:decimal", "true")]
-    [Arguments("string(system-properties()?#xsd-version)", "1")]
+    [Arguments("string(system-properties()?#xsd-version)", "1.1")]
     [Arguments("system-properties()?#product-name", "NetEvolve.Schemas.XPath")]
     [Arguments("string-length(system-properties()?#product-version) > 0", "true")]
     [Arguments("system-properties()?#accepts-typed-data", "true")]
-    [Arguments(
-        "system-properties()?(#schema-aware, #supports-xinclude, #supports-dtd-validation)",
-        "false|false|false"
-    )]
+    [Arguments("system-properties()?(#schema-aware, #supports-xinclude, #supports-dtd-validation)", "true|true|false")]
     [Arguments(
         "system-properties()?(#supports-dtd-attribute-typing, #supports-invisible-xml, #supports-dynamic-xquery)",
         "false|true|false"
     )]
     [Arguments(
         "system-properties()?(#supports-dynamic-xslt, #supports-binary-library, #supports-file-library, #supports-arithmetic-mode-decimal)",
-        "false|false|false|false"
+        "false|true|false|false"
     )]
     [Arguments("map:size(system-properties())", "15")]
     [Arguments("system-properties() instance of map(xs:QName, xs:anyAtomicType)", "true")]

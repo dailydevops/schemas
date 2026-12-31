@@ -60,8 +60,8 @@ internal class InlineFunction : XdmFunction
 
     /// <inheritdoc />
     /// <remarks>
-    /// The two inline function expressions have the same token sequence and the same static context, and the variables they captured
-    /// have the same names and <see cref="FunctionEquivalence.Identical(in XdmSequence, in XdmSequence, XPathEvaluationContext, int)">identical</see> values.
+    /// The two inline function expressions have the same token sequence, which names the parameters and the captured variables by position, and the same static context, and the variables they captured
+    /// have the same positions among the free variables and <see cref="FunctionEquivalence.Identical(in XdmSequence, in XdmSequence, XPathEvaluationContext, int)">identical</see> values.
     /// A function that still waits for a global variable is equivalent to itself only.
     /// </remarks>
     internal override bool IsRecognizablyEquivalent(XdmFunction other, XPathEvaluationContext context, int depth)
@@ -79,10 +79,13 @@ internal class InlineFunction : XdmFunction
             return false;
         }
 
+        var positions = _node.FreePositions(_closureNames);
+        var otherPositions = inline._node.FreePositions(inline._closureNames);
         for (var i = 0; i < _closureNames.Length; i++)
         {
+            // The form names a captured variable by its position among the free variables of the body, so that is what pairs the values.
             if (
-                _closureNames[i] != inline._closureNames[i]
+                positions[i] != otherPositions[i]
                 || !FunctionEquivalence.Identical(in _closureValues[i], in inline._closureValues[i], context, depth)
             )
             {

@@ -44,6 +44,9 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <summary>Gets the host slots: current item, current group, regex groups, decimal formats, and keys.</summary>
     public XPathHostSlots Host { get; }
 
+    // Set while an XQuery query runs, which cannot import a schema; fn:system-properties reads it (#3510).
+    internal bool SchemaImportRejected { get; set; }
+
     /// <summary>Gets or sets the resolver for external resources; <see langword="null"/> denies them (FODC0002).</summary>
     public IXPathResourceResolver? ResourceResolver { get; set; }
 
