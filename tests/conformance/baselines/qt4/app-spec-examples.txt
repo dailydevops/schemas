@@ -20,8 +20,6 @@ app-spec-examples/fo-test-fn-ends-with-004
 app-spec-examples/fo-test-fn-ends-with-005
 app-spec-examples/fo-test-fn-ends-with-006
 app-spec-examples/fo-test-fn-ends-with-007
-app-spec-examples/fo-test-fn-has-children-008
-app-spec-examples/fo-test-fn-has-children-009
 app-spec-examples/fo-test-fn-hours-from-dateTime-006
 app-spec-examples/fo-test-fn-hours-from-dateTime-007
 app-spec-examples/fo-test-fn-load-xquery-module-001
