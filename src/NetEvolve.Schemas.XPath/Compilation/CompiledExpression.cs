@@ -55,14 +55,14 @@ internal sealed class CompiledExpression
 
         // One comparison per evaluation: the tree is as deep as the recursion of the operators below it.
         context.Limits.ThrowIfTreeTooDeep(Depth, _location);
-        var outer = Enter(context, out var outerAmbient);
+        var outer = YearNumbering.Enter(Version == XPathVersion.V40);
         try
         {
             return Root.Evaluate(context);
         }
         finally
         {
-            Leave(context, outer, outerAmbient);
+            YearNumbering.Leave(outer);
         }
     }
 
@@ -75,31 +75,14 @@ internal sealed class CompiledExpression
         ArgumentNullException.ThrowIfNull(context);
 
         context.Limits.ThrowIfTreeTooDeep(Depth, _location);
-        var outer = Enter(context, out var outerAmbient);
+        var outer = YearNumbering.Enter(Version == XPathVersion.V40);
         try
         {
             return Root.EvaluateBoolean(context);
         }
         finally
         {
-            Leave(context, outer, outerAmbient);
+            YearNumbering.Leave(outer);
         }
-    }
-
-    // The numbering of the years is the one of the language version of the expression that runs; an evaluation may run inside another one
-    // (a module, a function item of another version), so the setting of the enclosing run is restored.
-    private bool Enter(XPathEvaluationContext context, out bool outerAmbient)
-    {
-        var xsd11 = Version == XPathVersion.V40;
-        var outer = context.Xsd11Years;
-        context.Xsd11Years = xsd11;
-        outerAmbient = YearNumbering.Enter(xsd11);
-        return outer;
-    }
-
-    private static void Leave(XPathEvaluationContext context, bool outer, bool outerAmbient)
-    {
-        context.Xsd11Years = outer;
-        YearNumbering.Leave(outerAmbient);
     }
 }

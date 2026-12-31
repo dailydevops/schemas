@@ -90,7 +90,8 @@ internal abstract class Xpath4DateTimeFunction : DateTimeFunction
             {
                 try
                 {
-                    return UntypedAtomicCast.Cast(lexical!, TypeOf(members[i]));
+                    // The functions of this class exist under XPath 4.0 only, which reads the year 0000 as a year (#3566).
+                    return UntypedAtomicCast.Cast(lexical!, TypeOf(members[i]), false, true);
                 }
                 catch (XPathException)
                 {

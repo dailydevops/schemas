@@ -167,6 +167,8 @@ public class Xpath4YearNumberingTests
     [Test]
     [Arguments("year-from-date(xs:untypedAtomic('0000-01-01'))", "integer:0")]
     [Arguments("year-from-dateTime(xs:untypedAtomic('0000-01-01T00:00:00'))", "integer:0")]
+    [Arguments("days-in-month(xs:untypedAtomic('0000-02-01'))", "integer:29")]
+    [Arguments("parts-of-dateTime(xs:untypedAtomic('0000-01-01'))?year", "integer:0")]
     [Arguments("xs:untypedAtomic('0000') instance of xs:untypedAtomic", "True")]
     public async Task ImplicitCasts_AcceptYearZeroUnderXpath40(
         string expression,
@@ -177,6 +179,31 @@ public class Xpath4YearNumberingTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(Run(expression)).Contains(expected);
+    }
+
+    [Test]
+    public async Task LazyResults_KeepTheNumberingOfTheExpressionAfterTheEvaluationReturns(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var context = new XPathEvaluationContext();
+        var result = Compile(
+                "generate(xs:date('0001-01-02'), fn($d) { $d - xs:dayTimeDuration('P1D') })",
+                XPathVersion.V40,
+                false
+            )
+            .Evaluate(context);
+
+        // The third item is computed on the read, after the evaluation has returned; the cursor reads no more than three.
+        using var cursor = result.Open();
+        _ = cursor.MoveNext() && cursor.MoveNext() && cursor.MoveNext();
+        _ = cursor.Current.TryGetTemporal(out var third);
+
+        await Assert.That(third.Year).IsEqualTo(0L);
+        await Assert.That(third.Month).IsEqualTo(12);
+        await Assert.That(third.Day).IsEqualTo(31);
     }
 
     [Test]

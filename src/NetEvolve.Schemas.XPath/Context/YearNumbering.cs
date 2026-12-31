@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Evaluation.Temporal;
+namespace NetEvolve.Schemas.XPath.Context;
 
 using System;
 
@@ -7,10 +7,10 @@ using System;
 /// and XPath 3.1 and lower follow XML Schema 1.0, where there is no year 0 and -1 precedes 1 (#3566).
 /// </summary>
 /// <remarks>
-/// The evaluation context carries the same setting for the operators and functions that receive it (<c>XPathEvaluationContext.Xsd11Years</c>). This
-/// ambient value serves the code that has no context: a map takes it when its first entry is put, because a map is created in many places and
-/// is read later outside the expression, and a key compared there must keep the numbering that the map was built with. It is set for the run of an
-/// expression and restored afterwards.
+/// It is the one setting of the run: <c>CompiledExpression</c> sets it for the run of an expression, the operators and functions read it through
+/// <see cref="Xsd11"/>, a lazy sequence made under XML Schema 1.1 sets it again for each step of its enumeration, and a map takes
+/// it when its first entry is put, because a map is created in many places and is read later outside the expression, and a key compared there must
+/// keep the numbering that the map was built with.
 /// </remarks>
 internal static class YearNumbering
 {

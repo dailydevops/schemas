@@ -2,7 +2,9 @@ namespace NetEvolve.Schemas.XPath.Functions.DateTime;
 
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -65,7 +67,7 @@ internal abstract class AdjustToTimezoneFunction : DateTimeFunction
             // The calendar repeats every 400 years: the value with its year reduced into the cycle is moved and the year follows it.
             _ = arguments[0][0].TryGetBigTemporal(out var big);
             var reduced = big.Kind == XsdDateTimeKind.Time ? big.Reduced : InCycle(in big);
-            var moved = DateTimeValues.Adjust(in reduced, timezone, invocation.Context.Xsd11Years);
+            var moved = DateTimeValues.Adjust(in reduced, timezone, YearNumbering.Xsd11);
             var year = big.Year + (moved.Year - reduced.Year);
             invocation.Result = XdmSequence.Create(XdmItem.FromBigTemporal(XsdBigDateTime.Normalize(moved, year)));
             return XPathEvaluationStatus.Ok;
@@ -73,7 +75,7 @@ internal abstract class AdjustToTimezoneFunction : DateTimeFunction
 
         _ = arguments[0][0].TryGetDateTime(out var value);
         invocation.Result = XdmSequence.Create(
-            XdmItem.FromDateTime(DateTimeValues.Adjust(in value, timezone, invocation.Context.Xsd11Years))
+            XdmItem.FromDateTime(DateTimeValues.Adjust(in value, timezone, YearNumbering.Xsd11))
         );
         return XPathEvaluationStatus.Ok;
     }

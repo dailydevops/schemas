@@ -8,6 +8,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -99,7 +100,7 @@ internal static class FunctionConversion
                     atomic.Count,
                     type,
                     context?.UnboundedTemporal == true,
-                    type.Xsd11Floating || context?.Xsd11Floating == true
+                    type.Xsd11Floating || context?.Xsd11Floating == true || YearNumbering.Xsd11
                 );
         }
 

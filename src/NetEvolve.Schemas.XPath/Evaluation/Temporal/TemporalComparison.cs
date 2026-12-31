@@ -49,7 +49,7 @@ internal static class TemporalComparison
 
         if (left.IsBeyondCap || right.IsBeyondCap)
         {
-            return CompareBigMoments(relation, in left, in right, context.ImplicitTimezoneMinutes, context.Xsd11Years);
+            return CompareBigMoments(relation, in left, in right, context.ImplicitTimezoneMinutes, YearNumbering.Xsd11);
         }
 
         if (!left.TryGetTemporal(out var a) || !right.TryGetTemporal(out var b))
@@ -58,7 +58,7 @@ internal static class TemporalComparison
         }
 
         var timezone = context.ImplicitTimezoneMinutes;
-        var xsd11 = context.Xsd11Years;
+        var xsd11 = YearNumbering.Xsd11;
         return ComparisonRelations.Holds(
             relation,
             TemporalValues.Instant(in a, timezone, xsd11).CompareTo(TemporalValues.Instant(in b, timezone, xsd11))

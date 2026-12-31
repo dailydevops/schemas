@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Temporal;
 
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -126,7 +127,7 @@ internal static class TemporalOperators
                     ArithmeticOperator.Add,
                     moment,
                     duration,
-                    static (in a, in b, context) => TemporalArithmetic.AddToMoment(in a, in b, context.Xsd11Years)
+                    static (in a, in b, context) => TemporalArithmetic.AddToMoment(in a, in b, YearNumbering.Xsd11)
                 );
                 AddContextual(
                     table,
@@ -134,7 +135,7 @@ internal static class TemporalOperators
                     ArithmeticOperator.Add,
                     duration,
                     moment,
-                    static (in a, in b, context) => TemporalArithmetic.AddToMoment(in a, in b, context.Xsd11Years)
+                    static (in a, in b, context) => TemporalArithmetic.AddToMoment(in a, in b, YearNumbering.Xsd11)
                 );
                 AddContextual(
                     table,
@@ -143,7 +144,7 @@ internal static class TemporalOperators
                     moment,
                     duration,
                     static (in a, in b, context) =>
-                        TemporalArithmetic.SubtractFromMoment(in a, in b, context.Xsd11Years)
+                        TemporalArithmetic.SubtractFromMoment(in a, in b, YearNumbering.Xsd11)
                 );
             }
 

@@ -9,6 +9,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -78,7 +79,8 @@ internal static class ConstantFolding
 
     private static ExecutableNode Fold(ExecutableNode node, XPathVersion version)
     {
-        using var context = new XPathEvaluationContext { Xsd11Years = version == XPathVersion.V40 };
+        using var context = new XPathEvaluationContext();
+        var outer = YearNumbering.Enter(version == XPathVersion.V40);
         try
         {
             return new ConstantNode(node.Evaluate(context));
@@ -86,6 +88,10 @@ internal static class ConstantFolding
         catch (XPathException)
         {
             return node;
+        }
+        finally
+        {
+            YearNumbering.Leave(outer);
         }
     }
 

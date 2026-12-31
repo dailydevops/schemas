@@ -112,8 +112,8 @@ internal static class Xpath4Comparison
         }
 
         order = Math.Sign(
-            Instant(in left, context.ImplicitTimezoneMinutes, context.Xsd11Years)
-                .CompareTo(Instant(in right, context.ImplicitTimezoneMinutes, context.Xsd11Years))
+            Instant(in left, context.ImplicitTimezoneMinutes, YearNumbering.Xsd11)
+                .CompareTo(Instant(in right, context.ImplicitTimezoneMinutes, YearNumbering.Xsd11))
         );
         return true;
     }

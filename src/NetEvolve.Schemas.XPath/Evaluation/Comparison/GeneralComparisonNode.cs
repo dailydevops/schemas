@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -340,7 +341,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
             ref left,
             ref right,
             context.UnboundedTemporal,
-            context.Xsd11Floating,
+            context.Xsd11Floating || YearNumbering.Xsd11,
             _namespaces,
             _table.ExactNumbers
         );

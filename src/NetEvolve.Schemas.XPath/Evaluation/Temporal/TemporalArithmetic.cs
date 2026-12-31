@@ -87,7 +87,7 @@ internal static class TemporalArithmetic
                 in left,
                 in right,
                 context.ImplicitTimezoneMinutes,
-                context.Xsd11Years
+                YearNumbering.Xsd11
             );
         }
 
@@ -97,7 +97,7 @@ internal static class TemporalArithmetic
         }
 
         var timezone = context.ImplicitTimezoneMinutes;
-        var xsd11 = context.Xsd11Years;
+        var xsd11 = YearNumbering.Xsd11;
         try
         {
             var difference = TemporalValues

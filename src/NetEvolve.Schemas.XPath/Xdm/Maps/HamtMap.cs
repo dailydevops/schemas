@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Xdm.Maps;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 

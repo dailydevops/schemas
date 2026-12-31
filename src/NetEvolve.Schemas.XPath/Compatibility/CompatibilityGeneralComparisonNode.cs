@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -125,7 +126,12 @@ internal sealed class CompatibilityGeneralComparisonNode : ExecutableNode
         }
         else
         {
-            ComparisonOperands.CastUntypedAtomic(ref left, ref right, context.UnboundedTemporal, context.Xsd11Floating);
+            ComparisonOperands.CastUntypedAtomic(
+                ref left,
+                ref right,
+                context.UnboundedTemporal,
+                context.Xsd11Floating || YearNumbering.Xsd11
+            );
 
             if (_collation is not null && TextComparison.TryCompare(_collation, _relation, left, right, out var holds))
             {

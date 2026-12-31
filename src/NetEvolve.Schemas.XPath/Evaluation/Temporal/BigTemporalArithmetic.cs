@@ -38,7 +38,7 @@ internal static class BigTemporalArithmetic
         }
         catch (XPathException exception) when (exception.Diagnostic.QName.LocalName is "FODT0001" or "FODT0002")
         {
-            return Apply(@operator, in left, in right, context.ImplicitTimezoneMinutes, context.Xsd11Years);
+            return Apply(@operator, in left, in right, context.ImplicitTimezoneMinutes, YearNumbering.Xsd11);
         }
     }
 

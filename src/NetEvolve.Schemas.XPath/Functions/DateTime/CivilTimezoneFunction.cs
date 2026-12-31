@@ -3,7 +3,9 @@ namespace NetEvolve.Schemas.XPath.Functions.DateTime;
 using System;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Formatting.Dates;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -50,7 +52,7 @@ internal sealed class CivilTimezoneFunction : DateTimeFunction
         var minutes =
             arguments.Length == 1 || arguments[1].IsEmpty
                 ? implicitMinutes
-                : OffsetAt(arguments[0][0], arguments[1][0], implicitMinutes, invocation.Context.Xsd11Years);
+                : OffsetAt(arguments[0][0], arguments[1][0], implicitMinutes, YearNumbering.Xsd11);
         invocation.Result = XdmSequence.Create(DateTimeValues.TimezoneItem(minutes));
         return XPathEvaluationStatus.Ok;
     }

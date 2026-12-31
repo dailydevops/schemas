@@ -249,6 +249,6 @@ internal static class AtomicEquality
             AreEqual(in x, in y, nanEqual: true, context, collation, exactComparison);
 
         public int GetHashCode(XdmItem obj) =>
-            HashCode(in obj, context.ImplicitTimezoneMinutes, collation, exactNumbers, context.Xsd11Years);
+            HashCode(in obj, context.ImplicitTimezoneMinutes, collation, exactNumbers, YearNumbering.Xsd11);
     }
 }
