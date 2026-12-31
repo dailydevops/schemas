@@ -74,6 +74,32 @@ public class XsdXPathSchemaProviderTests
         return item.TryGetString(out var text) ? text! : "?";
     }
 
+    // The provider decides the lexical space of a schema type; under XPath 4.0 an XSD 1.1 schema thereby accepts +INF (#3439).
+    [Test]
+    [Arguments(XsdVersion.V11, true)]
+    [Arguments(XsdVersion.V10, false)]
+    public async Task ToXPathSchemaProvider_DoubleType_AcceptsPlusInfByTheSchemaVersion(
+        XsdVersion version,
+        bool expected
+    )
+    {
+        const string schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:types">
+              <xs:simpleType name="Ratio"><xs:restriction base="xs:double"/></xs:simpleType>
+            </xs:schema>
+            """;
+        var validator = await SchemaValidator
+            .ForXsd()
+            .WithVersion(version)
+            .AddSchema(schema.AsMemory(), "file:///r.xsd")
+            .BuildAsync(CancellationToken.None);
+        var provider = validator.ToXPathSchemaProvider();
+
+        _ = provider.TryGetSimpleType(new XPathQName(Ns, "Ratio"), out var type);
+
+        await Assert.That(type!.TryValidate("+INF", out _)).IsEqualTo(expected);
+    }
+
     [Test]
     public async Task ToXPathSchemaProvider_SimpleType_ReportsVarietyAndBaseType()
     {

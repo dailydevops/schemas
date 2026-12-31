@@ -114,6 +114,24 @@ public class Xpath4PlusInfImplicitTests
         await Assert.That(Run(expression, XPathVersion.V40)).IsEqualTo(expected);
     }
 
+    // The result is read after the evaluation has returned, so a lazy sequence has to keep the rule.
+    [Test]
+    [Arguments("(1 to 2) ! (" + U + " + .)")]
+    [Arguments("for $i in 1 to 2 return " + U + " + $i")]
+    [Arguments("(1 to 2) ! number('+INF')")]
+    public async Task Version40_LazyResult_ConvertsPlusInf(string expression, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = Run(expression, XPathVersion.V40);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(result).Contains("INF");
+            await Assert.That(result).DoesNotContain("NaN").And.DoesNotContain("FORG0001");
+        }
+    }
+
     [Test]
     [Arguments("string('+INF' + 1)", "string:INF")]
     [Arguments("string(-'+INF')", "string:-INF")]
