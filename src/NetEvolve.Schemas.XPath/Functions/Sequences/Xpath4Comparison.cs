@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
+using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -86,9 +87,17 @@ internal static class Xpath4Comparison
                 return false;
             }
 
-            var byNamespace = string.CompareOrdinal(name!.Name.NamespaceName, second!.Name.NamespaceName);
+            var byNamespace = CodepointComparison.Compare(
+                name!.Name.NamespaceName ?? string.Empty,
+                second!.Name.NamespaceName ?? string.Empty
+            );
             order = Math.Sign(
-                byNamespace != 0 ? byNamespace : string.CompareOrdinal(name.Name.LocalName, second.Name.LocalName)
+                byNamespace != 0
+                    ? byNamespace
+                    : CodepointComparison.Compare(
+                        name.Name.LocalName ?? string.Empty,
+                        second.Name.LocalName ?? string.Empty
+                    )
             );
             return true;
         }

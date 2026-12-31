@@ -202,6 +202,7 @@ internal static class XPathEngine
     {
         var table = CreateComparison(binaryOrdering: true);
         Xpath4ComparisonOperators.Register(table);
+        TemporalOperators.RegisterOrdering(table);
         return table;
     }
 

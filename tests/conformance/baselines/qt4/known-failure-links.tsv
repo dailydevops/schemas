@@ -620,7 +620,6 @@ fn-has-children/fn-has-children-047	#3551	Complete the JNode cases that remain a
 fn-highest/highest-001	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-highest/highest-002	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-highest/highest-005	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-highest/highest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-highest/highest-901	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-highest/highest-902	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-hours-from-dateTime/fn-hours-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
@@ -684,7 +683,6 @@ fn-lowest/lowest-001	#3507	Serve the test resources of the QT4 selection to the 
 fn-lowest/lowest-002	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-003	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-005	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-lowest/lowest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-lowest/lowest-901	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-902	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-map-to-element/map-to-element-001	#3343	fn:map-to-element is not implemented.
@@ -1340,10 +1338,6 @@ misc-UCACollation/UCA-collation-022a	#2584	Collation URIs with a language, alter
 misc-UCACollation/UCA-collation-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-op-QName-equal/K-QNameEQ-10a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-QName-equal/K-QNameEQ-7a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-QName-equal/K-QNameEQ-8a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-QName-equal/K-QNameEQ-9a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-base64Binary-equal/base64BinaryEqual-40-08	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-concat/op-concat-24	#3543	Accept sequences of atomic items as operands of the || operator.
@@ -1354,38 +1348,6 @@ op-divide-dayTimeDuration/divide-duration-404	#3475	Multiply and divide xs:durat
 op-divide-dayTimeDuration/divide-duration-405	#3475	Multiply and divide xs:duration values by a number.
 op-divide-dayTimeDuration/divide-duration-406	#3475	Multiply and divide xs:duration values by a number.
 op-divide-dayTimeDuration/divide-duration-407	#3475	Multiply and divide xs:duration values by a number.
-op-duration-equal/K-DurationEQ-11a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-12a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-13a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-14a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-33a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-34a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-35a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-36a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-37a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-38a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-39a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-40a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-41a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-42a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-43a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-44a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-45a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-46a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-47a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-48a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-49a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-50a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-51a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-52a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-53a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-54a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-55a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-56a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-57a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-58a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-59a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-60a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-multiply-dayTimeDuration/multiply-duration-403	#3475	Multiply and divide xs:duration values by a number.
 op-multiply-dayTimeDuration/multiply-duration-404	#3475	Multiply and divide xs:duration values by a number.
 op-multiply-dayTimeDuration/multiply-duration-405	#3475	Multiply and divide xs:duration values by a number.
@@ -1607,28 +1569,6 @@ prod-GeneralComp.eq/GenCompEq-34	#3465	Compare xs:decimal, xs:float, and xs:doub
 prod-GeneralComp.eq/general-comp-numeric-eq-001	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/general-comp-numeric-eq-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/general-comp-numeric-eq-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.gt/general-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-QName-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-006	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-005	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-011	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-012	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-013	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-014	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-015	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-021	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-022	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-023	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-024	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-025	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GeneralComp.gt/general-comp-numeric-gt-001	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.gt/general-comp-numeric-gt-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.gt/general-comp-numeric-gt-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -1691,28 +1631,6 @@ prod-SequenceType/built-in-record-type-104	#3500	Label the maps that built-in fu
 prod-SequenceType/built-in-record-type-106	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-UnaryLookup/UnaryLookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-UnaryLookup/UnaryLookup-019a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-ValueComp/value-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-QName-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-006	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-005	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-011	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-012	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-013	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-014	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-015	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-021	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-022	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-023	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-024	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-025	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-ValueComp/value-comp-numeric-001	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-ValueComp/value-comp-numeric-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-ValueComp/value-comp-numeric-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
