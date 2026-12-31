@@ -107,6 +107,28 @@ public class TypedSourceCopyTests
             .That(Evaluate(Preserving + "<x>{ /r/n }</x>/n instance of element(*, xs:string)", typed: false))
             .IsEqualTo("false");
 
+    [Test]
+    [Arguments(Preserving + "count(data(<x>{ /r/l }</x>/l))", "2")]
+    [Arguments(Preserving + "data(<x>{ /r/n }</x>/n) + 1", "2")]
+    [Arguments(Preserving + "count(data(<x>{ /r/q }</x>/q))", "1")]
+    [Arguments(
+        Preserving + "let $c := <x>{ /r/n }</x> return (data($c/n), data(/r/n)) instance of xs:integer+",
+        "true"
+    )]
+    [Arguments(
+        Preserving
+            + "let $c := <x>{ /r/n }</x> return (/r/w/n instance of element(*, xs:string), /r/w instance of element(*, xs:string))",
+        "true true"
+    )]
+    [Arguments(Preserving + "let $c := <x>{ /r/n }</x> return data(/r/e/@a) instance of xs:integer", "true")]
+    [Arguments(Preserving + "let $c := <x>{ /r/n }</x> return nilled($c/n)", "false")]
+    public async Task Copy_KeepsTheTypedValueAndLeavesOtherNodesToTheSource(string query, string expected) =>
+        await Assert.That(Evaluate(query, typed: true)).IsEqualTo(expected);
+
+    [Test]
+    public async Task Copy_OfAnElementWithElementOnlyContent_HasNoTypedValue() =>
+        await Assert.That(Run(Preserving + "data(<x>{ /r/w }</x>/w)", typed: true)).IsEqualTo("FOTY0012");
+
     private static string Run(string query, bool typed, string? library = null)
     {
         var resolver = new InMemoryModuleResolver();
