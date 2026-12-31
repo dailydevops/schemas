@@ -105,4 +105,17 @@ public class JNodeCallCoercionTests
     [Arguments("let $s as xs:string := { 'a': xs:untypedAtomic('x') }/a return $s instance of xs:string", "true")]
     public async Task LetType_OnJNode_CoercesTheValue(string query, string expected) =>
         await Assert.That(Run(query)).IsEqualTo(expected);
+
+    [Test]
+    // Relabeling (XPath 4.0, Coercion Rules): a value within the value space of a derived type takes that type; nothing is cast, truncated, or trimmed.
+    [Arguments("function($x as xs:positiveInteger) { $x instance of xs:positiveInteger }(3)", "true")]
+    [Arguments("function($x as xs:positiveInteger*) { $x[2] instance of xs:positiveInteger }((1, 2))", "true")]
+    [Arguments("function($x as xs:unsignedByte) { $x instance of xs:unsignedByte }(3.0)", "true")]
+    [Arguments("function($x as xs:NCName) { $x instance of xs:NCName }('a')", "true")]
+    [Arguments("function($x as xs:positiveInteger) { $x }(-3)", "XPTY0004")]
+    [Arguments("function($x as xs:integer) { $x }(10.5)", "XPTY0004")]
+    [Arguments("function($x as xs:positiveInteger) { $x }('3')", "XPTY0004")]
+    [Arguments("function($x as xs:NCName) { $x }(' a ')", "XPTY0004")]
+    public async Task DerivedType_RelabelsOnlyAValueOfItsValueSpace(string query, string expected) =>
+        await Assert.That(Run(query)).IsEqualTo(expected);
 }

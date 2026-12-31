@@ -1,4 +1,3 @@
-prod-StepExpr/K2-Steps-40
 prod-StepExpr/Steps-leading-lone-slash-2b
 prod-StepExpr/Steps-leading-lone-slash-3b
 prod-StepExpr/Steps-leading-lone-slash-4a

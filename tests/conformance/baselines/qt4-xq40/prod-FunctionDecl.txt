@@ -1,5 +1,3 @@
-prod-FunctionDecl/K2-FunctionProlog-5a
-prod-FunctionDecl/K2-FunctionProlog-6a
 prod-FunctionDecl/function-decl-40-025
 prod-FunctionDecl/function-decl-40-026
 prod-FunctionDecl/function-decl-40-027
