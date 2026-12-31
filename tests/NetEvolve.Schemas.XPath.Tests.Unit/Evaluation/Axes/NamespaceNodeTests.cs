@@ -204,4 +204,63 @@ public class NamespaceNodeTests
         await Assert.That(Show(expression, XPathVersion.V40)).IsEqualTo("1");
         await Assert.That(Show(expression, XPathVersion.V31)).IsEqualTo("0");
     }
+
+    [Test]
+    [Arguments("for $e in element e { $d//c/namespace::xml } return count($e/namespace::*)", "1")]
+    [Arguments("for $e in element e { $d//c/namespace::* } return count($e/namespace::*)", "3")]
+    [Arguments("string(namespace-uri($d//c/namespace::xml))", "")]
+    [Arguments("string(node-name($d//c/namespace::xml))", "xml")]
+    [Arguments("count($d//c/namespace::xml/node-name())", "1")]
+    [Arguments("count($d//c/namespace::*/node-name())", "3")]
+    [Arguments("deep-equal($d//b/namespace::xml, $d//c/namespace::xml)", "true")]
+    [Arguments("deep-equal($d//b/namespace::xml, $d//b/namespace::q)", "false")]
+    [Arguments("count($d//c/namespace::xml/self::namespace-node())", "1")]
+    [Arguments("count($d//c/namespace::xml/self::node())", "1")]
+    [Arguments("count($d//c/namespace::xml/self::*)", "0")]
+    [Arguments("count($d//c/namespace::xml/child::node())", "0")]
+    [Arguments("count($d//c/namespace::xml/attribute::node())", "0")]
+    [Arguments("count($d//c/namespace::xml/descendant-or-self::node())", "1")]
+    [Arguments("count($d//c/namespace::xml/namespace::*)", "0")]
+    [Arguments("count($d//c/namespace::{'xml'})", "1")]
+    [Arguments("count($d//c/namespace::{'p'})", "1")]
+    [Arguments("count($d//c/namespace::Q{}*)", "3")]
+    [Arguments("count($d//c/namespace::xml[. = 'http://www.w3.org/XML/1998/namespace'])", "1")]
+    [Arguments("count($d//c/namespace::xml/base-uri())", "0")]
+    [Arguments("$d//c/namespace::xml/(. instance of namespace-node())", "true")]
+    [Arguments("$d//c/namespace::xml/(. instance of element())", "false")]
+    public async Task Evaluate_ImplicitXmlNode_BehavesAsANamespaceNodeUnderXPath40(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Show(Doc + expression, XPathVersion.V40)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("element e { 't', $d//c/namespace::xml }", "XQTY0024")]
+    [Arguments("document { $d//c/namespace::xml }", "XPTY0004")]
+    [Arguments("serialize($d//c/namespace::xml)", "SENR0001")]
+    public async Task Evaluate_ImplicitXmlNode_AsContentOrSerialized_RaisesTheErrorOfNamespaceNodes(
+        string expression,
+        string code,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(ArrayFixture.Code(Doc + expression, XPathVersion.V40)).IsEqualTo(code);
+    }
+
+    [Test]
+    public async Task Evaluate_AdaptiveSerialization_WritesTheXmlNamespaceNode(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Show(Doc + "serialize($d//c/namespace::xml, map { 'method': 'adaptive' })", XPathVersion.V40))
+            .IsEqualTo("xmlns:xml=\"http://www.w3.org/XML/1998/namespace\"");
+    }
 }

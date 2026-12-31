@@ -70,4 +70,17 @@ public class NamespaceAxisTests
         await Assert.That(compiled.Success).IsFalse();
         await Assert.That(compiled.Diagnostic.Code).IsEqualTo("XPST0003");
     }
+
+    [Test]
+    [Arguments("count(<r/>/namespace::xml)", "1")]
+    [Arguments("for $e in element a { <r/>/namespace::xml } return count($e/namespace::*)", "1")]
+    [Arguments("for $e in element a { <r xmlns:p=\"u\"/>/namespace::* } return count($e/namespace::*)", "2")]
+    public async Task Evaluate_ImplicitXmlNamespaceNode_IsNamespaceContentOfAnElement(string query, string value) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((value, string.Empty));
+
+    [Test]
+    [Arguments("element a { \"t\", <r/>/namespace::xml }", "XQTY0024")]
+    [Arguments("document { <r/>/namespace::xml }", "XPTY0004")]
+    public async Task Evaluate_ImplicitXmlNamespaceNode_FollowsTheRulesOfNamespaceContent(string query, string code) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((string.Empty, code));
 }
