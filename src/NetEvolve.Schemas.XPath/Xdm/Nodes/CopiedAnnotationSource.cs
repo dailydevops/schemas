@@ -1,16 +1,27 @@
 namespace NetEvolve.Schemas.XPath.Xdm.Nodes;
 
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// Reads the annotations that copied nodes kept (see <see cref="CopiedAnnotationMap"/>) and leaves every other node to the source
 /// that the context would use without them.
 /// </summary>
-internal sealed class CopiedAnnotationSource : IXdmTypeAnnotationSource
+internal sealed class CopiedAnnotationSource : IXdmTypeAnnotationSource, IXdmNodeContentSource
 {
     private readonly System.Func<IXdmTypeAnnotationSource> _inner;
 
     internal CopiedAnnotationSource(System.Func<IXdmTypeAnnotationSource> inner) => _inner = inner;
+
+    /// <inheritdoc />
+    /// <remarks>A copy has no entry in the schema of the tree it came from, so it has no content description.</remarks>
+    public bool TryGetContent(in XPathNode node, out XdmContentInfo? info)
+    {
+        info = null;
+        return !CopiedAnnotationMap.TryGet(in node, out _)
+            && _inner() is IXdmNodeContentSource source
+            && source.TryGetContent(in node, out info);
+    }
 
     /// <inheritdoc />
     public XdmTypeId GetTypeAnnotation(in XPathNode node) =>

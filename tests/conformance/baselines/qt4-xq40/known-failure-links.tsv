@@ -55,14 +55,7 @@ app-spec-examples/fo-test-fn-has-children-009	#3551	Complete the JNode cases tha
 app-spec-examples/fo-test-fn-hours-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-hours-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-app-spec-examples/fo-test-fn-map-to-element-001	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-002	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-003	#3343	fn:map-to-element is not implemented.
 app-spec-examples/fo-test-fn-map-to-element-004	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-005	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-006	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-007	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-008	#3343	fn:map-to-element is not implemented.
 app-spec-examples/fo-test-fn-matches-010	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matches-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matching-segments-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -352,9 +345,6 @@ fn-drop-while/drop-while-014	#3536	The case exceeds an engine limit that is inte
 fn-element-to-map-plan/element-to-map-plan-700	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-element-to-map/element-to-map-101	#3557	Fn:element-to-map layout of mixed content and uniform plans for repeated children.
 fn-element-to-map/element-to-map-507	#3557	Fn:element-to-map layout of mixed content and uniform plans for repeated children.
-fn-element-to-map/element-to-map-594	#3343	fn:map-to-element is not implemented.
-fn-element-to-map/element-to-map-712	#3343	fn:map-to-element is not implemented.
-fn-element-to-map/element-to-map-726	#3343	fn:map-to-element is not implemented.
 fn-ends-with-subsequence/ends-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with-subsequence/ends-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with/fn-ends-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -618,239 +608,6 @@ fn-lowest/lowest-005	#3573	The QT4 XQuery 4.0 run does not serve the resource th
 fn-lowest/lowest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-lowest/lowest-901	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-lowest/lowest-902	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-map-to-element/map-to-element-001	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-002	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-003	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-004	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-005	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-006	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-007	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-008	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-009	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-010	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-011	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-012	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-013	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-014	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-015	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-016	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-017	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-018	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-019	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-020	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-021	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-022	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-023	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-024	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-025	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-026	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-027	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-028	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-029	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-030	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-031	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-032	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-033	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-034	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-035	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-036	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-037	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-038	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-039	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-040	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-041	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-042	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-043	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-044	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-045	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-046	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-047	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-048	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-049	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-050	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-051	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-052	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-053	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-054	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-055	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-056	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-057	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-058	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-059	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-060	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-061	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-062	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-063	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-064	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-065	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-066	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-067	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-068	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-069	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-070	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-071	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-072	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-073	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-074	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-075	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-076	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-077	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-078	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-079	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-080	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-081	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-082	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-083	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-084	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-085	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-086	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-087	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-088	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-089	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-090	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-091	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-092	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-093	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-094	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-095	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-096	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-097	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-098	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-099	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-100	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-101	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-102	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-103	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-104	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-105	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-106	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-107	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-108	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-109	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-110	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-111	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-112	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-113	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-114	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-115	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-116	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-117	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-118	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-119	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-120	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-121	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-122	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-123	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-124	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-125	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-126	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-127	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-128	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-129	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-130	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-131	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-132	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-133	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-134	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-135	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-136	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-137	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-138	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-139	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-140	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-141	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-142	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-143	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-144	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-145	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-146	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-147	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-148	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-149	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-150	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-151	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-152	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-153	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-154	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-155	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-156	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-157	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-158	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-160	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-161	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-162	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-163	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-164	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-165	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-166	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-167	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-168	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-169	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-170	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-171	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-180	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-181	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-182	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-183	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-184	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-185	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-186	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-190	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-191	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-192	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-193	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-194	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-195	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-196	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-197	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-200	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-201	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-202	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-203	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-204	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-205	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-206	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-207	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-208	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-209	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-210	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-211	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-212	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-213	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-214	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-215	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-216	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-217	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-218	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-220	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-221	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-222	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-223	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-224	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-225	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-230	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-231	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-232	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-233	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-234	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-235	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-236	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-240	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-241	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-242	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-250	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-251	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-252	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-253	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-254	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-255	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-256	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-257	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-258	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-259	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-260	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-261	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-262	#3343	fn:map-to-element is not implemented.
 fn-matches/fn-matches-50a	#3534	Sub-tests of the regular expression case fail.
 fn-matches/matches-40-002	#3502	Support the c flag (comments) of the regular expression functions.
 fn-matches/matches-40-003	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -1386,7 +1143,6 @@ misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argum
 misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-load-xquery-module-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-location-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-map-to-element-1	#3343	fn:map-to-element is not implemented.
 misc-BuiltInKeywords/Keywords-fn-matching-segments-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-parse-csv-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-parse-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.

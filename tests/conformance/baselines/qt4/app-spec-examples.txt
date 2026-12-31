@@ -24,7 +24,6 @@ app-spec-examples/fo-test-fn-has-children-009
 app-spec-examples/fo-test-fn-hours-from-dateTime-006
 app-spec-examples/fo-test-fn-hours-from-dateTime-007
 app-spec-examples/fo-test-fn-load-xquery-module-001
-app-spec-examples/fo-test-fn-map-to-element-001
 app-spec-examples/fo-test-fn-matches-010
 app-spec-examples/fo-test-fn-matches-011
 app-spec-examples/fo-test-fn-matching-segments-011
