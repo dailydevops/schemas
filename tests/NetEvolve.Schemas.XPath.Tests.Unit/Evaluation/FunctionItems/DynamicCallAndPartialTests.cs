@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.FunctionItems;
 
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Api;
 using static FunctionItemFixture;
 
 /// <summary>Dynamic function calls (XPath 3.0, 3.2.2) and partial function application with the <c>?</c> placeholder (3.1.8).</summary>
@@ -90,6 +91,40 @@ public class DynamicCallAndPartialTests
             )
             .IsEqualTo("boolean:True");
         await Assert.That(Run("function-name(concat('a', ?, 'c'))")).IsEqualTo("()");
+    }
+
+    [Test]
+    [Arguments("function-name(count(?))", "count")]
+    [Arguments("function-name(subsequence(?, ?, ?))", "subsequence")]
+    [Arguments("function-name(string-join(?, ?))", "string-join")]
+    [Arguments("let $f := count#1 return function-name($f(?))", "count")]
+    [Arguments("function-name(substring#3(?, ?, ?))", "substring")]
+    [Arguments("function-name(substring(value := ?, start := ?, length := ?))", "substring")]
+    [Arguments("function-name(count(?)(?)(?))", "count")]
+    public async Task UnderV40_ThePartialApplication_KeepsTheNameOfTheFunctionItBinds(
+        string expression,
+        string localName,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run($"{expression} eq QName('{FnNamespace}', '{localName}')", version: XPathVersion.V40))
+            .IsEqualTo("boolean:True");
+    }
+
+    [Test]
+    [Arguments("function-name(count(?))")]
+    [Arguments("function-name(substring#3(?, ?, ?))")]
+    public async Task UnderV31_ThePartialApplication_RemainsAnonymous(
+        string expression,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(expression, version: XPathVersion.V31)).IsEqualTo("()");
     }
 
     [Test]
