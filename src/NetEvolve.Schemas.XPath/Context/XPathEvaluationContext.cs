@@ -44,6 +44,13 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <summary>Gets or sets the resolver for external resources; <see langword="null"/> denies them (FODC0002).</summary>
     public IXPathResourceResolver? ResourceResolver { get; set; }
 
+    /// <summary>
+    /// Gets or sets the opt-in of the host to the file system functions of the EXPath File Module; <see langword="null"/>, the default, denies every one of
+    /// them with <c>file:access-denied</c>. Stays through <see cref="Reset"/>.
+    /// </summary>
+    /// <remarks>An expression cannot set or widen the policy. The evaluation of another processor (XQuery, Schematron) does not carry the policy of this context over unless that host sets it.</remarks>
+    public XPathFileAccess? FileAccess { get; set; }
+
     /// <summary>Gets or sets a value indicating whether <c>fn:parse-xml</c> and <c>fn:parse-xml-fragment</c> may resolve external general entities.</summary>
     /// <remarks>
     /// <see langword="false"/> by default: an external entity is refused (FODC0006) and nothing is requested. When <see langword="true"/>,

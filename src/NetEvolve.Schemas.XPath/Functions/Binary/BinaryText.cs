@@ -204,7 +204,7 @@ internal static class BinaryText
         throw BinaryErrors.Unknown();
     }
 
-    private static Encoding Resolve(string name) =>
+    internal static Encoding Resolve(string name) =>
         Canonical(name) switch
         {
             "UTF-8" => Utf8,
