@@ -37,7 +37,6 @@ app-spec-examples/fo-test-fn-substring-before-004	#2584	Collation URIs with a la
 app-spec-examples/fo-test-fn-substring-before-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-substring-before-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-type-of-012	#3500	Label the maps that built-in functions return with their built-in record type.
 app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3507	Serve the test resources of the QT4 selection to the resolver.
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3507	Serve the test resources of the QT4 selection to the resolver.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -215,10 +214,6 @@ fn-ends-with/fn-ends-with-41	#3350	The declared signature, argument types, or ar
 fn-ends-with/fn-ends-with-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-ends-with/fn-ends-with-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-ends-with/fn-ends-with-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-error/fn-error-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-error/fn-error-40-002	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-error/fn-error-40-003	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-error/fn-error-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-error/fn-error-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-error/fn-error-52	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-filter/fn-filter-007	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
@@ -315,17 +310,12 @@ fn-parse-xml/parse-xml-001	#3507	Serve the test resources of the QT4 selection t
 fn-parse-xml/parse-xml-501	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-xml/parse-xml-502	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-partial-apply/fn-partial-apply-13	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-fn-random-number-generator/fn-random-number-generator-35a	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-36a	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-random-number-generator/fn-random-number-generator-37a	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-random-number-generator/fn-random-number-generator-47	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-48	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-51	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-55	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-56	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-57	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-regex/fn-regex-015	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-regex/fn-regex-023	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-remove/K-SeqRemoveFunc-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -494,7 +484,6 @@ fn-transform/fn-transform-901	#3511	QT4 cases that expect an absent optional fea
 fn-transform/fn-transform-902	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-transform/fn-transform-err-14	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-trim-space/trim-space-027	#3543	Accept sequences of atomic items as operands of the || operator.
-fn-type-of/type-of-206	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-unparsed-text-available/fn-unparsed-text-available-007	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-unparsed-text-available/fn-unparsed-text-available-009	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-unparsed-text-available/fn-unparsed-text-available-011	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
@@ -560,21 +549,8 @@ map-get/map-get-406b	#3464	Compare xs:hexBinary and xs:base64Binary values with 
 map-put/map-put-028b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-build-dateTime-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-build-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-csv-doc-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-divide-decimals-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-error-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-load-xquery-module-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-location-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-matching-segments-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-parse-csv-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-parse-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-parts-of-dateTime-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-random-number-generator-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-regex-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-scan-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-sort-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-UCACollation/UCA-collation-012	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -754,10 +730,6 @@ prod-RecordType/RecordType-010	#3468	Apply the XPath 4.0 coercion rules to typed
 prod-RecordType/RecordType-015	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-018	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-SequenceType/built-in-record-type-004	#3542	fn:random-number-generator returns no take entry.
-prod-SequenceType/built-in-record-type-102	#3500	Label the maps that built-in functions return with their built-in record type.
-prod-SequenceType/built-in-record-type-103	#3500	Label the maps that built-in functions return with their built-in record type.
-prod-SequenceType/built-in-record-type-104	#3500	Label the maps that built-in functions return with their built-in record type.
-prod-SequenceType/built-in-record-type-106	#3500	Label the maps that built-in functions return with their built-in record type.
 xs-anyURI/xs-anyURI-402	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-404	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-406	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
