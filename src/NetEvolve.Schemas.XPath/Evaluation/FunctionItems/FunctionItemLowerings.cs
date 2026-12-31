@@ -107,7 +107,13 @@ internal static class FunctionItemLowerings
     /// <param name="function">The function the call resolved to.</param>
     /// <param name="context">The lowering context.</param>
     /// <returns>The executable node.</returns>
-    public static ExecutableNode LowerPartial(FunctionCall node, XPathFunction function, LoweringContext context)
+    /// <param name="keywordsInOrder"><see langword="false"/> when the keyword arguments of the call named the parameters out of the order of the signature.</param>
+    public static ExecutableNode LowerPartial(
+        FunctionCall node,
+        XPathFunction function,
+        LoweringContext context,
+        bool keywordsInOrder = true
+    )
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(function);
@@ -117,7 +123,7 @@ internal static class FunctionItemLowerings
             new NamedReferenceNode(function, node.Arguments.Count),
             LowerPartialArguments(node.Arguments, context),
             node.Location,
-            RetainsName(context)
+            keywordsInOrder && RetainsName(node.Arguments, context)
         );
     }
 
@@ -213,8 +219,25 @@ internal static class FunctionItemLowerings
         return new KeywordDynamicCallNode(function, [.. positional], [.. names], [.. values], node.Location);
     }
 
-    // XPath 4.0 keeps the name of the function that a partial application binds; XPath 3.1 and lower give an anonymous function.
-    private static bool RetainsName(LoweringContext context) => context.StaticContext.Version == XPathVersion.V40;
+    // XPath 4.0 keeps the name of the function that a partial application binds when the application leaves the signature as it is: every
+    // argument is a placeholder. A partial application that fixes an argument has another signature and is anonymous, as it is in XPath 3.1 and lower.
+    private static bool RetainsName(IReadOnlyList<Expression> arguments, LoweringContext context)
+    {
+        if (context.StaticContext.Version != XPathVersion.V40)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            if (arguments[i] is not ArgumentPlaceholder)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     private static ExecutableNode LowerDynamic(DynamicFunctionCall node, LoweringContext context)
     {
@@ -230,7 +253,7 @@ internal static class FunctionItemLowerings
                 function,
                 LowerPartialArguments(node.Arguments, context),
                 node.Location,
-                RetainsName(context)
+                RetainsName(node.Arguments, context)
             );
         }
 

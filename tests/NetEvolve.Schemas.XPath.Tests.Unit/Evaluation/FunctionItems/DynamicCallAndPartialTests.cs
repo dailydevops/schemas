@@ -115,6 +115,22 @@ public class DynamicCallAndPartialTests
     }
 
     [Test]
+    [Arguments("function-name(substring(?, 1))")]
+    [Arguments("function-name(subsequence(?, 1))")]
+    [Arguments("function-name(string-join(?, '-'))")]
+    [Arguments("function-name(substring(value := ?, length := ?, start := ?))")]
+    [Arguments("function-name(substring#3(?, 1, ?))")]
+    public async Task UnderV40_ThePartialApplication_ThatChangesTheSignature_IsAnonymous(
+        string expression,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(expression, version: XPathVersion.V40)).IsEqualTo("()");
+    }
+
+    [Test]
     [Arguments("function-name(count(?))")]
     [Arguments("function-name(substring#3(?, ?, ?))")]
     public async Task UnderV31_ThePartialApplication_RemainsAnonymous(

@@ -204,6 +204,7 @@ internal static class XPathEngine
     {
         var statics = context.StaticContext;
         XPathFunction? named = null;
+        var keywordsInOrder = true;
         if (FunctionItemLowerings.HasKeyword(node.Arguments))
         {
             FunctionItemLowerings.CheckKeywordNames(node.Arguments, statics);
@@ -215,7 +216,7 @@ internal static class XPathEngine
             }
             else
             {
-                var rewritten = KeywordCalls.ToPositional(node, context, activeHost);
+                var rewritten = KeywordCalls.ToPositional(node, context, activeHost, out keywordsInOrder);
                 if (rewritten is not FunctionCall call)
                 {
                     return context.Lower(rewritten);
@@ -232,7 +233,7 @@ internal static class XPathEngine
         // A placeholder makes the call a partial function application: the result is a function item (XPath 3.0, 3.1.8).
         if (FunctionItemLowerings.HasPlaceholder(node.Arguments))
         {
-            return FunctionItemLowerings.LowerPartial(node, function, context);
+            return FunctionItemLowerings.LowerPartial(node, function, context, keywordsInOrder);
         }
 
         var arguments = new ExecutableNode[arity];
