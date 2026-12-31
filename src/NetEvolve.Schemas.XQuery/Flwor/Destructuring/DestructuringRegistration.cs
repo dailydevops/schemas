@@ -146,16 +146,23 @@ internal static class DestructuringRegistration
                 "destructuring-" + start.ToString(CultureInfo.InvariantCulture),
                 TemporaryNamespace
             );
-            if (declared is null && opener != XPathTokenKind.LeftParen)
+            var container = opener switch
             {
-                declared = new SequenceType(
-                    span,
-                    opener == XPathTokenKind.LeftBracket ? new AnyArrayTest(span) : new AnyMapTest(span),
-                    Occurrence.ExactlyOne
-                );
+                XPathTokenKind.LeftBracket => new SequenceType(span, new AnyArrayTest(span), Occurrence.ExactlyOne),
+                XPathTokenKind.LeftBrace => new SequenceType(span, new AnyMapTest(span), Occurrence.ExactlyOne),
+                _ => null,
+            };
+            bindings.Add(
+                new VariableBinding(span, temporary, DeclaredTypeCoercion.ForValue(source, declared ?? container))
+            );
+            if (declared is not null && container is not null)
+            {
+                // The value coerced to the declared type has to be a single array or map, whatever that type allows.
+                var coerced = new VariableReference(span, temporary);
+                temporary = new QualifiedName(span, null, temporary.LocalName + "-container", TemporaryNamespace);
+                bindings.Add(new VariableBinding(span, temporary, DeclaredTypeCoercion.ForValue(coerced, container)));
             }
 
-            bindings.Add(new VariableBinding(span, temporary, DeclaredTypeCoercion.ForValue(source, declared)));
             for (var i = 0; i < targets.Count; i++)
             {
                 var (name, type, offset) = targets[i];

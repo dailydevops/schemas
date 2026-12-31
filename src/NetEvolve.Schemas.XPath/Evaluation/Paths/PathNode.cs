@@ -282,14 +282,20 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     private void EvaluateSteps(XPathEvaluationContext context, ref XdmItemList current, ref XdmItemList next, int limit)
     {
         var index = 0;
+        // Set when the order of a context value stays visible: the later steps cannot rely on the analysis, which started from one node.
+        XPathOrderRequirement? later = null;
         if (Root == PathRoot.Relative)
         {
             if (context.Focus.Value is { } contextValue)
             {
                 // XPath 4.0: the context value is a sequence (a pipeline operand, a focus function body), so the first step applies to each of its items.
-                // The results of the items are concatenated, so they need a sort and a removal of duplicates, and no early stop.
+                // The results of the items are concatenated, so they need a sort and a removal of duplicates, and no early stop, unless a later
+                // step can show the order of the value, as for the left operand of a relative path.
                 EvaluateOverContextValue(context, contextValue, ref current);
-                Finish(ref current, 0, XPathOrderRequirement.Sort);
+                var keeps = KeepsFirstOrder(_steps);
+                later = keeps ? XPathOrderRequirement.Sort : null;
+                limit = keeps ? 0 : limit;
+                Finish(ref current, 0, keeps ? XPathOrderRequirement.None : XPathOrderRequirement.Sort);
                 index = 1;
             }
             else
@@ -307,7 +313,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         for (; index < _steps.Length; index++)
         {
             _steps[index].EvaluateOver(context, current.Items, ref next, index == _steps.Length - 1 ? limit : 0);
-            Finish(ref next, index);
+            Finish(ref next, index, later);
             (current, next) = (next, current);
             next.Clear();
         }

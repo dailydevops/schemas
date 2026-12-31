@@ -56,6 +56,17 @@ public class PathAtomicStepTests
         await Assert.That(Run($"count({expression})", XPathVersion.V40)).IsEqualTo($"{count}");
     }
 
+    // XPath 4.0: the value of a pipeline is the left operand of the path in the right operand.
+    [Test]
+    [Arguments("reverse(/r/*) -> ./local-name()", "c|d|b|a")]
+    [Arguments("reverse(/r/*) -> ./position()", "1|2|3|4")]
+    [Arguments("(/r/b, /r/b) -> ./name()", "b|b")]
+    [Arguments("(/r/d, /r/b) -> ./self::*/name()", "b|d")]
+    [Arguments("(/r/d, /r/b) -> ./.", "|")]
+    [Arguments("(/r/d, /r/b) -> a", "")]
+    public async Task PipelineValue_KeepsItsOrder_WhenTheResultIsAtomic(string expression, string expected) =>
+        await Assert.That(Run(expression, XPathVersion.V40)).IsEqualTo(expected);
+
     private static string Run(string expression, XPathVersion version)
     {
         var statics = ApiFixture.Builder().WithVersion(version).Build();
