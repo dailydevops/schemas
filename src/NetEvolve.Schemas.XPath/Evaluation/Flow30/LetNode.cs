@@ -18,7 +18,7 @@ internal sealed class LetNode : ExecutableNode
     private readonly XPathQName _name;
     private readonly ExecutableNode _source;
     private readonly ExecutableNode _body;
-    private readonly SequenceTypeMatcher? _type;
+    private readonly CoercionPlan? _type;
     private readonly SourceSpan _location;
 
     /// <summary>Initializes a new instance of the <see cref="LetNode"/> class.</summary>
@@ -34,17 +34,11 @@ internal sealed class LetNode : ExecutableNode
     /// <param name="name">The expanded name of the variable.</param>
     /// <param name="source">The expression whose value the variable takes.</param>
     /// <param name="body">The return expression.</param>
-    /// <param name="type">The type the value must match, or <see langword="null"/> when none is declared.</param>
+    /// <param name="type">The coercion plan of the declared type (the value is converted by the coercion rules of XPath 4.0), or <see langword="null"/> when none is declared.</param>
     /// <param name="location">The location of the binding, reported with XPTY0004.</param>
     /// <exception cref="System.ArgumentNullException">An expression is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException">The local name of <paramref name="name"/> is empty.</exception>
-    public LetNode(
-        XPathQName name,
-        ExecutableNode source,
-        ExecutableNode body,
-        SequenceTypeMatcher? type,
-        SourceSpan location
-    )
+    public LetNode(XPathQName name, ExecutableNode source, ExecutableNode body, CoercionPlan? type, SourceSpan location)
     {
         ArgumentNullException.ThrowIfNullOrEmpty(name.LocalName, nameof(name));
         ArgumentNullException.ThrowIfNull(source);
@@ -63,9 +57,16 @@ internal sealed class LetNode : ExecutableNode
         ArgumentNullException.ThrowIfNull(context);
 
         var value = _source.Evaluate(context);
-        if (_type is not null && !_type.Matches(value, context.Annotations))
+        if (_type is not null)
         {
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+            try
+            {
+                value = _type.Coerce(value, context.Annotations, context.Limits, context);
+            }
+            catch (XPathException failure) when (failure.Diagnostic.QName == XPathErrorCodes.XPTY0004)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+            }
         }
 
         var variables = context.Variables;

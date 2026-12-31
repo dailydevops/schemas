@@ -63,6 +63,7 @@ internal static class FunctionConversion
             }
 
             return matcher.Matches(argument) ? argument
+                : type.Alternatives is not null ? ConvertToAlternatives(argument, type, source, limits, context)
                 : matcher.TryCoerce(argument, out var coerced) ? coerced
                 : matcher.TryCoerceRecord(argument, source, limits, out var record, context) ? record
                 : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -118,6 +119,101 @@ internal static class FunctionConversion
         }
 
         return argument;
+    }
+
+    // XPath 4.0, Coercion Rules, for a choice item type and an enumeration type: an item that is an instance of the type is kept, and any other item is converted to the
+    // first alternative that accepts it (an enumeration has the one alternative xs:string, whose result must be one of the listed strings). A type that has atomic alternatives only
+    // atomizes first, outside the alternatives, so that an atomization error surfaces as it does for an atomic type. An alternative that rejects the item (XPTY0004, XPTY0117, or
+    // a casting error) is skipped; any other error, such as a limit, propagates.
+    private static XdmSequence ConvertToAlternatives(
+        in XdmSequence argument,
+        XPathParameterType type,
+        IXdmTypeAnnotationSource source,
+        XPathLimits? limits,
+        XPathEvaluationContext? context
+    )
+    {
+        var matcher = type.Matcher!;
+        var alternatives = type.Alternatives!;
+        var converted = new List<XdmItem>(argument.Count);
+        for (var i = 0; i < argument.Count; i++)
+        {
+            var single = XdmSequence.Create(argument[i]);
+            if (matcher.Matches(single, source))
+            {
+                converted.Add(argument[i]);
+            }
+            else if (type.AtomicOnly)
+            {
+                var atomic = XPathAtomization.Atomize(single, source, limits);
+                for (var j = 0; j < atomic.Count; j++)
+                {
+                    var value = XdmSequence.Create(atomic[j]);
+                    converted.Add(
+                        matcher.Matches(value, source)
+                            ? atomic[j]
+                            : ConvertToAlternative(value, type, matcher, alternatives, source, limits, context)
+                    );
+                }
+            }
+            else
+            {
+                converted.Add(ConvertToAlternative(single, type, matcher, alternatives, source, limits, context));
+            }
+        }
+
+        return !MatchesOccurrence(converted.Count, type.Occurrence)
+                ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
+            : converted.Count == 0 ? XdmSequence.Empty
+            : XdmSequence.FromOwnedArray(converted.ToArray());
+    }
+
+    private static XdmItem ConvertToAlternative(
+        in XdmSequence item,
+        XPathParameterType type,
+        SequenceTypeMatcher matcher,
+        XPathParameterType[] alternatives,
+        IXdmTypeAnnotationSource source,
+        XPathLimits? limits,
+        XPathEvaluationContext? context
+    )
+    {
+        foreach (var alternative in alternatives)
+        {
+            // A labeled record alternative is only matched, which the caller did already: a plain map is not converted to it.
+            if (alternative.Matcher is { IsLabeledRecord: true })
+            {
+                continue;
+            }
+
+            try
+            {
+                var result = Convert(item, alternative, source, limits, context);
+                if (result.Count == 1 && matcher.Matches(XdmSequence.Create(result[0]), source))
+                {
+                    return result[0];
+                }
+            }
+            catch (XPathException failure) when (RejectsItem(failure, type.AtomicOnly))
+            {
+                // This alternative does not accept the item: the next one is tried.
+            }
+        }
+
+        throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
+
+    // The errors that say an item does not convert to an alternative; FOTY0013 (the atomization of a function item) only counts when an alternative is not atomic.
+    private static bool RejectsItem(XPathException failure, bool atomicOnly)
+    {
+        var code = failure.Diagnostic.QName;
+        return code == XPathErrorCodes.XPTY0004
+            || code == XPathErrorCodes.XPTY0117
+            || code == XPathErrorCodes.FORG0001
+            || code == XPathErrorCodes.FOCA0001
+            || code == XPathErrorCodes.FOCA0002
+            || code == XPathErrorCodes.FOCA0003
+            || (!atomicOnly && code == XPathErrorCodes.FOTY0013);
     }
 
     private static IEnumerable<XdmItem> AtomizeIncrementally(

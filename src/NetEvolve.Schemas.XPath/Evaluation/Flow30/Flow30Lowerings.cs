@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
 /// The registration file of this folder: the lowerings of the three small XPath 3.0 expression forms, the <see langword="let"/>
@@ -56,7 +57,7 @@ internal static class Flow30Lowerings
     {
         var binding = node.Bindings[0];
         var source = context.Lower(binding.Source);
-        var type = FlowLowerings.LowerBindingType(binding, context);
+        var type = binding.Type is null ? null : CoercionPlan.Create(binding.Type, context.StaticContext);
         using var scope = context.DeclareVariable(binding.Name);
         var name = context.ResolveVariable(binding.Name);
         var body =
