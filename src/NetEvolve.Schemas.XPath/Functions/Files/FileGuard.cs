@@ -101,19 +101,6 @@ internal static class FileGuard
         return false;
     }
 
-    /// <summary>Gets the policy's decision for an entry of a directory that a listing met: a link is never listed.</summary>
-    internal static bool IsLink(string path)
-    {
-        try
-        {
-            return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return true;
-        }
-    }
-
     /// <summary>Gets the attributes of a path without following a link, <see langword="null"/> when nothing is there.</summary>
     internal static FileAttributes? Attributes(string path)
     {
