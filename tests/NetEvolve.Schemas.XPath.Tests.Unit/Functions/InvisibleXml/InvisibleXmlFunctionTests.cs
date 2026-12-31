@@ -597,4 +597,147 @@ public class InvisibleXmlFunctionTests
         await Assert.That(StateOf("s: 'a'?.", string.Empty, "map{}")).IsEqualTo(string.Empty);
         await Assert.That(Run($"invisible-xml()('')/*/@{State} ! string()")).IsEqualTo("failed");
     }
+
+    // The notation parser writes the XML representation; a grammar read back from it must parse like the text.
+    [Test]
+    [Arguments("S: 'a', B. -B: 'b'.", "ab")]
+    [Arguments("S: ^A, -B. A: 'a'. B: 'b'.", "ab")]
+    [Arguments("S: @A, B. A: 'a'. B: 'b'.", "ab")]
+    [Arguments("S: -'a', ^'b'.", "ab")]
+    [Arguments("S: #61, #62.", "ab")]
+    [Arguments("S: [L]+.", "abc")]
+    [Arguments("S: ~['a'; 'b']+.", "xyz")]
+    [Arguments("S: ['a'-'c'; #64; #65-#66; Lu]+.", "abdfE")]
+    [Arguments("S: ['\"'; '&'; '<'; #1-#8]+.", "\"&<")]
+    [Arguments("S: 'a'*, 'b'?.", "aab")]
+    [Arguments("S: ('a'; 'b'), 'c'.", "bc")]
+    [Arguments("S: A++-','. -A: ['0'-'9'].", "1,2,3")]
+    [Arguments("S: (A, ',')**(' ', -'#'). A: ['0'-'9'].", "")]
+    [Arguments("S: +'x', 'a', +#79.", "a")]
+    [Arguments("S: 'a&\"<>'.", "a&\"<>")]
+    public async Task XmlRepresentation_RoundTrips(string grammar, string input, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var expected = Parse(grammar, input);
+        var roundTrip = Run(
+            $"serialize(invisible-xml(invisible-xml()({Q(grammar)})/ixml)({Q(input)}), map{{'omit-xml-declaration': true()}})"
+        );
+
+        await Assert.That(roundTrip).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("<ixml xmlns='urn:x'><rule name='s'><alt/></rule></ixml>")] // not the ixml element
+    [Arguments("<ixml><thing/></ixml>")]
+    [Arguments("<ixml>text</ixml>")]
+    [Arguments("<ixml><rule><alt/></rule></ixml>")] // no name
+    [Arguments("<ixml><rule name='s' mark='x'><alt/></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><nonterminal name='s'/></rule></ixml>")] // a term outside an alt
+    [Arguments("<ixml><rule name='s'><alt><nonterminal/></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><literal/></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><literal hex='110000'/></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><literal hex='zz'/></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><thing/></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><option/></alt></rule></ixml>")]
+    [Arguments(
+        "<ixml><rule name='s'><alt><option><literal string='a'/><literal string='b'/></option></alt></rule></ixml>"
+    )]
+    [Arguments("<ixml><rule name='s'><alt><inclusion><thing/></inclusion></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><inclusion><member/></inclusion></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><inclusion><member from='ab' to='c'/></inclusion></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><inclusion><member from='z' to='a'/></inclusion></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><inclusion><member code='Xx'/></inclusion></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><alts><thing/></alts></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><alts/></alt></rule></ixml>")]
+    [Arguments("<ixml><rule name='s'><alt><literal tmark='@' string='a'/></alt></rule></ixml>")]
+    public async Task InvalidXmlGrammar_IsFOIX0001(string grammar, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run($"invisible-xml(parse-xml({Q(grammar)})/*)")).IsEqualTo("error:FOIX0001");
+    }
+
+    [Test]
+    public async Task XmlGrammar_AcceptsEveryTermAndIgnoresComments(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        const string grammar =
+            "<ixml><comment>c</comment><!-- x --><?pi?><rule name='s' mark='^'><alt>"
+            + "<repeat1><literal string='a'/><sep><literal hex='2c'/></sep></repeat1>"
+            + "<option><nonterminal name='t' mark='-'/></option>"
+            + "<repeat0><inclusion tmark='-'><member string='z'/><member hex='7a'/></inclusion></repeat0>"
+            + "<alts><alt><insertion string='!'/></alt><alt><insertion hex='3f'/></alt></alts>"
+            + "</alt></rule><rule name='t'><alt><literal tmark='^' string='b'/></alt></rule></ixml>";
+
+        await Assert
+            .That(
+                Run(
+                    $"serialize(invisible-xml(parse-xml({Q(grammar)})/ixml)('a,abzz'), map{{'omit-xml-declaration': true()}})"
+                )
+            )
+            .Contains(">a,ab!</s>");
+    }
+
+    [Test]
+    public async Task ANonXmlGrammarType_IsXPTY0004(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run("invisible-xml(1)")).IsEqualTo("error:XPTY0004");
+        await Assert
+            .That(Run("invisible-xml(xs:untypedAtomic(\"S: 'a'.\"))('a') instance of document-node()"))
+            .IsEqualTo("true");
+    }
+
+    [Test]
+    [Arguments("S: 'a")] // a string is not closed
+    [Arguments("S: 'a\nb'.")] // a line break in a string
+    [Arguments("S: { open 'a'.")] // a comment is not closed
+    [Arguments("S 'a'.")] // no colon
+    [Arguments("S: 'a'")] // no end of rule
+    [Arguments("S: 'a',.")] // a term is missing
+    [Arguments("S: @'a'.")] // an attribute mark on a literal
+    [Arguments("S: +.")] // an insertion without a string
+    [Arguments("S: ['a'-].")] // a range without an end
+    [Arguments("S: ['a'-'bc'].")] // a range end that is no character
+    [Arguments("S: ['ab'-'c'].")] // a range start that is no character
+    [Arguments("S: [+].")] // a bad member
+    [Arguments("S: ['a' 'b'].")] // no separator
+    [Arguments("S: #.")] // no hex digits
+    [Arguments("S: #1100000.")] // beyond the range
+    [Arguments("S: ('a'.")] // no closing parenthesis
+    [Arguments("S: ~'a'.")] // an exclusion without a set
+    [Arguments("ixml version \"1.0\" S: 'a'.")] // the prolog needs a period
+    [Arguments("1: 'a'.")] // no name
+    public async Task SyntaxErrors_AreFOIX0001(string grammar, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run($"invisible-xml({Q(grammar)})")).IsEqualTo("error:FOIX0001");
+    }
+
+    [Test]
+    public async Task DeeplyNestedGroups_AreALimitError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var grammar = "S: " + new string('(', 150) + "'a'" + new string(')', 150) + ".";
+
+        await Assert.That(Run($"invisible-xml({Q(grammar)})")).IsEqualTo(LimitError);
+    }
+
+    [Test]
+    public async Task FailureDocument_HoldsThePosition(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        const string grammar = "S: 'a', 'b'.";
+
+        await Assert.That(Run($"invisible-xml({Q(grammar)})('ax')/*/pos ! string()")).IsEqualTo("1");
+        await Assert.That(Run($"invisible-xml({Q(grammar)})('a')/*/message ! exists(.)")).IsEqualTo("true");
+        await Assert.That(Run($"invisible-xml({Q("S: 'a', #a, 'b'.")})('a\nx')/*/line ! string()")).IsEqualTo("2");
+        await Assert.That(Run($"invisible-xml({Q(grammar)})('\ud800')")).IsEqualTo("doc");
+    }
 }
