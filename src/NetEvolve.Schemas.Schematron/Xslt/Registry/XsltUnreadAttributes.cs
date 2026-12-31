@@ -21,6 +21,7 @@ internal static class XsltUnreadAttributes
     {
         // canonical (#2989) is deferred by decision: the shared serializer has no canonical form, so the attribute must not be silently ignored.
         ["output"] = ["canonical"],
+        ["result-document"] = ["canonical"],
         // Variadic functions are not in the pinned XSLT 4.0 draft; the attribute is named so that its use is not silently ignored.
         ["function"] = ["variadic"],
     };

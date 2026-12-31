@@ -55,6 +55,7 @@ internal static class Registration
         builder.Add(new CurrentDateFunction());
         builder.Add(new CurrentTimeFunction());
         builder.Add(new ImplicitTimezoneFunction());
+        builder.Add(new CivilTimezoneFunction());
         builder.Add(new ParseIetfDateFunction());
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
@@ -88,5 +89,6 @@ internal static class Registration
         builder.Declare("current-time", "xs:time");
         builder.Declare("implicit-timezone", "xs:dayTimeDuration");
         builder.Declare("parse-ietf-date", "xs:dateTime?");
+        builder.Declare("civil-timezone", "xs:dayTimeDuration");
     }
 }

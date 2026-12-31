@@ -12,5 +12,4 @@ app-Demos/mandelbrot-recursive
 app-Demos/mandelbrot-vectorized
 app-Demos/mandelbrot-while
 app-Demos/raytracer
-app-Demos/raytracer-record
 app-Demos/sales-report

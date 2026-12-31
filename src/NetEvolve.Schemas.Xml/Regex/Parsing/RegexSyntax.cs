@@ -29,6 +29,10 @@ public readonly record struct RegexSyntax
         Xsd11Classes = false;
     }
 
+    // The XPath dialect with the syntax of XPath 4.0 (word boundaries and lookaround assertions) or without it.
+    internal RegexSyntax(RegexDialect dialect, NameEdition names, RegexOptions options, bool xpath40)
+        : this(dialect, names, options) => Xpath40 = xpath40;
+
     internal RegexSyntax(RegexDialect dialect, NameEdition names, bool legacyUnicode, bool anchors = false)
         : this(dialect, names, RegexOptions.None)
     {
@@ -56,4 +60,8 @@ public readonly record struct RegexSyntax
 
     // The XSD dialect reads ^ and $ outside a character class as anchors (switch AcceptPatternAnchors). Not public API.
     internal bool Anchors { get; }
+
+    // The regular expression syntax of XPath 4.0 (Functions and Operators 4.0): the word boundaries \b and \B, the lookahead and lookbehind
+    // assertions, and no quantifier after an assertion. Only the XPath dialect reads it; it is off for every earlier language version. Not public API.
+    internal bool Xpath40 { get; }
 }

@@ -286,6 +286,13 @@ internal static class Xpath4HigherOrderBodies
     {
         var input = invocation.Arguments[0];
         var test = Callbacks.Require(invocation.Arguments[1], 2);
+        if (input.IsUnreadLazy)
+        {
+            // The positions are found as the result is read, so a consumer that needs the first ones does not read the rest of an unbounded source (#3390).
+            invocation.Result = XdmSequence.FromLazy(LazyIndexWhere(input, test, invocation.Context));
+            return XPathEvaluationStatus.Ok;
+        }
+
         var call = new XdmSequence[2];
         var positions = new List<XdmItem>();
         for (var i = 0; i < input.Count; i++)
@@ -300,12 +307,50 @@ internal static class Xpath4HigherOrderBodies
         return XPathEvaluationStatus.Ok;
     }
 
+    private static IEnumerable<XdmItem> LazyIndexWhere(
+        XdmSequence input,
+        XdmFunction test,
+        XPathEvaluationContext context
+    )
+    {
+        var call = new XdmSequence[2];
+        var index = 0;
+        using var cursor = input.Open();
+        while (cursor.MoveNext())
+        {
+            if (Test(test, context, call, cursor.Current, index))
+            {
+                yield return XdmItem.FromInteger(index + 1L);
+            }
+
+            index++;
+        }
+    }
+
     /// <summary><c>fn:take-while</c>: the items before the first one for which the predicate is not true.</summary>
     public static XPathEvaluationStatus TakeWhile(ref XPathFunctionCall invocation)
     {
         var input = invocation.Arguments[0];
-        var end = FirstFailure(input, invocation.Arguments[1], invocation.Context);
-        invocation.Result = Range(input, 0, end);
+        if (!input.IsUnreadLazy)
+        {
+            var end = FirstFailure(input, invocation.Arguments[1], invocation.Context);
+            invocation.Result = Range(input, 0, end);
+            return XPathEvaluationStatus.Ok;
+        }
+
+        // A cursor pulls an unread lazy input item by item, so the prefix of an unbounded source ends at the first failure (#3390).
+        var test = Callbacks.Require(invocation.Arguments[1], 2);
+        var call = new XdmSequence[2];
+        var taken = new List<XdmItem>();
+        using (var cursor = input.Open())
+        {
+            while (cursor.MoveNext() && Test(test, invocation.Context, call, cursor.Current, taken.Count))
+            {
+                taken.Add(cursor.Current);
+            }
+        }
+
+        invocation.Result = XdmSequence.FromOwnedArray(taken.ToArray());
         return XPathEvaluationStatus.Ok;
     }
 

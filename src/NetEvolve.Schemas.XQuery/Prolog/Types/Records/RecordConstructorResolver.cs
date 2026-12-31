@@ -4,7 +4,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 
 /// <summary>
-/// Resolves the constructor functions of the labeled record types in scope: the declared ones of the module and the public ones of the modules it imports. The
+/// Resolves the constructor functions of the labeled record types and of the generalized atomic item types in scope: the declared ones of the module and the public ones of the modules it imports. The
 /// functions of the module are asked first; a record declaration may not overlap them, which the link checks.
 /// </summary>
 internal sealed class RecordConstructorResolver : IXPathFunctionResolver
@@ -36,6 +36,12 @@ internal sealed class RecordConstructorResolver : IXPathFunctionResolver
         if (_types.TryGetConstructor(name, arity, out var constructor))
         {
             function = constructor;
+            return true;
+        }
+
+        if (_types.TryGetAtomicConstructor(name, arity, out var atomic))
+        {
+            function = atomic;
             return true;
         }
 

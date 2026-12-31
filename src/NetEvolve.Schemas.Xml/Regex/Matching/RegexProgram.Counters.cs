@@ -281,6 +281,7 @@ public sealed partial class RegexProgram
                     break;
                 case Opcode.AssertStart when StartHolds(input, position, instruction.A != 0):
                 case Opcode.AssertEnd when EndHolds(input, position, instruction.A != 0):
+                case Opcode.Word when WordHolds(input, position, instruction):
                     pending.Push((pc + 1, counters));
                     break;
                 case Opcode.CounterInit:

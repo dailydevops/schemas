@@ -12,7 +12,7 @@ using System.Collections.Concurrent;
 /// There is no silent fallback to other behavior: <c>fallback=yes</c>, the default of the specification, only lets a parameter whose name is
 /// unknown be ignored, never a known parameter with an unsupported value. The strengths primary, secondary, tertiary (the default of
 /// the specification), and quaternary (the same as tertiary unless <c>alternate=shifted</c>) are supported, with
-/// <c>caseLevel</c>, <c>caseFirst</c>, <c>alternate</c>, <c>maxVariable</c>, <c>numeric</c>, and <c>backwards</c>; <c>identical</c> compares the canonical decomposition as a last level. The collations are cached by URI, up to <see cref="CacheLimit"/>, so a
+/// <c>caseLevel</c>, <c>caseFirst</c>, <c>alternate</c>, <c>maxVariable</c>, <c>numeric</c>, <c>backwards</c>, and <c>reorder</c> for a few scripts; <c>identical</c> compares the canonical decomposition as a last level. The collations are cached by URI, up to <see cref="CacheLimit"/>, so a
 /// URI in a hot expression is parsed once and a flood of distinct URIs cannot grow the cache.
 /// </remarks>
 internal static class UcaCollationFactory
@@ -275,7 +275,14 @@ internal static class UcaCollationFactory
             return Mark(ref seen, ParameterSet.MaxVariable) && known;
         }
 
-        if (Is(name, "lang") || Is(name, "reorder") || Is(name, "version"))
+        if (Is(name, "reorder"))
+        {
+            var known = UcaReorder.TryParse(value, out var reorder);
+            options = options with { Reorder = reorder };
+            return Mark(ref seen, ParameterSet.Reorder) && known;
+        }
+
+        if (Is(name, "lang") || Is(name, "version"))
         {
             return false;
         }
@@ -306,5 +313,6 @@ internal static class UcaCollationFactory
         Numeric = 64,
         Backwards = 128,
         MaxVariable = 256,
+        Reorder = 512,
     }
 }

@@ -1,9 +1,12 @@
 namespace NetEvolve.Schemas.XPath.Functions.Regex;
 
+using System;
 using NetEvolve.Schemas.Xml.Regex.Operations;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
+using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -21,12 +24,42 @@ internal sealed class TokenizeFunction : BoundRegexFunction
     /// <param name="versions">The language versions of this registration; a registration without XPath 2.0 accepts the flag <c>q</c>.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="cache"/> is <see langword="null"/>.</exception>
     public TokenizeFunction(PatternCache cache, XPathVersionMask versions = XPathVersionMask.All)
-        : base("tokenize", 2, 3, [OptionalString, OneString, OneString], cache, versions) { }
+        : base("tokenize", 2, 3, [OptionalString, PatternType(versions), FlagsType(versions)], cache, versions) { }
+
+    private static XPathParameterType PatternType(XPathVersionMask versions) =>
+        versions == XPathVersionMask.V40 ? OptionalString : OneString;
+
+    /// <inheritdoc />
+    internal override bool HasPattern(ReadOnlySpan<XdmSequence> arguments) => !arguments[1].IsEmpty;
+
+    /// <inheritdoc />
+    internal override XPathEvaluationStatus InvokeWithoutPattern(ref XPathFunctionCall invocation)
+    {
+        // XPath 4.0: the empty sequence as the pattern splits at whitespace, as tokenize(normalize-space($value), ' ') does, and the flags are ignored.
+        var input = Text(invocation.Arguments[0]);
+        var items = new XdmItemList(invocation.Context.Limits.MaxSequenceSize, new SourceSpan(-1, 0));
+        try
+        {
+            var position = 0;
+            while (WhitespaceTokens.Next(input.AsSpan(), ref position, out var start, out var length))
+            {
+                items.Add(XdmItem.FromString(input.Substring(start, length)));
+            }
+
+            invocation.Result = items.ToSequence();
+        }
+        finally
+        {
+            items.Dispose();
+        }
+
+        return XPathEvaluationStatus.Ok;
+    }
 
     /// <inheritdoc />
     internal override XPathEvaluationStatus InvokeBound(ref XPathFunctionCall invocation, RegexOperations operations)
     {
-        if (operations.MatchesEmptyString)
+        if (!IsXPath40 && operations.MatchesEmptyString)
         {
             throw XPathErrors.Exception(XPathErrorCodes.FORX0003);
         }
@@ -47,6 +80,12 @@ internal sealed class TokenizeFunction : BoundRegexFunction
                 var segment = segments.Current;
                 if (segment.Kind == MatchSegmentKind.Match)
                 {
+                    // XPath 4.0: a zero-length match at the start or the end of the input separates nothing; the first and the last token are there anyway.
+                    if (segment.Length == 0 && (segment.Index == 0 || segment.Index == input.Length))
+                    {
+                        continue;
+                    }
+
                     items.Add(XdmItem.FromString(input.Substring(start, segment.Index - start)));
                     start = segment.Index + segment.Length;
                 }

@@ -104,7 +104,16 @@ internal static class PositionalCutoffRewrite
     public static FilterNode RewriteFilter(FilterNode filter)
     {
         var predicates = filter.PredicateArray;
-        if (filter.Cutoff is not null || predicates.Length == 0 || !TryRecognize(predicates[0], out var cutoff))
+        if (filter.Cutoff is not null || predicates.Length == 0)
+        {
+            return filter;
+        }
+
+        // XPath 4.0: a range of integer literals lists the positions it covers, [1 to 10]. Under XPath 3.1 it has no effective boolean value.
+        if (
+            !(filter.SelectsByNumericSequence() && TryRecognizeRange(predicates[0], out var cutoff))
+            && !TryRecognize(predicates[0], out cutoff)
+        )
         {
             return filter;
         }
@@ -115,7 +124,32 @@ internal static class PositionalCutoffRewrite
             _ = path.TryLimit(cutoff.Budget);
         }
 
-        return new FilterNode(filter.Primary, Skip(predicates), cutoff);
+        return filter.SelectsByNumericSequence()
+            ? new NumericSequenceFilterNode(filter.Primary, Skip(predicates), cutoff)
+            : new FilterNode(filter.Primary, Skip(predicates), cutoff);
+    }
+
+    /// <summary>Recognizes a range of integer literals as a positional predicate (XPath 4.0): <c>[N to M]</c> keeps the positions from N to M.</summary>
+    /// <param name="predicate">The lowered predicate.</param>
+    /// <param name="cutoff">The cutoff when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the predicate is a range of integer literals within the bound.</returns>
+    internal static bool TryRecognizeRange(ExecutableNode predicate, out PositionalCutoff cutoff)
+    {
+        cutoff = default;
+        if (
+            predicate is not RangeNode range
+            || !range.TryGetConstantBounds(out var first, out var last)
+            || first is <= -Bound or >= Bound
+            || last is <= -Bound or >= Bound
+        )
+        {
+            return false;
+        }
+
+        // Positions below one and a start behind the end select nothing of their own.
+        var from = Math.Max(first, 1);
+        cutoff = last < from ? PositionalCutoff.Range(1, 0) : PositionalCutoff.Range((int)from, (int)last);
+        return true;
     }
 
     /// <summary>Drops the first predicate, the positional one that became a cutoff.</summary>

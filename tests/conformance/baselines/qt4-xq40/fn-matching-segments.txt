@@ -6,7 +6,3 @@ fn-matching-segments/matching-segments-023
 fn-matching-segments/matching-segments-024
 fn-matching-segments/matching-segments-025
 fn-matching-segments/matching-segments-030
-fn-matching-segments/matching-segments-032
-fn-matching-segments/matching-segments-033
-fn-matching-segments/matching-segments-034
-fn-matching-segments/matching-segments-035

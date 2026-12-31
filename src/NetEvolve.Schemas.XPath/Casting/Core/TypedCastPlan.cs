@@ -113,6 +113,14 @@ internal sealed class TypedCastPlan
             case EnumerationType enumeration:
                 arms.Add(new EnumerationArm([.. enumeration.Values], table));
                 break;
+            case AtomicType atomic when LabeledRecordTypes.TryResolve(atomic.Name, context, out _):
+                // The name of a labeled record type is no atomic type: the alternative converts the item itself, as a record type written in full does.
+                arms.Add(
+                    new StructuredArm(
+                        CoercionPlan.Create(new SequenceType(type.Location, type, Occurrence.ExactlyOne), context)
+                    )
+                );
+                break;
             case AtomicType atomic:
                 var single = new SingleType(atomic.Location, atomic.Name, false);
                 var id = CastTargetResolver.Resolve(single, context, table, out var user);

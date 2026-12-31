@@ -135,7 +135,7 @@ public class UcaIdenticalTests
     }
 
     [Test]
-    [Arguments("http://www.w3.org/2013/collation/UCA?strength=identical;reorder=grek")]
+    [Arguments("http://www.w3.org/2013/collation/UCA?strength=identical;reorder=hani")]
     [Arguments("http://www.w3.org/2013/collation/UCA?strength=identical;strength=primary")]
     public async Task Factory_IdenticalWithAnUnhonoredParameter_IsRefused(string collationName)
     {

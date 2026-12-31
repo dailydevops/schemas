@@ -92,7 +92,7 @@ internal static class PragmaRegistration
             var position = start;
             do
             {
-                pragmas.Add(ReadPragma(text, ref position, cursor, parser.Version >= XPathVersion.V30));
+                pragmas.Add(ReadPragma(text, ref position, cursor, parser.Version));
                 cursor.Reset(position);
                 cursor.SkipBlanks();
                 position = cursor.Position;
@@ -129,7 +129,7 @@ internal static class PragmaRegistration
             offset >= 0 && offset + 1 < text.Length && text[offset] == '(' && text[offset + 1] == '#';
 
         // Pragma ::= "(#" S? QName (S PragmaContents)? "#)"; the contents are free text up to the first "#)".
-        private static PragmaName ReadPragma(string text, ref int position, PrologCursor cursor, bool uriQualified)
+        private static PragmaName ReadPragma(string text, ref int position, PrologCursor cursor, XPathVersion version)
         {
             var begin = position;
             var index = begin + 2;
@@ -138,8 +138,14 @@ internal static class PragmaRegistration
                 index++;
             }
 
+            // XQuery 4.0 requires white space after the opening; earlier levels allow the name to follow it directly.
+            if (version >= XPathVersion.V40 && index == begin + 2)
+            {
+                throw cursor.Failure("A pragma opening '(#' is followed by white space.", index);
+            }
+
             var nameStart = index;
-            if (uriQualified && index + 1 < text.Length && text[index] == 'Q' && text[index + 1] == '{')
+            if (version >= XPathVersion.V30 && index + 1 < text.Length && text[index] == 'Q' && text[index + 1] == '{')
             {
                 return ReadUriQualifiedPragma(text, ref position, cursor, begin, index);
             }

@@ -130,6 +130,17 @@ Under the XQuery 3.1 level, `fn:load-xquery-module` loads a library module while
 - The limits of `import module` apply to the whole evaluation: the library modules that all loads compile together stay within the module count of the static context, and loads that run inside loaded modules nest no deeper than the chain of imports (16). A breach is the engine error `XQ0001` or `XQ0002`, never an `FOQM` code.
 - Not covered yet: `%private` declarations are not hidden from the result ([#3180](https://github.com/dailydevops/schemas/issues/3180)), and a declared context item and default values of external variables of a library module ([#3187](https://github.com/dailydevops/schemas/issues/3187)) are not read, so the type of the `context-item` option is not checked.
 
+### Schema-validated input
+
+The engine is not schema-aware, but a query can read a source that the host validated against a schema. The host validates the source with the schema package of its choice, for example `NetEvolve.Schemas.Xsd`, and hands the annotated document to the evaluation context as `TypedDocument` (an `IXPathTypedDocument`). The default is `null`, which processes every node as untyped, so a query reads a typed source only when the host hands one in. The engine loads no schema and validates nothing itself.
+
+```csharp
+using var context = new XQueryEvaluationContext { TypedDocument = validatedDocument };
+context.SetContextItem(XdmItem.FromNode(new XPathNode(validatedDocument.Document)));
+```
+
+With a typed document, `fn:data`, the operators, and `instance of` read the type annotations and typed values. With `declare construction preserve`, copying a node whose typed value is namespace-sensitive (`xs:QName`, `xs:NOTATION`, and the types that restrict, list, or unite them) is the error `XQTY0086` where the namespace bindings do not travel with the copy: for an attribute copied on its own, and for an element that is copied with `declare copy-namespaces no-preserve`. A copied element keeps its in-scope namespaces under `preserve`, so that copy is allowed. Copies stay untyped; keeping the type annotation of a copied node under `construction preserve` is not implemented.
+
 ## Security defaults
 
 - A static context without a module resolver denies every import with `XQST0059`.
@@ -159,7 +170,7 @@ XQuery 1.0: the prolog (version declaration, namespaces, setters, options, globa
 Not supported:
 
 - The XQuery Update Facility, Scripting, and Full Text.
-- Schema-aware features: `validate` is rejected with `XQST0075`, `import schema` with `XQST0009`.
+- Schema-aware features: `validate` is rejected with `XQST0075`, `import schema` with `XQST0009`. A source that the host validated is read through `TypedDocument` (see [Schema-validated input](#schema-validated-input)).
 - Static typing.
 - Serialization. The options of the `output` namespace are ignored without a warning.
 - `fn:collection` behaves as in `NetEvolve.Schemas.XPath`: only the collections the host registers on the evaluation context.
@@ -169,7 +180,7 @@ Not supported:
 The engine is measured against the XQuery 1.0 selection of the W3C QT3 test suite.
 
 <!-- conformance:xquery10:begin -->
-**6,581 of 6,592 cases pass, a rate of 99.8%** on `net10.0`. The other 11 are known failures, and 531 skipped cases do not count. The 11 baseline entries are the files of `tests/conformance/baselines/qt3-xq10`, one file per test set that has a known failure (215 test sets), and the run fails on a regression and on a listed case that passes.
+**6,581 of 6,590 cases pass, a rate of 99.8%** on `net10.0`. The other 9 are known failures, and 533 skipped cases do not count. The 9 baseline entries are the files of `tests/conformance/baselines/qt3-xq10`, one file per test set that has a known failure (215 test sets), and the run fails on a regression and on a listed case that passes.
 <!-- conformance:xquery10:end -->
 
 ## Package graph

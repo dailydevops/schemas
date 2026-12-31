@@ -53,8 +53,17 @@ internal abstract class RegexFunction : TextFunction
     /// <inheritdoc />
     public override XPathVersionMask Versions => _versions;
 
+    /// <summary>Gets a value indicating whether this is the registration of XPath 4.0, whose functions follow the regular expression rules of Functions and Operators 4.0.</summary>
+    internal bool IsXPath40 => _versions == XPathVersionMask.V40;
+
     /// <summary>Gets the cache of the compiled patterns.</summary>
     internal PatternCache Cache => _cache;
+
+    /// <summary>Gets the type of the <c>$flags</c> parameter: <c>xs:string</c> before XPath 4.0, <c>xs:string?</c> from XPath 4.0 on, where the empty sequence stands for no flags.</summary>
+    /// <param name="versions">The language versions of the registration.</param>
+    /// <returns>The parameter type.</returns>
+    protected static XPathParameterType FlagsType(XPathVersionMask versions) =>
+        versions == XPathVersionMask.V40 ? OptionalString : OneString;
 
     /// <summary>Gets the operations of a pattern and its flags; the flag <c>q</c> is valid when this registration is not one of XPath 2.0.</summary>
     /// <param name="pattern">The pattern.</param>
@@ -62,7 +71,7 @@ internal abstract class RegexFunction : TextFunction
     /// <returns>The operations.</returns>
     /// <exception cref="XPathException">A flag is invalid (FORX0001), the pattern is invalid (FORX0002), or it exceeds a limit of the regex engine.</exception>
     internal RegexOperations Compile(string pattern, string flags) =>
-        _cache.Get(pattern, flags, (_versions & XPathVersionMask.V20) == XPathVersionMask.None);
+        _cache.Get(pattern, flags, (_versions & XPathVersionMask.V20) == XPathVersionMask.None, IsXPath40);
 
     /// <summary>Gets the operations of the pattern of a call: the second argument, with the flags at <paramref name="flagsIndex"/> when the call has them.</summary>
     /// <param name="arguments">The converted arguments of the call.</param>

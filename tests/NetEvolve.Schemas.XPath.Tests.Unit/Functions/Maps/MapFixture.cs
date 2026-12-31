@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Maps;
 using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Compilation.Optimization;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
@@ -21,7 +22,8 @@ internal static class MapFixture
     public static CompiledExpression? TryCompile(
         string expression,
         out XPathDiagnostic diagnostic,
-        XPathVersion version = XPathVersion.V31
+        XPathVersion version = XPathVersion.V31,
+        XPathOptimizations optimizations = XPathOptimizations.None
     )
     {
         if (!XPathParser.TryParse(expression.AsSpan(), version, out var syntax, out diagnostic))
@@ -43,7 +45,8 @@ internal static class MapFixture
             statics,
             XPathEngine.CreateRegistry(XPathEngine.AllSlots),
             out var compiled,
-            out diagnostic
+            out diagnostic,
+            optimizations: optimizations
         );
         return compiled;
     }

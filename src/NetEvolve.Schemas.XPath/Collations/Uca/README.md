@@ -75,7 +75,8 @@ factory resolves a URI only when this slice honors all parameters exactly; every
 | `backwards=yes` | The secondary weights compare from the end |
 | `caseFirst=off`, `caseLevel=no`, `numeric=no`, `backwards=no`, `alternate=non-ignorable`, `normalization=no` | accepted; no effect |
 | `fallback` | `yes` or `no`; `yes` lets only a parameter of unknown name be ignored, `no` refuses it |
-| `lang`, `reorder`, `version`, other values of the parameters above | refused (need later slices or CLDR tailoring) |
+| `reorder=<codes>` | A comma-separated list of the script codes `Latn`, `Grek`, `Cyrl`, `Geor`, `Armn`, `Hebr`, `Arab` (any case, each at most once): the listed scripts sort first, in the order of the list, then the scripts that are not listed in the order of the table; space, punctuation, symbols, currency symbols, and digits stay before all of them. See "Script reordering" |
+| `lang`, `version`, `reorder` with any other code (`Hani`, `others`, `space`, `digit`, and so on), other values of the parameters above | refused (need later slices or CLDR tailoring) |
 
 ## How the levels compare
 
@@ -107,6 +108,17 @@ circled) and `0x08`-`0x0C` the same variants in uppercase; every other tertiary 
 lowercase. Only elements with a primary weight have a case weight, so a combining mark has none. `caseFirst=upper` at the tertiary level
 moves the case above the variant, so the variant keeps its order inside each case.
 
+## Script reordering
+
+`reorder` moves script groups (UTS #35, Part 5). A group is a range of primary weights of `Ducet.bin`: the first and last primary weight of
+the letters (general categories Lu, Ll, Lt, Lo) of the script, taken from `allkeys.txt`, `UnicodeData.txt`, and `Scripts.txt` 18.0.0
+(`UcaReorder.Groups`, a constant to update with the Unicode version). No CLDR data is embedded and no resource grew: the table has seven
+rows. At the primary level a weight in a listed group gets the rank of the group in the bits above its 16 bits, every other weight from the
+first script on gets the rank after the last listed group, and a weight before the first script (spaces, punctuation, symbols, currency
+symbols, digits, modifier letters of other scripts) is not changed. The ranks make the collation keys and `GetHashCode` follow the
+reordering. Only scripts whose range is closed in the table are supported; a code without a group here (Han has implicit weights, and
+the special groups share ranges with other characters) makes the URI FOCH0002, never an approximation.
+
 ## Remaining slices
 
 1. Done: secondary, tertiary, and quaternary strength, `caseFirst`, `caseLevel`.
@@ -117,7 +129,8 @@ moves the case above the variant, so the variant keeps its order inside each cas
 4. Done: `alternate=shifted` and `blanked`, `maxVariable`, `numeric`, `backwards`. The Nd ranges are a constant of `UcaLevelReader` to update
    with the Unicode version.
 5. Done: substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units.
-6. `lang` through embedded CLDR tailoring, `reorder`.
+6. Partly done: `reorder` for seven scripts (see above). Open: `lang` through embedded CLDR tailoring, `reorder` for the other scripts, Han, and the
+   special groups; both need the script boundaries and tailoring rules of CLDR.
 7. Done: `fn:collation-key` (#80, #2143) over the level keys: the weights of every compared level (the secondary ones reversed with
    `backwards=yes`), four octets each, a zero weight after each level, and at identical strength the code points of the canonical
    decomposition; the keys compare octet by octet as `Compare` does, and equal strings give equal keys.

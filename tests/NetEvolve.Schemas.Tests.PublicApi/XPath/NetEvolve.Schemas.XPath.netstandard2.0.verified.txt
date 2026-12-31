@@ -452,7 +452,15 @@ namespace NetEvolve.Schemas.XPath.Interop
     {
         public static System.Xml.XPath.XPathNavigator CreateNavigator(this NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node) { }
         public static System.Xml.XPath.XPathNavigator CreateNavigator(this NetEvolve.Schemas.Xml.Contracts.XmlTree tree) { }
+        public static System.Xml.XPath.XPathNavigator CreateNavigator(this NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node, NetEvolve.Schemas.XPath.Interop.XPathNavigatorOptions? options) { }
+        public static System.Xml.XPath.XPathNavigator CreateNavigator(this NetEvolve.Schemas.Xml.Contracts.XmlTree tree, NetEvolve.Schemas.XPath.Interop.XPathNavigatorOptions? options) { }
         public static NetEvolve.Schemas.XPath.Interop.XPathNavigatorImport Import(System.Xml.XPath.XPathNavigator source, NetEvolve.Schemas.XPath.Interop.XPathNavigatorImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class XPathNavigatorOptions
+    {
+        public NetEvolve.Schemas.XPath.Abstractions.IXPathTypedDocument? TypedDocument { get; }
+        public static NetEvolve.Schemas.XPath.Interop.XPathNavigatorOptions Default { get; }
+        public NetEvolve.Schemas.XPath.Interop.XPathNavigatorOptions WithTypedDocument(NetEvolve.Schemas.XPath.Abstractions.IXPathTypedDocument? value) { }
     }
     public sealed class XPathTreeNavigator : System.Xml.XPath.XPathNavigator
     {
@@ -460,6 +468,7 @@ namespace NetEvolve.Schemas.XPath.Interop
         public override bool HasAttributes { get; }
         public override bool HasChildren { get; }
         public override bool IsEmptyElement { get; }
+        public bool IsNilled { get; }
         public override string LocalName { get; }
         public override string Name { get; }
         public override System.Xml.XmlNameTable NameTable { get; }
@@ -468,7 +477,14 @@ namespace NetEvolve.Schemas.XPath.Interop
         public override System.Xml.XPath.XPathNodeType NodeType { get; }
         public override string Prefix { get; }
         public NetEvolve.Schemas.XPath.Xdm.Values.XdmTypeId TypeAnnotation { get; }
+        public override object TypedValue { get; }
         public override string Value { get; }
+        public override bool ValueAsBoolean { get; }
+        public override System.DateTime ValueAsDateTime { get; }
+        public override double ValueAsDouble { get; }
+        public override int ValueAsInt { get; }
+        public override long ValueAsLong { get; }
+        public override System.Type ValueType { get; }
         public override System.Xml.XPath.XPathNavigator Clone() { }
         public override System.Xml.XmlNodeOrder ComparePosition(System.Xml.XPath.XPathNavigator? nav) { }
         public override bool IsSamePosition(System.Xml.XPath.XPathNavigator other) { }
@@ -483,6 +499,7 @@ namespace NetEvolve.Schemas.XPath.Interop
         public override bool MoveToParent() { }
         public override bool MoveToPrevious() { }
         public override void MoveToRoot() { }
+        public override object ValueAs(System.Type returnType, System.Xml.IXmlNamespaceResolver? nsResolver) { }
         public static bool TryGet(System.Xml.XPath.XPathNavigator navigator, out NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node) { }
     }
 }

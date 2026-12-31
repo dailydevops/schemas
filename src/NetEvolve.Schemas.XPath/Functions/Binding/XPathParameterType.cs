@@ -138,6 +138,9 @@ internal readonly struct XPathParameterType
             // Under V40 node() also matches a JNode, which the item type Node (an XNode) does not cover.
             case KindItemType { Test: AnyKindTest } when context.Version < XPathVersion.V40:
                 return new(XPathItemType.Node, occurrence, default, null);
+            case AtomicType when ItemTypeMatcher.IsErrorType(item, context):
+                // XPath 4.0, xs:error: the matcher decides, because no value has the type.
+                return new(XPathItemType.Other, occurrence, default, SequenceTypeMatcher.Create(syntax, original));
             case AtomicType:
                 var bound = ItemTypeMatcher.Bind(item, context);
                 if (bound.IsNumeric)

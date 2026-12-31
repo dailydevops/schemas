@@ -115,7 +115,7 @@ public class UcaNormalizationTests
     [Test]
     [Arguments(Base + "?normalization=maybe")]
     [Arguments(Base + "?normalization=yes;normalization=yes")]
-    [Arguments(Base + "?normalization=yes;reorder=grek")]
+    [Arguments(Base + "?normalization=yes;reorder=hani")]
     public async Task Factory_NormalizationWithAnUnhonoredValue_IsRefused(string collationName)
     {
         await Assert.That(UcaCollationFactory.TryCreate(collationName, out var collation)).IsFalse();

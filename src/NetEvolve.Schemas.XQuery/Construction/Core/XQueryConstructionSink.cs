@@ -13,6 +13,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -399,6 +400,8 @@ internal sealed class XQueryConstructionSink : IDisposable
                 CopySubtree(node);
                 break;
             case XmlNodeKind.Attribute:
+                // A copied attribute on its own has no element that carries the namespace bindings of its value along.
+                RejectNamespaceSensitive(node);
                 AddAttribute(MapName(node), ValueOf(node));
                 break;
             case XmlNodeKind.Namespace:
@@ -955,6 +958,16 @@ internal sealed class XQueryConstructionSink : IDisposable
 
     private void EnterCopiedElement(XmlNode element, bool isRoot)
     {
+        // Under preserve the copy keeps the in-scope namespaces of its source, so the bindings of a QName value travel with it; under no-preserve they do not.
+        if (!_options.PreserveNamespaces)
+        {
+            RejectNamespaceSensitive(element);
+            for (var at = element.FirstAttribute; !at.IsEmpty; at = at.NextAttribute)
+            {
+                RejectNamespaceSensitive(at);
+            }
+        }
+
         var declares = _options.PreserveNamespaces && (isRoot || OwnsNamespaces(element));
 
         // Under no-inherit a descendant with namespaces of its own takes exactly those: it may lack some of its parent's,
@@ -974,6 +987,35 @@ internal sealed class XQueryConstructionSink : IDisposable
         {
             Charge();
             _attributes.Add((MapName(at), ValueOf(at).ToString()));
+        }
+    }
+
+    // XQTY0086: construction mode preserve keeps the type of a copy, and a typed value that depends on namespace bindings (xs:QName, xs:NOTATION,
+    // and every type that restricts, lists, or unites them) is no longer valid when the bindings are left behind. The typed value decides, not the
+    // annotation alone, so that a list or a union is covered. An untyped node, and a node of a tree the host did not annotate, has no such value.
+    private void RejectNamespaceSensitive(XmlNode node)
+    {
+        if (!_options.PreserveTypes || _context is null)
+        {
+            return;
+        }
+
+        var annotations = _context.Annotations;
+        var item = new XPathNode(node);
+        if (!annotations.HasTypedValue(in item) || !annotations.TryGetTypedValues(in item, out var values))
+        {
+            return;
+        }
+
+        for (var i = 0; i < values.Count; i++)
+        {
+            if (values[i].Kind is XdmItemKind.QName or XdmItemKind.Notation)
+            {
+                throw new XQueryConstructionException(
+                    "XQTY0086",
+                    "The typed value of a copied node is namespace-sensitive, and the namespace bindings of its source are not copied with it."
+                );
+            }
         }
     }
 

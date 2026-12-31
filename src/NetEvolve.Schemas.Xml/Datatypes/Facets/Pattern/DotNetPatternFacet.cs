@@ -26,9 +26,7 @@ internal sealed class DotNetPatternFacet : IDiagnosticLexicalFacet
     {
         try
         {
-#pragma warning disable MA0009 // The timeout is given; the options stay those of the baseline.
             return new DotNetPatternFacet(new Regex(Translate(patterns), RegexOptions.None, MatchTimeout));
-#pragma warning restore MA0009
         }
         catch (ArgumentException)
         {

@@ -40,6 +40,38 @@ public class ItemTypeDeclarationTests
         await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
+    [Arguments("declare type local:n as xs:integer; local:n('42') + 1", "43")]
+    [Arguments("declare type local:n as xs:integer; local:n(4.0) instance of xs:integer", "true")]
+    [Arguments("declare type local:n as xs:integer; count(local:n(()))", "0")]
+    [Arguments("declare type local:c as enum('red', 'green'); local:c('red')", "red")]
+    [Arguments("declare type local:t as (xs:integer | xs:boolean); local:t('7') instance of xs:integer", "true")]
+    [Arguments("declare type local:t as (xs:integer | xs:boolean); local:t('true') instance of xs:boolean", "true")]
+    [Arguments("declare type local:a as xs:integer; declare type local:b as local:a; local:b('5') + 1", "6")]
+    [Arguments("declare type local:n as xs:integer; local:n(('1')) instance of local:n", "true")]
+    public async Task Constructor_OfAGeneralizedAtomicType_CastsTheArgument(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("declare type local:n as xs:integer; local:n('x')", "FORG0001")]
+    [Arguments("declare type local:c as enum('red', 'green'); local:c('blue')", "FORG0001")]
+    [Arguments("declare type local:n as xs:integer; local:n(1, 2)", "XPST0017")]
+    [Arguments("declare type local:n as xs:integer; local:n((1, 2))", "XPTY0004")]
+    public async Task Constructor_OfAGeneralizedAtomicType_ReportsTheErrorOfTheCast(string query, string code) =>
+        await Assert.That(Run40(query)).IsEqualTo((string.Empty, code));
+
+    [Test]
+    [Arguments("declare type local:m as map(xs:string, xs:integer); local:m(map{})")]
+    [Arguments("declare type local:r as record(a as xs:integer); local:r(map{'a': 1})")]
+    [Arguments("declare type local:t as (xs:integer | map(*)); local:t(1)")]
+    [Arguments("declare record local:r(a as xs:integer); declare type local:t as (xs:integer | local:r); local:t(1)")]
+    [Arguments("declare record local:r(a as xs:integer); declare type local:t as (local:r); local:t(1)")]
+    [Arguments("declare type local:t as (item()); local:t(1)")]
+    [Arguments("declare type local:n as xs:integer; local:n(1, 2)")]
+    [Arguments("declare type local:n as xs:integer; declare function local:n($x) { 1 }; 1")]
+    public async Task Constructor_OfAnotherItemType_IsNotDeclared(string query) =>
+        await Assert.That(Run40(query).Code).IsNotEqualTo(string.Empty);
+
+    [Test]
     public async Task InstanceOf_WithAnUnprefixedNameInNoNamespace_MatchesTheDefinition() =>
         await Assert
             .That(Run40("declare type color as enum('red', 'green'); 'red' instance of color"))

@@ -157,6 +157,8 @@ otherwise is FODC0016, and the resolver is not asked at all. With both set, the 
 counts against `MaxExternalResources`. `xinclude` needs `trust-external` alone; without it a document with an include that needs a fetch is
 FODC0016 (an include that has a fallback, or that needs no fetch, still works), and a failed include is FODC0002.
 
-Limitations: whitespace that a DTD marks as ignorable is not removed under `strip-space="none"`. With `dtd-validation` the content is parsed a
-second time by the DTD validator, which requests the external subset a second time; both requests count against the limit. The result is
-not pooled; every call validates its own tree.
+Whitespace-only text that the DTD marks as ignorable is dropped under `dtd-validation`, whatever `strip-space` says, as for `fn:doc`.
+
+Limitations: with `dtd-validation` the content is parsed up to three times (the load, the DTD validator, and the reader of the declarations),
+each of which requests a trusted external subset; every request counts against the limit. The result is not pooled; every call validates
+its own tree.

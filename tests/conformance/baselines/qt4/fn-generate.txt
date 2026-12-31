@@ -1,3 +1,0 @@
-fn-generate/generate-02
-fn-generate/generate-03
-fn-generate/generate-06

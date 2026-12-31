@@ -43,7 +43,12 @@ internal static class PathLowerings
         );
         registry.Register<FilterExpression>(
             static (node, context) =>
-                new FilterNode(context.Lower(node.Primary), LowerPredicates(node.Predicates, context))
+                IsV40(context)
+                    ? new NumericSequenceFilterNode(
+                        context.Lower(node.Primary),
+                        LowerPredicates(node.Predicates, context)
+                    )
+                    : new FilterNode(context.Lower(node.Primary), LowerPredicates(node.Predicates, context))
         );
         registry.Register<ContextItemExpression>(static (_, _) => new ContextItemNode());
         registry.Register<SetExpression>(

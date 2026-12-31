@@ -37,13 +37,19 @@ internal static class LanguageLevel
         ("math", "http://www.w3.org/2005/xpath-functions/math"),
     ];
 
+    // The prefix that XQuery 4.0 adds to the list of predeclared prefixes (draft specification, "Static Context").
+    private static readonly (string Prefix, string Namespace)[] Predeclared40 =
+    [
+        ("err", "http://www.w3.org/2005/xqt-errors"),
+    ];
+
     /// <summary>Gets a static context of a level.</summary>
     /// <param name="context">The static context of the caller.</param>
     /// <param name="level">The level.</param>
     /// <returns>The context itself when it has the XPath version of the level and its predeclared namespaces already, otherwise a copy that does. A prefix that the caller bound stays as it is.</returns>
     public static XPathStaticContext Apply(XPathStaticContext context, XQueryVersion level)
     {
-        var missing = level >= XQueryVersion.V31 && HasMissingPrefix(context);
+        var missing = HasMissingPrefix(context, level);
         if (context.Version == level.ToXPath() && !missing)
         {
             return context;
@@ -52,13 +58,8 @@ internal static class LanguageLevel
         var builder = context.ToBuilder().WithVersion(level.ToXPath());
         if (missing)
         {
-            foreach (var (prefix, namespaceName) in Predeclared31)
-            {
-                if (!context.TryResolveNamespace(prefix, out _))
-                {
-                    _ = builder.WithNamespace(prefix, namespaceName);
-                }
-            }
+            BindMissing(context, builder, Predeclared31, level >= XQueryVersion.V31);
+            BindMissing(context, builder, Predeclared40, level >= XQueryVersion.V40);
         }
 
         var result = builder.Build();
@@ -66,9 +67,34 @@ internal static class LanguageLevel
         return result;
     }
 
-    private static bool HasMissingPrefix(XPathStaticContext context)
+    private static void BindMissing(
+        XPathStaticContext context,
+        XPathStaticContext.Builder builder,
+        (string Prefix, string Namespace)[] prefixes,
+        bool applies
+    )
     {
-        foreach (var (prefix, _) in Predeclared31)
+        if (!applies)
+        {
+            return;
+        }
+
+        foreach (var (prefix, namespaceName) in prefixes)
+        {
+            if (!context.TryResolveNamespace(prefix, out _))
+            {
+                _ = builder.WithNamespace(prefix, namespaceName);
+            }
+        }
+    }
+
+    private static bool HasMissingPrefix(XPathStaticContext context, XQueryVersion level) =>
+        (level >= XQueryVersion.V31 && HasMissingPrefix(context, Predeclared31))
+        || (level >= XQueryVersion.V40 && HasMissingPrefix(context, Predeclared40));
+
+    private static bool HasMissingPrefix(XPathStaticContext context, (string Prefix, string Namespace)[] prefixes)
+    {
+        foreach (var (prefix, _) in prefixes)
         {
             if (!context.TryResolveNamespace(prefix, out _))
             {

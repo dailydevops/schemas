@@ -1,4 +1,3 @@
-prod-CompPIConstructor/Constr-comppi-compname-20a
 prod-CompPIConstructor/K2-ComputeConPI-15
 prod-CompPIConstructor/K2-ComputeConPI-16
 prod-CompPIConstructor/K2-ComputeConPI-17

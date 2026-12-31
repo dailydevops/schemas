@@ -105,6 +105,20 @@ internal sealed class RangeNode : ExecutableNode
         return true;
     }
 
+    /// <summary>Gets the bounds of a range whose operands are integer literals, without evaluating anything.</summary>
+    /// <param name="first">The first integer, when the result is <see langword="true"/>.</param>
+    /// <param name="last">The last integer, which may lie below <paramref name="first"/> (an empty range), when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when both operands are integer constants.</returns>
+    internal bool TryGetConstantBounds(out long first, out long last)
+    {
+        first = 0;
+        last = 0;
+        return _from is ConstantNode { Value.Count: 1 } from
+            && _to is ConstantNode { Value.Count: 1 } to
+            && from.Value[0].TryGetInteger(out first)
+            && to.Value[0].TryGetInteger(out last);
+    }
+
     private static bool TryGetOperand(ExecutableNode node, XPathEvaluationContext context, out XdmItem item)
     {
         var atomic = XPathAtomization.Atomize(node.Evaluate(context), context.Annotations);

@@ -3,7 +3,7 @@
 using System.Collections.Generic;
 
 /// <summary>
-/// The parameter names of the built-in functions of the fn, math, map, and array namespaces, as Functions and Operators 4.0 declares
+/// The parameter names of the built-in functions of the fn, math, map, and array namespaces and of the EXPath Binary Module, as Functions and Operators 4.0 declares
 /// them (qt4cg/qtspecs commit f0c99407, 2026-12-15, <c>function-catalog.xml</c>), with the default of a parameter where the draft gives a
 /// plain literal one. A keyword argument of a static call binds by these names. The names are internal; a function of the fn namespace is
 /// keyed by its local name, one of the map, array, and math namespaces by its prefix and local name. Generated from the catalog; the
@@ -309,6 +309,74 @@ internal static class FunctionParameterNames
         ["year-from-dateTime"] = [("value", null)],
         ["years-from-duration"] = [("value", null)],
         ["zero-or-one"] = [("input", null)],
+
+        // The functions of the EXPath Binary Module 4.0 (http://expath.org/ns/binary), keyed by their expanded name.
+        ["Q{http://expath.org/ns/binary}to-octets"] = [("value", null)],
+        ["Q{http://expath.org/ns/binary}from-octets"] = [("values", null)],
+        ["Q{http://expath.org/ns/binary}to-base64url"] = [("value", null)],
+        ["Q{http://expath.org/ns/binary}from-base64url"] = [("value", null)],
+        ["Q{http://expath.org/ns/binary}hex"] = [("value", null)],
+        ["Q{http://expath.org/ns/binary}bin"] = [("value", null)],
+        ["Q{http://expath.org/ns/binary}octal"] = [("value", null)],
+        ["Q{http://expath.org/ns/binary}part"] = [("value", null), ("offset", null), ("size", "()")],
+        ["Q{http://expath.org/ns/binary}insert-before"] = [("value", null), ("offset", null), ("extra", null)],
+        ["Q{http://expath.org/ns/binary}length"] = [("value", null)],
+        ["Q{http://expath.org/ns/binary}join"] = [("values", null)],
+        ["Q{http://expath.org/ns/binary}pad-left"] = [("value", null), ("count", null), ("octet", "0")],
+        ["Q{http://expath.org/ns/binary}pad-right"] = [("value", null), ("count", null), ("octet", "0")],
+        ["Q{http://expath.org/ns/binary}find"] = [("value", null), ("offset", null), ("search", null)],
+        ["Q{http://expath.org/ns/binary}infer-encoding"] = [("value", null), ("encoding", "()")],
+        ["Q{http://expath.org/ns/binary}decode-string"] =
+        [
+            ("value", null),
+            ("encoding", "()"),
+            ("offset", "()"),
+            ("size", "()"),
+        ],
+        ["Q{http://expath.org/ns/binary}encode-string"] = [("value", null), ("encoding", "'UTF-8'")],
+        ["Q{http://expath.org/ns/binary}pack-integer"] =
+        [
+            ("value", null),
+            ("size", null),
+            ("order", "'most-significant-first'"),
+        ],
+        ["Q{http://expath.org/ns/binary}unpack-integer"] =
+        [
+            ("value", null),
+            ("offset", null),
+            ("size", null),
+            ("order", "'most-significant-first'"),
+        ],
+        ["Q{http://expath.org/ns/binary}unpack-unsigned-integer"] =
+        [
+            ("value", null),
+            ("offset", null),
+            ("size", null),
+            ("order", "'most-significant-first'"),
+        ],
+        ["Q{http://expath.org/ns/binary}unpack-double"] =
+        [
+            ("value", null),
+            ("offset", null),
+            ("order", "'most-significant-first'"),
+        ],
+        ["Q{http://expath.org/ns/binary}unpack-float"] =
+        [
+            ("value", null),
+            ("offset", null),
+            ("order", "'most-significant-first'"),
+        ],
+        ["Q{http://expath.org/ns/binary}pack-double"] = [("value", null), ("order", "'most-significant-first'")],
+        ["Q{http://expath.org/ns/binary}pack-float"] = [("value", null), ("order", "'most-significant-first'")],
+        ["Q{http://expath.org/ns/binary}or"] = [("value1", null), ("value2", null)],
+        ["Q{http://expath.org/ns/binary}xor"] = [("value1", null), ("value2", null)],
+        ["Q{http://expath.org/ns/binary}and"] = [("value1", null), ("value2", null)],
+        ["Q{http://expath.org/ns/binary}not"] = [("value", null)],
+        ["Q{http://expath.org/ns/binary}shift"] = [("value", null), ("by", null)],
+        ["Q{http://expath.org/ns/binary}rotate"] = [("value", null), ("by", null)],
+        ["Q{http://expath.org/ns/binary}is-bit-set"] = [("value", null), ("index", null)],
+        ["Q{http://expath.org/ns/binary}set-bits"] = [("value", null), ("indices", null), ("set", null)],
+        ["Q{http://expath.org/ns/binary}count-bits-set"] = [("value", null)],
     };
 
     /// <summary>Gets the parameters of a built-in function.</summary>

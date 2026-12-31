@@ -12,8 +12,6 @@ app-spec-examples/fo-test-fn-build-dateTime-001
 app-spec-examples/fo-test-fn-build-dateTime-002
 app-spec-examples/fo-test-fn-build-dateTime-003
 app-spec-examples/fo-test-fn-build-dateTime-004
-app-spec-examples/fo-test-fn-civil-timezone-003
-app-spec-examples/fo-test-fn-civil-timezone-004
 app-spec-examples/fo-test-fn-collation-available-001
 app-spec-examples/fo-test-fn-collation-available-002
 app-spec-examples/fo-test-fn-compare-003
@@ -81,9 +79,7 @@ app-spec-examples/fo-test-fn-has-children-008
 app-spec-examples/fo-test-fn-has-children-009
 app-spec-examples/fo-test-fn-hours-from-dateTime-006
 app-spec-examples/fo-test-fn-hours-from-dateTime-007
-app-spec-examples/fo-test-fn-invisible-xml-001
-app-spec-examples/fo-test-fn-invisible-xml-002
-app-spec-examples/fo-test-fn-invisible-xml-003
+app-spec-examples/fo-test-fn-html-doc-001
 app-spec-examples/fo-test-fn-load-xquery-module-001
 app-spec-examples/fo-test-fn-map-to-element-001
 app-spec-examples/fo-test-fn-map-to-element-002
@@ -97,8 +93,6 @@ app-spec-examples/fo-test-fn-matches-010
 app-spec-examples/fo-test-fn-matches-011
 app-spec-examples/fo-test-fn-matching-segments-004
 app-spec-examples/fo-test-fn-matching-segments-005
-app-spec-examples/fo-test-fn-matching-segments-009
-app-spec-examples/fo-test-fn-matching-segments-010
 app-spec-examples/fo-test-fn-matching-segments-011
 app-spec-examples/fo-test-fn-matching-segments-012
 app-spec-examples/fo-test-fn-minutes-from-dateTime-003
@@ -118,15 +112,8 @@ app-spec-examples/fo-test-fn-path-020
 app-spec-examples/fo-test-fn-path-021
 app-spec-examples/fo-test-fn-random-number-generator-003
 app-spec-examples/fo-test-fn-random-number-generator-004
-app-spec-examples/fo-test-fn-regex-003
 app-spec-examples/fo-test-fn-remove-005
 app-spec-examples/fo-test-fn-remove-006
-app-spec-examples/fo-test-fn-replace-008
-app-spec-examples/fo-test-fn-replace-009
-app-spec-examples/fo-test-fn-replace-011
-app-spec-examples/fo-test-fn-replace-012
-app-spec-examples/fo-test-fn-replace-013
-app-spec-examples/fo-test-fn-replace-014
 app-spec-examples/fo-test-fn-replace-015
 app-spec-examples/fo-test-fn-replace-016
 app-spec-examples/fo-test-fn-resolve-QName-001
@@ -161,8 +148,6 @@ app-spec-examples/fo-test-fn-substring-before-006
 app-spec-examples/fo-test-fn-substring-before-007
 app-spec-examples/fo-test-fn-timezone-from-dateTime-004
 app-spec-examples/fo-test-fn-timezone-from-dateTime-005
-app-spec-examples/fo-test-fn-tokenize-006
-app-spec-examples/fo-test-fn-tokenize-007
 app-spec-examples/fo-test-fn-type-of-012
 app-spec-examples/fo-test-fn-unix-dateTime-001
 app-spec-examples/fo-test-fn-unix-dateTime-002

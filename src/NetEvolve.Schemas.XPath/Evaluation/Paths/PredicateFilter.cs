@@ -12,7 +12,13 @@ internal static class PredicateFilter
     /// <param name="predicates">The predicates, first to last.</param>
     /// <param name="items">The items in the order that positions count in; they keep that order.</param>
     /// <exception cref="XPathException">A predicate value has no effective boolean value (FORG0006), or a predicate raises an error.</exception>
-    public static void Apply(XPathEvaluationContext context, ExecutableNode[] predicates, ref XdmItemList items)
+    /// <param name="numericSequences">XPath 4.0: a sequence of numbers selects the items at those positions (<see cref="PredicateTruth"/>).</param>
+    public static void Apply(
+        XPathEvaluationContext context,
+        ExecutableNode[] predicates,
+        ref XdmItemList items,
+        bool numericSequences = false
+    )
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(predicates);
@@ -30,7 +36,7 @@ internal static class PredicateFilter
                     context.Charge(1);
                     var item = span[i];
                     _ = context.EnterFocus(item, i + 1, size);
-                    if (PredicateTruth.Test(predicates[p].Evaluate(context), i + 1))
+                    if (PredicateTruth.Test(predicates[p].Evaluate(context), i + 1, numericSequences))
                     {
                         span[kept++] = item;
                     }

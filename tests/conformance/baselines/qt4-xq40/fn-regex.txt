@@ -2,7 +2,3 @@ fn-regex/fn-regex-001
 fn-regex/fn-regex-003
 fn-regex/fn-regex-015
 fn-regex/fn-regex-023
-fn-regex/fn-regex-032
-fn-regex/fn-regex-033
-fn-regex/fn-regex-034
-fn-regex/fn-regex-051

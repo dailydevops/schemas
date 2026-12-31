@@ -276,6 +276,34 @@ public class LabeledRecordDeclarationTests
             .That(Run40("declare record local:r(a as xs:integer := .); (1, 2)[local:r()?a]"))
             .IsEqualTo((string.Empty, "XPDY0002"));
 
+    private const string Calc =
+        "declare namespace calc = 'urn:calc'; declare type calc:expr as (calc:num | calc:negate); declare record calc:num(value as xs:double); declare record calc:negate(operand as calc:expr);";
+
+    [Test]
+    [Arguments($"{Calc} calc:negate(calc:num(1))?operand?value", "1")]
+    [Arguments($"{Calc} calc:negate(calc:negate(calc:num(2)))?operand?operand?value", "2")]
+    [Arguments($"{Calc} calc:negate(calc:num(1)) instance of calc:expr", "true")]
+    public async Task Constructor_WithAFieldOfAChoiceOfRecordNames_BuildsTheRecord(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments(
+        $"{Calc} declare record calc:mixed(value as (calc:num | xs:integer)); calc:mixed(calc:num(1))?value?value",
+        "1"
+    )]
+    [Arguments($"{Calc} declare record calc:mixed(value as (calc:num | xs:integer)); calc:mixed(3)?value", "3")]
+    public async Task Constructor_WithAFieldOfAChoiceOfARecordNameAndAnAtomicType_ConvertsTheValue(
+        string query,
+        string expected
+    ) => await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments($"{Calc} calc:negate(1)")]
+    [Arguments($"{Calc} calc:negate(map{{'other': 1}})")]
+    [Arguments($"{Calc} calc:negate(map{{'value': 3}})")]
+    public async Task Constructor_WithAFieldValueMatchingNoRecordName_IsAnXPTY0004(string query) =>
+        await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XPTY0004"));
+
     [Test]
     [Arguments(
         "declare type calc:expr as (calc:num | calc:negate); declare record calc:num(value as xs:double); declare record calc:negate(operand as calc:expr); calc:num(1) instance of calc:expr",
