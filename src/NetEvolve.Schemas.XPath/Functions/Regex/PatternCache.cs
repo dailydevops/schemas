@@ -38,6 +38,7 @@ internal sealed class PatternCache
 
     private readonly ConditionalWeakTable<string, RegexOperations?[]> _entries = new();
     private readonly ConditionalWeakTable<RegexOperations, int[]> _parents = new();
+    private readonly ConditionalWeakTable<RegexOperations, bool[]> _lookaheads = new();
     private readonly ConditionalWeakTable<RegexOperations, object> _literals = new();
     private int _compilations;
 
@@ -91,6 +92,16 @@ internal sealed class PatternCache
         return parents!;
     }
 
+    /// <summary>Gets which capture groups of a pattern that this cache compiled lie inside a lookahead assertion.</summary>
+    /// <param name="operations">The operations, as <see cref="Get"/> returned them.</param>
+    /// <returns>An array indexed by group number whose entry is <see langword="true"/> for a group inside a lookahead assertion at any depth; entry zero is <see langword="false"/>.</returns>
+    internal bool[] GroupsInLookahead(RegexOperations operations)
+    {
+        // Every operations instance Get returns is registered by Compile, so the lookup cannot miss.
+        _ = _lookaheads.TryGetValue(operations, out var lookaheads);
+        return lookaheads!;
+    }
+
     /// <summary>Gets whether a pattern that this cache compiled has the flag <c>q</c>, which makes the replacement string of <c>fn:replace</c> literal as well.</summary>
     /// <param name="operations">The operations, as <see cref="Get"/> returned them.</param>
     /// <returns><see langword="true"/> when the flags of the pattern contain <c>q</c>.</returns>
@@ -113,8 +124,9 @@ internal sealed class PatternCache
             throw RegexErrors.Pattern(created);
         }
 
-        var parents = Parents(parsed.Tree!, operations!.GroupCount);
+        var (parents, lookaheads) = Parents(parsed.Tree!, operations!.GroupCount);
         _ = _parents.GetValue(operations, _ => parents);
+        _ = _lookaheads.GetValue(operations, _ => lookaheads);
         if ((options & RegexOptions.Literal) != RegexOptions.None)
         {
             _literals.Add(operations, operations);
@@ -123,15 +135,16 @@ internal sealed class PatternCache
         return operations;
     }
 
-    private static int[] Parents(RegexTree tree, int groupCount)
+    private static (int[] Parents, bool[] Lookaheads) Parents(RegexTree tree, int groupCount)
     {
         var parents = new int[groupCount + 1];
+        var lookaheads = new bool[groupCount + 1];
         var nodes = tree.Nodes;
-        var pending = new Stack<(int Node, int Parent)>();
-        pending.Push((tree.Root, 0));
+        var pending = new Stack<(int Node, int Parent, bool InLookahead)>();
+        pending.Push((tree.Root, 0, false));
         while (pending.Count > 0)
         {
-            var (index, parent) = pending.Pop();
+            var (index, parent, inLookahead) = pending.Pop();
             for (; index != RegexNode.NoNode; index = nodes[index].NextSibling)
             {
                 var node = nodes[index];
@@ -139,16 +152,24 @@ internal sealed class PatternCache
                 if (node.Kind == RegexNodeKind.Group && node.Value != RegexNode.NoGroup)
                 {
                     parents[node.Value] = parent;
+                    lookaheads[node.Value] = inLookahead;
                     inner = node.Value;
                 }
 
                 if (node.FirstChild != RegexNode.NoNode)
                 {
-                    pending.Push((node.FirstChild, inner));
+                    // An assertion is an anchor node whose kind is the value and whose child is the precondition.
+                    var innerLookahead =
+                        inLookahead
+                        || (
+                            node.Kind == RegexNodeKind.Anchor
+                            && node.Value is RegexAssertion.LookAhead or RegexAssertion.NegativeLookAhead
+                        );
+                    pending.Push((node.FirstChild, inner, innerLookahead));
                 }
             }
         }
 
-        return parents;
+        return (parents, lookaheads);
     }
 }
