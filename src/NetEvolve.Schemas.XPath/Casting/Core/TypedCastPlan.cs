@@ -131,7 +131,11 @@ internal sealed class TypedCastPlan
             case AnyMapTest or TypedMapTest or AnyArrayTest or TypedArrayTest or AnyRecordTest or TypedRecordTest:
                 arms.Add(
                     new StructuredArm(
-                        CoercionPlan.Create(new SequenceType(type.Location, type, Occurrence.ExactlyOne), context)
+                        CoercionPlan.Create(
+                            new SequenceType(type.Location, type, Occurrence.ExactlyOne),
+                            context,
+                            coerceChoices: false
+                        )
                     )
                 );
                 break;

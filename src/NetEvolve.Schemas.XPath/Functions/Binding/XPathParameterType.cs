@@ -52,9 +52,13 @@ internal readonly struct XPathParameterType
         SequenceTypeMatcher? matcher,
         UserAtomicCast? userCast = null,
         bool rejectsJNode = false,
-        XPathErrorCode? untypedError = null
+        XPathErrorCode? untypedError = null,
+        XPathParameterType[]? alternatives = null,
+        bool atomicOnly = false
     )
     {
+        Alternatives = alternatives;
+        AtomicOnly = atomicOnly;
         UntypedError = untypedError;
         RejectsJNode = rejectsJNode;
         ItemType = itemType;
@@ -86,6 +90,15 @@ internal readonly struct XPathParameterType
     /// </summary>
     internal XPathErrorCode? UntypedError { get; }
 
+    /// <summary>
+    /// Gets the bound alternatives of a choice item type, or the single <c>xs:string</c> conversion of an enumeration type (XPath 4.0, Coercion Rules); <see langword="null"/> for every other type.
+    /// Each entry has exactly one occurrence. An item that matches <see cref="Matcher"/> is kept; any other item is converted to the first alternative that accepts it.
+    /// </summary>
+    internal XPathParameterType[]? Alternatives { get; }
+
+    /// <summary>Gets a value indicating whether every alternative is atomic or an enumeration, so that an item is atomized once before the alternatives are tried.</summary>
+    internal bool AtomicOnly { get; }
+
     /// <summary>Gets a value indicating whether an argument that is a JNode is an error instead of being atomized: the key of a map (decision 4 of #3011).</summary>
     internal bool RejectsJNode { get; }
 
@@ -98,10 +111,15 @@ internal readonly struct XPathParameterType
     /// <summary>Binds a sequence type as the type of a parameter.</summary>
     /// <param name="syntax">The syntax of the sequence type; no item type stands for <c>empty-sequence()</c>.</param>
     /// <param name="context">The static context that resolves prefixes and the default namespace.</param>
+    /// <param name="coerceChoices">Whether a choice item type and an enumeration type convert an item that is no instance (the coercion rules); <see langword="false"/> binds them as a matcher only, which a cast uses.</param>
     /// <returns>The parameter type.</returns>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="XPathException">A prefix is not bound (XPST0081), a type name is not a built-in type (XPST0051), or a schema declaration is named (XPST0008).</exception>
-    public static XPathParameterType FromSequenceType(SequenceType syntax, XPathStaticContext context)
+    public static XPathParameterType FromSequenceType(
+        SequenceType syntax,
+        XPathStaticContext context,
+        bool coerceChoices = true
+    )
     {
         ArgumentNullException.ThrowIfNull(syntax);
         ArgumentNullException.ThrowIfNull(context);
@@ -123,7 +141,11 @@ internal readonly struct XPathParameterType
             return new(XPathItemType.Other, occurrence, default, SequenceTypeMatcher.Create(syntax, original));
         }
 
-        if (!ReferenceEquals(expanded, item) && expanded is not AtomicType)
+        if (
+            !ReferenceEquals(expanded, item)
+            && expanded is not AtomicType
+            && !(coerceChoices && expanded is ChoiceItemType or EnumerationType)
+        )
         {
             var named = SequenceTypeMatcher.Create(syntax, context);
             return new(XPathItemType.Other, occurrence, default, named);
@@ -172,12 +194,60 @@ internal readonly struct XPathParameterType
                         : original.Version < XPathVersion.V30 ? XPathErrorCodes.XPTY0004
                         : XPathErrorCodes.XPTY0117
                 );
+            case ChoiceItemType or EnumerationType when coerceChoices:
+                // The matcher binds the original syntax, which expands a name itself; the alternatives bind in the context of the declaration.
+                return BindChoice(item, syntax, original, context, occurrence);
             default:
                 // A kind test, or empty-sequence() with no item type: the matcher binds both and checks the occurrence itself.
                 var matcher = SequenceTypeMatcher.Create(syntax, context);
                 var indicator = syntax.ItemType is null ? Occurrence.ZeroOrOne : occurrence;
                 return new(XPathItemType.Other, indicator, default, matcher);
         }
+    }
+
+    // A choice keeps one bound parameter type per alternative; an enumeration converts to xs:string and is then matched. Both keep the matcher, which decides an item that is an instance.
+    private static XPathParameterType BindChoice(
+        ItemType item,
+        SequenceType syntax,
+        XPathStaticContext original,
+        XPathStaticContext declared,
+        Occurrence occurrence
+    )
+    {
+        var matcher = SequenceTypeMatcher.Create(syntax, original);
+        if (item is EnumerationType)
+        {
+            var text = new XPathParameterType(XPathItemType.String, Occurrence.ExactlyOne);
+            return new(XPathItemType.Other, occurrence, default, matcher, alternatives: [text], atomicOnly: true);
+        }
+
+        var choice = (ChoiceItemType)item;
+        var alternatives = new XPathParameterType[choice.Alternatives.Count];
+        var atomicOnly = true;
+        for (var i = 0; i < alternatives.Length; i++)
+        {
+            var alternative = FromSequenceType(
+                new SequenceType(choice.Alternatives[i].Location, choice.Alternatives[i], Occurrence.ExactlyOne),
+                declared
+            );
+            alternatives[i] = alternative;
+            // A kind test, a function test, a map, an array, and a record are matched as they are, never atomized.
+            atomicOnly &=
+                alternative.AtomicOnly
+                || (
+                    alternative.Matcher is null
+                    && alternative.ItemType is not (XPathItemType.Item or XPathItemType.Node)
+                );
+        }
+
+        return new(
+            XPathItemType.Other,
+            occurrence,
+            default,
+            matcher,
+            alternatives: alternatives,
+            atomicOnly: atomicOnly
+        );
     }
 
     private static bool IsNamespaceSensitive(XdmTypeId type)

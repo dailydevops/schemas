@@ -17,8 +17,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// item type is converted by the function conversion rules (<see cref="FunctionConversion"/>).
 /// </summary>
 /// <remarks>
-/// Limitations: a labeled record type coerces a map only, and a choice item type is not part of the syntax this package binds yet, so the rules for it
-/// are absent; the conversion of an atomic item is the one of <see cref="FunctionConversion"/>.
+/// Limitations: a labeled record type coerces a map only; the conversion of an atomic item is the one of <see cref="FunctionConversion"/>, which also
+/// converts an untyped, URI, or node value to a choice item type or an enumeration type (the first alternative that accepts it); the members of an array, map, or
+/// record that is itself an alternative of a choice are matched, not converted.
 /// </remarks>
 internal sealed class CoercionPlan
 {
@@ -64,15 +65,16 @@ internal sealed class CoercionPlan
     /// <summary>Binds a sequence type.</summary>
     /// <param name="syntax">The syntax of the required type.</param>
     /// <param name="context">The static context that resolves prefixes and the default namespace.</param>
+    /// <param name="coerceChoices">Whether a choice item type and an enumeration type convert an item that is no instance (the coercion rules); a cast passes <see langword="false"/> and keeps the match.</param>
     /// <returns>The plan.</returns>
     /// <exception cref="XPathException">A prefix is not bound (XPST0081), a type name is not a built-in type (XPST0051), or a schema declaration is named (XPST0008).</exception>
-    public static CoercionPlan Create(SequenceType syntax, XPathStaticContext context)
+    public static CoercionPlan Create(SequenceType syntax, XPathStaticContext context, bool coerceChoices = true)
     {
         ArgumentNullException.ThrowIfNull(syntax);
         ArgumentNullException.ThrowIfNull(context);
 
         var matcher = SequenceTypeMatcher.Create(syntax, context);
-        var conversion = XPathParameterType.FromSequenceType(syntax, context);
+        var conversion = XPathParameterType.FromSequenceType(syntax, context, coerceChoices);
         var item = syntax.ItemType;
         while (item is ParenthesizedItemType parenthesized)
         {
@@ -99,7 +101,7 @@ internal sealed class CoercionPlan
                     matcher,
                     conversion,
                     syntax.Occurrence,
-                    member: Create(array.MemberType, context)
+                    member: Create(array.MemberType, context, coerceChoices)
                 );
             case TypedMapTest map:
                 return new(
@@ -107,10 +109,11 @@ internal sealed class CoercionPlan
                     matcher,
                     conversion,
                     syntax.Occurrence,
-                    member: Create(map.ValueType, context),
+                    member: Create(map.ValueType, context, coerceChoices),
                     key: XPathParameterType.FromSequenceType(
                         new SequenceType(map.KeyType.Location, map.KeyType, Occurrence.ExactlyOne),
-                        context
+                        context,
+                        coerceChoices
                     )
                 );
             case TypedRecordTest record:
@@ -118,7 +121,7 @@ internal sealed class CoercionPlan
                 for (var i = 0; i < fields.Length; i++)
                 {
                     var field = record.Fields[i];
-                    fields[i] = new(field.Name, field.Type is null ? null : Create(field.Type, context));
+                    fields[i] = new(field.Name, field.Type is null ? null : Create(field.Type, context, coerceChoices));
                 }
 
                 return new(Shape.Record, matcher, conversion, syntax.Occurrence, fields: fields);
