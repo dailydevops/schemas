@@ -24,6 +24,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// the html method. The parameters come from a map or from an <c>output:serialization-parameters</c> element.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Limitation: of the parameters <c>method</c>, <c>omit-xml-declaration</c> (the default is yes, as for the function), <c>indent</c> (xml,
 /// xhtml, and json), <c>item-separator</c>, <c>allow-duplicate-names</c>, <c>json-node-output-method</c>, and <c>use-character-maps</c>
 /// (text, json, and adaptive) take effect; the character maps do not reach the markup of the xml, xhtml, and html methods.
@@ -35,6 +36,16 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// indented, and the json and adaptive methods ignore the <c>encoding</c>, so a JSON string is never escaped for a narrow encoding. The xhtml method writes the empty-element
 /// forms of the XHTML namespace like the html method; the html method follows HTML 5 (no XML declaration, void elements without end tag, raw <c>script</c> and <c>style</c> text, minimized boolean attributes). The QT3 cases of
 /// fn-serialize stay excluded: they are written in XPath 3.1 syntax, which the QT3 runner does not compile.
+/// </para>
+/// <para>
+/// Under <see cref="SerializationProfile.V40"/> <c>canonical</c> gives the canonical form of Serialization 4.0 and ignores every other
+/// parameter but <c>normalization-form</c> (and, for xhtml, <c>html-version</c>, <c>include-content-type</c>, and <c>media-type</c>; for json, <c>json-lines</c> and
+/// <c>json-node-output-method</c>). The xml and xhtml methods write Canonical XML 1.1 with comments of the sequence, which must be one well-formed document
+/// (one element, with comments and processing instructions around it) without a relative namespace URI. The json method follows RFC 8785: map entries sorted by
+/// the UTF-16 code units of the key, numbers as <c>xs:double</c> in the ECMAScript form, and the minimal string escapes; NaN, an infinity, and an unpaired surrogate
+/// fail. A failure is <c>SERE0024</c>. The other methods have no canonical form, and the parameter is <c>SERE0024</c> for them rather than ignored, so a result
+/// never claims to be canonical when it is not. The UTF-8 octets of the canonical form are a string here, so <c>encoding</c> has no effect.
+/// </para>
 /// </remarks>
 internal sealed class SerializeFunction : Delta3Function
 {
@@ -80,10 +91,11 @@ internal sealed class SerializeFunction : Delta3Function
     /// <exception cref="Errors.XPathException">An item cannot be serialized with the method.</exception>
     internal static string SerializeItems(in XdmSequence items, SerializationParameters parameters, XPathLimits limits)
     {
-        // canonical is deferred (#3396): fail rather than hand out output that only claims to be canonical.
+        // canonical (Serialization 4.0): every other parameter is ignored but the normalization form (and, for json, json-lines and
+        // json-node-output-method), so the line ending and the other post-processing steps do not apply.
         if (parameters.Canonical)
         {
-            throw SerializeErrors.CanonicalNotSupported();
+            return SerializeCanonical(in items, parameters, limits);
         }
 
         var serialized = SerializeCore(in items, parameters, limits);
@@ -95,6 +107,72 @@ internal sealed class SerializeFunction : Delta3Function
             && parameters.Method != SerializationMethod.Adaptive
             ? new StringBuilder(serialized).Replace("\n", lineEnding).ToString()
             : serialized;
+    }
+
+    private static string SerializeCanonical(
+        in XdmSequence items,
+        SerializationParameters parameters,
+        XPathLimits limits
+    )
+    {
+        switch (parameters.Method)
+        {
+            case SerializationMethod.Json:
+                return SerializationEncoding.Normalize(
+                    JsonSerialization.Serialize(in items, parameters, limits),
+                    parameters.NormalizationForm
+                );
+            case SerializationMethod.Xml:
+            case SerializationMethod.Xhtml:
+                return SerializeCanonicalXml(in items, parameters, limits);
+            default:
+                // No other method has a canonical form; a result that only claims to be canonical is not handed out.
+                throw SerializeErrors.CanonicalNotApplicable();
+        }
+    }
+
+    // Canonical XML 1.1 with comments (Serialization 4.0, xml and xhtml): the normalized sequence goes straight into the canonicalizing
+    // writer, which refuses what is not one well-formed document (several elements, text outside the root, no element). The xhtml
+    // method adds the content type meta element first, as the html-version, include-content-type, and media-type parameters ask.
+    private static string SerializeCanonicalXml(
+        in XdmSequence items,
+        SerializationParameters parameters,
+        XPathLimits limits
+    )
+    {
+        var output = new CharBuffer();
+        try
+        {
+            var names = new SpanInterningNameTable(MaxDistinctNames);
+            using var writer = new XmlWriter(
+                output,
+                names,
+                new XmlWriterOptions(canonicalization: XmlCanonicalizationMethod.Xml11WithComments)
+            );
+            IXmlSink target = new CanonicalXmlGuardSink(writer);
+            var declaration = new XmlDeclaration(string.Empty, string.Empty, null);
+            target.StartDocument(in declaration);
+            if (parameters.Method == SerializationMethod.Xhtml)
+            {
+                target = new HtmlMarkupSink(target, true, parameters.ForCanonicalMarkup(), limits);
+            }
+
+            var plain = SerializationParameters.ForNode(SerializationMethod.Xml);
+            var previous = false;
+            var none = new StringBuilder();
+            for (var i = 0; i < items.Count; i++)
+            {
+                Write(items[i], plain, target, none, ref previous, limits, 1);
+            }
+
+            target.EndDocument();
+        }
+        catch (XmlWriteException)
+        {
+            throw SerializeErrors.CanonicalizationFailed();
+        }
+
+        return SerializationEncoding.Normalize(output.ToString(), parameters.NormalizationForm);
     }
 
     private static string SerializeCore(in XdmSequence items, SerializationParameters parameters, XPathLimits limits)

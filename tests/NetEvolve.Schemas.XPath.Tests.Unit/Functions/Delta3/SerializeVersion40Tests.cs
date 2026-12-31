@@ -49,22 +49,38 @@ public class SerializeVersion40Tests
     }
 
     [Test]
-    [Arguments("xml")]
-    [Arguments("json")]
-    public async Task V40_Canonical_IsSERE0024(string method, CancellationToken cancellationToken)
+    public async Task V40_Canonical_Xml_WithAStringInput_IsSERE0024(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        // A string is not a well-formed XML document, so there is nothing to canonicalize.
         await Assert
             .That(
                 Delta3Harness.ErrorOf(
                     "serialize",
                     XPathVersion.V40,
                     Delta3Harness.Str("a"),
-                    Params(("method", method), ("canonical", "true"))
+                    Params(("method", "xml"), ("canonical", "true"))
                 )
             )
             .IsEqualTo("SERE0024");
+    }
+
+    [Test]
+    public async Task V40_Canonical_Json_WritesTheCanonicalForm(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var text = Text(
+            Delta3Harness.Call(
+                "serialize",
+                XPathVersion.V40,
+                Delta3Harness.Str("a/b"),
+                Params(("method", "json"), ("canonical", "true"))
+            )
+        );
+
+        await Assert.That(text).IsEqualTo("\"a/b\"");
     }
 
     [Test]

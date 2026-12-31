@@ -29,7 +29,7 @@ internal static class SerializeErrors
     /// <summary>A sequence of several items cannot be written as one JSON value.</summary>
     internal static readonly XPathErrorCode SERE0023 = new("SERE0023");
 
-    /// <summary>The canonical form cannot be produced.</summary>
+    /// <summary>The canonical form cannot be produced, or the output method has none.</summary>
     internal static readonly XPathErrorCode SERE0024 = new("SERE0024");
 
     /// <summary>The input of the csv method is not a CSV structure or a field cannot be cast to a string.</summary>
@@ -82,8 +82,13 @@ internal static class SerializeErrors
 
     /// <summary>Builds the exception for <see cref="SERE0024"/>.</summary>
     /// <returns>The exception to throw.</returns>
-    internal static XPathException CanonicalNotSupported() =>
-        Create(SERE0024, "The canonical serialization parameter is not supported.");
+    internal static XPathException CanonicalizationFailed() =>
+        Create(SERE0024, "The result cannot be written in its canonical form.");
+
+    /// <summary>Builds the exception for <see cref="SERE0024"/> when the output method has no canonical form.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException CanonicalNotApplicable() =>
+        Create(SERE0024, "The output method has no canonical form; only the xml, xhtml, and json methods do.");
 
     /// <summary>Builds the exception for <see cref="SERE0025"/>.</summary>
     /// <returns>The exception to throw.</returns>
