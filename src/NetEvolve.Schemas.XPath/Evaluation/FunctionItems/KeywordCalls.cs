@@ -274,7 +274,8 @@ internal static class KeywordCalls
     // The keyword call of a constructor function is the map of the supplied fields coerced to the record type, which is what the
     // constructor does with its arguments: a field that is left out, at any position, takes its initial value from the coercion.
     // A placeholder ? leaves its field open: the call is the inline function of the open fields, whose body builds the record from the fixed arguments and the
-    // parameters. Limitation: the fixed arguments are evaluated at each call of that function and not once when it is created.
+    // parameters. The names of the parameters hold a space, so no variable of the query has one. Limitation: the fixed arguments are evaluated at each call of that
+    // function and not once when it is created.
     private static Expression ToRecord(
         FunctionCall node,
         LabeledRecordType record,
@@ -323,7 +324,7 @@ internal static class KeywordCalls
 
             if (argument is ArgumentPlaceholder placeholder)
             {
-                var name = new QualifiedName(placeholder.Location, null, $"placeholder{i}", null);
+                var name = new QualifiedName(placeholder.Location, null, $"placeholder {i}", null);
                 (open ??= []).Add(new FunctionParameter(placeholder.Location, name, null));
                 argument = new VariableReference(placeholder.Location, name);
             }

@@ -213,6 +213,10 @@ public class RecordDeclarationRules40Tests
         "declare record local:point(x := 2, y := 3, z := 4); string-join(local:point(z := 9)?* ! string(), ' ')",
         "2 3 9"
     )]
+    [Arguments(
+        "declare record local:point(x := 2, y := 3, z := 4); let $placeholder1 := 8 let $f := local:point($placeholder1, y := ?) return string-join($f(17)?* ! string(), ' ')",
+        "8 17 4"
+    )]
     public async Task ConstructorFunction_WithAPlaceholder_IsAPartialApplication(string query, string value) =>
         await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((value, string.Empty));
 }
