@@ -356,11 +356,45 @@ public class TypeswitchTests
     [Test]
     [Arguments("typeswitch (1) { case xs:integer return 1 default return 0 }")]
     [Arguments("typeswitch (1) { case xs:integer return 1 }")]
-    [Arguments("typeswitch (1) case xs:string | xs:integer return 1 default return 0")]
-    [Arguments("typeswitch (1) case $v as xs:string | xs:integer return $v default return 0")]
     public async Task Typeswitch_Version40Forms_AreNotReadUnderTheLowerLevels(string query)
     {
         await Assert.That(Run(query).Code).IsEqualTo("XPST0003");
+        await Assert.That(Run30(query).Code).IsEqualTo("XPST0003");
+        await Assert.That(Run31(query).Code).IsEqualTo("XPST0003");
+    }
+
+    // XQuery 3.0 and 3.1 read a union of sequence types in a case clause, XQuery 1.0 does not.
+    [Test]
+    [Arguments("typeswitch (1) case xs:string | xs:integer return 1 default return 0")]
+    [Arguments("typeswitch (1) case $v as xs:string | xs:integer return $v default return 0")]
+    public async Task Typeswitch_UnionOfTypes_IsNotReadUnderXQuery10(string query) =>
+        await Assert.That(Run(query).Code).IsEqualTo("XPST0003");
+
+    [Test]
+    [Arguments("typeswitch (<e/>) case $i as xs:integer | xs:string return $i default $v return 0", "0")]
+    [Arguments("typeswitch (<e/>) case xs:integer | xs:string return 1 default $v return 0", "0")]
+    [Arguments("typeswitch (47) case $i as xs:integer | xs:string return $i default $v return 0", "47")]
+    [Arguments("typeswitch (47) case $i as xs:string | xs:integer return $i default $v return 0", "47")]
+    [Arguments(
+        "typeswitch (47) case $i as xs:string | xs:integer return $i case $i as xs:integer return $i + 1 default $v return 0",
+        "47"
+    )]
+    [Arguments("typeswitch (xs:integer(47)) case $i as xs:decimal | xs:integer return $i default $v return 0", "47")]
+    [Arguments(
+        "for $x in (<e/>, 1, \"x\") return typeswitch ($x) case $i as xs:integer | xs:boolean | element() return 1 default $v return 0",
+        "1 1 0"
+    )]
+    public async Task Typeswitch_UnionOfTypes_IsReadUnderXQuery30And31(string query, string expected)
+    {
+        await Assert.That(Run30(query)).IsEqualTo((expected, string.Empty));
+        await Assert.That(Run31(query)).IsEqualTo((expected, string.Empty));
+    }
+
+    [Test]
+    [Arguments("typeswitch (1) case xs:string | return 1 default return 0")]
+    [Arguments("typeswitch (1) case | xs:integer return 1 default return 0")]
+    public async Task Typeswitch_IncompleteUnion_IsASyntaxErrorUnderXQuery30And31(string query)
+    {
         await Assert.That(Run30(query).Code).IsEqualTo("XPST0003");
         await Assert.That(Run31(query).Code).IsEqualTo("XPST0003");
     }

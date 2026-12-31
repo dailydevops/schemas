@@ -55,9 +55,18 @@ public class ForMemberKeyValueTests
         await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
 
     [Test]
-    [Arguments("for member $m in ([1], [2, 3]) return $m", "XPTY0004")]
-    [Arguments("for member $m in () return $m", "XPTY0004")]
+    [Arguments("for member $m in ([1], [2, 3]) return $m", "1 2 3")]
+    [Arguments("for member $m at $p in ([1], [2, 3]) return $p", "1 2 3")]
+    [Arguments("for member $m in () return $m", "")]
+    [Arguments("for key $k in (map { 1: 'a' }, map { 2: 'b' }) return $k", "1 2")]
+    [Arguments("for value $v in (map { 1: 'a' }, map { 2: 'b' }) return $v", "a b")]
+    [Arguments("for key $k value $v in (map { 2: 3 }, map { 4: 5 }) return $k * $v", "6 20")]
+    public async Task ForMemberKeyValue_IteratesSequencesOfArraysAndMaps(string query, string expected) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
+
+    [Test]
     [Arguments("for member $m in (1, 2) return $m", "XPTY0004")]
+    [Arguments("for member $m in ([1], 2) return $m", "XPTY0004")]
     [Arguments("for member $m in map { 1: 1 } return $m", "XPTY0004")]
     [Arguments("for key $k in [1] return $k", "XPTY0004")]
     [Arguments("for value $v in (1) return $v", "XPTY0004")]
