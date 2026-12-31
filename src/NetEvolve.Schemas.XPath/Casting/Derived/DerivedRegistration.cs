@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Casting.Derived;
 
+using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
@@ -147,6 +149,48 @@ internal static class DerivedRegistration
         {
             builder.Add(new CastRow(sources[i], target, CastCell.ValueDependent, conversion));
         }
+    }
+
+    // The types derived from xs:string whose lexical space depends on the name characters of XML: the fifth edition of XML 1.0 applies to them in XPath 4.0.
+    private static readonly string[] NameTypeNames = ["Name", "NCName", "ID", "IDREF", "ENTITY", "NMTOKEN"];
+
+    private static readonly Lazy<Dictionary<int, DerivedStringType>> Xsd11NameTypes = new(CreateXsd11NameTypes);
+
+    /// <summary>
+    /// Converts a value to a name type by the rules of XSD 1.1, which use the name characters of the fifth edition of XML 1.0. XPath 4.0 retries
+    /// a cast to a name type that failed under XSD 1.0 with it, so a name of the fifth edition is accepted and every name of the older rules stays one (#3515).
+    /// </summary>
+    /// <param name="source">The source value, an item of one of the primitive types.</param>
+    /// <param name="target">The target type.</param>
+    /// <param name="result">The result, <see langword="default"/> unless the status is <see cref="CastStatus.Ok"/>.</param>
+    /// <returns><see cref="CastStatus.NotAllowed"/> when <paramref name="target"/> is not a name type, otherwise the status of the conversion.</returns>
+    internal static CastStatus ConvertXsd11Name(in XdmItem source, XdmTypeId target, out XdmItem result)
+    {
+        if (Xsd11NameTypes.Value.TryGetValue(target.Value, out var type))
+        {
+            return type.Convert(in source, out result);
+        }
+
+        result = default;
+        return CastStatus.NotAllowed;
+    }
+
+    /// <summary>Determines whether a type is one of the name types whose lexical space follows the name characters of XML (<see cref="ConvertXsd11Name"/>).</summary>
+    /// <param name="type">The type.</param>
+    /// <returns><see langword="true"/> for <c>xs:Name</c>, <c>xs:NCName</c>, <c>xs:ID</c>, <c>xs:IDREF</c>, <c>xs:ENTITY</c>, and <c>xs:NMTOKEN</c>.</returns>
+    internal static bool IsNameType(XdmTypeId type) => Xsd11NameTypes.Value.ContainsKey(type.Value);
+
+    private static Dictionary<int, DerivedStringType> CreateXsd11NameTypes()
+    {
+        var registry = BuiltInDatatypes.For(XsdVersion.V11);
+        var types = new Dictionary<int, DerivedStringType>(NameTypeNames.Length);
+        for (var i = 0; i < NameTypeNames.Length; i++)
+        {
+            var id = XdmTypes.Get(NameTypeNames[i]);
+            types.Add(id.Value, new DerivedStringType(id, (AtomicDescriptor<XsdString>)registry.Get(NameTypeNames[i])));
+        }
+
+        return types;
     }
 
     private static XdmTypeId[] Types(string[] names)

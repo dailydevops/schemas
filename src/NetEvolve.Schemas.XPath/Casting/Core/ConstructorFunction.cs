@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Casting.Core;
 
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Derived;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -103,10 +104,11 @@ internal sealed class ConstructorFunction : XPathFunction
     }
 
     // A user-defined type keeps the table of its registration. Another table casts differently only for a temporal target under the
-    // opt-in and for a float or double target (xs:numeric included) under XPath 4.0.
+    // opt-in and for a float or double target (xs:numeric included) and a name type under XPath 4.0.
     private ConstructorFunction Rebound(XPathStaticContext statics)
     {
-        var floating = _target == XdmTypeId.XsDouble || _target == XdmTypeId.XsFloat;
+        var floating =
+            _target == XdmTypeId.XsDouble || _target == XdmTypeId.XsFloat || DerivedRegistration.IsNameType(_target);
         if (_user is not null || !(statics.UnboundedTemporal || (floating && statics.Version == XPathVersion.V40)))
         {
             return this;

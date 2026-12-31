@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Casting.Core;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Derived;
 using NetEvolve.Schemas.XPath.Casting.Temporal;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Types;
@@ -151,9 +152,20 @@ internal sealed class CastingTable
             return TemporalConversions.ParseBeyondCap(in source, target, status, out result);
         }
 
-        return _xsd11Floating && status == CastStatus.InvalidLexical
-            ? PrimitiveConversions.ParseXsd11Floating(in source, target, status, out result)
-            : status;
+        if (!(_xsd11Floating && status == CastStatus.InvalidLexical))
+        {
+            return status;
+        }
+
+        // XPath 4.0 follows XSD 1.1: +INF is a float and a double (#3420), and a name may have the characters of the fifth edition of XML 1.0 (#3515).
+        var nameStatus = DerivedRegistration.ConvertXsd11Name(in source, target, out var name);
+        if (nameStatus != CastStatus.NotAllowed)
+        {
+            result = name;
+            return nameStatus == CastStatus.Ok ? CastStatus.Ok : status;
+        }
+
+        return PrimitiveConversions.ParseXsd11Floating(in source, target, status, out result);
     }
 
     internal static long Key(XdmTypeId source, XdmTypeId target) => ((long)source.Value << 32) | (uint)target.Value;

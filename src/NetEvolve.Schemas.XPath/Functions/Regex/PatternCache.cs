@@ -100,7 +100,13 @@ internal sealed class PatternCache
     {
         var parsed = RegexParser.Parse(
             pattern.AsSpan(),
-            new RegexSyntax(RegexDialect.XPath, NameEdition.Xml10SecondEdition, options, xpath40)
+            new RegexSyntax(
+                RegexDialect.XPath,
+                // XPath 4.0 takes the name characters of the fifth edition of XML 1.0 (#3515); the older versions keep the second edition.
+                xpath40 ? NameEdition.Xml10FifthEdition : NameEdition.Xml10SecondEdition,
+                options,
+                xpath40
+            )
         );
         if (!parsed.Succeeded)
         {
