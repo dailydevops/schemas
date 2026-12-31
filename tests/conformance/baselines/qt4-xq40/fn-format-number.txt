@@ -2,7 +2,6 @@ fn-format-number/cbcl-fn-format-number-004
 fn-format-number/cbcl-fn-format-number-005
 fn-format-number/cbcl-fn-format-number-006
 fn-format-number/cbcl-fn-format-number-007
-fn-format-number/fn-format-number-limits-007
 fn-format-number/numberformat-40-87
 fn-format-number/numberformat-40-88
 fn-format-number/numberformat-503
