@@ -32,3 +32,10 @@ Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
 
 Developed at SunSoft, a Sun Microsystems, Inc. business. Permission to use, copy, modify, and distribute this software is freely
 granted, provided that this notice is preserved.
+
+## Schema for the XML representation of JSON
+
+`src/NetEvolve.Schemas.XPath/Functions/Json/schema-for-json.xsd` is the schema for the XML representation of JSON from XPath and XQuery
+Functions and Operators 4.0 (qt4cg/qtspecs, commit `f0c99407a0db5b0f23fe892f2c6a66602aaece49`, `specifications/xpath-functions-40/src/schema-for-json.xsd`).
+It is embedded unchanged and validates the result of `fn:json-to-xml` under the option `validate`. As stated in the file, it is made
+available under the terms of the W3C software notice and license (https://www.w3.org/Consortium/Legal/copyright-software-19980720).

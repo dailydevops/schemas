@@ -19,6 +19,9 @@ internal sealed class TypedDocumentAnnotationSource : IXdmTypeAnnotationSource, 
         _document = document;
     }
 
+    /// <summary>Gets the typed document that supplies the annotations.</summary>
+    internal IXPathTypedDocument Document => _document;
+
     /// <inheritdoc />
     public XdmTypeId GetTypeAnnotation(in XPathNode node) =>
         _document.TryGetTypeAnnotation(in node, out var type) ? type : node.TypeAnnotation;

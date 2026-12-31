@@ -18,7 +18,6 @@ app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
-app-spec-examples/fo-test-fn-node-type-annotation-003	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-node-type-annotation-004	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-parse-QName-005	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -268,15 +267,12 @@ fn-json-doc/fn-json-doc-bom-002	#3454	fn:json-doc ignores the static base URI, s
 fn-json-doc/fn-json-doc-bom-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-004	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-005	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-json-to-xml/json-to-xml-016	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-017	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-022a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
 fn-json-to-xml/json-to-xml-025a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
 fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-json-to-xml/json-to-xml-error-028	#3485	Validate the XML representation of JSON against its schema.
-fn-json-to-xml/json-to-xml-error-042	#3485	Validate the XML representation of JSON against its schema.
 fn-load-xquery-module/fn-load-xquery-module-022a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-023a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-050	#3521	Support import schema in the modules that fn:load-xquery-module loads.

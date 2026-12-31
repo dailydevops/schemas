@@ -25,6 +25,7 @@ internal readonly struct JsonOptions
     /// <param name="nullValue">The value of JSON null under XPath 4.0.</param>
     /// <param name="numberFormat">The type of a JSON number under XPath 4.0.</param>
     /// <param name="numberParser">The function that converts the lexical form of a number under XPath 4.0, <see langword="null"/> to keep it.</param>
+    /// <param name="validate">Whether the result of <c>fn:json-to-xml</c> is validated against the schema for the XML representation of JSON.</param>
     private JsonOptions(
         bool liberal,
         JsonDuplicates duplicates,
@@ -33,7 +34,8 @@ internal readonly struct JsonOptions
         bool v40 = false,
         XdmSequence nullValue = default,
         JsonNumberFormat numberFormat = JsonNumberFormat.Double,
-        XdmFunction? numberParser = null
+        XdmFunction? numberParser = null,
+        bool validate = false
     )
     {
         Liberal = liberal;
@@ -44,7 +46,11 @@ internal readonly struct JsonOptions
         NullValue = nullValue;
         NumberFormat = numberFormat;
         NumberParser = numberParser;
+        Validate = validate;
     }
+
+    /// <summary>Gets a value indicating whether <c>fn:json-to-xml</c> validates its result against the schema for the XML representation of JSON (XPath 4.0, <c>validate</c>).</summary>
+    internal bool Validate { get; }
 
     /// <summary>Gets the function that converts the lexical form of a number for <c>fn:json-to-xml</c> under XPath 4.0, <see langword="null"/> to keep it.</summary>
     internal XdmFunction? NumberParser { get; }
@@ -106,6 +112,8 @@ internal readonly struct JsonOptions
         var liberal = false;
         var escape = false;
         var duplicates = toXml ? JsonDuplicates.Retain : JsonDuplicates.UseFirst;
+        var duplicatesGiven = false;
+        var validate = false;
         XdmFunction? fallback = null;
         var nullValue = XdmSequence.Empty;
         var numberFormat = JsonNumberFormat.Double;
@@ -121,6 +129,7 @@ internal readonly struct JsonOptions
 
         if (map.TryGet(XdmItem.FromString("duplicates"), out value))
         {
+            duplicatesGiven = true;
             duplicates = Text(value) switch
             {
                 "reject" => JsonDuplicates.Reject,
@@ -133,7 +142,24 @@ internal readonly struct JsonOptions
 
         if (toXml && map.TryGet(XdmItem.FromString("validate"), out value) && Flag(value))
         {
-            throw XPathErrors.Exception(XPathErrorCodes.FOJS0004);
+            // XPath 3.1 and lower have no schema-aware processing for the function: the option stays FOJS0004 there.
+            if (!v40)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.FOJS0004);
+            }
+
+            validate = true;
+
+            // Retained duplicates make the result invalid against the schema, so the option excludes them; the default is reject.
+            if (duplicatesGiven && duplicates == JsonDuplicates.Retain)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.FOJS0005);
+            }
+
+            if (!duplicatesGiven)
+            {
+                duplicates = JsonDuplicates.Reject;
+            }
         }
 
         if (map.TryGet(XdmItem.FromString("fallback"), out value) && !(v40 && value.IsEmpty))
@@ -176,7 +202,7 @@ internal readonly struct JsonOptions
             };
         }
 
-        return new JsonOptions(liberal, duplicates, escape, fallback, true, nullValue, numberFormat);
+        return new JsonOptions(liberal, duplicates, escape, fallback, true, nullValue, numberFormat, null, validate);
     }
 
     // The option parameter conventions of XPath 4.0: an option name that the function does not define is a type error, unless it is an

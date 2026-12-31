@@ -26,7 +26,15 @@ The 4.0 forms are separate registrations with the version mask `V40`; XPath 3.1 
 
 ## Limitations
 
-- The option `validate` of `fn:json-to-xml` is not supported (FOJS0004).
+- The option `validate` of `fn:json-to-xml` exists under `V40` only; under XPath 3.1 and lower it stays FOJS0004. Under `V40` the result is validated against the
+  embedded `schema-for-json.xsd` of the pinned draft by the validator of the host (`XPathHostSlots.DocumentValidator`, an `IXsdValidator` of the XSD package
+  that supports assembling schemas, as `fn:xsd-validator` needs). A host without one gets FOJS0004. The schema is part of the assembly and is assembled
+  without a resolver, so the call never reads or fetches anything, and the imported schema of the host is not used. `duplicates` defaults to `reject`
+  under `validate`, and `retain` is FOJS0005. A result that the schema rejects (a number outside the range of `xs:double`, for example `1e400`) is FOJS0001.
+  The nodes carry the annotations of the schema (`j:arrayType`, `j:numberType`, ...) and a number has the typed value `xs:double`. Limitations: the
+  declarations of the schema are not exposed to the static context, so `schema-element(j:array)` does not match (the QT4 cases `json-to-xml-017`, `-037`,
+  and `-038`), and the base types that `fn:node-type-annotation` reports resolve by name through the schema in scope, so they need that schema in the
+  static context (`fo-test-fn-node-type-annotation-004`). `fn:json-doc` has no `validate` option under `V40` (XPTY0004).
 - The result tree of `fn:json-to-xml` is XML 1.0: under `V40` a control character (U+0001 to U+001F except tab, carriage return, and line feed) that the
   input writes as an escape sequence becomes U+FFFD there, although `fn:parse-json` keeps it; under XPath 3.1 it goes to the `fallback` function. The base URI of the result document is not set.
 - The option `liberal` accepts trailing commas, raw control characters, unknown escape sequences, and leading zeros; it does not accept a plus sign.

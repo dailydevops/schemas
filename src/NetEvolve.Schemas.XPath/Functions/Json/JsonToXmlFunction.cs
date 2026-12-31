@@ -1,10 +1,13 @@
 namespace NetEvolve.Schemas.XPath.Functions.Json;
 
+using System.Runtime.CompilerServices;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
@@ -18,9 +21,15 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Errors: FOJS0001 for a syntax error, FOJS0003 for a repeated key under <c>duplicates=reject</c>, FOJS0004 for <c>validate=true</c>
-/// (no schema-aware processing), FOJS0005 for an option value that is not allowed, XPTY0004 for an option of the wrong type. The default
-/// of <c>duplicates</c> is <c>retain</c>. A number keeps its lexical form, and a leading byte order mark is ignored. The result has the
+/// under XPath 3.1 and for a host without a schema-assembling validator (<see cref="XPathHostSlots.DocumentValidator"/>), FOJS0005 for an option value that is not allowed, XPTY0004 for an option of the wrong type. The default
+/// of <c>duplicates</c> is <c>retain</c>, and <c>reject</c> under <c>validate=true</c>, which excludes <c>retain</c> (FOJS0005). A number keeps its lexical form, and a leading byte order mark is ignored. The result has the
 /// static base URI as its base URI, like the one of <c>fn:parse-xml</c>; the function registry binds it. Limitations: a
+/// Under XPath 4.0 the option <c>validate</c> validates the result against the schema of <see cref="JsonXmlSchema"/> with the validator of the host,
+/// which annotates the element and attribute nodes (<c>j:arrayType</c>, <c>j:numberType</c>, and so on) and types the value of a number as <c>xs:double</c>.
+/// The schema is embedded and assembled without a resolver, so the call reads nothing from outside; the imported schema of the host is not used for it.
+/// A result that the schema rejects (a number out of the range of <c>xs:double</c>, for example <c>1e400</c>) is FOJS0001, because the text has no valid
+/// representation. Limitation: with <c>liberal=true</c> the draft allows an implementation-defined schema; the same schema applies.
+/// Limitations: a
 /// character that XML 1.0 cannot hold goes to the fallback function (U+FFFD by default) under XPath 3.1; under XPath 4.0 a C0 control character that
 /// the parser permits becomes U+FFFD in the result tree; see <see cref="JsonParser"/>.
 /// </remarks>
@@ -48,6 +57,10 @@ internal sealed class JsonToXmlFunction : NodeFunction
         _v40 = v40;
         _baseUri = staticBaseUri.Text;
     }
+
+    // The schema of a validator is assembled once: the assembled schema is thread-safe and holds no state of a call.
+    private static readonly ConditionalWeakTable<IXPathSchemaAssemblingValidator, IXPathAssembledSchema> Assembled =
+        new();
 
     private readonly bool _withOptions;
     private readonly bool _v40;
@@ -82,9 +95,41 @@ internal sealed class JsonToXmlFunction : NodeFunction
                 throw XPathErrors.Exception(XPathErrorCodes.FOJS0001);
             }
 
-            invocation.Result = XdmSequence.Create(XdmItem.FromNode(new XPathNode(tree.Document)));
+            invocation.Result = XdmSequence.Create(
+                XdmItem.FromNode(options.Validate ? Validate(invocation.Context, tree) : new XPathNode(tree.Document))
+            );
         }
 
         return XPathEvaluationStatus.Ok;
+    }
+
+    // The result is validated by the validator of the host against the embedded schema; a validator that cannot assemble a schema is as good as none.
+    private static XPathNode Validate(XPathEvaluationContext context, XmlDocumentTree tree)
+    {
+        if (context.Host.DocumentValidator is not IXPathSchemaAssemblingValidator validator)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FOJS0004);
+        }
+
+        var schema = Assembled.GetValue(validator, static key =>
+            key.Assemble(
+                new XPathXsdValidatorOptions
+                {
+                    UseImportedSchema = false,
+                    Schemas = [new XPathXsdSchemaDocument(JsonXmlSchema.Text, null)],
+                },
+                resolver: null,
+                CancellationToken.None
+            ) ?? throw XPathErrors.Exception(XPathErrorCodes.FOJS0004)
+        );
+
+        var outcome = schema.Validate(tree.Document, context.CancellationToken);
+        if (!outcome.IsValid || outcome.Typed is not { } validated)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FOJS0001);
+        }
+
+        ValidatedTreeAnnotationSource.Register(validated);
+        return new XPathNode(outcome.TypedRoot);
     }
 }
