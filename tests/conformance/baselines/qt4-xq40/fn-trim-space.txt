@@ -1,1 +1,0 @@
-fn-trim-space/trim-space-027

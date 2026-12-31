@@ -13,7 +13,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The executable form of a chain of string concatenation operators, <c>a || b || c</c> (XPath 3.0, 3.8): every operand is atomized, an
-/// empty operand counts as the zero-length string, and an operand with more than one item is the type error XPTY0004. The operands are
+/// empty operand counts as the zero-length string, and an operand with more than one item is the type error XPTY0004, except under
+/// XPath 4.0, where an operand is a sequence of atomic items that contributes the string values of all its items. The operands are
 /// evaluated in source order and the text is built once, in a scratch buffer from the operand strings, so the only string allocated is the result.
 /// </summary>
 /// <remarks>The length is checked against the string length limit of the evaluation before any growth.</remarks>
@@ -23,17 +24,20 @@ internal sealed class StringConcatNode : ExecutableNode
 
     private readonly ExecutableNode[] _operands;
     private readonly SourceSpan _location;
+    private readonly bool _allowSequences;
 
     /// <summary>Initializes a new instance of the <see cref="StringConcatNode"/> class.</summary>
     /// <param name="operands">The operands in source order.</param>
     /// <param name="location">The location of the expression, reported with a type error.</param>
+    /// <param name="allowSequences"><see langword="true"/> under XPath 4.0, where an operand can have any number of items.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="operands"/> is <see langword="null"/>.</exception>
-    public StringConcatNode(ExecutableNode[] operands, SourceSpan location)
+    public StringConcatNode(ExecutableNode[] operands, SourceSpan location, bool allowSequences = false)
     {
         ArgumentNullException.ThrowIfNull(operands);
 
         _operands = operands;
         _location = location;
+        _allowSequences = allowSequences;
     }
 
     /// <inheritdoc />
@@ -41,6 +45,11 @@ internal sealed class StringConcatNode : ExecutableNode
     public override XdmSequence Evaluate(XPathEvaluationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+
+        if (_allowSequences)
+        {
+            return EvaluateSequences(context);
+        }
 
         var parts = ArrayPool<string?>.Shared.Rent(_operands.Length);
         char[]? rented = null;
@@ -86,6 +95,25 @@ internal sealed class StringConcatNode : ExecutableNode
                 ArrayPool<char>.Shared.Return(rented);
             }
         }
+    }
+
+    private XdmSequence EvaluateSequences(XPathEvaluationContext context)
+    {
+        // The item count is not known before the operands are evaluated, so the text grows in a builder; the limit is checked
+        // before every item is appended.
+        var builder = new System.Text.StringBuilder();
+        for (var i = 0; i < _operands.Length; i++)
+        {
+            var value = XPathAtomization.Atomize(_operands[i].Evaluate(context), context.Annotations);
+            for (var j = 0; j < value.Count; j++)
+            {
+                var text = TextOf(value[j]);
+                context.Limits.ThrowIfStringTooLong((long)builder.Length + text.Length, _location);
+                _ = builder.Append(text);
+            }
+        }
+
+        return XdmSequence.Create(XdmItem.FromString(builder.ToString()));
     }
 
     private static string TextOf(in XdmItem item)
