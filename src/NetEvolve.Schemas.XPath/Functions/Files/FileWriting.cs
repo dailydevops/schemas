@@ -136,9 +136,10 @@ internal static class FileWriting
     // file:delete($path, $recursive := false()): a file, or an empty directory; a link is never followed and a root is never deleted.
     internal static XdmSequence Delete(XPathEvaluationContext c, XPathFileAccess p, ReadOnlySpan<XdmSequence> a)
     {
-        if (FilePaths.OptionalBoolean(a, 1))
+        var recursive = FilePaths.OptionalBoolean(a, 1);
+        if (recursive)
         {
-            throw FileErrors.Denied("a recursive deletion is not available.");
+            FileTrees.RequireExtended(p);
         }
 
         var path = FileGuard.Resolve(p, FilePaths.Text(a[0]), FileAccessKind.Write, touchesFileSystem: true);
@@ -154,6 +155,12 @@ internal static class FileWriting
         }
 
         c.Charge(1);
+        if (recursive && (attributes.Value & FileAttributes.Directory) != 0)
+        {
+            FileTrees.DeleteTree(c, p, path);
+            return XdmSequence.Empty;
+        }
+
         try
         {
             if ((attributes.Value & FileAttributes.Directory) != 0)
@@ -177,10 +184,6 @@ internal static class FileWriting
 
         return XdmSequence.Empty;
     }
-
-    /// <summary>The functions that this implementation does not offer: they are registered, so that a call is a clear refusal and not an unknown function.</summary>
-    internal static XdmSequence Deferred(XPathEvaluationContext c, XPathFileAccess p, ReadOnlySpan<XdmSequence> a) =>
-        throw FileErrors.Denied("this function is not available.");
 
     private static XdmSequence Text(
         XPathEvaluationContext context,
@@ -223,7 +226,7 @@ internal static class FileWriting
         }
     }
 
-    private static byte[] Octets(XPathFileAccess policy, in XdmSequence argument)
+    internal static byte[] Octets(XPathFileAccess policy, in XdmSequence argument)
     {
         _ = BinaryArguments.TryBinary(argument, out var value);
         return value.AsSpan().Length > policy.MaxWriteBytes
@@ -232,7 +235,7 @@ internal static class FileWriting
     }
 
     // The work budget and the totals of the context, charged before the file is opened. A spent total is not given back.
-    private static void Reserve(XPathEvaluationContext context, XPathFileAccess policy, GuardedPath target, int bytes)
+    internal static void Reserve(XPathEvaluationContext context, XPathFileAccess policy, GuardedPath target, int bytes)
     {
         context.Charge((bytes / 1024) + 1);
         var entries = FileGuard.Attributes(target.Full) is null ? 1 : 0;
@@ -245,7 +248,7 @@ internal static class FileWriting
     }
 
     // The checks that every write shares: a write root, no root directory, no directory, and an existing parent.
-    private static GuardedPath Target(XPathFileAccess policy, in XdmSequence argument)
+    internal static GuardedPath Target(XPathFileAccess policy, in XdmSequence argument)
     {
         var path = FileGuard.Resolve(policy, FilePaths.Text(argument), FileAccessKind.Write, touchesFileSystem: true);
         if (path.IsRoot)
@@ -271,7 +274,7 @@ internal static class FileWriting
         return path;
     }
 
-    private static long Size(GuardedPath target)
+    internal static long Size(GuardedPath target)
     {
         try
         {
@@ -283,7 +286,7 @@ internal static class FileWriting
         }
     }
 
-    private static void Store(
+    internal static void Store(
         XPathEvaluationContext context,
         XPathFileAccess policy,
         GuardedPath target,
@@ -325,7 +328,7 @@ internal static class FileWriting
     }
 
     // Nothing is truncated by the open itself: the file that the handle leads to is verified first.
-    private static void Open(XPathFileAccess policy, GuardedPath target, Action<FileStream> action)
+    internal static void Open(XPathFileAccess policy, GuardedPath target, Action<FileStream> action)
     {
         var root = policy.WriteRoots[XPathFileAccess.FindRoot(policy.WriteRoots, target.Full)];
         try

@@ -182,16 +182,17 @@ internal static class FilePaths
     // file:size($path, $recursive)
     internal static XdmSequence Size(XPathEvaluationContext c, XPathFileAccess p, ReadOnlySpan<XdmSequence> a)
     {
-        if (OptionalBoolean(a, 1))
+        var recursive = OptionalBoolean(a, 1);
+        if (recursive)
         {
-            throw FileErrors.Denied("a recursive size is not available.");
+            FileTrees.RequireExtended(p);
         }
 
         var path = FileGuard.Resolve(p, Text(a[0]), FileAccessKind.Read, touchesFileSystem: true);
         var attributes = FileGuard.Attributes(path.Full) ?? throw FileErrors.NotFound();
         if ((attributes & FileAttributes.Directory) != 0)
         {
-            return XdmSequence.Create(XdmItem.FromInteger(0));
+            return XdmSequence.Create(XdmItem.FromInteger(recursive ? FileTrees.TreeSize(c, p, path) : 0));
         }
 
         try
@@ -229,7 +230,8 @@ internal static class FilePaths
     {
         if (OptionalBoolean(a, 1))
         {
-            throw FileErrors.Denied("a recursive listing is not available.");
+            FileTrees.RequireExtended(p);
+            return FileTrees.ListTree(c, p, Text(a[0]), OptionalText(a, 2));
         }
 
         return Entries(c, p, Text(a[0]), OptionalText(a, 2), absolute: false);

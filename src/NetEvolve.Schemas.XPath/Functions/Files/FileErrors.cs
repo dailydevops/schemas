@@ -21,6 +21,7 @@ internal static class FileErrors
     private static readonly XPathErrorCode NoDirCode = new(Namespace, "no-dir");
     private static readonly XPathErrorCode OutOfRangeCode = new(Namespace, "out-of-range");
     private static readonly XPathErrorCode UnknownEncodingCode = new(Namespace, "unknown-encoding");
+    private static readonly XPathErrorCode CyclicCode = new(Namespace, "cyclic");
     private static readonly XPathErrorCode IsRelativeCode = new(Namespace, "is-relative");
 
     /// <summary>The host has not opted in, or the policy does not allow this access.</summary>
@@ -54,6 +55,9 @@ internal static class FileErrors
 
     /// <summary>The encoding is not supported.</summary>
     internal static XPathException UnknownEncoding() => Create(UnknownEncodingCode, "The encoding is not supported.");
+
+    /// <summary>A directory is copied or moved into itself or one of its descendants.</summary>
+    internal static XPathException Cyclic() => Create(CyclicCode, "The target is inside the source.");
 
     /// <summary>The base of <c>file:resolve-path</c> is relative.</summary>
     internal static XPathException IsRelative() => Create(IsRelativeCode, "The base directory is relative.");

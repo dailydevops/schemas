@@ -106,6 +106,19 @@ public sealed class XPathFileAccess
         MaxCreatedEntries = maxCreatedEntries;
     }
 
+    private XPathFileAccess(XPathFileAccess other, bool allowExtendedFunctions)
+    {
+        ReadRoots = other.ReadRoots;
+        WriteRoots = other.WriteRoots;
+        BaseDirectory = other.BaseDirectory;
+        MaxReadBytes = other.MaxReadBytes;
+        MaxWriteBytes = other.MaxWriteBytes;
+        MaxEntries = other.MaxEntries;
+        MaxTotalWriteBytes = other.MaxTotalWriteBytes;
+        MaxCreatedEntries = other.MaxCreatedEntries;
+        AllowExtendedFunctions = allowExtendedFunctions;
+    }
+
     /// <summary>Gets the canonical read roots.</summary>
     public IReadOnlyList<string> ReadRoots { get; }
 
@@ -129,6 +142,25 @@ public sealed class XPathFileAccess
 
     /// <summary>Gets the most files and directories that one evaluation context creates.</summary>
     public int MaxCreatedEntries { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the functions that go beyond reading, listing, and plain writes are available: <c>file:write</c> and <c>file:append</c>
+    /// (they serialize items), <c>file:copy</c>, <c>file:move</c>, <c>file:descendants</c>, <c>file:create-temp-file</c>, <c>file:create-temp-dir</c>,
+    /// <c>file:temp-dir</c>, <c>file:list-roots</c>, and the recursive forms of <c>file:size</c>, <c>file:list</c>, and <c>file:delete</c>.
+    /// <see langword="false"/> by default, also for a policy that has write roots, so a host that upgrades keeps the access that it granted.
+    /// </summary>
+    /// <remarks>
+    /// With the opt-in, an expression can delete a whole tree below a write root, move a tree, create files and directories with names of the library,
+    /// and walk a tree; every one of them stays inside the roots, never follows a link, and counts against <see cref="MaxEntries"/>,
+    /// <see cref="MaxWriteBytes"/>, <see cref="MaxTotalWriteBytes"/>, and <see cref="MaxCreatedEntries"/>. A function that reads needs a read root, a function
+    /// that changes needs a write root, and <c>file:move</c> needs both for its source. Set it with <see cref="WithExtendedFunctions"/>.
+    /// </remarks>
+    public bool AllowExtendedFunctions { get; }
+
+    /// <summary>Gets a policy with the same roots and limits and the given value of <see cref="AllowExtendedFunctions"/>; this policy is not changed.</summary>
+    /// <param name="allow"><see langword="true"/> to make the extended functions available.</param>
+    /// <returns>A new policy.</returns>
+    public XPathFileAccess WithExtendedFunctions(bool allow = true) => new(this, allow);
 
     internal static StringComparison Comparison { get; } =
         Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
