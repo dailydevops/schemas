@@ -27,6 +27,7 @@ public sealed class XPathEvaluationContext : IDisposable
     private IXPathTypedDocument? _typedDocument;
     private TypedDocumentAnnotationSource? _typedSource;
     private ValidatedTreeAnnotationSource? _validatedSource;
+    private CopiedAnnotationSource? _copiedSource;
 
     /// <summary>Initializes a new instance of the <see cref="XPathEvaluationContext"/> class.</summary>
     public XPathEvaluationContext()
@@ -161,9 +162,9 @@ public sealed class XPathEvaluationContext : IDisposable
     internal IXdmTypeAnnotationSource Annotations
     {
         get =>
-            Host.DocumentValidator is null
-                ? UnvalidatedAnnotations
-                : _validatedSource ??= new ValidatedTreeAnnotationSource(this);
+            CopiedAnnotationMap.IsActive
+                ? _copiedSource ??= new CopiedAnnotationSource(() => BaseAnnotations)
+                : BaseAnnotations;
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -171,6 +172,12 @@ public sealed class XPathEvaluationContext : IDisposable
             _annotations = value;
         }
     }
+
+    // The source without the annotations that copied nodes kept under the construction mode preserve.
+    private IXdmTypeAnnotationSource BaseAnnotations =>
+        Host.DocumentValidator is null
+            ? UnvalidatedAnnotations
+            : _validatedSource ??= new ValidatedTreeAnnotationSource(this);
 
     /// <summary>Gets the source of the nodes that no validated tree annotates.</summary>
     internal IXdmTypeAnnotationSource UnvalidatedAnnotations => _typedSource ?? _annotations;

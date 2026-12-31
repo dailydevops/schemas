@@ -48,6 +48,7 @@ internal sealed class XQueryConstructionSink : IDisposable
         internal bool HasContent;
         internal bool Inherit;
         internal XmlName Name;
+        internal CopiedAnnotationMap.Snapshot? Copied;
         internal int ScopeMark;
         internal int SavedFloor;
     }
@@ -59,7 +60,10 @@ internal sealed class XQueryConstructionSink : IDisposable
     private readonly List<Frame> _frames = [];
     private readonly List<(XmlSymbol Prefix, XmlSymbol Uri)> _scope = [];
     private readonly List<(XmlSymbol Prefix, XmlSymbol Uri)> _explicit = [];
-    private readonly List<(XmlName Name, string Value)> _attributes = [];
+    private readonly List<(XmlName Name, string Value, CopiedAnnotationMap.Snapshot? Copied)> _attributes = [];
+    private readonly List<(int Index, CopiedAnnotationMap.Snapshot Snapshot)> _copied = [];
+    private CopiedAnnotationMap.Snapshot? _pendingElement;
+    private CopiedAnnotationMap.Snapshot? _pendingAttribute;
     private readonly List<(XmlSymbol Prefix, XmlSymbol Uri)> _declared = [];
     private int _floor;
     private int _nodes;
@@ -402,6 +406,7 @@ internal sealed class XQueryConstructionSink : IDisposable
             case XmlNodeKind.Attribute:
                 // A copied attribute on its own has no element that carries the namespace bindings of its value along.
                 RejectNamespaceSensitive(node);
+                _pendingAttribute = SnapshotOf(node);
                 AddAttribute(MapName(node), ValueOf(node));
                 break;
             case XmlNodeKind.Namespace:
@@ -445,6 +450,11 @@ internal sealed class XQueryConstructionSink : IDisposable
         _completed = true;
         var tree = _builder.Complete();
         _builder.Dispose();
+        for (var i = 0; i < _copied.Count; i++)
+        {
+            CopiedAnnotationMap.Record(tree, _copied[i].Index, _copied[i].Snapshot);
+        }
+
         return new XmlNode(tree, 0);
     }
 
@@ -468,10 +478,12 @@ internal sealed class XQueryConstructionSink : IDisposable
                 Pending = true,
                 Inherit = inherit,
                 Name = name,
+                Copied = _pendingElement,
                 ScopeMark = _scope.Count,
                 SavedFloor = _floor,
             }
         );
+        _pendingElement = null;
         _explicit.Clear();
         _attributes.Clear();
         _lastAtomic = false;
@@ -505,6 +517,8 @@ internal sealed class XQueryConstructionSink : IDisposable
 
     private void AddAttribute(XmlName name, ReadOnlySpan<char> value)
     {
+        var copied = _pendingAttribute;
+        _pendingAttribute = null;
         if (_frames.Count == 0)
         {
             if (_rootDone || _rootStarted)
@@ -518,6 +532,11 @@ internal sealed class XQueryConstructionSink : IDisposable
             _rootStarted = true;
             _rootDone = true;
             WriteAttribute(name, value);
+            if (copied is { } kept)
+            {
+                _copied.Add((_builder.RowCount - 1, kept));
+            }
+
             return;
         }
 
@@ -548,7 +567,7 @@ internal sealed class XQueryConstructionSink : IDisposable
         }
 
         Charge();
-        _attributes.Add((name, value.ToString()));
+        _attributes.Add((name, value.ToString(), copied));
     }
 
     private void AddNamespaceNode(XmlNode node)
@@ -698,11 +717,16 @@ internal sealed class XQueryConstructionSink : IDisposable
         Fixup(name.Prefix, name.NamespaceUri, true);
         for (var i = 0; i < _attributes.Count; i++)
         {
-            var (attributeName, value) = _attributes[i];
-            _attributes[i] = (FixupAttribute(attributeName, frame.ScopeMark), value);
+            var (attributeName, value, copied) = _attributes[i];
+            _attributes[i] = (FixupAttribute(attributeName, frame.ScopeMark), value, copied);
         }
 
         _builder.StartElement(name, default, frame.Inherit);
+        if (frame.Copied is { } copiedElement)
+        {
+            _copied.Add((_builder.RowCount - 1, copiedElement));
+        }
+
         for (var i = 0; i < _declared.Count; i++)
         {
             _builder.NamespaceDeclaration(_declared[i].Prefix, _declared[i].Uri);
@@ -711,6 +735,10 @@ internal sealed class XQueryConstructionSink : IDisposable
         for (var i = 0; i < _attributes.Count; i++)
         {
             WriteAttribute(_attributes[i].Name, _attributes[i].Value.AsSpan());
+            if (_attributes[i].Copied is { } copiedAttribute)
+            {
+                _copied.Add((_builder.RowCount - 1, copiedAttribute));
+            }
         }
 
         _builder.EndAttributes();
@@ -973,6 +1001,7 @@ internal sealed class XQueryConstructionSink : IDisposable
         // Under no-inherit a descendant with namespaces of its own takes exactly those: it may lack some of its parent's,
         // because it was copied with no-inherit before. One that shares the namespaces of its parent has nothing to lose.
         var inherit = _frames.Count == 0 || _options.InheritNamespaces || (!isRoot && !declares);
+        _pendingElement = SnapshotOf(element);
         StartElementCore(MapName(element), inherit);
         if (declares)
         {
@@ -986,7 +1015,7 @@ internal sealed class XQueryConstructionSink : IDisposable
         for (var at = element.FirstAttribute; !at.IsEmpty; at = at.NextAttribute)
         {
             Charge();
-            _attributes.Add((MapName(at), ValueOf(at).ToString()));
+            _attributes.Add((MapName(at), ValueOf(at).ToString(), SnapshotOf(at)));
         }
     }
 
@@ -1017,6 +1046,19 @@ internal sealed class XQueryConstructionSink : IDisposable
                 );
             }
         }
+    }
+
+    // Construction mode preserve: a copy keeps the annotation of its source, read through the annotation source of the context so that the copy of a copy keeps it too.
+    private CopiedAnnotationMap.Snapshot? SnapshotOf(XmlNode node)
+    {
+        if (!_options.PreserveTypes || _context is null)
+        {
+            return null;
+        }
+
+        return CopiedAnnotationMap.TrySnapshot(_context.Annotations, new XPathNode(node), out var snapshot)
+            ? snapshot
+            : null;
     }
 
     private static bool OwnsNamespaces(XmlNode element) =>
