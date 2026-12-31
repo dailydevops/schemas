@@ -66,9 +66,26 @@ internal sealed class CopiedAnnotationMap
     }
 
     /// <summary>The annotation of one copied node.</summary>
-    /// <param name="Type">The type annotation.</param>
-    /// <param name="Values">The typed value, <see langword="null"/> when the source did not supply one.</param>
-    /// <param name="HasTypedValue">Whether the node has a typed value at all.</param>
-    /// <param name="Nilled">The <c>nilled</c> property.</param>
-    internal readonly record struct Snapshot(XdmTypeId Type, XdmSequence? Values, bool HasTypedValue, bool Nilled);
+    internal readonly struct Snapshot
+    {
+        internal Snapshot(XdmTypeId type, XdmSequence? values, bool hasTypedValue, bool nilled)
+        {
+            Type = type;
+            Values = values;
+            HasTypedValue = hasTypedValue;
+            Nilled = nilled;
+        }
+
+        /// <summary>Gets the type annotation.</summary>
+        internal XdmTypeId Type { get; }
+
+        /// <summary>Gets the typed value, <see langword="null"/> when the source did not supply one.</summary>
+        internal XdmSequence? Values { get; }
+
+        /// <summary>Gets a value indicating whether the node has a typed value at all.</summary>
+        internal bool HasTypedValue { get; }
+
+        /// <summary>Gets the <c>nilled</c> property.</summary>
+        internal bool Nilled { get; }
+    }
 }
