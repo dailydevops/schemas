@@ -132,6 +132,45 @@ public class ExactNumericComparisonTests
         await Assert.That(Run(expression, XPathVersion.V31)).IsEqualTo(expected);
 
     [Test]
+    [Arguments("sort((1.1e0, 1.1))[1] instance of xs:decimal", "boolean:True")]
+    [Arguments("sort((1.1e0, 1.1, 4.1, 4.1e0))[4] instance of xs:decimal", "boolean:True")]
+    [Arguments("sort((4.1, 4.1e0))[1] instance of xs:double", "boolean:True")]
+    [Arguments("sort-by((1.1e0, 1.1), {'key': fn{.}})[1] instance of xs:decimal", "boolean:True")]
+    [Arguments("highest((1.1e0, 1.1)) instance of xs:double", "boolean:True")]
+    [Arguments("lowest((1.1e0, 1.1)) instance of xs:decimal", "boolean:True")]
+    [Arguments("lowest((4.1e0, 4.1)) instance of xs:double", "boolean:True")]
+    public async Task SortFunctions_OrderByTheExactValues(string expression, string expected) =>
+        await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments(
+        "count(parse-xml('<r><a>9007199254740993</a></r>')/r/a[. = 9007199254740992])",
+        "integer:0",
+        XPathVersion.V40
+    )]
+    [Arguments(
+        "count(parse-xml('<r><a>9007199254740993</a></r>')/r/a[. > 9007199254740992])",
+        "integer:1",
+        XPathVersion.V40
+    )]
+    [Arguments("count(parse-xml('<r><a>0.1</a></r>')/r/a[. = 0.1])", "integer:1", XPathVersion.V40)]
+    [Arguments("count(parse-xml('<r><a>0.1</a></r>')/r/a[. = 0.1e0])", "integer:1", XPathVersion.V40)]
+    [Arguments("count(parse-xml('<r><a>0.1</a></r>')/r/a[0.1e0 = .])", "integer:1", XPathVersion.V40)]
+    [Arguments("count(parse-xml('<r><a>0.1</a></r>')/r/a[0.1 < 0.1e0])", "integer:1", XPathVersion.V40)]
+    [Arguments(
+        "count(parse-xml('<r><a>9007199254740993</a></r>')/r/a[. = 9007199254740992])",
+        "integer:1",
+        XPathVersion.V31
+    )]
+    [Arguments(
+        "count(parse-xml('<r><a>9007199254740993</a></r>')/r/a[. > 9007199254740992])",
+        "integer:0",
+        XPathVersion.V31
+    )]
+    public async Task PathPredicate_ComparesTheExactValues(string expression, string expected, XPathVersion version) =>
+        await Assert.That(Run(expression, version)).IsEqualTo(expected);
+
+    [Test]
     [Arguments("xs:hexBinary('41') eq xs:base64Binary('QQ==')", "boolean:True")]
     [Arguments("xs:base64Binary('QQ==') eq xs:hexBinary('41')", "boolean:True")]
     [Arguments("xs:hexBinary('41') ne xs:base64Binary('Qg==')", "boolean:True")]

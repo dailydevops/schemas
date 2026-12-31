@@ -97,6 +97,9 @@ internal sealed class GeneralComparisonNode : ExecutableNode
     /// <summary>Gets the right operand.</summary>
     public ExecutableNode Right => _right;
 
+    /// <summary>Gets a value indicating whether the comparison follows XPath 4.0, which compares numbers by their exact values.</summary>
+    internal bool ExactNumbers => _table.ExactNumbers;
+
     /// <summary>Gets the default collation for strings, <see langword="null"/> for the codepoint collation.</summary>
     public XPathCollation? Collation => _collation;
 
