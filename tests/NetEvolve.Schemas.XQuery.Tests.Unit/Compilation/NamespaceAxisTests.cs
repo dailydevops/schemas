@@ -4,6 +4,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
+using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
 
 public class NamespaceAxisTests
 {
@@ -48,4 +49,25 @@ public class NamespaceAxisTests
     [Test]
     public async Task Compile_XPathNamespaceAxis_StillCompiles() =>
         await Assert.That(XPathExpression.TryCompile("namespace::*", XPathStaticContext.Default).Success).IsTrue();
+
+    [Test]
+    [Arguments("for $n in <r xmlns:p=\"u\"/> return $n/namespace::p ! string()", "u")]
+    [Arguments("for $n in <r xmlns:p=\"u\"/> return count($n/namespace::p)", "1")]
+    [Arguments("for $n in <r xmlns:p=\"u\"/> return count($n/namespace::q)", "0")]
+    [Arguments("for $n in <r xmlns:p=\"u\"/> return count($n/namespace::*[. = 'u'])", "1")]
+    [Arguments("for $n in <r xmlns:p=\"u\"/> return count($n/namespace-node()[. = 'u'])", "1")]
+    public async Task Evaluate_NamespaceAxisUnderVersion40_SelectsTheNamespacesInScope(string query, string value) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((value, string.Empty));
+
+    [Test]
+    [Arguments(XQueryVersion.V10)]
+    [Arguments(XQueryVersion.V30)]
+    [Arguments(XQueryVersion.V31)]
+    public async Task Compile_NamespaceAxisBelowVersion40_IsStillTheStaticErrorXPST0003(XQueryVersion level)
+    {
+        var compiled = XQueryCompiler.TryCompile("<r xmlns:p=\"u\"/>/namespace::p", version: level);
+
+        await Assert.That(compiled.Success).IsFalse();
+        await Assert.That(compiled.Diagnostic.Code).IsEqualTo("XPST0003");
+    }
 }
