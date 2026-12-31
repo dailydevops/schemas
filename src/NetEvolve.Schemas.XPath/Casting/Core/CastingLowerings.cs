@@ -53,6 +53,17 @@ internal static class CastingLowerings
                     );
                 }
 
+                // XPath 4.0: xs:error has no value, so there is nothing to cast to.
+                if (ItemTypeMatcher.IsErrorName(node.Type.Name, context.StaticContext))
+                {
+                    return new ErrorCastNode(
+                        context.Lower(node.Operand),
+                        node.Type.AllowsEmpty,
+                        castable: false,
+                        node.Location
+                    );
+                }
+
                 if (CastTargetResolver.IsNumeric(node.Type, context.StaticContext))
                 {
                     return new CastNode(
@@ -89,6 +100,17 @@ internal static class CastingLowerings
                         node.Type.AllowsEmpty,
                         node.Location,
                         castable: true
+                    );
+                }
+
+                // XPath 4.0: xs:error has no value, so there is nothing to cast to.
+                if (ItemTypeMatcher.IsErrorName(node.Type.Name, context.StaticContext))
+                {
+                    return new ErrorCastNode(
+                        context.Lower(node.Operand),
+                        node.Type.AllowsEmpty,
+                        castable: true,
+                        node.Location
                     );
                 }
 
