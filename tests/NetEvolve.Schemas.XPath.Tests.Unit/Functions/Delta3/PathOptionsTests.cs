@@ -173,7 +173,7 @@ public class PathOptionsTests
     [Arguments(Doc + "path($d, map{'indexes': 1})", "XPTY0004")]
     [Arguments(Doc + "path($d, map{'origin': 1})", "XPTY0004")]
     [Arguments(Doc + "path($d, map{'origin': ($d, $d)})", "XPTY0004")]
-    [Arguments(Doc + "path($d, map{'origin': jtree([1])})", "XPTY0004")]
+    [Arguments(Doc + "path($d, map{'origin': jtree([1])})", "FOPA0001")]
     [Arguments(Doc + "path($d, map{'namespaces': 1})", "XPTY0004")]
     [Arguments(Doc + "path($d, map{'namespaces': map{'p': 1}})", "XPTY0004")]
     [Arguments(Doc + "path($d, map{'namespaces': map{1: 'urn:x'}})", "XPTY0004")]
@@ -181,9 +181,8 @@ public class PathOptionsTests
     // The options are checked even when there is no node.
     [Arguments(Doc + "path((), map{'unknown': 1})", "XPTY0004")]
     [Arguments(Doc + "path((), map{'lexical': 'yes'})", "XPTY0004")]
-    // The node of a call is a node, and a JNode is out of scope.
+    // The node of a call is a generic node.
     [Arguments("path(1, map{})", "XPTY0004")]
-    [Arguments("path(jtree([ 1 ])/*, map{})", "XPTY0004")]
     public async Task Path_WithBadArguments_RaisesTheError(
         string expression,
         string expected,

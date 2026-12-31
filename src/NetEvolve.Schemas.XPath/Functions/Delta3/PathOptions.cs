@@ -23,6 +23,7 @@ internal sealed class PathOptions
 
     private PathOptions(
         XPathNode origin,
+        XdmJNode? jnodeOrigin,
         bool hasOrigin,
         bool lexical,
         bool indexes,
@@ -31,6 +32,7 @@ internal sealed class PathOptions
     )
     {
         Origin = origin;
+        JNodeOrigin = jnodeOrigin;
         HasOrigin = hasOrigin;
         Lexical = lexical;
         Indexes = indexes;
@@ -39,10 +41,13 @@ internal sealed class PathOptions
     }
 
     /// <summary>Gets the options of a call without an option map.</summary>
-    internal static PathOptions Default { get; } = new(default, false, false, true, null, null);
+    internal static PathOptions Default { get; } = new(default, null, false, false, true, null, null);
 
-    /// <summary>Gets the node of the option <c>origin</c>.</summary>
+    /// <summary>Gets the node of the option <c>origin</c> when it is an XNode.</summary>
     internal XPathNode Origin { get; }
+
+    /// <summary>Gets the node of the option <c>origin</c> when it is a JNode.</summary>
+    internal XdmJNode? JNodeOrigin { get; }
 
     /// <summary>Gets a value indicating whether the option <c>origin</c> names a node.</summary>
     internal bool HasOrigin { get; }
@@ -70,6 +75,7 @@ internal sealed class PathOptions
         }
 
         var origin = default(XPathNode);
+        XdmJNode? jnodeOrigin = null;
         var hasOrigin = false;
         var lexical = false;
         var indexes = true;
@@ -91,7 +97,11 @@ internal sealed class PathOptions
             var value = entries[i].Value;
             if (string.Equals(key, "origin", StringComparison.Ordinal))
             {
-                if (value.Count > 1 || (value.Count == 1 && !value[0].TryGetNode(out origin)))
+                if (value.Count == 1 && value[0].TryGetJNode(out var jnode))
+                {
+                    jnodeOrigin = jnode.Node;
+                }
+                else if (value.Count > 1 || (value.Count == 1 && !value[0].TryGetNode(out origin)))
                 {
                     throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
                 }
@@ -116,7 +126,7 @@ internal sealed class PathOptions
             }
         }
 
-        return new PathOptions(origin, hasOrigin, lexical, indexes, prefixes, defaultNamespace);
+        return new PathOptions(origin, jnodeOrigin, hasOrigin, lexical, indexes, prefixes, defaultNamespace);
     }
 
     /// <summary>Writes the name of a function of the <c>fn</c> namespace the way a path names it: <c>fn:</c> for the option <c>lexical</c>, a prefix or none that the option <c>namespaces</c> maps, and else <c>Q{uri}</c> notation.</summary>
