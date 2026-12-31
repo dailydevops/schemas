@@ -107,4 +107,38 @@ public class SchemaImportOptInTests
     [Test]
     public async Task Validate_StaysXQST0075_EvenWithAResolver() =>
         await Assert.That(CodeOf("validate lax { <a/> }", new RecordingResolver(found: true))).IsEqualTo("XQST0075");
+
+    [Test]
+    public async Task ImportSchema_WithAPrefix_MakesThePrefixUsable() =>
+        await Assert
+            .That(CodeOf("import schema namespace p = \"urn:x\"; <p:a/>", new RecordingResolver(found: true)))
+            .IsEqualTo(string.Empty);
+
+    [Test]
+    public async Task ImportSchema_AsDefaultElementNamespace_MakesItTheDefault() =>
+        await Assert
+            .That(
+                CodeOf(
+                    "import schema default element namespace \"urn:x\"; declare default element namespace \"urn:y\"; 1",
+                    new RecordingResolver(found: true)
+                )
+            )
+            .IsEqualTo("XQST0066");
+
+    [Test]
+    public async Task ImportSchema_WithTheSamePrefixTwice_IsXQST0033() =>
+        await Assert
+            .That(
+                CodeOf(
+                    "import schema namespace p = \"urn:x\"; import schema namespace p = \"urn:y\"; 1",
+                    new RecordingResolver(found: true)
+                )
+            )
+            .IsEqualTo("XQST0033");
+
+    [Test]
+    public async Task ImportSchema_WithTheNoNamespaceDefault_ClearsTheDefaultElementNamespace() =>
+        await Assert
+            .That(CodeOf("import schema default element namespace \"\"; <a/>", new RecordingResolver(found: true)))
+            .IsEqualTo(string.Empty);
 }

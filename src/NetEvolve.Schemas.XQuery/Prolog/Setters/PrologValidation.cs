@@ -129,6 +129,15 @@ internal static class PrologValidation
                         );
                     }
 
+                    if (schema.IsDefaultElementNamespace && !defaults.Add(DefaultNamespaceKind.Element))
+                    {
+                        throw Failure(
+                            PrologErrorCodes.DuplicateDefaultNamespace,
+                            "The default element namespace is declared twice.",
+                            declaration
+                        );
+                    }
+
                     if (schema.Prefix is { } schemaPrefix && !prefixes.Add(schemaPrefix))
                     {
                         throw Failure(
