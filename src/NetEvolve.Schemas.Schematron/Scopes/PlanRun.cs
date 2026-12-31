@@ -433,7 +433,11 @@ internal sealed class PlanRun
             return null;
         }
 
-        if (ConstantValue.Satisfies(constant!, declared))
+        // XSLT 4.0 coerces a whole xs:decimal to xs:integer, which the type of a constant cannot tell: the run decides.
+        if (
+            ConstantValue.Satisfies(constant!, declared)
+            || (declared is "xs:integer" && constant is "xs:decimal" && QueryBindingNames.IsXslt4(_binding.Name))
+        )
         {
             return null;
         }
