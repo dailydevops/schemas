@@ -15,7 +15,6 @@ app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with a language, 
 app-spec-examples/fo-test-fn-contains-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-day-from-dateTime-004	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-day-from-dateTime-005	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-deep-equal-020	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -65,38 +64,7 @@ app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3507	Serve the test resour
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3507	Serve the test resources of the QT4 selection to the resolver.
 app-spec-examples/fo-test-fn-year-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-year-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-array-filter/array-filter-404	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-array-sort-by/array-sort-by-106	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-bin-bin/bin-bin13	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-bin/bin-bin14	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-from-octets/EXPath-binary-from-octets-003	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-from-octets/EXPath-binary-from-octets-004	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-from-octets/bin-from-octets4	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-from-octets/bin-from-octets5	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-hex/bin-hex15	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-hex/bin-hex16	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-octal/bin-octal12	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-octal/bin-octal13	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pack-double/EXPath-binary-pack-double-001	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pack-double/bin-pack-double15	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pack-float/bin-pack-float15	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pack-integer/EXPath-binary-pack-integer-001	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pack-integer/bin-pack-integer14	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pad-left/EXPath-binary-pad-left-003	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pad-left/EXPath-binary-pad-left-004	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pad-left/bin-pad-left5	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pad-right/EXPath-binary-pad-right-003	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pad-right/EXPath-binary-pad-right-004	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-pad-right/bin-pad-right5	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-unpack-double/EXPath-binary-unpack-double-001	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-unpack-double/bin-unpack-double18	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-unpack-float/EXPath-binary-unpack-float-001	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-unpack-float/bin-unpack-float18	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-unpack-integer/EXPath-binary-unpack-integer-001	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-unpack-integer/bin-unpack-integer16	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-unpack-unsigned-integer/EXPath-binary-unpack-unsigned-integer-001	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-unpack-unsigned-integer/bin-unpack-unsigned-integer20	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 file-append-binary/EXPath-file-appendBinary2-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
 file-append-binary/EXPath-file-appendBinary2-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
 file-append-binary/EXPath-file-appendBinary2-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
@@ -383,14 +351,11 @@ fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-002	#2736	Dates and date
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-003	#2736	Dates and dateTimes beyond the supported year range are accepted.
-fn-all-different/all-different-033	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-all-equal/all-equal-032	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-analyze-string/analyzeString-038	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-analyze-string/analyzeString-039	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-analyze-string/analyzeString-041	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 fn-analyze-string/analyzeString-044	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-analyze-string/analyzeString-045	#3539	Decide how the QT4 runner compares white space in assert-xml results.
-fn-build-dateTime/fn-build-dateTime-year-zero-from-map	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 fn-char/char-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-collation-available/collation-available-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation-key/collation-key-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -511,36 +476,13 @@ fn-day-from-dateTime/fn-day-from-dateTime-40-04	#3471	Accept xs:date, xs:time, a
 fn-day-from-dateTime/fn-day-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-day-from-dateTime/fn-day-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-day-from-dateTime/fn-day-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-deep-equal/deep-equal-40-function-items-002	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-012	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-021	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-032	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-043	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-047	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-064	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-066	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-067	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-069	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-072	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-077	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-083	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-085	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-087	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-109	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-114	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-115	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-119	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-120	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-122	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-functions-013	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-functions-016	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-normalize-unicode-006	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-distinct-values/distinct-values-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-distinct-values/distinct-values-405	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-distinct-values/fn-distinct-values-mixed-args-012a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-distinct-values/fn-distinct-values-mixed-args-013a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-doc-available/fn-doc-available-40-064	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc-available/fn-doc-available-40-065	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc-available/fn-doc-available-40-068	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
@@ -552,10 +494,6 @@ fn-doc/fn-doc-40-065	#3473	Apply the xsd-validation option of fn:doc and fn:doc-
 fn-doc/fn-doc-40-066	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc/fn-doc-40-067	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-drop-while/drop-while-014	#3536	The case exceeds an engine limit that is intentional.
-fn-duplicate-values/duplicate-values-407	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-duplicate-values/fn-duplicate-values-1a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-duplicate-values/fn-duplicate-values-mixed-args-012	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-duplicate-values/fn-duplicate-values-mixed-args-013	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-ends-with-subsequence/ends-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with-subsequence/ends-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with/fn-ends-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -655,7 +593,6 @@ fn-html-doc/html-doc-006	#3507	Serve the test resources of the QT4 selection to 
 fn-html-doc/html-doc-007	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-html-doc/html-doc-008	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-html-doc/html-doc-010	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-index-where/index-where-110	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-innermost/fn-innermost-008	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-innermost/fn-innermost-010	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-innermost/fn-innermost-017	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
@@ -742,12 +679,6 @@ fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3511	QT4 cases that expect 
 fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-normalize-unicode/fn-normalize-unicode-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-unicode/fn-normalize-unicode2args-5a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-number/fn-numberdec1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-number/fn-numberintg1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-number/fn-numberlng1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-number/fn-numbernint1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-number/fn-numbernni1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-number/fn-numberpint1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-outermost/fn-outermost-008	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-outermost/fn-outermost-010	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-outermost/fn-outermost-017	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
@@ -989,16 +920,16 @@ fn-substring/substring-40-005	#3350	The declared signature, argument types, or a
 fn-substring/substring-40-017	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-020	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-023	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-system-properties/fn-system-properties-0022	#3510	Report the supported capabilities in fn:system-properties.
+fn-system-properties/fn-system-properties-0021	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-schema-aware	#3510	Report the supported capabilities in fn:system-properties.
-fn-system-properties/fn-system-properties-supports-binary-library	#3510	Report the supported capabilities in fn:system-properties.
+fn-system-properties/fn-system-properties-schema-aware-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-system-properties/fn-system-properties-supports-binary-library-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dtd-validation	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-file-library	#3550	Give the QT4 runner a file access policy for the expath-file cases.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-supports-xinclude	#3510	Report the supported capabilities in fn:system-properties.
+fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
@@ -1083,7 +1014,6 @@ fn-update/fn-update-map-033	#3454	fn:json-doc ignores the static base URI, so a 
 fn-update/fn-update-map-034	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-update/fn-update-map-035	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
-fn-year-from-date/fn-year-from-date-20	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 fn-year-from-dateTime/fn-year-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-year-from-dateTime/fn-year-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-year-from-dateTime/fn-year-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
@@ -1132,22 +1062,8 @@ op-QName-equal/K-QNameEQ-10a	#3466	Order xs:QName, Gregorian, and duration value
 op-QName-equal/K-QNameEQ-7a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-QName-equal/K-QNameEQ-8a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-QName-equal/K-QNameEQ-9a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-base64Binary-equal/base64BinaryEqual-40-01	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-02	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-03	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-04	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-05	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-equal/base64BinaryEqual-40-08	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-01	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-02	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-03	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-04	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-01	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-02	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-03	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-04	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-05	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-concat/op-concat-24	#3543	Accept sequences of atomic items as operands of the || operator.
 op-concat/op-concat-25	#3543	Accept sequences of atomic items as operands of the || operator.
 op-concat/op-concat-26	#3543	Accept sequences of atomic items as operands of the || operator.
@@ -1188,7 +1104,6 @@ op-duration-equal/K-DurationEQ-57a	#3466	Order xs:QName, Gregorian, and duration
 op-duration-equal/K-DurationEQ-58a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-duration-equal/K-DurationEQ-59a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-duration-equal/K-DurationEQ-60a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-hexBinary-equal/K-HexBinaryEQ-9	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-multiply-dayTimeDuration/multiply-duration-403	#3475	Multiply and divide xs:duration values by a number.
 op-multiply-dayTimeDuration/multiply-duration-404	#3475	Multiply and divide xs:duration values by a number.
 op-multiply-dayTimeDuration/multiply-duration-405	#3475	Multiply and divide xs:duration values by a number.
@@ -1228,8 +1143,6 @@ prod-AxisStep/Axes116	#3494	Return the in-scope namespace nodes of the namespace
 prod-AxisStep/Axes118	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 prod-AxisStep/Axes120	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 prod-AxisStep/Axes122	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-prod-ButWithExpr/butWith-008	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
-prod-ButWithExpr/butWith-907	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-CastExpr.composite/cast-array-001	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-003	#3469	Cast and castable as array, map, and record target types.
@@ -1264,12 +1177,6 @@ prod-CastExpr.derived/cbcl-cast-date-001	#2736	Dates and dateTimes beyond the su
 prod-CastExpr.derived/cbcl-cast-date-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastExpr.derived/cbcl-cast-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastExpr.derived/cbcl-cast-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
-prod-CastExpr.derived/cbcl-cast-gYear-002a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYear-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYear-003b	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYearMonth-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYearMonth-004	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYearMonth-004a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 prod-CastExpr/K2-SeqExprCast-210a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastExpr/K2-SeqExprCast-422a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastExpr/K2-SeqExprCast-423a	#3419	The lexical check of xs:anyURI is not applied in casts.
@@ -1303,14 +1210,6 @@ prod-CastableExpr/cbcl-castable-date-001	#2736	Dates and dateTimes beyond the su
 prod-CastableExpr/cbcl-castable-date-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
-prod-CastableExpr/cbcl-castable-gYear-002	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYear-002a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYear-003	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYear-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYearMonth-003	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYearMonth-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYearMonth-004	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYearMonth-004a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-109	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -1363,15 +1262,12 @@ prod-EQName/eqname-042	#3499	Accept all QName literal and EQName forms of XPath 
 prod-EQName/eqname-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-EQName/eqname-914	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-ForClause.map/for-map-key-014	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-022	#3517	Raise XQST0089 for a positional variable with the name of the binding variable.
 prod-ForClause.map/for-map-key-023	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.map/for-map-key-024	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.map/for-map-key-025	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-value-010	#3517	Raise XQST0089 for a positional variable with the name of the binding variable.
 prod-ForClause.map/for-map-key-value-011	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.map/for-map-key-value-012	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.map/for-map-value-014	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-value-022	#3517	Raise XQST0089 for a positional variable with the name of the binding variable.
 prod-ForClause.map/for-map-value-023	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.map/for-map-value-024	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
@@ -1382,19 +1278,11 @@ prod-ForClause.member/for-member-058	#3479	Iterate sequences of arrays and maps 
 prod-ForClause.member/for-member-059	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-060	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-062	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause/ForExpr024	#3517	Raise XQST0089 for a positional variable with the name of the binding variable.
-prod-ForClause/ForExpr031	#3517	Raise XQST0089 for a positional variable with the name of the binding variable.
 prod-ForClause/ForExprType046a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ForClause/K2-ForExprWith-2	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-410	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-411	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-GeneralComp.eq/GenCompEq-28	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/GenCompEq-33	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/GenCompEq-34	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/general-comp-numeric-eq-001	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/general-comp-numeric-eq-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/general-comp-numeric-eq-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.gt/general-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GeneralComp.gt/general-comp-QName-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GeneralComp.gt/general-comp-duration-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
@@ -1417,12 +1305,7 @@ prod-GeneralComp.gt/general-comp-gYMD-022	#3466	Order xs:QName, Gregorian, and d
 prod-GeneralComp.gt/general-comp-gYMD-023	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GeneralComp.gt/general-comp-gYMD-024	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GeneralComp.gt/general-comp-gYMD-025	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-numeric-gt-001	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.gt/general-comp-numeric-gt-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.gt/general-comp-numeric-gt-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-LetClause/let-map-016	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
@@ -1431,31 +1314,20 @@ prod-Lookup/Lookup-019a	#3488	Accept decimal keys with an integer value in the l
 prod-Lookup/Lookup-030	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-118a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-119a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-MapConstructor/MapConstructor-010a	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-011a	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-025a	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-450	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-451	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-452	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-453	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-454	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-456	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-500	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-501	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-502	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-503	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-504	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-505	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-506	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-510	#3551	Complete the JNode cases that remain after the data model.
 prod-MapConstructor/MapConstructor-511	#3551	Complete the JNode cases that remain after the data model.
-prod-MapConstructor/MapConstructor-512	#3551	Complete the JNode cases that remain after the data model.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-MethodCall/method-902	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-910	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
-prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -1499,11 +1371,6 @@ prod-ValueComp/value-comp-gYMD-022	#3466	Order xs:QName, Gregorian, and duration
 prod-ValueComp/value-comp-gYMD-023	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-ValueComp/value-comp-gYMD-024	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-ValueComp/value-comp-gYMD-025	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-numeric-001	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-ValueComp/value-comp-numeric-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-ValueComp/value-comp-numeric-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-ValueComp/value-comp-numeric-004	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-ValueComp/value-comp-numeric-005	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 xs-anyURI/xs-anyURI-402	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-404	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-406	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.

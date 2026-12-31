@@ -309,8 +309,10 @@ public class LabeledRecordTypeTests
         await Assert.That(LabeledRecordFixture.Code(expression)).IsEqualTo(code);
 
     [Test]
-    public async Task ButWith_PlainMap_StaysAPlainMap() =>
-        await Assert.That(LabeledRecordFixture.LabelOf("map{'a': 1} but with map{'b': 2}")).IsNull();
+    [Arguments("map{'a': 1} but with map{'b': 2}")]
+    [Arguments("map{'a': 2, 'b': 3} but with map{'a': 1}")]
+    public async Task ButWith_PlainMap_IsATypeError(string expression) =>
+        await Assert.That(LabeledRecordFixture.Code(expression)).IsEqualTo("XPTY0004");
 
     [Test]
     [Arguments("map:put(map{'name': 'Ada'} coerce as t:person, 'age', 1)")]

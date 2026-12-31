@@ -123,7 +123,7 @@ internal static class BinaryArguments
     /// <param name="argument">The argument; empty gives <paramref name="fallback"/>.</param>
     /// <param name="fallback">The default.</param>
     /// <returns>The octet.</returns>
-    /// <exception cref="XPathException">The value is outside 0 to 255 (XPTY0004).</exception>
+    /// <exception cref="XPathException">The value is outside 0 to 255 (bin:octet-out-of-range).</exception>
     internal static byte Octet(in XdmSequence argument, byte fallback)
     {
         if (argument.IsEmpty)
@@ -134,7 +134,7 @@ internal static class BinaryArguments
         var value = Int(argument);
         if (value < 0 || value > byte.MaxValue)
         {
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            throw BinaryErrors.OctetOutOfRange();
         }
 
         return (byte)value;
@@ -143,7 +143,7 @@ internal static class BinaryArguments
     /// <summary>Reads the <c>$order</c> argument.</summary>
     /// <param name="argument">The argument; empty gives most significant first.</param>
     /// <returns><see langword="true"/> for the least significant octet first.</returns>
-    /// <exception cref="XPathException">The value is not in the enumeration (XPTY0004).</exception>
+    /// <exception cref="XPathException">The value is not in the enumeration (bin:unknown-significance-order).</exception>
     internal static bool LittleEndian(in XdmSequence argument)
     {
         if (argument.IsEmpty)
@@ -163,7 +163,7 @@ internal static class BinaryArguments
             case "BE":
                 return false;
             default:
-                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                throw BinaryErrors.UnknownOrder();
         }
     }
 

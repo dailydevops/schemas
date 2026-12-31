@@ -1,2 +1,0 @@
-bin-unpack-float/EXPath-binary-unpack-float-001
-bin-unpack-float/bin-unpack-float18

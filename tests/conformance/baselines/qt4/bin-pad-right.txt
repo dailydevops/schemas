@@ -1,3 +1,0 @@
-bin-pad-right/EXPath-binary-pad-right-003
-bin-pad-right/EXPath-binary-pad-right-004
-bin-pad-right/bin-pad-right5
