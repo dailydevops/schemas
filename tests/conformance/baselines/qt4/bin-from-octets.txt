@@ -1,4 +1,0 @@
-bin-from-octets/EXPath-binary-from-octets-003
-bin-from-octets/EXPath-binary-from-octets-004
-bin-from-octets/bin-from-octets4
-bin-from-octets/bin-from-octets5
