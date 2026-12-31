@@ -16,11 +16,6 @@ app-spec-examples/fo-test-fn-ends-with-005	#2584	A Unicode Collation Algorithm c
 app-spec-examples/fo-test-fn-ends-with-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-ends-with-008	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-format-number-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-008	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-009	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-010	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-id-001	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-id-002	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-idref-001	#3521	import schema and validate are not implemented.
@@ -123,38 +118,8 @@ fn-ends-with/fn-ends-with-33	#2584	A Unicode Collation Algorithm collation optio
 fn-format-dateTime/format-dateTime-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-dateTime/format-dateTime-025b	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-format-dateTime/format-dateTime-025d	#3535	Time zone names of the [ZN] picture are not implemented.
-fn-format-number/cbcl-fn-format-number-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-005	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat09	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat107	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat11	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat12	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/numberformat121	#3536	The case exceeds an engine limit by design of the case.
 fn-format-number/numberformat122	#3536	The case exceeds an engine limit by design of the case.
-fn-format-number/numberformat123	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat13	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat14	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat16	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat18	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat19	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat20	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat26	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat27	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat30	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat32	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat34	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat40	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat64	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat70	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat71	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat81	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat82	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat83	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat87	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat905err	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025b	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are not implemented.

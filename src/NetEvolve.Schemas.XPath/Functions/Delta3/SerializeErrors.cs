@@ -38,6 +38,9 @@ internal static class SerializeErrors
     /// <summary>The input of the csv method is not a CSV structure or a field cannot be cast to a string.</summary>
     internal static readonly XPathErrorCode SERE0025 = new("SERE0025");
 
+    /// <summary>Prefixes cannot be undeclared in version 1.0.</summary>
+    internal static readonly XPathErrorCode SEPM0010 = new("SEPM0010");
+
     /// <summary>A serialization parameter is invalid.</summary>
     internal static readonly XPathErrorCode SEPM0016 = new("SEPM0016");
 
@@ -109,6 +112,11 @@ internal static class SerializeErrors
     /// <summary>Builds the exception for <see cref="SEPM0016"/>.</summary>
     /// <returns>The exception to throw.</returns>
     internal static XPathException InvalidParameter() => Create(SEPM0016, "A serialization parameter is invalid.");
+
+    /// <summary>Builds the exception for <see cref="SEPM0010"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException UndeclarePrefixesNeedsXml11() =>
+        Create(SEPM0010, "The parameter undeclare-prefixes needs version 1.1 of the xml or xhtml method.");
 
     private static XPathException Create(XPathErrorCode code, string message) =>
         new(new XPathDiagnostic(code, XPathErrorKind.Function, message, -1, 0));

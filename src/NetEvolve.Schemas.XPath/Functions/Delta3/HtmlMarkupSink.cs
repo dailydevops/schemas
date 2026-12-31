@@ -14,6 +14,7 @@ using NetEvolve.Schemas.XPath.Limits;
 /// drops a <c>meta</c> child of <c>head</c> that declares a content type itself; <c>escape-uri-attributes</c> percent-encodes
 /// the characters beyond printable ASCII in the attributes that hold a URI (as <c>fn:escape-html-uri</c> does). The elements are
 /// those in no namespace or in the XHTML namespace for the html method, and those in the XHTML namespace for the xhtml method.
+/// The character map masks text and attribute values, except an attribute that is URI escaped (Serialization 3.1, 11).
 /// </summary>
 internal sealed class HtmlMarkupSink : IXmlSink
 {
@@ -147,7 +148,7 @@ internal sealed class HtmlMarkupSink : IXmlSink
             return;
         }
 
-        _inner.Attribute(name, value);
+        _inner.Attribute(name, Mapped(value));
     }
 
     /// <inheritdoc />
@@ -198,7 +199,7 @@ internal sealed class HtmlMarkupSink : IXmlSink
     {
         if (_dropped == 0)
         {
-            _inner.Text(text, kind);
+            _inner.Text(Mapped(text), kind);
         }
     }
 
@@ -225,6 +226,9 @@ internal sealed class HtmlMarkupSink : IXmlSink
 
     /// <inheritdoc />
     public override string ToString() => _inner.ToString()!;
+
+    private ReadOnlySpan<char> Mapped(ReadOnlySpan<char> value) =>
+        _parameters.CharacterMap is { } map ? map.Mask(value.ToString()).AsSpan() : value;
 
     private bool IsHtml(XmlName name)
     {
@@ -295,7 +299,7 @@ internal sealed class HtmlMarkupSink : IXmlSink
 
         foreach (var (name, value) in _bufferedAttributes)
         {
-            _inner.Attribute(name, value.AsSpan());
+            _inner.Attribute(name, Mapped(value.AsSpan()));
         }
 
         _inner.EndAttributes();
