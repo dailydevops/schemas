@@ -124,7 +124,7 @@ public sealed class XPathStaticContext
     /// </summary>
     internal bool AnyElementNamespace { get; }
 
-    // XQuery only: an unknown type name in element(N, T) or attribute(N, T) is XPST0008 instead of XPST0051.
+    // XQuery only: an unknown type name in element(N, T) or attribute(N, T) is XPST0008 instead of XPST0051, and, in XQuery 3.0 and 3.1, a cast target that is no simple type in scope is XQST0052 and xs:anySimpleType is XPST0080.
     internal bool UndeclaredNodeTypeNames { get; }
 
     /// <summary>Gets the deepest nesting the compiler accepts; the parser rejects a deeper expression with XPST0003, and, when it was set, the lowering and the evaluation recurse under the same bound.</summary>

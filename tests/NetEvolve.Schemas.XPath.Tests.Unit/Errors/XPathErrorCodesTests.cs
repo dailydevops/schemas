@@ -74,6 +74,7 @@ public class XPathErrorCodesTests
     private static readonly string[] XPath30Codes =
     [
         "XQST0039",
+        "XQST0052",
         "XQST0070",
         "FOTY0013",
         "FOTY0014",
