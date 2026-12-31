@@ -50,8 +50,6 @@ app-spec-examples/fo-test-fn-format-number-012	#3453	The QT3 XQuery runner does 
 app-spec-examples/fo-test-fn-format-number-013	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-format-number-014	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-format-number-015	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-function-annotations-002	#3580	Annotations of functions and function items are rejected or not returned.
-app-spec-examples/fo-test-fn-function-annotations-003	#3580	Annotations of functions and function items are rejected or not returned.
 app-spec-examples/fo-test-fn-function-name-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-has-children-008	#3551	Complete the JNode cases that remain after the data model.
 app-spec-examples/fo-test-fn-has-children-009	#3551	Complete the JNode cases that remain after the data model.
@@ -491,17 +489,6 @@ fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are no
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-011	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-function-annotations/fn-function-annotations-017	#3580	Annotations of functions and function items are rejected or not returned.
-fn-function-annotations/fn-function-annotations-018	#3580	Annotations of functions and function items are rejected or not returned.
-fn-function-annotations/fn-function-annotations-019	#3580	Annotations of functions and function items are rejected or not returned.
-fn-function-annotations/fn-function-annotations-020	#3580	Annotations of functions and function items are rejected or not returned.
-fn-function-annotations/fn-function-annotations-021	#3580	Annotations of functions and function items are rejected or not returned.
-fn-function-annotations/fn-function-annotations-022	#3580	Annotations of functions and function items are rejected or not returned.
-fn-function-annotations/fn-function-annotations-023	#3580	Annotations of functions and function items are rejected or not returned.
-fn-function-annotations/fn-function-annotations-024	#3580	Annotations of functions and function items are rejected or not returned.
-fn-function-annotations/fn-function-annotations-025	#3580	Annotations of functions and function items are rejected or not returned.
-fn-function-annotations/fn-function-annotations-026	#3580	Annotations of functions and function items are rejected or not returned.
-fn-function-annotations/fn-function-annotations-027	#3580	Annotations of functions and function items are rejected or not returned.
 fn-function-lookup/fn-function-lookup-530a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-function-lookup/fn-function-lookup-764	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-function-lookup/fn-function-lookup-766a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -1475,8 +1462,6 @@ misc-BuiltInKeywords/Keywords-fn-regex-1	#3500	Label the maps that built-in func
 misc-BuiltInKeywords/Keywords-fn-scan-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-sort-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-CombinedErrorCodes/XPTY0019-XPTY0020a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
-misc-CombinedErrorCodes/XQST0045-1a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-misc-CombinedErrorCodes/XQST0060a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 misc-HigherOrderFunctions/hof-919a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 misc-HigherOrderFunctions/xqhof11a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 misc-HigherOrderFunctions/xqhof12a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
@@ -3230,7 +3215,6 @@ misc-Namespaces/namespaces-124	#3494	Return the in-scope namespace nodes of the 
 misc-Namespaces/namespaces-125	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-147	#3589	Namespace nodes of a constructed or copied element give another result.
 misc-Namespaces/namespaces-165	#3495	Support the ##any default element namespace.
-misc-Namespaces/namespaces-193	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 misc-Namespaces/namespaces-194	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 misc-Subtyping/subtyping-001	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-002	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
@@ -3293,9 +3277,6 @@ misc-Subtyping/subtyping-114	#3575	The QT4 XQuery 4.0 run does not serve the mod
 misc-Subtyping/subtyping-115	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-116	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-117	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-130	#3582	A named record type declaration gives another result or error.
-misc-Subtyping/subtyping-132	#3582	A named record type declaration gives another result or error.
-misc-Subtyping/subtyping-133	#3582	A named record type declaration gives another result or error.
 misc-Subtyping/subtyping-150	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-151	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-152	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
@@ -3445,36 +3426,6 @@ op-multiply-dayTimeDuration/multiply-duration-406	#3475	Multiply and divide xs:d
 op-multiply-dayTimeDuration/multiply-duration-407	#3475	Multiply and divide xs:duration values by a number.
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-prod-Annotation/annotation-40-01	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-02	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-03	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-04	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-06	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-07	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-11	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-12	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-17	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-18	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-19	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-40-20	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-01	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-02	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-03	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-04	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-05	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-07	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-08	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-09	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-10	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-11	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-21	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-23	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-24	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-25	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-27	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-28	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-30	#3580	Annotations of functions and function items are rejected or not returned.
-prod-Annotation/annotation-assertion-40-31	#3580	Annotations of functions and function items are rejected or not returned.
 prod-ArrowExpr/ArrowExpr-428	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-AxisStep.J/JAxes-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 prod-AxisStep.J/JAxes-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -3509,7 +3460,6 @@ prod-AxisStep/K2-Axes-38a	#3610	An axis step over an atomic context item raises 
 prod-AxisStep/K2-Axes-39a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
 prod-AxisStep/K2-Axes-40a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
 prod-AxisStep/K2-Axes-41a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
-prod-AxisStep/K2-Axes-99a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-AxisStep/axis-err-1a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
 prod-ButWithExpr/butWith-008	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-ButWithExpr/butWith-907	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
@@ -3611,12 +3561,6 @@ prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a
 prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-058	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-CopyNamespacesDecl/copy-namespaces-decl-040	#3589	Namespace nodes of a constructed or copied element give another result.
-prod-DefaultNamespaceDecl/default-namespace-40-06	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-DefaultNamespaceDecl/default-namespace-40-07	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-DefaultNamespaceDecl/default-namespace-40-08	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-DefaultNamespaceDecl/default-namespace-40-09	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-DefaultNamespaceDecl/default-namespace-40-10	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-DefaultNamespaceDecl/default-namespace-40-14	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-DefaultNamespaceDecl/default-namespace-40-15	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default-namespace-40-16	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default-namespace-40-17	#3495	Support the ##any default element namespace.
@@ -3709,31 +3653,15 @@ prod-FunctionCall/function-call-promotion-408	#3468	Apply the XPath 4.0 coercion
 prod-FunctionCall/function-call-promotion-409	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-410	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-411	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionDecl/function-decl-40-025	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-decl-40-026	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-decl-40-027	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-FunctionDecl/function-decl-40-028	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-prod-FunctionDecl/function-decl-40-029	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-decl-40-030	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-decl-40-031	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-decl-40-032	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-decl-40-033	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-decl-40-034	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-decl-40-035	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-decl-40-036	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-FunctionDecl/function-decl-40-037	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionDecl/function-decl-40-038	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-decl-40-039	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-FunctionDecl/function-decl-40-908	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-40-913	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionDecl/function-decl-40-914	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-FunctionDecl/function-decl-40-920	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-40-921	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-40-922	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-40-923	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-reserved-function-names-010a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionDecl/function-declaration-023a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-FunctionDecl/function-declaration-025a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-GeneralComp.eq/GenCompEq-28	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/GenCompEq-33	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/GenCompEq-34	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -3768,14 +3696,6 @@ prod-GeneralComp.gt/general-comp-numeric-gt-003	#3465	Compare xs:decimal, xs:flo
 prod-GroupByClause/group-022a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-GroupByClause/group-025	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-GroupByClause/group-026	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-InlineFunctionExpr.focus/focus-function-017	#3580	Annotations of functions and function items are rejected or not returned.
-prod-InlineFunctionExpr.focus/focus-function-018	#3580	Annotations of functions and function items are rejected or not returned.
-prod-InlineFunctionExpr.focus/focus-function-019a	#3580	Annotations of functions and function items are rejected or not returned.
-prod-InlineFunctionExpr/inline-fn-017a	#3580	Annotations of functions and function items are rejected or not returned.
-prod-InlineFunctionExpr/inline-fn-018a	#3580	Annotations of functions and function items are rejected or not returned.
-prod-InlineFunctionExpr/inline-fn-019a	#3580	Annotations of functions and function items are rejected or not returned.
-prod-InlineFunctionExpr/inline-fn-053	#3580	Annotations of functions and function items are rejected or not returned.
-prod-InlineFunctionExpr/inline-fn-054	#3580	Annotations of functions and function items are rejected or not returned.
 prod-ItemTypeDecl/itemTypeDecl-003	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-004	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-013	#3583	A named item type declaration gives another result or error.
@@ -3784,9 +3704,7 @@ prod-ItemTypeDecl/itemTypeDecl-015	#3583	A named item type declaration gives ano
 prod-ItemTypeDecl/itemTypeDecl-020	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-024	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-025	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-045	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-057	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-075	#3582	A named record type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-081	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-090	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-091	#3583	A named item type declaration gives another result or error.
@@ -3832,35 +3750,10 @@ prod-ModuleImport/modules-46	#3591	A declaration outside the target namespace of
 prod-ModuleImport/modules-47	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-48	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-49	#3591	A declaration outside the target namespace of a library module raises XQST0048.
-prod-NamedRecordTypeDecl/recordTypeDecl-018	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-021	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-022	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-030	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-035	#3582	A named record type declaration gives another result or error.
 prod-NamedRecordTypeDecl/recordTypeDecl-036	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-039	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-040	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-044	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-094	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-097	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-098	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-099	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-100	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-102	#3582	A named record type declaration gives another result or error.
 prod-NamedRecordTypeDecl/recordTypeDecl-120	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-NamedRecordTypeDecl/recordTypeDecl-126	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-133	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-165	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-166	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-172	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-184	#3582	A named record type declaration gives another result or error.
-prod-NamedRecordTypeDecl/recordTypeDecl-225	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-NamedRecordTypeDecl/recordTypeDecl-226	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-NamedRecordTypeDecl/recordTypeDecl-232	#3582	A named record type declaration gives another result or error.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
-prod-NamespaceDecl/namespaceDecl-31	#3581	A predeclared prefix of XQuery 4.0 is not bound.
-prod-NamespaceDecl/namespaceDecl-35	#3581	A predeclared prefix of XQuery 4.0 is not bound.
-prod-OptionDecl.serialization/Serialization-038	#3581	A predeclared prefix of XQuery 4.0 is not bound.
 prod-OrderByClause/orderBy69	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-013	#3551	Complete the JNode cases that remain after the data model.
@@ -3925,14 +3818,6 @@ prod-ValueComp/value-comp-numeric-002	#3465	Compare xs:decimal, xs:float, and xs
 prod-ValueComp/value-comp-numeric-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-ValueComp/value-comp-numeric-004	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-ValueComp/value-comp-numeric-005	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-VarDecl.external/K2-ExternalVariablesWith-12a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDecl.external/K2-ExternalVariablesWith-13a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDecl.external/K2-ExternalVariablesWith-14a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDecl.external/K2-ExternalVariablesWith-15a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDecl.external/K2-ExternalVariablesWith-16a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDecl.external/K2-ExternalVariablesWith-17a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDecl.external/K2-ExternalVariablesWith-18a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDecl.external/K2-ExternalVariablesWith-19a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-VarDecl/K-InternalVariablesWith-15c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17d	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
@@ -3940,12 +3825,6 @@ prod-VarDecl/K-InternalVariablesWith-50	#3592	A variable declaration that refers
 prod-VarDecl/K-InternalVariablesWith-51	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-52	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/vardeclerr-3a	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
-prod-VarDecl/vardeclwithtype-23	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDecl/vardeclwithtype-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDecl/vardeclwithtype-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDefaultValue/extvardef-028	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDefaultValue/extvardef-030	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-VarDefaultValue/extvardef-032	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-QName/xs-QName-005	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 xs-anyURI/xs-anyURI-402	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-anyURI/xs-anyURI-403	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
