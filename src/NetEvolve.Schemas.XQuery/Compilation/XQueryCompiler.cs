@@ -32,6 +32,7 @@ internal static class XQueryCompiler
     /// <param name="dynamicResolver">
     /// The resolver that <c>fn:load-xquery-module</c> may use at run time, <see langword="null"/> to deny the function; the limits are those of <paramref name="options"/>.
     /// </param>
+    /// <param name="schemaResolver">The resolver of <c>import schema</c>; <see langword="null"/>, the default, keeps the declaration the static error XQST0009.</param>
     /// <returns>The program, or the diagnostic.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
     public static XQueryProgramCompileResult TryCompile(
@@ -40,13 +41,23 @@ internal static class XQueryCompiler
         IXQueryModuleResolver? resolver = null,
         XQueryModuleOptions? options = null,
         XQueryVersion version = XQueryVersion.V10,
-        Api.IXQueryModuleResolver? dynamicResolver = null
+        Api.IXQueryModuleResolver? dynamicResolver = null,
+        Api.BoundSchemaResolver? schemaResolver = null
     )
     {
         ArgumentNullException.ThrowIfNull(query);
 
         context = LanguageLevel.Apply(context ?? XPathStaticContext.Default, version);
-        if (!XQueryParser.TryParse(query, out var module, out var diagnostic, context.MaxRecursionDepth, context))
+        if (
+            !XQueryParser.TryParse(
+                query,
+                out var module,
+                out var diagnostic,
+                context.MaxRecursionDepth,
+                context,
+                schemaResolver
+            )
+        )
         {
             return new XQueryProgramCompileResult(null, diagnostic);
         }

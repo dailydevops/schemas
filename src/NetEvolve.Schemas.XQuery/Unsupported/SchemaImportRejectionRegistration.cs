@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XQuery.Unsupported;
 using System;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Errors;
 using NetEvolve.Schemas.XQuery.Prolog.Namespaces;
 using NetEvolve.Schemas.XQuery.Registration;
@@ -38,13 +39,15 @@ internal static class SchemaImportRejectionRegistration
             }
 
             var prefix = ReadPrefix(cursor);
+            var isDefault = prefix is null && IsDefaultForm(cursor, start);
             var target = PrologReader.ReadUriLiteral(cursor, out var targetSpan);
+            var hints = new System.Collections.Generic.List<string>();
             if (cursor.TryReadWord("at"))
             {
-                _ = PrologReader.ReadUriLiteral(cursor, out _);
+                hints.Add(PrologReader.ReadUriLiteral(cursor, out _));
                 while (IsComma(cursor))
                 {
-                    _ = PrologReader.ReadUriLiteral(cursor, out _);
+                    hints.Add(PrologReader.ReadUriLiteral(cursor, out _));
                 }
             }
 
@@ -70,12 +73,58 @@ internal static class SchemaImportRejectionRegistration
                 );
             }
 
+            if (cursor.SchemaResolver is { } resolver)
+            {
+                Resolve(resolver, target, hints, location);
+                declaration = new SchemaImportDeclaration(location, prefix, isDefault, target);
+                return true;
+            }
+
             throw XQueryErrors.CreateException(
                 "XQST0009",
                 "This processor does not support the schema import feature, so a schema import is not allowed.",
                 location.Offset,
                 location.Length
             );
+        }
+
+        // The form is known from the text between the keywords and the URI literal.
+        private static bool IsDefaultForm(PrologCursor cursor, int start)
+        {
+            var text = cursor.Text.AsSpan(start, cursor.Position - start);
+            return text.IndexOf("default".AsSpan(), StringComparison.Ordinal) >= 0;
+        }
+
+        // Every hint is asked in order; an import without hints asks once. No document at all is XQST0059.
+        private static void Resolve(
+            BoundSchemaResolver resolver,
+            string target,
+            System.Collections.Generic.List<string> hints,
+            SourceSpan location
+        )
+        {
+            var found = false;
+            if (hints.Count == 0)
+            {
+                found = resolver.TryResolve(target, null);
+            }
+            else
+            {
+                foreach (var hint in hints)
+                {
+                    found |= resolver.TryResolve(target, hint);
+                }
+            }
+
+            if (!found)
+            {
+                throw XQueryErrors.CreateException(
+                    "XQST0059",
+                    $"The resolver found no schema for the namespace '{target}'.",
+                    location.Offset,
+                    location.Length
+                );
+            }
         }
 
         // SchemaPrefix ::= ("namespace" NCName "=") | ("default" "element" "namespace"); the prefix, or null for the other forms.

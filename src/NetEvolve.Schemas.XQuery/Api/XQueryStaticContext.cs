@@ -15,9 +15,11 @@ public sealed class XQueryStaticContext
         XPathStaticContext inner,
         XQueryVersion version,
         IXQueryModuleResolver? moduleResolver,
-        int maxModuleCount
+        int maxModuleCount,
+        IXQuerySchemaResolver? schemaResolver = null
     )
     {
+        SchemaResolver = schemaResolver;
         Inner = inner;
         Version = version;
         ModuleResolver = moduleResolver;
@@ -48,6 +50,9 @@ public sealed class XQueryStaticContext
     /// <summary>Gets the resolver of <c>import module</c>; <see langword="null"/> denies every import.</summary>
     public IXQueryModuleResolver? ModuleResolver { get; }
 
+    /// <summary>Gets the resolver of <c>import schema</c>; <see langword="null"/>, the default, keeps schema awareness off, so that <c>import schema</c> is <c>XQST0009</c> and <c>validate</c> is <c>XQST0075</c>.</summary>
+    public IXQuerySchemaResolver? SchemaResolver { get; }
+
     /// <summary>Creates a builder that starts from this context.</summary>
     /// <returns>The builder.</returns>
     public Builder ToBuilder() => new(this);
@@ -59,6 +64,7 @@ public sealed class XQueryStaticContext
         private XQueryVersion _version;
         private IXQueryModuleResolver? _moduleResolver;
         private int _maxModuleCount;
+        private IXQuerySchemaResolver? _schemaResolver;
 
         internal Builder(XQueryStaticContext source)
         {
@@ -66,6 +72,7 @@ public sealed class XQueryStaticContext
             _version = source.Version;
             _moduleResolver = source.ModuleResolver;
             _maxModuleCount = source.MaxModuleCount;
+            _schemaResolver = source.SchemaResolver;
         }
 
         /// <summary>Sets the language version. <see cref="XQueryVersion.V40"/> selects a draft specification (QT4 Community Group draft, <c>qt4cg/qtspecs</c> commit <c>f0c99407</c>) that may still change.</summary>
@@ -194,6 +201,16 @@ public sealed class XQueryStaticContext
             return this;
         }
 
+        /// <summary>Opts in to schema awareness and sets the resolver of <c>import schema</c>; the engine reads no file or network resource for a schema by itself.</summary>
+        /// <param name="resolver">The resolver, <see langword="null"/>, the default, keeps schema awareness off.</param>
+        /// <returns>This builder.</returns>
+        /// <remarks>This widens what a query can cause the host to load, so supply a resolver that serves only the schemas the host trusts. Library modules and <c>validate</c> are not schema aware yet.</remarks>
+        public Builder WithSchemaResolver(IXQuerySchemaResolver? resolver)
+        {
+            _schemaResolver = resolver;
+            return this;
+        }
+
         /// <summary>Sets the most library modules one compilation loads.</summary>
         /// <param name="count">The count, at least 1; the default is 16.</param>
         /// <returns>This builder.</returns>
@@ -213,7 +230,7 @@ public sealed class XQueryStaticContext
         {
             try
             {
-                return new(_inner.Build(), _version, _moduleResolver, _maxModuleCount);
+                return new(_inner.Build(), _version, _moduleResolver, _maxModuleCount, _schemaResolver);
             }
             catch (XPathException exception)
             {

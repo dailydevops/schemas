@@ -39,6 +39,7 @@ internal static class XQueryParser
     /// <param name="diagnostic">The diagnostic when the query is not valid.</param>
     /// <param name="maxNestingDepth">The deepest nesting of expressions accepted, as the static context configures it.</param>
     /// <param name="context">The static context of the caller, <see langword="null"/> for <see cref="XPathStaticContext.Default"/>; the prolog is applied on top of it.</param>
+    /// <param name="schemaResolver">The resolver of <c>import schema</c>, <see langword="null"/> when the host did not opt in to schema awareness.</param>
     /// <returns><see langword="true"/> when the query is valid.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     public static bool TryParse(
@@ -46,7 +47,8 @@ internal static class XQueryParser
         out XQueryMainModule? module,
         out XPathDiagnostic diagnostic,
         int maxNestingDepth = XPathParser.MaxNestingDepth,
-        XPathStaticContext? context = null
+        XPathStaticContext? context = null,
+        BoundSchemaResolver? schemaResolver = null
     )
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -55,7 +57,7 @@ internal static class XQueryParser
         {
             var caller = context ?? XPathStaticContext.Default;
             var level = LanguageLevel.Of(caller.Version);
-            var cursor = new PrologCursor(text, 0, level);
+            var cursor = new PrologCursor(text, 0, level, schemaResolver);
             var version = ReadVersionDeclaration(cursor);
             var prolog = ReadPrologDeclarations(cursor);
 
