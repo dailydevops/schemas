@@ -5,31 +5,6 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 
-/// <summary>The insertion modes of the tree construction (WHATWG HTML, 13.2.6.4).</summary>
-internal enum HtmlInsertionMode
-{
-    Initial,
-    BeforeHtml,
-    BeforeHead,
-    InHead,
-    InHeadNoscript,
-    AfterHead,
-    InBody,
-    Text,
-    InTable,
-    InTableText,
-    InCaption,
-    InColumnGroup,
-    InTableBody,
-    InRow,
-    InCell,
-    InSelect,
-    InSelectInTable,
-    InTemplate,
-    AfterBody,
-    AfterAfterBody,
-}
-
 /// <summary>
 /// The tree construction of the HTML parsing algorithm (WHATWG HTML, 13.2.6): it consumes the tokens of <see cref="HtmlTokenizer"/> and
 /// builds the intermediate tree. Every loop is iterative and bounded, so a deeply nested or hostile input cannot overflow the stack.
@@ -42,12 +17,12 @@ internal enum HtmlInsertionMode
 /// names that SVG and XLink define; scripting is disabled, so <c>noscript</c> content is parsed as markup; the template insertion modes are
 /// complete, and the content of a <c>template</c> element is an ordinary child of it, as the XDM mapping of the draft says.
 /// </para>
-/// <para>The nesting depth is limited to <see cref="MaxDepth"/> open elements; a document that goes deeper is refused.</para>
+/// <para>The nesting depth is limited to <see cref="MaxDepth"/> open elements, the depth that the secure defaults of the XML tree allow; a document that goes deeper is refused (FODC0011), where a browser flattens it.</para>
 /// </remarks>
 internal sealed partial class HtmlTreeBuilder
 {
     /// <summary>The largest number of open elements.</summary>
-    internal const int MaxDepth = 4096;
+    internal const int MaxDepth = 256;
 
     private const int MaxReprocess = 64;
 
@@ -64,7 +39,6 @@ internal sealed partial class HtmlTreeBuilder
     private HtmlNode? _head;
     private HtmlNode? _form;
     private bool _quirks;
-    private bool _framesetOk = true;
     private bool _foster;
     private bool _acknowledged;
     private bool _skipNewline;
@@ -393,10 +367,10 @@ internal sealed partial class HtmlTreeBuilder
         }
 
         var siblings = parent.Children;
-        var index = before is null ? siblings.Count : siblings.IndexOf(before);
+        var index = before is null ? siblings.Count : siblings.LastIndexOf(before);
         if (index > 0 && siblings[index - 1].Kind == HtmlNodeKind.Text)
         {
-            siblings[index - 1].Text += data;
+            siblings[index - 1].AppendText(data);
             return;
         }
 
@@ -806,7 +780,6 @@ internal sealed partial class HtmlTreeBuilder
             case "template":
                 _ = InsertElement(token);
                 _formatting.Add(null);
-                _framesetOk = false;
                 _mode = HtmlInsertionMode.InTemplate;
                 _templateModes.Add(HtmlInsertionMode.InTemplate);
                 return false;
@@ -923,7 +896,6 @@ internal sealed partial class HtmlTreeBuilder
                 return InBody(token);
             case HtmlTokenKind.StartTag when token.Data == "body":
                 _ = InsertElement(token);
-                _framesetOk = false;
                 _mode = HtmlInsertionMode.InBody;
                 return false;
             case HtmlTokenKind.StartTag when token.Data == "frameset":
@@ -1126,10 +1098,6 @@ internal sealed partial class HtmlTreeBuilder
                 }
 
                 InsertCharacters(token.Data);
-                if (!IsSpaceRun(token))
-                {
-                    _framesetOk = false;
-                }
 
                 return false;
             case HtmlTokenKind.Comment:

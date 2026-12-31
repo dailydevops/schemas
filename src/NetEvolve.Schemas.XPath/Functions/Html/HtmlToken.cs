@@ -1,32 +1,13 @@
 namespace NetEvolve.Schemas.XPath.Functions.Html;
 
+using System;
 using System.Collections.Generic;
-
-/// <summary>The kind of a token that the HTML tokenizer emits.</summary>
-internal enum HtmlTokenKind
-{
-    /// <summary>A run of characters.</summary>
-    Character,
-
-    /// <summary>A start tag.</summary>
-    StartTag,
-
-    /// <summary>An end tag.</summary>
-    EndTag,
-
-    /// <summary>A comment.</summary>
-    Comment,
-
-    /// <summary>A document type declaration.</summary>
-    Doctype,
-
-    /// <summary>The end of the input.</summary>
-    EndOfFile,
-}
 
 /// <summary>A token of the HTML tokenizer (WHATWG HTML, 13.2.5).</summary>
 internal sealed class HtmlToken
 {
+    private HashSet<string>? _names;
+
     /// <summary>Initializes a new instance of the <see cref="HtmlToken"/> class.</summary>
     /// <param name="kind">The kind.</param>
     internal HtmlToken(HtmlTokenKind kind) => Kind = kind;
@@ -52,6 +33,11 @@ internal sealed class HtmlToken
     /// <summary>Gets or sets the system identifier of a document type declaration, <see langword="null"/> for none.</summary>
     internal string? SystemId { get; set; }
 
+    /// <summary>Reserves an attribute name; a second attempt with the same name fails, in time that does not grow with the number of attributes.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns><see langword="true"/> when the name was not taken.</returns>
+    internal bool TryReserve(string name) => (_names ??= new HashSet<string>(StringComparer.Ordinal)).Add(name);
+
     /// <summary>Gets the value of an attribute.</summary>
     /// <param name="name">The name.</param>
     /// <returns>The value, <see langword="null"/> when the tag has no such attribute.</returns>
@@ -67,15 +53,4 @@ internal sealed class HtmlToken
 
         return null;
     }
-}
-
-/// <summary>Collects the parse errors of one parse: the first one is what a failure reports.</summary>
-internal sealed class HtmlParseErrors
-{
-    /// <summary>Gets the first parse error, <see langword="null"/> when there is none.</summary>
-    internal string? First { get; private set; }
-
-    /// <summary>Records a parse error.</summary>
-    /// <param name="reason">The name of the error in the specification.</param>
-    internal void Report(string reason) => First ??= reason;
 }

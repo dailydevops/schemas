@@ -433,16 +433,45 @@ public class HtmlFunctionTests
     }
 
     [Test]
-    public async Task ADeepTree_IsNotAStackOverflow(CancellationToken cancellationToken)
+    [Arguments(200, "tree")]
+    [Arguments(5000, "error:FODC0011")]
+    [Arguments(50000, "error:FODC0011")]
+    public async Task Nesting_IsBounded_AndNeverAStackOverflow(
+        int depth,
+        string expected,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var actual = Run(
-            "parse-html(string-join((1 to 50000) ! '<div>')) ! (if (exists(//*:div)) then 'tree' else 'none')"
+            $"parse-html(string-join((1 to {depth}) ! '<div>')) ! (if (exists(//*:div)) then 'tree' else 'none')"
         );
 
-        // Either the tree is built, or the limits of the context refuse it with a dynamic error; never a crash.
-        await Assert.That(actual == "tree" || actual.StartsWith("error:", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(actual).IsEqualTo(expected);
+    }
+
+    // Each of these made the work grow with the square of the input before the parser kept a text in a builder and a name in a set.
+    [Test]
+    [Timeout(60_000)]
+    public async Task LargeInputs_AreParsedInLinearTime(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var text = Run("parse-html(string-join((1 to 200000) ! 'a ')) ! string-length(//*:body)");
+        var attributes = Run(
+            "parse-html('<div ' || string-join((1 to 50000) ! ('a' || .), ' ') || '>') ! count(//*:div/@*)"
+        );
+        var fewAttributes = Run(
+            "parse-html('<div ' || string-join((1 to 200) ! ('a' || .), ' ') || '>') ! count(//*:div/@*)"
+        );
+        var fostered = Run("parse-html(string-join((1 to 20000) ! '<table>x</table>')) ! count(//*:body/text())");
+
+        await Assert.That(text).IsEqualTo("400000");
+        // The tree refuses an element with more attributes than its limit; the parse itself finished in linear time before that.
+        await Assert.That(attributes).IsEqualTo("error:FODC0011");
+        await Assert.That(fewAttributes).IsEqualTo("200");
+        await Assert.That(fostered).IsEqualTo("20000");
     }
 
     [Test]

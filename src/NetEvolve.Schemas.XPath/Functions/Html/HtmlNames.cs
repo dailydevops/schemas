@@ -21,29 +21,6 @@ internal static class HtmlNames
     /// <summary>The XML namespace.</summary>
     internal const string Xml = "http://www.w3.org/XML/1998/namespace";
 
-    /// <summary>The void elements, which have no end tag and no content.</summary>
-    internal static readonly HashSet<string> Void = new(StringComparer.Ordinal)
-    {
-        "area",
-        "base",
-        "basefont",
-        "bgsound",
-        "br",
-        "col",
-        "embed",
-        "frame",
-        "hr",
-        "img",
-        "input",
-        "keygen",
-        "link",
-        "meta",
-        "param",
-        "source",
-        "track",
-        "wbr",
-    };
-
     /// <summary>The elements of the HTML namespace that are special (13.2.4.2).</summary>
     internal static readonly HashSet<string> Special = new(StringComparer.Ordinal)
     {
@@ -130,25 +107,6 @@ internal static class HtmlNames
         "ul",
         "wbr",
         "xmp",
-    };
-
-    /// <summary>The formatting elements.</summary>
-    internal static readonly HashSet<string> Formatting = new(StringComparer.Ordinal)
-    {
-        "a",
-        "b",
-        "big",
-        "code",
-        "em",
-        "font",
-        "i",
-        "nobr",
-        "s",
-        "small",
-        "strike",
-        "strong",
-        "tt",
-        "u",
     };
 
     /// <summary>The elements that a start tag in foreign content breaks out of the foreign element for.</summary>

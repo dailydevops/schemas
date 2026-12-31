@@ -221,7 +221,6 @@ internal sealed partial class HtmlTreeBuilder
                 _foster = true;
                 ReconstructFormatting();
                 InsertCharacters(pending);
-                _framesetOk = false;
                 _foster = false;
             }
         }

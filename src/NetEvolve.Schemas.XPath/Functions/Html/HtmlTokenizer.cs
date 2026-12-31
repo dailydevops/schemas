@@ -6,25 +6,6 @@ using System.Globalization;
 using System.Text;
 using NetEvolve.Schemas.XPath.Functions.Strings;
 
-/// <summary>The states that the tree construction sets for the tokenizer.</summary>
-internal enum HtmlTokenizerState
-{
-    /// <summary>The data state.</summary>
-    Data,
-
-    /// <summary>The RCDATA states: <c>title</c> and <c>textarea</c>.</summary>
-    RcData,
-
-    /// <summary>The RAWTEXT states: <c>style</c>, <c>xmp</c>, <c>iframe</c>, <c>noembed</c>, <c>noframes</c>.</summary>
-    RawText,
-
-    /// <summary>The script data state.</summary>
-    ScriptData,
-
-    /// <summary>The PLAINTEXT state.</summary>
-    Plaintext,
-}
-
 /// <summary>
 /// The tokenizer of the HTML parsing algorithm (WHATWG HTML, 13.2.5), pulled by the tree construction. It works over the decoded text, with
 /// the newlines normalized, and records every parse error that the specification names.
@@ -710,13 +691,10 @@ internal sealed class HtmlTokenizer
             value = ReadAttributeValue();
         }
 
-        foreach (var existing in token.Attributes)
+        if (!token.TryReserve(name))
         {
-            if (existing.Name == name)
-            {
-                _errors.Report("duplicate-attribute");
-                return;
-            }
+            _errors.Report("duplicate-attribute");
+            return;
         }
 
         token.Attributes.Add(new HtmlAttribute(name, string.Empty, string.Empty, value));
