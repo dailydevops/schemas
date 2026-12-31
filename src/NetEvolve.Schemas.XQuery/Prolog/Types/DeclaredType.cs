@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Prolog.Types;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XQuery.Prolog.Types.Records;
 using NetEvolve.Schemas.XQuery.Syntax;
@@ -46,4 +47,10 @@ internal sealed class DeclaredType
 
     /// <summary>Gets the constructor functions of the record type by the number of arguments.</summary>
     public Dictionary<int, RecordConstructor> Constructors { get; } = [];
+
+    /// <summary>Gets or sets the constructor function of an item type that is a generalized atomic type, <see langword="null"/> until it is first needed or when the type has none.</summary>
+    public TypedConstructorFunction? AtomicConstructor { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether <see cref="AtomicConstructor"/> was looked up.</summary>
+    public bool AtomicConstructorKnown { get; set; }
 }

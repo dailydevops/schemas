@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XQuery.Prolog.Types;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -259,6 +260,44 @@ internal sealed class DeclaredTypes : IXPathNamedItemTypes, IXPathLabeledRecordT
         }
     }
 
+    /// <summary>Finds the constructor function of an item type declaration that is a generalized atomic type and is in scope.</summary>
+    /// <param name="name">The expanded name of the function.</param>
+    /// <param name="arity">The number of arguments.</param>
+    /// <param name="constructor">The function when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the name is such a type and the arity is one.</returns>
+    public bool TryGetAtomicConstructor(XPathQName name, int arity, out TypedConstructorFunction constructor)
+    {
+        constructor = null!;
+        if (arity != 1 || Find(name) is not { } found || found.Entry.Item is not { } item)
+        {
+            return false;
+        }
+
+        var entry = found.Entry;
+
+        // The functions are asked at compile time and by fn:function-lookup at run time, so the cache is guarded.
+        lock (entry.Constructors)
+        {
+            if (!entry.AtomicConstructorKnown)
+            {
+                entry.AtomicConstructor = TypedConstructorFunction.Create(
+                    entry.Name,
+                    item.Definition.ItemType!,
+                    found.Owner._context
+                );
+                entry.AtomicConstructorKnown = true;
+            }
+        }
+
+        if (entry.AtomicConstructor is null)
+        {
+            return false;
+        }
+
+        constructor = entry.AtomicConstructor;
+        return true;
+    }
+
     /// <summary>Checks that no constructor function of a record type declared here has the name and arity of a function of the module (XQST0034).</summary>
     /// <param name="functions">The functions of the module, <see langword="null"/> for none.</param>
     /// <exception cref="XPathException">A function and a constructor overlap.</exception>
@@ -271,6 +310,21 @@ internal sealed class DeclaredTypes : IXPathNamedItemTypes, IXPathLabeledRecordT
 
         foreach (var entry in _ordered)
         {
+            if (entry.Item is { } item)
+            {
+                if (TryGetAtomicConstructor(entry.Name, 1, out _) && functions.TryResolve(entry.Name, 1, out _))
+                {
+                    throw TypeErrorCodes.Create(
+                        "XQST0034",
+                        $"The function '{item.Name.LocalName}' with 1 parameters is declared twice: it is also the constructor of the item type.",
+                        item.Name.Location.Offset,
+                        item.Name.Location.Length
+                    );
+                }
+
+                continue;
+            }
+
             if (entry.Record is not { } record)
             {
                 continue;
