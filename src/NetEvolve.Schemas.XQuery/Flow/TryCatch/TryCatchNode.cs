@@ -156,8 +156,7 @@ internal sealed class TryCatchNode : ExecutableNode
     }
 
     // Everything that is no error of the query: cancellation, a breach of a limit, or an exception of the host.
-    private static bool IsHostFailure(Exception exception) =>
-        !(exception is XPathException error && IsCaught(error));
+    private static bool IsHostFailure(Exception exception) => !(exception is XPathException error && IsCaught(error));
 
     private void RunFinallyAfterHostFailure(XPathEvaluationContext context, in XPathFocus focus)
     {
