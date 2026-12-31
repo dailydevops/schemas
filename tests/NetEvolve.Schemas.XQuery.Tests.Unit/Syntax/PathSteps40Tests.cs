@@ -66,6 +66,20 @@ public class PathSteps40Tests
         string expected
     ) => await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
 
+    // A "<" behind the slash that is not the start tag of a direct element is a comparison, so the rest is no valid expression.
+    [Test]
+    [Arguments("count(document { <a/> }/.[/<a b])")]
+    [Arguments("count(document { <a/> }/.[/<a b =])")]
+    [Arguments("count(document { <a/> }/.[/<a b=1])")]
+    [Arguments("count(document { <a/> }/.[/<a b=\"x])")]
+    [Arguments("count(document { <a/> }/.[/<a b=\"x\"c/>])")]
+    [Arguments("count(document { <a/> }/.[/<a b='x' ])")]
+    [Arguments("count(document { <a/> }/.[/<a ")]
+    [Arguments("count(document { <a/> }/.[/<a")]
+    [Arguments("count(document { <a/> }/.[/<")]
+    public async Task LoneSlash_BeforeAnIncompleteStartTag_IsAComparisonAndSoASyntaxError(string query) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40).Code).IsEqualTo("XPST0003");
+
     [Test]
     [Arguments("count(document { <a/> }/<b/>)")]
     [Arguments("count(<r><a/></r>/(/<a/>))")]
