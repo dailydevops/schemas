@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Functions.ElementMaps;
 
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -39,7 +40,12 @@ internal sealed class ElementToMapFunction : Delta4Function
         }
 
         var element = Element(argument[0]);
-        var converter = new ElementMapConverter(options, invocation.Context.Limits);
+        var converter = new ElementMapConverter(
+            options,
+            invocation.Context.Limits,
+            invocation.Context.Annotations,
+            invocation.Context.Annotations as IXdmNodeContentSource
+        );
         if (converter.TryConvert(in element, null, out var key, out var value))
         {
             invocation.Result = XdmMap.Empty.Put(XdmItem.FromString(key), value).ToSequence();
