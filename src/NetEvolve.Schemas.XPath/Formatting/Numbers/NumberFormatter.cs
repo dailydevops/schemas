@@ -32,9 +32,16 @@ internal static class NumberFormatter
     /// <param name="picture">The analyzed picture.</param>
     /// <param name="format">The decimal format.</param>
     /// <param name="output">The text builder that receives the result.</param>
+    /// <param name="exactSubnormal">A double below the normal range is formatted with its exact value, not its shortest round-trip digits (XPath 4.0).</param>
     /// <exception cref="ArgumentNullException"><paramref name="picture"/> or <paramref name="format"/> is <see langword="null"/>.</exception>
     /// <exception cref="XPathException">The item is not a number (XPTY0004), or the result is longer than the string limit (XP0006).</exception>
-    public static void Format(in XdmItem item, NumberPicture picture, DecimalFormatModel format, ref TextBuilder output)
+    public static void Format(
+        in XdmItem item,
+        NumberPicture picture,
+        DecimalFormatModel format,
+        ref TextBuilder output,
+        bool exactSubnormal = false
+    )
     {
         ArgumentNullException.ThrowIfNull(picture);
         ArgumentNullException.ThrowIfNull(format);
@@ -45,7 +52,7 @@ internal static class NumberFormatter
         }
         else if (item.TryGetDouble(out var value))
         {
-            FormatFloating(value, false, picture, format, ref output);
+            FormatFloating(value, false, picture, format, ref output, exactSubnormal);
         }
         else if (item.TryGetBigInteger(out var integer))
         {
@@ -66,7 +73,8 @@ internal static class NumberFormatter
         bool single,
         NumberPicture picture,
         DecimalFormatModel format,
-        ref TextBuilder output
+        ref TextBuilder output,
+        bool exactSubnormal = false
     )
     {
         if (double.IsNaN(value))
@@ -95,13 +103,21 @@ internal static class NumberFormatter
         }
 
         var digits =
-            adjusted == 0
-                ? new NumberDigits(string.Empty, 0)
-                : new NumberDigits(
-                    BinaryFloat.ShortestDigits(Math.Abs(adjusted), single, out var exponent),
-                    exponent + 1
-                );
+            adjusted == 0 ? new NumberDigits(string.Empty, 0)
+            : exactSubnormal && !single && IsSubnormal(adjusted) ? ExactSubnormalDigits(Math.Abs(adjusted))
+            : new NumberDigits(BinaryFloat.ShortestDigits(Math.Abs(adjusted), single, out var exponent), exponent + 1);
         Write(digits, sub, format, ref output);
+    }
+
+    // The biased exponent is zero for a subnormal double (and for zero, which the caller has excluded).
+    private static bool IsSubnormal(double value) => ((BitConverter.DoubleToInt64Bits(value) >> 52) & 0x7FF) == 0;
+
+    // A subnormal double is fraction * 2^-1074, which is fraction * 5^1074 * 10^-1074: the digits are exact.
+    private static NumberDigits ExactSubnormalDigits(double value)
+    {
+        var fraction = (ulong)BitConverter.DoubleToInt64Bits(value);
+        var text = (fraction * BigInteger.Pow(5, 1074)).ToString(CultureInfo.InvariantCulture);
+        return new NumberDigits(text.TrimEnd('0'), text.Length - 1074);
     }
 
     private static void FormatExact(

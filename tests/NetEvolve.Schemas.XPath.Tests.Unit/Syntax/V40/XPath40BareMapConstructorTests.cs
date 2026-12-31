@@ -45,6 +45,18 @@ public class XPath40BareMapConstructorTests
         await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
 
     [Test]
+    [Arguments("{ 1 }", "MapConstructor(MapEntry(IntegerLiteral<Lexeme=1>))")]
+    [Arguments("{ 'a' }", "MapConstructor(MapEntry(StringLiteral<Value=a>))")]
+    [Arguments(
+        "{ $a + 1 }",
+        "MapConstructor(MapEntry(ArithmeticExpression<Operator=Add>(VariableReference(a) IntegerLiteral<Lexeme=1>)))"
+    )]
+    public async Task Parse_AnEntryThatIsNotAVariable_IsAnEntryWithoutAValue_InVersion40(
+        string text,
+        string expected
+    ) => await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
     [Arguments("{ 1 }")]
     [Arguments("{ 'a' }")]
     [Arguments("map { (1, 2) }")]
