@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arrow;
+using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Maps;
 using static NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V30.XPath30Dump;
 
 /// <summary>The method call of XPath 4.0: <c>$m =?&gt; f(args)</c> looks <c>f</c> up in the map <c>$m</c> and calls it with <c>$m</c> first.</summary>
@@ -67,8 +68,8 @@ public class XPath40MethodCallTests
     [Test]
     [Arguments("map { 'g': function($self) { 1 } } =?> f()")]
     [Arguments("map { } =?> f()")]
-    public async Task Evaluate_MethodCallWithAMissingKey_IsXPTY0004(string expression) =>
-        await Assert.That(ArrowFixture.Diagnose(expression, XPathVersion.V40).QName.LocalName).IsEqualTo("XPTY0004");
+    public async Task Evaluate_MethodCallWithAMissingKey_IsTheEmptySequence(string expression) =>
+        await Assert.That(MapFixture.Run(expression, XPathVersion.V40)).IsEqualTo("()");
 
     [Test]
     public async Task Evaluate_MethodCallOnAnItemThatIsNotAMap_IsXPTY0004() =>

@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Lookup;
 
 using System.Collections.Generic;
+using System.Numerics;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -32,6 +34,7 @@ internal sealed class LookupNode : ExecutableNode
     private readonly ExecutableNode? _key;
     private readonly SourceSpan _location;
     private readonly bool _guardsKey;
+    private readonly bool _acceptsIntegralDecimal;
 
     /// <summary>Initializes a new instance of the <see cref="LookupNode"/> class.</summary>
     /// <param name="operand">The operand; <see langword="null"/> for the unary lookup.</param>
@@ -40,16 +43,19 @@ internal sealed class LookupNode : ExecutableNode
     /// <param name="key">The integer literal or parenthesized expression of the key.</param>
     /// <param name="location">The location of the lookup.</param>
     /// <param name="guardsKey">Whether the key expression is left unevaluated when the operand is the empty sequence (XPath 4.0).</param>
+    /// <param name="acceptsIntegralDecimal">Whether a decimal key with an integer value selects the member of an array at that position (XPath 4.0).</param>
     public LookupNode(
         ExecutableNode? operand,
         LookupKeyKind kind,
         string? keyName,
         ExecutableNode? key,
         SourceSpan location,
-        bool guardsKey = false
+        bool guardsKey = false,
+        bool acceptsIntegralDecimal = false
     )
     {
         _guardsKey = guardsKey;
+        _acceptsIntegralDecimal = acceptsIntegralDecimal;
         _operand = operand;
         _kind = kind;
         _name = keyName is null ? default : XdmItem.FromString(keyName);
@@ -240,12 +246,44 @@ internal sealed class LookupNode : ExecutableNode
 
                 results.AddRange(array[(int)position - 1]);
             }
+            else if (
+                _acceptsIntegralDecimal
+                && key.TryGetDecimal(out var number)
+                && TryGetIntegralValue(number, out var wide)
+            )
+            {
+                // XPath 4.0: a decimal with an integer value is converted to the member position, as the coercion rules do.
+                if (wide < 1 || wide > array.Size)
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.FOAY0001, _location.Offset, _location.Length);
+                }
+
+                results.AddRange(array[(int)wide - 1]);
+            }
             else
             {
                 // Not an inline integer: the function conversion of the array call decides between a cast, XPTY0004, and a position.
                 results.AddRange(array.Invoke(context, [XdmSequence.Create(key)]));
             }
         }
+    }
+
+    private static bool TryGetIntegralValue(XsdDecimal number, out BigInteger value)
+    {
+        if (number.Sign == 0)
+        {
+            value = BigInteger.Zero;
+            return true;
+        }
+
+        if (number.Scale <= 0)
+        {
+            value = number.Mantissa * BigInteger.Pow(10, -number.Scale);
+            return true;
+        }
+
+        value = BigInteger.DivRem(number.Mantissa, BigInteger.Pow(10, number.Scale), out var remainder);
+        return remainder.IsZero;
     }
 
     private XPathException NotLookupable() =>

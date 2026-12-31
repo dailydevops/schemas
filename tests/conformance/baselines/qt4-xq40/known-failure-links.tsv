@@ -67,8 +67,6 @@ app-spec-examples/fo-test-fn-node-name-007	#3578	The assert expression is compil
 app-spec-examples/fo-test-fn-node-type-annotation-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-node-type-annotation-002	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-parse-QName-005	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-app-spec-examples/fo-test-fn-random-number-generator-003	#3542	Add the take entry to the map that fn:random-number-generator returns.
-app-spec-examples/fo-test-fn-random-number-generator-004	#3542	Add the take entry to the map that fn:random-number-generator returns.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-replace-015	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -378,7 +376,6 @@ fn-format-number/cbcl-fn-format-number-004	#3453	The QT3 XQuery runner does not 
 fn-format-number/cbcl-fn-format-number-005	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/cbcl-fn-format-number-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/cbcl-fn-format-number-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/fn-format-number-limits-007	#3552	Format-number for values at the limits of double precision.
 fn-format-number/numberformat-40-87	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/numberformat-40-88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/numberformat-503	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -420,7 +417,6 @@ fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are no
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-011	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-function-lookup/fn-function-lookup-530a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-function-lookup/fn-function-lookup-764	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-function-lookup/fn-function-lookup-766a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-function-lookup/fn-function-lookup-766b	#3512	Apply the option rules and error codes of fn:transform.
@@ -490,7 +486,6 @@ fn-json-to-xml/json-to-xml-043	#3577	The QT4 XQuery 4.0 run compares the white s
 fn-load-xquery-module/fn-load-xquery-module-003	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-004	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-022a	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-024	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-070a	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-402	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-403	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
@@ -897,15 +892,10 @@ fn-random-number-generator/fn-random-number-generator-36a	#3500	Label the maps t
 fn-random-number-generator/fn-random-number-generator-37a	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-random-number-generator/fn-random-number-generator-47	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-48	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-49	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-50	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-51	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-52	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-53	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-54	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-55	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-regex/fn-regex-001	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-regex/fn-regex-003	#3500	Label the maps that built-in functions return with their built-in record type.
+fn-random-number-generator/fn-random-number-generator-56	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-57	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-regex/fn-regex-015	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-regex/fn-regex-023	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-remove/K-SeqRemoveFunc-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1048,8 +1038,6 @@ fn-string-length/fn-string-length-42	#3350	The declared signature, argument type
 fn-string-length/fn-string-length-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-46	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string/fn-string-61	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-fn-string/fn-string-62	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-subsequence/subsequence-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring-after-last/substring-after-last-017	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-after-last/substring-after-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1338,8 +1326,6 @@ misc-BuiltInKeywords/Keywords-fn-regex-1	#3500	Label the maps that built-in func
 misc-BuiltInKeywords/Keywords-fn-scan-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-sort-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-HigherOrderFunctions/hof-919a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-misc-HigherOrderFunctions/xqhof11a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-misc-HigherOrderFunctions/xqhof12a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 misc-HtmlTestSuite/html-test-0000	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 misc-HtmlTestSuite/html-test-0001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 misc-HtmlTestSuite/html-test-0002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -3042,19 +3028,8 @@ misc-Namespaces/namespaces-023	#3495	Support the ##any default element namespace
 misc-Namespaces/namespaces-035	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-037	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-067	#3589	Namespace nodes of a constructed or copied element give another result.
-misc-Namespaces/namespaces-100	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-101	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-102	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-103	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-104	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-105	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-106	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-107	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-108	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-111	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 misc-Namespaces/namespaces-114	#3589	Namespace nodes of a constructed or copied element give another result.
-misc-Namespaces/namespaces-124	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-125	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-147	#3589	Namespace nodes of a constructed or copied element give another result.
 misc-Namespaces/namespaces-165	#3495	Support the ##any default element namespace.
 misc-Namespaces/namespaces-194	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
@@ -3243,7 +3218,6 @@ op-duration-equal/K-DurationEQ-59a	#3466	Order xs:QName, Gregorian, and duration
 op-duration-equal/K-DurationEQ-60a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-prod-ArrowExpr/ArrowExpr-428	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-AxisStep.J/JAxes-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 prod-AxisStep.J/JAxes-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 prod-AxisStep.J/JAxes-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -3349,9 +3323,6 @@ prod-CompElemConstructor/K2-ComputeConElem-21	#3575	The QT4 XQuery 4.0 run does 
 prod-CompNamespaceConstructor/nscons-043a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-046	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-048	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-prod-CompNamespaceConstructor/nscons-053	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-prod-CompNamespaceConstructor/nscons-054	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-prod-CompNamespaceConstructor/nscons-055	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 prod-CompPIConstructor/K2-ComputeConPI-15	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompPIConstructor/K2-ComputeConPI-17	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -3373,14 +3344,7 @@ prod-DynamicFunctionCall/DynamicFunctionCall-131	#3468	Apply the XPath 4.0 coerc
 prod-DynamicFunctionCall/DynamicFunctionCall-132	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-133	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-137	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-142	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-DynamicFunctionCall/DynamicFunctionCall-143	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-DynamicFunctionCall/DynamicFunctionCall-144	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-145	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-146	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-147	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-149	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-152	#3551	Complete the JNode cases that remain after the data model.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-004	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-009	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-009a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -3502,25 +3466,8 @@ prod-ItemTypeDecl/itemTypeDecl-092	#3583	A named item type declaration gives ano
 prod-ItemTypeDecl/itemTypeDecl-093	#3583	A named item type declaration gives another result or error.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-Lookup/Lookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-019a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-030	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-118a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-119a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-413	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-MapConstructor/MapConstructor-025a	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-500	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-501	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-502	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-504	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-505	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-506	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-510	#3551	Complete the JNode cases that remain after the data model.
-prod-MapConstructor/MapConstructor-511	#3551	Complete the JNode cases that remain after the data model.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-MethodCall/method-902	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-MethodCall/method-910	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-ModuleImport/modules-45	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-46	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-47	#3591	A declaration outside the target namespace of a library module raises XQST0048.
@@ -3553,8 +3500,6 @@ prod-SequenceType/built-in-record-type-106	#3500	Label the maps that built-in fu
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
-prod-UnaryLookup/UnaryLookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-UnaryLookup/UnaryLookup-019a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-ValueComp/value-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-ValueComp/value-comp-QName-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-ValueComp/value-comp-duration-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.

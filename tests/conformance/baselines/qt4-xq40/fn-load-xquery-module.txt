@@ -1,7 +1,6 @@
 fn-load-xquery-module/fn-load-xquery-module-003
 fn-load-xquery-module/fn-load-xquery-module-004
 fn-load-xquery-module/fn-load-xquery-module-022a
-fn-load-xquery-module/fn-load-xquery-module-024
 fn-load-xquery-module/fn-load-xquery-module-070a
 fn-load-xquery-module/fn-load-xquery-module-402
 fn-load-xquery-module/fn-load-xquery-module-403

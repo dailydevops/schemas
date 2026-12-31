@@ -26,6 +26,14 @@ internal sealed class RegexRecordFunction : RegexFunction
 
     private static readonly SequenceTypeInfo String = DeclaredResultTypes.Bind("xs:string");
 
+    // The label makes a key that the record does not declare a type error in a lookup, and so a call of it too.
+    private static readonly LabeledRecordType CompiledRegexRecord = BuiltInRecordTypes.TryGet(
+        new XPathQName("http://www.w3.org/2005/xpath-functions", "compiled-regex-record"),
+        out var type
+    )
+        ? type
+        : throw new InvalidOperationException("The built-in record type fn:compiled-regex-record is not defined.");
+
     private readonly MatchesFunction _matches;
     private readonly TokenizeFunction _tokenize;
     private readonly ReplaceFunction _replace;
@@ -68,6 +76,7 @@ internal sealed class RegexRecordFunction : RegexFunction
             .Put(XdmItem.FromString("replace"), Item(2, "xs:string", Kind.Replace))
             .Put(XdmItem.FromString("analyze-string"), Item(1, AnalyzeResult, Kind.Analyze))
             .Put(XdmItem.FromString("matching-segments"), Item(1, "map(xs:string, item()*)*", Kind.Segments))
+            .WithLabel(CompiledRegexRecord)
             .ToSequence();
         return XPathEvaluationStatus.Ok;
     }
