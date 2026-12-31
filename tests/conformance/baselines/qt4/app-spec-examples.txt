@@ -13,8 +13,6 @@ app-spec-examples/fo-test-fn-contains-004
 app-spec-examples/fo-test-fn-contains-005
 app-spec-examples/fo-test-fn-contains-006
 app-spec-examples/fo-test-fn-contains-007
-app-spec-examples/fo-test-fn-day-from-dateTime-004
-app-spec-examples/fo-test-fn-day-from-dateTime-005
 app-spec-examples/fo-test-fn-deep-equal-020
 app-spec-examples/fo-test-fn-ends-with-004
 app-spec-examples/fo-test-fn-ends-with-005
@@ -22,18 +20,12 @@ app-spec-examples/fo-test-fn-ends-with-006
 app-spec-examples/fo-test-fn-ends-with-007
 app-spec-examples/fo-test-fn-has-children-008
 app-spec-examples/fo-test-fn-has-children-009
-app-spec-examples/fo-test-fn-hours-from-dateTime-006
-app-spec-examples/fo-test-fn-hours-from-dateTime-007
 app-spec-examples/fo-test-fn-load-xquery-module-001
 app-spec-examples/fo-test-fn-map-to-element-001
 app-spec-examples/fo-test-fn-matches-010
 app-spec-examples/fo-test-fn-matches-011
 app-spec-examples/fo-test-fn-matching-segments-011
 app-spec-examples/fo-test-fn-matching-segments-012
-app-spec-examples/fo-test-fn-minutes-from-dateTime-003
-app-spec-examples/fo-test-fn-minutes-from-dateTime-004
-app-spec-examples/fo-test-fn-month-from-dateTime-004
-app-spec-examples/fo-test-fn-month-from-dateTime-005
 app-spec-examples/fo-test-fn-node-type-annotation-003
 app-spec-examples/fo-test-fn-node-type-annotation-004
 app-spec-examples/fo-test-fn-parse-QName-005
@@ -43,8 +35,6 @@ app-spec-examples/fo-test-fn-remove-005
 app-spec-examples/fo-test-fn-remove-006
 app-spec-examples/fo-test-fn-replace-015
 app-spec-examples/fo-test-fn-replace-016
-app-spec-examples/fo-test-fn-seconds-from-dateTime-002
-app-spec-examples/fo-test-fn-seconds-from-dateTime-003
 app-spec-examples/fo-test-fn-serialize-003
 app-spec-examples/fo-test-fn-starts-with-004
 app-spec-examples/fo-test-fn-starts-with-005
@@ -59,10 +49,6 @@ app-spec-examples/fo-test-fn-substring-before-004
 app-spec-examples/fo-test-fn-substring-before-005
 app-spec-examples/fo-test-fn-substring-before-006
 app-spec-examples/fo-test-fn-substring-before-007
-app-spec-examples/fo-test-fn-timezone-from-dateTime-004
-app-spec-examples/fo-test-fn-timezone-from-dateTime-005
 app-spec-examples/fo-test-fn-type-of-012
 app-spec-examples/fo-test-fn-unparsed-text-lines-001
 app-spec-examples/fo-test-fn-unparsed-text-lines-002
-app-spec-examples/fo-test-fn-year-from-dateTime-006
-app-spec-examples/fo-test-fn-year-from-dateTime-007
