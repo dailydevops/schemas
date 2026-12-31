@@ -31,7 +31,7 @@ internal sealed class TypedCastPlan
     {
         _self = self;
         _arms = arms;
-        _rebuilds = arms is [StructuredArm { RebuildsRecord: true }];
+        _rebuilds = arms.Length == 1 && arms[0] is StructuredArm { RebuildsRecord: true };
     }
 
     /// <summary>Binds a target type.</summary>
