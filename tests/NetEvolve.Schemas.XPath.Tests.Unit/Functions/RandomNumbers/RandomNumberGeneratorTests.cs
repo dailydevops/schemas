@@ -102,4 +102,66 @@ public class RandomNumberGeneratorTests
 
         await Assert.That(Code("random-number-generator(1)", XPathVersion.V30)).IsEqualTo("XPST0017");
     }
+
+    [Test]
+    [Arguments("map:size(random-number-generator(1))", "integer:4")]
+    [Arguments("random-number-generator(1)?take instance of function(*)", "boolean:True")]
+    [Arguments("random-number-generator(1)?next()?take instance of function(*)", "boolean:True")]
+    [Arguments("count(random-number-generator(1)?take(3))", "integer:3")]
+    [Arguments("count(random-number-generator()?take(100))", "integer:100")]
+    [Arguments("empty(random-number-generator()?take(0))", "boolean:True")]
+    [Arguments("every $d in random-number-generator()?take(1000) satisfies ($d ge 0 and $d lt 1)", "boolean:True")]
+    [Arguments("random-number-generator(42)?take(5) instance of xs:double+", "boolean:True")]
+    [Arguments("count(random-number-generator()?take(xs:byte(2)))", "integer:2")]
+    [Arguments(
+        "let $rng := random-number-generator(1) return deep-equal($rng?take(3), ($rng?number, $rng?next()?number, $rng?next()?next()?number))",
+        "boolean:True"
+    )]
+    [Arguments(
+        "let $rng := random-number-generator(1) return deep-equal(tail($rng?take(4)), $rng?next()?take(3))",
+        "boolean:True"
+    )]
+    [Arguments("deep-equal(random-number-generator(42)?take(5), random-number-generator(42)?take(5))", "boolean:True")]
+    [Arguments("let $rng := random-number-generator() return deep-equal($rng?take(10), $rng?take(10))", "boolean:True")]
+    public async Task Taking_ReturnsTheNextNumbers_InXPath40(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(expression, XPathVersion.V40)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("random-number-generator()?take(-1)")]
+    [Arguments("random-number-generator()?take(())")]
+    [Arguments("random-number-generator()?take('x')")]
+    [Arguments("random-number-generator()?take((1, 2))")]
+    public async Task Taking_WithAnInvalidCount_RaisesXPTY0004_InXPath40(
+        string expression,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Code(expression, XPathVersion.V40)).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    [Arguments(XPathVersion.V31)]
+    public async Task TheGeneratorMap_HasNoTakeEntry_BeforeXPath40(
+        XPathVersion version,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run("map:size(random-number-generator(1))", version)).IsEqualTo("integer:3");
+        await Assert.That(Run("map:contains(random-number-generator(1), 'take')", version)).IsEqualTo("boolean:False");
+        await Assert
+            .That(Run("map:contains(random-number-generator(1)?next(), 'take')", version))
+            .IsEqualTo("boolean:False");
+    }
 }
