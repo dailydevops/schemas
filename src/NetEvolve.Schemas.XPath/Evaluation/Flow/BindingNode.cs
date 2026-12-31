@@ -177,16 +177,24 @@ internal abstract class BindingNode : ExecutableNode
         }
     }
 
-    // XPath 4.0: the members of an array, or the keys and values of the entries of a map.
+    // XPath 4.0: the members of every array, or the keys and values of the entries of every map, of the binding sequence in order. The position
+    // variable counts across all of them. An item of another kind is a type error, which is raised before the first iteration.
     private bool IterateStructured(XPathEvaluationContext context, ref BindingState state, StructuredBinding structured)
     {
         var source = _source.Evaluate(context);
-        if (source.Count != 1)
+        for (var n = 0; n < source.Count; n++)
         {
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+            var kind = source[n];
+            var accepted =
+                structured.Kind == ForBindingKind.Member
+                    ? XdmArray.TryGet(kind, out var candidate) && candidate is not null
+                    : kind.TryGetFunction(out var function) && function is XdmMap;
+            if (!accepted)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+            }
         }
 
-        var item = source[0];
         var variables = context.Variables;
         var names = new[] { _name, _position, structured.ValueName, structured.ValuePosition };
         var shadowed = new bool[names.Length];
@@ -201,60 +209,72 @@ internal abstract class BindingNode : ExecutableNode
 
         try
         {
-            if (structured.Kind == ForBindingKind.Member)
+            long position = 0;
+            for (var n = 0; n < source.Count; n++)
             {
-                if (!XdmArray.TryGet(item, out var array) || array is null)
+                var item = source[n];
+                if (structured.Kind == ForBindingKind.Member)
                 {
-                    throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+                    _ = XdmArray.TryGet(item, out var array);
+                    for (var i = 0; i < array!.Size; i++)
+                    {
+                        context.Charge(1);
+                        BindStructured(context, _name, _itemType, array[i], ++position, _position);
+                        if (!Visit(context, ref state))
+                        {
+                            return false;
+                        }
+                    }
+
+                    continue;
                 }
 
-                for (var i = 0; i < array.Size; i++)
+                _ = item.TryGetFunction(out var function);
+                var entries = ((XdmMap)function!).Entries();
+                for (var i = 0; i < entries.Length; i++)
                 {
                     context.Charge(1);
-                    BindStructured(context, _name, _itemType, array[i], i + 1, _position);
+                    var entry = entries[i];
+                    position++;
+                    switch (structured.Kind)
+                    {
+                        case ForBindingKind.Key:
+                            BindStructured(
+                                context,
+                                _name,
+                                _itemType,
+                                XdmSequence.Create(entry.Key),
+                                position,
+                                _position
+                            );
+                            break;
+                        case ForBindingKind.Value:
+                            BindStructured(context, _name, _itemType, entry.Value, position, _position);
+                            break;
+                        default:
+                            BindStructured(
+                                context,
+                                _name,
+                                _itemType,
+                                XdmSequence.Create(entry.Key),
+                                position,
+                                _position
+                            );
+                            BindStructured(
+                                context,
+                                structured.ValueName!.Value,
+                                structured.ValueType,
+                                entry.Value,
+                                position,
+                                structured.ValuePosition
+                            );
+                            break;
+                    }
+
                     if (!Visit(context, ref state))
                     {
                         return false;
                     }
-                }
-
-                return true;
-            }
-
-            if (!item.TryGetFunction(out var function) || function is not XdmMap map)
-            {
-                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
-            }
-
-            var entries = map.Entries();
-            for (var i = 0; i < entries.Length; i++)
-            {
-                context.Charge(1);
-                var entry = entries[i];
-                switch (structured.Kind)
-                {
-                    case ForBindingKind.Key:
-                        BindStructured(context, _name, _itemType, XdmSequence.Create(entry.Key), i + 1, _position);
-                        break;
-                    case ForBindingKind.Value:
-                        BindStructured(context, _name, _itemType, entry.Value, i + 1, _position);
-                        break;
-                    default:
-                        BindStructured(context, _name, _itemType, XdmSequence.Create(entry.Key), i + 1, _position);
-                        BindStructured(
-                            context,
-                            structured.ValueName!.Value,
-                            structured.ValueType,
-                            entry.Value,
-                            i + 1,
-                            structured.ValuePosition
-                        );
-                        break;
-                }
-
-                if (!Visit(context, ref state))
-                {
-                    return false;
                 }
             }
 
