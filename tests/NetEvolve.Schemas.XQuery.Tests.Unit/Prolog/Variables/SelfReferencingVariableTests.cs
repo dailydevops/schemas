@@ -1,6 +1,10 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Unit.Prolog.Variables;
 
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Api;
+using NetEvolve.Schemas.XQuery.Compilation;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Modules.ModuleFixture;
 
 /// <summary>XQuery 4.0: a variable is in scope in its own initializer; a value that needs itself is XQDY0054.</summary>
@@ -37,4 +41,26 @@ public class SelfReferencingVariableTests
     [Arguments("declare variable $f := function() { $f }; 1", XQueryVersion.V31)]
     public async Task SelfReference_BeforeVersion40_IsAnXPST0008(string query, XQueryVersion version) =>
         await Assert.That(Run(query, null, version: version).Code).IsEqualTo("XPST0008");
+
+    [Test]
+    public async Task ClosureInATryTarget_ReadsTheGlobalVariable() =>
+        await Assert
+            .That(Run40("declare variable $g := 5; try { (fn() { $g + 1 })() } catch * { 0 }"))
+            .IsEqualTo(("6", string.Empty));
+
+    [Test]
+    public async Task ClosureInAFunctionBody_ReadsTheGlobalAndTheHostVariable()
+    {
+        var name = new XPathQName(string.Empty, "host");
+        var statics = XPathStaticContext.Default.ToBuilder().WithVariable(name).Build();
+        var compiled = XQueryCompiler.TryCompile(
+            "declare variable $g := 5; declare function local:h() { (fn() { $g + $host })() }; local:h()",
+            statics,
+            version: XQueryVersion.V40
+        );
+        using var context = new XPathEvaluationContext();
+        context.Variables.Set(name, XdmSequence.Create(XdmItem.FromInteger(2)));
+
+        await Assert.That(compiled.Program!.Evaluate(context)[0].TryGetInteger(out var sum) && sum == 7).IsTrue();
+    }
 }
