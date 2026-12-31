@@ -326,10 +326,10 @@ internal ref partial struct ExpressionParser
         }
     }
 
-    // XPath 4.0 [MethodCall]: PostfixExpr "=?>" NCName MethodArgumentList. E =?> f(args) is
-    // let $m := E return $m?f($m, args): the operand is evaluated once and passed as the first argument. The
-    // variable name is not an NCName, so no variable of the query can clash with it.
-    private LetExpression ParseMethodCall(int start, Expression operand)
+    // XPath 4.0 [MethodCall]: PostfixExpr "=?>" NCName MethodArgumentList. M =?> f(args) is
+    // for $m in M return $m?f($m, args): each map of the operand is called and passed as the first argument, and the
+    // results are concatenated. The variable name is not an NCName, so no variable of the query can clash with it.
+    private ForExpression ParseMethodCall(int start, Expression operand)
     {
         _ = Advance();
         var nameToken = _current;
@@ -351,7 +351,7 @@ internal ref partial struct ExpressionParser
         var arguments = new List<Expression> { new VariableReference(span, variable) };
         arguments.AddRange(ParseArguments().Items);
         var call = new DynamicFunctionCall(Span(start), lookup, arguments);
-        return new LetExpression(Span(start), [new VariableBinding(span, variable, operand)], call);
+        return new ForExpression(Span(start), [new VariableBinding(span, variable, operand)], call);
     }
 
     private const string MethodCallVariable = "=?>";

@@ -15,7 +15,7 @@ public class XPath40MethodCallTests
     [Arguments("$m =?> f(1, 2)")]
     [Arguments("$m=?>f()")]
     public async Task Parse_MethodCall_InVersion40_Succeeds(string text) =>
-        await Assert.That(Tree(text, XPathVersion.V40)).StartsWith("LetExpression(");
+        await Assert.That(Tree(text, XPathVersion.V40)).StartsWith("ForExpression(");
 
     [Test]
     [Arguments("$m =?> f()")]
@@ -75,6 +75,39 @@ public class XPath40MethodCallTests
         await Assert.That(ArrowFixture.Diagnose("1 =?> f()", XPathVersion.V40).QName.LocalName).IsEqualTo("XPTY0004");
 
     [Test]
+    [Arguments(
+        "let $m := map { 'n': 1, 'get': function($self) { $self?n } } return string-join(($m, map { 'n': 2, 'get': $m?get }) =?> get() ! string(), ',')",
+        "string:1,2"
+    )]
+    [Arguments("count(() =?> f())", "integer:0")]
+    [Arguments(
+        "let $m := map { 'add': function($self, $x) { $x + 1 } } return sum(($m, $m) =?> add($m =?> add(1)))",
+        "integer:6"
+    )]
+    [Arguments(
+        "let $m := map { 'add': function($self, $x) { $x } } return sum((1 to 2) ! (($m, $m) =?> add(.)))",
+        "integer:6"
+    )]
+    [Arguments(
+        "let $m := map { 'me': function($self) { $self } } return count(($m, $m) =?> me() =?> me())",
+        "integer:2"
+    )]
+    public async Task Evaluate_MethodCallOnASequence_AppliesItToEachMap(string expression, string expected)
+    {
+        var compiled = ArrowFixture.TryCompile(expression, XPathVersion.V40, out _);
+        using var context = new XPathEvaluationContext();
+
+        await Assert.That(compiled).IsNotNull();
+        await Assert.That(ArithmeticFixture.Describe(compiled!.Evaluate(context))).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("[1] =?> f()")]
+    [Arguments("(map { 'f': function($self) { 1 } }, 1) =?> f()")]
+    public async Task Evaluate_MethodCallOnASequenceWithANonMap_IsXPTY0004(string expression) =>
+        await Assert.That(ArrowFixture.Diagnose(expression, XPathVersion.V40).QName.LocalName).IsEqualTo("XPTY0004");
+
+    [Test]
     public async Task Parse_MethodCallFollowedByAnArrow_AppliesTheArrowToTheResult() =>
-        await Assert.That(Tree("$m =?> f() => g()", XPathVersion.V40)).StartsWith("ArrowExpression(LetExpression(");
+        await Assert.That(Tree("$m =?> f() => g()", XPathVersion.V40)).StartsWith("ArrowExpression(ForExpression(");
 }
