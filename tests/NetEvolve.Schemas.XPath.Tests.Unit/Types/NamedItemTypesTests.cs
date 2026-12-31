@@ -4,9 +4,12 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>The expansion of the names of named item types (XPath 4.0, in-scope named item types), against a table that a host would supply.</summary>
 public class NamedItemTypesTests
@@ -118,5 +121,44 @@ public class NamedItemTypesTests
         var expanded = NamedItemTypes.Expand(Parse("t:a"), Context(table), out _);
 
         await Assert.That(expanded).IsTypeOf<AtomicType>();
+    }
+
+    [Test]
+    [Arguments("t:color", "red")]
+    [Arguments("(t:shade | xs:integer)", "red")]
+    public async Task Coerce_UntypedValueToANamedChoiceOrEnumeration_ConvertsToTheString(string text, string value)
+    {
+        var table = new Table(new() { [new(Uri, "color")] = "enum('red', 'green')", [new(Uri, "shade")] = "t:color" });
+        var context = Context(table);
+        var item = Parse(text);
+        var plan = CoercionPlan.Create(new SequenceType(item.Location, item, Occurrence.ExactlyOne), context);
+
+        var result = plan.Coerce(
+            XdmSequence.Create(XdmItem.FromUntypedAtomic(value)),
+            UntypedAnnotationSource.Instance,
+            limits: null
+        );
+
+        await Assert.That(result.Count).IsEqualTo(1);
+        await Assert.That(result[0].TypeId == XdmTypeId.XsString).IsTrue();
+    }
+
+    [Test]
+    public async Task Coerce_UntypedValueOutsideANamedEnumeration_FailsWithXPTY0004()
+    {
+        var table = new Table(new() { [new(Uri, "color")] = "enum('red', 'green')" });
+        var context = Context(table);
+        var item = Parse("t:color");
+        var plan = CoercionPlan.Create(new SequenceType(item.Location, item, Occurrence.ExactlyOne), context);
+
+        var failure = Assert.Throws<XPathException>(() =>
+            plan.Coerce(
+                XdmSequence.Create(XdmItem.FromUntypedAtomic("blue")),
+                UntypedAnnotationSource.Instance,
+                limits: null
+            )
+        );
+
+        await Assert.That(failure.Diagnostic.QName).IsEqualTo(XPathErrorCodes.XPTY0004);
     }
 }
