@@ -96,7 +96,7 @@ internal sealed class XsdXPathSchemaProvider : IXPathSchemaProvider, IXPathTyped
         declaration =
             _set.TryGet(XsdComponentKind.ElementDeclaration, name, out var component)
             && component is ElementDeclaration element
-                ? new XsdXPathElementDeclaration(element)
+                ? new XsdXPathElementDeclaration(element, this)
                 : null;
         return declaration is not null;
     }

@@ -18,18 +18,20 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// A value that is already an instance of the target is returned unchanged. Otherwise the alternatives of a choice are tried in the order written and the first
 /// that succeeds wins. An atomic alternative casts the atomized value through the casting table; an enumeration alternative casts it to <c>xs:string</c> and
-/// accepts a listed string; a record, map, or array alternative converts the item itself by the coercion rules, without atomization. The remaining item
-/// types (kind tests, function tests, <c>item()</c>) are not cast targets and are rejected with XPST0051.
+/// accepts a listed string. A record, map, or array target (not allowed in a choice, XPST0080) converts the item without atomization and casts its members.
+/// The remaining item types (kind tests, function tests, <c>item()</c>) are not cast targets and are rejected with XPST0051.
 /// </remarks>
 internal sealed class TypedCastPlan
 {
     private readonly SequenceTypeMatcher _self;
     private readonly Arm[] _arms;
+    private readonly bool _rebuilds;
 
     private TypedCastPlan(SequenceTypeMatcher self, Arm[] arms)
     {
         _self = self;
         _arms = arms;
+        _rebuilds = arms is [StructuredArm { RebuildsRecord: true }];
     }
 
     /// <summary>Binds a target type.</summary>
@@ -67,7 +69,8 @@ internal sealed class TypedCastPlan
     /// <returns>The status of the cast; XPTY0004 when no alternative takes the value, FORG0001 and the other casting errors for an atomic or enumeration alternative.</returns>
     public CastStatus TryCast(in XdmSequence operand, XPathEvaluationContext context, out XdmSequence result)
     {
-        if (_self.Matches(operand, context.Annotations))
+        // A cast to a record type builds a new map, so a labeled record loses its label.
+        if (!_rebuilds && _self.Matches(operand, context.Annotations))
         {
             result = operand;
             return CastStatus.Ok;
@@ -359,6 +362,8 @@ internal sealed class TypedCastPlan
             _fields = fields;
         }
 
+        public bool RebuildsRecord => _fields is not null;
+
         public static StructuredArm Create(ItemType target, XPathStaticContext context, CastingTable table)
         {
             var location = target.Location;
@@ -409,7 +414,18 @@ internal sealed class TypedCastPlan
             out XdmSequence result
         )
         {
-            var shaped = _shape.Coerce(operand, context.Annotations, context.Limits, context);
+            XdmSequence shaped;
+            try
+            {
+                shaped = _shape.Coerce(operand, context.Annotations, context.Limits, context);
+            }
+            catch (XPathException exception) when (exception.Diagnostic.QName.LocalName == "XPTY0004")
+            {
+                // The node reports it with the location of the cast.
+                result = default;
+                return CastStatus.NotAllowed;
+            }
+
             if (_fields is not null)
             {
                 result = CastRecord((XdmMap)Function(shaped), context).ToSequence();

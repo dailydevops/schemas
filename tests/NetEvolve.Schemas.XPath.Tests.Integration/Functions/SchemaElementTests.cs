@@ -17,6 +17,12 @@ public class SchemaElementTests
           </xs:complexType>
           <xs:element name="book" type="bookType"/>
           <xs:element name="novel" type="novelType" substitutionGroup="book"/>
+          <xs:element name="p">
+            <xs:simpleType><xs:restriction base="xs:integer"/></xs:simpleType>
+          </xs:element>
+          <xs:element name="l">
+            <xs:simpleType><xs:list itemType="xs:integer"/></xs:simpleType>
+          </xs:element>
           <xs:complexType name="bookType">
             <xs:sequence><xs:element name="title" type="xs:string"/></xs:sequence>
           </xs:complexType>
@@ -61,6 +67,23 @@ public class SchemaElementTests
     {
         var expression =
             $"string(count(parse-xml({Document}, map{{'xsd-validation':'{mode}'}})//schema-element(book)))";
+
+        await Assert.That(Evaluate(expression, XPathVersion.V40)).IsEqualTo(count);
+    }
+
+    [Test]
+    [Arguments("p", "strict", "1")]
+    [Arguments("p", "skip", "0")]
+    [Arguments("l", "strict", "1")]
+    [Arguments("l", "skip", "0")]
+    public async Task SchemaElement_OfAnAnonymousSimpleType_NeedsAValidatedElement(
+        string name,
+        string mode,
+        string count
+    )
+    {
+        var expression =
+            $"string(count(parse-xml('<{name}>1</{name}>', map{{'xsd-validation':'{mode}'}})/schema-element({name})))";
 
         await Assert.That(Evaluate(expression, XPathVersion.V40)).IsEqualTo(count);
     }

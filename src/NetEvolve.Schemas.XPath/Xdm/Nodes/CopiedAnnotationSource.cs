@@ -7,7 +7,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Reads the annotations that copied nodes kept (see <see cref="CopiedAnnotationMap"/>) and leaves every other node to the source
 /// that the context would use without them.
 /// </summary>
-internal sealed class CopiedAnnotationSource : IXdmTypeAnnotationSource, IXdmNodeContentSource
+internal sealed class CopiedAnnotationSource : IXdmTypeAnnotationSource, IXdmNodeContentSource, IXdmNodeTypeSource
 {
     private readonly System.Func<IXdmTypeAnnotationSource> _inner;
 
@@ -21,6 +21,15 @@ internal sealed class CopiedAnnotationSource : IXdmTypeAnnotationSource, IXdmNod
         return !CopiedAnnotationMap.TryGet(in node, out _)
             && _inner() is IXdmNodeContentSource source
             && source.TryGetContent(in node, out info);
+    }
+
+    /// <inheritdoc />
+    public bool TryGetComplexType(in XPathNode node, out IXdmComplexTypeView? view)
+    {
+        view = null;
+        return !CopiedAnnotationMap.TryGet(in node, out _)
+            && _inner() is IXdmNodeTypeSource source
+            && source.TryGetComplexType(in node, out view);
     }
 
     /// <inheritdoc />

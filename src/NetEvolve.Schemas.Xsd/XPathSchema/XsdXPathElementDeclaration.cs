@@ -2,9 +2,11 @@ namespace NetEvolve.Schemas.Xsd.XPathSchema;
 
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Elements;
+using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 
 /// <summary>A global element declaration as <c>schema-element()</c> reads it.</summary>
 /// <remarks>Limitation: of several substitution group heads (XSD 1.1) only the first is reported.</remarks>
@@ -15,9 +17,14 @@ internal sealed class XsdXPathElementDeclaration : IXdmElementDeclaration
     private readonly ElementDeclaration _declaration;
     private readonly IXsdComponent _type;
 
-    internal XsdXPathElementDeclaration(ElementDeclaration declaration)
+    private readonly XsdXPathSchemaProvider _provider;
+
+    internal XsdXPathElementDeclaration(ElementDeclaration declaration, XsdXPathSchemaProvider provider)
     {
         ArgumentNullException.ThrowIfNull(declaration);
+        ArgumentNullException.ThrowIfNull(provider);
+
+        _provider = provider;
 
         _declaration = declaration;
         _type = declaration.TypeDefinition ?? ComplexTypeDefinition.AnyType;
@@ -35,6 +42,11 @@ internal sealed class XsdXPathElementDeclaration : IXdmElementDeclaration
 
     public bool HasComplexType =>
         _type is ComplexTypeDefinition && !ReferenceEquals(_type, ComplexTypeDefinition.AnyType);
+
+    public bool HasSimpleType => _type is SimpleTypeDefinition;
+
+    public XdmTypeId SimpleHandle =>
+        _type is SimpleTypeDefinition simple && _provider.TryGetHandle(simple, out var id) ? id : default;
 
     public bool AcceptsType(IXdmComplexTypeView nodeType)
     {

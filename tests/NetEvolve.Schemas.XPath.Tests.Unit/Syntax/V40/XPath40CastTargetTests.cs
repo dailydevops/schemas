@@ -172,6 +172,10 @@ public class XPath40CastTargetTests
         "boolean:True"
     )]
     [Arguments("count(({'a': 1, 'z': 3} cast as record(a as xs:integer))?*)", "integer:1")]
+    [Arguments(
+        "(random-number-generator() cast as record(number as xs:double)) instance of fn:random-number-generator-record",
+        "boolean:False"
+    )]
     public async Task Evaluate_Cast_ToAnArrayMapOrRecordType_CastsMemberByMember(string expression, string expected) =>
         await Assert.That(Run(expression)).IsEqualTo(expected);
 

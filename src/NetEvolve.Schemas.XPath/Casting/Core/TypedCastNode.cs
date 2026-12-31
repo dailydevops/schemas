@@ -68,7 +68,7 @@ internal sealed class TypedCastNode : ExecutableNode
             {
                 status = _plan.TryCast(value, context, out result);
             }
-            catch (XPathException) when (_castable)
+            catch (XPathException exception) when (_castable && exception.Diagnostic.Kind != XPathErrorKind.Engine)
             {
                 // The casts of members and fields raise their errors.
             }
