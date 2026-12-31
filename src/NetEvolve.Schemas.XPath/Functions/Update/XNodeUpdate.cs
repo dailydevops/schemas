@@ -9,7 +9,9 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Construction;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -57,10 +59,35 @@ internal sealed class XNodeUpdate
     // Nothing is selected: the copy keeps what the tree itself holds, the attribute types of a DTD among it.
     private XmlNode Untouched(XmlNode origin)
     {
-        _context.Charge(1);
+        ChargeTree(origin);
         using var builder = new XmlTreeBuilder(_names, null, false) { BaseUriString = BaseUriOf(origin) };
         XmlTreePump.Pump(origin, builder);
         return new XmlNode(builder.Complete(), 0);
+    }
+
+    // The pump copies in one step, so the limits of the constructed tree are applied to the tree before it.
+    private void ChargeTree(XmlNode origin)
+    {
+        var count = 0;
+        for (var node = origin; !node.IsEmpty; node = IdIndex.Next(node, origin))
+        {
+            var nodes = 1;
+            if (node.Kind == XmlNodeKind.Element)
+            {
+                for (var at = node.FirstAttribute; !at.IsEmpty; at = at.NextAttribute)
+                {
+                    nodes++;
+                }
+            }
+
+            count += nodes;
+            if (count > _context.Limits.MaxSequenceSize)
+            {
+                throw XPathLimitErrors.SequenceSize(_context.Limits.MaxSequenceSize, default);
+            }
+
+            _context.Charge(nodes);
+        }
     }
 
     private List<XmlNode> Validate(XmlNode origin, XdmSequence selected)
@@ -318,15 +345,10 @@ internal sealed class XNodeUpdate
                 break;
             default:
                 var content = replacement.Value ?? node.StringValue;
-                if (replacement.Name is { } target)
-                {
-                    // The target is checked like the one of a computed constructor.
-                    sink.ProcessingInstruction(target.Name.LocalName, content);
-                }
-                else
-                {
-                    sink.ProcessingInstructionValue(Text(node.Tree!.Names, node.Name.Local), content);
-                }
+                sink.ProcessingInstructionValue(
+                    replacement.Name?.Name.LocalName ?? Text(node.Tree!.Names, node.Name.Local),
+                    content
+                );
 
                 break;
         }
@@ -385,7 +407,9 @@ internal sealed class XNodeUpdate
         var valid = kind switch
         {
             XmlNodeKind.Element or XmlNodeKind.Attribute => true,
-            XmlNodeKind.ProcessingInstruction => string.IsNullOrEmpty(name!.Name.NamespaceName),
+            // The target "xml" is reserved in any letter case.
+            XmlNodeKind.ProcessingInstruction => string.IsNullOrEmpty(name!.Name.NamespaceName)
+                && !string.Equals(name.Name.LocalName, "xml", StringComparison.OrdinalIgnoreCase),
             _ => false,
         };
         return valid ? name! : throw XPathErrors.Exception(XPathErrorCodes.FOUP0004);

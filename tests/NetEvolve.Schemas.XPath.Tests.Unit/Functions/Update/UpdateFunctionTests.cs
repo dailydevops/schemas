@@ -73,6 +73,12 @@ public class UpdateFunctionTests
         "{'rename': QName('v', 'm')}",
         "<m xmlns:p=\"u\" xmlns=\"v\"><p:l xmlns=\"\"/></m>"
     )]
+    [Arguments(
+        "<r><a xmlns='u'><p:b xmlns='' xmlns:p='q'/></a><c/></r>",
+        "*/c",
+        "{'delete': ()}",
+        "<r><a xmlns=\"u\"><p:b xmlns:p=\"q\" xmlns=\"\"/></a></r>"
+    )]
     [Arguments("<a>x<b/>y</a>", ".//b", "{'delete': ()}", "<a>xy</a>")]
     [Arguments("<a><b>t</b></a>", ".//text()", "{'replace-value': ''}", "<a><b/></a>")]
     public async Task Update_XmlNodes(
@@ -170,6 +176,11 @@ public class UpdateFunctionTests
     [Arguments("update({'a': 1, 'b': 2}, fn { .//b }, {'rename': 'a'})", "FOUP0004")]
     [Arguments("update([1], fn { * }, {'replace': jtree((8, 9))/*})", "FOUP0004")]
     [Arguments("update([1], fn { * }, {'rename': 2})", "FOUP0004")]
+    [Arguments("update({'a': 1}, fn { .//a }, {'rename': fn { . }})", "XPTY0004")]
+    [Arguments(
+        "update(parse-xml('<a><?pi v?></a>'), fn { .//processing-instruction() }, {'rename': QName('', 'XML')})",
+        "FOUP0004"
+    )]
     [Arguments("update(parse-xml('<a><b/></a>'), fn { .//b }, {'replace': (1, 2)})", "FOUP0004")]
     [Arguments("update(parse-xml('<a b=\"1\" c=\"2\"/>'), fn { .//@c }, {'rename': QName('', 'b')})", "FOUP0004")]
     [Arguments("update(parse-xml('<a><!--c--></a>'), fn { .//comment() }, {'replace-value': 'x--'})", "FOUP0004")]
@@ -193,6 +204,18 @@ public class UpdateFunctionTests
         cancellationToken.ThrowIfCancellationRequested();
         using var context = new XPathEvaluationContext { WorkBudget = new XPathWorkBudget(5) };
         var expression = Compile("update([1, 2, 3, 4, 5, 6, 7, 8], fn { * }, {'delete': ()})");
+
+        var failure = Assert.Throws<XPathException>(() => _ = expression.Evaluate(context));
+
+        await Assert.That(failure.Diagnostic.Code).EndsWith(XPathLimitErrors.WorkBudgetExceeded.LocalName);
+    }
+
+    [Test]
+    public async Task Update_NothingSelected_ChargesTheWorkBudget(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var context = new XPathEvaluationContext { WorkBudget = new XPathWorkBudget(5) };
+        var expression = Compile("update(parse-xml('<a><b/><b/><b/><b/><b/><b/></a>'), fn { () }, {'delete': ()})");
 
         var failure = Assert.Throws<XPathException>(() => _ = expression.Evaluate(context));
 

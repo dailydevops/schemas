@@ -174,7 +174,12 @@ internal sealed class JNodeUpdate
             var key = constructed.Key;
             if (operands.Rename is { } rename)
             {
-                if (rename.Count != 1 || rename[0].TryGetFunction(out _) || rename[0].TryGetNode(out _))
+                if (
+                    rename.Count != 1
+                    || rename[0].TryGetFunction(out _)
+                    || rename[0].TryGetNode(out _)
+                    || rename[0].TryGetJNode(out _)
+                )
                 {
                     throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
                 }

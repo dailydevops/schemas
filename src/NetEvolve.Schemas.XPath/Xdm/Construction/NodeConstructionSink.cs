@@ -846,7 +846,9 @@ internal sealed class NodeConstructionSink : IDisposable
 
     private void EnterCopiedElement(XmlNode element, bool isRoot)
     {
-        var inherit = !isRoot || _frames.Count == 0 || (_options.InheritNamespaces && !CopiesOwnNamespacesOnly);
+        var inherit = CopiesOwnNamespacesOnly
+            ? _frames.Count == 0 || !(isRoot || OwnsNamespaces(element))
+            : !isRoot || _frames.Count == 0 || _options.InheritNamespaces;
         StartElementCore(MapName(element), inherit);
         if (_options.PreserveNamespaces && (isRoot || OwnsNamespaces(element)))
         {

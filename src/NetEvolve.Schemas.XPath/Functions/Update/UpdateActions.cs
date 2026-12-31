@@ -72,8 +72,6 @@ internal sealed class UpdateActions
         }
     }
 
-    internal bool Renames => _rename is not null;
-
     // Every operand is determined with the same constructed node, before any of them is applied.
     internal UpdateOperands Evaluate(in XdmItem constructed, XPathEvaluationContext context)
     {
