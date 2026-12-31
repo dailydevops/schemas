@@ -14,11 +14,12 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 internal sealed class MapConstructorNode : ExecutableNode
 {
-    private readonly ExecutableNode[] _keys;
+    // A null key stands for an entry that merges the maps of its value (XPath 4.0).
+    private readonly ExecutableNode?[] _keys;
     private readonly ExecutableNode[] _values;
     private readonly SourceSpan[] _locations;
 
-    private MapConstructorNode(ExecutableNode[] keys, ExecutableNode[] values, SourceSpan[] locations)
+    private MapConstructorNode(ExecutableNode?[] keys, ExecutableNode[] values, SourceSpan[] locations)
     {
         _keys = keys;
         _values = values;
@@ -36,12 +37,12 @@ internal sealed class MapConstructorNode : ExecutableNode
         ArgumentNullException.ThrowIfNull(context);
 
         var count = node.Entries.Count;
-        var keys = new ExecutableNode[count];
+        var keys = new ExecutableNode?[count];
         var values = new ExecutableNode[count];
         var locations = new SourceSpan[count];
         for (var i = 0; i < count; i++)
         {
-            keys[i] = context.Lower(node.Entries[i].Key);
+            keys[i] = node.Entries[i].Key is { } key ? context.Lower(key) : null;
             values[i] = context.Lower(node.Entries[i].Value);
             locations[i] = node.Entries[i].Location;
         }
@@ -62,6 +63,32 @@ internal sealed class MapConstructorNode : ExecutableNode
         return false;
     }
 
+    // XPath 4.0: each item of an entry without a colon is a map; its entries join the result, and a key that is already there is XQDY0137.
+    // Limitation: a JNode is no map here (XPTY0004), although the draft converts it.
+    private static XdmMap Merge(XdmMap map, in XdmSequence maps, SourceSpan location)
+    {
+        for (var i = 0; i < maps.Count; i++)
+        {
+            if (!XdmMap.TryRead(XdmSequence.Create(maps[i]), out var other))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
+            }
+
+            var entries = other!.Entries();
+            for (var j = 0; j < entries.Length; j++)
+            {
+                if (map.TryGetEntry(entries[j].Key, out _))
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.XQDY0137, location.Offset, location.Length);
+                }
+
+                map = map.Put(entries[j].Key, entries[j].Value);
+            }
+        }
+
+        return map;
+    }
+
     /// <inheritdoc />
     public override XdmSequence Evaluate(XPathEvaluationContext context)
     {
@@ -70,8 +97,14 @@ internal sealed class MapConstructorNode : ExecutableNode
         var map = XdmMap.Empty;
         for (var i = 0; i < _keys.Length; i++)
         {
-            var keyValue = _keys[i].Evaluate(context);
             var location = _locations[i];
+            if (_keys[i] is not { } keyNode)
+            {
+                map = Merge(map, _values[i].Evaluate(context), location);
+                continue;
+            }
+
+            var keyValue = keyNode.Evaluate(context);
             if (HasJNode(keyValue))
             {
                 // Decision 4 of #3011: a JNode is no map key.

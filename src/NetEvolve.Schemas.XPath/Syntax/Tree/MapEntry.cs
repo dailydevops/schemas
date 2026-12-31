@@ -2,7 +2,10 @@ namespace NetEvolve.Schemas.XPath.Syntax.Tree;
 
 using System.Collections.Generic;
 
-/// <summary>One <c>key : value</c> entry of a map constructor (production MapConstructorEntry, XPath 3.1).</summary>
+/// <summary>
+/// One entry of a map constructor (production MapConstructorEntry): <c>key : value</c> (XPath 3.1), or under XPath 4.0 a single expression without a
+/// colon, whose maps are merged into the result (<see cref="IsMerge"/>).
+/// </summary>
 internal sealed class MapEntry : SyntaxNode
 {
     /// <summary>Initializes a new instance of the <see cref="MapEntry"/> class.</summary>
@@ -16,8 +19,17 @@ internal sealed class MapEntry : SyntaxNode
         Value = value;
     }
 
-    /// <summary>Gets the key.</summary>
-    public Expression Key { get; }
+    /// <summary>Initializes a new instance of the <see cref="MapEntry"/> class for an entry that is a single expression without a colon (XPath 4.0).</summary>
+    /// <param name="location">The source location.</param>
+    /// <param name="merged">The expression whose items are maps that the constructor merges.</param>
+    public MapEntry(SourceSpan location, Expression merged)
+        : base(location) => Value = merged;
+
+    /// <summary>Gets the key, <see langword="null"/> for an entry that merges the maps of its expression.</summary>
+    public Expression? Key { get; }
+
+    /// <summary>Gets a value indicating whether the entry is a single expression without a colon: <see cref="Value"/> then yields the maps to merge.</summary>
+    public bool IsMerge => Key is null;
 
     /// <summary>Gets the value.</summary>
     public Expression Value { get; }
@@ -28,7 +40,11 @@ internal sealed class MapEntry : SyntaxNode
         get
         {
             List<SyntaxNode> children = [];
-            children.Add(Key);
+            if (Key is not null)
+            {
+                children.Add(Key);
+            }
+
             children.Add(Value);
             return children.AsReadOnly();
         }

@@ -22,8 +22,12 @@ internal ref partial struct ExpressionParser
                 var rootedStart = Mark();
 
                 // A host that reads `<` as the start of a constructor (XQuery 1.0, A.3.1, the leading lone slash): behind the slash it starts a step,
-                // and the host handler or the parser rejects what is no constructor, so `/ < 5` is XPST0003.
-                if (StartsStep(_current.Kind) || (_extension is not null && _current.Kind == XPathTokenKind.Less))
+                // and the host handler or the parser rejects what is no constructor, so `/ < 5` is XPST0003. Under 4.0 the tokenization is revised
+                // (qt4cg issue 1321): the slash stands alone before `<`, which is the comparison operator.
+                if (
+                    StartsStep(_current.Kind)
+                    || (_extension is not null && !_v40 && _current.Kind == XPathTokenKind.Less)
+                )
                 {
                     ParseRelativeSteps();
                 }
@@ -484,7 +488,8 @@ internal ref partial struct ExpressionParser
     // XPath 3.1 [MapConstructor]: map { key : value, ... }; the keys and values are ExprSingle, so they enter the depth
     // bound through ParseExprSingle.
     // XPath 4.0 makes the "map" keyword optional ("{ k : v }") and lets an entry be a single ExprSingle without the colon: the
-    // shorthand "{ $a }" stands for "{ 'a' : $a }". The shorthand is resolved here, so the tree keeps its key and value form.
+    // shorthand "{ $a }" stands for "{ 'a' : $a }". The shorthand is resolved here, so the tree keeps its key and value form. Any other
+    // single expression is an entry that delivers the maps to merge ("map{ b:b }" is a path of one name test, a type error when it is no map).
     private MapConstructor ParseMapConstructor(bool bare = false)
     {
         var start = bare ? _current.Span.Offset : Advance().Span.Offset;
@@ -516,7 +521,7 @@ internal ref partial struct ExpressionParser
         var span = Span(entryStart);
         if (expression is not VariableReference variable)
         {
-            throw Fail(span);
+            return new MapEntry(span, expression);
         }
 
         return new MapEntry(span, new StringLiteral(expression.Location, variable.Name.LocalName), expression);
