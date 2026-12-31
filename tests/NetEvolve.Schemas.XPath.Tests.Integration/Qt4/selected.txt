@@ -194,7 +194,7 @@ fn-format-number	293
 fn-format-time	94
 fn-function-annotations	16
 fn-function-arity	21
-fn-function-lookup	666
+fn-function-lookup	664
 fn-function-name	34
 fn-generate	7
 fn-generate-id	33
@@ -230,7 +230,7 @@ fn-jtree	30
 fn-jvalue	24
 fn-lang	43
 fn-last	54
-fn-load-xquery-module	75
+fn-load-xquery-module	61
 fn-local-name	42
 fn-local-name-from-QName	27
 fn-location	5
@@ -317,7 +317,7 @@ fn-substring-after-last	28
 fn-substring-before	62
 fn-substring-before-last	28
 fn-sum	229
-fn-system-properties	35
+fn-system-properties	34
 fn-tail	5
 fn-take-while	17
 fn-timezone-from-date	28

@@ -6,8 +6,8 @@ using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
 
 /// <summary>
 /// The XPath 4.0 rules of <c>fn:json-to-xml</c> and <c>fn:parse-json</c> for the byte order mark, <c>fn:json-to-xml</c> for numbers
-/// in their lexical form, the <c>number-parser</c> option, the reworked <c>escape</c> option, and the fallback function.
-/// XPath 3.1 keeps its rules for fn:parse-json and the number-parser option.
+/// in their lexical form, the reworked <c>escape</c> option, and the fallback function.
+/// XPath 3.1 keeps its rules for fn:parse-json.
 /// </summary>
 public class JsonToXmlOptions40Tests
 {
@@ -32,23 +32,13 @@ public class JsonToXmlOptions40Tests
         await Assert.That(V31("json-to-xml('23E0')/*/string()")).IsEqualTo("23E0");
 
     [Test]
-    public async Task V40_NumberParser_ConvertsTheLexicalFormOfEveryNumber()
+    public async Task V40_NumberParser_IsNotDefinedAndATypeError()
     {
         await Assert
-            .That(
-                V40(
-                    "json-to-xml('[1, 2.5]', map { 'number-parser': function($n) { xs:decimal($n) * 2 } })/*/*/string() => string-join('|')"
-                )
-            )
-            .IsEqualTo("2|5");
-        await Assert
-            .That(V40("json-to-xml('[1e1]', map { 'number-parser': xs:double#1 })/*/*/string()"))
-            .IsEqualTo("10");
-        await Assert.That(V40("json-to-xml('[1]', map { 'number-parser': () })/*/*/string()")).IsEqualTo("1");
-        await Assert.That(V40("json-to-xml('[1]', map { 'number-parser': 1 })")).IsEqualTo("error:XPTY0004");
-        await Assert
-            .That(V40("json-to-xml('[1]', map { 'number-parser': function($a, $b) { 1 } })"))
+            .That(V40("json-to-xml('[1, 2.5]', map { 'number-parser': function($n) { xs:decimal($n) * 2 } })"))
             .IsEqualTo("error:XPTY0004");
+        await Assert.That(V40("json-to-xml('[1]', map { 'number-parser': () })")).IsEqualTo("error:XPTY0004");
+        await Assert.That(V40("json-to-xml('[1]', map { 'number-parser': 1 })")).IsEqualTo("error:XPTY0004");
     }
 
     [Test]
@@ -81,7 +71,7 @@ public class JsonToXmlOptions40Tests
         await Assert
             .That(V40("json-to-xml('\"\\\\\\/\\\"\\r\\t\\u0020\"', map { 'escape': true() })/*/string()"))
             .IsEqualTo("\\\\/\"\\r\\t ");
-        await Assert.That(V31("json-to-xml('\"\\u0025\"', map { 'escape': true() })/*/string()")).IsEqualTo("\\u0025");
+        await Assert.That(V31("json-to-xml('\"\\u0025\"', map { 'escape': true() })/*/string()")).IsEqualTo("%");
     }
 
     [Test]

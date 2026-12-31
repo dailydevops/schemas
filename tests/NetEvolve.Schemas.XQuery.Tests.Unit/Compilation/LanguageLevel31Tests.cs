@@ -206,6 +206,59 @@ public class LanguageLevel31Tests
         _ = await Assert.That(unset).IsEqualTo(XQueryVersion.V10);
     }
 
+    [Test]
+    public async Task Tokenize_OneArgument_UnderVersion30_RaisesXpst0017() =>
+        await Assert.That(RunAt("tokenize('a b')", XQueryVersion.V30)).IsEqualTo((string.Empty, "XPST0017"));
+
+    [Test]
+    public async Task Tokenize_OneArgument_UnderVersion31_SplitsAtWhitespace() =>
+        await Assert.That(Run31("string-join(tokenize(' a  b '), ',')")).IsEqualTo(("a,b", string.Empty));
+
+    [Test]
+    public async Task Tokenize_TwoArguments_UnderVersion30_Evaluates() =>
+        await Assert
+            .That(RunAt("string-join(tokenize('a b', ' '), ',')", XQueryVersion.V30))
+            .IsEqualTo(("a,b", string.Empty));
+
+    private const string ZNamespace = "declare namespace z = \"http://example.com/z\"; ";
+
+    [Test]
+    [Arguments(XQueryVersion.V30)]
+    [Arguments(XQueryVersion.V31)]
+    public async Task GeneralComparison_UntypedAtomicWithQNames_CastsToQNameInTheStaticNamespaces(
+        XQueryVersion level
+    ) =>
+        await Assert
+            .That(
+                RunAt(
+                    ZNamespace
+                        + "declare variable $p external := xs:untypedAtomic('z:local'); "
+                        + "$p = (<xs:element/>, <z:local/>, <fn:function/>)!node-name(.)",
+                    level
+                )
+            )
+            .IsEqualTo(("true", string.Empty));
+
+    [Test]
+    [Arguments(XQueryVersion.V30, "xs:untypedAtomic('z:other') = node-name(<z:local/>)", "false", "")]
+    [Arguments(XQueryVersion.V31, "node-name(<z:local/>) != xs:untypedAtomic('z:other')", "true", "")]
+    [Arguments(XQueryVersion.V31, "node-name(<z:local/>) = xs:untypedAtomic('z:local')", "true", "")]
+    [Arguments(XQueryVersion.V31, "node-name(<z:local/>) = xs:untypedAtomic('q:local')", "", "FONS0004")]
+    [Arguments(XQueryVersion.V31, "node-name(<z:local/>) = xs:untypedAtomic('1:local')", "", "FORG0001")]
+    [Arguments(XQueryVersion.V30, "node-name(<z:local/>) = xs:untypedAtomic('z:local')", "true", "")]
+    public async Task GeneralComparison_UntypedAtomicWithQName_ComparesOrRaisesTheCastError(
+        XQueryVersion level,
+        string query,
+        string value,
+        string code
+    ) => await Assert.That(RunAt(ZNamespace + query, level)).IsEqualTo((value, code));
+
+    [Test]
+    public async Task GeneralComparison_UntypedAtomicWithQName_UnderVersion10_StaysXpty0004() =>
+        await Assert
+            .That(Run(ZNamespace + "xs:untypedAtomic('z:local') = node-name(<z:local/>)").Code)
+            .IsEqualTo("XPTY0004");
+
     private static (string Value, string Code) Run31(string query) => RunAt(query, XQueryVersion.V31);
 
     private static (string Value, string Code) RunAt(string query, XQueryVersion level)

@@ -10,6 +10,7 @@ public class Qt3Xq10LinkTests
     [Arguments(XQueryVersion.V10)]
     [Arguments(XQueryVersion.V30)]
     [Arguments(XQueryVersion.V31)]
+    [Arguments(XQueryVersion.V40)]
     public async Task Baseline_EveryEntry_LinksAKnownOpenIssue(XQueryVersion level, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

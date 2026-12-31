@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Floating;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
@@ -21,8 +22,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <see langword="false"/> are <c>xs:boolean</c>, and <see langword="null"/> is the empty sequence.
 /// </summary>
 /// <remarks>
-/// Limitations: a number is always an <c>xs:double</c>. With <c>escape</c> every escape sequence stays as written, and the fallback is not
-/// used. The liberal mode accepts trailing commas, raw control characters in strings, unknown escape sequences (the character after the
+/// Limitations: a number is always an <c>xs:double</c>. With <c>escape</c> the characters that are not
+/// permitted in XML, the C0 and C1 control characters, and the backslash keep an escape sequence, and every other character is unescaped; the fallback
+/// function is called for a character that XML 1.0 does not permit (XPath 3.1) and is not combined with <c>escape</c>. The liberal mode accepts trailing commas, raw control characters in strings, unknown escape sequences (the character after the
 /// backslash), and leading zeros. The nesting depth is bounded by the recursion limit of the evaluation context.
 /// </remarks>
 internal ref struct JsonParser
@@ -507,13 +509,9 @@ internal ref struct JsonParser
             {
                 throw Syntax();
             }
-            else if (_options.V40)
-            {
-                AppendRaw(builder, c);
-            }
             else
             {
-                _ = builder.Append(c);
+                AppendRaw(builder, c);
             }
         }
     }
@@ -526,34 +524,11 @@ internal ref struct JsonParser
         }
 
         var start = _position - 1;
-        var e = _text[_position++];
-        if (_options.V40)
-        {
-            ParseEscape40(builder, start, e);
-            return;
-        }
-
-        if (e == 'u')
-        {
-            ParseUnicodeEscape(builder, start);
-            return;
-        }
-
-        var decoded = e switch
-        {
-            '"' or '\\' or '/' => e,
-            'b' => '\b',
-            'f' => '\f',
-            'n' => '\n',
-            'r' => '\r',
-            't' => '\t',
-            _ => _options.Liberal ? e : throw Syntax(),
-        };
-        _ = _options.Escape ? builder.Append('\\').Append(e) : builder.Append(decoded);
+        ParseEscapeSequence(builder, start, _text[_position++]);
     }
 
-    // XPath 4.0: the escape sequence is resolved to a code point first; the permitted characters and the escape option then decide the form.
-    private void ParseEscape40(StringBuilder builder, int start, char e)
+    // The escape sequence is resolved to a code point first; the permitted characters and the escape option then decide the form.
+    private void ParseEscapeSequence(StringBuilder builder, int start, char e)
     {
         int codePoint;
         if (e == 'u')
@@ -586,7 +561,7 @@ internal ref struct JsonParser
             };
         }
 
-        Append40(builder, codePoint, _text.Substring(start, _position - start));
+        AppendCodePoint(builder, codePoint, _text.Substring(start, _position - start));
     }
 
     private void AppendRaw(StringBuilder builder, char c)
@@ -599,17 +574,22 @@ internal ref struct JsonParser
             return;
         }
 
-        if (char.IsSurrogate(c) || c is '\uFFFE' or '\uFFFF' || c == '\0')
+        if (!IsPermitted(c))
         {
             written = "\\u" + ((int)codePoint).ToString("X4", CultureInfo.InvariantCulture);
         }
 
-        Append40(builder, codePoint, written);
+        AppendCodePoint(builder, codePoint, written);
     }
 
-    private void Append40(StringBuilder builder, int codePoint, string written)
+    // XPath 3.1 permits the characters of XML 1.0 only; XPath 4.0 also permits the other C0 control characters.
+    private bool IsPermitted(int codePoint) =>
+        !(codePoint == 0 || codePoint is >= 0xD800 and <= 0xDFFF or 0xFFFE or 0xFFFF)
+        && (_options.V40 || codePoint >= 0x20 || codePoint is '\t' or '\n' or '\r');
+
+    private void AppendCodePoint(StringBuilder builder, int codePoint, string written)
     {
-        if (codePoint == 0 || codePoint is >= 0xD800 and <= 0xDFFF or 0xFFFE or 0xFFFF)
+        if (!IsPermitted(codePoint))
         {
             _ = _options.Escape ? builder.Append(EscapeForm(codePoint)) : builder.Append(Fallback(written));
             return;
@@ -637,44 +617,6 @@ internal ref struct JsonParser
             _ => "\\u" + codePoint.ToString("X4", CultureInfo.InvariantCulture),
         };
 
-    private void ParseUnicodeEscape(StringBuilder builder, int start)
-    {
-        var unit = ReadHex4();
-        var valid = true;
-        if (char.IsHighSurrogate((char)unit))
-        {
-            if (
-                _position + 1 < _text.Length
-                && _text[_position] == '\\'
-                && _text[_position + 1] == 'u'
-                && TryPeekHex4(_position + 2, out var low)
-                && char.IsLowSurrogate((char)low)
-            )
-            {
-                _position += 6;
-                _ = _options.Escape
-                    ? builder.Append(_text, start, _position - start)
-                    : builder.Append((char)unit).Append((char)low);
-                return;
-            }
-
-            valid = false;
-        }
-        else if (unit == 0 || char.IsLowSurrogate((char)unit))
-        {
-            valid = false;
-        }
-
-        if (valid)
-        {
-            _ = _options.Escape ? builder.Append(_text, start, _position - start) : builder.Append((char)unit);
-            return;
-        }
-
-        var written = _text.Substring(start, _position - start);
-        _ = builder.Append(_options.Escape ? written : Fallback(written));
-    }
-
     private string Fallback(string escape)
     {
         if (_options.Fallback is not { } function)
@@ -685,9 +627,11 @@ internal ref struct JsonParser
         var result = function.Invoke(_context, [XdmSequence.Create(XdmItem.FromString(escape))]);
         if (_options.V40)
         {
-            // XPath 4.0: the result is an atomic item, and its string value goes into the result.
-            return result.Count == 1 && !result[0].TryGetNode(out _) && result[0].Kind != XdmItemKind.Function
-                ? StringFunction.OfAtomic(result[0])
+            // XPath 4.0: the result is converted to one atomic item (a function item has no typed value, FOTY0013; an array is atomized),
+            // and its string value goes into the result.
+            var atomic = XPathAtomization.Atomize(in result);
+            return atomic.Count == 1
+                ? StringFunction.OfAtomic(atomic[0])
                 : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 

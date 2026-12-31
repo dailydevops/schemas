@@ -12,9 +12,6 @@ app-spec-examples/fo-test-fn-collation-available-002
 app-spec-examples/fo-test-fn-compare-003
 app-spec-examples/fo-test-fn-compare-004
 app-spec-examples/fo-test-fn-compare-026
-app-spec-examples/fo-test-fn-concat-002
-app-spec-examples/fo-test-fn-concat-005
-app-spec-examples/fo-test-fn-concat-007
 app-spec-examples/fo-test-fn-contains-004
 app-spec-examples/fo-test-fn-contains-005
 app-spec-examples/fo-test-fn-contains-006
@@ -100,4 +97,3 @@ app-spec-examples/fo-test-fn-xsd-validator-002
 app-spec-examples/fo-test-fn-year-from-dateTime-006
 app-spec-examples/fo-test-fn-year-from-dateTime-007
 app-spec-examples/fo-test-map-build-008
-app-spec-examples/fo-test-map-merge-008

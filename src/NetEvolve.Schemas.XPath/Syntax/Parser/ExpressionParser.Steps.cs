@@ -360,12 +360,31 @@ internal ref partial struct ExpressionParser
             null
         );
         var arguments = new List<Expression> { new VariableReference(span, variable) };
-        arguments.AddRange(ParseArguments().Items);
+        foreach (var argument in ParseArguments().Items)
+        {
+            // The method argument list is a list of ExprSingle: no keyword argument and no placeholder.
+            if (argument is KeywordArgument or ArgumentPlaceholder)
+            {
+                throw XPathErrors.Exception(
+                    XPathErrorCodes.XPST0003,
+                    argument.Location.Offset,
+                    argument.Location.Length
+                );
+            }
+
+            arguments.Add(argument);
+        }
+
         var call = new DynamicFunctionCall(Span(start), lookup, arguments);
         return new ForExpression(Span(start), [new VariableBinding(span, variable, operand)], call);
     }
 
     private const string MethodCallVariable = "=?>";
+
+    // XPath 4.0 allows a hexadecimal or binary integer literal where an IntegerLiteral stands for a number, but the arity of a
+    // named function reference is written in decimal digits.
+    private static bool IsRadixLiteral(ReadOnlySpan<char> text) =>
+        text.Length > 1 && text[0] == '0' && (text[1] | 0x20) is 'x' or 'b';
 
     // XPath 3.0 [NamedFunctionRef]: an EQName, "#", and the arity; a reserved function name is not allowed.
     private NamedFunctionReference ParseNamedFunctionReference()
@@ -380,7 +399,7 @@ internal ref partial struct ExpressionParser
         var name = CreateName(nameToken);
         Expect(XPathTokenKind.Hash);
         var arity = _current;
-        if (arity.Kind != XPathTokenKind.IntegerLiteral)
+        if (arity.Kind != XPathTokenKind.IntegerLiteral || IsRadixLiteral(TextOf(arity)))
         {
             throw Unexpected();
         }
@@ -962,12 +981,12 @@ internal ref partial struct ExpressionParser
     }
 
     // XPath 3.0 adds function, namespace-node, switch, and if to the reserved function names; XPath 3.1 adds map and
-    // array.
+    // array. XPath 4.0 no longer reserves empty-sequence, so empty-sequence() is a call of an unknown function (XPST0017).
     private readonly bool IsReservedFunctionName(ReadOnlySpan<char> name) =>
-        name
+        (!_v40 && name is "empty-sequence")
+        || name
             is "typeswitch"
                 or "item"
-                or "empty-sequence"
                 or "attribute"
                 or "comment"
                 or "document-node"

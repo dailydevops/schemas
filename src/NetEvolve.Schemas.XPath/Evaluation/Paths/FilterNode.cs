@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -36,6 +37,12 @@ internal class FilterNode : ExecutableNode, IOrderedNodeSequence
     /// </summary>
     internal virtual bool SelectsByNumericSequence() => false;
 
+    /// <summary>
+    /// Gets a value indicating whether a comma operator as the primary expression is evaluated only as far as the last position that the
+    /// cutoff keeps (XPath 4.0), so an operand after it raises no error. The filter of XPath 4.0 is a <see cref="NumericSequenceFilterNode"/>.
+    /// </summary>
+    internal virtual bool EvaluatesOnlyTheCutoff() => false;
+
     /// <summary>Gets the primary expression.</summary>
     public ExecutableNode Primary => _primary;
 
@@ -58,7 +65,7 @@ internal class FilterNode : ExecutableNode, IOrderedNodeSequence
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var value = _primary.Evaluate(context);
+        var value = EvaluatePrimary(context);
         if (!value.IsUnreadLazy && value.IsEmpty)
         {
             return value;
@@ -84,6 +91,16 @@ internal class FilterNode : ExecutableNode, IOrderedNodeSequence
         {
             items.Dispose();
         }
+    }
+
+    private XdmSequence EvaluatePrimary(XPathEvaluationContext context)
+    {
+        if (_cutoff is { Budget: > 0 } bounded && _primary is SequenceNode sequence && EvaluatesOnlyTheCutoff())
+        {
+            return sequence.Evaluate(context, bounded.Budget);
+        }
+
+        return _primary.Evaluate(context);
     }
 
     /// <summary>

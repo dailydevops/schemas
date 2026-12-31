@@ -51,13 +51,15 @@ internal static class TextDecoding
     /// <param name="fallback"><see langword="true"/> to replace each byte sequence that cannot be decoded and each character that is no XML character with U+FFFD (the <c>fallback</c> option of XPath 4.0); an unknown encoding name is still FOUT1190.</param>
     /// <param name="text">The text when the result is <see langword="true"/>.</param>
     /// <param name="error"><see cref="DocumentErrors.FOUT1190"/> or <see cref="DocumentErrors.FOUT1200"/> when the result is <see langword="false"/>.</param>
-    /// <returns><see langword="true"/> when the resource decodes into XML characters.</returns>
+    /// <param name="lenient"><see langword="true"/> to keep a character that is no XML character, which the caller then handles (<c>fn:json-doc</c> under XPath 3.1); ignored with <paramref name="fallback"/>.</param>
+    /// <returns><see langword="true"/> when the resource decodes into XML characters, or into characters when <paramref name="lenient"/> is set.</returns>
     internal static bool TryDecode(
         ReadOnlyMemory<byte> content,
         string? encoding,
         bool fallback,
         out string text,
-        out XPathErrorCode error
+        out XPathErrorCode error,
+        bool lenient = false
     )
     {
         text = string.Empty;
@@ -80,7 +82,7 @@ internal static class TextDecoding
         {
             text = ReplaceNonXmlCharacters(text);
         }
-        else if (!HasOnlyXmlCharacters(text))
+        else if (!lenient && !HasOnlyXmlCharacters(text))
         {
             text = string.Empty;
             error = DocumentErrors.FOUT1200;

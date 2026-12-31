@@ -65,7 +65,7 @@ public class JsonFunctionTests
         "string:[\\ud800]"
     )]
     [Arguments("fn:parse-json('\"a\\nb\"', map { 'escape': true() })", "string:a\\nb")]
-    [Arguments("fn:parse-json('\"a\\\"b\"', map { 'escape': true() })", "string:a\\\"b")]
+    [Arguments("fn:parse-json('\"a\\\"b\"', map { 'escape': true() })", "string:a\"b")]
     [Arguments("fn:parse-json('\"a\\\\b\"', map { 'escape': false() })", "string:a\\b")]
     [Arguments("fn:parse-json('1', map { 'unknown': 'x' })", "double:1")]
     [Arguments("fn:parse-json('1e999')", "double:INF")]
@@ -79,9 +79,9 @@ public class JsonFunctionTests
     [Arguments("fn:parse-json('\"a\tb\"', map { 'liberal': true() }) => string-length()", "integer:3")]
     [Arguments("fn:parse-json('\"\\b\\f\\r\\t\"') => string-length()", "integer:4")]
     [Arguments("fn:parse-json('\"\\u00e9\\u00C9\"') => string-length()", "integer:2")]
-    [Arguments("fn:parse-json('\"\\u0041\"', map { 'escape': true() })", "string:\\u0041")]
-    [Arguments("fn:parse-json('\"\\ud83d\\ude00\"', map { 'escape': true() })", "string:\\ud83d\\ude00")]
-    [Arguments("fn:parse-json('\"\\ud800\"', map { 'escape': true() })", "string:\\ud800")]
+    [Arguments("fn:parse-json('\"\\u0041\"', map { 'escape': true() })", "string:A")]
+    [Arguments("fn:parse-json('\"\\ud83d\\ude00\"', map { 'escape': true() })", "string:\U0001F600")]
+    [Arguments("fn:parse-json('\"\\ud800\"', map { 'escape': true() })", "string:\\uD800")]
     [Arguments("fn:parse-json('\"\\udc00\"')", "string:\uFFFD")]
     [Arguments("fn:parse-json('\"\\ud800A\"') => string-length()", "integer:2")]
     [Arguments("fn:parse-json('\"\\ud800\\u0041\"') => string-length()", "integer:2")]
@@ -207,6 +207,35 @@ public class JsonFunctionTests
                 Run($"map:get(fn:json-doc('{Uri}', map {{ 'duplicates': 'use-last' }}), 'a') => array:size()", resolver)
             )
             .IsEqualTo("integer:2");
+    }
+
+    [Test]
+    [Arguments(XPathVersion.V31, "json-doc('a.json')?1")]
+    [Arguments(XPathVersion.V31, "json-doc('a.json', map { })?1")]
+    [Arguments(XPathVersion.V40, "json-doc('a.json')?1")]
+    [Arguments(XPathVersion.V40, "json-doc('a.json', ())?1")]
+    [Arguments(XPathVersion.V31, "function-lookup(xs:QName('fn:json-doc'), 1)('a.json')?1")]
+    public async Task JsonDoc_RelativeReference_ResolvesAgainstTheStaticBaseUri(
+        XPathVersion version,
+        string expression,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new DocumentsHarness.FakeResolver().Add("http://example.com/dir/a.json", "[7]");
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithVersion(version)
+            .WithBaseUri(new Uri("http://example.com/dir/"))
+            .Build();
+        var compiled = XPathExpression.TryCompile(expression.AsSpan(), statics, XPathHostRequirements.None);
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+
+        var result = compiled.Expression!.Evaluate(context);
+
+        _ = result[0].TryGetDouble(out var value);
+        await Assert.That(value).IsEqualTo(7d);
     }
 
     [Test]

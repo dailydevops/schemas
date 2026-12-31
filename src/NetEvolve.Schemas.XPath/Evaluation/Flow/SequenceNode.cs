@@ -39,14 +39,21 @@ internal sealed class SequenceNode : ExecutableNode
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The result has more items than the sequence size limit, or an operand raises an error.</exception>
-    public override XdmSequence Evaluate(XPathEvaluationContext context)
+    public override XdmSequence Evaluate(XPathEvaluationContext context) => Evaluate(context, int.MaxValue);
+
+    /// <summary>Evaluates the operands in order and stops once the result has the number of items that a reader needs.</summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="needed">The number of leading items that are read; no operand after the one that reaches it is evaluated.</param>
+    /// <returns>The items up to and including the operand that reached the count, which may hold more items than <paramref name="needed"/>.</returns>
+    /// <exception cref="XPathException">The result has more items than the sequence size limit, or an evaluated operand raises an error.</exception>
+    internal XdmSequence Evaluate(XPathEvaluationContext context, int needed)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var list = new XdmItemList(context.Limits.MaxSequenceSize, _location);
         try
         {
-            for (var i = 0; i < _items.Length; i++)
+            for (var i = 0; i < _items.Length && list.Count < needed; i++)
             {
                 list.AddRange(_items[i].Evaluate(context));
             }

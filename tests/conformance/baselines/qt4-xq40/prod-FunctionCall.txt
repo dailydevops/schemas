@@ -12,10 +12,6 @@ prod-FunctionCall/FunctionCall-434
 prod-FunctionCall/FunctionCall-435
 prod-FunctionCall/FunctionCall-437
 prod-FunctionCall/FunctionCall-438
-prod-FunctionCall/FunctionCall-464
-prod-FunctionCall/FunctionCall-465
-prod-FunctionCall/FunctionCall-466
-prod-FunctionCall/FunctionCall-467
 prod-FunctionCall/function-call-promotion-401
 prod-FunctionCall/function-call-promotion-402
 prod-FunctionCall/function-call-promotion-404
@@ -25,5 +21,3 @@ prod-FunctionCall/function-call-promotion-408
 prod-FunctionCall/function-call-promotion-409
 prod-FunctionCall/function-call-promotion-410
 prod-FunctionCall/function-call-promotion-411
-prod-FunctionCall/function-call-reserved-function-names-005a
-prod-FunctionCall/function-call-reserved-function-names-024a

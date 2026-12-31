@@ -4,7 +4,6 @@ fn-system-properties/fn-system-properties-schema-aware
 fn-system-properties/fn-system-properties-supports-binary-library
 fn-system-properties/fn-system-properties-supports-dtd-attribute-typing
 fn-system-properties/fn-system-properties-supports-dtd-validation
-fn-system-properties/fn-system-properties-supports-dynamic-xquery
 fn-system-properties/fn-system-properties-supports-dynamic-xslt-false
 fn-system-properties/fn-system-properties-supports-file-library
 fn-system-properties/fn-system-properties-supports-invisible-xml-false

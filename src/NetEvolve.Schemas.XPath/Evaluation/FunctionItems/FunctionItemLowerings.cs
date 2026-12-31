@@ -31,7 +31,11 @@ internal static class FunctionItemLowerings
         registry.Register<InlineFunctionExpression>(static (node, context) => LowerInline(node, context));
         registry.Register<NamedFunctionReference>(
             (node, context) =>
-                new NamedReferenceNode(Resolve(node.Name, node.Arity, node.Location, context, activeHost), node.Arity)
+                new NamedReferenceNode(
+                    Resolve(node.Name, node.Arity, node.Location, context, activeHost),
+                    node.Arity,
+                    context.StaticContext.Version
+                )
         );
         registry.Register<DynamicFunctionCall>(static (node, context) => LowerDynamic(node, context));
     }
@@ -120,7 +124,7 @@ internal static class FunctionItemLowerings
         ArgumentNullException.ThrowIfNull(context);
 
         return new PartialApplicationNode(
-            new NamedReferenceNode(function, node.Arguments.Count),
+            new NamedReferenceNode(function, node.Arguments.Count, context.StaticContext.Version),
             LowerPartialArguments(node.Arguments, context),
             node.Location,
             keywordsInOrder && RetainsName(node.Arguments, context)
@@ -186,6 +190,12 @@ internal static class FunctionItemLowerings
         LoweringContext context
     )
     {
+        // The arguments of a dynamic call are positional in the grammar of XPath 4.0; a function reference cannot take a keyword.
+        if (node.Function is NamedFunctionReference)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPST0003, node.Location.Offset, node.Location.Length);
+        }
+
         var positional = new List<ExecutableNode>();
         CheckKeywordNames(node.Arguments, context.StaticContext);
         var names = new List<XPathQName>();

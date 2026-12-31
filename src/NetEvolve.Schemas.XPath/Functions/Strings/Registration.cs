@@ -31,6 +31,7 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        builder.Add(new ConcatFunction(sequences: true));
         builder.Add(new ConcatFunction());
         builder.Add(new StringJoinFunction());
         builder.Add(new StringJoinFunction(atomic: true));
