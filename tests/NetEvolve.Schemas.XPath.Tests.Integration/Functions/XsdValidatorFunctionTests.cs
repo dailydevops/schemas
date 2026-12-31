@@ -116,6 +116,13 @@ public class XsdValidatorFunctionTests
     }
 
     [Test]
+    public async Task Result_IsAValidationResultRecord() =>
+        await AssertTrue(
+            $"xsd-validator({{ 'schema': {Schema(SchemaText)} }})({Source(Valid)}) instance of fn:validation-result-record",
+            Empty
+        );
+
+    [Test]
     public async Task Schema_StrictValidElement_IsValidTypedDefaultedAndParentless(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();

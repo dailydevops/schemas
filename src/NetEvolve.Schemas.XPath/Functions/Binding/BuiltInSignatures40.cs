@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Types;
 /// test set <c>misc-BuiltInKeywords</c> of the pinned QT4 suite spells them), for a function item under XPath 4.0. Under XPath 4.0 a function test requires the same parameter
 /// types as the function item, so a function item reports these types and not the wider ones that the function converts its arguments to. XPath 3.1 and lower never read this
 /// table. A function is keyed like <see cref="FunctionParameterNames"/>: the local name of an fn function, otherwise the prefix, a colon, and the local name. The longest
-/// signature of a function is listed; a call with fewer arguments takes the leading types. Functions whose types name a record type are not listed, and neither are the functions whose callback types the callback signature tests of XPath 4.0 declare on their own (<c>fold-left</c>, <c>fold-right</c>, <c>scan</c>, <c>sort-with</c>, and the array forms of the first two).
+/// signature of a function is listed; a call with fewer arguments takes the leading types. Not listed are the functions whose callback types the callback signature tests of XPath 4.0 declare on their own (<c>fold-left</c>, <c>fold-right</c>, <c>scan</c>, <c>sort-with</c>, and the array forms of the first two).
 /// </summary>
 internal static class BuiltInSignatures40
 {
@@ -126,6 +126,25 @@ internal static class BuiltInSignatures40
         ["parse-json"] = (["xs:string?", "map(*)?"], "item()?"),
         ["partial-apply"] = (["fn(*)", "map(xs:integer, item()*)"], "fn(*)"),
         ["prefix-from-QName"] = (["xs:QName?"], "xs:NCName?"),
+        ["build-dateTime"] = (
+            ["fn:dateTime-record"],
+            "(xs:dateTime | xs:date | xs:time | xs:gYear | xs:gYearMonth | xs:gMonth | xs:gMonthDay | xs:gDay)?"
+        ),
+        ["build-uri"] = (["fn:uri-structure-record", "map(*)?"], "xs:string"),
+        ["csv-doc"] = (["xs:string?", "map(*)?"], "fn:parsed-csv-structure-record?"),
+        ["divide-decimals"] = (["xs:decimal", "xs:decimal", "xs:integer?"], "fn:division-record"),
+        ["error"] = (["xs:QName?", "xs:string?", "item()*"], "xs:error"),
+        ["load-xquery-module"] = (["xs:string", "map(*)?"], "fn:load-xquery-module-record"),
+        ["location"] = (["xnode()?"], "fn:location-record?"),
+        ["matching-segments"] = (["xs:string?", "xs:string", "xs:string?"], "fn:matching-segment-record*"),
+        ["parse-csv"] = (["xs:string?", "map(*)?"], "fn:parsed-csv-structure-record?"),
+        ["parse-uri"] = (["xs:string?", "map(*)?"], "fn:uri-structure-record?"),
+        ["parts-of-dateTime"] = (
+            ["(xs:dateTime | xs:date | xs:time | xs:gYear | xs:gYearMonth | xs:gMonth | xs:gMonthDay | xs:gDay)?"],
+            "fn:dateTime-record?"
+        ),
+        ["random-number-generator"] = (["xs:anyAtomicType?"], "fn:random-number-generator-record"),
+        ["regex"] = (["xs:string", "xs:string?"], "fn:compiled-regex-record"),
         ["remove"] = (["item()*", "xs:integer*"], "item()*"),
         ["replicate"] = (["item()*", "xs:nonNegativeInteger"], "item()*"),
         ["resolve-QName"] = (["xs:string?", "element()"], "xs:QName?"),

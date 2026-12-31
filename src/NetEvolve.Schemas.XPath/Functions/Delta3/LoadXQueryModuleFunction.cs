@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -32,11 +33,16 @@ internal sealed class LoadXQueryModuleFunction : Delta3Function
 
     /// <summary>Initializes a new instance of the <see cref="LoadXQueryModuleFunction"/> class.</summary>
     /// <param name="withOptions"><see langword="true"/> for the two-argument form.</param>
-    public LoadXQueryModuleFunction(bool withOptions)
-        : base("load-xquery-module", withOptions ? 2 : 1, withOptions ? 2 : 1, ParametersOf(withOptions)) { }
+    /// <param name="version40"><see langword="true"/> for the form of XPath 4.0, whose result is labeled with its record type.</param>
+    public LoadXQueryModuleFunction(bool withOptions, bool version40 = false)
+        : base("load-xquery-module", withOptions ? 2 : 1, withOptions ? 2 : 1, ParametersOf(withOptions)) =>
+        IsVersion40 = version40;
+
+    /// <summary>Gets a value indicating whether the instance serves XPath 4.0.</summary>
+    internal bool IsVersion40 { get; }
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => XPathVersionMask.V31;
+    public override XPathVersionMask Versions => IsVersion40 ? XPathVersionMask.V40 : XPathVersionMask.V31;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">
@@ -67,7 +73,10 @@ internal sealed class LoadXQueryModuleFunction : Delta3Function
         }
 
         var request = Read(invocation.Context, uri, options);
-        invocation.Result = provider.Load(invocation.Context, in request).ToSequence();
+        var module = provider.Load(invocation.Context, in request);
+        invocation.Result = (
+            IsVersion40 ? module.WithLabel(BuiltInRecordTypes.Get("load-xquery-module-record")) : module
+        ).ToSequence();
         return XPathEvaluationStatus.Ok;
     }
 

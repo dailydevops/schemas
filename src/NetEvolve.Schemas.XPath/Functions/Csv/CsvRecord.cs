@@ -44,6 +44,7 @@ internal static class CsvRecord
             .Put(XdmItem.FromString("column-index"), XdmSequence.Create(XdmItem.FromFunction(index)))
             .Put(XdmItem.FromString("rows"), XdmSequence.Create(rows))
             .Put(XdmItem.FromString("get"), XdmSequence.Create(XdmItem.FromFunction(new GetFunction(table, index))))
+            .WithLabel(BuiltInRecordTypes.Get("parsed-csv-structure-record"))
             .ToSequence();
     }
 

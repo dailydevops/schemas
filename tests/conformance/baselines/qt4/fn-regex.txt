@@ -1,2 +1,0 @@
-fn-regex/fn-regex-015
-fn-regex/fn-regex-023

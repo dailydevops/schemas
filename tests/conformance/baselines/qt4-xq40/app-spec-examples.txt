@@ -32,6 +32,5 @@ app-spec-examples/fo-test-fn-substring-before-004
 app-spec-examples/fo-test-fn-substring-before-005
 app-spec-examples/fo-test-fn-substring-before-006
 app-spec-examples/fo-test-fn-substring-before-007
-app-spec-examples/fo-test-fn-type-of-012
 app-spec-examples/fo-test-fn-unparsed-text-lines-001
 app-spec-examples/fo-test-fn-unparsed-text-lines-002

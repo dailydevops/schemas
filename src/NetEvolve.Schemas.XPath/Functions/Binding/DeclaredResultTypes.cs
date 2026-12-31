@@ -45,15 +45,18 @@ internal static class DeclaredResultTypes
 
     private static SequenceTypeInfo Parse(string text)
     {
+        // The built-in record types and xs:error bind under XPath 4.0 only.
+        var onlyVersion40 = text.Contains("-record", StringComparison.Ordinal) || text == "xs:error";
         if (
-            XPathParser.TryParse($"() instance of {text}".AsSpan(), XPathVersion.V31, out var expression, out _)
+            !onlyVersion40
+            && XPathParser.TryParse($"() instance of {text}".AsSpan(), XPathVersion.V31, out var expression, out _)
             && expression is InstanceOfExpression instance
         )
         {
             return SequenceTypeInfo.Bind(instance.Type, Context);
         }
 
-        // Only the XPath 4.0 grammar reads jnode(...).
+        // Only the XPath 4.0 grammar reads jnode(...), and only its static context knows the record types.
         if (
             XPathParser.TryParse($"() instance of {text}".AsSpan(), XPathVersion.V40, out var expression40, out _)
             && expression40 is InstanceOfExpression instance40

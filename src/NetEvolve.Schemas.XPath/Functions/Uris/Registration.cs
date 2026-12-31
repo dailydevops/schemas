@@ -26,7 +26,7 @@ internal static class Registration
         builder.Add(new ParseUriFunction());
         builder.Add(new BuildUriFunction());
 
-        // fn:parse-uri returns the fn:uri-structure-record map of Functions and Operators 4.0, which carries no record label here.
+        // fn:parse-uri returns the fn:uri-structure-record map of Functions and Operators 4.0, labeled by the function.
         builder.Declare("decode-from-uri", "xs:string");
         builder.Declare("parse-uri", "map(xs:string, item()*)?");
         builder.Declare("build-uri", "xs:string");

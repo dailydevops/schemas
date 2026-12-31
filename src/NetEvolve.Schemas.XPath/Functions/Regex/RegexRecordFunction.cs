@@ -4,6 +4,7 @@ using System;
 using NetEvolve.Schemas.Xml.Regex.Operations;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.AnalyzeString;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Types;
@@ -17,7 +18,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>fn:matches</c>, <c>fn:tokenize</c>, <c>fn:replace</c>, <c>fn:analyze-string</c>, and <c>fn:matching-segments</c> over the compiled pattern. It exists in XPath 4.0 only.
 /// </summary>
 /// <remarks>
-/// The result is an ordinary map: it has no item kind of its own. Limitations: the field <c>replace</c> takes a replacement string only, because <c>fn:replace</c> of this
+/// The result is a map labeled as <c>fn:compiled-regex-record</c>. Limitations: the field <c>replace</c> takes a replacement string only, because <c>fn:replace</c> of this
 /// library has no replacement function.
 /// </remarks>
 internal sealed class RegexRecordFunction : RegexFunction
@@ -129,6 +130,12 @@ internal sealed class RegexRecordFunction : RegexFunction
 
         public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)
         {
+            // Every field declares $s as xs:string, but the functions behind them also take the empty sequence.
+            if (arguments[0].Count != 1)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+
             switch (_kind)
             {
                 case Kind.Matches:

@@ -23,8 +23,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Limitations: an attribute node as the operand is FODC0009 (the validator assesses documents and elements; tracked separately). <c>target-namespace</c>
 /// matches the namespaces of the imported schema only. The error details carry <c>message</c>, <c>rule</c> (when a constraint name is known) and
-/// <c>location</c>; the fields <c>node</c> and <c>error-node</c> are left out, which the draft permits. The result is an ordinary map with the three fields of
-/// the record type, which carries no record label. An unknown value of an enumerated option is XPTY0004.
+/// <c>location</c>; the fields <c>node</c> and <c>error-node</c> are left out, which the draft permits. The result is a map with the three fields of
+/// the record type, labeled with it. An unknown value of an enumerated option is XPTY0004.
 /// </para>
 /// </remarks>
 internal sealed class XsdValidatorFunction : Delta4Function

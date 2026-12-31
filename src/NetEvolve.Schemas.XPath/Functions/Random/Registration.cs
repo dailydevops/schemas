@@ -22,6 +22,8 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        builder.Add(new RandomNumberGeneratorFunction(withSeed: false, version40: true));
+        builder.Add(new RandomNumberGeneratorFunction(withSeed: true, version40: true));
         builder.Add(new RandomNumberGeneratorFunction(withSeed: false));
         builder.Add(new RandomNumberGeneratorFunction(withSeed: true));
 
