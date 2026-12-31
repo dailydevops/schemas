@@ -1,3 +1,2 @@
-file-delete/EXPath-file-delete-006
 file-delete/EXPath-file-delete-007
 file-delete/EXPath-file-delete-008

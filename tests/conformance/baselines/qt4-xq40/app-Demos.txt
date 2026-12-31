@@ -1,10 +1,6 @@
 app-Demos/fun-dense
 app-Demos/fun-glyph-forge
 app-Demos/mandelbrot-anonymous
-app-Demos/mandelbrot-complex
 app-Demos/mandelbrot-compose
-app-Demos/mandelbrot-fold
 app-Demos/mandelbrot-recursive
-app-Demos/mandelbrot-vectorized
-app-Demos/mandelbrot-while
 app-Demos/raytracer

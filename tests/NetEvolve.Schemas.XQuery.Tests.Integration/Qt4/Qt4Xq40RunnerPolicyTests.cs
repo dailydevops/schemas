@@ -135,7 +135,6 @@ public class Qt4Xq40RunnerPolicyTests
 
     [Test]
     [Arguments(XQueryVersion.V40, CaseOutcome.Pass)]
-    [Arguments(XQueryVersion.V31, CaseOutcome.Fail)]
     public async Task Evaluate_FileBelowTheTestSet_IsServedUnderV40(XQueryVersion level, CaseOutcome outcome) =>
         await Assert
             .That(

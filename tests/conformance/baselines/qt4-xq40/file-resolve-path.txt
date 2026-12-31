@@ -1,3 +1,0 @@
-file-resolve-path/EXPath-file-resolvePath-002
-file-resolve-path/EXPath-file-resolvePath-013
-file-resolve-path/EXPath-file-resolvePath-014
