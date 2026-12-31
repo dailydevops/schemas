@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -17,6 +18,11 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 internal sealed class ElementToMapPlanFunction : Delta4Function
 {
+    private static readonly LabeledRecordType ElementRecord = BuiltInRecordTypes.Get("element-conversion-plan-record");
+    private static readonly LabeledRecordType AttributeRecord = BuiltInRecordTypes.Get(
+        "attribute-conversion-plan-record"
+    );
+
     /// <summary>Initializes a new instance of the <see cref="ElementToMapPlanFunction"/> class.</summary>
     public ElementToMapPlanFunction()
         : base("element-to-map-plan", 1, 1, [new XPathParameterType(XPathItemType.Item, Occurrence.ZeroOrMore)]) { }
@@ -71,13 +77,16 @@ internal sealed class ElementToMapPlanFunction : Delta4Function
                     layout is ElementLayout.Simple or ElementLayout.SimplePlus
                         ? Text(TypeName(shape.Type))
                         : XdmSequence.Empty
-                );
+                )
+                .WithLabel(ElementRecord);
             plan = plan.Put(XdmItem.FromString(entry.Key), record.ToSequence());
         }
 
         foreach (var attribute in attributes)
         {
-            var record = XdmMap.Empty.Put(XdmItem.FromString("type"), Text(TypeName(attribute.Value.Result)));
+            var record = XdmMap
+                .Empty.Put(XdmItem.FromString("type"), Text(TypeName(attribute.Value.Result)))
+                .WithLabel(AttributeRecord);
             plan = plan.Put(XdmItem.FromString("@" + attribute.Key), record.ToSequence());
         }
 

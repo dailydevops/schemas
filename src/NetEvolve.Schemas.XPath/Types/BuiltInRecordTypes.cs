@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// static context, and have no constructor function. The fields and their types are those of the function catalog.
 /// </summary>
 /// <remarks>
-/// Limitations: the values of the map of <c>fn:element-to-map-plan</c> are not labeled. The key type <c>(xs:integer | xs:string)</c>
+/// Limitation: the key type <c>(xs:integer | xs:string)</c>
 /// of the two group maps is written <c>xs:anyAtomicType</c>, because the parser accepts only a type name as the key of a map type.
 /// </remarks>
 internal static class BuiltInRecordTypes
