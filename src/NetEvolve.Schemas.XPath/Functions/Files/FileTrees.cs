@@ -60,6 +60,9 @@ internal static class FileTrees
     {
         var limit = Math.Min(policy.MaxEntries, context.Limits.MaxSequenceSize);
         var scanned = 0;
+        var linkRoot = XPathFileAccess.Contains(policy.ReadRoots, root)
+            ? policy.ReadRoots[XPathFileAccess.FindRoot(policy.ReadRoots, root)]
+            : policy.WriteRoots[XPathFileAccess.FindRoot(policy.WriteRoots, root)];
         var result = new List<TreeEntry>();
         var stack = new Stack<TreeEntry>();
         Push(stack, root, 0, limit, ref scanned);
@@ -72,15 +75,23 @@ internal static class FileTrees
                 result.Add(entry);
             }
 
-            if (
-                entry.IsDirectory
-                && !entry.IsLink
-                && entry.Depth < maxDepth
-                && (recurse is null || recurse(FilePaths.Directory(entry.Full)))
-            )
+            if (!entry.IsDirectory || entry.IsLink || entry.Depth >= maxDepth)
             {
-                Push(stack, entry.Full, entry.Depth + 1, limit, ref scanned);
+                continue;
             }
+
+            if (recurse is not null)
+            {
+                if (!recurse(FilePaths.Directory(entry.Full)))
+                {
+                    continue;
+                }
+
+                // The callback is code of the expression and can have replaced the directory by a link since it was read: the way to it is checked again.
+                FileGuard.RejectLinks(linkRoot, entry.Full);
+            }
+
+            Push(stack, entry.Full, entry.Depth + 1, limit, ref scanned);
         }
 
         return result;
@@ -327,9 +338,24 @@ internal static class FileTrees
         // Everything that is counted is counted before anything is created, so a refused copy leaves nothing behind.
         var bytes = 0L;
         var created = isDirectory && finalAttributes is null ? 1 : 0;
-        foreach (var entry in entries)
+        var destinations = new GuardedPath[entries.Count];
+        for (var i = 0; i < entries.Count; i++)
         {
+            var entry = entries[i];
             created++;
+
+            // Every destination is checked here, so a name or a link that the guard refuses stops the copy before the first entry is created.
+            destinations[i] = isDirectory
+                ? FileGuard.Resolve(
+                    p,
+                    Path.Combine(
+                        final.Full,
+                        entry.Full.Substring(source.Full.Length).TrimStart(Path.DirectorySeparatorChar)
+                    ),
+                    FileAccessKind.Write,
+                    touchesFileSystem: true
+                )
+                : final;
             if (!entry.IsDirectory)
             {
                 var size = SizeOf(entry.Full);
@@ -361,22 +387,15 @@ internal static class FileTrees
         }
 
         CreateDirectory(final, final.Full);
-        foreach (var entry in entries)
+        for (var i = 0; i < entries.Count; i++)
         {
-            var relative = entry.Full.Substring(source.Full.Length).TrimStart(Path.DirectorySeparatorChar);
-            var destination = FileGuard.Resolve(
-                p,
-                Path.Combine(final.Full, relative),
-                FileAccessKind.Write,
-                touchesFileSystem: true
-            );
-            if (entry.IsDirectory)
+            if (entries[i].IsDirectory)
             {
-                CreateDirectory(final, destination.Full);
+                CreateDirectory(final, destinations[i].Full);
             }
             else
             {
-                CopyFile(p, entry.Full, readRoot, destination);
+                CopyFile(p, entries[i].Full, readRoot, destinations[i]);
             }
         }
 
@@ -423,9 +442,27 @@ internal static class FileTrees
 
         var parent = Path.GetDirectoryName(final.Full)!;
         var missing = MissingDirectories(parent);
-        if (missing > 0 && !c.TryReserveFileWrite(p, 0, missing))
+
+        // A rename inside a root stays on its volume. Between two roots it may be a copy, which the platform does for a file, so the file is charged
+        // as a write: its size is bound by the write limit and counts against the totals.
+        var bytes = 0L;
+        if (
+            !isDirectory
+            && XPathFileAccess.FindRoot(p.WriteRoots, source.Full) != XPathFileAccess.FindRoot(p.WriteRoots, final.Full)
+        )
         {
-            throw final.Reveal(FileErrors.Limit("more entries would be created than the limit allows."));
+            bytes = SizeOf(source.Full);
+            if (bytes > p.MaxWriteBytes)
+            {
+                throw final.Reveal(FileErrors.Limit("a file would be larger than the write limit."));
+            }
+        }
+
+        if ((missing > 0 || bytes > 0) && !c.TryReserveFileWrite(p, bytes, missing))
+        {
+            throw final.Reveal(
+                FileErrors.Limit("the writes of this evaluation are larger or more than the limit allows.")
+            );
         }
 
         CreateDirectory(final, parent);
@@ -437,12 +474,16 @@ internal static class FileTrees
             }
             else
             {
+#if NET
+                File.Move(source.Full, final.Full, overwrite: true);
+#else
                 if (finalAttributes is not null)
                 {
                     File.Delete(final.Full);
                 }
 
                 File.Move(source.Full, final.Full);
+#endif
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

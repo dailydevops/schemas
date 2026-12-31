@@ -32,7 +32,7 @@ using System.IO;
 /// opened file is verified to lie below the root before it is read, truncated, or written; an empty file can still have been created outside before
 /// that refusal, and listings, questions, <c>file:create-dir</c>, and <c>file:delete</c> have no such check, nor has any function on another
 /// platform. A hard link below a root is an ordinary name for its data; the roots themselves are trusted and are not checked for links; a file that
-/// is not a regular file (a named pipe, for one) inside a root is the host's to keep out.
+/// is not a regular file (a named pipe, for one) inside a root is the host's to keep out. The same holds for <see cref="AllowExtendedFunctions"/>: <c>file:copy</c>, <c>file:move</c>, <c>file:create-temp-*</c>, and the walks check paths before they act, and a walk checks the way to a directory again after a callback of the expression.
 /// </para>
 /// </remarks>
 public sealed class XPathFileAccess

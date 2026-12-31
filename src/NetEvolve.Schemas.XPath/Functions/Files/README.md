@@ -2,7 +2,7 @@
 
 The functions of the EXPath File Module 4.0 (`http://expath.org/ns/file`, baseline `qt4cg/qtspecs` commit
 `f0c99407a0db5b0f23fe892f2c6a66602aaece49`, see #3360), on top of the function registry (`Functions/Binding`). One registration file
-(`Registration.cs`) stages the group into the default catalog. This is the smaller, safer subset of the module: see "Not offered".
+(`Registration.cs`) stages the group into the default catalog. The functions that go beyond reading, listing, and plain writes need a second opt-in: see "Extended functions".
 
 ## Deny by default
 
@@ -26,7 +26,7 @@ using var context = new XPathEvaluationContext
 };
 ```
 
-An expression cannot set or widen the policy. `Reset` drops it. Everything that is evaluated on a context with a policy has the grant, an
+An expression cannot set or widen the policy, and the extended functions need a second opt-in (below). `Reset` drops it. Everything that is evaluated on a context with a policy has the grant, an
 XQuery query included. A context that a processor creates itself (Schematron, the globals of a dynamically loaded XQuery module) has none.
 
 ## What a policy allows
@@ -58,7 +58,7 @@ XQuery query included. A context that a processor creates itself (Schematron, th
   and directories that are created, both until `Reset`. Deleting gives nothing back.
 
 The two codes `file:access-denied` and `file:limit-exceeded` are implementation-defined; the others are those of the specification
-(`not-found`, `io-error`, `exists`, `is-dir`, `no-dir`, `out-of-range`, `unknown-encoding`, `is-relative`).
+(`not-found`, `io-error`, `exists`, `is-dir`, `no-dir`, `out-of-range`, `unknown-encoding`, `is-relative`, `cyclic`).
 
 ## Functions
 
@@ -67,29 +67,44 @@ The two codes `file:access-denied` and `file:limit-exceeded` are implementation-
 | `FilePaths.cs`   | `dir-separator`, `path-separator`, `line-separator`, `base-dir`, `current-dir`, `name`, `parent`, `is-absolute`, `resolve-path`, `path-to-uri`, `path-to-native`, `exists`, `is-dir`, `is-file`, `size`, `last-modified`, `list`, `children` |
 | `FileReading.cs` | `read-binary`, `read-text`, `read-text-lines`                                                                                        |
 | `FileWriting.cs` | `write-text`, `write-text-lines`, `write-binary`, `append-text`, `append-text-lines`, `append-binary`, `create-dir`, `delete`         |
+| `FileTrees.cs`   | `write`, `append`, `copy`, `move`, `descendants`, `create-temp-file`, `create-temp-dir`, `temp-dir`, `list-roots`, and the recursive forms of `size`, `list`, `delete` (second opt-in) |
 
 The functions are visible under `V40` only. The prefix `file` is not declared by default. Parameter names are registered for keyword calls.
 The constant folding of the optimizer leaves function calls other than constructor functions alone, so every call reads or writes the file system again.
 
+## Extended functions: a second opt-in
+
+`file:write`, `file:append`, `file:copy`, `file:move`, `file:descendants`, `file:create-temp-file`, `file:create-temp-dir`, `file:temp-dir`,
+`file:list-roots`, and the recursive forms (`recursive := true()`) of `file:size`, `file:list`, and `file:delete` are available only when the host
+sets `XPathFileAccess.AllowExtendedFunctions`, which is `false` by default, also for a policy that has write roots (`policy.WithExtendedFunctions()`
+returns a policy with the same roots and limits). Without it each call is `file:access-denied`, before the arguments are looked at, so a host
+that upgrades keeps exactly the access that it granted. With it, an expression can delete a tree below a write root, move a tree, create files and
+directories, and walk a tree; the rules of the policy still hold:
+
+- **Roots.** The source of `file:copy` needs a read root and its target a write root; the source of `file:move` needs a read root and a write root, the
+  target a write root. A root, or a directory that contains a root, is never moved or deleted. Parents of a target are created inside the write root.
+- **No links.** A link is never followed, copied, listed, or named; a recursive delete removes a link itself and never its target; a `file:move`
+  renames what is there, a link included.
+- **Limits during the walk.** `file:descendants` and the recursive forms count every entry that they meet against `MaxEntries` (and the sequence limit)
+  while walking, so a deep or wide tree stops early; a recursive delete walks, and is bounded, before the first entry is removed. `file:copy` counts
+  the octets and the created files and directories against `MaxWriteBytes`, `MaxTotalWriteBytes`, and `MaxCreatedEntries` before it creates anything,
+  and counts the octets again while it copies. `file:move` is a rename, so it creates only missing parents (and fails with `file:io-error` where the platform cannot rename).
+- **Copy and move rules.** A file replaces a file; a file goes into an existing directory under its own name; a directory goes to a new path or into an existing
+  directory under its own name. `file:copy` merges into a directory that is already there (its files are overwritten, the others are kept); `file:move` refuses it
+  (`file:exists`), and neither puts a directory on a file (`file:exists`). Copying or moving a directory into itself is `file:cyclic`; a copy or move onto the same
+  path changes nothing. Every destination of a copy is checked before the first entry is created, so a name or a link that the guard refuses stops the copy as a whole.
+- **The `recurse` callback.** It is code of the expression and can change the tree while a walk is running, so the way to a directory is checked for links again after the callback has said yes.
+- **`file:write` and `file:append`** serialize the items with the rules and parameters of `fn:serialize` (Serialization 4.0), encode them, and apply the limits of
+  the write functions before the file is opened. `byte-order-mark` writes the mark when the file is new or empty, not again on an append.
+- **`file:descendants($dir, $options)`** returns the absolute paths of all files and directories below the directory (a directory with a trailing separator), ordered by name
+  within each directory. `depth` (non-negative integer, empty for none) limits the levels below the directory (`0` is the children only), `filter`
+  (`fn($path) as xs:boolean?`) selects what is returned, and `recurse` (`fn($dir) as xs:boolean?`) decides whether a directory is entered; the empty sequence counts as false.
+- **`file:create-temp-file` and `file:create-temp-dir`** create a new, empty entry whose name is the prefix, 16 random hexadecimal digits, and the suffix, with `CreateNew` semantics, in
+  the given directory or in the first write root. Prefix and suffix are names: no separator, colon, or control character. The entry counts as a created entry.
+- **`file:temp-dir`** is the first write root, and **`file:list-roots`** the read roots, as configured: the temporary directory of the process and the drives of the machine are never revealed,
+  and a root that can only be written is not listed.
+
 ## Not offered
 
-These are registered so that a call is a clear `file:access-denied` and not an unknown function; they are not implemented, also not with
-a write policy: `file:write` and `file:append` (they need the serialization of items), `file:copy`, `file:move`, `file:descendants`,
-`file:create-temp-dir`, `file:create-temp-file`, `file:temp-dir`, `file:list-roots`. The recursive forms (`recursive := true()`) of
-`file:size`, `file:list`, and `file:delete` are denied as well. A map as `$options` of `file:read-text` and `file:read-text-lines` is
-denied; the encoding name as a string is supported (supported encodings: those of `bin:decode-string`).
-
-## Limitations
-
-- The check of a path and its use are two steps. **No untrusted process may write below a root.** On Windows and Linux the opened file is
-  verified (`HandlePath.cs`) to lie below the root before it is read, truncated, or written; an empty file can still have been created
-  outside before the refusal. Listings, questions, `create-dir`, and `delete` have no such check, and other platforms have none at all.
-- A hard link below a root is an ordinary name for its data. The roots themselves are trusted and not checked for links.
-- A file that is not a regular file (a named pipe, for one) inside a root is the host's to keep out; opening it can block.
-- `file:is-file` is true for everything that is neither a directory nor a device.
-- Text is decoded and encoded strictly: a character that the encoding cannot represent, an octet sequence that it does not allow, and a
-  character that XML does not allow are `file:io-error`. No byte order mark is written. `file:write-text-lines` uses
-  `Environment.NewLine` as the line separator.
-- The QT4 runner sets no `FileAccess`, so the cases of the `file-*` test sets that need a working file system keep failing, and only the
-  cases that expect `XPTY0004` for a wrong argument type pass (the signatures are checked before the policy is read). The allowed
-  behavior is covered by the unit tests of this module.
+A map as `$options` of `file:read-text` and `file:read-text-lines` is denied; the encoding name as a string is supported (supported encodings: those of `bin:decode-string`).
+`file:write('.', ...)` is refused as a write to a root (`file:access-denied`), not reported as `file:is-dir`.
