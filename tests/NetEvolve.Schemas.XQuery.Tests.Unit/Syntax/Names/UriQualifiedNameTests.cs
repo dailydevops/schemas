@@ -63,6 +63,7 @@ public class UriQualifiedNameTests
     [Test]
     [Arguments("declare option Q{urn:o}name \"v\"; 1", "1")]
     [Arguments("declare default element namespace \"urn:e\"; declare option Q{urn:o}name \"v\"; 2", "2")]
+    [Arguments("declare option Q{}name \"v\"; 4", "4")]
     [Arguments(
         "declare option Q{http://www.w3.org/2010/xslt-xquery-serialization}indent \"yes\"; declare option Q{ urn:o }m \"v\"; 3",
         "3"
@@ -71,7 +72,6 @@ public class UriQualifiedNameTests
         await Assert.That(Run30(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
-    [Arguments("declare option Q{}name \"v\"; 1", "XPST0081")]
     [Arguments("declare option Q{urn:o}a:b \"v\"; 1", "XPST0003")]
     [Arguments("declare option Q{urn:o} name \"v\"; 1", "XPST0003")]
     [Arguments("declare option Q{urn:o}name; 1", "XPST0003")]

@@ -22,6 +22,8 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        // XPath 4.0 sees the 3.1 functions too: the V40 overload comes first.
+        builder.Add(new FormatIntegerFunction(xpath4: true));
         builder.Add(new FormatIntegerFunction());
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.

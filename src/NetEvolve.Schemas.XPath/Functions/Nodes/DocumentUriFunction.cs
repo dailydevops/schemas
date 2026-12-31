@@ -14,7 +14,7 @@ internal class DocumentUriFunction : NodeFunction
 {
     /// <summary>Initializes a new instance of the <see cref="DocumentUriFunction"/> class.</summary>
     public DocumentUriFunction()
-        : this(1, [new XPathParameterType(XPathItemType.Node, Occurrence.ZeroOrOne)]) { }
+        : this(1, [XPathParameterType.XNode(Occurrence.ZeroOrOne)]) { }
 
     /// <summary>Initializes a new instance of the <see cref="DocumentUriFunction"/> class with one fixed arity.</summary>
     /// <param name="arity">The number of arguments.</param>

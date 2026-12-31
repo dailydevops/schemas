@@ -54,9 +54,13 @@ internal readonly struct XPathParameterType
         bool rejectsJNode = false,
         XPathErrorCode? untypedError = null,
         XPathParameterType[]? alternatives = null,
-        bool atomicOnly = false
+        bool atomicOnly = false,
+        bool coercesJNode = false,
+        bool relabels = false
     )
     {
+        CoercesJNode = coercesJNode;
+        Relabels = relabels;
         Alternatives = alternatives;
         AtomicOnly = atomicOnly;
         UntypedError = untypedError;
@@ -101,6 +105,18 @@ internal readonly struct XPathParameterType
 
     /// <summary>Gets a value indicating whether an argument that is a JNode is an error instead of being atomized: the key of a map (decision 4 of #3011).</summary>
     internal bool RejectsJNode { get; }
+
+    /// <summary>Gets a value indicating whether a JNode argument is replaced by its value first: the parameter is <c>xnode()</c>, which a JNode does not match (XPath 4.0, Coercion Rules).</summary>
+    internal bool CoercesJNode { get; }
+
+    /// <summary>Gets a value indicating whether an atomic item is relabeled as the derived type that the parameter declares when its value belongs to it (XPath 4.0, Coercion Rules).</summary>
+    internal bool Relabels { get; }
+
+    /// <summary>Creates the type of an <c>xnode()</c> or <c>element()</c> parameter of a built-in function, for which a JNode is replaced by its value.</summary>
+    /// <param name="occurrence">The occurrence indicator.</param>
+    /// <returns>The parameter type.</returns>
+    internal static XPathParameterType XNode(Occurrence occurrence) =>
+        new(XPathItemType.Node, occurrence, default, null, coercesJNode: true);
 
     /// <summary>Creates the type of a map key: <c>xs:anyAtomicType</c> with the given occurrence, for which a JNode is not atomized.</summary>
     /// <param name="occurrence">The occurrence indicator.</param>
@@ -192,7 +208,8 @@ internal readonly struct XPathParameterType
                     userCast,
                     untypedError: !IsNamespaceSensitive(atomic) ? null
                         : original.Version < XPathVersion.V30 ? XPathErrorCodes.XPTY0004
-                        : XPathErrorCodes.XPTY0117
+                        : XPathErrorCodes.XPTY0117,
+                    relabels: original.Version >= XPathVersion.V40
                 );
             case ChoiceItemType or EnumerationType when coerceChoices:
                 // The matcher binds the original syntax, which expands a name itself; the alternatives bind in the context of the declaration.

@@ -27,7 +27,9 @@ internal class GenerateIdFunction : NodeFunction
     public sealed override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         invocation.Result = XdmSequence.Create(
-            XdmItem.FromString(TryGetNode(ref invocation, 0, out var node) ? IdOf(in node) : string.Empty)
+            XdmItem.FromString(
+                TryGetNode(ref invocation, 0, out var node, generalized: true) ? IdOf(in node) : string.Empty
+            )
         );
         return XPathEvaluationStatus.Ok;
     }

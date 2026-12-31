@@ -41,7 +41,7 @@ public class CoercedDeclarationTests
 
     [Test]
     [Arguments("let $s as xs:string := 1 return $s", "XPTY0004")]
-    [Arguments("let $b as xs:byte := 5 return $b", "XPTY0004")]
+    [Arguments("let $b as xs:byte := 500 return $b", "XPTY0004")]
     [Arguments("let $b as xs:byte := xs:untypedAtomic('300') return $b", "FORG0001")]
     [Arguments("let $i as xs:integer := xs:untypedAtomic('x') return $i", "FORG0001")]
     [Arguments("let $i as xs:integer := (1, 2) return $i", "XPTY0004")]

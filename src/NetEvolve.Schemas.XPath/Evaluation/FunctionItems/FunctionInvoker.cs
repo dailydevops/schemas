@@ -19,7 +19,14 @@ internal static class FunctionInvoker
     /// <exception cref="XPathException">The value is not exactly one function item (XPTY0004).</exception>
     public static XdmFunction Require(in XdmSequence value, in SourceSpan location)
     {
-        if (value.Count == 1 && value[0].TryGetFunction(out var function))
+        // XPath 4.0, Coercion Rules: a JNode is no function, so it is replaced by its value.
+        var target = value;
+        while (target.Count == 1 && target[0].TryGetJNode(out var jnode))
+        {
+            target = jnode.Value;
+        }
+
+        if (target.Count == 1 && target[0].TryGetFunction(out var function))
         {
             return function!;
         }

@@ -32,7 +32,7 @@ internal sealed class LocationFunction : NodeFunction
 
     /// <summary>Initializes a new instance of the <see cref="LocationFunction"/> class.</summary>
     public LocationFunction()
-        : base("location", 0, 1, [new XPathParameterType(XPathItemType.Node, Occurrence.ZeroOrOne)]) { }
+        : base("location", 0, 1, [XPathParameterType.XNode(Occurrence.ZeroOrOne)]) { }
 
     /// <inheritdoc />
     public override XPathVersionMask Versions => XPathVersionMask.V40;

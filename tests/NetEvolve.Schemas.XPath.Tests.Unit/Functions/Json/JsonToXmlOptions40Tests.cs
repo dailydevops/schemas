@@ -7,7 +7,7 @@ using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
 /// <summary>
 /// The XPath 4.0 rules of <c>fn:json-to-xml</c> and <c>fn:parse-json</c> for the byte order mark, <c>fn:json-to-xml</c> for numbers
 /// in their lexical form, the <c>number-parser</c> option, the reworked <c>escape</c> option, and the fallback function.
-/// XPath 3.1 keeps its rules.
+/// XPath 3.1 keeps its rules for fn:parse-json and the number-parser option.
 /// </summary>
 public class JsonToXmlOptions40Tests
 {
@@ -28,8 +28,8 @@ public class JsonToXmlOptions40Tests
     }
 
     [Test]
-    public async Task V31_Numbers_AreFormattedAsDoubles() =>
-        await Assert.That(V31("json-to-xml('23E0')/*/string()")).IsEqualTo("23");
+    public async Task V31_Numbers_KeepTheirLexicalForm() =>
+        await Assert.That(V31("json-to-xml('23E0')/*/string()")).IsEqualTo("23E0");
 
     [Test]
     public async Task V40_NumberParser_ConvertsTheLexicalFormOfEveryNumber()
@@ -62,7 +62,8 @@ public class JsonToXmlOptions40Tests
                 )
             )
             .IsEqualTo("1");
-        await Assert.That(V31("json-to-xml(codepoints-to-string(65279) || '[1]')")).IsEqualTo("error:FOJS0001");
+        await Assert.That(V31("json-to-xml(codepoints-to-string(65279) || '[1]')/*/*/string()")).IsEqualTo("1");
+        await Assert.That(V31("parse-json(codepoints-to-string(65279) || '[1]')")).IsEqualTo("error:FOJS0001");
     }
 
     [Test]

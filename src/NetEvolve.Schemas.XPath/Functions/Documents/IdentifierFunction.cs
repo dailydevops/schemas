@@ -29,7 +29,7 @@ internal abstract class IdentifierFunction : NodeFunction
             2,
             [
                 new XPathParameterType(XPathItemType.String, Occurrence.ZeroOrMore),
-                new XPathParameterType(XPathItemType.Node, Occurrence.ExactlyOne),
+                XPathParameterType.XNode(Occurrence.ExactlyOne),
             ]
         ) { }
 

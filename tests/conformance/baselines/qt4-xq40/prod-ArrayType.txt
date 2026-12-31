@@ -1,3 +1,0 @@
-prod-ArrayType/ArrayType-090
-prod-ArrayType/ArrayType-098
-prod-ArrayType/ArrayType-100

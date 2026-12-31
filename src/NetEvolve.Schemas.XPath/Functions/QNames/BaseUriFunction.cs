@@ -16,7 +16,7 @@ internal sealed class BaseUriFunction : QNameFunction
 {
     /// <summary>Initializes a new instance of the <see cref="BaseUriFunction"/> class.</summary>
     public BaseUriFunction()
-        : base("base-uri", 0, 1, [new XPathParameterType(XPathItemType.Node, Occurrence.ZeroOrOne)]) { }
+        : base("base-uri", 0, 1, [XPathParameterType.XNode(Occurrence.ZeroOrOne)]) { }
 
     /// <inheritdoc />
     /// <exception cref="XPathException">There is no argument and the context item is absent (XPDY0002) or not a node (XPTY0004).</exception>

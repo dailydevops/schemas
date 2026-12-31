@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Prolog.Annotations;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -18,6 +19,8 @@ internal static class AnnotationRules
     private const string SchemaInstanceNamespace = "http://www.w3.org/2001/XMLSchema-instance";
     private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
     private const string MathNamespace = "http://www.w3.org/2005/xpath-functions/math";
+    private const string MapNamespace = "http://www.w3.org/2005/xpath-functions/map";
+    private const string ArrayNamespace = "http://www.w3.org/2005/xpath-functions/array";
 
     /// <summary>Checks the annotations of one declaration, inline function, or function test.</summary>
     /// <param name="annotations">The annotations in source order.</param>
@@ -39,7 +42,7 @@ internal static class AnnotationRules
             var isVisibility =
                 string.Equals(namespaceName, XQueryNamespace, StringComparison.Ordinal)
                 && name.LocalName is "public" or "private";
-            if (!isVisibility && IsReserved(namespaceName))
+            if (!isVisibility && IsReserved(namespaceName, context.Version >= XPathVersion.V31))
             {
                 throw AnnotationErrorCodes.Create(
                     AnnotationErrorCodes.ReservedNamespace,
@@ -99,12 +102,14 @@ internal static class AnnotationRules
             : throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
     }
 
-    private static bool IsReserved(string namespaceName) =>
+    // XQuery 3.1 adds the namespaces of the map and array functions to the reserved ones.
+    private static bool IsReserved(string namespaceName, bool includesMapsAndArrays) =>
         namespaceName
             is XmlNamespace
                 or SchemaNamespace
                 or SchemaInstanceNamespace
                 or FunctionNamespace
                 or MathNamespace
-                or XQueryNamespace;
+                or XQueryNamespace
+        || (includesMapsAndArrays && namespaceName is MapNamespace or ArrayNamespace);
 }
