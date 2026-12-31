@@ -143,6 +143,22 @@ public class WriterEdgeTests
     }
 
     [Test]
+    public async Task DeclarationOfTheXmlPrefixWithItsOwnNamespace_IsAcceptedAndNotWritten()
+    {
+        var table = NewTable();
+        var output = new ArrayBufferWriter<char>();
+        using (var writer = new XmlWriter(output, table))
+        {
+            writer.StartElement(N(table, "r"), default);
+            writer.NamespaceDeclaration(table.Intern("xml"), table.Intern("http://www.w3.org/XML/1998/namespace"));
+            writer.EndAttributes();
+            writer.EndElement();
+        }
+
+        await Assert.That(output.WrittenSpan.ToString()).DoesNotContain("xmlns");
+    }
+
+    [Test]
     public async Task EventOutsideItsState_ThrowsInvalidOperation()
     {
         var table = NewTable();

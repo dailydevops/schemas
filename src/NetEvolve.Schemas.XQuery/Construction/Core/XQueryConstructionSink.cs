@@ -66,6 +66,10 @@ internal sealed class XQueryConstructionSink : IDisposable
     private CopiedAnnotationMap.Snapshot? _pendingAttribute;
     private readonly List<(XmlSymbol Prefix, XmlSymbol Uri)> _declared = [];
     private int _floor;
+
+    // The part of the scope that the constructed parent of the copy in progress passes down: from the floor up to the mark.
+    private int _copyFloor;
+    private int _copyMark;
     private int _nodes;
     private bool _lastAtomic;
     private bool _textOpen;
@@ -1028,7 +1032,14 @@ internal sealed class XQueryConstructionSink : IDisposable
         // because it was copied with no-inherit before. One that shares the namespaces of its parent has nothing to lose.
         var inherit = _frames.Count == 0 || _options.InheritNamespaces || (!isRoot && !declares);
         _pendingElement = SnapshotOf(element);
-        StartElementCore(MapName(element), inherit);
+        var name = MapName(element);
+        StartElementCore(name, inherit);
+        if (isRoot)
+        {
+            _copyFloor = _floor;
+            _copyMark = _scope.Count;
+        }
+
         if (declares)
         {
             var names = element.Tree!.Names;
@@ -1042,6 +1053,36 @@ internal sealed class XQueryConstructionSink : IDisposable
         {
             Charge();
             _attributes.Add((MapName(at), ValueOf(at).ToString(), SnapshotOf(at)));
+        }
+
+        if (!isRoot && !_options.PreserveNamespaces && (_scope.Count > _copyMark || !_options.InheritNamespaces))
+        {
+            TakeNamespacesOfTheConstructedParent(name);
+        }
+    }
+
+    // Under no-preserve a descendant of a copy does not take the bindings that its copied ancestors declare for their own names. It has the ones of its own
+    // names and, under inherit, those of the constructed element that received the copy.
+    private void TakeNamespacesOfTheConstructedParent(XmlName name)
+    {
+        var frame = _frames[_frames.Count - 1];
+        frame.Inherit = false;
+        _frames[_frames.Count - 1] = frame;
+        if (!_options.InheritNamespaces)
+        {
+            return;
+        }
+
+        for (var i = _copyMark - 1; i >= _copyFloor; i--)
+        {
+            var (prefix, uri) = _scope[i];
+            var taken =
+                (prefix == name.Prefix && uri != name.NamespaceUri)
+                || _attributes.Exists(a => !prefix.IsEmpty && a.Name.Prefix == prefix && a.Name.NamespaceUri != uri);
+            if (!taken && !uri.IsEmpty && !_explicit.Exists(e => e.Prefix == prefix))
+            {
+                _explicit.Add((prefix, uri));
+            }
         }
     }
 

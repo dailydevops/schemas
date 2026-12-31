@@ -217,6 +217,15 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
     }
 
     /// <inheritdoc/>
+    public bool IsPending(int slot)
+    {
+        var index = slot - GlobalVariables.SlotBase - _slotStart;
+        return index < 0 || index >= _values.Length
+            ? _outer is not null && _outer.IsPending(slot)
+            : _globals.IsSelfReferencing && _states[index] == VariableState.Running;
+    }
+
+    /// <inheritdoc/>
     public bool TryResolve(int slot, out XdmSequence value)
     {
         var index = slot - GlobalVariables.SlotBase - _slotStart;

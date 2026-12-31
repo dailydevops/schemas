@@ -109,7 +109,7 @@ internal sealed class FunctionItemNode : ExecutableNode
         {
             if (
                 _freeSlots[i] >= 0
-                    ? variables.TryGetSlot(_freeSlots[i], out var value)
+                    ? !variables.IsPendingSlot(_freeSlots[i]) && variables.TryGetSlot(_freeSlots[i], out var value)
                     : variables.TryGet(_free[i], out value)
             )
             {

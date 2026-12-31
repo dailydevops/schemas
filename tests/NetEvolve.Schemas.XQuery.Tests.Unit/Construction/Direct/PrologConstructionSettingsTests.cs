@@ -72,6 +72,56 @@ public class PrologConstructionSettingsTests
     }
 
     [Test]
+    public async Task NoPreserve_AnAttributeOfADescendant_KeepsItsPrefix()
+    {
+        var (node, _) = EvalNode(
+            "declare copy-namespaces no-preserve, inherit; "
+                + "<w xmlns:p=\"urn:w\">{ <q:b xmlns:q=\"urn:q\"><c p:a=\"1\" xmlns:p=\"urn:p\"/></q:b> }</w>"
+        );
+
+        var c = node!.Value.FirstChild.FirstChild;
+
+        await Assert.That(c.InScope()).Contains("p=urn:p");
+    }
+
+    [Test]
+    [Arguments("inherit", "w=urn:w")]
+    [Arguments("no-inherit", "")]
+    public async Task NoPreserve_DescendantsOfACopy_DoNotTakeTheNamespacesThatTheirCopiedParentNeeds(
+        string mode,
+        string expected
+    )
+    {
+        var (node, _) = EvalNode(
+            $"declare copy-namespaces no-preserve, {mode}; "
+                + "<w:r xmlns:w=\"urn:w\">{ <n:b xmlns:n=\"urn:n\"><c><d/></c></n:b> }</w:r>"
+        );
+
+        var copy = node!.Value.FirstChild;
+
+        await Assert.That(copy.InScope()).Contains("n=urn:n");
+        await Assert.That(string.Join(",", copy.FirstChild.InScope())).IsEqualTo(expected);
+        await Assert.That(string.Join(",", copy.FirstChild.FirstChild.InScope())).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task NoPreserve_Inherit_DoesNotReplaceTheBindingsThatADescendantNeedsForItself()
+    {
+        var (node, _) = EvalNode(
+            "declare copy-namespaces no-preserve, inherit; "
+                + "<p:w xmlns:p=\"urn:w\" xmlns=\"urn:d\">{ <q:b xmlns:q=\"urn:q\">"
+                + "<p:c xmlns:p=\"urn:p\"/><q:d p:a=\"1\" xmlns:p=\"urn:p\"/></q:b> }</p:w>"
+        );
+
+        var c = node!.Value.FirstChild.FirstChild;
+
+        await Assert.That(c.InScope()).Contains("p=urn:p");
+        await Assert.That(c.InScope()).DoesNotContain("p=urn:w");
+        await Assert.That(c.NextSibling.InScope()).Contains("p=urn:p");
+        await Assert.That(c.NextSibling.InScope()).DoesNotContain("p=urn:w");
+    }
+
+    [Test]
     public async Task Preserve_KeepsTheNamespacesOfACopiedElement()
     {
         var (node, _) = EvalNode(

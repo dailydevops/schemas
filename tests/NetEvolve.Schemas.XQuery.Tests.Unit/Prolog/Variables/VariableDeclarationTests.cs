@@ -407,6 +407,8 @@ public class VariableDeclarationTests
 
     private sealed class FixedResolver(int slot, long value) : IHostSlotResolver
     {
+        public bool IsPending(int slot) => false;
+
         public bool TryResolve(int requested, out XdmSequence result)
         {
             result = requested == slot ? Integer(value) : default;

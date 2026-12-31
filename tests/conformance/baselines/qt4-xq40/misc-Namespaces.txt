@@ -1,8 +1,5 @@
 misc-Namespaces/namespaces-022
 misc-Namespaces/namespaces-023
-misc-Namespaces/namespaces-067
 misc-Namespaces/namespaces-111
-misc-Namespaces/namespaces-114
-misc-Namespaces/namespaces-147
 misc-Namespaces/namespaces-165
 misc-Namespaces/namespaces-194

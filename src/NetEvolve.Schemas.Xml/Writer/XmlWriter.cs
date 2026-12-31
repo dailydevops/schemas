@@ -256,6 +256,15 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             throw Error(XmlErrorCodes.XML3004);
         }
 
+        // Namespaces in XML, section 3: a document may declare the prefix xml with its own namespace. It is bound everywhere, so nothing is written.
+        if (
+            string.Equals(p, "xml", StringComparison.Ordinal)
+            && string.Equals(u, XmlNamespace, StringComparison.Ordinal)
+        )
+        {
+            return;
+        }
+
         if (p is "xml" or "xmlns")
         {
             throw Error(XmlErrorCodes.XML3002);

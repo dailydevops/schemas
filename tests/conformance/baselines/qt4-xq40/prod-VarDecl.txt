@@ -1,7 +1,2 @@
-prod-VarDecl/K-InternalVariablesWith-15c
 prod-VarDecl/K-InternalVariablesWith-17c
 prod-VarDecl/K-InternalVariablesWith-17d
-prod-VarDecl/K-InternalVariablesWith-50
-prod-VarDecl/K-InternalVariablesWith-51
-prod-VarDecl/K-InternalVariablesWith-52
-prod-VarDecl/vardeclerr-3a

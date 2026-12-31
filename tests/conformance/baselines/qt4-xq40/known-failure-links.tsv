@@ -694,10 +694,7 @@ misc-JsonTestSuite/n_structure_100000_opening_arrays	#3536	The case exceeds an e
 misc-JsonTestSuite/n_structure_open_array_object	#3536	The case exceeds an engine limit by design of the case.
 misc-Namespaces/namespaces-022	#3495	Support the ##any default element namespace.
 misc-Namespaces/namespaces-023	#3495	Support the ##any default element namespace.
-misc-Namespaces/namespaces-067	#3589	Namespace nodes of a constructed or copied element give another result.
 misc-Namespaces/namespaces-111	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-misc-Namespaces/namespaces-114	#3589	Namespace nodes of a constructed or copied element give another result.
-misc-Namespaces/namespaces-147	#3589	Namespace nodes of a constructed or copied element give another result.
 misc-Namespaces/namespaces-165	#3495	Support the ##any default element namespace.
 misc-Namespaces/namespaces-194	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 misc-Subtyping/subtyping-001	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
@@ -905,7 +902,6 @@ prod-ContextItemDecl/contextDecl-038a	#3468	Apply the XPath 4.0 coercion rules t
 prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-058	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-CopyNamespacesDecl/copy-namespaces-decl-040	#3589	Namespace nodes of a constructed or copied element give another result.
 prod-DefaultNamespaceDecl/default-namespace-40-15	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default-namespace-40-16	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default-namespace-40-17	#3495	Support the ##any default element namespace.
@@ -1005,11 +1001,6 @@ prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of 
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Lookup/Lookup-413	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-ModuleImport/modules-45	#3591	A declaration outside the target namespace of a library module raises XQST0048.
-prod-ModuleImport/modules-46	#3591	A declaration outside the target namespace of a library module raises XQST0048.
-prod-ModuleImport/modules-47	#3591	A declaration outside the target namespace of a library module raises XQST0048.
-prod-ModuleImport/modules-48	#3591	A declaration outside the target namespace of a library module raises XQST0048.
-prod-ModuleImport/modules-49	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-NamedRecordTypeDecl/recordTypeDecl-120	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-OrderByClause/orderBy69	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
@@ -1032,13 +1023,8 @@ prod-SequenceType/built-in-record-type-004	#3542	fn:random-number-generator retu
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
-prod-VarDecl/K-InternalVariablesWith-15c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17d	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
-prod-VarDecl/K-InternalVariablesWith-50	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
-prod-VarDecl/K-InternalVariablesWith-51	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
-prod-VarDecl/K-InternalVariablesWith-52	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
-prod-VarDecl/vardeclerr-3a	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 xs-QName/xs-QName-005	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 xs-anyURI/xs-anyURI-402	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-403	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.

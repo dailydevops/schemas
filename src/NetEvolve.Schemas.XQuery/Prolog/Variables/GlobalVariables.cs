@@ -33,12 +33,14 @@ internal sealed class GlobalVariables
     private GlobalVariables(
         IReadOnlyList<GlobalVariable> variables,
         XPathStaticContext bodyContext,
-        bool isForwardReferencing = false
+        bool isForwardReferencing = false,
+        bool isSelfReferencing = false
     )
     {
         Variables = variables;
         BodyContext = bodyContext;
         IsForwardReferencing = isForwardReferencing;
+        IsSelfReferencing = isSelfReferencing;
     }
 
     /// <summary>
@@ -46,6 +48,12 @@ internal sealed class GlobalVariables
     /// the run computes the variables, because a value of the host can break it, so it is the dynamic error XQDY0054; under XQuery 1.0 it is the static error XQST0054.
     /// </summary>
     public bool IsForwardReferencing { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether a variable is in scope in its own initializer (XQuery 4.0): a function item created there reads the variable
+    /// when it is called; a value that needs itself stays XQDY0054.
+    /// </summary>
+    public bool IsSelfReferencing { get; }
 
     /// <summary>Gets the variables in declaration order.</summary>
     public IReadOnlyList<GlobalVariable> Variables { get; }
@@ -103,8 +111,10 @@ internal sealed class GlobalVariables
             AnnotationWalker.Check(variable.Type, context);
             AnnotationWalker.Check(variable.Initializer, context);
             var name = Expand(variable, context);
+            // XQuery 4.0 requires only the public names of a library module to be in its target namespace.
             if (
                 targetNamespace is not null
+                && !(isPrivate && LanguageLevel.Of(context.Version) >= XQueryVersion.V40)
                 && !string.Equals(name.NamespaceName, targetNamespace, StringComparison.Ordinal)
             )
             {
@@ -197,6 +207,7 @@ internal sealed class GlobalVariables
 
         // Under XQuery 3.0 every variable of the module is in scope in every initializer, so the forward references are legal and the run finds the cycles.
         var forward = LanguageLevel.Of(context.Version) >= XQueryVersion.V30;
+        var self = LanguageLevel.Of(context.Version) >= XQueryVersion.V40;
         if (forward)
         {
             foreach (var variable in variables)
@@ -247,8 +258,8 @@ internal sealed class GlobalVariables
 
                 variable.Initializer = compiled.Expression;
 
-                // The one variable that the forward scope does not give to its own initializer.
-                if (forward && variable.References.Contains(variable.Slot))
+                // Before XQuery 4.0 this is the one variable that the forward scope does not give to its own initializer.
+                if (forward && !self && variable.References.Contains(variable.Slot))
                 {
                     throw XPathErrors.Exception(
                         XPathErrorCodes.XPST0008,
@@ -269,7 +280,7 @@ internal sealed class GlobalVariables
             DirectConstructorSettings.Copy(context, current);
         }
 
-        return new GlobalVariables(variables, current, forward);
+        return new GlobalVariables(variables, current, forward, self);
     }
 
     /// <summary>
@@ -345,13 +356,15 @@ internal sealed class GlobalVariables
     {
         var all = new List<GlobalVariable>();
         var forward = false;
+        var self = false;
         foreach (var part in parts)
         {
             all.AddRange(part.Variables);
             forward |= part.IsForwardReferencing;
+            self |= part.IsSelfReferencing;
         }
 
-        return new GlobalVariables(all, bodyContext, forward);
+        return new GlobalVariables(all, bodyContext, forward, self);
     }
 
     private static XPathDiagnostic Classify(

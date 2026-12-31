@@ -96,6 +96,28 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
+    public async Task Load_UnderXQuery40_CallsAVariableThatHoldsARecursiveFunction(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = Served()
+            .Add(
+                "urn:synthetic:dyn:rec",
+                "module namespace r = 'urn:synthetic:dyn:rec'; declare variable $r:f := fn($n) { if ($n gt 0) then $r:f($n - 1) + 1 else 0 };"
+            );
+
+        await Assert
+            .That(
+                Run(
+                    "load-xquery-module('urn:synthetic:dyn:rec')('variables')(QName('urn:synthetic:dyn:rec', 'f'))(3)",
+                    resolver,
+                    version: XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(("3", string.Empty));
+    }
+
+    [Test]
     public async Task Load_DoesNotExposeTheContextItemDeclarationAsAVariable(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

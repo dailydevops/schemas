@@ -47,6 +47,8 @@ public sealed class XPathVariables
         return false;
     }
 
+    internal bool IsPendingSlot(int slot) => SlotResolver is { } resolver && resolver.IsPending(slot);
+
     internal bool TryGet(XPathQName name, out XdmSequence value) => _values.TryGetValue(name, out value);
 
     /// <summary>Gets the value of a bound variable.</summary>
