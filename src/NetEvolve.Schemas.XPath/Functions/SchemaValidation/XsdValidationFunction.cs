@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// The function item that <c>fn:xsd-validator</c> returns: it validates one document or element node against the assembled schema and returns the
+/// The function item that <c>fn:xsd-validator</c> returns: it validates one document, element, or attribute node against the assembled schema and returns the
 /// map with the fields <c>is-valid</c>, <c>typed-node</c>, and <c>error-details</c> of <c>fn:validation-result-record</c>; the empty sequence gives the empty
 /// sequence. It holds the assembled schema and two flags only, so it is safe to share.
 /// </summary>
@@ -36,7 +36,7 @@ internal sealed class XsdValidationFunction : XdmFunction
     }
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">The argument is no document or element or attribute node (XPTY0004), or an attribute node (FODC0009).</exception>
+    /// <exception cref="XPathException">The argument is no document or element or attribute node (XPTY0004).</exception>
     public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -56,10 +56,8 @@ internal sealed class XsdValidationFunction : XdmFunction
         {
             case XdmNodeKind.Document:
             case XdmNodeKind.Element:
-                break;
             case XdmNodeKind.Attribute:
-                // The validator assesses documents and elements; attribute nodes are tracked separately.
-                throw XPathErrors.Exception(XPathErrorCodes.FODC0009);
+                break;
             default:
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }

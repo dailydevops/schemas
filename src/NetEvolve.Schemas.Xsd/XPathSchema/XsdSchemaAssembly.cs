@@ -16,7 +16,7 @@ using NetEvolve.Schemas.Xsd.Validation.Tree;
 
 /// <summary>
 /// Assembles the schema of <c>fn:xsd-validator</c> (Functions and Operators 4.0): the schema of the validator when the options ask for it, compiled
-/// together with the documents of the options, and validates document and element nodes against it.
+/// together with the documents of the options, and validates document, element, and attribute nodes against it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -131,15 +131,24 @@ internal static class XsdSchemaAssembly
             }
         }
 
-        return new Assembled(target.Tree, rootType, options);
+        return new Assembled(target.Tree, target.Schema, rootType, options);
     }
 
-    private sealed class Assembled(TreeValidator tree, IXsdComponent? rootType, XPathXsdValidatorOptions options)
-        : IXPathAssembledSchema
+    private sealed class Assembled(
+        TreeValidator tree,
+        XsdSchemaSet? schema,
+        IXsdComponent? rootType,
+        XPathXsdValidatorOptions options
+    ) : IXPathAssembledSchema
     {
         public XPathXsdOutcome Validate(XmlNode node, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            if (node.Kind == XmlNodeKind.Attribute)
+            {
+                return XsdAttributeAssessment.Validate(tree, schema, rootType, options, node, cancellationToken);
+            }
 
             var result = tree.ValidateLoaded(
                 node,
