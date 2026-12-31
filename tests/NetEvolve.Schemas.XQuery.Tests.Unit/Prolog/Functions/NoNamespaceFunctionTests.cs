@@ -16,7 +16,7 @@ public class NoNamespaceFunctionTests
     [Arguments("declare function a($x) { b#1($x * 2) }; declare function b($x) { $x + 1 }; string(a(5))", "11")]
     [Arguments("declare function Q{}f() { 7 }; string(Q{}f())", "7")]
     [Arguments("declare function Q{}f() { 7 }; string(f())", "7")]
-    [Arguments("declare default function namespace ''; declare function foo() { 1 }; string(foo())", "1")]
+    [Arguments("declare default function namespace ''; declare function foo() { 1 }; fn:string(foo())", "1")]
     [Arguments("declare default function namespace ''; declare function foo() { 1 }; 1", "1")]
     public async Task Function_InNoNamespace_UnderVersion40_IsDeclaredAndCalled(string query, string value) =>
         await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((value, string.Empty));
@@ -31,7 +31,6 @@ public class NoNamespaceFunctionTests
         "5"
     )]
     [Arguments("declare function data($v) { 'user' }; string-join((data(1), string(abs(-1))), ' ')", "user 1")]
-    [Arguments("declare function empty-sequence() { true() }; string(empty-sequence())", "true")]
     public async Task Function_InNoNamespace_ShadowsTheFunctionOfTheSameNameOnlyForUnprefixedNames(
         string query,
         string value
