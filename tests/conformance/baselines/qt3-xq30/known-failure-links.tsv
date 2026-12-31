@@ -4,7 +4,6 @@ app-Duplicates/duplicates-maps-2	#3453	The QT3 XQuery runner does not bind a hos
 app-Duplicates/duplicates-maps-3	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Duplicates/duplicates-maps-4	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Duplicates/duplicates-windows-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-filter/filter-006	#3533	An untyped function result is not coerced to xs:boolean.
 fn-format-dateTime/format-dateTime-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-dateTime/format-dateTime-025b	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-format-dateTime/format-dateTime-025d	#3535	Time zone names of the [ZN] picture are not implemented.
@@ -80,7 +79,6 @@ fn-serialize/serialize-xml-030	#3455	fn:serialize does not check or apply the se
 fn-serialize/serialize-xml-030b	#3455	fn:serialize does not check or apply the serialization parameters.
 fn-serialize/serialize-xml-031	#3455	fn:serialize does not check or apply the serialization parameters.
 fn-serialize/serialize-xml-031b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-tokenize/K-TokenizeFunc-1	#3531	The one-argument fn:tokenize is available under XQuery 3.0.
 fn-unparsed-text/fn-unparsed-text-054a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-CompAttrConstructor/Constr-compattr-compname-20	#3467	A Q{uri}local string is rejected as a computed name.
 prod-CompAttrConstructor/Constr-compattr-compname-21	#3467	A Q{uri}local string is rejected as a computed name.
@@ -113,7 +111,6 @@ prod-ContextItemDecl/contextDecl-056	#3521	import schema and validate are not im
 prod-ContextItemDecl/contextDecl-057	#3521	import schema and validate are not implemented.
 prod-EQName/eqname-008	#3474	A character reference in a braced URI literal is not expanded.
 prod-EQName/eqname-029	#3474	A character reference in a braced URI literal is not expanded.
-prod-GeneralComp.eq/GenCompEq-22	#3530	An untyped value is not cast to xs:QName in a general comparison.
 prod-TypeswitchExpr/typeswitch-union-branch-1	#3490	A union of sequence types in a typeswitch case is not implemented.
 prod-TypeswitchExpr/typeswitch-union-branch-1-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
 prod-TypeswitchExpr/typeswitch-union-branch-2	#3490	A union of sequence types in a typeswitch case is not implemented.

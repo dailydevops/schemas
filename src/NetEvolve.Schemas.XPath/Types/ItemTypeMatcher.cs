@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
+using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
@@ -63,7 +64,17 @@ internal readonly struct ItemTypeMatcher
     public XdmTypeId Type => _type;
 
     /// <summary>Gets the signature of a typed function test; <see langword="null"/> for <c>function(*)</c> and for every other matcher.</summary>
-    public FunctionSignature? FunctionSignature => _detail as FunctionSignature;
+    public FunctionSignature? FunctionSignature =>
+        _detail as FunctionSignature ?? (_detail as AnnotatedFunctionTest)?.Signature;
+
+    /// <summary>
+    /// Determines whether a function item satisfies the annotation assertions of a function test (XQuery 4.0): each assertion names an annotation that the
+    /// function has with the same values, and the assertion <c>%public</c> holds for every function that is not <c>%private</c>.
+    /// </summary>
+    /// <param name="function">The function item.</param>
+    /// <returns><see langword="true"/> when the test has no assertion, or the function satisfies all of them.</returns>
+    public bool AnnotationsHold(XdmFunction function) =>
+        _detail is not AnnotatedFunctionTest annotated || annotated.Holds(function);
 
     /// <summary>Gets the labeled record type of a labeled record test; <see langword="null"/> for every other matcher.</summary>
     public LabeledRecordType? LabeledRecord => _kind == ItemTypeKind.LabeledRecord ? (LabeledRecordType)_detail! : null;
@@ -113,10 +124,13 @@ internal readonly struct ItemTypeMatcher
                     default,
                     SequenceTypeMatcher.Create(typedArray.MemberType, context)
                 );
-            case AnyFunctionTest:
-                return new(ItemTypeKind.Function, default, default);
+            case AnyFunctionTest anyFunction:
+                return AnnotatedFunction(anyFunction.Annotations, null, context)
+                    ?? new(ItemTypeKind.Function, default, default);
             case TypedFunctionTest typed:
-                return new(ItemTypeKind.Function, default, default, BindSignature(typed, context));
+                var typedSignature = BindSignature(typed, context);
+                return AnnotatedFunction(typed.Annotations, typedSignature, context)
+                    ?? new(ItemTypeKind.Function, default, default, typedSignature);
             case AnyMapTest:
                 return new(ItemTypeKind.Map, default, default);
             case ChoiceItemType choice:
@@ -154,6 +168,16 @@ internal readonly struct ItemTypeMatcher
                     context.Version >= XPathVersion.V40
                         ? Bind(map.KeyType, context)
                         : new(ItemTypeKind.Atomic, default, ResolveAtomic(((AtomicType)map.KeyType).Name, context));
+                // The key of a map is an atomic value, so a labeled record type, which is a map, cannot be the key type (XPath 4.0, Map Types).
+                if (key._kind == ItemTypeKind.LabeledRecord)
+                {
+                    throw XPathErrors.Exception(
+                        XPathErrorCodes.XPST0152,
+                        map.KeyType.Location.Offset,
+                        map.KeyType.Location.Length
+                    );
+                }
+
                 var values = SequenceTypeMatcher.Create(map.ValueType, context);
                 return key._kind == ItemTypeKind.Atomic
                     ? new(ItemTypeKind.Map, default, key._type, values)
@@ -208,9 +232,8 @@ internal readonly struct ItemTypeMatcher
                 return XdmArray.TryGet(item, out var array) && MembersMatch(array!, annotations);
             case ItemTypeKind.Function:
                 return item.TryGetFunction(out var function)
-                    && (
-                        _detail is not FunctionSignature signature || FunctionMatches(function!, signature, annotations)
-                    );
+                    && AnnotationsHold(function!)
+                    && (FunctionSignature is not { } signature || FunctionMatches(function!, signature, annotations));
             case ItemTypeKind.Map:
                 return item.TryGetFunction(out var candidate)
                     && candidate is XdmMap map
@@ -345,6 +368,19 @@ internal readonly struct ItemTypeMatcher
         }
 
         return true;
+    }
+
+    // Under XQuery 4.0 the annotation assertions of a function test are part of the test; before, they are ignored.
+    private static ItemTypeMatcher? AnnotatedFunction(
+        IReadOnlyList<Annotation> assertions,
+        FunctionSignature? signature,
+        XPathStaticContext context
+    )
+    {
+        var resolved = FunctionAnnotationResolver.Resolve(assertions, context);
+        return resolved.Count == 0
+            ? null
+            : new(ItemTypeKind.Function, default, default, new AnnotatedFunctionTest(signature, resolved));
     }
 
     private static FunctionSignature BindSignature(TypedFunctionTest test, XPathStaticContext context)
@@ -819,5 +855,86 @@ internal readonly struct ItemTypeMatcher
         AnyGNode = 16,
         JNode = 17,
         Never = 18,
+    }
+
+    /// <summary>The detail of a function test with annotation assertions: the signature of a typed test, <see langword="null"/> for <c>function(*)</c>, and the assertions.</summary>
+    private sealed class AnnotatedFunctionTest
+    {
+        private readonly IReadOnlyList<FunctionAnnotation> _assertions;
+
+        public AnnotatedFunctionTest(FunctionSignature? signature, IReadOnlyList<FunctionAnnotation> assertions)
+        {
+            Signature = signature;
+            _assertions = assertions;
+        }
+
+        public FunctionSignature? Signature { get; }
+
+        public bool Holds(XdmFunction function)
+        {
+            foreach (var assertion in _assertions)
+            {
+                if (!Holds(function, assertion))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool Holds(XdmFunction function, FunctionAnnotation assertion)
+        {
+            // Visibility: a function that is not %private is %public, which includes the built-in functions, the inline functions, maps, and arrays.
+            if (
+                assertion.Values.Length == 0
+                && string.Equals(
+                    assertion.Name.NamespaceName,
+                    FunctionAnnotation.LanguageNamespace,
+                    StringComparison.Ordinal
+                )
+                && assertion.Name.LocalName is "public" or "private"
+            )
+            {
+                var isPrivate = false;
+                foreach (var annotation in function.Annotations)
+                {
+                    isPrivate |= annotation.IsPrivate;
+                }
+
+                return (assertion.Name.LocalName == "private") == isPrivate;
+            }
+
+            foreach (var annotation in function.Annotations)
+            {
+                if (annotation.Name == assertion.Name && SameValues(annotation.Values, assertion.Values))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool SameValues(XdmItem[] actual, XdmItem[] expected)
+        {
+            if (actual.Length != expected.Length)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < actual.Length; i++)
+            {
+                if (!SameValue(actual[i], expected[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // The same type and the same value: an integer 1 is not a double 1.
+        private static bool SameValue(XdmItem actual, XdmItem expected) => actual.Equals(expected);
     }
 }

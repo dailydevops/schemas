@@ -56,6 +56,9 @@ internal class InlineFunction : XdmFunction
     internal override int BodyDepth => _node.BodyDepth;
 
     /// <inheritdoc />
+    internal override IReadOnlyList<FunctionAnnotation> Annotations => _node.Annotations;
+
+    /// <inheritdoc />
     /// <remarks>
     /// The two inline function expressions have the same token sequence and the same static context, and the variables they captured
     /// have the same names and <see cref="FunctionEquivalence.Identical(in XdmSequence, in XdmSequence, XPathEvaluationContext, int)">identical</see> values.

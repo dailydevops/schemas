@@ -113,7 +113,11 @@ internal sealed class SequenceTypeMatcher
         var items = new XdmItem[count];
         for (var i = 0; i < count; i++)
         {
-            if (!value[i].TryGetFunction(out var function) || function!.Arity != signature.Arity)
+            if (
+                !value[i].TryGetFunction(out var function)
+                || function!.Arity != signature.Arity
+                || !_item.AnnotationsHold(function)
+            )
             {
                 return false;
             }

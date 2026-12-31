@@ -4,6 +4,8 @@ using System;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -13,6 +15,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 internal static class Callbacks
 {
+    private static readonly XPathParameterType OptionalBoolean = new(XPathItemType.Boolean, Occurrence.ZeroOrOne);
+
     /// <summary>Reads a function item argument whose arity is at most <paramref name="maxArity"/>.</summary>
     /// <param name="argument">The argument.</param>
     /// <param name="maxArity">The number of parameters that the declared type has.</param>
@@ -31,15 +35,35 @@ internal static class Callbacks
     public static XdmSequence Call(XdmFunction function, XPathEvaluationContext context, XdmSequence[] arguments) =>
         FunctionInvoker.Call(function, context, arguments.AsSpan(0, function.Arity), default);
 
-    /// <summary>Reads the result of a predicate callback: one <c>xs:boolean</c>, or the empty sequence, which counts as false.</summary>
+    /// <summary>
+    /// Reads the result of a predicate callback: one <c>xs:boolean</c>, or the empty sequence, which counts as false. Any other result is coerced to
+    /// <c>xs:boolean?</c> by the function conversion rules, so an element or an array is atomized and an <c>xs:untypedAtomic</c> value is cast.
+    /// </summary>
     /// <param name="verdict">The result.</param>
+    /// <param name="context">The evaluation context.</param>
     /// <returns>The truth value.</returns>
-    /// <exception cref="XPathException">The result is neither one <c>xs:boolean</c> nor empty (XPTY0004).</exception>
-    public static bool Truth(in XdmSequence verdict) =>
-        verdict.Count switch
+    /// <exception cref="XPathException">The result cannot be coerced to <c>xs:boolean?</c> (XPTY0004, FORG0001).</exception>
+    public static bool Truth(in XdmSequence verdict, XPathEvaluationContext context)
+    {
+        if (verdict.Count == 1 && verdict[0].TryGetBoolean(out var value))
         {
-            0 => false,
-            1 when verdict[0].TryGetBoolean(out var value) => value,
-            _ => throw XPathErrors.Exception(XPathErrorCodes.XPTY0004),
-        };
+            return value;
+        }
+
+        if (verdict.Count == 0)
+        {
+            return false;
+        }
+
+        var converted = FunctionConversion.Convert(
+            in verdict,
+            OptionalBoolean,
+            context.Annotations,
+            context.Limits,
+            context
+        );
+        return converted.Count == 1 && converted[0].TryGetBoolean(out var coerced)
+            ? coerced
+            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
 }

@@ -1,14 +1,18 @@
 namespace NetEvolve.Schemas.XPath.Functions.Json;
 
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Functions.Uris;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>The options of <c>fn:parse-json</c> and <c>fn:json-doc</c> (Functions and Operators 3.1, 17.4.1), read from the option map.</summary>
 /// <remarks>
 /// Limitation: keys other than those of the specification are ignored, as the specification allows. Under XPath 4.0 the options
-/// <c>number-format</c>, <c>retain-order</c>, and the option for the value of JSON null are read too, an empty option argument counts as the empty map, and a
-/// <c>fallback</c> together with <c>escape</c> is FOJS0005; <c>retain-order</c> is checked and has no effect because a map keeps the order of its entries.
+/// <c>number-format</c>, <c>retain-order</c>, and the option for the value of JSON null are read too, an empty option argument counts as the empty map, and an
+/// option that the function does not define (<c>validate</c> for <c>fn:parse-json</c> and <c>fn:json-doc</c>, <c>number-parser</c>, <c>spec</c>) is XPTY0004 unless its name is an
+/// <c>xs:QName</c> in a namespace; <c>retain-order</c> is checked and has no effect because a map keeps the order of its entries. A <c>fallback</c> together with
+/// <c>escape</c> is FOJS0005 in both versions.
 /// </remarks>
 internal readonly struct JsonOptions
 {
@@ -94,6 +98,11 @@ internal readonly struct JsonOptions
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
+        if (v40)
+        {
+            RejectUnknown(map!, toXml);
+        }
+
         var liberal = false;
         var escape = false;
         var duplicates = toXml ? JsonDuplicates.Retain : JsonDuplicates.UseFirst;
@@ -135,14 +144,15 @@ internal readonly struct JsonOptions
                     : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        if (!v40)
-        {
-            return new JsonOptions(liberal, duplicates, escape, fallback);
-        }
-
+        // Functions and Operators 3.1 and 4.0: a fallback function together with escape=true is an error.
         if (fallback is not null && escape)
         {
             throw XPathErrors.Exception(XPathErrorCodes.FOJS0005);
+        }
+
+        if (!v40)
+        {
+            return new JsonOptions(liberal, duplicates, escape, fallback);
         }
 
         if (map.TryGet(XdmItem.FromString("retain-order"), out value))
@@ -166,25 +176,45 @@ internal readonly struct JsonOptions
             };
         }
 
-        XdmFunction? numberParser = null;
-        if (toXml && map.TryGet(XdmItem.FromString("number-parser"), out value) && !value.IsEmpty)
-        {
-            numberParser =
-                value.Count == 1 && value[0].TryGetFunction(out var parser) && parser!.Arity == 1
-                    ? parser
-                    : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
-        }
-
-        return new JsonOptions(liberal, duplicates, escape, fallback, true, nullValue, numberFormat, numberParser);
+        return new JsonOptions(liberal, duplicates, escape, fallback, true, nullValue, numberFormat);
     }
+
+    // The option parameter conventions of XPath 4.0: an option name that the function does not define is a type error, unless it is an
+    // xs:QName in a namespace (an option of an implementation). The name is a string, or an xs:untypedAtomic or xs:anyURI that compares equal to one.
+    private static void RejectUnknown(XdmMap map, bool toXml)
+    {
+        var entries = map.Entries();
+        for (var i = 0; i < entries.Length; i++)
+        {
+            var key = entries[i].Key;
+            if (key.TryGetQName(out var qname) && !string.IsNullOrEmpty(qname!.Name.NamespaceName))
+            {
+                continue;
+            }
+
+            if (!UriValues.TryGetText(key, out var name) || !IsDefined(name!, toXml))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+        }
+    }
+
+    // retain-order is not in the pinned draft, but this implementation accepts it (an option that the implementation recognizes).
+    private static bool IsDefined(string name, bool toXml) =>
+        name is "liberal" or "duplicates" or "escape" or "fallback" or "retain-order"
+        || (toXml ? name == "validate" : name is "null" or "number-format");
 
     private static bool Flag(in XdmSequence value) =>
         value.Count == 1 && value[0].TryGetBoolean(out var flag)
             ? flag
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 
-    private static string Text(in XdmSequence value) =>
-        value.Count == 1 && value[0].TryGetString(out var text)
+    // The function conversion rules: the value is atomized, and an xs:untypedAtomic or xs:anyURI is a string.
+    private static string Text(in XdmSequence value)
+    {
+        var atomized = XPathAtomization.Atomize(in value);
+        return atomized.Count == 1 && UriValues.TryGetText(atomized[0], out var text)
             ? text!
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
 }

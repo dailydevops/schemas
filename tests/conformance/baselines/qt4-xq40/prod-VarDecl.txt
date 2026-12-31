@@ -5,6 +5,3 @@ prod-VarDecl/K-InternalVariablesWith-50
 prod-VarDecl/K-InternalVariablesWith-51
 prod-VarDecl/K-InternalVariablesWith-52
 prod-VarDecl/vardeclerr-3a
-prod-VarDecl/vardeclwithtype-23
-prod-VarDecl/vardeclwithtype-25
-prod-VarDecl/vardeclwithtype-27

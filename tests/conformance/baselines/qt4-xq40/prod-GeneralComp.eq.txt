@@ -1,4 +1,3 @@
-prod-GeneralComp.eq/GenCompEq-22
 prod-GeneralComp.eq/GenCompEq-28
 prod-GeneralComp.eq/GenCompEq-33
 prod-GeneralComp.eq/GenCompEq-34

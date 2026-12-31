@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
 /// separated; <c>known-open-issues.lst</c>: the open issue numbers). A case that a language slice of #46 will make pass links the issue of that
 /// slice: by its test set first, then by the construct its query uses. A case that fails for a defect of the XPath engine links the open issue
 /// that the XPath baseline (<c>tests/conformance/baselines/qt3</c>) names for the same case. These rules apply to XQuery 1.0; the links of XQuery
-/// 3.0 and 3.1 are maintained by hand.
+/// 3.0, 3.1 and 4.0 are maintained by hand.
 /// </summary>
 internal static class Qt3Xq10Links
 {

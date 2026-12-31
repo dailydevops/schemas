@@ -75,7 +75,7 @@ internal static class Xpath4ArrayBodies
         {
             call[0] = array[i];
             call[1] = XdmSequence.Create(XdmItem.FromInteger(i + 1));
-            if (Callbacks.Truth(Callbacks.Call(test, invocation.Context, call)))
+            if (Callbacks.Truth(Callbacks.Call(test, invocation.Context, call), invocation.Context))
             {
                 kept.Add(array[i]);
             }
@@ -198,7 +198,7 @@ internal static class Xpath4ArrayBodies
         {
             call[0] = array[i];
             call[1] = XdmSequence.Create(XdmItem.FromInteger(i + 1));
-            if (Callbacks.Truth(Callbacks.Call(predicate, invocation.Context, call)))
+            if (Callbacks.Truth(Callbacks.Call(predicate, invocation.Context, call), invocation.Context))
             {
                 positions.Add(XdmItem.FromInteger(i + 1));
             }
