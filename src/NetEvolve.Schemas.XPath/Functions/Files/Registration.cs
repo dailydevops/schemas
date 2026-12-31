@@ -70,16 +70,16 @@ internal static class Registration
         builder.Add(new FileFunction("create-dir", 1, [path], FileWriting.CreateDir));
         builder.Add(new FileFunction("delete", 1, [path, flag], FileWriting.Delete));
 
-        // Registered, and always refused: see the README of the group.
-        builder.Add(new FileFunction("write", 2, [path, items, options], FileWriting.Deferred));
-        builder.Add(new FileFunction("append", 2, [path, items, options], FileWriting.Deferred));
-        builder.Add(new FileFunction("copy", 2, [path, path], FileWriting.Deferred));
-        builder.Add(new FileFunction("move", 2, [path, path], FileWriting.Deferred));
-        builder.Add(new FileFunction("create-temp-dir", 0, [text, text, text], FileWriting.Deferred));
-        builder.Add(new FileFunction("create-temp-file", 0, [text, text, text], FileWriting.Deferred));
-        builder.Add(new FileFunction("descendants", 1, [path, options], FileWriting.Deferred));
-        builder.Add(new FileFunction("list-roots", 0, [], FileWriting.Deferred));
-        builder.Add(new FileFunction("temp-dir", 0, [], FileWriting.Deferred));
+        // The functions of the second opt-in (XPathFileAccess.AllowExtendedFunctions): without it, every call is file:access-denied.
+        builder.Add(new FileFunction("write", 2, [path, items, options], FileTrees.Write));
+        builder.Add(new FileFunction("append", 2, [path, items, options], FileTrees.Append));
+        builder.Add(new FileFunction("copy", 2, [path, path], FileTrees.Copy));
+        builder.Add(new FileFunction("move", 2, [path, path], FileTrees.Move));
+        builder.Add(new FileFunction("create-temp-dir", 0, [text, text, text], FileTrees.CreateTempDir));
+        builder.Add(new FileFunction("create-temp-file", 0, [text, text, text], FileTrees.CreateTempFile));
+        builder.Add(new FileFunction("descendants", 1, [path, options], FileTrees.Descendants));
+        builder.Add(new FileFunction("list-roots", 0, [], FileTrees.ListRoots));
+        builder.Add(new FileFunction("temp-dir", 0, [], FileTrees.TempDir));
 
         // Result types of the signatures; a function that is not listed keeps the default item()*.
         builder.Declare("dir-separator", "xs:string");
