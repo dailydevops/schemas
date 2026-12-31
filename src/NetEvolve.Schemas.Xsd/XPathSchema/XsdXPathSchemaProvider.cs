@@ -13,6 +13,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.Elements;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Validation.Core;
 using NetEvolve.Schemas.Xsd.Validation.Tree;
@@ -21,7 +22,7 @@ using NetEvolve.Schemas.Xsd.Validation.Tree;
 /// <remarks>
 /// The set is immutable and read from many threads, so the provider is thread-safe and answers the same for the same name for as long as
 /// it lives. It holds the set, the assessor, and the tree validator of one validator only, so one provider per validator is shared and collects with it. Limitations: only named
-/// simple types are in scope for an expression; the built-in types of the XML Schema namespace are resolved by the XPath engine and are not found here.
+/// simple types are in scope for an expression, besides the element declarations of the set; the built-in types of the XML Schema namespace are resolved by the XPath engine and are not found here.
 /// It also implements the internal <see cref="IXdmSchemaTypeSource"/>, so that <c>fn:schema-type</c> finds the named complex types, and it
 /// gives a handle to the anonymous atomic types of the annotated nodes (<see cref="TryGetHandle"/>), which the type annotation functions describe.
 /// </remarks>
@@ -90,11 +91,14 @@ internal sealed class XsdXPathSchemaProvider : IXPathSchemaProvider, IXPathTyped
     }
 
     /// <inheritdoc />
-    /// <remarks>Limitation: element declarations are not exposed yet (#2306).</remarks>
     public bool TryGetElementDeclaration(in XPathQName name, out IXPathElementDeclaration? declaration)
     {
-        declaration = null;
-        return false;
+        declaration =
+            _set.TryGet(XsdComponentKind.ElementDeclaration, name, out var component)
+            && component is ElementDeclaration element
+                ? new XsdXPathElementDeclaration(element, this)
+                : null;
+        return declaration is not null;
     }
 
     /// <inheritdoc />

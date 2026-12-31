@@ -26,6 +26,8 @@ internal sealed class SchemaDeclarationMatcher
     private readonly bool _nillable;
     private readonly bool _blocksSubstitution;
     private readonly XdmTypeId _type;
+    private readonly IXdmElementDeclaration? _complex;
+    private readonly bool _assessedOnly;
 
     private SchemaDeclarationMatcher(
         IXPathSchemaProvider provider,
@@ -33,9 +35,12 @@ internal sealed class SchemaDeclarationMatcher
         bool isElement,
         bool nillable,
         bool blocksSubstitution,
-        XdmTypeId type
+        XdmTypeId type,
+        IXdmElementDeclaration? compiled = null
     )
     {
+        _complex = compiled is { HasComplexType: true } ? compiled : null;
+        _assessedOnly = compiled is { HasSimpleType: true };
         _provider = provider;
         _name = name;
         _isElement = isElement;
@@ -69,7 +74,10 @@ internal sealed class SchemaDeclarationMatcher
             isElement: true,
             declaration.IsNillable,
             declaration.BlocksSubstitution,
-            ResolveType(provider, declaration.TypeName)
+            declaration is IXdmElementDeclaration { SimpleHandle: var handle } && handle != default
+                ? handle
+                : ResolveType(provider, declaration.TypeName),
+            declaration as IXdmElementDeclaration
         );
         return true;
     }
@@ -118,6 +126,25 @@ internal sealed class SchemaDeclarationMatcher
         }
 
         if (_type.Value != 0 && !XdmTypes.IsDerivedFrom(annotations.GetTypeAnnotation(node), _type))
+        {
+            return false;
+        }
+
+        // A list or union declared type has no handle to compare with: at least the node must have been validated.
+        // Any validated type passes for such a declaration, because its type has no handle to compare with.
+        if (_assessedOnly && _type.Value == 0 && annotations.GetTypeAnnotation(node) == XdmTypeId.Untyped)
+        {
+            return false;
+        }
+
+        if (
+            _complex is not null
+            && !(
+                annotations is IXdmNodeTypeSource source
+                && source.TryGetComplexType(in node, out var nodeType)
+                && _complex.AcceptsType(nodeType!)
+            )
+        )
         {
             return false;
         }

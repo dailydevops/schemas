@@ -6,8 +6,6 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
-using NetEvolve.Schemas.XPath.Evaluation.Atomization;
-using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
@@ -198,9 +196,7 @@ internal sealed class LabeledRecordType
                 }
                 else
                 {
-                    value = field.Plan.Matches(supplied, annotations)
-                        ? supplied
-                        : CastValue(field, supplied, annotations, context);
+                    value = field.Plan.Matches(supplied, annotations) ? supplied : CastValue(field, supplied, context);
                 }
             }
             else if (field.Source.Initializer is not null)
@@ -243,67 +239,13 @@ internal sealed class LabeledRecordType
     private static XdmSequence Initial(BoundField field, XPathEvaluationContext? context) =>
         field.Source.Initializer?.Invoke(context) ?? XdmSequence.Empty;
 
-    // Casting to a sequence type (XPath 4.0): each item that does not match is cast, an atomic type by the casting table and a labeled
-    // record type by its cast rules; the number of items must then conform to the occurrence indicator.
-    private static XdmSequence CastValue(
-        BoundField field,
-        XdmSequence value,
-        IXdmTypeAnnotationSource annotations,
-        XPathEvaluationContext? context
-    )
-    {
-        if (field.CastTarget.Value < 1 && field.CastRecord is null && field.TypedCast is null)
-        {
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
-        }
-
-        var items = new List<XdmItem>(value.Count);
-        for (var i = 0; i < value.Count; i++)
-        {
-            var single = XdmSequence.Create(value[i]);
-            if (field.Plan.Matches(single, annotations))
-            {
-                items.Add(value[i]);
-            }
-            else if (field.TypedCast is { } typed)
-            {
-                items.Add(CastItem(typed, single, context));
-            }
-            else if (field.CastRecord is { } record)
-            {
-                items.Add(
-                    value[i].TryGetFunction(out var function) && function is XdmMap map
-                        ? XdmItem.FromFunction(record.Cast(map, annotations, null, context))
-                        : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
-                );
-            }
-            else
-            {
-                var atomized = XPathAtomization.Atomize(single, annotations);
-                if (atomized.Count != 1)
-                {
-                    throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
-                }
-
-                var status = CastingCatalog
-                    .Default.Table.For(context)
-                    .TryCast(atomized[0], field.CastTarget, out var cast);
-                items.Add(status == CastStatus.Ok ? cast : throw XPathErrors.Exception(status.ToErrorCode()));
-            }
-        }
-
-        var result = XdmSequence.FromOwnedArray([.. items]);
-        return field.Plan.Matches(result, annotations) ? result : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
-    }
-
-    // A map, array, choice, enumeration, or simple record type: the item is converted by the plan of a cast expression with that target.
-    private static XdmItem CastItem(TypedCastPlan plan, XdmSequence single, XPathEvaluationContext? context)
+    // Casting to a sequence type (XPath 4.0); a cast without an evaluation context gets one of its own.
+    private static XdmSequence CastValue(BoundField field, XdmSequence value, XPathEvaluationContext? context)
     {
         var own = context is null ? new XPathEvaluationContext() : null;
         try
         {
-            var status = plan.TryCast(in single, context ?? own!, out var cast);
-            return status == CastStatus.Ok ? cast[0] : throw XPathErrors.Exception(status.ToErrorCode());
+            return field.Cast.Cast(value, context ?? own!);
         }
         finally
         {
@@ -346,75 +288,18 @@ internal sealed class LabeledRecordType
             var field = _fields[i];
             var statics = field.Context is { } own ? own() : _declaration();
             var type = field.Type ?? new SequenceType(default, new AnyItemType(default), Occurrence.ZeroOrMore);
-            var castTarget = default(XdmTypeId);
-            LabeledRecordType? castRecord = null;
-            TypedCastPlan? typedCast = null;
-            var itemType = NamedItemTypes.Expand(Strip(type.ItemType), statics, out var declared);
-            if (LabeledRecordTypes.TryResolve(itemType, declared, out var nested))
-            {
-                castRecord = nested;
-            }
-            else if (itemType is not null && IsStructuredCastTarget(itemType))
-            {
-                typedCast = TypedCastPlan.Create(
-                    itemType,
-                    new ContextItemExpression(itemType.Location),
-                    declared,
-                    CastingCatalog.Default.Table.For(declared)
-                );
-            }
-            else if (Strip(type.ItemType) is AtomicType atomic)
-            {
-                var item = ItemTypeMatcher.Bind(atomic, statics);
-                if (!item.IsNumeric && CastingCatalog.Default.Table.IsTarget(item.Type))
-                {
-                    castTarget = item.Type;
-                }
-            }
-
             bound[i] = new(
                 field,
                 XdmItem.FromString(field.Name),
                 CoercionPlan.Create(type, statics),
-                castTarget,
-                castRecord,
-                typedCast
+                SequenceCast.Create(type, statics, CastingCatalog.Default.Table.For(statics))
             );
         }
 
         return bound;
     }
 
-    // A choice, enumeration, map, array, or simple record type; a name that stands for one and the parentheses around it have been expanded by now.
-    private static bool IsStructuredCastTarget(ItemType? item) =>
-        item
-            is ChoiceItemType
-                or EnumerationType
-                or AnyMapTest
-                or TypedMapTest
-                or AnyArrayTest
-                or TypedArrayTest
-                or AnyRecordTest
-                or TypedRecordTest;
-
-    private static ItemType? Strip(ItemType? item)
-    {
-        while (item is ParenthesizedItemType parenthesized)
-        {
-            item = parenthesized.Inner;
-        }
-
-        return item;
-    }
-
-    private sealed class BoundField(
-        LabeledRecordField source,
-        XdmItem key,
-        CoercionPlan plan,
-        XdmTypeId castTarget,
-        LabeledRecordType? castRecord,
-        TypedCastPlan? typedCast
-    )
+    private sealed class BoundField(LabeledRecordField source, XdmItem key, CoercionPlan plan, SequenceCast cast)
     {
         public LabeledRecordField Source { get; } = source;
 
@@ -422,10 +307,6 @@ internal sealed class LabeledRecordType
 
         public CoercionPlan Plan { get; } = plan;
 
-        public XdmTypeId CastTarget { get; } = castTarget;
-
-        public LabeledRecordType? CastRecord { get; } = castRecord;
-
-        public TypedCastPlan? TypedCast { get; } = typedCast;
+        public SequenceCast Cast { get; } = cast;
     }
 }

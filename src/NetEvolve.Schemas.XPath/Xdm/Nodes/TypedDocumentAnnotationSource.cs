@@ -5,7 +5,10 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>Adapts a public <see cref="IXPathTypedDocument"/> to the internal annotation slot that atomization and type matching read.</summary>
-internal sealed class TypedDocumentAnnotationSource : IXdmTypeAnnotationSource, IXdmNodeContentSource
+internal sealed class TypedDocumentAnnotationSource
+    : IXdmTypeAnnotationSource,
+        IXdmNodeContentSource,
+        IXdmNodeTypeSource
 {
     private readonly IXPathTypedDocument _document;
 
@@ -63,4 +66,11 @@ internal sealed class TypedDocumentAnnotationSource : IXdmTypeAnnotationSource, 
 
     /// <inheritdoc />
     public bool IsNilled(in XPathNode node) => _document.IsNilled(in node);
+
+    /// <inheritdoc />
+    public bool TryGetComplexType(in XPathNode node, out IXdmComplexTypeView? view)
+    {
+        view = null;
+        return _document is IXdmNodeTypeSource source && source.TryGetComplexType(in node, out view);
+    }
 }

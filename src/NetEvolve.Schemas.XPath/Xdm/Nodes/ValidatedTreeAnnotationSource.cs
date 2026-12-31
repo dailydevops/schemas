@@ -11,7 +11,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// context of a run reads them. The typed document of the context takes precedence for the nodes it annotates; every other node keeps
 /// the source that the context has without a validator.
 /// </summary>
-internal sealed class ValidatedTreeAnnotationSource : IXdmTypeAnnotationSource, IXdmNodeContentSource
+internal sealed class ValidatedTreeAnnotationSource
+    : IXdmTypeAnnotationSource,
+        IXdmNodeContentSource,
+        IXdmNodeTypeSource
 {
     private static readonly ConditionalWeakTable<XmlTree, IXdmTypeAnnotationSource> Trees = new();
 
@@ -66,6 +69,13 @@ internal sealed class ValidatedTreeAnnotationSource : IXdmTypeAnnotationSource, 
     {
         info = null;
         return SourceOf(in node) is IXdmNodeContentSource source && source.TryGetContent(in node, out info);
+    }
+
+    /// <inheritdoc />
+    public bool TryGetComplexType(in XPathNode node, out IXdmComplexTypeView? view)
+    {
+        view = null;
+        return SourceOf(in node) is IXdmNodeTypeSource source && source.TryGetComplexType(in node, out view);
     }
 
     private IXdmTypeAnnotationSource SourceOf(in XPathNode node) =>

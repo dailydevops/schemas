@@ -173,4 +173,15 @@ public class TypedDocumentContextTests
     [Test]
     public async Task Adapter_NullDocument_Throws() =>
         await Assert.That(() => new TypedDocumentAnnotationSource(null!)).Throws<ArgumentNullException>();
+
+    [Test]
+    public async Task Adapter_DocumentWithoutTypeSource_HasNoComplexType()
+    {
+        var tree = new FakeNodeSource();
+        var node = new XPathNode(tree.Element);
+        var adapter = new TypedDocumentAnnotationSource(Integer(1));
+
+        await Assert.That(adapter.TryGetComplexType(in node, out var view)).IsFalse();
+        await Assert.That(view).IsNull();
+    }
 }

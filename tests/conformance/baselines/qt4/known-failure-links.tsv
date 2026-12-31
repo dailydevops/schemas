@@ -178,13 +178,8 @@ fn-deep-equal/deep-equal-40-normalize-unicode-006	#3645	Documented deviation: th
 fn-distinct-values/distinct-values-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-doc-available/fn-doc-available-40-064	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc-available/fn-doc-available-40-065	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc-available/fn-doc-available-40-068	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
-fn-doc/fn-doc-40-061	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
-fn-doc/fn-doc-40-062	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
-fn-doc/fn-doc-40-063	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
-fn-doc/fn-doc-40-064	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc/fn-doc-40-065	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc/fn-doc-40-066	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc/fn-doc-40-067	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
@@ -595,68 +590,14 @@ prod-AxisStep.static-typing/ST-Axes012	#3509	Run the staticTyping cases of the Q
 prod-AxisStep.static-typing/ST-Axes013	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 prod-AxisStep.static-typing/ST-Axes014	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 prod-AxisStep.static-typing/ST-Axes015	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-prod-CastExpr.composite/cast-array-001	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-002	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-003	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-004	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-007	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-008	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-012	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-014	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-016	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-017	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-018	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-022	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-902	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-904	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-905	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-910	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-911	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-001	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-002	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-003	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-004	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-007	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-008	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-901	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-904	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-905	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-908	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-909	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-record-002	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-record-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.derived/cbcl-cast-date-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastExpr.derived/cbcl-cast-date-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastExpr.derived/cbcl-cast-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastExpr.derived/cbcl-cast-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
-prod-CastableExpr.composite/castable-array-001	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-002	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-003	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-004	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-007	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-008	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-012	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-014	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-016	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-017	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-018	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-bad-target-903	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-map-001	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-map-002	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-map-003	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-map-004	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-map-007	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-map-008	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-record-002	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-record-003	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr/CastableAs666a	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr/CastableAs668a	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr/cbcl-castable-date-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-date-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
-prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and record target types.
-prod-ChoiceItemType/choice-type-109	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CompElemConstructor/K2-ComputeConElem-19	#3499	Accept all QName literal and EQName forms of XPath 4.0.

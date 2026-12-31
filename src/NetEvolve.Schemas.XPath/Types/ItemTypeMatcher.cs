@@ -532,6 +532,13 @@ internal readonly struct ItemTypeMatcher
         SchemaDeclarationMatcher? matcher = null;
         var found =
             context.SchemaProvider is { } provider
+            // The declarations of a compiled schema are matched from XPath 4.0 on; lower versions keep XPST0008.
+            && !(
+                isElement
+                && context.Version < XPathVersion.V40
+                && provider.TryGetElementDeclaration(expanded, out var typed)
+                && typed is IXdmElementDeclaration
+            )
             && (
                 isElement
                     ? SchemaDeclarationMatcher.TryBindElement(provider, expanded, out matcher)

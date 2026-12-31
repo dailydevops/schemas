@@ -1,7 +1,3 @@
-fn-doc/fn-doc-40-061
-fn-doc/fn-doc-40-062
-fn-doc/fn-doc-40-063
-fn-doc/fn-doc-40-064
 fn-doc/fn-doc-40-065
 fn-doc/fn-doc-40-066
 fn-doc/fn-doc-40-067
