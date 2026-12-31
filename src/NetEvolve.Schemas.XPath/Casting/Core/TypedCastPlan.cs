@@ -7,6 +7,9 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XPath.Xdm;
+using NetEvolve.Schemas.XPath.Xdm.Arrays;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -90,57 +93,114 @@ internal sealed class TypedCastPlan
         return status;
     }
 
+    /// <summary>Determines whether an item type is a cast target: a generalized atomic type, or an array, map, or simple record type.</summary>
+    /// <param name="item">The item type, with named item types expanded.</param>
+    /// <param name="context">The static context.</param>
+    /// <param name="table">The casting table.</param>
+    /// <returns><see langword="true"/> when a value can be cast to the type.</returns>
+    internal static bool IsCastTarget(ItemType item, XPathStaticContext context, CastingTable table) =>
+        item switch
+        {
+            ParenthesizedItemType parenthesized => IsCastTarget(parenthesized.Inner, context, table),
+            AnyMapTest or TypedMapTest or AnyArrayTest or TypedArrayTest or TypedRecordTest => true,
+            _ => IsGeneralizedAtomic(item, context, table),
+        };
+
+    private static bool IsGeneralizedAtomic(ItemType item, XPathStaticContext context, CastingTable table)
+    {
+        switch (NamedItemTypes.Expand(item, context, out var declared))
+        {
+            case EnumerationType:
+                return true;
+            case ChoiceItemType choice:
+                foreach (var alternative in choice.Alternatives)
+                {
+                    if (!IsGeneralizedAtomic(alternative, declared, table))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case AtomicType atomic when !LabeledRecordTypes.TryResolve(atomic, declared, out _):
+                var single = new SingleType(atomic.Location, atomic.Name, false);
+                if (CastTargetResolver.IsNumeric(single, declared))
+                {
+                    return true;
+                }
+
+                // xs:anyAtomicType and the like name a type that no value can be cast to; a value then has to match it.
+                try
+                {
+                    _ = CastTargetResolver.Resolve(single, declared, table, out _);
+                    return true;
+                }
+                catch (XPathException)
+                {
+                    return false;
+                }
+            default:
+                return false;
+        }
+    }
+
+    // The alternatives of a choice, which is a generalized atomic type: anything else is XPST0080.
     private static void Collect(
         ItemType type,
         Expression operand,
         XPathStaticContext context,
         CastingTable table,
-        List<Arm> arms
+        List<Arm> arms,
+        bool inChoice = false
     )
     {
-        switch (type)
+        var item = NamedItemTypes.Expand(type, context, out var declared);
+        switch (item)
         {
-            case ParenthesizedItemType parenthesized:
-                Collect(parenthesized.Inner, operand, context, table, arms);
-                break;
             case ChoiceItemType choice:
                 foreach (var alternative in choice.Alternatives)
                 {
-                    Collect(alternative, operand, context, table, arms);
+                    Collect(alternative, operand, declared, table, arms, inChoice: true);
                 }
 
                 break;
             case EnumerationType enumeration:
                 arms.Add(new EnumerationArm([.. enumeration.Values], table));
                 break;
-            case AtomicType atomic when LabeledRecordTypes.TryResolve(atomic.Name, context, out _):
-                // The name of a labeled record type is no atomic type: the alternative converts the item itself, as a record type written in full does.
+            case AtomicType atomic when !LabeledRecordTypes.TryResolve(atomic, declared, out _):
+                var single = new SingleType(atomic.Location, atomic.Name, false);
+                if (CastTargetResolver.IsNumeric(single, declared))
+                {
+                    arms.Add(new NumericArm(table));
+                    break;
+                }
+
+                var id = CastTargetResolver.Resolve(single, declared, table, out var user);
                 arms.Add(
-                    new StructuredArm(
+                    new AtomicArm(id, user, table, CastingLowerings.NamespacesFor(operand, declared, table, id, user))
+                );
+                break;
+            case AnyMapTest
+            or TypedMapTest
+            or AnyArrayTest
+            or TypedArrayTest
+            or AnyRecordTest
+            or TypedRecordTest when !inChoice:
+                arms.Add(StructuredArm.Create(item, declared, table));
+                break;
+            case AtomicType when !inChoice:
+                arms.Add(
+                    new CoercionArm(
                         CoercionPlan.Create(new SequenceType(type.Location, type, Occurrence.ExactlyOne), context)
                     )
                 );
                 break;
-            case AtomicType atomic:
-                var single = new SingleType(atomic.Location, atomic.Name, false);
-                var id = CastTargetResolver.Resolve(single, context, table, out var user);
-                arms.Add(
-                    new AtomicArm(id, user, table, CastingLowerings.NamespacesFor(operand, context, table, id, user))
-                );
-                break;
-            case AnyMapTest or TypedMapTest or AnyArrayTest or TypedArrayTest or AnyRecordTest or TypedRecordTest:
-                arms.Add(
-                    new StructuredArm(
-                        CoercionPlan.Create(
-                            new SequenceType(type.Location, type, Occurrence.ExactlyOne),
-                            context,
-                            coerceChoices: false
-                        )
-                    )
-                );
-                break;
             default:
-                throw XPathErrors.Exception(XPathErrorCodes.XPST0051, type.Location.Offset, type.Location.Length);
+                throw XPathErrors.Exception(
+                    inChoice ? XPathErrorCodes.XPST0080 : XPathErrorCodes.XPST0051,
+                    type.Location.Offset,
+                    type.Location.Length
+                );
         }
     }
 
@@ -240,7 +300,7 @@ internal sealed class TypedCastPlan
         }
     }
 
-    private sealed class StructuredArm(CoercionPlan plan) : Arm
+    private sealed class NumericArm(CastingTable table) : Arm
     {
         public override CastStatus TryCast(
             in XdmSequence operand,
@@ -248,16 +308,193 @@ internal sealed class TypedCastPlan
             out XdmSequence result
         )
         {
-            try
+            result = default;
+            if (!TryAtomize(operand, context, out var value))
             {
-                result = plan.Coerce(operand, context.Annotations, context.Limits, context);
-                return CastStatus.Ok;
-            }
-            catch (XPathException exception) when (exception.Diagnostic.QName.LocalName == "XPTY0004")
-            {
-                result = default;
                 return CastStatus.NotAllowed;
             }
+
+            var status = NumericCast.TryCast(table, in value, out var item);
+            if (status == CastStatus.Ok)
+            {
+                result = XdmSequence.Create(item);
+            }
+
+            return status;
+        }
+    }
+
+    // A labeled record type as the target converts the item by the coercion rules, as a record type written in full does.
+    private sealed class CoercionArm(CoercionPlan plan) : Arm
+    {
+        public override CastStatus TryCast(
+            in XdmSequence operand,
+            XPathEvaluationContext context,
+            out XdmSequence result
+        )
+        {
+            result = plan.Coerce(operand, context.Annotations, context.Limits, context);
+            return CastStatus.Ok;
+        }
+    }
+
+    /// <summary>An array, map, or record target: the item is coerced to <c>array(*)</c> or <c>map(*)</c>, and its members are cast.</summary>
+    private sealed class StructuredArm : Arm
+    {
+        private readonly CoercionPlan _shape;
+        private readonly SequenceCast? _member;
+        private readonly SequenceCast? _key;
+        private readonly (XdmItem Key, SequenceCast Value)[]? _fields;
+
+        private StructuredArm(
+            CoercionPlan shape,
+            SequenceCast? member = null,
+            SequenceCast? key = null,
+            (XdmItem Key, SequenceCast Value)[]? fields = null
+        )
+        {
+            _shape = shape;
+            _member = member;
+            _key = key;
+            _fields = fields;
+        }
+
+        public static StructuredArm Create(ItemType target, XPathStaticContext context, CastingTable table)
+        {
+            var location = target.Location;
+            CoercionPlan Shape(ItemType item) =>
+                CoercionPlan.Create(
+                    new SequenceType(location, item, Occurrence.ExactlyOne),
+                    context,
+                    coerceChoices: false
+                );
+
+            switch (target)
+            {
+                case TypedArrayTest array:
+                    return new(
+                        Shape(new AnyArrayTest(location)),
+                        member: SequenceCast.Create(array.MemberType, context, table)
+                    );
+                case TypedMapTest map:
+                    return new(
+                        Shape(new AnyMapTest(location)),
+                        member: SequenceCast.Create(map.ValueType, context, table),
+                        key: SequenceCast.Create(
+                            new SequenceType(location, map.KeyType, Occurrence.ExactlyOne),
+                            context,
+                            table
+                        )
+                    );
+                case TypedRecordTest record:
+                    var fields = new (XdmItem, SequenceCast)[record.Fields.Count];
+                    for (var i = 0; i < fields.Length; i++)
+                    {
+                        var field = record.Fields[i];
+                        var type = field.Type
+                            ?? new SequenceType(location, new AnyItemType(location), Occurrence.ZeroOrMore);
+                        fields[i] = (XdmItem.FromString(field.Name), SequenceCast.Create(type, context, table));
+                    }
+
+                    return new(Shape(new AnyMapTest(location)), fields: fields);
+                default:
+                    // map(*), array(*), and record(*): nothing is cast.
+                    return new(Shape(target));
+            }
+        }
+
+        public override CastStatus TryCast(
+            in XdmSequence operand,
+            XPathEvaluationContext context,
+            out XdmSequence result
+        )
+        {
+            var shaped = _shape.Coerce(operand, context.Annotations, context.Limits, context);
+            if (_fields is not null)
+            {
+                result = CastRecord((XdmMap)Function(shaped), context).ToSequence();
+            }
+            else if (_key is not null)
+            {
+                result = CastMap((XdmMap)Function(shaped), context).ToSequence();
+            }
+            else if (_member is not null)
+            {
+                result = XdmSequence.Create(CastArray((XdmArray)Function(shaped), context).ToItem());
+            }
+            else
+            {
+                result = shaped;
+            }
+
+            return CastStatus.Ok;
+        }
+
+        private static XdmFunction Function(in XdmSequence value) =>
+            value[0].TryGetFunction(out var function)
+                ? function!
+                : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+
+        private XdmArray CastArray(XdmArray source, XPathEvaluationContext context)
+        {
+            var members = new XdmSequence[source.Size];
+            for (var i = 0; i < members.Length; i++)
+            {
+                members[i] = _member!.Cast(source[i], context);
+            }
+
+            return XdmArray.Create(members);
+        }
+
+        private XdmMap CastMap(XdmMap source, XPathEvaluationContext context)
+        {
+            var result = XdmMap.Empty;
+            foreach (var entry in source.Entries())
+            {
+                var key = _key!.Cast(XdmSequence.Create(entry.Key), context)[0];
+                if (result.TryGet(in key, out _))
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.XQDY0137);
+                }
+
+                result = result.Put(in key, _member!.Cast(entry.Value, context));
+            }
+
+            return result;
+        }
+
+        // The entries of the fields that the source has keep their order; the other fields follow in the order of their declarations.
+        private XdmMap CastRecord(XdmMap source, XPathEvaluationContext context)
+        {
+            var names = XdmMap.Empty;
+            for (var i = 0; i < _fields!.Length; i++)
+            {
+                var name = _fields[i].Key;
+                names = names.Put(in name, XdmSequence.Create(XdmItem.FromInteger(i)));
+            }
+
+            var result = XdmMap.Empty;
+            foreach (var entry in source.Entries())
+            {
+                var key = entry.Key;
+                if (names.TryGet(in key, out var index))
+                {
+                    _ = index[0].TryGetInteger(out var position);
+                    var (name, cast) = _fields[(int)position];
+                    result = result.Put(in name, cast.Cast(entry.Value, context));
+                }
+            }
+
+            foreach (var (name, cast) in _fields)
+            {
+                var key = name;
+                if (!result.TryGet(in key, out _))
+                {
+                    result = result.Put(in key, cast.Cast(XdmSequence.Empty, context));
+                }
+            }
+
+            return result;
         }
     }
 }

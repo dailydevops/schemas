@@ -121,7 +121,8 @@ internal static class CastingLowerings
                         XdmTypeId.XsDouble,
                         node.Type.AllowsEmpty,
                         casts,
-                        numeric: true
+                        numeric: true,
+                        atomizationErrorIsFalse: context.StaticContext.Version >= XPathVersion.V40
                     );
                 }
 
@@ -132,7 +133,8 @@ internal static class CastingLowerings
                     node.Type.AllowsEmpty,
                     casts,
                     NamespacesFor(node.Operand, context.StaticContext, table, target, user),
-                    user
+                    user,
+                    atomizationErrorIsFalse: context.StaticContext.Version >= XPathVersion.V40
                 );
             }
         );

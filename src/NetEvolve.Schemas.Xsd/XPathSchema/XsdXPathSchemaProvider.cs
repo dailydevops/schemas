@@ -13,6 +13,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.Elements;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Validation.Core;
 using NetEvolve.Schemas.Xsd.Validation.Tree;
@@ -90,11 +91,14 @@ internal sealed class XsdXPathSchemaProvider : IXPathSchemaProvider, IXPathTyped
     }
 
     /// <inheritdoc />
-    /// <remarks>Limitation: element declarations are not exposed yet (#2306).</remarks>
     public bool TryGetElementDeclaration(in XPathQName name, out IXPathElementDeclaration? declaration)
     {
-        declaration = null;
-        return false;
+        declaration =
+            _set.TryGet(XsdComponentKind.ElementDeclaration, name, out var component)
+            && component is ElementDeclaration element
+                ? new XsdXPathElementDeclaration(element)
+                : null;
+        return declaration is not null;
     }
 
     /// <inheritdoc />

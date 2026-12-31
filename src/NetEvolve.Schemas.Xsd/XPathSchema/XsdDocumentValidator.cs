@@ -5,6 +5,7 @@ using System.Threading;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Validation.Assembly;
@@ -16,7 +17,7 @@ using NetEvolve.Schemas.Xsd.Validation.Tree;
 /// are followed only with <c>use-xsi-schema-location</c>, through the resolver of the load, and an unusable hint makes the document invalid.
 /// Limitations: a type that only a hinted schema defines cannot be named in an expression.
 /// </remarks>
-internal sealed class XsdDocumentValidator : IXPathSchemaAssemblingValidator
+internal sealed class XsdDocumentValidator : IXPathSchemaAssemblingValidator, IXPathTypedDocumentValidator
 {
     private readonly TreeValidator _tree;
     private readonly XsdSchemaSet _set;
@@ -35,6 +36,10 @@ internal sealed class XsdDocumentValidator : IXPathSchemaAssemblingValidator
         IResourceResolver? resolver,
         CancellationToken cancellationToken
     ) => _owner is null ? null : XsdSchemaAssembly.Assemble(_owner, options, resolver, cancellationToken);
+
+    /// <inheritdoc />
+    public bool HasType(string namespaceName, string localName) =>
+        _set.TryGet(XsdComponentKind.SimpleType, new XPathQName(namespaceName, localName), out _);
 
     /// <inheritdoc />
     public XPathValidatedDocument? Validate(

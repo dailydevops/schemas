@@ -92,7 +92,6 @@ public class XPath40CastTargetTests
     [Arguments("(map{'a': 1} cast as map(xs:string, xs:double))?a instance of xs:double", "boolean:True")]
     [Arguments("([1, 2] cast as array(xs:double))(2) instance of xs:double", "boolean:True")]
     [Arguments("() cast as map(*)?", "()")]
-    [Arguments("(map{} cast as (map(*) | xs:string)) instance of map(*)", "boolean:True")]
     public async Task Evaluate_Cast_ToTheTargetForms_ReturnsTheConvertedValue(string expression, string expected)
     {
         var actual = Run(expression);
@@ -130,10 +129,10 @@ public class XPath40CastTargetTests
     [Arguments("() cast as map(*)", "XPTY0004")]
     [Arguments("1 cast as map(*)", "XPTY0004")]
     [Arguments("[] cast as map(*)", "XPTY0004")]
-    [Arguments("map{'a': 'x'} cast as record(a as xs:integer)", "XPTY0004")]
+    [Arguments("map{'a': 'x'} cast as record(a as xs:integer)", "FORG0001")]
     [Arguments("(map{}, map{}) cast as map(*)", "XPTY0004")]
     [Arguments("1 cast as (xs:integer | xs:foo)", "XPST0051")]
-    [Arguments("1 cast as (xs:integer | node())", "XPST0051")]
+    [Arguments("1 cast as (xs:integer | node())", "XPST0080")]
     [Arguments("1 cast as (xs:anyAtomicType | xs:string)", "XPST0080")]
     public async Task Evaluate_CastThatFails_RaisesTheErrorOfTheCast(string expression, string code) =>
         await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo(code);
@@ -143,7 +142,6 @@ public class XPath40CastTargetTests
     [Arguments("1 cast as (xs:date | (xs:string | xs:integer))", "integer:1")]
     [Arguments("1 cast as (xs:date | enum('1'))", "string:1")]
     [Arguments("'z' cast as (enum('a') | enum('z'))", "string:z")]
-    [Arguments("(map{'a': 'x'} cast as (record(a as xs:integer) | map(*)))?a", "string:x")]
     public async Task Evaluate_Cast_ThroughNestedAndMixedAlternatives_TakesTheFirstThatSucceeds(
         string expression,
         string expected
@@ -159,6 +157,49 @@ public class XPath40CastTargetTests
         string expression,
         string expected
     ) => await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("string-join([1, 2] cast as array(xs:string), ',')", "string:1,2")]
+    [Arguments("([(1, 2), 3] cast as array(xs:string+))(1)[2]", "string:2")]
+    [Arguments("([['1'], '2'] cast as array(xs:integer))(1) instance of xs:integer", "boolean:True")]
+    [Arguments("([1, '2'] cast as array(xs:numeric))(2) instance of xs:double", "boolean:True")]
+    [Arguments("([['a']] cast as array(array(xs:QName)))(1)(1) instance of xs:QName", "boolean:True")]
+    [Arguments("([1, 'x'] cast as array((xs:integer | xs:string)))(2)", "string:x")]
+    [Arguments("({'10': 1} cast as map(xs:integer, xs:string))(10)", "string:1")]
+    [Arguments("({'x': ['1']} cast as map(xs:string, array(xs:integer)))?x(1) instance of xs:integer", "boolean:True")]
+    [Arguments(
+        "({'y': '2', 'z': 3} cast as record(x as xs:integer?, y as xs:integer))?y instance of xs:integer",
+        "boolean:True"
+    )]
+    [Arguments("count(({'a': 1, 'z': 3} cast as record(a as xs:integer))?*)", "integer:1")]
+    public async Task Evaluate_Cast_ToAnArrayMapOrRecordType_CastsMemberByMember(string expression, string expected) =>
+        await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("{12: 'a', '12': 'b'} cast as map(xs:string, xs:string)", "XQDY0137")]
+    [Arguments("['x'] cast as array(xs:integer)", "FORG0001")]
+    [Arguments("[1] cast as array(function(*))", "XPTY0004")]
+    [Arguments("[1] cast as array(empty-sequence())", "XPTY0004")]
+    [Arguments("[()] cast as array(xs:integer)", "XPTY0004")]
+    [Arguments("{'a': 1} cast as record(a as xs:integer, b as xs:integer)", "XPTY0004")]
+    [Arguments("1 cast as (xs:integer | map(*))", "XPST0080")]
+    [Arguments("1 castable as (xs:integer | array(*))", "XPST0080")]
+    public async Task Evaluate_Cast_ToAnArrayMapOrRecordType_RaisesTheError(string expression, string code) =>
+        await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo(code);
+
+    [Test]
+    [Arguments("['x'] castable as array(xs:integer)")]
+    [Arguments("{12: 'a', '12': 'b'} castable as map(xs:string, xs:string)")]
+    [Arguments("map{} castable as xs:integer")]
+    [Arguments("[[], (), [[3, map{}]]] castable as xs:integer")]
+    public async Task Evaluate_Castable_WhereTheCastFails_IsFalse(string expression) =>
+        await Assert.That(Run(expression)).IsEqualTo("boolean:False");
+
+    [Test]
+    public async Task Evaluate_Castable_AMapInVersion31_StillRaisesFOTY0013() =>
+        await Assert
+            .That(FunctionItemFixture.Code("map{} castable as xs:integer", version: XPathVersion.V31))
+            .IsEqualTo("FOTY0013");
 
     private static string Run(string expression) => FunctionItemFixture.Run(expression, version: XPathVersion.V40);
 }

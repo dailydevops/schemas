@@ -6,7 +6,6 @@ prod-ItemTypeDecl/itemTypeDecl-015
 prod-ItemTypeDecl/itemTypeDecl-020
 prod-ItemTypeDecl/itemTypeDecl-024
 prod-ItemTypeDecl/itemTypeDecl-025
-prod-ItemTypeDecl/itemTypeDecl-057
 prod-ItemTypeDecl/itemTypeDecl-081
 prod-ItemTypeDecl/itemTypeDecl-090
 prod-ItemTypeDecl/itemTypeDecl-091

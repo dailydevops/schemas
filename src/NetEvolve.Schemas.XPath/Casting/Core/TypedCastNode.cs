@@ -61,7 +61,19 @@ internal sealed class TypedCastNode : ExecutableNode
         }
 
         var result = default(XdmSequence);
-        var status = value.Count == 1 ? _plan.TryCast(value, context, out result) : CastStatus.NotAllowed;
+        var status = CastStatus.NotAllowed;
+        if (value.Count == 1)
+        {
+            try
+            {
+                status = _plan.TryCast(value, context, out result);
+            }
+            catch (XPathException) when (_castable)
+            {
+                // The casts of members and fields raise their errors.
+            }
+        }
+
         if (_castable)
         {
             return XdmSequence.Create(XdmItem.FromBoolean(status == CastStatus.Ok));

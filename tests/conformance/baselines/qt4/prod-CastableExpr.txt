@@ -1,5 +1,3 @@
-prod-CastableExpr/CastableAs666a
-prod-CastableExpr/CastableAs668a
 prod-CastableExpr/cbcl-castable-date-001
 prod-CastableExpr/cbcl-castable-date-002
 prod-CastableExpr/cbcl-castable-dateTime-001

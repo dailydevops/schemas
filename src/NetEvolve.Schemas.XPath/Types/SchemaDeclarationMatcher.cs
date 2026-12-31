@@ -26,6 +26,7 @@ internal sealed class SchemaDeclarationMatcher
     private readonly bool _nillable;
     private readonly bool _blocksSubstitution;
     private readonly XdmTypeId _type;
+    private readonly IXdmElementDeclaration? _complex;
 
     private SchemaDeclarationMatcher(
         IXPathSchemaProvider provider,
@@ -33,9 +34,11 @@ internal sealed class SchemaDeclarationMatcher
         bool isElement,
         bool nillable,
         bool blocksSubstitution,
-        XdmTypeId type
+        XdmTypeId type,
+        IXdmElementDeclaration? complex = null
     )
     {
+        _complex = complex;
         _provider = provider;
         _name = name;
         _isElement = isElement;
@@ -69,7 +72,8 @@ internal sealed class SchemaDeclarationMatcher
             isElement: true,
             declaration.IsNillable,
             declaration.BlocksSubstitution,
-            ResolveType(provider, declaration.TypeName)
+            ResolveType(provider, declaration.TypeName),
+            declaration is IXdmElementDeclaration { HasComplexType: true } complex ? complex : null
         );
         return true;
     }
@@ -118,6 +122,18 @@ internal sealed class SchemaDeclarationMatcher
         }
 
         if (_type.Value != 0 && !XdmTypes.IsDerivedFrom(annotations.GetTypeAnnotation(node), _type))
+        {
+            return false;
+        }
+
+        if (
+            _complex is not null
+            && !(
+                annotations is IXdmNodeTypeSource source
+                && source.TryGetComplexType(in node, out var nodeType)
+                && _complex.AcceptsType(nodeType!)
+            )
+        )
         {
             return false;
         }
