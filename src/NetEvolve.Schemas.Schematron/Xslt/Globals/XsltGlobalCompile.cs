@@ -171,7 +171,12 @@ internal static class XsltGlobalCompile
         var element = context.Element;
         if (
             !XsltElementReader.TryGetAttribute(element, "as", out var typeText)
-            || XsltSequenceType.TryParse(typeText, XsltElementReader.StaticContext(element), out _, out var found)
+            || XsltSequenceType.TryParse(
+                typeText,
+                XsltElementReader.StaticContext(element, context.Binding),
+                out _,
+                out var found
+            )
         )
         {
             return true;

@@ -16,7 +16,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// The named item types of a stylesheet (XSLT 4.0 draft, "Named Item Types"): of several declarations for one name the one of the highest
 /// import precedence is in effect, and two at that precedence are the error XTSE4030. A name that refers to itself, directly or
 /// through other names, is the error XTSE4035. The table is the <c>in-scope named item types</c> of every static context of the build: of the
-/// expressions through the binding, and of the <see langword="as"/> attributes through <see cref="XsltElementReader.StaticContext"/>.
+/// expressions through the binding, and of the <see langword="as"/> attributes through <see cref="XsltElementReader.StaticContext(XPathNode)"/>.
 /// </summary>
 internal sealed class XsltItemTypeTable : IXPathNamedItemTypes, IXPathLabeledRecordTypes
 {

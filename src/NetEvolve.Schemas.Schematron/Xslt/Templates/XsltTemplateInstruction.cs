@@ -127,7 +127,7 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
         if (
             XsltSequenceType.TryParse(
                 typeText,
-                XsltElementReader.StaticContext(element),
+                XsltElementReader.StaticContext(element, context.Binding),
                 out result,
                 out var diagnostic
             )

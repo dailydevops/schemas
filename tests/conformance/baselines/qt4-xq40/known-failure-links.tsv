@@ -590,8 +590,8 @@ fn-transform/fn-transform-39	#3453	The QT3 XQuery runner does not bind a host se
 fn-transform/fn-transform-3a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-4	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-40	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-401	#3558	Run the XSLT 4.0 select expressions of fn:transform cases 401 and 402.
-fn-transform/fn-transform-402	#3558	Run the XSLT 4.0 select expressions of fn:transform cases 401 and 402.
+fn-transform/fn-transform-401	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-402	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-403	#3512	Apply the option rules and error codes of fn:transform.
 fn-transform/fn-transform-404	#3512	Apply the option rules and error codes of fn:transform.
 fn-transform/fn-transform-405	#3512	Apply the option rules and error codes of fn:transform.

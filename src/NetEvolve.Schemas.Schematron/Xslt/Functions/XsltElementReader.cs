@@ -4,6 +4,7 @@ using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -210,6 +211,18 @@ internal static class XsltElementReader
         namespaceName = string.Empty;
         return false;
     }
+
+    /// <summary>
+    /// Builds the static context of an <see langword="as"/> type that a binding compiles: under <c>xslt4</c> the type is read as XPath 4.0,
+    /// so the 4.0 coercion rules apply to the value.
+    /// </summary>
+    /// <param name="element">The element.</param>
+    /// <param name="binding">The binding that compiles the stylesheet.</param>
+    /// <returns>The static context.</returns>
+    internal static XPathStaticContext StaticContext(XPathNode element, IQueryBinding? binding) =>
+        QueryBindingNames.IsXslt4(binding?.Name)
+            ? StaticContext(element).ToBuilder().WithVersion(XPathVersion.V40).Build()
+            : StaticContext(element);
 
     /// <summary>
     /// Builds the static context that binds the prefixes of a sequence type: the in-scope namespaces of the element, and <c>xs</c>
