@@ -541,6 +541,74 @@ public class ParseXmlOptionsTests
         await Assert.That(text).IsEqualTo("caf\u00E9");
     }
 
+    [Test]
+    [Arguments("$v", "{ 'dtd-validation': true() }", 1)]
+    [Arguments("$v", "{ 'dtd-validation': true(), 'strip-space': 'none' }", 1)]
+    [Arguments("xs:hexBinary($v)", "{ 'dtd-validation': true() }", 1)]
+    [Arguments("$v", "{ 'dtd-validation': false() }", 3)]
+    public async Task DtdValidation_DropsTheIgnorableWhitespace(
+        string value,
+        string options,
+        int children,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var context = new XPathEvaluationContext();
+        const string document = "<!DOCTYPE a [<!ELEMENT a (b)><!ELEMENT b (#PCDATA)>]><a> <b> </b> </a>";
+        var binary = value != "$v";
+        context.Variables.Set(
+            new XPathQName(string.Empty, "v"),
+            Delta3Harness.Str(binary ? Convert.ToHexString(Encoding.UTF8.GetBytes(document)) : document)
+        );
+
+        var result = Evaluate($"parse-xml({value}, {options}) ! (count(a/node()), string-length(a/b))", context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        _ = result.Value[0].TryGetInteger(out var count);
+        await Assert.That(count).IsEqualTo(children);
+        _ = result.Value[1].TryGetInteger(out var length);
+        await Assert.That(length).IsEqualTo(1);
+    }
+
+    // The external subset is requested by the parser, the validator, and the reader of the declarations.
+    [Test]
+    [Arguments(2, "FODC0002", 2)]
+    [Arguments(3, "", 3)]
+    public async Task DtdValidation_ReadingTheDeclarations_CountsAgainstTheLimit(
+        int limit,
+        string code,
+        int calls,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new DocumentsHarness.FakeResolver().Add(
+            "file:///data/a.dtd",
+            "<!ELEMENT a (b)><!ELEMENT b EMPTY>"
+        );
+        using var context = new XPathEvaluationContext
+        {
+            ResourceResolver = resolver,
+            AllowExternalEntities = true,
+            MaxExternalResources = limit,
+        };
+        context.Variables.Set(
+            new XPathQName(string.Empty, "v"),
+            Delta3Harness.Str("<!DOCTYPE a SYSTEM 'a.dtd'><a> <b/> </a>")
+        );
+
+        var result = Evaluate(
+            "count(parse-xml($v, { 'dtd-validation': true(), 'trust-external': true(), 'base-uri': 'file:///data/' })/a/node())",
+            context
+        );
+
+        await Assert.That(result.Code ?? string.Empty).IsEqualTo(code);
+        await Assert.That(resolver.Calls).IsEqualTo(calls);
+    }
+
     private const string XIncludeDocument =
         "<a xmlns:xi='http://www.w3.org/2001/XInclude'><xi:include href='inc.xml'/></a>";
 
