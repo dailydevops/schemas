@@ -89,7 +89,9 @@ public class XsltStylesheetRunnerTests
             "xmlns:xs=\"http://www.w3.org/2001/XMLSchema\""
         );
 
-        _ = await Assert.That(() => Run(stylesheet, "<a/>")).Throws<XPathException>();
+        var failure = await Assert.That(() => Run(stylesheet, "<a/>")).Throws<XPathException>();
+
+        _ = await Assert.That(failure!.Message).Contains("XTTE0505");
     }
 
     [Test]
