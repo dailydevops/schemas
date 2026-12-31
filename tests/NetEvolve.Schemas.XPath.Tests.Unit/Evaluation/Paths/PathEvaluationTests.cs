@@ -182,6 +182,21 @@ public class PathEvaluationTests
         await Assert.That(Render(compiled!.Evaluate(context))).IsEqualTo("()");
     }
 
+    // XPath 3.0, section 3.3.5: the default axis of a namespace-node() test is the namespace axis.
+    [Test]
+    public async Task NamespaceNodeTest_WithoutAnAxis_SelectsFromTheNamespaceAxis()
+    {
+        const string expression = "/*/namespace-node()";
+        _ = XPathParser.TryParse(expression.AsSpan(), XPathVersion.V30, out var syntax, out _);
+        var statics = Statics.ToBuilder().WithVersion(XPathVersion.V30).Build();
+        _ = ExpressionCompiler.TryCompile(syntax!, expression, statics, Registry(), out var compiled, out _);
+        using var context = NewContext();
+        context.SetContextItem(XdmItem.FromNode(Node("doc")));
+
+        await Assert.That(compiled).IsNotNull();
+        await Assert.That(Render(compiled!.Evaluate(context))).IsNotEqualTo("()");
+    }
+
     // The name tests of the same step bind to the name table of each tree separately.
     [Test]
     public async Task NameTest_AppliedToNodesOfTwoTrees_BindsToEachTree()
