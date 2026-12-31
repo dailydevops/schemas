@@ -80,9 +80,12 @@ public class XsdXPathSchemaProviderTests
     [Arguments(XsdVersion.V10, false)]
     public async Task ToXPathSchemaProvider_DoubleType_AcceptsPlusInfByTheSchemaVersion(
         XsdVersion version,
-        bool expected
+        bool expected,
+        CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         const string schema = """
             <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:types">
               <xs:simpleType name="Ratio"><xs:restriction base="xs:double"/></xs:simpleType>
@@ -92,7 +95,7 @@ public class XsdXPathSchemaProviderTests
             .ForXsd()
             .WithVersion(version)
             .AddSchema(schema.AsMemory(), "file:///r.xsd")
-            .BuildAsync(CancellationToken.None);
+            .BuildAsync(cancellationToken);
         var provider = validator.ToXPathSchemaProvider();
 
         _ = provider.TryGetSimpleType(new XPathQName(Ns, "Ratio"), out var type);
