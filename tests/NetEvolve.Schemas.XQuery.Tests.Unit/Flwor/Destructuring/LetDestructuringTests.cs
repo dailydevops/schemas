@@ -77,6 +77,16 @@ public class LetDestructuringTests
     public async Task Destructuring_WithAValueThatDoesNotFit_RaisesTheError(string query, string code) =>
         await Assert.That(RunAt(query, XQueryVersion.V40).Code).IsEqualTo(code);
 
+    // The coerced value of a declared type has to be a single array or map, whatever the declared type allows.
+    [Test]
+    [Arguments("let $[$a] as array(*)? := () return $a")]
+    [Arguments("let $[$a] as array(*)* := ([1], [2]) return 1")]
+    [Arguments("let $[$a] as item() := map { 1: 2 } return $a")]
+    [Arguments("let ${$a} as map(*)? := () return 1")]
+    [Arguments("let ${$a} as item() := [1] return 1")]
+    public async Task Destructuring_WithoutASingleContainer_RaisesXPTY0004(string query) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40).Code).IsEqualTo("XPTY0004");
+
     [Test]
     [Arguments("let $() := (1, 2) return 1")]
     [Arguments("let $[] := [1] return 1")]
