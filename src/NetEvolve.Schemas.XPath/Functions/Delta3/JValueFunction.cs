@@ -33,7 +33,13 @@ internal sealed class JValueFunction : Delta4Function
         }
         else
         {
-            item = invocation.Context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
+            var value = invocation.Context.ContextValue ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
+            if (value.IsEmpty)
+            {
+                return XPathEvaluationStatus.Ok;
+            }
+
+            item = value.Count == 1 ? value[0] : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
         invocation.Result = item.TryGetJNode(out var jnode) ? jnode.Value : XdmSequence.Create(item);

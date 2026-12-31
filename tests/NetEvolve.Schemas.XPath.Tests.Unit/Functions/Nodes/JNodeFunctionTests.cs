@@ -99,6 +99,9 @@ public class JNodeFunctionTests
     [Arguments("'y' ! jvalue()", "y")]
     // The root has no key.
     [Arguments("count(jkey(()))", "0")]
+    // An empty context value is the empty argument, not an absent one.
+    [Arguments("count(() -> jkey())", "0")]
+    [Arguments("count(() -> jvalue())", "0")]
     [Arguments("count(jkey(jtree(1)))", "0")]
     [Arguments("count(jtree(7) ! jkey())", "0")]
     // A JNode is an item that is not atomic.
