@@ -89,6 +89,18 @@ public class Qt3Xq10EngineTests
             .IsEqualTo(CaseOutcome.Pass);
 
     [Test]
+    public async Task Evaluate_AssertionOverASingleAtomicResult_ReadsItAsTheContextItem() =>
+        await Assert
+            .That(Run("5", "<assert>. = 5 and string(.) = '5'</assert>", level: XQueryVersion.V40))
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_AssertionOverASequenceResult_HasNoContextItem() =>
+        await Assert
+            .That(Run("(1, 2)", "<assert>empty(.)</assert>", level: XQueryVersion.V40))
+            .IsNotEqualTo(CaseOutcome.Pass);
+
+    [Test]
     public async Task Evaluate_NamespaceOfTheEnvironment_IsDeclared() =>
         await Assert
             .That(Run("count(/doc/p:a)", "<assert-eq>1</assert-eq>", "<doc xmlns:p=\"urn:p\"><p:a/></doc>"))

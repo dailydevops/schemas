@@ -233,4 +233,18 @@ public class RecordDeclarationRules40Tests
         await Assert
             .That(RunAt("declare record local:point(x := 2, y := 3); local:point(?, y := 1)", XQueryVersion.V40).Code)
             .IsEqualTo("XPST0017");
+
+    [Test]
+    [Arguments(
+        "declare record R(q as xs:QName); (map{'q': 'xml:id'} cast as R)?q => namespace-uri-from-QName() => string()",
+        "http://www.w3.org/XML/1998/namespace"
+    )]
+    [Arguments(
+        "declare namespace p = 'urn:p'; declare record R(q as xs:QName); (map{'q': 'p:a'} cast as R)?q => namespace-uri-from-QName() => string()",
+        "urn:p"
+    )]
+    public async Task CastToALabeledRecord_ResolvesPrefixesOfQNameFieldsWithTheStaticNamespacesOfTheQuery(
+        string query,
+        string expected
+    ) => await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
 }
