@@ -721,7 +721,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             binder,
             new PatternMatcher(binding),
             binding,
-            assertions: false,
+            assertions: request.EnableAssertions,
             messages: null, // fn:transform has no channel for xsl:message
             warn: null,
             cancellationToken
@@ -928,6 +928,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal bool HasInitialMode { get; private set; }
 
+        internal bool EnableAssertions { get; private set; }
+
         internal XdmMap? SerializationParams { get; private set; }
 
         internal XPathQName? InitialFunction { get; private set; }
@@ -981,7 +983,12 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         request.GlobalContextItem = ReadNode(key, in value);
                         break;
                     case "initial-mode":
-                        request.InitialMode = XsltModes.KeyOf(ReadName(key, in value));
+                        // xsl:unnamed names the unnamed mode, also when the stylesheet declares a default mode.
+                        var mode = ReadName(key, in value);
+                        request.InitialMode = mode
+                            is { NamespaceName: "http://www.w3.org/1999/XSL/Transform", LocalName: "unnamed" }
+                            ? XsltModes.Default
+                            : XsltModes.KeyOf(mode);
                         request.HasInitialMode = true;
                         break;
                     case "initial-template":
@@ -997,6 +1004,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                                 "The delivery format must be 'document', 'serialized', or 'raw'."
                             ),
                         };
+                        break;
+                    case "enable-assertions":
+                        request.EnableAssertions = ReadBoolean(key, in value);
                         break;
                     case "base-output-uri":
                         request.BaseOutputUri = ReadUriString(key, in value);
@@ -1347,7 +1357,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             var message = Describe(headline);
             foreach (var item in _items)
             {
-                if (item.ErrorNamespace is null && item.Constraint is "XTSE0165" or "XTDE0700" or "SEPM0017")
+                if (
+                    item.ErrorNamespace is null
+                    && item.Constraint is "XTSE0165" or "XTDE0700" or "SEPM0017" or "XTMM9001"
+                )
                 {
                     return TransformErrors.Failed(item.Constraint, message);
                 }

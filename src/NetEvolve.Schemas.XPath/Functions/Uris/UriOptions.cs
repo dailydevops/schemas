@@ -26,10 +26,9 @@ internal readonly struct UriOptions
 
     /// <summary>Reads an option map.</summary>
     /// <param name="argument">The argument; the empty sequence stands for the empty map.</param>
-    /// <param name="acceptsUncPath">Whether the function knows the option <c>unc-path</c> (<c>fn:parse-uri</c> does, <c>fn:build-uri</c> does not).</param>
     /// <returns>The options.</returns>
     /// <exception cref="XPathException">The argument is no map, a key is no string or unknown, or a value is no single boolean (XPTY0004).</exception>
-    internal static UriOptions Read(in XdmSequence argument, bool acceptsUncPath)
+    internal static UriOptions Read(in XdmSequence argument)
     {
         if (argument.IsEmpty)
         {
@@ -75,7 +74,7 @@ internal readonly struct UriOptions
             {
                 omitDefaultPorts = flag;
             }
-            else if (acceptsUncPath && string.Equals(key, "unc-path", StringComparison.Ordinal))
+            else if (string.Equals(key, "unc-path", StringComparison.Ordinal))
             {
                 uncPath = flag;
             }

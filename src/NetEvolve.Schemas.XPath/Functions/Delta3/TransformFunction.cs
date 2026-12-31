@@ -17,21 +17,38 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// of the host slot <see cref="Abstractions.XPathHostSlots.Transform"/>.
 /// </summary>
 /// <remarks>
+/// <para>
+/// XPath 4.0 (Functions and Operators 4.0) has its own instance: a string key of <c>stylesheet-params</c> is XPTY0004, and the document of
+/// <c>source-location</c> is loaded like <c>fn:doc</c>, so only through the resource resolver of the host, and handed to the provider as
+/// <c>initial-match-selection</c>.
+/// </para>
+/// <para>
 /// A call without a provider is FOXT0001. A provider that returns anything but one map breaks its contract, which is FOXT0003.
+/// </para>
 /// </remarks>
 internal sealed class TransformFunction : Delta3Function
 {
-    private readonly string? _staticBaseUri;
+    private readonly StaticBase _staticBaseUri;
 
     /// <summary>Initializes a new instance of the <see cref="TransformFunction"/> class without a static base URI.</summary>
     public TransformFunction()
-        : this(null) { }
+        : this(default(StaticBase)) { }
 
     /// <summary>Initializes a new instance of the <see cref="TransformFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI that a relative <c>stylesheet-location</c> is resolved against, or <see langword="null"/>.</param>
-    public TransformFunction(StaticBase staticBaseUri)
-        : base("transform", 1, 1, [new XPathParameterType(XPathItemType.Item, Occurrence.ExactlyOne)]) =>
-        _staticBaseUri = staticBaseUri.Text;
+    /// <param name="version40">Whether the instance serves XPath 4.0; otherwise it serves XPath 3.0 and 3.1.</param>
+    public TransformFunction(StaticBase staticBaseUri, bool version40 = false)
+        : base("transform", 1, 1, [new XPathParameterType(XPathItemType.Item, Occurrence.ExactlyOne)])
+    {
+        _staticBaseUri = staticBaseUri;
+        IsVersion40 = version40;
+    }
+
+    /// <summary>Gets a value indicating whether the instance serves XPath 4.0.</summary>
+    internal bool IsVersion40 { get; }
+
+    /// <inheritdoc />
+    public override XPathVersionMask Versions => IsVersion40 ? XPathVersionMask.V40 : base.Versions;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">
@@ -45,7 +62,12 @@ internal sealed class TransformFunction : Delta3Function
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        var options = ResolveLocation(in invocation.Arguments[0], _staticBaseUri);
+        var options = ResolveLocation(in invocation.Arguments[0], _staticBaseUri.Text);
+        if (IsVersion40)
+        {
+            options = Apply40Rules(options, invocation.Context);
+        }
+
         var result = provider.Transform(in options, invocation.Context);
         if (!XdmMap.TryRead(in result, out _))
         {
@@ -82,6 +104,49 @@ internal sealed class TransformFunction : Delta3Function
         }
 
         return changed ? request!.ToSequence() : options;
+    }
+
+    private XdmSequence Apply40Rules(XdmSequence options, XPathEvaluationContext context)
+    {
+        _ = XdmMap.TryRead(in options, out var request);
+        if (
+            request!.TryGet(XdmItem.FromString("stylesheet-params"), out var parameters)
+            && XdmMap.TryRead(in parameters, out var map)
+        )
+        {
+            foreach (var entry in map!.Entries())
+            {
+                if (!entry.Key.TryGetQName(out _))
+                {
+                    throw TransformErrors.WrongType("The keys of 'stylesheet-params' must be of type xs:QName.");
+                }
+            }
+        }
+
+        var key = XdmItem.FromString("source-location");
+        if (!request.TryGet(key, out var location))
+        {
+            return options;
+        }
+
+        var selection = XdmItem.FromString("initial-match-selection");
+        if (
+            location.Count != 1
+            || !(location[0].TryGetAnyUri(out var uri) || location[0].TryGetString(out uri))
+            || request.TryGet(selection, out _)
+        )
+        {
+            throw TransformErrors.InvalidOptions(
+                "The option 'source-location' must be one string and excludes 'initial-match-selection'."
+            );
+        }
+
+        // fn:doc brings the deny-by-default resolver, the limits, and the resolution against the static base URI.
+        var document = new DocFunction(false, version40: true, _staticBaseUri).Call(
+            context,
+            [XdmSequence.Create(XdmItem.FromString(uri!))]
+        );
+        return request.Remove(key).Put(selection, document).ToSequence();
     }
 
     // The option post-process (16.6): a function(xs:string, item()*) as item()* that is called for each entry of the result map, and its
