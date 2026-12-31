@@ -227,4 +227,10 @@ public class RecordDeclarationRules40Tests
     )]
     public async Task ConstructorFunction_WithAPlaceholder_IsAPartialApplication(string query, string value) =>
         await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((value, string.Empty));
+
+    [Test]
+    public async Task ConstructorFunction_WithAPositionalPlaceholderAndAKeyword_IsXPST0017() =>
+        await Assert
+            .That(RunAt("declare record local:point(x := 2, y := 3); local:point(?, y := 1)", XQueryVersion.V40).Code)
+            .IsEqualTo("XPST0017");
 }

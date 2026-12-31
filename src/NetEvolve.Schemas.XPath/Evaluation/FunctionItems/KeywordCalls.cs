@@ -306,6 +306,8 @@ internal static class KeywordCalls
 
         // A placeholder leaves a field open: the call is the inline function of the open fields, which builds the record (XPath 4.0, Partial Function Application).
         var hasPlaceholder = false;
+        var positionalPlaceholder = false;
+        var keywordSeen = false;
         var values = new Expression?[parameters.Count];
         for (var i = 0; i < node.Arguments.Count; i++)
         {
@@ -320,6 +322,14 @@ internal static class KeywordCalls
                 argument = keyword.Value;
             }
 
+            keywordSeen |= node.Arguments[i] is KeywordArgument;
+
+            // A positional placeholder cannot be mixed with keyword arguments; a keyword may take the placeholder as its value.
+            if (argument is ArgumentPlaceholder && node.Arguments[i] is not KeywordArgument)
+            {
+                positionalPlaceholder = true;
+            }
+
             hasPlaceholder |= argument is ArgumentPlaceholder;
 
             if (index < 0 || index >= values.Length || values[index] is not null)
@@ -328,6 +338,11 @@ internal static class KeywordCalls
             }
 
             values[index] = argument;
+        }
+
+        if (positionalPlaceholder && keywordSeen)
+        {
+            throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
         }
 
         // With a placeholder every supplied argument becomes a parameter of an inline function that builds the record, and the call is a partial application of
