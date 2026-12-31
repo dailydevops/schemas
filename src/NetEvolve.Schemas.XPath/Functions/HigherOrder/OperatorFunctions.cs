@@ -15,7 +15,6 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>fn($x, $y) { $x ⊙ $y }</c> for an operator ⊙. Each function is compiled once from that expression under XPath 4.0, so the operator has
 /// exactly the semantics of the expression, including the operand conversions and the errors.
 /// </summary>
-/// <remarks>Limitation: <c>but with</c> is not supported, because the engine has no record update expression; it is XPTY0004 like any other unknown operator.</remarks>
 internal static class OperatorFunctions
 {
     private static readonly HashSet<string> Operators = new(StringComparer.Ordinal)
@@ -56,6 +55,7 @@ internal static class OperatorFunctions
         "intersect",
         "to",
         "otherwise",
+        "but with",
     };
 
     private static readonly ConcurrentDictionary<string, CompiledExpression> Compiled = new(StringComparer.Ordinal);
