@@ -133,6 +133,7 @@ internal sealed class ResultDocumentBuffer : IXsltResultDocuments
             SerializationMethod.Xhtml => "xhtml",
             SerializationMethod.Json => "json",
             SerializationMethod.Adaptive => "adaptive",
+            SerializationMethod.Csv => "csv",
             _ => "xml",
         };
 

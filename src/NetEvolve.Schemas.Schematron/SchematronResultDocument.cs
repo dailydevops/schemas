@@ -34,7 +34,7 @@ public readonly struct SchematronResultDocument
     /// <summary>Gets the validated, <c>/</c>-separated path; never rooted.</summary>
     public string RelativePath { get; }
 
-    /// <summary>Gets the serialization method: <c>xml</c>, <c>html</c>, <c>xhtml</c>, <c>text</c>, <c>json</c>, or <c>adaptive</c>.</summary>
+    /// <summary>Gets the serialization method: <c>xml</c>, <c>html</c>, <c>xhtml</c>, <c>text</c>, <c>json</c>, <c>adaptive</c>, or <c>csv</c> (XSLT 4.0).</summary>
     public string Method { get; }
 
     /// <summary>Gets the serialized and encoded content.</summary>

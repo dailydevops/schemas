@@ -55,6 +55,56 @@ public class ResultDocumentSelectTests
     }
 
     [Test]
+    [Arguments("method=\"csv\"", "(['a','b'], ['c','d'])", "csv", "a,b\nc,d\n")]
+    [Arguments("method=\"csv\" csv-separator=\" \"", "['a','b']", "csv", "a b\n")]
+    [Arguments("method=\"json\" escape-solidus=\"no\"", "'a/b'", "json", "\"a/b\"")]
+    [Arguments("method=\"json\" json-lines=\"yes\"", "(1, 2)", "json", "1\n2")]
+    [Arguments(
+        "method=\"xml\" omit-xml-declaration=\"yes\" indent=\"yes\" indent-unit=\"    \"",
+        "parse-xml('&lt;r>&lt;c/>&lt;/r>')",
+        "xml",
+        "<r>\n    <c/>\n</r>"
+    )]
+    public async Task Validate_WithXslt4Parameters_AppliesThem(
+        string attributes,
+        string select,
+        string method,
+        string text
+    )
+    {
+        var (_, writer) = Run(Schema($"<xsl:result-document href=\"out\" {attributes} select=\"{select}\"/>"));
+
+        _ = await Assert.That(writer.Documents.Count).IsEqualTo(1);
+        _ = await Assert.That(writer.Documents[0].Method).IsEqualTo(method);
+        _ = await Assert.That(writer.Documents[0].Text).IsEqualTo(text);
+    }
+
+    [Test]
+    public async Task Build_WithCanonical_IsRejectedWithAnErrorThatNamesIt()
+    {
+        var schema = Schema("<xsl:result-document href=\"out\" canonical=\"yes\">x</xsl:result-document>");
+
+        var failure = Capture(() => Run(schema));
+
+        _ = await Assert
+            .That(failure.Message)
+            .Contains("The XSLT 4.0 attribute 'canonical' of 'xsl:result-document' is not supported.");
+    }
+
+    [Test]
+    public async Task Validate_UnderXslt3_IgnoresCanonical()
+    {
+        var (_, writer) = Run(
+            Schema(
+                "<xsl:result-document href=\"out\" method=\"text\" canonical=\"yes\">c</xsl:result-document>",
+                "xslt3"
+            )
+        );
+
+        _ = await Assert.That(writer.Documents[0].Text).IsEqualTo("c");
+    }
+
+    [Test]
     public async Task Validate_WithSelectThatFails_ReportsTheErrorAndWritesNothing()
     {
         var (result, writer) = Run(Schema("<xsl:result-document href=\"out\" select=\"1 idiv 0\"/>"));
