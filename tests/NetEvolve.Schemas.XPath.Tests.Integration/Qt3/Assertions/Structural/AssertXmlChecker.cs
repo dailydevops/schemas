@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Structural;
 
 using System.Buffers;
+using System.Xml.Linq;
 using NetEvolve.Schemas.Conformance.Results;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
@@ -60,6 +61,12 @@ internal static class AssertXmlChecker
         {
             var expected = Serialize(assertion.IgnorePrefixes, sink => WriteExpected(assertion, expectedTree, sink));
             var serialized = Serialize(assertion.IgnorePrefixes, sink => WriteResult(items, strings, sink));
+            if (engine.IgnoresLayoutWhiteSpace)
+            {
+                expected = WithoutLayoutWhiteSpace(expected);
+                serialized = WithoutLayoutWhiteSpace(serialized);
+            }
+
             return string.Equals(expected, serialized, StringComparison.Ordinal)
                 ? new(CaseOutcome.Pass)
                 : new(
@@ -118,6 +125,42 @@ internal static class AssertXmlChecker
 
     private static XmlDocumentTree ParseExpected(Qt3Assertion assertion) =>
         XmlDocumentLoader.Load($"<w>{ExpectedText(assertion)}</w>", XmlReaderOptions.Default.WithDtdProcessing(true));
+
+    // The white space that is only layout, on both sides of the comparison: a text node that consists of white space and has an element sibling, outside
+    // xml:space="preserve". The text of an element without a child element is never touched, so <a> </a> keeps its space. A text that the XML parser of
+    // the framework does not read is returned as it is and compared exactly.
+    private static string WithoutLayoutWhiteSpace(string serialized)
+    {
+        XElement wrapper;
+        try
+        {
+            wrapper = XElement.Parse(serialized, LoadOptions.PreserveWhitespace);
+        }
+        catch (System.Xml.XmlException)
+        {
+            return serialized;
+        }
+
+        var layout = new List<XText>();
+        foreach (var text in wrapper.DescendantNodes().OfType<XText>())
+        {
+            if (
+                text.Parent is { } parent
+                && string.IsNullOrWhiteSpace(text.Value)
+                && parent.Elements().Any()
+                && !parent.AncestorsAndSelf().Any(e => e.Attribute(XNamespace.Xml + "space")?.Value == "preserve")
+            )
+            {
+                layout.Add(text);
+            }
+        }
+        foreach (var text in layout)
+        {
+            text.Remove();
+        }
+
+        return wrapper.ToString(SaveOptions.DisableFormatting);
+    }
 
     // The inline text, or the text of the file; a file that starts with an XML declaration is a document, so the declaration and the
     // white space around the root element go, and any other file is a fragment that is compared as it is.

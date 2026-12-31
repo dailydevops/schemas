@@ -1,11 +1,3 @@
-file-read-text-lines/EXPath-file-read-text-lines-fallback-001
 file-read-text-lines/EXPath-file-read-text-lines-fallback-002
 file-read-text-lines/EXPath-file-read-text-lines-fallback-003
-file-read-text-lines/EXPath-file-readTextLines1-004
-file-read-text-lines/EXPath-file-readTextLines1-005
-file-read-text-lines/EXPath-file-readTextLines1-006
-file-read-text-lines/EXPath-file-readTextLines1-014
-file-read-text-lines/EXPath-file-readTextLines1-016
 file-read-text-lines/EXPath-file-readTextLines1-017
-file-read-text-lines/EXPath-file-readTextLines1-018
-file-read-text-lines/EXPath-file-readTextLines1-019

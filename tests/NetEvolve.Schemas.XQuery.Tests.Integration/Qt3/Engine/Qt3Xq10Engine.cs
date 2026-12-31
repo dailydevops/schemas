@@ -100,6 +100,9 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         }
     }
 
+    /// <summary>Gets a value indicating whether <c>assert-xml</c> ignores the white space that the expected XML uses for layout; only the XQuery 4.0 run does (#3577).</summary>
+    public bool IgnoresLayoutWhiteSpace => _level == XQueryVersion.V40;
+
     public EngineResult Evaluate(Qt3Case testCase)
     {
         try
@@ -119,6 +122,11 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
     private EngineResult EvaluateCore(Qt3Case testCase)
     {
         var environment = _environments.Resolve(testCase);
+        var baseUriUndefined =
+            _level == XQueryVersion.V40
+            && CaseEnvironmentElements.DeclaresUndefinedBaseUri(
+                CaseEnvironmentElements.Of(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name)
+            );
 
         // A case whose environment names no static base URI is run at the location of its test-set file, the base URI the catalog assumes:
         // a relative base URI declaration then resolves against it, and a case may expect static-base-uri() to end with the file path.
@@ -139,19 +147,51 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             d is { Type: "feature", Value: "fn-load-xquery-module", Satisfied: false }
         );
         var modules = Qt3Xq10ModuleResolver.ForCase(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name);
+        // The expression of an assertion is compiled by the query compiler first, as before. Under XQuery 4.0 an expression that is no query of a main
+        // module but valid XPath 4.0 (a QName literal after an opening parenthesis reads as the start of a pragma, for one) is then compiled as an XPath
+        // 4.0 expression, the language of the harness; an expression that only the query compiler accepts (a direct constructor, a character reference
+        // in a string literal) stays with it.
         var compiled = XQueryCompiler.TryCompile(
             query,
             statics,
-            modules,
+            modules.IsEmpty ? null : modules,
             version: isAssertion ? AssertionLevel : _level,
-            dynamicResolver: withoutLoader ? null : modules
+            // Under XQuery 4.0 a case without a module of its own still gets a resolver that serves nothing, so that fn:load-xquery-module reads
+            // the content option and denies every location; the lower levels keep denying the function for such a case.
+            dynamicResolver: withoutLoader || (_level != XQueryVersion.V40 && modules.IsEmpty) ? null : modules
         );
-        if (!compiled.Success)
+        Func<XPathEvaluationContext, EngineResult> evaluate;
+        if (compiled.Success)
+        {
+            var program = compiled.Program!;
+            evaluate = context =>
+            {
+                var result = program.TryEvaluate(context);
+                return result.Status == XPathEvaluationStatus.Ok ? Value(result.Value) : Failure(result.Diagnostic);
+            };
+        }
+        else if (
+            isAssertion
+            && _level == XQueryVersion.V40
+            && compiled.Diagnostic.QName.LocalName == "XPST0003"
+            && XPathExpression.TryCompile(
+                query.AsSpan(),
+                statics.ToBuilder().WithVersion(XPathVersion.V40).Build(),
+                XPathEngine.AllSlots
+            )
+                is { Success: true, Expression: { } expression }
+        )
+        {
+            evaluate = context =>
+            {
+                var result = expression.TryEvaluate(context);
+                return result.Status == XPathEvaluationStatus.Ok ? Value(result.Value) : Failure(result.Diagnostic);
+            };
+        }
+        else
         {
             return Failure(compiled.Diagnostic);
         }
-
-        var program = compiled.Program!;
 
         // The catalog check cases load every test-set file of the suite with doc() (#2934, #3056, #3293): they are served the files below the
         // suite root, and their number of resolver requests is raised. Every other case is served the sources and resources of its
@@ -163,9 +203,11 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         var servesTestSet =
             _level == XQueryVersion.V40 && testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
 
-        // The XPath 4.0 test sets of fn:doc and fn:doc-available read the documents below the suite (../docs/...) relative to the test-set file, so the
-        // whole suite is served; the 3.x tiers keep their baselines.
-        var servesSuiteDocuments = _level == XQueryVersion.V40 && testCase.TestSet is "fn-doc" or "fn-doc-available";
+        // Under XQuery 4.0 the files that the catalog places relative to the test-set file (unparsed-text, json-doc, csv-doc, html-doc, doc, and the
+        // modules and data of other directories) are served from below the suite root, read-only; no file outside the suite is reachable, and the 3.x
+        // tiers keep their baselines.
+        var servesSuiteFiles = _level == XQueryVersion.V40 && !baseUriUndefined;
+        var sandpit = FileSandpit.TryCreate(testCase, _level, _suiteRoot, _environments.TestSetFile(testCase));
         // The XQuery 3.x levels serve the files below the directory of the test-set file (the data files that a case names relative to the static base
         // URI: fn:unparsed-text, fn:json-doc, fn:doc), and nothing above it. The suite root and the 1.0 and 4.0 tiers are unchanged (#3453).
         var servesTestSetFiles = _level is XQueryVersion.V30 or XQueryVersion.V31;
@@ -175,14 +217,16 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             WorkBudget = testCase.TestSet == "fn-generate" ? new XPathWorkBudget(200_000) : null,
             // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
             AllowExternalEntities = true,
+            // The cases of the file test sets read and write a private copy of their sandpit; every other case keeps file access denied.
+            FileAccess = sandpit?.Policy,
             ResourceResolver = new Qt3SourceResolver(
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
                 environment.StaticBaseUri,
-                walksSuite || servesSuiteDocuments ? _suiteRoot
+                walksSuite || servesSuiteFiles ? _suiteRoot
                     : servesTestSet || servesTestSetFiles ? Path.GetDirectoryName(_environments.TestSetFile(testCase))
                     : null,
-                serveFiles: walksSuite || servesTestSet || servesSuiteDocuments || servesTestSetFiles
+                serveFiles: walksSuite || servesTestSet || servesSuiteFiles || servesTestSetFiles
             ),
         };
         if (walksSuite)
@@ -213,9 +257,14 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
 
             // An assertion over a single node reads it as the context item as well (the module import cases assert "/result/impl = ..."), unless the
             // environment of the case supplies a context item of its own.
-            if (sequence is [{ IsNode: true } node] && !environment.Sources.Any(source => source.Role == "."))
+            // Under XQuery 4.0 a single item of any kind is the context item (for example ?columns on a map), as in the XPath runner.
+            if (
+                sequence is [var single]
+                && (single.IsNode || _level == XQueryVersion.V40)
+                && !environment.Sources.Any(source => source.Role == ".")
+            )
             {
-                context.SetContextItem(node);
+                context.SetContextItem(single);
             }
         }
         foreach (var (name, value) in variables)
@@ -223,8 +272,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             context.Variables.Set(name, value);
         }
 
-        var result = program.TryEvaluate(context);
-        return result.Status == XPathEvaluationStatus.Ok ? Value(result.Value) : Failure(result.Diagnostic);
+        return evaluate(context);
     }
 
     private static XPathStaticContext Statics(Qt3Environment environment, bool isAssertion)

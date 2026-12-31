@@ -1,2 +1,1 @@
 file-is-absolute/EXPath-file-isAbsolute-001
-file-is-absolute/EXPath-file-isAbsolute-002
