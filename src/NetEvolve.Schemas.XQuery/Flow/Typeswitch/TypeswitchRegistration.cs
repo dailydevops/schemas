@@ -153,7 +153,7 @@ internal static class TypeswitchRegistration
                 var types = new List<SequenceType> { parser.ParseSequenceTypeHost() };
 
                 // XQuery 4.0: SequenceTypeUnion ::= SequenceType ("|" SequenceType)*
-                while (version40 && parser.Current.Kind == XPathTokenKind.Pipe)
+                while (parser.Version >= XPathVersion.V30 && parser.Current.Kind == XPathTokenKind.Pipe)
                 {
                     parser.Expect(XPathTokenKind.Pipe);
                     types.Add(parser.ParseSequenceTypeHost());

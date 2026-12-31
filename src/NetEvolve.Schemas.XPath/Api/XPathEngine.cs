@@ -66,6 +66,16 @@ internal static class XPathEngine
 
     private static readonly ArithmeticOperatorTable Arithmetic = CreateArithmetic(unboundedTemporal: false);
     private static readonly ArithmeticOperatorTable UnboundedArithmetic = CreateArithmetic(unboundedTemporal: true);
+
+    // XPath 4.0 also multiplies and divides an xs:duration by a number.
+    private static readonly ArithmeticOperatorTable Arithmetic40 = CreateArithmetic(
+        unboundedTemporal: false,
+        scaledDurations: true
+    );
+    private static readonly ArithmeticOperatorTable UnboundedArithmetic40 = CreateArithmetic(
+        unboundedTemporal: true,
+        scaledDurations: true
+    );
     internal static readonly ComparisonOperatorTable Comparison = CreateComparison(binaryOrdering: true);
 
     // XPath 2.0 and 3.0 raise XPTY0004 for the ordering of the binary types; only XPath 3.1 orders them.
@@ -172,7 +182,7 @@ internal static class XPathEngine
         PathLowerings.Register(registry);
         SequenceTypeLowerings.Register(registry);
         CastingLowerings.Register(registry);
-        ArithmeticLowerings.Register(registry, Arithmetic, UnboundedArithmetic);
+        ArithmeticLowerings.Register(registry, Arithmetic, UnboundedArithmetic, Arithmetic40, UnboundedArithmetic40);
         ComparisonLowerings.Register(registry, Comparison, ComparisonBefore31, ComparisonV40);
         FunctionItemLowerings.Register(registry, activeHost);
         ArrayLowerings.Register(registry);
@@ -185,11 +195,11 @@ internal static class XPathEngine
         return registry;
     }
 
-    private static ArithmeticOperatorTable CreateArithmetic(bool unboundedTemporal)
+    private static ArithmeticOperatorTable CreateArithmetic(bool unboundedTemporal, bool scaledDurations = false)
     {
         var table = new ArithmeticOperatorTable();
         NumericOperators.Register(table);
-        TemporalOperators.Register(table, unboundedTemporal);
+        TemporalOperators.Register(table, unboundedTemporal, scaledDurations);
         return table;
     }
 
@@ -198,6 +208,13 @@ internal static class XPathEngine
         var table = new ComparisonOperatorTable(xpath40);
         ComparisonOperators.Register(table, binaryOrdering, xpath40);
         TemporalOperators.Register(table);
+        if (xpath40)
+        {
+            // XPath 4.0 orders every type (a value comparison is defined by fn:compare): QNames, Gregorian values, and durations.
+            Xpath4ComparisonOperators.Register(table);
+            TemporalOperators.RegisterOrdering(table);
+        }
+
         return table;
     }
 

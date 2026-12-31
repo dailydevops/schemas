@@ -109,15 +109,34 @@ public class XPath40ForMemberAndEntryBindingTests
         await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
 
     [Test]
+    [Arguments("for member $m in ([1, 2], [3, 4]) return $m", "integer:1, integer:2, integer:3, integer:4")]
+    [Arguments("for member $m at $p in ([1], [2, 3]) return $p", "integer:1, integer:2, integer:3")]
+    [Arguments("for member $m in ([1, 2], []) return $m", "integer:1, integer:2")]
+    [Arguments("for member $m in () return $m", "()")]
+    [Arguments("for member $m as xs:integer in ([1, 2], [3]) return $m", "integer:1, integer:2, integer:3")]
+    [Arguments("for key $k in (map {}, map {}) return $k", "()")]
+    [Arguments("for key $k in () return $k", "()")]
+    [Arguments("for key $k in ({ 1: 'a' }, { 2: 'b' }) return $k", "integer:1, integer:2")]
+    [Arguments("for value $v in (map {}, map {}) return $v", "()")]
+    [Arguments("for value $v in ({ 1: 'a' }, { 2: 'b' }) return $v", "string:a, string:b")]
+    [Arguments("for key $k value $v in ({ 2: 3 }, { 4: 5 }) return $k * $v", "integer:6, integer:20")]
+    [Arguments(
+        "for key $k at $p value $v at $q in ({ 1: 1 }, { 2: 2 }) return ($p, $q)",
+        "integer:1, integer:1, integer:2, integer:2"
+    )]
+    [Arguments("for key $k value $v in () return $k", "()")]
+    public async Task Evaluate_SequencesOfArraysAndMaps_AreIteratedInFull(string expression, string expected) =>
+        await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
     [Arguments("for member $m in (1, 2) return $m")]
+    [Arguments("for member $m in ([1], 2) return $m")]
+    [Arguments("for key $k in (map { 1: 1 }, [1]) return $k")]
+    [Arguments("for member $m as xs:string in ([1], [2]) return $m")]
     [Arguments("for member $m in map { 'a': 1 } return $m")]
-    [Arguments("for member $m in () return $m")]
-    [Arguments("for member $m in ([1], [2]) return $m")]
     [Arguments("for member $m in 'abc' return $m")]
     [Arguments("for key $k in [1, 2] return $k")]
     [Arguments("for value $v in (1, 2) return $v")]
-    [Arguments("for key $k value $v in () return $k")]
-    [Arguments("for key $k value $v in (map {}, map {}) return $k")]
     [Arguments("for member $m as xs:string in [1] return $m")]
     [Arguments("for key $k as xs:integer in map { 'a': 1 } return $k")]
     [Arguments("for value $v as xs:string in map { 'a': 1 } return $v")]

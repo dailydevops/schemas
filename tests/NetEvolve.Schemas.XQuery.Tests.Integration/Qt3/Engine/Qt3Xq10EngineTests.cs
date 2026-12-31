@@ -54,6 +54,25 @@ public class Qt3Xq10EngineTests
             .IsEqualTo(CaseOutcome.Pass);
 
     [Test]
+    public async Task Evaluate_DecimalFormatOfTheEnvironment_IsBound()
+    {
+        using var directory = new TempDirectory();
+        var root = WriteSuite(
+            directory,
+            (
+                "set",
+                "<test-case name=\"c1\"><environment><decimal-format decimal-separator=\"!\"/></environment><test>format-number(1.5, '0!0')</test><result><assert-string-value>1!5</assert-string-value></result></test-case>"
+            )
+        );
+
+        var testCase = Qt3CatalogReader.Read(root)[0].Cases[0];
+
+        await Assert
+            .That(Qt3Runner.Run(testCase, new Qt3Xq10Engine(root, XQueryVersion.V31)).Outcome)
+            .IsEqualTo(CaseOutcome.Pass);
+    }
+
+    [Test]
     public async Task Evaluate_BodyOnlyQuery_ReturnsTheValueOfTheXPathExpression() =>
         await Assert.That(Run("1 + 1", "<assert-eq>2</assert-eq>")).IsEqualTo(CaseOutcome.Pass);
 

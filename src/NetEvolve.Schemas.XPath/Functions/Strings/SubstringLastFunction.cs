@@ -43,6 +43,14 @@ internal abstract class SubstringLastFunction : Xpath4TextFunction, ICollationAw
             return (text.LastIndexOf(value, StringComparison.Ordinal), value.Length);
         }
 
+        if (collation is UnicodeCaseInsensitiveCollation)
+        {
+            // The collation lower-cases the whole text once, so that the Final_Sigma rule sees the characters before a match.
+            return UnicodeCaseInsensitiveCollation.TryFindLast(text, value, out var last, out var span)
+                ? (last, span)
+                : (-1, 0);
+        }
+
         // The collation reports the first match of the remaining text; the search goes on one code point behind the start of the last match.
         var index = -1;
         var length = 0;

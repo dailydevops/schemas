@@ -7,34 +7,6 @@ app-Duplicates/duplicates-windows-1	#3453	The QT3 XQuery runner does not bind a 
 fn-format-dateTime/format-dateTime-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-dateTime/format-dateTime-025b	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-format-dateTime/format-dateTime-025d	#3535	Time zone names of the [ZN] picture are not implemented.
-fn-format-number/cbcl-fn-format-number-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-005	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat09	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat11	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat12	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat13	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat14	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat16	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat18	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat19	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat20	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat26	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat27	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat30	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat32	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat34	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat40	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat64	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat70	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat71	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat81	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat82	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat83	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat87	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat905err	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025b	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are not implemented.
@@ -84,12 +56,3 @@ prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a
 prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-056	#3521	import schema and validate are not implemented.
 prod-ContextItemDecl/contextDecl-057	#3521	import schema and validate are not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-1	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-1-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-2	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-2-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-both	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-branch-both-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-multi	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-nomatch	#3490	A union of sequence types in a typeswitch case is not implemented.
-prod-TypeswitchExpr/typeswitch-union-nomatch-2	#3490	A union of sequence types in a typeswitch case is not implemented.

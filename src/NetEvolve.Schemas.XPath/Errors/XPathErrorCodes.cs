@@ -264,6 +264,7 @@ internal static class XPathErrorCodes
         "FOJS0008",
         "An element cannot be converted with the selected layout."
     );
+    internal static readonly XPathErrorCode FOJS0009 = Define("FOJS0009", "A map cannot be converted to an element.");
     internal static readonly XPathErrorCode FOJS0010 = Define(
         "FOJS0010",
         "A value cannot be cast to the type that the conversion plan prescribes."

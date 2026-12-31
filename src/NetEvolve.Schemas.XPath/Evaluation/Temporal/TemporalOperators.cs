@@ -55,9 +55,14 @@ internal static class TemporalOperators
     /// <summary>Registers the arithmetic entries of the date, time, and duration types.</summary>
     /// <param name="table">The table.</param>
     /// <param name="unboundedTemporal">Whether a result beyond the cap is computed on the unbounded types instead of raised.</param>
+    /// <param name="scaledDurations">Whether <c>*</c> and <c>div</c> also take an <c>xs:duration</c> and a number, as XPath 4.0 does.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.InvalidOperationException">An entry is already registered.</exception>
-    public static void Register(ArithmeticOperatorTable table, bool unboundedTemporal = false)
+    public static void Register(
+        ArithmeticOperatorTable table,
+        bool unboundedTemporal = false,
+        bool scaledDurations = false
+    )
     {
         ArgumentNullException.ThrowIfNull(table);
 
@@ -103,6 +108,37 @@ internal static class TemporalOperators
                     unboundedTemporal,
                     ArithmeticOperator.Divide,
                     duration,
+                    number,
+                    TemporalArithmetic.DivideDuration
+                );
+            }
+        }
+
+        if (scaledDurations)
+        {
+            foreach (var number in Numbers)
+            {
+                Add(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Multiply,
+                    XdmTypeId.Duration,
+                    number,
+                    TemporalArithmetic.MultiplyDuration
+                );
+                Add(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Multiply,
+                    number,
+                    XdmTypeId.Duration,
+                    TemporalArithmetic.MultiplyDuration
+                );
+                Add(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Divide,
+                    XdmTypeId.Duration,
                     number,
                     TemporalArithmetic.DivideDuration
                 );
@@ -165,6 +201,25 @@ internal static class TemporalOperators
 
         // The types without an order: xs:duration is partially ordered and the Gregorian types are ordered by XML Schema only, so XPath 2.0 maps eq and ne.
         foreach (var relation in new[] { ComparisonRelation.Equal, ComparisonRelation.NotEqual })
+        {
+            table.Register(relation, XdmTypeId.Duration, XdmTypeId.Duration, TemporalComparison.CompareDurations);
+            foreach (var type in Gregorian)
+            {
+                table.RegisterContextual(relation, type, type, TemporalComparison.CompareMoments);
+            }
+        }
+    }
+
+    /// <summary>Registers the ordering relations that XPath 4.0 defines for <c>xs:duration</c> (also against the two subtypes, which substitute for it) and for the five Gregorian types, in a table that holds the entries of XPath 3.1.</summary>
+    /// <param name="table">The table.</param>
+    /// <remarks>A duration is ordered by its months and then its seconds, a Gregorian value by its start on the timeline in the implicit timezone when it has none (XPath 4.0, 3.7.2, which defines a value comparison by <c>fn:compare</c>).</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">An entry is already registered.</exception>
+    public static void RegisterOrdering(ComparisonOperatorTable table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+
+        for (var relation = ComparisonRelation.LessThan; relation <= ComparisonRelation.GreaterThanOrEqual; relation++)
         {
             table.Register(relation, XdmTypeId.Duration, XdmTypeId.Duration, TemporalComparison.CompareDurations);
             foreach (var type in Gregorian)

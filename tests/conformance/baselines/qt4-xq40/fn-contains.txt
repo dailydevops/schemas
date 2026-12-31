@@ -24,11 +24,4 @@ fn-contains/fn-contains-37
 fn-contains/fn-contains-38
 fn-contains/fn-contains-42
 fn-contains/fn-contains-43
-fn-contains/fn-contains-44
-fn-contains/fn-contains-45
-fn-contains/fn-contains-46
 fn-contains/fn-contains-47
-fn-contains/fn-contains-50
-fn-contains/fn-contains-51
-fn-contains/fn-contains-52
-fn-contains/fn-contains-53

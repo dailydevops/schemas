@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Csv;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Functions.Documents;
+using NetEvolve.Schemas.XPath.Functions.ElementMaps;
 using NetEvolve.Schemas.XPath.Functions.Html;
 using NetEvolve.Schemas.XPath.Functions.Json;
 using NetEvolve.Schemas.XPath.Functions.QNames;
@@ -154,6 +155,11 @@ internal sealed class FunctionRegistry
     // The same holds for the collation arguments: a function that takes one gets the registry and the static base URI of the static context (#752).
     private static XPathFunction BindStaticBaseUri(XPathFunction candidate, XPathStaticContext context)
     {
+        if (context.BoundFunctions.TryGetValue(candidate, out var known))
+        {
+            return known;
+        }
+
         var bound = BindCore(candidate, context);
         if (!ReferenceEquals(bound, candidate))
         {
@@ -161,13 +167,15 @@ internal sealed class FunctionRegistry
             bound.CopyDeclarationsFrom(candidate);
         }
 
-        return bound;
+        return context.BoundFunctions.GetOrAdd(candidate, bound);
     }
 
     private static XPathFunction BindCore(XPathFunction candidate, XPathStaticContext context) =>
         // parse-QName resolves a prefix with the namespaces of the static context.
         candidate is ParseQNameFunction
             ? new ParseQNameFunction(new StaticNamespaceContext(context))
+        // map-to-element resolves the prefix of a key with the namespaces of the static context.
+        : candidate is MapToElementFunction ? new MapToElementFunction(new StaticNamespaceContext(context))
         : candidate is SchemaTypeAwareFunction aware && context.SchemaProvider is { } provider
             ? aware.WithSchema(provider)
         : candidate is ICollationAware

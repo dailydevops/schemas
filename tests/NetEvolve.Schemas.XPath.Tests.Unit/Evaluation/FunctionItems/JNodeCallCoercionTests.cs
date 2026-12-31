@@ -98,11 +98,11 @@ public class JNodeCallCoercionTests
         await Assert.That(Run(query)).IsEqualTo(expected);
 
     [Test]
-    // These parameters are node() (a JNode matches it), so the JNode is not replaced by the node it holds. Known limitation: neither function reads a JNode yet.
-    [Arguments("generate-id(" + Element + ")")]
-    [Arguments("has-children(" + Element + ")")]
-    public async Task NodeParameter_OnJNode_IsNotReplacedByItsValue(string query) =>
-        await Assert.That(Run(query)).IsEqualTo("XPTY0004");
+    // These parameters are node() (a JNode matches it), so the JNode is not replaced by the node it holds: the id is the one of a JNode, and the JNode has no child.
+    [Arguments("generate-id(" + Element + ") => starts-with('j')", "true")]
+    [Arguments("has-children(" + Element + ")", "false")]
+    public async Task NodeParameter_OnJNode_IsNotReplacedByItsValue(string query, string expected) =>
+        await Assert.That(Run(query)).IsEqualTo(expected);
 
     [Test]
     // QT4 PathExpr-J-469: declared types on let bindings from JNodes.

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Engine;
 
 using System.Collections.Concurrent;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Api;
@@ -37,7 +38,7 @@ using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QN
 /// would pass it: it gives a not-bound result with its own reason, which fails every active case.
 /// </para>
 /// <para>
-/// Limitations: collections, decimal formats and the XSLT transform are not bound (the cases that need them are excluded or known
+/// Limitations: collections and the XSLT transform are not bound (the cases that need them are excluded or known
 /// failures); source documents are loaded with their internal document type declaration processed and are validated only when the environment declares a schema and the source asks for `strict` or `lax` validation (the host validates, the engine reads the annotations; #3131); the static base URI
 /// is the one of the environment, or the location of the test-set file when it gives none.
 /// </para>
@@ -188,6 +189,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         {
             context.MaxExternalResources = CatalogCheckResourceLimit;
         }
+        context.Host.DecimalFormats = new Qt3DecimalFormats(environment, VariableName);
 
         // The validator of the environment is the imported schema of fn:xsd-validator (XQuery 4.0). A case that describes a processor without
         // schema validation (the dependency schemaValidation with satisfied="false") gets none, as in the XPath runner.
@@ -358,7 +360,20 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
     private static XmlDocumentTree LoadBytes(byte[] bytes, Qt3Source source)
     {
         var baseUri = Uri.TryCreate(source.DocumentUri, UriKind.Absolute, out var uri) ? uri : null;
-        var options = XmlReaderOptions.Default.WithDtdProcessing(true);
+        // An external entity and an external subset are read only from the folder of the source file; nothing else is served.
+        var access = DtdValidationOptions
+            .Default.WithAllowExternalGeneralEntities(true)
+            .WithAllowExternalSubset(true)
+            .WithResolver(
+                new Qt3SourceResolver(
+                    [],
+                    [],
+                    null,
+                    Path.GetDirectoryName(Path.GetFullPath(source.File)),
+                    serveFiles: true
+                )
+            );
+        var options = XmlReaderOptions.Default.WithDtdProcessing(true).WithExternalAccess(access);
         try
         {
             return XmlDocumentLoader.LoadFromMemory(bytes, options.WithXmlId(true), baseUri);

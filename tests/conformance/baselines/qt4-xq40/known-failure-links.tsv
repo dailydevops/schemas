@@ -36,41 +36,17 @@ app-spec-examples/fo-test-fn-contains-004	#2584	Collation URIs with a language, 
 app-spec-examples/fo-test-fn-contains-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-day-from-dateTime-004	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-day-from-dateTime-005	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-format-number-009	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-010	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-011	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-012	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-013	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-014	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-015	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-function-name-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
-app-spec-examples/fo-test-fn-has-children-008	#3551	Complete the JNode cases that remain after the data model.
-app-spec-examples/fo-test-fn-has-children-009	#3551	Complete the JNode cases that remain after the data model.
-app-spec-examples/fo-test-fn-hours-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-hours-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-app-spec-examples/fo-test-fn-map-to-element-001	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-002	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-003	#3343	fn:map-to-element is not implemented.
 app-spec-examples/fo-test-fn-map-to-element-004	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-005	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-006	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-007	#3343	fn:map-to-element is not implemented.
-app-spec-examples/fo-test-fn-map-to-element-008	#3343	fn:map-to-element is not implemented.
 app-spec-examples/fo-test-fn-matches-010	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matches-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matching-segments-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matching-segments-012	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-minutes-from-dateTime-003	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-minutes-from-dateTime-004	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-month-from-dateTime-004	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-month-from-dateTime-005	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-node-name-007	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-node-type-annotation-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-node-type-annotation-002	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
@@ -85,8 +61,6 @@ app-spec-examples/fo-test-fn-schema-type-001	#3578	The assert expression is comp
 app-spec-examples/fo-test-fn-schema-type-002	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-schema-type-003	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-schema-type-006	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
-app-spec-examples/fo-test-fn-seconds-from-dateTime-002	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-seconds-from-dateTime-003	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-serialize-003	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 app-spec-examples/fo-test-fn-sort-with-005	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -102,13 +76,9 @@ app-spec-examples/fo-test-fn-substring-before-004	#2584	Collation URIs with a la
 app-spec-examples/fo-test-fn-substring-before-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-substring-before-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-timezone-from-dateTime-004	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-timezone-from-dateTime-005	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-type-of-012	#3500	Label the maps that built-in functions return with their built-in record type.
 app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-spec-examples/fo-test-fn-year-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-year-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-map-build-008	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
 array-for-each-pair/array-for-each-pair-420	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -220,12 +190,6 @@ fn-collation-key/collation-key-013	#2584	Collation URIs with a language, alterna
 fn-collation-key/collation-key-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-collation-key/collation-key-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-collation-key/collation-key-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-collation-key/collation-key-404	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-405	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-406	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-407	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-408	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-409	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-collation/fn-collation-UCA-012	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation/fn-collation-UCA-013	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation/fn-collation-UCA-014	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -270,10 +234,6 @@ fn-compare/compare-042	#2584	Collation URIs with a language, alternate, numeric,
 fn-compare/compare-043	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-compare/compare-044	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-compare/compare-045	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-408	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-compare/compare-409	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-compare/compare-410	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-compare/compare-411	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-compare/compare-QName-05	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -304,14 +264,7 @@ fn-contains/fn-contains-37	#2584	Collation URIs with a language, alternate, nume
 fn-contains/fn-contains-38	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-contains/fn-contains-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-contains/fn-contains-44	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-45	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-46	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-contains/fn-contains-47	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-50	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-51	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-52	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-53	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-csv-doc/csv-doc-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-csv-doc/csv-doc-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-csv-doc/csv-doc-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -327,22 +280,13 @@ fn-csv-doc/fn-csv-doc-bom-002	#3573	The QT4 XQuery 4.0 run does not serve the re
 fn-csv-doc/fn-csv-doc-bom-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-csv-doc/fn-csv-doc-bom-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-csv-doc/fn-csv-doc-bom-005	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-day-from-dateTime/fn-day-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-deep-equal/deep-equal-40-function-items-025	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-027	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-060	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-078	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-111	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-119	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-120	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-122	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-functions-007	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-normalize-unicode-006	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-default-language/default-language-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-distinct-values/distinct-values-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -352,9 +296,6 @@ fn-drop-while/drop-while-014	#3536	The case exceeds an engine limit that is inte
 fn-element-to-map-plan/element-to-map-plan-700	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-element-to-map/element-to-map-101	#3557	Fn:element-to-map layout of mixed content and uniform plans for repeated children.
 fn-element-to-map/element-to-map-507	#3557	Fn:element-to-map layout of mixed content and uniform plans for repeated children.
-fn-element-to-map/element-to-map-594	#3343	fn:map-to-element is not implemented.
-fn-element-to-map/element-to-map-712	#3343	fn:map-to-element is not implemented.
-fn-element-to-map/element-to-map-726	#3343	fn:map-to-element is not implemented.
 fn-ends-with-subsequence/ends-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with-subsequence/ends-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with/fn-ends-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -393,46 +334,8 @@ fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is inte
 fn-fold-right/fold-right-023	#3536	The case exceeds an engine limit that is intentional.
 fn-format-dateTime/format-dateTime-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-integer/format-integer-077	#2584	Collation and CLDR data beyond the supported parameters are not available.
-fn-format-number/cbcl-fn-format-number-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-005	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-40-87	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-40-88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-503	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-505	#3586	fn:format-number returns another result than the case expects.
-fn-format-number/numberformat-506	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-507	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-553	#3586	fn:format-number returns another result than the case expects.
-fn-format-number/numberformat-555	#3586	fn:format-number returns another result than the case expects.
-fn-format-number/numberformat09	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat107	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat11	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat12	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/numberformat121	#3536	The case exceeds an engine limit by design of the case.
 fn-format-number/numberformat122	#3536	The case exceeds an engine limit by design of the case.
-fn-format-number/numberformat123	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat13	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat14	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat16	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat18	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat19	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat20	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat26	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat27	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat30	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat32	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat34	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat40	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat64	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat70	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat71	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat81	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat82	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat83	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat87	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat905err	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -448,45 +351,18 @@ fn-function-name/fn-function-name-033	#3578	The assert expression is compiled as
 fn-function-name/fn-function-name-034	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 fn-function-name/fn-function-name-035	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 fn-function-name/fn-function-name-037	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
-fn-generate-id/generate-id-025	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-026	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-027	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-028	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-029	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-030	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-031	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-032	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-033	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-034	#3551	Complete the JNode cases that remain after the data model.
-fn-generate-id/generate-id-035	#3551	Complete the JNode cases that remain after the data model.
 fn-graphemes/graphemes-1045	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1046	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1177	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1187	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1188	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-has-children/fn-has-children-040	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-041	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-042	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-043	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-044	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-045	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-046	#3551	Complete the JNode cases that remain after the data model.
-fn-has-children/fn-has-children-047	#3551	Complete the JNode cases that remain after the data model.
 fn-highest/highest-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-005	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-highest/highest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-highest/highest-901	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-902	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-html-doc/html-doc-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-html-doc/html-doc-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-html-doc/html-doc-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -615,242 +491,8 @@ fn-lowest/lowest-002	#3573	The QT4 XQuery 4.0 run does not serve the resource th
 fn-lowest/lowest-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-lowest/lowest-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-lowest/lowest-005	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-lowest/lowest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-lowest/lowest-901	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-lowest/lowest-902	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-map-to-element/map-to-element-001	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-002	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-003	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-004	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-005	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-006	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-007	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-008	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-009	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-010	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-011	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-012	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-013	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-014	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-015	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-016	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-017	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-018	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-019	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-020	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-021	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-022	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-023	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-024	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-025	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-026	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-027	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-028	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-029	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-030	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-031	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-032	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-033	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-034	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-035	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-036	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-037	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-038	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-039	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-040	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-041	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-042	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-043	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-044	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-045	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-046	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-047	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-048	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-049	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-050	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-051	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-052	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-053	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-054	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-055	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-056	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-057	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-058	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-059	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-060	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-061	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-062	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-063	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-064	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-065	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-066	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-067	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-068	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-069	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-070	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-071	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-072	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-073	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-074	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-075	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-076	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-077	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-078	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-079	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-080	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-081	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-082	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-083	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-084	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-085	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-086	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-087	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-088	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-089	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-090	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-091	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-092	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-093	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-094	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-095	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-096	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-097	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-098	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-099	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-100	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-101	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-102	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-103	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-104	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-105	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-106	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-107	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-108	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-109	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-110	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-111	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-112	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-113	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-114	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-115	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-116	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-117	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-118	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-119	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-120	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-121	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-122	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-123	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-124	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-125	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-126	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-127	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-128	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-129	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-130	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-131	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-132	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-133	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-134	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-135	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-136	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-137	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-138	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-139	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-140	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-141	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-142	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-143	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-144	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-145	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-146	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-147	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-148	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-149	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-150	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-151	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-152	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-153	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-154	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-155	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-156	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-157	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-158	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-160	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-161	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-162	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-163	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-164	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-165	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-166	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-167	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-168	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-169	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-170	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-171	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-180	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-181	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-182	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-183	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-184	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-185	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-186	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-190	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-191	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-192	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-193	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-194	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-195	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-196	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-197	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-200	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-201	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-202	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-203	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-204	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-205	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-206	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-207	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-208	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-209	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-210	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-211	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-212	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-213	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-214	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-215	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-216	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-217	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-218	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-220	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-221	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-222	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-223	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-224	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-225	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-230	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-231	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-232	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-233	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-234	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-235	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-236	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-240	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-241	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-242	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-250	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-251	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-252	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-253	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-254	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-255	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-256	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-257	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-258	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-259	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-260	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-261	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-262	#3343	fn:map-to-element is not implemented.
 fn-matches/fn-matches-50a	#3534	Sub-tests of the regular expression case fail.
 fn-matches/matches-40-002	#3502	Support the c flag (comments) of the regular expression functions.
 fn-matches/matches-40-003	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -871,20 +513,6 @@ fn-matching-segments/matching-segments-025	#3503	Support named capture groups, b
 fn-matching-segments/matching-segments-030	#3502	Support the c flag (comments) of the regular expression functions.
 fn-max/fn-max-42	#3551	Complete the JNode cases that remain after the data model.
 fn-min/fn-min-42	#3551	Complete the JNode cases that remain after the data model.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-25	#3589	Namespace nodes of a constructed or copied element give another result.
 fn-node-name/fn-node-name-35	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -976,21 +604,8 @@ fn-replace/fn-replace-334	#3503	Support named capture groups, back references, a
 fn-replace/fn-replace-335	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-replace/fn-replace-340	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-round-half-to-even/fn-round-half-to-even-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-serialize/serialize-adaptive-004a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-adaptive-137	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-html-004	#3587	fn:serialize with the html method returns another string than the case expects.
-fn-serialize/serialize-html-005	#3587	fn:serialize with the html method returns another string than the case expects.
-fn-serialize/serialize-html-006	#3587	fn:serialize with the html method returns another string than the case expects.
-fn-serialize/serialize-html-007	#3587	fn:serialize with the html method returns another string than the case expects.
-fn-serialize/serialize-html-010	#3587	fn:serialize with the html method returns another string than the case expects.
-fn-serialize/serialize-html-011	#3587	fn:serialize with the html method returns another string than the case expects.
 fn-serialize/serialize-json-114	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-122a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-330	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
@@ -1050,8 +665,6 @@ fn-serialize/serialize-xml-144	#3455	fn:serialize does not check the serializati
 fn-serialize/serialize-xml-145	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-146	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-165	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-xml-canonical-5	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with/fn-starts-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1076,8 +689,6 @@ fn-starts-with/fn-starts-with-43	#3350	The declared signature, argument types, o
 fn-starts-with/fn-starts-with-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-starts-with/fn-starts-with-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-starts-with/fn-starts-with-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-starts-with/fn-starts-with-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-string-join/K-StringJoinFunc-7a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-join/fn-string-join-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1088,7 +699,6 @@ fn-string-length/fn-string-length-43	#3350	The declared signature, argument type
 fn-string-length/fn-string-length-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-46	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-subsequence/subsequence-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring-after-last/substring-after-last-017	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-after-last/substring-after-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after-last/substring-after-last-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after-last/substring-after-last-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1121,9 +731,6 @@ fn-substring-after/fn-substring-after-46	#2584	Collation URIs with a language, a
 fn-substring-after/fn-substring-after-47	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after/fn-substring-after-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after/fn-substring-after-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-substring-after/fn-substring-after-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-substring-before-last/substring-before-last-017	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-before-last/substring-before-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before-last/substring-before-last-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before-last/substring-before-last-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1156,8 +763,6 @@ fn-substring-before/fn-substring-before-46	#2584	Collation URIs with a language,
 fn-substring-before/fn-substring-before-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before/fn-substring-before-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before/fn-substring-before-52	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-substring-before/fn-substring-before-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring/substring-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1174,20 +779,6 @@ fn-system-properties/fn-system-properties-supports-dynamic-xslt	#3510	Report the
 fn-system-properties/fn-system-properties-supports-file-library	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-11	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-12	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-13	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-14	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-15	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-16	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-17	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-tokenize/tokenize-40-005	#3502	Support the c flag (comments) of the regular expression functions.
 fn-trace/trace-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-transform/fn-transform-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -1366,13 +957,6 @@ fn-xml-to-json/xml-to-json-060a	#3485	Validate the XML representation of JSON ag
 fn-xml-to-json/xml-to-json-420	#3485	Validate the XML representation of JSON against its schema.
 fn-xml-to-json/xml-to-json-430	#3485	Validate the XML representation of JSON against its schema.
 fn-xml-to-json/xml-to-json-431	#3485	Validate the XML representation of JSON against its schema.
-fn-year-from-dateTime/fn-year-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 map-get/map-get-406b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 map-put/map-put-028b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1386,7 +970,6 @@ misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argum
 misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-load-xquery-module-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-location-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-map-to-element-1	#3343	fn:map-to-element is not implemented.
 misc-BuiltInKeywords/Keywords-fn-matching-segments-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-parse-csv-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-parse-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.
@@ -3225,75 +2808,11 @@ misc-UCACollation/UCA-collation-022a	#2584	Collation URIs with a language, alter
 misc-UCACollation/UCA-collation-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-op-QName-equal/K-QNameEQ-10a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-QName-equal/K-QNameEQ-7a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-QName-equal/K-QNameEQ-8a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-QName-equal/K-QNameEQ-9a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-base64Binary-equal/base64BinaryEqual-40-08	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-concat/op-concat-24	#3543	Accept sequences of atomic items as operands of the || operator.
 op-concat/op-concat-25	#3543	Accept sequences of atomic items as operands of the || operator.
 op-concat/op-concat-26	#3543	Accept sequences of atomic items as operands of the || operator.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-002a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-004a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-006a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-008a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-010a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-012a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-002a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-004a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-006a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-008a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-010a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-012a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-002a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-004a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-006a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-008a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-010a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-012a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-divide-dayTimeDuration/divide-duration-403	#3475	Multiply and divide xs:duration values by a number.
-op-divide-dayTimeDuration/divide-duration-404	#3475	Multiply and divide xs:duration values by a number.
-op-divide-dayTimeDuration/divide-duration-405	#3475	Multiply and divide xs:duration values by a number.
-op-divide-dayTimeDuration/divide-duration-406	#3475	Multiply and divide xs:duration values by a number.
-op-divide-dayTimeDuration/divide-duration-407	#3475	Multiply and divide xs:duration values by a number.
-op-duration-equal/K-DurationEQ-11a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-12a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-13a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-14a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-33a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-34a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-35a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-36a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-37a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-38a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-39a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-40a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-41a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-42a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-43a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-44a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-45a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-46a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-47a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-48a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-49a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-50a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-51a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-52a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-53a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-54a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-55a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-56a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-57a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-58a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-59a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-60a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-multiply-dayTimeDuration/multiply-duration-403	#3475	Multiply and divide xs:duration values by a number.
-op-multiply-dayTimeDuration/multiply-duration-404	#3475	Multiply and divide xs:duration values by a number.
-op-multiply-dayTimeDuration/multiply-duration-405	#3475	Multiply and divide xs:duration values by a number.
-op-multiply-dayTimeDuration/multiply-duration-406	#3475	Multiply and divide xs:duration values by a number.
-op-multiply-dayTimeDuration/multiply-duration-407	#3475	Multiply and divide xs:duration values by a number.
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 prod-AxisStep.J/JAxes-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -3331,7 +2850,7 @@ prod-CastExpr.composite/cast-array-003	#3469	Cast and castable as array, map, an
 prod-CastExpr.composite/cast-array-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-007	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-008	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-012	#3551	Complete the JNode cases that remain after the data model.
+prod-CastExpr.composite/cast-array-012	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-014	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-016	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-017	#3469	Cast and castable as array, map, and record target types.
@@ -3347,7 +2866,7 @@ prod-CastExpr.composite/cast-map-002	#3469	Cast and castable as array, map, and 
 prod-CastExpr.composite/cast-map-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-007	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-008	#3551	Complete the JNode cases that remain after the data model.
+prod-CastExpr.composite/cast-map-008	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-901	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-904	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-905	#3469	Cast and castable as array, map, and record target types.
@@ -3356,9 +2875,6 @@ prod-CastExpr.composite/cast-map-909	#3469	Cast and castable as array, map, and 
 prod-CastExpr.composite/cast-record-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-record-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-record-014	#3582	A named record type declaration gives another result or error.
-prod-CastExpr/K-SeqExprCast-4a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
-prod-CastExpr/K-SeqExprCast-5a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
-prod-CastExpr/K-SeqExprCast-7a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
 prod-CastExpr/K2-SeqExprCast-210a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastExpr/K2-SeqExprCast-422a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastExpr/K2-SeqExprCast-423a	#3419	The lexical check of xs:anyURI is not applied in casts.
@@ -3370,7 +2886,7 @@ prod-CastableExpr.composite/castable-array-003	#3469	Cast and castable as array,
 prod-CastableExpr.composite/castable-array-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-007	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-008	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-012	#3551	Complete the JNode cases that remain after the data model.
+prod-CastableExpr.composite/castable-array-012	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-014	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-016	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-017	#3469	Cast and castable as array, map, and record target types.
@@ -3381,11 +2897,9 @@ prod-CastableExpr.composite/castable-map-002	#3469	Cast and castable as array, m
 prod-CastableExpr.composite/castable-map-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-map-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-map-007	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-map-008	#3551	Complete the JNode cases that remain after the data model.
+prod-CastableExpr.composite/castable-map-008	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-record-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-record-003	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr/K-SeqExprCastable-5a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
-prod-CastableExpr/K-SeqExprCastable-6a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
 prod-CastableExpr/K2-SeqExprCastable-6a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastableExpr/K2-SeqExprCastable-7a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and record target types.
@@ -3454,23 +2968,9 @@ prod-EQName/eqname-041	#3499	Accept all QName literal and EQName forms of XPath 
 prod-EQName/eqname-042	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-EQName/eqname-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-EQName/eqname-914	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-ForClause.map/for-map-key-014	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-023	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-024	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-025	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-value-011	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-value-012	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-value-014	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-value-023	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-value-024	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-033	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-034	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-057	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-058	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-059	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-060	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-062	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-FunctionCall/FunctionCall-402	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-404	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-414	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
@@ -3503,28 +3003,6 @@ prod-FunctionDecl/function-decl-40-921	#3585	Default values, keyword arguments, 
 prod-FunctionDecl/function-decl-40-922	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-40-923	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-reserved-function-names-010a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-GeneralComp.gt/general-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-QName-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-006	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-005	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-011	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-012	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-013	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-014	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-015	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-021	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-022	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-023	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-024	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-025	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GroupByClause/group-022a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-GroupByClause/group-025	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-GroupByClause/group-026	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -3551,7 +3029,6 @@ prod-ModuleImport/modules-46	#3591	A declaration outside the target namespace of
 prod-ModuleImport/modules-47	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-48	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-49	#3591	A declaration outside the target namespace of a library module raises XQST0048.
-prod-NamedRecordTypeDecl/recordTypeDecl-036	#3582	A named record type declaration gives another result or error.
 prod-NamedRecordTypeDecl/recordTypeDecl-120	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-NamedRecordTypeDecl/recordTypeDecl-126	#3582	A named record type declaration gives another result or error.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
@@ -3579,28 +3056,6 @@ prod-SequenceType/built-in-record-type-106	#3500	Label the maps that built-in fu
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
-prod-ValueComp/value-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-QName-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-006	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-005	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-011	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-012	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-013	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-014	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-015	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-021	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-022	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-023	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-024	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-025	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-VarDecl/K-InternalVariablesWith-15c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17d	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.

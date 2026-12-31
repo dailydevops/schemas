@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary><c>fn:day-from-dateTime</c>: the day of an <c>xs:dateTime</c> value, read from its local value.</summary>
-internal sealed class DayFromDateTimeFunction : DateTimeComponentFunction
+internal sealed class DayFromDateTimeFunction : LegacyDateTimeComponentFunction
 {
     /// <summary>Initializes a new instance of the <see cref="DayFromDateTimeFunction"/> class.</summary>
     public DayFromDateTimeFunction()

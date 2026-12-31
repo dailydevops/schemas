@@ -59,6 +59,7 @@ internal sealed class HtmlDocFunction : DocumentFunction
             content.Span,
             options.Encoding,
             options.FailOnError,
+            invocation.Context.Limits,
             invocation.Context.CancellationToken
         );
         invocation.Result = XdmSequence.Create(XdmItem.FromNode(new XPathNode(tree.Document)));

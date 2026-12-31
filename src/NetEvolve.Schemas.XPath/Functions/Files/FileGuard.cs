@@ -374,7 +374,7 @@ internal static class FileGuard
     // Walks the components below the root and refuses the first link or reparse point. A component that does not exist ends the walk: nothing
     // below it exists either, and a dangling link is a component that exists as a link, so it is met before. A component that is a file ends
     // the walk as well, because nothing can be below it. Anything that cannot be inspected is a refusal, never an acceptance.
-    private static void RejectLinks(string root, string full)
+    internal static void RejectLinks(string root, string full)
     {
         if (full.Length <= root.Length)
         {

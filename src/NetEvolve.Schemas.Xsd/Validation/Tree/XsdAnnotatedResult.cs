@@ -41,7 +41,7 @@ using ValidationResult = NetEvolve.Schemas.ValidationResult;
 /// anonymous types have no name (#792); they have none in the type annotation functions either (#3422).
 /// </para>
 /// </remarks>
-public sealed class XsdAnnotatedResult : IXPathTypedDocument, IXdmNodeTypeSource
+public sealed class XsdAnnotatedResult : IXPathTypedDocument, IXdmNodeTypeSource, IXdmNodeContentSource
 {
     private readonly AnnotationSource _source;
     private readonly TreeIssueLog _issues;
@@ -148,6 +148,14 @@ public sealed class XsdAnnotatedResult : IXPathTypedDocument, IXdmNodeTypeSource
             && node.Kind == XdmNodeKind.Element
             && annotation.TypeDefinition is ComplexTypeDefinition definition
             && (view = new XsdXPathComplexType(definition, provider)) is not null;
+    }
+
+    bool IXdmNodeContentSource.TryGetContent(in XPathNode node, out XdmContentInfo? info)
+    {
+        info = null;
+        return _source.TryGetAnnotation(node.Node, out var annotation)
+            && annotation.Validity == XsdValidity.Valid
+            && (info = XsdContentInfoFactory.Of(annotation.TypeDefinition)) is not null;
     }
 
     /// <inheritdoc />
