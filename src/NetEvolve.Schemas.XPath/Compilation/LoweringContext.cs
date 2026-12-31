@@ -309,6 +309,34 @@ internal sealed class LoweringContext
         }
     }
 
+    /// <summary>Expands a variable name as it is written in a token sequence: a name without a prefix, or with a prefix that the static context declares.</summary>
+    /// <param name="written">The text of the name token.</param>
+    /// <param name="name">The expanded name.</param>
+    /// <returns><see langword="false"/> for a name in the form <c>Q{uri}local</c>, which no token sequence reads, and for an undeclared prefix.</returns>
+    internal bool TryExpandWrittenVariable(string written, out XPathQName name)
+    {
+        name = default;
+        if (written.AsSpan().IndexOf('{') >= 0)
+        {
+            return false;
+        }
+
+        var colon = written.AsSpan().IndexOf(':');
+        if (colon < 0)
+        {
+            name = new XPathQName(string.Empty, written);
+            return true;
+        }
+
+        if (!StaticContext.TryResolveNamespace(written.Substring(0, colon), out var namespaceUri))
+        {
+            return false;
+        }
+
+        name = new XPathQName(namespaceUri!, written.Substring(colon + 1));
+        return true;
+    }
+
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
 
     private XPathQName Expand(QualifiedName name, string unprefixedNamespace)

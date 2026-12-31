@@ -16,6 +16,12 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>The result of the signature is the result type that the registration of the function declares for the arity. Limitation: a function without a declaration takes the result from <see cref="BuiltInResultTypes"/>, and <c>item()*</c> when that does not list it either (see <see cref="FunctionSignature"/>).</remarks>
 internal class NamedFunction : XdmFunction
 {
+    private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
+    private const string MathNamespace = "http://www.w3.org/2005/xpath-functions/math";
+    private const string MapNamespace = "http://www.w3.org/2005/xpath-functions/map";
+    private const string ArrayNamespace = "http://www.w3.org/2005/xpath-functions/array";
+    private const string SchemaNamespace = "http://www.w3.org/2001/XMLSchema";
+
     private readonly XPathFunction _function;
     private readonly XPathFocus _focus;
 
@@ -107,18 +113,76 @@ internal class NamedFunction : XdmFunction
     }
 
     /// <inheritdoc />
-    /// <remarks>Both come from a named function reference or a lookup that resolved to the same function with the same arity, under the same focus.</remarks>
+    /// <remarks>
+    /// Both come from a named function reference or a lookup that resolved to the same function with the same arity. They share the focus
+    /// as far as the function reads it (<see cref="FocusReadBy(XPathQName, int)"/>).
+    /// </remarks>
     internal override bool IsRecognizablyEquivalent(XdmFunction other, XPathEvaluationContext context, int depth) =>
         other is NamedFunction named
         && ReferenceEquals(_function, named._function)
         && Arity == named.Arity
-        && SameFocus(in _focus, in named._focus);
+        && SameFocus(in _focus, in named._focus, FocusReadBy(_function.Name, Arity));
 
-    private static bool SameFocus(in XPathFocus first, in XPathFocus second) =>
-        first.Position == second.Position
-        && first.Size == second.Size
-        && first.Item.Equals(second.Item)
-        && Nullable.Equals(first.Value, second.Value);
+    // What a function reads of the focus that it was created under. Functions and Operators 4.0 (function equivalence) lets two references
+    // to a function of the library that is not context-dependent differ in the dynamic context, and a processor may ignore the differences
+    // that have no bearing. Only a function of the library is known to read less than all of it: a host or user-defined function may
+    // default a parameter to any part of the focus.
+    private static FocusParts FocusReadBy(XPathQName name, int arity)
+    {
+        var space = name.NamespaceName;
+        var isFn = string.Equals(space, FunctionNamespace, StringComparison.Ordinal);
+        if (
+            !isFn
+            && !string.Equals(space, MathNamespace, StringComparison.Ordinal)
+            && !string.Equals(space, MapNamespace, StringComparison.Ordinal)
+            && !string.Equals(space, ArrayNamespace, StringComparison.Ordinal)
+            && !string.Equals(space, SchemaNamespace, StringComparison.Ordinal)
+        )
+        {
+            return FocusParts.All;
+        }
+
+        if (arity == 0)
+        {
+            // The functions without an argument read the context item, or the position or the size, and nothing else of the focus.
+            return !isFn ? FocusParts.Item
+                : string.Equals(name.LocalName, "position", StringComparison.Ordinal) ? FocusParts.Position
+                : string.Equals(name.LocalName, "last", StringComparison.Ordinal) ? FocusParts.Size
+                : FocusParts.Item;
+        }
+
+        // With every parameter that may default to the context item given a function reads no focus. The exceptions are the functions
+        // that default their last parameter although one argument is required, and the lookup, which resolves a name under the focus.
+        return
+            isFn
+            && (
+                string.Equals(name.LocalName, "id", StringComparison.Ordinal)
+                || string.Equals(name.LocalName, "idref", StringComparison.Ordinal)
+                || string.Equals(name.LocalName, "element-with-id", StringComparison.Ordinal)
+                || string.Equals(name.LocalName, "lang", StringComparison.Ordinal)
+                || string.Equals(name.LocalName, "function-lookup", StringComparison.Ordinal)
+            )
+            ? FocusParts.All
+            : FocusParts.None;
+    }
+
+    private static bool SameFocus(in XPathFocus first, in XPathFocus second, FocusParts parts) =>
+        ((parts & FocusParts.Position) == 0 || first.Position == second.Position)
+        && ((parts & FocusParts.Size) == 0 || first.Size == second.Size)
+        && (
+            (parts & FocusParts.Item) == 0
+            || (first.Item.Equals(second.Item) && Nullable.Equals(first.Value, second.Value))
+        );
+
+    [Flags]
+    private enum FocusParts
+    {
+        None = 0,
+        Item = 1,
+        Position = 2,
+        Size = 4,
+        All = Item | Position | Size,
+    }
 
     /// <summary>Gets the conversion that a direct call applies to an argument.</summary>
     /// <param name="index">The zero-based position of the argument.</param>

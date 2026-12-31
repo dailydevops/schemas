@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
@@ -561,12 +562,19 @@ internal ref partial struct ExpressionParser
 
         Expect(XPathTokenKind.LeftParen);
         List<FunctionParameter> parameters = [];
+        Dictionary<string, int> written = new(StringComparer.Ordinal);
         if (_current.Kind != XPathTokenKind.RightParen)
         {
             do
             {
                 var parameterStart = _current.Span.Offset;
                 Expect(XPathTokenKind.Dollar);
+                var spelled = TextOf(_current).ToString();
+                if (!written.ContainsKey(spelled))
+                {
+                    written.Add(spelled, written.Count);
+                }
+
                 var name = ParseVariableName();
                 var type = Accept(XPathTokenKind.As) ? ParseSequenceType() : null;
                 parameters.Add(new FunctionParameter(Span(parameterStart), name, type));
@@ -590,17 +598,21 @@ internal ref partial struct ExpressionParser
             parameters,
             returnType,
             body,
-            TokenForm(inlineSpan),
+            TokenForm(inlineSpan, written),
             annotations
         );
     }
 
     // The token sequence of a source range, one separator after every token, so that two inline functions that differ only in white space or
     // comments have the same form (Data Model 4.0, function equivalence: "defined using the same sequence of lexical tokens").
-    private readonly string TokenForm(SourceSpan span)
+    // The name of a parameter is replaced by its position wherever it is written, so that two functions that only name their parameters
+    // differently have the same form. Every written occurrence takes the same position, which renames a variable of the body that
+    // shares the name with a parameter as one unit, so no two bindings of the form fall together that differ in the function.
+    private readonly string TokenForm(SourceSpan span, Dictionary<string, int>? parameters = null)
     {
         var lexer = new XPathLexer(_text, _version, span.Offset);
         var form = new StringBuilder();
+        var afterDollar = false;
         while (true)
         {
             var token = lexer.Next();
@@ -610,7 +622,13 @@ internal ref partial struct ExpressionParser
             }
 
             var text = _text.Slice(token.Span.Offset, token.Span.Length).ToString();
-            _ = form.Append(text).Append('\u0001');
+            var index =
+                afterDollar && parameters is not null && parameters.TryGetValue(text, out var position) ? position : -1;
+            afterDollar = token.Kind == XPathTokenKind.Dollar;
+            _ =
+                index < 0
+                    ? form.Append(text).Append('\u0001')
+                    : form.Append('\u0002').Append(index.ToString(CultureInfo.InvariantCulture)).Append('\u0001');
         }
     }
 
