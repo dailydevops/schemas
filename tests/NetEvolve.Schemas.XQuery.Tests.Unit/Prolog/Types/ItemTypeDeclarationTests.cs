@@ -51,6 +51,18 @@ public class ItemTypeDeclarationTests
     public async Task Constructor_OfAGeneralizedAtomicType_CastsTheArgument(string query, string expected) =>
         await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
 
+    // XPath 4.0 follows XSD 1.1, so the constructor function selects the same casting table as the cast (#3616).
+    [Test]
+    [Arguments("declare type local:t as (xs:double | xs:boolean); local:t('+INF') gt 1e300", "true")]
+    [Arguments("declare type local:t as (xs:float | xs:boolean); local:t('+INF') gt 1e300", "true")]
+    [Arguments("declare type local:t as xs:double; local:t('+INF') gt 1e300", "true")]
+    [Arguments(
+        "declare type local:t as (xs:anyURI | xs:boolean); local:t(codepoints-to-string(1)) instance of xs:anyURI",
+        "true"
+    )]
+    public async Task Constructor_OfAGeneralizedAtomicType_UsesTheTableOfTheCast(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
     [Test]
     [Arguments("declare type local:n as xs:integer; local:n('x')", "FORG0001")]
     [Arguments("declare type local:c as enum('red', 'green'); local:c('blue')", "FORG0001")]

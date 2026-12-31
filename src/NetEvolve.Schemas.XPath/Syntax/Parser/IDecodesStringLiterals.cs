@@ -13,4 +13,10 @@ internal interface IDecodesStringLiterals
     /// <param name="offset">The offset of the literal in the text.</param>
     /// <returns>The value.</returns>
     string DecodeStringLiteral(ReadOnlySpan<char> literal, int offset);
+
+    /// <summary>Expands the entity and character references of the URI of a <c>Q{uri}local</c> name (the BracedURILiteral of XQuery 3.0).</summary>
+    /// <param name="content">The text between the braces, as it stands in the text.</param>
+    /// <param name="offset">The offset of the text between the braces.</param>
+    /// <returns>The text with its references expanded.</returns>
+    string DecodeBracedUri(ReadOnlySpan<char> content, int offset);
 }

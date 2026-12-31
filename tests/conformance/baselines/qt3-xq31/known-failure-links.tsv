@@ -730,38 +730,12 @@ misc-UCACollation/UCA-collation-022a	#2584	A Unicode Collation Algorithm collati
 misc-UCACollation/UCA-collation-023	#2584	A Unicode Collation Algorithm collation option is not implemented.
 misc-UCACollation/UCA-reorder-codes-002	#2584	A Unicode Collation Algorithm collation option is not implemented.
 misc-UCACollation/UCA-reorder-codes-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
-prod-CompAttrConstructor/Constr-compattr-compname-20	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-compname-21	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-compname-22	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-compname-23	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-eqname-1	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-eqname-2	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-1	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-2	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-3	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-4	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-5	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-6	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompElemConstructor/Constr-compelem-eqname-1	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompElemConstructor/Constr-compelem-eqname-2	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-1	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-2	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-3	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-4	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-5	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-6	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompElemConstructor/Constr-compelem-name-20	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompElemConstructor/Constr-compelem-name-21	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompElemConstructor/Constr-compelem-name-22	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompElemConstructor/Constr-compelem-name-23	#3467	A Q{uri}local string is rejected as a computed name.
 prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-056	#3521	import schema and validate are not implemented.
 prod-ContextItemDecl/contextDecl-057	#3521	import schema and validate are not implemented.
 prod-ContextItemDecl/contextDecl-058	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-EQName/eqname-008	#3474	A character reference in a braced URI literal is not expanded.
-prod-EQName/eqname-029	#3474	A character reference in a braced URI literal is not expanded.
 prod-StringConstructor/string-constructor-029	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-030	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-031	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.

@@ -231,7 +231,8 @@ internal sealed class ComputedNodeConstructorNode : ExecutableNode
             return new ComputedName(qname!.Name.NamespaceName ?? string.Empty, qname.Prefix, qname.Name.LocalName);
         }
 
-        if (item.Kind is not (XdmItemKind.XsString or XdmItemKind.UntypedAtomic))
+        // XPath 4.0 coerces the name expression to the types of a name, which include xs:anyURI.
+        if (item.Kind is not (XdmItemKind.XsString or XdmItemKind.UntypedAtomic or XdmItemKind.AnyUri))
         {
             throw TypeError();
         }
@@ -252,6 +253,15 @@ internal sealed class ComputedNodeConstructorNode : ExecutableNode
         if (_kind == ComputedNodeKind.ProcessingInstruction)
         {
             return new ComputedName(string.Empty, null, text);
+        }
+
+        // The string form Q{uri}local of an expanded name (XPath 4.0, 4.12.3): its namespace is the URI, and no default namespace applies.
+        var expanded = BracedQualifiedName.TryParse(text, true, out var uri, out var qualifier, out var local);
+        if (expanded.HasValue)
+        {
+            return expanded.Value
+                ? new ComputedName(uri, qualifier, local)
+                : throw Error("XQDY0074", $"'{text}' is not a lexical QName or a URIQualifiedName.");
         }
 
         return ParseLexicalQName(text);
