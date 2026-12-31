@@ -44,6 +44,7 @@ internal ref struct XPathLexer
     private bool _inType;
     private bool _failed;
     private bool _lookupKey;
+    private bool _variableName;
 
     /// <summary>Initializes a new instance of the <see cref="XPathLexer"/> struct.</summary>
     /// <param name="text">The expression; it must outlive the lexer.</param>
@@ -69,6 +70,7 @@ internal ref struct XPathLexer
         _inType = false;
         _failed = false;
         _lookupKey = false;
+        _variableName = false;
     }
 
     /// <summary>Makes a following <c>of</c> or <see langword="as"/> a keyword that opens a sequence type, as after <c>cast</c>.</summary>
@@ -267,6 +269,10 @@ internal ref struct XPathLexer
 
     private XPathToken Word(int start, int length)
     {
+        // The word behind a "$" is a variable name, never a keyword, so "$function(1)" is a dynamic call. The flag is
+        // cleared for every word, so a prefixed or braced name does not leave it for the next one.
+        var variableName = _variableName;
+        _variableName = false;
         var end = start + length;
         if (Peek(end) == ':')
         {
@@ -285,6 +291,11 @@ internal ref struct XPathLexer
         if (_v30 && length == 1 && _text[start] == 'Q' && Peek(end) == '{')
         {
             return BracedName(start);
+        }
+
+        if (variableName)
+        {
+            return Emit(XPathTokenKind.Name, start, length, true);
         }
 
         var word = _text.Slice(start, length);
@@ -439,6 +450,7 @@ internal ref struct XPathLexer
                     ? Emit(XPathTokenKind.Pipeline, start, 2, false)
                     : Emit(XPathTokenKind.Minus, start, 1, false);
             case '$':
+                _variableName = true;
                 return Emit(XPathTokenKind.Dollar, start, 1, false);
             case '?':
                 if (_v40 && !_inType && Peek(start + 1) == '?')
