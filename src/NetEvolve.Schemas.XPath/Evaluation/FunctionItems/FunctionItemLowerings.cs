@@ -179,6 +179,12 @@ internal static class FunctionItemLowerings
         LoweringContext context
     )
     {
+        // The arguments of a dynamic call are positional in the grammar of XPath 4.0; a function reference cannot take a keyword.
+        if (node.Function is NamedFunctionReference)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPST0003, node.Location.Offset, node.Location.Length);
+        }
+
         var positional = new List<ExecutableNode>();
         CheckKeywordNames(node.Arguments, context.StaticContext);
         var names = new List<XPathQName>();
