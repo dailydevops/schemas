@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Delta3;
 
@@ -44,6 +45,19 @@ public class JNodeIdentityFunctionTests
 
         using var context = new XPathEvaluationContext();
         return Delta3Harness.Show(compiled!.Evaluate(context));
+    }
+
+    private static string Code(string query)
+    {
+        try
+        {
+            _ = Run(query);
+            return string.Empty;
+        }
+        catch (XPathException exception)
+        {
+            return exception.Diagnostic.QName.LocalName;
+        }
     }
 
     [Test]
@@ -116,5 +130,35 @@ public class JNodeIdentityFunctionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    // The node of the item axis has an id of its own, and an empty context value is the empty sequence.
+    [Arguments("let $t := jtree([ 1 ]) return generate-id($t/item::*) ne generate-id($t/*)", "true")]
+    [Arguments("() ! generate-id()", "")]
+    [Arguments("() ! has-children()", "")]
+    public async Task IdentityFunctions_OnTheItemAxisAndAnEmptyContext(
+        string query,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("1 ! generate-id()", "XPTY0004")]
+    [Arguments("1 ! has-children()", "XPTY0004")]
+    [Arguments("generate-id()", "XPDY0002")]
+    [Arguments("has-children()", "XPDY0002")]
+    [Arguments("generate-id((1, 2)[1])", "XPTY0004")]
+    [Arguments("has-children(map { })", "XPTY0004")]
+    public async Task IdentityFunctions_Errors(string query, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Code(query)).IsEqualTo(expected);
     }
 }
