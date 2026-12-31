@@ -188,9 +188,73 @@ public class JNodeNodeFunctionTests
     }
 
     [Test]
-    // fn:path of a JNode is an error for now (decision 4 of #3011).
-    [Arguments("path(jtree([ 1 ])/*)", "XPTY0004")]
-    public async Task Path_OfAJNodeIsAnError(string query, string expected, CancellationToken cancellationToken)
+    // The examples of the draft.
+    [Arguments("let $in := [ map { 'b': [ 3, 4 ] } ] return path($in/*[1]/b/*[2])", "/1/b/2")]
+    [Arguments("let $in := [ [ map { 'a': 1 } ], [ map { 'a': 2 } ] ] return path($in//a[. = 2])", "/2/1/a")]
+    [Arguments("let $in := [ map { 'London': 1, 'New York': 2 } ] return path($in/*/*[. = 2])", "/1/\"New York\"")]
+    [Arguments(
+        "let $in := [ map { xs:date('2026-04-18'): 1, xs:date('2026-03-04'): 2 } ] return path($in/*/*[. = 2])",
+        "/1/child::{xs:date(\"2026-03-04\")}"
+    )]
+    // A root is "/", also as the context item.
+    [Arguments("path(jtree([ 1 ]))", "/")]
+    [Arguments("jtree(map { }) => path()", "/")]
+    [Arguments(Tree + "$t/a/b/c ! path()", "/a/b/c")]
+    [Arguments(Tree + "$t/a/b/c ! path(.)", "/a/b/c")]
+    [Arguments(Tree + "path#1($t/a)", "/a")]
+    [Arguments(Tree + "count(path(()))", "0")]
+    // Strings that are no NCName are quoted, with the quotation marks doubled; an NCName is the result of the cast.
+    [Arguments("path(jtree(map { '12x': 1 })/*)", "/\"12x\"")]
+    [Arguments("path(jtree(map { 'say \"hi\"': 1 })/*)", "/\"say \"\"hi\"\"\"")]
+    [Arguments("path(jtree(map { '': 1 })/*)", "/\"\"")]
+    [Arguments("path(jtree(map { ' a ': 1 })/*)", "/a")]
+    [Arguments("path(jtree(map { xs:untypedAtomic('fred'): 1 })/*)", "/fred")]
+    [Arguments("path(jtree(map { xs:anyURI('http://a/'): 1 })/*)", "/\"http://a/\"")]
+    // Numbers, QNames, booleans, and the other types.
+    [Arguments("path(jtree(map { 17: 1 })/*)", "/17")]
+    [Arguments("path(jtree(map { 1.5: 1 })/*)", "/1.5")]
+    [Arguments("path(jtree(map { xs:float('2.5'): 1 })/*)", "/2.5")]
+    [Arguments("path(jtree(map { 1e0: 1 })/*)", "/1")]
+    [Arguments("path(jtree(map { QName('urn:x', 'p:a'): 1 })/*)", "/#Q{urn:x}a")]
+    [Arguments("path(jtree(map { QName('', 'a'): 1 })/*)", "/#Q{}a")]
+    [Arguments("path(jtree(map { true(): 1 })/*)", "/true()")]
+    [Arguments("path(jtree(map { false(): 1 })/*)", "/false()")]
+    [Arguments("path(jtree(map { xs:dayTimeDuration('PT6H'): 1 })/*)", "/child::{xs:dayTimeDuration(\"PT6H\")}")]
+    [Arguments("path(jtree(map { xs:hexBinary('0A'): 1 })/*)", "/child::{xs:hexBinary(\"0A\")}")]
+    // The most specific built-in type of a key is named.
+    [Arguments(
+        "path(jtree(map { xs:dateTimeStamp('2026-01-01T00:00:00Z'): 1 })/*)",
+        "/child::{xs:dateTimeStamp(\"2026-01-01T00:00:00Z\")}"
+    )]
+    // The item axis node has the key one; the options of names and positions have no effect on JNode steps.
+    [Arguments("path(jtree([ 5 ])/item::*)", "/1")]
+    [Arguments(Tree + "path($t/a/b, map { 'lexical': true(), 'indexes': false() })", "/a/b")]
+    // The option origin gives a relative path.
+    [Arguments(Tree + "path($t/a/b/c, map { 'origin': $t/a })", "b/c")]
+    [Arguments(Tree + "path($t/a, map { 'origin': $t })", "a")]
+    public async Task Path_OfAJNode(string query, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    // The origin is no proper ancestor, also when it is of the other kind of node.
+    [Arguments(Tree + "path($t/a/b, map { 'origin': $t/d })", "FOPA0001")]
+    [Arguments(Tree + "path($t/a, map { 'origin': $t/a })", "FOPA0001")]
+    [Arguments(Tree + "path($t, map { 'origin': $t })", "FOPA0001")]
+    [Arguments(Tree + "path($t/a, map { 'origin': jtree($t) })", "FOPA0001")]
+    [Arguments(Tree + "path($t/a, map { 'origin': parse-xml('<a/>') })", "FOPA0001")]
+    [Arguments(Tree + "path(parse-xml('<a/>')/a, map { 'origin': $t })", "FOPA0001")]
+    [Arguments(Tree + "path($t/a, map { 'origin': 1 })", "XPTY0004")]
+    // Anything but a node stays an error.
+    [Arguments("path(1)", "XPTY0004")]
+    [Arguments("path([ 1 ])", "XPTY0004")]
+    [Arguments("path(map { })", "XPTY0004")]
+    [Arguments("1 ! path()", "XPTY0004")]
+    [Arguments("path((jtree(1), jtree(2)))", "XPTY0004")]
+    public async Task Path_OfAJNodeErrors(string query, string expected, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 

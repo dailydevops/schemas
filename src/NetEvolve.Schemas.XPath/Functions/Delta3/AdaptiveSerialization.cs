@@ -167,7 +167,7 @@ internal static class AdaptiveSerialization
     private static string QuotedString(string value, CharacterMap? map) =>
         "\"" + (map is null ? DoubleQuotes(value) : map.Apply(value, DoubleQuotes)) + "\"";
 
-    private static string DoubleQuotes(string text)
+    internal static string DoubleQuotes(string text)
     {
         var output = new StringBuilder(text.Length + 2);
         foreach (var c in text)
