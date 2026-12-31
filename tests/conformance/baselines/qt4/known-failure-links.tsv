@@ -673,9 +673,6 @@ fn-json-doc/fn-json-doc-bom-002	#3454	fn:json-doc ignores the static base URI, s
 fn-json-doc/fn-json-doc-bom-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-004	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-005	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-json-doc/json-doc-044a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
-fn-json-to-xml/fn-json-to-xml-709	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
-fn-json-to-xml/fn-json-to-xml-737	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
 fn-json-to-xml/json-to-xml-015	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-016	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-017	#3485	Validate the XML representation of JSON against its schema.
@@ -991,15 +988,11 @@ fn-outermost/fn-outermost-019	#3494	Return the in-scope namespace nodes of the n
 fn-outermost/fn-outermost-020	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 fn-outermost/fn-outermost-021	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 fn-outermost/fn-outermost-022	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-fn-parse-json/fn-parse-json-065a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
 fn-parse-json/fn-parse-json-101	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-102	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-103	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-104	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-105	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-parse-json/fn-parse-json-714	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
-fn-parse-json/fn-parse-json-737	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
-fn-parse-json/fn-parse-json-925a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
 fn-parse-xml-fragment/parse-xml-fragment-001	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-xml-fragment/parse-xml-fragment-022-st	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-parse-xml-fragment/parse-xml-fragment-501	#3507	Serve the test resources of the QT4 selection to the resolver.

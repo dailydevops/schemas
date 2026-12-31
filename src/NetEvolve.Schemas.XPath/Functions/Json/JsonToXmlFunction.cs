@@ -21,13 +21,14 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// (no schema-aware processing), FOJS0005 for an option value that is not allowed, XPTY0004 for an option of the wrong type. The default
 /// of <c>duplicates</c> is <c>retain</c>. A number keeps its lexical form, and a leading byte order mark is ignored. The result has the
 /// static base URI as its base URI, like the one of <c>fn:parse-xml</c>; the function registry binds it. Limitations: a
-/// character that XML cannot hold becomes U+FFFD, and the fallback function is not used for it; see <see cref="JsonParser"/>.
+/// character that XML 1.0 cannot hold goes to the fallback function (U+FFFD by default) under XPath 3.1; under XPath 4.0 a C0 control character that
+/// the parser permits becomes U+FFFD in the result tree; see <see cref="JsonParser"/>.
 /// </remarks>
 internal sealed class JsonToXmlFunction : NodeFunction
 {
     /// <summary>Initializes a new instance of the <see cref="JsonToXmlFunction"/> class.</summary>
     /// <param name="withOptions"><see langword="true"/> for the two-argument form.</param>
-    /// <param name="v40"><see langword="true"/> for the XPath 4.0 form: the <c>number-parser</c> option, the permitted characters, and an empty option argument.</param>
+    /// <param name="v40"><see langword="true"/> for the XPath 4.0 form: the permitted characters, and an empty option argument.</param>
     /// <param name="staticBaseUri">The static base URI that the result gets as its base URI, <see langword="null"/> for none.</param>
     public JsonToXmlFunction(bool withOptions, bool v40 = false, StaticBase staticBaseUri = default)
         : base(

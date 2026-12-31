@@ -478,7 +478,8 @@ internal sealed class DocumentPool
     /// <param name="fallback"><see langword="true"/> to replace what cannot be decoded and what is no XML character with U+FFFD (XPath 4.0).</param>
     /// <param name="text">The text when the result is <see langword="true"/>.</param>
     /// <param name="error">The error code of the text functions when the result is <see langword="false"/>.</param>
-    /// <returns><see langword="true"/> when the resource is retrieved and decodes into XML characters.</returns>
+    /// <param name="lenient"><see langword="true"/> to keep a character that is no XML character for the caller to handle (<c>fn:json-doc</c> under XPath 3.1).</param>
+    /// <returns><see langword="true"/> when the resource is retrieved and decodes into XML characters, or into characters when <paramref name="lenient"/> is set.</returns>
     /// <exception cref="ArgumentNullException">An argument that is not optional is <see langword="null"/>.</exception>
     internal bool TryGetText(
         IXPathResourceResolver resolver,
@@ -488,7 +489,8 @@ internal sealed class DocumentPool
         string? encoding,
         bool fallback,
         out string text,
-        out XPathErrorCode error
+        out XPathErrorCode error,
+        bool lenient = false
     )
     {
         ArgumentNullException.ThrowIfNull(resolver);
@@ -501,13 +503,17 @@ internal sealed class DocumentPool
         {
             key += "\0fallback";
         }
+        else if (lenient)
+        {
+            key += "\0lenient";
+        }
 
         if (!_texts.TryGetValue(key, out var entry))
         {
             // The bytes are pooled per absolute URI: one request however the encoding is spelled, and one resource for every decoding.
             var content = GetContent(resolver, reference, baseUri, absolute);
             entry = content is { } bytes
-                ? TextDecoding.TryDecode(bytes, encoding, fallback, out var decoded, out var decodeError)
+                ? TextDecoding.TryDecode(bytes, encoding, fallback, out var decoded, out var decodeError, lenient)
                     ? (decoded, default)
                     : (null, decodeError)
                 : (null, DocumentErrors.FOUT1170);

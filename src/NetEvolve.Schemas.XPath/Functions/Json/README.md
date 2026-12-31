@@ -20,13 +20,14 @@ The 4.0 forms are separate registrations with the version mask `V40`; XPath 3.1 
 | all four | an empty option argument counts as the empty map |
 | `fn:parse-json`, `fn:json-doc` | the options `null` (the value of JSON null, at most one item, XPTY0004 otherwise), `number-format` (`double`, `decimal`, `adaptive`, XPTY0004 otherwise), and `retain-order` (type checked; a map keeps the order of its entries anyway) |
 | `fn:parse-json`, `fn:json-doc`, `fn:json-to-xml` | the permitted characters are those of XML 1.1: U+0000, unpaired surrogates, U+FFFE, and U+FFFF go to the `fallback` function (U+FFFD by default), whose atomic result is used as its string value; `escape` keeps only the characters that need it in escaped form (U+0000 to U+001F, U+007F to U+009F, backslash, and the characters that are not permitted), and duplicate keys are compared in that form; `fallback` together with `escape` is FOJS0005; a leading byte order mark is skipped |
-| `fn:json-to-xml` | a `number` element keeps the lexical form of the input (as in XPath 3.1), or the string value of the result of the `number-parser` function |
+| all four | an option that the function does not define is XPTY0004 unless its name is an `xs:QName` in a namespace (the option parameter conventions): `validate` for `fn:parse-json` and `fn:json-doc`, `null` and `number-format` for `fn:json-to-xml`, `number-parser`, and `spec`; `retain-order` is accepted as an option of this implementation |
+| `fn:json-to-xml` | a `number` element keeps the lexical form of the input (as in XPath 3.1) |
 | `fn:xml-to-json` | the option `escape-solidus`, a number keeps its lexical form adjusted to the JSON grammar (no plus sign, no redundant leading zeros, a digit on both sides of the decimal point) |
 
 ## Limitations
 
 - The option `validate` of `fn:json-to-xml` is not supported (FOJS0004).
-- The result tree of `fn:json-to-xml` is XML 1.0: a control character (U+0001 to U+001F except tab, carriage return, and line feed) that the input
-  writes as an escape sequence becomes U+FFFD there, although `fn:parse-json` keeps it. The base URI of the result document is not set.
+- The result tree of `fn:json-to-xml` is XML 1.0: under `V40` a control character (U+0001 to U+001F except tab, carriage return, and line feed) that the
+  input writes as an escape sequence becomes U+FFFD there, although `fn:parse-json` keeps it; under XPath 3.1 it goes to the `fallback` function. The base URI of the result document is not set.
 - The option `liberal` accepts trailing commas, raw control characters, unknown escape sequences, and leading zeros; it does not accept a plus sign.
-- `fn:json-doc` does not look at the media type of the resource, and the permitted characters of its text are those of `fn:unparsed-text`.
+- `fn:json-doc` does not look at the media type of the resource. It leaves the characters of the text to the parser instead of applying the check of `fn:unparsed-text` (a control character outside a string is FOJS0001, and a character that XML does not permit inside a string goes to the `fallback` function), and bytes that are no UTF-8 are FOUT1200.

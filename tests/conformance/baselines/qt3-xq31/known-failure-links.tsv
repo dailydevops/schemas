@@ -4,7 +4,6 @@ app-Walmsley/d1e74610	#3453	The QT3 XQuery runner does not bind a host service o
 app-Walmsley/d1e78807	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807d	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-app-Walmsley/d1e78807g	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 app-spec-examples/fo-test-fn-compare-002	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-compare-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-compare-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -28,8 +27,6 @@ app-spec-examples/fo-test-fn-id-001	#3521	import schema and validate are not imp
 app-spec-examples/fo-test-fn-id-002	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-idref-001	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-idref-002	#3521	import schema and validate are not implemented.
-app-spec-examples/fo-test-fn-json-to-xml-004	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-app-spec-examples/fo-test-fn-parse-json-004	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 app-spec-examples/fo-test-fn-starts-with-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-starts-with-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-starts-with-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
@@ -168,51 +165,24 @@ fn-function-lookup/fn-function-lookup-764	#3453	The QT3 XQuery runner does not b
 fn-function-lookup/fn-function-lookup-766a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-function-lookup/fn-function-lookup-766b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-function-lookup/fn-function-lookup-800	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-json-doc/json-doc-012	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-json-doc/json-doc-021	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-json-doc/json-doc-022	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-json-doc/json-doc-025	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-json-doc/json-doc-027	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-json-doc/json-doc-042	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-json-to-xml/json-to-xml-012	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 fn-json-to-xml/json-to-xml-015	#3458	fn:json-to-xml rejects a byte order mark or sets no base URI.
 fn-json-to-xml/json-to-xml-018	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-json-to-xml/json-to-xml-019	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-json-to-xml/json-to-xml-021	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 fn-json-to-xml/json-to-xml-022	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-json-to-xml/json-to-xml-025	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-json-to-xml/json-to-xml-027	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 fn-json-to-xml/json-to-xml-036	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-json-to-xml/json-to-xml-039	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-json-to-xml/json-to-xml-040	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-json-to-xml/json-to-xml-042	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 fn-json-to-xml/json-to-xml-043	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-json-to-xml/json-to-xml-049	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 fn-load-xquery-module/fn-load-xquery-module-003	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-load-xquery-module/fn-load-xquery-module-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-matches/fn-matches-50	#3534	Sub-tests of the regular expression case fail.
-fn-parse-json/fn-parse-json-053	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-055	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-056	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-058	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-059	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-061	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-062	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-064	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 fn-parse-json/fn-parse-json-101	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-json/fn-parse-json-102	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-json/fn-parse-json-103	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-json/fn-parse-json-104	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-json/fn-parse-json-105	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-parse-json/fn-parse-json-106	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-107	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-108	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-109	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-110	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-919	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-943	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-945	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-parse-json/fn-parse-json-946	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 fn-parse-xml-fragment/parse-xml-fragment-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-xml-fragment/parse-xml-fragment-012	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-xml/parse-xml-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
