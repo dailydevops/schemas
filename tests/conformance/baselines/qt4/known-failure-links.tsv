@@ -29,22 +29,8 @@ app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-format-integer-011	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-integer-012	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-integer-013	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-integer-014	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-integer-015	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-integer-016	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-integer-017	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-integer-021	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-number-005	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-number-006	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-number-008	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-number-009	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-number-010	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-format-number-011	#3355	The formatting functions lack the XPath 4.0 options and arities.
-app-spec-examples/fo-test-fn-has-children-008	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-app-spec-examples/fo-test-fn-has-children-009	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+app-spec-examples/fo-test-fn-has-children-008	#3551	Complete the JNode cases that remain after the data model.
+app-spec-examples/fo-test-fn-has-children-009	#3551	Complete the JNode cases that remain after the data model.
 app-spec-examples/fo-test-fn-hours-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-hours-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
@@ -125,288 +111,288 @@ bin-unpack-integer/EXPath-binary-unpack-integer-001	#3461	Raise the EXPath binar
 bin-unpack-integer/bin-unpack-integer16	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 bin-unpack-unsigned-integer/EXPath-binary-unpack-unsigned-integer-001	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 bin-unpack-unsigned-integer/bin-unpack-unsigned-integer20	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-file-append-binary/EXPath-file-appendBinary2-001	#3360	The EXPath file module functions are not implemented.
-file-append-binary/EXPath-file-appendBinary2-002	#3360	The EXPath file module functions are not implemented.
-file-append-binary/EXPath-file-appendBinary2-003	#3360	The EXPath file module functions are not implemented.
-file-append-binary/EXPath-file-appendBinary2-004	#3360	The EXPath file module functions are not implemented.
-file-append-text-lines/EXPath-file-appendTextLines2-001	#3360	The EXPath file module functions are not implemented.
-file-append-text-lines/EXPath-file-appendTextLines2-002	#3360	The EXPath file module functions are not implemented.
-file-append-text-lines/EXPath-file-appendTextLines2-003	#3360	The EXPath file module functions are not implemented.
-file-append-text-lines/EXPath-file-appendTextLines2-004	#3360	The EXPath file module functions are not implemented.
-file-append-text-lines/EXPath-file-appendTextLines3-001	#3360	The EXPath file module functions are not implemented.
-file-append-text-lines/EXPath-file-appendTextLines3-002	#3360	The EXPath file module functions are not implemented.
-file-append-text-lines/EXPath-file-appendTextLines3-010	#3360	The EXPath file module functions are not implemented.
-file-append-text-lines/EXPath-file-appendTextLines3-011	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText2-001	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText2-002	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText2-003	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText2-004	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText2-005	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText2-006	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText3-001	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText3-002	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText3-003	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText3-004	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText3-005	#3360	The EXPath file module functions are not implemented.
-file-append-text/EXPath-file-appendText3-006	#3360	The EXPath file module functions are not implemented.
-file-append/EXPath-file-append2-001	#3360	The EXPath file module functions are not implemented.
-file-append/EXPath-file-append2-011	#3360	The EXPath file module functions are not implemented.
-file-append/EXPath-file-append2-012	#3360	The EXPath file module functions are not implemented.
-file-append/EXPath-file-append3-001	#3360	The EXPath file module functions are not implemented.
-file-append/EXPath-file-append3-010	#3360	The EXPath file module functions are not implemented.
-file-append/EXPath-file-append3-020	#3360	The EXPath file module functions are not implemented.
-file-base-dir/EXPath-file-baseDir-001	#3360	The EXPath file module functions are not implemented.
-file-children/EXPath-file-children-001	#3360	The EXPath file module functions are not implemented.
-file-children/EXPath-file-children-002	#3360	The EXPath file module functions are not implemented.
-file-children/EXPath-file-children-003	#3360	The EXPath file module functions are not implemented.
-file-children/EXPath-file-children-004	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-001	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-002	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-003	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-004	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-005	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-006	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-007	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-008	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-009	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-010	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-011	#3360	The EXPath file module functions are not implemented.
-file-copy/EXPath-file-copy-012	#3360	The EXPath file module functions are not implemented.
-file-create-dir/EXPath-file-createDir-001	#3360	The EXPath file module functions are not implemented.
-file-create-dir/EXPath-file-createDir-002	#3360	The EXPath file module functions are not implemented.
-file-create-dir/EXPath-file-createDir-003	#3360	The EXPath file module functions are not implemented.
-file-create-dir/EXPath-file-createDir-004	#3360	The EXPath file module functions are not implemented.
-file-create-dir/EXPath-file-createDir-005	#3360	The EXPath file module functions are not implemented.
-file-create-temp-dir/EXPath-file-createTempDir-001	#3360	The EXPath file module functions are not implemented.
-file-create-temp-dir/EXPath-file-createTempDir-002	#3360	The EXPath file module functions are not implemented.
-file-create-temp-dir/EXPath-file-createTempDir-003	#3360	The EXPath file module functions are not implemented.
-file-create-temp-dir/EXPath-file-createTempDir-004	#3360	The EXPath file module functions are not implemented.
-file-create-temp-dir/EXPath-file-createTempDir-005	#3360	The EXPath file module functions are not implemented.
-file-create-temp-dir/EXPath-file-createTempDir-006	#3360	The EXPath file module functions are not implemented.
-file-create-temp-dir/EXPath-file-createTempDir-007	#3360	The EXPath file module functions are not implemented.
-file-create-temp-file/EXPath-file-createTempFile-001	#3360	The EXPath file module functions are not implemented.
-file-create-temp-file/EXPath-file-createTempFile-002	#3360	The EXPath file module functions are not implemented.
-file-create-temp-file/EXPath-file-createTempFile-003	#3360	The EXPath file module functions are not implemented.
-file-create-temp-file/EXPath-file-createTempFile-004	#3360	The EXPath file module functions are not implemented.
-file-current-dir/EXPath-file-currentDir-001	#3360	The EXPath file module functions are not implemented.
-file-delete/EXPath-file-delete-001	#3360	The EXPath file module functions are not implemented.
-file-delete/EXPath-file-delete-002	#3360	The EXPath file module functions are not implemented.
-file-delete/EXPath-file-delete-003	#3360	The EXPath file module functions are not implemented.
-file-delete/EXPath-file-delete-004	#3360	The EXPath file module functions are not implemented.
-file-delete/EXPath-file-delete-005	#3360	The EXPath file module functions are not implemented.
-file-delete/EXPath-file-delete-006	#3360	The EXPath file module functions are not implemented.
-file-delete/EXPath-file-delete-007	#3360	The EXPath file module functions are not implemented.
-file-delete/EXPath-file-delete-008	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-001	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-002	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-003	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-combined-001	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-depth-001	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-depth-002	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-depth-003	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-depth-004	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-err-001	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-err-002	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-filter-001	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-filter-002	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-filter-003	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-filter-004	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-options-001	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-options-002	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-recurse-001	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-recurse-002	#3360	The EXPath file module functions are not implemented.
-file-descendants/EXPath-file-descendants-recurse-003	#3360	The EXPath file module functions are not implemented.
-file-dir-separator/EXPath-file-dirSeparator-001	#3360	The EXPath file module functions are not implemented.
-file-exists/EXPath-file-exists-001	#3360	The EXPath file module functions are not implemented.
-file-exists/EXPath-file-exists-002	#3360	The EXPath file module functions are not implemented.
-file-exists/EXPath-file-exists-003	#3360	The EXPath file module functions are not implemented.
-file-exists/EXPath-file-exists-004	#3360	The EXPath file module functions are not implemented.
-file-exists/EXPath-file-exists-006	#3360	The EXPath file module functions are not implemented.
-file-exists/EXPath-file-exists-009	#3360	The EXPath file module functions are not implemented.
-file-exists/EXPath-file-exists-010	#3360	The EXPath file module functions are not implemented.
-file-exists/EXPath-file-exists-011	#3360	The EXPath file module functions are not implemented.
-file-exists/EXPath-file-exists-012	#3360	The EXPath file module functions are not implemented.
-file-is-absolute/EXPath-file-isAbsolute-001	#3360	The EXPath file module functions are not implemented.
-file-is-absolute/EXPath-file-isAbsolute-002	#3360	The EXPath file module functions are not implemented.
-file-is-dir/EXPath-file-isDir-001	#3360	The EXPath file module functions are not implemented.
-file-is-dir/EXPath-file-isDir-002	#3360	The EXPath file module functions are not implemented.
-file-is-dir/EXPath-file-isDir-003	#3360	The EXPath file module functions are not implemented.
-file-is-dir/EXPath-file-isDir-004	#3360	The EXPath file module functions are not implemented.
-file-is-dir/EXPath-file-isDir-005	#3360	The EXPath file module functions are not implemented.
-file-is-file/EXPath-file-isFile-001	#3360	The EXPath file module functions are not implemented.
-file-is-file/EXPath-file-isFile-002	#3360	The EXPath file module functions are not implemented.
-file-is-file/EXPath-file-isFile-003	#3360	The EXPath file module functions are not implemented.
-file-is-file/EXPath-file-isFile-004	#3360	The EXPath file module functions are not implemented.
-file-is-file/EXPath-file-isFile-005	#3360	The EXPath file module functions are not implemented.
-file-last-modified/EXPath-file-last-modified-001	#3360	The EXPath file module functions are not implemented.
-file-last-modified/EXPath-file-last-modified-002	#3360	The EXPath file module functions are not implemented.
-file-last-modified/EXPath-file-last-modified-003	#3360	The EXPath file module functions are not implemented.
-file-line-separator/EXPath-file-lineSeparator-001	#3360	The EXPath file module functions are not implemented.
-file-line-separator/EXPath-file-lineSeparator-002	#3360	The EXPath file module functions are not implemented.
-file-list-roots/EXPath-file-listRoots-001	#3360	The EXPath file module functions are not implemented.
-file-list-roots/EXPath-file-listRoots-002	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-001	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-002	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-003	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-004	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-005	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-006	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-007	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-008	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-009	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-010	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-011	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-012	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-013	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-014	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-015	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-016	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-017	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-018	#3360	The EXPath file module functions are not implemented.
-file-list/EXPath-file-list-019	#3360	The EXPath file module functions are not implemented.
-file-move/EXPath-file-move-001	#3360	The EXPath file module functions are not implemented.
-file-move/EXPath-file-move-002	#3360	The EXPath file module functions are not implemented.
-file-move/EXPath-file-move-003	#3360	The EXPath file module functions are not implemented.
-file-move/EXPath-file-move-004	#3360	The EXPath file module functions are not implemented.
-file-move/EXPath-file-move-005	#3360	The EXPath file module functions are not implemented.
-file-move/EXPath-file-move-006	#3360	The EXPath file module functions are not implemented.
-file-move/EXPath-file-move-007	#3360	The EXPath file module functions are not implemented.
-file-move/EXPath-file-move-010	#3360	The EXPath file module functions are not implemented.
-file-move/EXPath-file-move-011	#3360	The EXPath file module functions are not implemented.
-file-move/EXPath-file-move-012	#3360	The EXPath file module functions are not implemented.
-file-name/EXPath-file-name1-001	#3360	The EXPath file module functions are not implemented.
-file-name/EXPath-file-name1-002	#3360	The EXPath file module functions are not implemented.
-file-name/EXPath-file-name1-003	#3360	The EXPath file module functions are not implemented.
-file-name/EXPath-file-name1-004	#3360	The EXPath file module functions are not implemented.
-file-name/EXPath-file-name1-005	#3360	The EXPath file module functions are not implemented.
-file-name/EXPath-file-name1-006	#3360	The EXPath file module functions are not implemented.
-file-name/EXPath-file-name1-010	#3360	The EXPath file module functions are not implemented.
-file-parent/EXPath-file-parent-001	#3360	The EXPath file module functions are not implemented.
-file-parent/EXPath-file-parent-002	#3360	The EXPath file module functions are not implemented.
-file-parent/EXPath-file-parent-003	#3360	The EXPath file module functions are not implemented.
-file-parent/EXPath-file-parent-004	#3360	The EXPath file module functions are not implemented.
-file-path-separator/EXPath-file-pathSeparator-001	#3360	The EXPath file module functions are not implemented.
-file-path-to-native/EXPath-file-pathToNative-001	#3360	The EXPath file module functions are not implemented.
-file-path-to-native/EXPath-file-pathToNative-002	#3360	The EXPath file module functions are not implemented.
-file-path-to-native/EXPath-file-pathToNative-003	#3360	The EXPath file module functions are not implemented.
-file-path-to-native/EXPath-file-pathToNative-004	#3360	The EXPath file module functions are not implemented.
-file-path-to-native/EXPath-file-pathToNative-005	#3360	The EXPath file module functions are not implemented.
-file-path-to-native/EXPath-file-pathToNative-006	#3360	The EXPath file module functions are not implemented.
-file-path-to-uri/EXPath-file-pathToUri-001	#3360	The EXPath file module functions are not implemented.
-file-path-to-uri/EXPath-file-pathToUri-002	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary-001	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary-002	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary-003	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary-004	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary2-001	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary2-002	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary2-003	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary3-001	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary3-002	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary3-003	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary3-004	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary3-005	#3360	The EXPath file module functions are not implemented.
-file-read-binary/EXPath-file-readBinary3-006	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-read-text-lines-fallback-001	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-read-text-lines-fallback-002	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-read-text-lines-fallback-003	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-001	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-002	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-003	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-004	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-005	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-006	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-007	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-008	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-009	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-010	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-011	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-012	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-013	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-014	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-015	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-016	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-017	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-018	#3360	The EXPath file module functions are not implemented.
-file-read-text-lines/EXPath-file-readTextLines1-019	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-read-fallback-001	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-read-fallback-002	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-read-fallback-003	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText1-001	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText1-002	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText1-003	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText1-004	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText1-005	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText1-006	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText1-007	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText1-008	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText1-009	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText1-010	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText2-001	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText2-002	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText2-003	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText2-004	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText2-005	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText2-006	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText2-007	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText2-008	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText2-009	#3360	The EXPath file module functions are not implemented.
-file-read-text/EXPath-file-readText2-010	#3360	The EXPath file module functions are not implemented.
-file-resolve-path/EXPath-file-resolvePath-001	#3360	The EXPath file module functions are not implemented.
-file-resolve-path/EXPath-file-resolvePath-002	#3360	The EXPath file module functions are not implemented.
-file-resolve-path/EXPath-file-resolvePath-010	#3360	The EXPath file module functions are not implemented.
-file-resolve-path/EXPath-file-resolvePath-011	#3360	The EXPath file module functions are not implemented.
-file-resolve-path/EXPath-file-resolvePath-012	#3360	The EXPath file module functions are not implemented.
-file-resolve-path/EXPath-file-resolvePath-013	#3360	The EXPath file module functions are not implemented.
-file-resolve-path/EXPath-file-resolvePath-014	#3360	The EXPath file module functions are not implemented.
-file-size/EXPath-file-size-001	#3360	The EXPath file module functions are not implemented.
-file-size/EXPath-file-size-002	#3360	The EXPath file module functions are not implemented.
-file-size/EXPath-file-size-003	#3360	The EXPath file module functions are not implemented.
-file-size/EXPath-file-size-004	#3360	The EXPath file module functions are not implemented.
-file-size/EXPath-file-size-005	#3360	The EXPath file module functions are not implemented.
-file-size/EXPath-file-size-006	#3360	The EXPath file module functions are not implemented.
-file-size/EXPath-file-size-007	#3360	The EXPath file module functions are not implemented.
-file-temp-dir/EXPath-file-tempDir-001	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary2-001	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary2-002	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary2-003	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary2-004	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary3-001	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary3-002	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary3-003	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary3-004	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary3-005	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary3-006	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary3-010	#3360	The EXPath file module functions are not implemented.
-file-write-binary/EXPath-file-writeBinary3-011	#3360	The EXPath file module functions are not implemented.
-file-write-text-lines/EXPath-file-writeTextLines2-001	#3360	The EXPath file module functions are not implemented.
-file-write-text-lines/EXPath-file-writeTextLines2-002	#3360	The EXPath file module functions are not implemented.
-file-write-text-lines/EXPath-file-writeTextLines2-003	#3360	The EXPath file module functions are not implemented.
-file-write-text-lines/EXPath-file-writeTextLines2-004	#3360	The EXPath file module functions are not implemented.
-file-write-text-lines/EXPath-file-writeTextLines2-005	#3360	The EXPath file module functions are not implemented.
-file-write-text-lines/EXPath-file-writeTextLines3-001	#3360	The EXPath file module functions are not implemented.
-file-write-text-lines/EXPath-file-writeTextLines3-002	#3360	The EXPath file module functions are not implemented.
-file-write-text-lines/EXPath-file-writeTextLines3-003	#3360	The EXPath file module functions are not implemented.
-file-write-text-lines/EXPath-file-writeTextLines3-010	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText2-001	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText2-002	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText2-003	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText2-004	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText2-005	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText2-006	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText3-001	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText3-002	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText3-003	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText3-004	#3360	The EXPath file module functions are not implemented.
-file-write-text/EXPath-file-writeText3-005	#3360	The EXPath file module functions are not implemented.
-file-write/EXPath-file-write2-001	#3360	The EXPath file module functions are not implemented.
-file-write/EXPath-file-write2-002	#3360	The EXPath file module functions are not implemented.
-file-write/EXPath-file-write2-003	#3360	The EXPath file module functions are not implemented.
-file-write/EXPath-file-write2-004	#3360	The EXPath file module functions are not implemented.
-file-write/EXPath-file-write2-005	#3360	The EXPath file module functions are not implemented.
-file-write/EXPath-file-write2-012	#3360	The EXPath file module functions are not implemented.
-file-write/EXPath-file-write3-001	#3360	The EXPath file module functions are not implemented.
-file-write/EXPath-file-write3-010	#3360	The EXPath file module functions are not implemented.
+file-append-binary/EXPath-file-appendBinary2-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-binary/EXPath-file-appendBinary2-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-binary/EXPath-file-appendBinary2-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-binary/EXPath-file-appendBinary2-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text-lines/EXPath-file-appendTextLines2-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text-lines/EXPath-file-appendTextLines2-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text-lines/EXPath-file-appendTextLines2-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text-lines/EXPath-file-appendTextLines2-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text-lines/EXPath-file-appendTextLines3-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text-lines/EXPath-file-appendTextLines3-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text-lines/EXPath-file-appendTextLines3-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text-lines/EXPath-file-appendTextLines3-011	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText2-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText2-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText2-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText2-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText2-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText2-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText3-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText3-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText3-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText3-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText3-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append-text/EXPath-file-appendText3-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-append/EXPath-file-append2-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-append/EXPath-file-append2-011	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-append/EXPath-file-append2-012	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-append/EXPath-file-append3-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-append/EXPath-file-append3-010	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-append/EXPath-file-append3-020	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-base-dir/EXPath-file-baseDir-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-children/EXPath-file-children-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-children/EXPath-file-children-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-children/EXPath-file-children-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-children/EXPath-file-children-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-copy/EXPath-file-copy-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-003	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-004	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-005	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-006	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-007	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-008	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-009	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-010	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-011	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-copy/EXPath-file-copy-012	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-dir/EXPath-file-createDir-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-create-dir/EXPath-file-createDir-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-create-dir/EXPath-file-createDir-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-create-dir/EXPath-file-createDir-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-create-dir/EXPath-file-createDir-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-create-temp-dir/EXPath-file-createTempDir-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-temp-dir/EXPath-file-createTempDir-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-temp-dir/EXPath-file-createTempDir-003	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-temp-dir/EXPath-file-createTempDir-004	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-temp-dir/EXPath-file-createTempDir-005	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-temp-dir/EXPath-file-createTempDir-006	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-temp-dir/EXPath-file-createTempDir-007	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-temp-file/EXPath-file-createTempFile-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-temp-file/EXPath-file-createTempFile-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-temp-file/EXPath-file-createTempFile-003	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-create-temp-file/EXPath-file-createTempFile-004	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-current-dir/EXPath-file-currentDir-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-delete/EXPath-file-delete-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-delete/EXPath-file-delete-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-delete/EXPath-file-delete-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-delete/EXPath-file-delete-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-delete/EXPath-file-delete-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-delete/EXPath-file-delete-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-delete/EXPath-file-delete-007	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-delete/EXPath-file-delete-008	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-descendants/EXPath-file-descendants-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-003	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-combined-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-depth-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-depth-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-depth-003	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-depth-004	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-err-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-err-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-filter-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-filter-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-filter-003	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-filter-004	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-options-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-options-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-recurse-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-recurse-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-descendants/EXPath-file-descendants-recurse-003	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-dir-separator/EXPath-file-dirSeparator-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-exists/EXPath-file-exists-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-exists/EXPath-file-exists-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-exists/EXPath-file-exists-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-exists/EXPath-file-exists-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-exists/EXPath-file-exists-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-exists/EXPath-file-exists-009	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-exists/EXPath-file-exists-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-exists/EXPath-file-exists-011	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-exists/EXPath-file-exists-012	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-absolute/EXPath-file-isAbsolute-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-absolute/EXPath-file-isAbsolute-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-dir/EXPath-file-isDir-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-dir/EXPath-file-isDir-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-dir/EXPath-file-isDir-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-dir/EXPath-file-isDir-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-dir/EXPath-file-isDir-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-file/EXPath-file-isFile-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-file/EXPath-file-isFile-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-file/EXPath-file-isFile-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-file/EXPath-file-isFile-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-is-file/EXPath-file-isFile-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-last-modified/EXPath-file-last-modified-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-last-modified/EXPath-file-last-modified-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-last-modified/EXPath-file-last-modified-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-line-separator/EXPath-file-lineSeparator-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-line-separator/EXPath-file-lineSeparator-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list-roots/EXPath-file-listRoots-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-list-roots/EXPath-file-listRoots-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-list/EXPath-file-list-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-007	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-008	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-009	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-011	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-012	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-013	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-014	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-015	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-016	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-017	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-018	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-list/EXPath-file-list-019	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-move/EXPath-file-move-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-move/EXPath-file-move-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-move/EXPath-file-move-003	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-move/EXPath-file-move-004	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-move/EXPath-file-move-005	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-move/EXPath-file-move-006	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-move/EXPath-file-move-007	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-move/EXPath-file-move-010	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-move/EXPath-file-move-011	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-move/EXPath-file-move-012	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-name/EXPath-file-name1-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-name/EXPath-file-name1-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-name/EXPath-file-name1-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-name/EXPath-file-name1-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-name/EXPath-file-name1-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-name/EXPath-file-name1-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-name/EXPath-file-name1-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-parent/EXPath-file-parent-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-parent/EXPath-file-parent-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-parent/EXPath-file-parent-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-parent/EXPath-file-parent-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-path-separator/EXPath-file-pathSeparator-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-path-to-native/EXPath-file-pathToNative-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-path-to-native/EXPath-file-pathToNative-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-path-to-native/EXPath-file-pathToNative-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-path-to-native/EXPath-file-pathToNative-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-path-to-native/EXPath-file-pathToNative-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-path-to-native/EXPath-file-pathToNative-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-path-to-uri/EXPath-file-pathToUri-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-path-to-uri/EXPath-file-pathToUri-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary2-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary2-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary2-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary3-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary3-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary3-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary3-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary3-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-binary/EXPath-file-readBinary3-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-read-text-lines-fallback-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-read-text-lines-fallback-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-read-text-lines-fallback-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-007	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-008	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-009	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-011	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-012	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-013	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-014	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-015	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-016	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-017	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-018	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text-lines/EXPath-file-readTextLines1-019	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-read-fallback-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-read-fallback-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-read-fallback-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText1-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText1-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText1-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText1-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText1-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText1-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText1-007	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText1-008	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText1-009	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText1-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText2-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText2-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText2-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText2-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText2-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText2-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText2-007	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText2-008	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText2-009	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-read-text/EXPath-file-readText2-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-resolve-path/EXPath-file-resolvePath-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-resolve-path/EXPath-file-resolvePath-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-resolve-path/EXPath-file-resolvePath-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-resolve-path/EXPath-file-resolvePath-011	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-resolve-path/EXPath-file-resolvePath-012	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-resolve-path/EXPath-file-resolvePath-013	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-resolve-path/EXPath-file-resolvePath-014	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-size/EXPath-file-size-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-size/EXPath-file-size-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-size/EXPath-file-size-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-size/EXPath-file-size-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-size/EXPath-file-size-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-size/EXPath-file-size-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-size/EXPath-file-size-007	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-temp-dir/EXPath-file-tempDir-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-write-binary/EXPath-file-writeBinary2-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary2-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary2-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary2-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary3-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary3-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary3-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary3-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary3-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary3-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary3-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-binary/EXPath-file-writeBinary3-011	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text-lines/EXPath-file-writeTextLines2-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text-lines/EXPath-file-writeTextLines2-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text-lines/EXPath-file-writeTextLines2-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text-lines/EXPath-file-writeTextLines2-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text-lines/EXPath-file-writeTextLines2-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text-lines/EXPath-file-writeTextLines3-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text-lines/EXPath-file-writeTextLines3-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text-lines/EXPath-file-writeTextLines3-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text-lines/EXPath-file-writeTextLines3-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText2-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText2-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText2-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText2-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText2-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText2-006	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText3-001	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText3-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText3-003	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText3-004	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write-text/EXPath-file-writeText3-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-write/EXPath-file-write2-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-write/EXPath-file-write2-002	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-write/EXPath-file-write2-003	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-write/EXPath-file-write2-004	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-write/EXPath-file-write2-005	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-write/EXPath-file-write2-012	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-write/EXPath-file-write3-001	#3549	Implement the EXPath file module functions that are registered but always denied.
+file-write/EXPath-file-write3-010	#3549	Implement the EXPath file module functions that are registered but always denied.
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
@@ -881,74 +867,13 @@ fn-filter/fn-filter-007	#3509	Run the staticTyping cases of the QT4 selection wi
 fn-filter/fn-filter-016	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-filter/fn-filter-019	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-filter/fn-filter-022	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-filter/fn-filter-406	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 fn-fold-left/fold-left-022	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-left/fold-left-023	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-023	#3536	The case exceeds an engine limit that is intentional.
 fn-for-each-pair/fn-for-each-pair-032	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-format-date/format-date-011	#3541	Apply the week-in-month and era components of the picture string of fn:format-date and fn:format-dateTime.
-fn-format-date/format-date-049	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-date/format-date-050	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-date/format-date-051	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-date/format-date-en142	#3541	Apply the week-in-month and era components of the picture string of fn:format-date and fn:format-dateTime.
-fn-format-date/format-date-inpt-er4a	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-dateTime/format-dateTime-019	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-dateTime/format-dateTime-en141a	#3541	Apply the week-in-month and era components of the picture string of fn:format-date and fn:format-dateTime.
-fn-format-dateTime/format-dateTime-inpt-er4a	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-077	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-001	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-002	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-003	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-004	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-005	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-006	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-007	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-008	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-009	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-010	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-011	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-012	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-013	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-016	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-integer/format-integer-40-017	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/fn-format-number-limits-007	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-40-87	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-40-88	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-500	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-501	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-502	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-503	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-504	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-505	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-506	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-507	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-508	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-509	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-510	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-550	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-551	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-552	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-554	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-556	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-557	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-558	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-559	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-560	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-561	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-562	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-563	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-564	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-570	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-571	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-number/numberformat-572	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-time/format-time-030	#3535	The time zone names of the [ZN] picture are not implemented.
-fn-format-time/format-time-031	#3355	The formatting functions lack the XPath 4.0 options and arities.
-fn-format-time/format-time-032	#3535	The time zone names of the [ZN] picture are not implemented.
-fn-format-time/format-time-033	#3535	The time zone names of the [ZN] picture are not implemented.
-fn-format-time/format-time-034	#3535	The time zone names of the [ZN] picture are not implemented.
-fn-format-time/format-time-035	#3535	The time zone names of the [ZN] picture are not implemented.
-fn-format-time/format-time-inpt-er4a	#3355	The formatting functions lack the XPath 4.0 options and arities.
+fn-format-integer/format-integer-077	#2584	Collation and CLDR data beyond the supported parameters are not available.
+fn-format-number/fn-format-number-limits-007	#3552	Format-number for values at the limits of double precision.
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -970,17 +895,17 @@ fn-function-name/fn-function-name-032	#3480	Return the name of the function in f
 fn-function-name/fn-function-name-034	#3480	Return the name of the function in fn:function-name for a partial application.
 fn-function-name/fn-function-name-035	#3480	Return the name of the function in fn:function-name for a partial application.
 fn-function-name/fn-function-name-037	#3480	Return the name of the function in fn:function-name for a partial application.
-fn-generate-id/generate-id-025	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-generate-id/generate-id-026	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-generate-id/generate-id-027	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-generate-id/generate-id-028	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-generate-id/generate-id-029	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-generate-id/generate-id-030	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-generate-id/generate-id-031	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-generate-id/generate-id-032	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-generate-id/generate-id-033	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-generate-id/generate-id-034	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-generate-id/generate-id-035	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+fn-generate-id/generate-id-025	#3551	Complete the JNode cases that remain after the data model.
+fn-generate-id/generate-id-026	#3551	Complete the JNode cases that remain after the data model.
+fn-generate-id/generate-id-027	#3551	Complete the JNode cases that remain after the data model.
+fn-generate-id/generate-id-028	#3551	Complete the JNode cases that remain after the data model.
+fn-generate-id/generate-id-029	#3551	Complete the JNode cases that remain after the data model.
+fn-generate-id/generate-id-030	#3551	Complete the JNode cases that remain after the data model.
+fn-generate-id/generate-id-031	#3551	Complete the JNode cases that remain after the data model.
+fn-generate-id/generate-id-032	#3551	Complete the JNode cases that remain after the data model.
+fn-generate-id/generate-id-033	#3551	Complete the JNode cases that remain after the data model.
+fn-generate-id/generate-id-034	#3551	Complete the JNode cases that remain after the data model.
+fn-generate-id/generate-id-035	#3551	Complete the JNode cases that remain after the data model.
 fn-graphemes/graphemes-009	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-010	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-graphemes/graphemes-057	#3470	Accept the control characters that XPath 4.0 allows in strings.
@@ -1082,14 +1007,14 @@ fn-graphemes/graphemes-969	#3470	Accept the control characters that XPath 4.0 al
 fn-graphemes/graphemes-970	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-has-children/fn-has-children-012	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-has-children/fn-has-children-013	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-has-children/fn-has-children-040	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-has-children/fn-has-children-041	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-has-children/fn-has-children-042	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-has-children/fn-has-children-043	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-has-children/fn-has-children-044	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-has-children/fn-has-children-045	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-has-children/fn-has-children-046	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-fn-has-children/fn-has-children-047	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+fn-has-children/fn-has-children-040	#3551	Complete the JNode cases that remain after the data model.
+fn-has-children/fn-has-children-041	#3551	Complete the JNode cases that remain after the data model.
+fn-has-children/fn-has-children-042	#3551	Complete the JNode cases that remain after the data model.
+fn-has-children/fn-has-children-043	#3551	Complete the JNode cases that remain after the data model.
+fn-has-children/fn-has-children-044	#3551	Complete the JNode cases that remain after the data model.
+fn-has-children/fn-has-children-045	#3551	Complete the JNode cases that remain after the data model.
+fn-has-children/fn-has-children-046	#3551	Complete the JNode cases that remain after the data model.
+fn-has-children/fn-has-children-047	#3551	Complete the JNode cases that remain after the data model.
 fn-highest/highest-001	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-highest/highest-002	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-highest/highest-005	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -1147,7 +1072,7 @@ fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON aga
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-039	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-040	#3539	Decide how the QT4 runner compares white space in assert-xml results.
-fn-json-to-xml/json-to-xml-041	#3458	fn:json-to-xml returns a result without the static base URI.
+fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-json-to-xml/json-to-xml-043	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-error-027	#3470	Accept the control characters that XPath 4.0 allows in strings.
 fn-json-to-xml/json-to-xml-error-027a	#3470	Accept the control characters that XPath 4.0 allows in strings.
@@ -1848,7 +1773,7 @@ fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3507	Se
 fn-system-properties/fn-system-properties-supports-dtd-validation	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dynamic-xquery	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-supports-file-library	#3360	The EXPath file module functions are not implemented.
+fn-system-properties/fn-system-properties-supports-file-library	#3550	Give the QT4 runner a file access policy for the expath-file cases.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-xinclude	#3510	Report the supported capabilities in fn:system-properties.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
@@ -1951,7 +1876,7 @@ fn-update/fn-update-map-032	#3454	fn:json-doc ignores the static base URI, so a 
 fn-update/fn-update-map-033	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-update/fn-update-map-034	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-update/fn-update-map-035	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-update/fn-update-mixed-009	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
 fn-update/fn-update-mixed-010	#3342	fn:element-to-map and fn:element-to-map-plan are not implemented.
 fn-update/fn-update-mixed-011	#3342	fn:element-to-map and fn:element-to-map-plan are not implemented.
 fn-year-from-date/fn-year-from-date-20	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
@@ -2034,7 +1959,6 @@ misc-BuiltInKeywords/Keywords-fn-error-1	#3500	Label the maps that built-in func
 misc-BuiltInKeywords/Keywords-fn-expanded-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-format-number-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-function-annotations-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-function-lookup-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-hash-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -2205,12 +2129,9 @@ op-to/RangeExpr-410g	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410i	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410j	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410k	#3536	The case exceeds an engine limit that is intentional.
-prod-ArrayType/ArrayType-090	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-ArrayType/ArrayType-098	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-ArrayType/ArrayType-100	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ArrowExpr/ArrowExpr-428	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-ArrowExpr/ArrowPostfix-010a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-prod-AxisStep.J/JAxes-902	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.ancestor-or-self/ancestorself-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep.ancestor/ancestor-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep.following-or-self/following-or-self-1	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
@@ -2245,7 +2166,6 @@ prod-AxisStep/Axes122	#3494	Return the in-scope namespace nodes of the namespace
 prod-AxisStep/K2-Axes-50a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep/K2-Axes-53a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep/statictypingaxis-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-ButWithExpr/butWith-004	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-ButWithExpr/butWith-008	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-ButWithExpr/butWith-907	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-CastExpr.composite/cast-array-001	#3469	Cast and castable as array, map, and record target types.
@@ -2254,7 +2174,7 @@ prod-CastExpr.composite/cast-array-003	#3469	Cast and castable as array, map, an
 prod-CastExpr.composite/cast-array-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-007	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-008	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-array-012	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+prod-CastExpr.composite/cast-array-012	#3551	Complete the JNode cases that remain after the data model.
 prod-CastExpr.composite/cast-array-014	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-016	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-017	#3469	Cast and castable as array, map, and record target types.
@@ -2270,7 +2190,7 @@ prod-CastExpr.composite/cast-map-002	#3469	Cast and castable as array, map, and 
 prod-CastExpr.composite/cast-map-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-007	#3469	Cast and castable as array, map, and record target types.
-prod-CastExpr.composite/cast-map-008	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+prod-CastExpr.composite/cast-map-008	#3551	Complete the JNode cases that remain after the data model.
 prod-CastExpr.composite/cast-map-901	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-904	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-map-905	#3469	Cast and castable as array, map, and record target types.
@@ -2299,7 +2219,7 @@ prod-CastableExpr.composite/castable-array-003	#3469	Cast and castable as array,
 prod-CastableExpr.composite/castable-array-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-007	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-008	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-array-012	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+prod-CastableExpr.composite/castable-array-012	#3551	Complete the JNode cases that remain after the data model.
 prod-CastableExpr.composite/castable-array-014	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-016	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-array-017	#3469	Cast and castable as array, map, and record target types.
@@ -2310,7 +2230,7 @@ prod-CastableExpr.composite/castable-map-002	#3469	Cast and castable as array, m
 prod-CastableExpr.composite/castable-map-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-map-004	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-map-007	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr.composite/castable-map-008	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+prod-CastableExpr.composite/castable-map-008	#3551	Complete the JNode cases that remain after the data model.
 prod-CastableExpr.composite/castable-record-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-record-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr/CastableAs666a	#3469	Cast and castable as array, map, and record target types.
@@ -2350,11 +2270,7 @@ prod-CastableExpr/cbcl-castable-gYearMonth-004a	#3518	Accept year zero in xs:gYe
 prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-109	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-ChoiceItemType/choice-type-157	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-ChoiceItemType/choice-type-158	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CoerceExpr/coerce-003	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CoerceExpr/coerce-017	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CompAttrConstructor/K2-ComputeConAttr-54	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompAttrConstructor/K2-ComputeConAttr-55	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompDocConstructor/Constr-compdoc-jnode-1	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
@@ -2372,10 +2288,6 @@ prod-CompElemConstructor/K2-ComputeConElem-31	#3477	Apply the XPath 4.0 rules fo
 prod-CompNamespaceConstructor/nscons-042	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompPIConstructor/Constr-comppi-compname-20a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default element namespace.
-prod-DynamicFunctionCall/DynamicFunctionCall-080	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-082	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-083	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-087	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-126	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-127	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-130	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -2390,10 +2302,7 @@ prod-DynamicFunctionCall/DynamicFunctionCall-145	#3468	Apply the XPath 4.0 coerc
 prod-DynamicFunctionCall/DynamicFunctionCall-146	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-147	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-149	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-150	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-DynamicFunctionCall/DynamicFunctionCall-151	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-DynamicFunctionCall/DynamicFunctionCall-152	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-DynamicFunctionCall/DynamicFunctionCall-154	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+prod-DynamicFunctionCall/DynamicFunctionCall-152	#3551	Complete the JNode cases that remain after the data model.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-009	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-009a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-010	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -2495,7 +2404,6 @@ prod-LetClause/let-arr-020	#3478	Apply the static and type rules of let destruct
 prod-LetClause/let-arr-021	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-LetClause/let-map-016	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-LetClause/let-map-020	#3478	Apply the static and type rules of let destructuring and keyword variable names.
-prod-LetClause/letexprwith-30	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-LetClause/xquery30keywords	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
@@ -2525,37 +2433,27 @@ prod-MapConstructor/MapConstructor-503	#3489	Apply the XPath 4.0 map constructor
 prod-MapConstructor/MapConstructor-504	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-505	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-506	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-510	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-MapConstructor/MapConstructor-511	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-MapConstructor/MapConstructor-512	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+prod-MapConstructor/MapConstructor-510	#3551	Complete the JNode cases that remain after the data model.
+prod-MapConstructor/MapConstructor-511	#3551	Complete the JNode cases that remain after the data model.
+prod-MapConstructor/MapConstructor-512	#3551	Complete the JNode cases that remain after the data model.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-MapType/MapType-059a	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
 prod-MapType/MapType-060a	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
 prod-MapType/MapType-063a	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
 prod-MapType/MapType-064a	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
 prod-MapType/MapType-065a	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
-prod-MapType/MapType-080	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-MapType/MapType-086	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-MapType/MapType-088	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-MapType/MapType-090	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-MethodCall/method-902	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-910	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-920	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-NamedFunctionRef/named-function-ref-reserved-function-names-005a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
-prod-PathExpr.J/PathExpr-J-007	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-012	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-013	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-112	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-113	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-150	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-152	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-153	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-154	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-307	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-460	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
-prod-PathExpr.J/PathExpr-J-469	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
+prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
+prod-PathExpr.J/PathExpr-J-012	#3551	Complete the JNode cases that remain after the data model.
+prod-PathExpr.J/PathExpr-J-013	#3551	Complete the JNode cases that remain after the data model.
+prod-PathExpr.J/PathExpr-J-112	#3551	Complete the JNode cases that remain after the data model.
+prod-PathExpr.J/PathExpr-J-113	#3551	Complete the JNode cases that remain after the data model.
+prod-PathExpr.J/PathExpr-J-307	#3551	Complete the JNode cases that remain after the data model.
 prod-Predicate/predicate-530	#3486	Do not raise dynamic errors in operands that the result does not need.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -2576,7 +2474,6 @@ prod-SequenceType/built-in-record-type-102	#3487	Provide an XQuery module provid
 prod-SequenceType/built-in-record-type-103	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-104	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-106	#3500	Label the maps that built-in functions return with their built-in record type.
-prod-StepExpr/K2-Steps-40	#3011	The JNode data model is not implemented, so selections over maps and arrays as nodes fail.
 prod-TreatExpr/treat-as-32	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 prod-UnaryLookup/UnaryLookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-UnaryLookup/UnaryLookup-019a	#3488	Accept decimal keys with an integer value in the lookup operator.
