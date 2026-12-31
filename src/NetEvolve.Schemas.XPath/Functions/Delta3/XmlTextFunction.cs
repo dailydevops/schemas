@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -40,9 +41,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// asked. <c>xinclude</c> needs <c>trust-external</c> alone; the resolver decides about every target.
 /// </para>
 /// <para>
-/// Limitations: whitespace that a DTD marks as ignorable is not removed under <c>strip-space="none"</c>. <c>retain-location</c> is
-/// accepted and ignored, because the tree keeps no location. With <c>dtd-validation</c> the content is parsed a second time by the
-/// DTD validator, which requests the external subset a second time; both requests count against the limit of external resources.
+/// Under <c>dtd-validation</c> the whitespace that the DTD marks as ignorable is removed, whatever <c>strip-space</c> says.
+/// Limitations: <c>retain-location</c> is accepted and ignored, because the tree keeps no location. With <c>dtd-validation</c> the
+/// content is parsed up to three times (the load, the DTD validator, and the reader of the declarations), each of which requests the
+/// external subset; every request counts against the limit of external resources.
 /// </para>
 /// </remarks>
 internal abstract class XmlTextFunction : Delta3Function
@@ -288,6 +290,12 @@ internal abstract class XmlTextFunction : Delta3Function
         if (loadOptions.DtdValidation)
         {
             ValidateAgainstDtd(context, entities, octets, text, binary, baseUri);
+
+            // Whitespace that the DTD marks as ignorable goes, whatever strip-space says (all strips it later anyway).
+            if (loadOptions.StripSpace != XPathSpaceStripping.All)
+            {
+                tree = StripIgnorable(entities, readerOptions, tree, octets, text, binary, baseUri);
+            }
         }
 
         return loadOptions.XInclude ? Include(context, pool, resolver, tree, loadOptions, baseUri) : tree;
@@ -345,6 +353,32 @@ internal abstract class XmlTextFunction : Delta3Function
         {
             throw XPathErrors.Exception(XPathErrorCodes.FODC0007);
         }
+    }
+
+    // The declarations are read through the same gate as the parser and the validator, so this counts one more request.
+    private static XmlDocumentTree StripIgnorable(
+        ExternalAccessGate gate,
+        XmlReaderOptions readerOptions,
+        XmlDocumentTree tree,
+        ReadOnlyMemory<byte> octets,
+        string? text,
+        bool binary,
+        string? baseUri
+    )
+    {
+        var options = XmlDocumentLoader.WithSystemId(readerOptions, UriReference.AbsoluteOrNull(baseUri));
+        var declarations = binary
+            ? DoctypeProbe.ReadDeclarations(octets.Span, options)
+            : DoctypeProbe.ReadDeclarations(text.AsMemory(), options);
+        if (gate.Refused)
+        {
+            throw Refusal();
+        }
+
+        // Without the declarations (the limit is reached) the ignorable whitespace cannot be told.
+        return gate.LimitReached || declarations is null
+            ? throw XPathErrors.Exception(XPathErrorCodes.FODC0002)
+            : DocumentWhitespace.StripIgnorable(tree, declarations);
     }
 
     // xinclude: the targets go through the resolver under trust-external alone; a failed include is an error of the retrieval.

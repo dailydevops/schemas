@@ -46,6 +46,19 @@ internal sealed class DoctypeProbe : IXmlDoctypeDeclarationsSink
         return probe.Declarations;
     }
 
+    /// <summary>Reads a document of characters and reports the declarations of its document type declaration.</summary>
+    /// <param name="content">The document.</param>
+    /// <param name="options">The reader options; DTD processing has to be on.</param>
+    /// <returns>The declarations, <see langword="null"/> when the document has no document type declaration.</returns>
+    internal static IDtdDeclarations? ReadDeclarations(ReadOnlyMemory<char> content, XmlReaderOptions options)
+    {
+        using var reader = XmlPipelineReader.CreateFromMemory(content, options);
+        var probe = new DoctypeProbe();
+        var sink = probe;
+        _ = reader.Pump(ref sink);
+        return probe.Declarations;
+    }
+
     /// <summary>Reads a document of characters and reports its document type declaration.</summary>
     /// <param name="content">The document.</param>
     /// <param name="options">The reader options; DTD processing has to be on.</param>

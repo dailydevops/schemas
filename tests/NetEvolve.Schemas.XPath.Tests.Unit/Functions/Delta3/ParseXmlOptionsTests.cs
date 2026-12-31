@@ -541,6 +541,37 @@ public class ParseXmlOptionsTests
         await Assert.That(text).IsEqualTo("caf\u00E9");
     }
 
+    [Test]
+    [Arguments("$v", "{ 'dtd-validation': true() }", 1)]
+    [Arguments("$v", "{ 'dtd-validation': true(), 'strip-space': 'none' }", 1)]
+    [Arguments("xs:hexBinary($v)", "{ 'dtd-validation': true() }", 1)]
+    [Arguments("$v", "{ 'dtd-validation': false() }", 3)]
+    public async Task DtdValidation_DropsTheIgnorableWhitespace(
+        string value,
+        string options,
+        int children,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var context = new XPathEvaluationContext();
+        const string document = "<!DOCTYPE a [<!ELEMENT a (b)><!ELEMENT b (#PCDATA)>]><a> <b> </b> </a>";
+        var binary = value != "$v";
+        context.Variables.Set(
+            new XPathQName(string.Empty, "v"),
+            Delta3Harness.Str(binary ? Convert.ToHexString(Encoding.UTF8.GetBytes(document)) : document)
+        );
+
+        var result = Evaluate($"parse-xml({value}, {options}) ! (count(a/node()), string-length(a/b))", context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        _ = result.Value[0].TryGetInteger(out var count);
+        await Assert.That(count).IsEqualTo(children);
+        _ = result.Value[1].TryGetInteger(out var length);
+        await Assert.That(length).IsEqualTo(1);
+    }
+
     private const string XIncludeDocument =
         "<a xmlns:xi='http://www.w3.org/2001/XInclude'><xi:include href='inc.xml'/></a>";
 
