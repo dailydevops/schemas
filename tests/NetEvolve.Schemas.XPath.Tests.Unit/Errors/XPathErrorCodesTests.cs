@@ -117,6 +117,8 @@ public class XPathErrorCodesTests
         "FORG0012",
         "FOPA0001",
         "FOUR0001",
+        "FOUP0003",
+        "FOUP0004",
     ];
 
     public static IEnumerable<string> AllCodes() =>

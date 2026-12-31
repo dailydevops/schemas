@@ -20,14 +20,6 @@ misc-Namespaces/namespaces-124
 misc-Namespaces/namespaces-125
 misc-Namespaces/namespaces-127
 misc-Namespaces/namespaces-147
-misc-Namespaces/namespaces-150
-misc-Namespaces/namespaces-151
-misc-Namespaces/namespaces-152
-misc-Namespaces/namespaces-153
-misc-Namespaces/namespaces-154
-misc-Namespaces/namespaces-155
-misc-Namespaces/namespaces-156
-misc-Namespaces/namespaces-157
 misc-Namespaces/namespaces-165
 misc-Namespaces/namespaces-193
 misc-Namespaces/namespaces-194

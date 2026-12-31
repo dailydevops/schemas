@@ -247,6 +247,12 @@ internal static class XPathErrorCodes
         "A string that is marked as escaped has an invalid escape sequence."
     );
 
+    internal static readonly XPathErrorCode FOUP0003 = Define(
+        "FOUP0003",
+        "A selected node cannot be reached from the origin node of the update."
+    );
+    internal static readonly XPathErrorCode FOUP0004 = Define("FOUP0004", "The update is not valid.");
+
     internal static readonly XPathErrorCode FOAP0001 = Define(
         "FOAP0001",
         "The number of arguments does not match the arity of the function."

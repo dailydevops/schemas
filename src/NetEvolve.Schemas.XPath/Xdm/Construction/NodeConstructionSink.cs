@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
@@ -125,6 +127,48 @@ internal sealed class NodeConstructionSink : IDisposable
     }
 
     /// <summary>Ends the open element.</summary>
+    internal string? BaseUri
+    {
+        set => _builder.BaseUriString = value;
+    }
+
+    // fn:update: a retained node keeps its own in-scope namespaces, even under a renamed parent; a contributed one inherits.
+    internal bool CopiesOwnNamespacesOnly { get; set; }
+
+    // fn:update: an attribute named xml:id has the is-id property.
+    internal bool MarkXmlId { get; set; }
+
+    // fn:update replaces the string value of a processing instruction as it is, without stripping leading whitespace.
+    internal void ProcessingInstructionValue(string target, string content)
+    {
+        if (content.Contains("?>", StringComparison.Ordinal))
+        {
+            throw new NodeConstructionException(
+                "XQDY0026",
+                "The content of a processing instruction cannot contain '?>'."
+            );
+        }
+
+        AddProcessingInstruction(_builder.Names.Intern(target.AsSpan()), content.AsSpan());
+    }
+
+    // An element with the in-scope namespaces of another element and nothing inherited from the parent (fn:update). The binding
+    // of the prefix of the name is left to the fix-up, so a renamed element replaces it.
+    internal void StartElement(XmlName name, XmlNode namespaces)
+    {
+        CheckName(name, "XQDY0096");
+        StartElementCore(name, false);
+        var names = namespaces.Tree!.Names;
+        for (var ns = namespaces.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
+        {
+            var prefix = MapSymbol(names, ns.Name.Local);
+            if (prefix != name.Prefix)
+            {
+                _explicit.Add((prefix, _builder.Names.Intern(ns.StringValue.AsSpan())));
+            }
+        }
+    }
+
     internal void EndElement()
     {
         if (_frames.Count == 0 || _frames[_frames.Count - 1].IsDocument)
@@ -430,6 +474,7 @@ internal sealed class NodeConstructionSink : IDisposable
             _rootStarted = true;
             _rootDone = true;
             _builder.Attribute(name, value);
+            MarkId(name);
             return;
         }
 
@@ -598,11 +643,25 @@ internal sealed class NodeConstructionSink : IDisposable
         for (var i = 0; i < _attributes.Count; i++)
         {
             _builder.Attribute(_attributes[i].Name, _attributes[i].Value.AsSpan());
+            MarkId(_attributes[i].Name);
         }
 
         _builder.EndAttributes();
         _attributes.Clear();
         _explicit.Clear();
+    }
+
+    private void MarkId(XmlName name)
+    {
+        if (
+            MarkXmlId
+            && !name.NamespaceUri.IsEmpty
+            && IsXml(name.NamespaceUri)
+            && _builder.Names.GetString(name.Local) == "id"
+        )
+        {
+            _builder.AttributeInfo(new ValidationAttributeInfo(default, default, DtdAttributeType.Id, true, default));
+        }
     }
 
     private void Fixup(XmlSymbol prefix, XmlSymbol uri, bool isElement)
@@ -787,7 +846,9 @@ internal sealed class NodeConstructionSink : IDisposable
 
     private void EnterCopiedElement(XmlNode element, bool isRoot)
     {
-        var inherit = !isRoot || _frames.Count == 0 || _options.InheritNamespaces;
+        var inherit = CopiesOwnNamespacesOnly
+            ? _frames.Count == 0 || !(isRoot || OwnsNamespaces(element))
+            : !isRoot || _frames.Count == 0 || _options.InheritNamespaces;
         StartElementCore(MapName(element), inherit);
         if (_options.PreserveNamespaces && (isRoot || OwnsNamespaces(element)))
         {
