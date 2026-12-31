@@ -18,9 +18,11 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Embedding;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.ItemTypes;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Core;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -52,7 +54,13 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// A stylesheet is loaded only through <see cref="XPathEvaluationContext.ResourceResolver"/> (for <c>stylesheet-location</c>, and for the
 /// <c>xsl:include</c> and <c>xsl:import</c> of a stylesheet), which denies every resource until the host configures a resolver; a
-/// <c>stylesheet-node</c> needs no resolver. The runner uses the <c>xslt3</c> binding.
+/// <c>stylesheet-node</c> needs no resolver.
+/// </para>
+/// <para>
+/// The requested XSLT version (Functions and Operators 4.0 draft, not a W3C Recommendation, qtspecs f0c99407) is the option
+/// <c>xslt-version</c>, else the <c>[xsl:]version</c> attribute of the outermost element of the principal stylesheet or package. Above 3.0 the
+/// stylesheet runs with the <c>xslt4</c> binding, otherwise with the <c>xslt3</c> binding. A version above 4.0 is not rejected: it runs with
+/// <c>xslt4</c>. Both editions load resources through the same resolver.
 /// </para>
 /// <para>
 /// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
@@ -76,13 +84,14 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and
 /// <c>post-process</c> is applied by <c>fn:transform</c> itself; an
 /// unsupported value of a supported option is FOXT0002, and the other options are ignored. The option <c>vendor-options</c>
-/// is a no-op, and <c>xslt-version</c> is checked to be a decimal (XPTY0004 otherwise); a version below 3.0 makes <c>global-context-item</c> ignored. The keys of <c>stylesheet-params</c> must be QNames (FOXT0002) and the option a map (XPTY0004).
+/// is a no-op, and <c>xslt-version</c> must be a decimal (XPTY0004 otherwise); a version below 3.0 makes <c>global-context-item</c> ignored. The keys of <c>stylesheet-params</c> must be QNames (FOXT0002) and the option a map (XPTY0004).
 /// </para>
 /// </remarks>
 internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 {
     private const string OutputKey = "output";
     private const long EvaluationBudgetUnits = 1_000_000_000;
+    private const string XsltNamespace = "http://www.w3.org/1999/XSL/Transform";
 
     private readonly ValidationLimits _limits;
     private readonly IXsltPackageResolver? _packages;
@@ -179,7 +188,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         return result.ToSequence();
     }
 
-    // The edition of the serialization parameters follows the binding; the runner compiles with xslt3, so its runs are V31 today.
+    // The edition of the serialization parameters follows the binding.
     internal static SerializationProfile ProfileOf(IQueryBinding binding) =>
         string.Equals(binding.Name, "xslt4", StringComparison.Ordinal)
             ? SerializationProfile.V40
@@ -328,18 +337,33 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             resolver,
             cancellationToken: cancellationToken
         );
-        var resolved = PipelineBindings.Transform;
-
         var loader = new ModuleLoader(resolver, _limits);
         if (
-            !TryLoadPrincipal(request, loader, problems, limits, out var principal, out var systemId, cancellationToken)
+            !TryLoadPrincipal(
+                request,
+                loader,
+                problems,
+                limits,
+                out var principal,
+                out var systemId,
+                out var xslt4,
+                cancellationToken
+            )
         )
         {
             return null;
         }
 
+        var resolved = PipelineBindings.Transform(xslt4);
         var origin = new XsltStylesheetOrigin(systemId);
-        var linker = new XsltModuleLinker(loader, problems, cancellationToken, packageResolver: _packages);
+        var linker = new XsltModuleLinker(
+            loader,
+            problems,
+            cancellationToken,
+            packageResolver: _packages,
+            packageLocations: xslt4,
+            xslt4: xslt4
+        );
         if (!linker.TryLink(principal, systemId, out var modules))
         {
             return null;
@@ -348,6 +372,23 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         if (!XsltDeclarations.TryFilter(origin, modules, resolved, settings, problems, out modules))
         {
             return null;
+        }
+
+        if (xslt4)
+        {
+            // The checks and named item types that a schema under xslt4 gets before any expression compiles (#2907, #2887).
+            if (
+                !XsltSchemaRoles.Check(modules, problems)
+                || !XsltItemTypeTable.TryBuild(modules, problems, out var types)
+            )
+            {
+                return null;
+            }
+
+            if (types is not null && resolved is IFunctionHostBinding typeBinding)
+            {
+                resolved = typeBinding.WithNamedItemTypes(types);
+            }
         }
 
         var registry = Instructions.ResultDocument.Registration.Wrap(
@@ -461,12 +502,14 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         XPathLimits limits,
         out List<XPathNode> principal,
         out string? systemId,
+        out bool xslt4,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
         principal = [];
         systemId = null;
+        xslt4 = false;
         XPathNode root;
         if (request.StylesheetNode is { } node)
         {
@@ -492,8 +535,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             element = element.NextSibling;
         }
 
+        // Read before the wrapping of a simplified stylesheet, which carries xsl:version on its root (F&O 4.0 draft, fn:transform).
+        xslt4 = request.RequestsXslt4 ?? (!element.IsEmpty && DeclaresXslt4(new XPathNode(element)));
         if (
-            !element.IsEmpty && XsltSimplifiedStylesheet.TryWrap(new XPathNode(element), limits, false, out var wrapped)
+            !element.IsEmpty && XsltSimplifiedStylesheet.TryWrap(new XPathNode(element), limits, xslt4, out var wrapped)
         )
         {
             element = wrapped;
@@ -548,6 +593,43 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         }
 
         return true;
+    }
+
+    // A version above 3.0 asks for a later processor than the XSLT 3.0 one; a missing or malformed attribute does not.
+    private static bool DeclaresXslt4(XPathNode element)
+    {
+        string? text = null;
+        if (
+            XsltElementReader.IsXslt(element.Node, "stylesheet")
+            || XsltElementReader.IsXslt(element.Node, "transform")
+            || XsltElementReader.IsXslt(element.Node, "package")
+        )
+        {
+            text = XsltElementReader.TryGetAttribute(element, "version", out var declared) ? declared : null;
+        }
+        else if (element.Tree is { } tree)
+        {
+            // A simplified stylesheet declares its version as xsl:version on the literal result element.
+            for (var attribute = element.Node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
+            {
+                var name = attribute.Name;
+                if (
+                    string.Equals(tree.Names.GetString(name.NamespaceUri), XsltNamespace, StringComparison.Ordinal)
+                    && string.Equals(tree.Names.GetString(name.Local), "version", StringComparison.Ordinal)
+                )
+                {
+                    text = attribute.StringValue;
+                }
+            }
+        }
+
+        if (text is null)
+        {
+            return false;
+        }
+
+        var version = XsdDecimal.Parse(text.AsSpan().Trim());
+        return version.Success && version.Value > XsdDecimal.Parse("3.0").Value;
     }
 
     // xsl:strip-space and xsl:preserve-space of the stylesheet apply to the source document (XSLT 3.0, 4.4).
@@ -812,6 +894,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal bool IgnoresGlobalContextItem { get; set; }
 
+        /// <summary>Gets whether the option <c>xslt-version</c> asks for XSLT 4.0; <see langword="null"/> without the option.</summary>
+        internal bool? RequestsXslt4 { get; private set; }
+
         internal XPathNode? GlobalContextItem { get; private set; }
 
         internal string InitialMode { get; private set; } = XsltModes.Default;
@@ -918,7 +1003,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         _ = ReadBoolean(key, in value);
                         break;
                     case "xslt-version":
-                        // The version is a decimal (F&O 3.1, 16.6); the runner always processes as XSLT 3.0, so only the type is checked.
+                        // The version is a decimal (F&O 3.1, 16.6); above 3.0 it selects XSLT 4.0.
                         if (value.Count != 1 || !(value[0].TryGetDecimal(out _) || value[0].TryGetInteger(out _)))
                         {
                             throw TransformErrors.WrongType("The option 'xslt-version' must be a decimal.");
@@ -929,6 +1014,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                             ? version < XsdDecimal.Parse("3.0").Value
                             // Non-short-circuit: the item is an integer here (checked above), so no unreachable branch is left.
                             : value[0].TryGetInteger(out var whole) & whole < 3;
+                        request.RequestsXslt4 = value[0].TryGetDecimal(out var requested)
+                            ? requested > XsdDecimal.Parse("3.0").Value
+                            : value[0].TryGetInteger(out var major) & major > 3;
 
                         break;
                     case "requested-properties":
