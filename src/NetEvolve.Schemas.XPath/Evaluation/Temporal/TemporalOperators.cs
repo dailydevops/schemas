@@ -55,9 +55,14 @@ internal static class TemporalOperators
     /// <summary>Registers the arithmetic entries of the date, time, and duration types.</summary>
     /// <param name="table">The table.</param>
     /// <param name="unboundedTemporal">Whether a result beyond the cap is computed on the unbounded types instead of raised.</param>
+    /// <param name="scaledDurations">Whether <c>*</c> and <c>div</c> also take an <c>xs:duration</c> and a number, as XPath 4.0 does.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.InvalidOperationException">An entry is already registered.</exception>
-    public static void Register(ArithmeticOperatorTable table, bool unboundedTemporal = false)
+    public static void Register(
+        ArithmeticOperatorTable table,
+        bool unboundedTemporal = false,
+        bool scaledDurations = false
+    )
     {
         ArgumentNullException.ThrowIfNull(table);
 
@@ -103,6 +108,37 @@ internal static class TemporalOperators
                     unboundedTemporal,
                     ArithmeticOperator.Divide,
                     duration,
+                    number,
+                    TemporalArithmetic.DivideDuration
+                );
+            }
+        }
+
+        if (scaledDurations)
+        {
+            foreach (var number in Numbers)
+            {
+                Add(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Multiply,
+                    XdmTypeId.Duration,
+                    number,
+                    TemporalArithmetic.MultiplyDuration
+                );
+                Add(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Multiply,
+                    number,
+                    XdmTypeId.Duration,
+                    TemporalArithmetic.MultiplyDuration
+                );
+                Add(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Divide,
+                    XdmTypeId.Duration,
                     number,
                     TemporalArithmetic.DivideDuration
                 );

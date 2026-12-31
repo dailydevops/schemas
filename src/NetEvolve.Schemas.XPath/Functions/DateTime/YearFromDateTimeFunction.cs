@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary><c>fn:year-from-dateTime</c>: the year of an <c>xs:dateTime</c> value, read from its local value.</summary>
-internal sealed class YearFromDateTimeFunction : DateTimeComponentFunction
+internal sealed class YearFromDateTimeFunction : LegacyDateTimeComponentFunction
 {
     /// <summary>Initializes a new instance of the <see cref="YearFromDateTimeFunction"/> class.</summary>
     public YearFromDateTimeFunction()

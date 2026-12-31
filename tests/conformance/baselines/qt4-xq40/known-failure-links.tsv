@@ -36,8 +36,6 @@ app-spec-examples/fo-test-fn-contains-004	#2584	Collation URIs with a language, 
 app-spec-examples/fo-test-fn-contains-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-day-from-dateTime-004	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-day-from-dateTime-005	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -50,18 +48,12 @@ app-spec-examples/fo-test-fn-format-number-013	#3453	The QT3 XQuery runner does 
 app-spec-examples/fo-test-fn-format-number-014	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-format-number-015	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-function-name-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
-app-spec-examples/fo-test-fn-hours-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-hours-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 app-spec-examples/fo-test-fn-map-to-element-004	#3343	fn:map-to-element is not implemented.
 app-spec-examples/fo-test-fn-matches-010	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matches-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matching-segments-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matching-segments-012	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-minutes-from-dateTime-003	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-minutes-from-dateTime-004	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-month-from-dateTime-004	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-month-from-dateTime-005	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-node-name-007	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-node-type-annotation-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-node-type-annotation-002	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
@@ -76,8 +68,6 @@ app-spec-examples/fo-test-fn-schema-type-001	#3578	The assert expression is comp
 app-spec-examples/fo-test-fn-schema-type-002	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-schema-type-003	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-schema-type-006	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
-app-spec-examples/fo-test-fn-seconds-from-dateTime-002	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-seconds-from-dateTime-003	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-serialize-003	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 app-spec-examples/fo-test-fn-sort-with-005	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -93,13 +83,9 @@ app-spec-examples/fo-test-fn-substring-before-004	#2584	Collation URIs with a la
 app-spec-examples/fo-test-fn-substring-before-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-substring-before-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-timezone-from-dateTime-004	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-timezone-from-dateTime-005	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-type-of-012	#3500	Label the maps that built-in functions return with their built-in record type.
 app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-spec-examples/fo-test-fn-year-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-year-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-map-build-008	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
 array-for-each-pair/array-for-each-pair-420	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -318,13 +304,6 @@ fn-csv-doc/fn-csv-doc-bom-002	#3573	The QT4 XQuery 4.0 run does not serve the re
 fn-csv-doc/fn-csv-doc-bom-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-csv-doc/fn-csv-doc-bom-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-csv-doc/fn-csv-doc-bom-005	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-day-from-dateTime/fn-day-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-day-from-dateTime/fn-day-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-deep-equal/deep-equal-40-function-items-025	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-027	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-060	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
@@ -449,13 +428,6 @@ fn-highest/highest-005	#3573	The QT4 XQuery 4.0 run does not serve the resource 
 fn-highest/highest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-highest/highest-901	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-902	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-hours-from-dateTime/fn-hours-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-html-doc/html-doc-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-html-doc/html-doc-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-html-doc/html-doc-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -607,20 +579,6 @@ fn-matching-segments/matching-segments-025	#3503	Support named capture groups, b
 fn-matching-segments/matching-segments-030	#3502	Support the c flag (comments) of the regular expression functions.
 fn-max/fn-max-42	#3551	Complete the JNode cases that remain after the data model.
 fn-min/fn-min-42	#3551	Complete the JNode cases that remain after the data model.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-minutes-from-dateTime/fn-minutes-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-month-from-dateTime/fn-month-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-25	#3589	Namespace nodes of a constructed or copied element give another result.
 fn-node-name/fn-node-name-35	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -712,13 +670,6 @@ fn-replace/fn-replace-334	#3503	Support named capture groups, back references, a
 fn-replace/fn-replace-335	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-replace/fn-replace-340	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-round-half-to-even/fn-round-half-to-even-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-seconds-from-dateTime/fn-seconds-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-serialize/serialize-adaptive-004a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-adaptive-137	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-html-004	#3587	fn:serialize with the html method returns another string than the case expects.
@@ -910,20 +861,6 @@ fn-system-properties/fn-system-properties-supports-dynamic-xslt	#3510	Report the
 fn-system-properties/fn-system-properties-supports-file-library	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-11	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-12	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-13	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-14	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-15	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-16	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-17	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-tokenize/tokenize-40-005	#3502	Support the c flag (comments) of the regular expression functions.
 fn-trace/trace-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-transform/fn-transform-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -1102,13 +1039,6 @@ fn-xml-to-json/xml-to-json-060a	#3485	Validate the XML representation of JSON ag
 fn-xml-to-json/xml-to-json-420	#3485	Validate the XML representation of JSON against its schema.
 fn-xml-to-json/xml-to-json-430	#3485	Validate the XML representation of JSON against its schema.
 fn-xml-to-json/xml-to-json-431	#3485	Validate the XML representation of JSON against its schema.
-fn-year-from-dateTime/fn-year-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-04	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-year-from-dateTime/fn-year-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 map-get/map-get-406b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 map-put/map-put-028b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -2989,11 +2919,6 @@ op-dayTimeDuration-less-than/cbcl-value-less-equal-006a	#3466	Order xs:QName, Gr
 op-dayTimeDuration-less-than/cbcl-value-less-equal-008a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-dayTimeDuration-less-than/cbcl-value-less-equal-010a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-dayTimeDuration-less-than/cbcl-value-less-equal-012a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-divide-dayTimeDuration/divide-duration-403	#3475	Multiply and divide xs:duration values by a number.
-op-divide-dayTimeDuration/divide-duration-404	#3475	Multiply and divide xs:duration values by a number.
-op-divide-dayTimeDuration/divide-duration-405	#3475	Multiply and divide xs:duration values by a number.
-op-divide-dayTimeDuration/divide-duration-406	#3475	Multiply and divide xs:duration values by a number.
-op-divide-dayTimeDuration/divide-duration-407	#3475	Multiply and divide xs:duration values by a number.
 op-duration-equal/K-DurationEQ-11a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-duration-equal/K-DurationEQ-12a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-duration-equal/K-DurationEQ-13a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
@@ -3026,11 +2951,6 @@ op-duration-equal/K-DurationEQ-57a	#3466	Order xs:QName, Gregorian, and duration
 op-duration-equal/K-DurationEQ-58a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-duration-equal/K-DurationEQ-59a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-duration-equal/K-DurationEQ-60a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-multiply-dayTimeDuration/multiply-duration-403	#3475	Multiply and divide xs:duration values by a number.
-op-multiply-dayTimeDuration/multiply-duration-404	#3475	Multiply and divide xs:duration values by a number.
-op-multiply-dayTimeDuration/multiply-duration-405	#3475	Multiply and divide xs:duration values by a number.
-op-multiply-dayTimeDuration/multiply-duration-406	#3475	Multiply and divide xs:duration values by a number.
-op-multiply-dayTimeDuration/multiply-duration-407	#3475	Multiply and divide xs:duration values by a number.
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 prod-AxisStep.J/JAxes-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -3191,23 +3111,9 @@ prod-EQName/eqname-041	#3499	Accept all QName literal and EQName forms of XPath 
 prod-EQName/eqname-042	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-EQName/eqname-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-EQName/eqname-914	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-ForClause.map/for-map-key-014	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-023	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-024	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-025	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-value-011	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-value-012	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-value-014	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-value-023	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-value-024	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-033	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-034	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-057	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-058	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-059	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-060	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-062	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-FunctionCall/FunctionCall-402	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-404	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-414	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
@@ -3288,7 +3194,6 @@ prod-ModuleImport/modules-46	#3591	A declaration outside the target namespace of
 prod-ModuleImport/modules-47	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-48	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-49	#3591	A declaration outside the target namespace of a library module raises XQST0048.
-prod-NamedRecordTypeDecl/recordTypeDecl-036	#3582	A named record type declaration gives another result or error.
 prod-NamedRecordTypeDecl/recordTypeDecl-120	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-NamedRecordTypeDecl/recordTypeDecl-126	#3582	A named record type declaration gives another result or error.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
