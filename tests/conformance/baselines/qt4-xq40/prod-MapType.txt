@@ -1,6 +1,1 @@
 prod-MapType/MapType-021
-prod-MapType/MapType-059a
-prod-MapType/MapType-060a
-prod-MapType/MapType-063a
-prod-MapType/MapType-064a
-prod-MapType/MapType-065a
