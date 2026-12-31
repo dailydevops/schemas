@@ -144,7 +144,7 @@ internal sealed class ConstructorFunction : XPathFunction
             return XPathEvaluationStatus.Ok;
         }
 
-        var status = Cast(argument[0], out var result);
+        var status = Cast(argument[0], invocation.Context, out var result);
         if (status == CastStatus.Ok)
         {
             invocation.Result = XdmSequence.Create(result);
@@ -155,9 +155,14 @@ internal sealed class ConstructorFunction : XPathFunction
         return XPathEvaluationStatus.Error;
     }
 
-    private CastStatus Cast(in XdmItem source, out XdmItem result) =>
-        _numeric ? NumericCast.TryCast(_table, in source, out result)
-        : _user is not null ? _user.TryCast(in source, _namespaces, out result)
-        : _bound ? _table.TryCast(in source, _target, _namespaces, out result)
-        : _table.TryCast(in source, _target, out result);
+    // The function of a schema type (fn:schema-type) is bound to no static context, so the running evaluation adds its flags (#3439).
+    private CastStatus Cast(in XdmItem source, XPathEvaluationContext context, out XdmItem result)
+    {
+        var table = _table.For(context);
+        return _numeric ? NumericCast.TryCast(table, in source, out result)
+            : _user is not null
+                ? _user.TryCast(in source, _namespaces, out result, context.UnboundedTemporal, context.Xsd11Floating)
+            : _bound ? table.TryCast(in source, _target, _namespaces, out result)
+            : table.TryCast(in source, _target, out result);
+    }
 }

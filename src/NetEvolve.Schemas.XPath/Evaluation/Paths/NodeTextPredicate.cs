@@ -316,7 +316,7 @@ internal sealed class NodeTextPredicate : CompiledNodePredicate
             }
 
             context.Charge(1);
-            holds = Holds(tree.GetStringValueSpan(candidate.Node.Index), out var status);
+            holds = Holds(tree.GetStringValueSpan(candidate.Node.Index), context.Xsd11Floating, out var status);
             return status == CastStatus.Ok ? true : throw XPathErrors.Exception(status.ToErrorCode());
         }
 
@@ -343,7 +343,7 @@ internal sealed class NodeTextPredicate : CompiledNodePredicate
                     context.Charge(1);
                 }
 
-                found = Holds(tree.GetStringValueSpan(node.Node.Index), out failure);
+                found = Holds(tree.GetStringValueSpan(node.Node.Index), context.Xsd11Floating, out failure);
             }
         }
 
@@ -486,7 +486,11 @@ internal sealed class NodeTextPredicate : CompiledNodePredicate
             if (!state.Found && state.Failure == CastStatus.Ok)
             {
                 state.Tried++;
-                state.Found = Holds(state.Tree.GetStringValueSpan(iterator.Current.Node.Index), out state.Failure);
+                state.Found = Holds(
+                    state.Tree.GetStringValueSpan(iterator.Current.Node.Index),
+                    context.Xsd11Floating,
+                    out state.Failure
+                );
             }
         }
     }
@@ -535,12 +539,12 @@ internal sealed class NodeTextPredicate : CompiledNodePredicate
 
     // The relation of the string value of an operand node and the literal, in the order of the operands. For a number the string value is
     // cast to xs:double first; the status is not Ok for a value that is not a number, and the result is then false.
-    private bool Holds(ReadOnlySpan<char> text, out CastStatus status)
+    private bool Holds(ReadOnlySpan<char> text, bool xsd11Floating, out CastStatus status)
     {
         status = CastStatus.Ok;
         if (_numeric)
         {
-            status = PrimitiveConversions.ToDouble(text, out var value);
+            status = PrimitiveConversions.ToDouble(text, out var value, xsd11Floating);
             return status == CastStatus.Ok
                 && (
                     _literalIsLeft

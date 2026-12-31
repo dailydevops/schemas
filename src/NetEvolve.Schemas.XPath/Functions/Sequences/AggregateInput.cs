@@ -23,18 +23,22 @@ internal static class AggregateInput
 {
     /// <summary>Casts an <c>xs:untypedAtomic</c> value to <c>xs:double</c>.</summary>
     /// <param name="item">The atomic value.</param>
+    /// <param name="xsd11Floating">Whether <c>+INF</c> is a double (XPath 4.0).</param>
     /// <returns>The value, cast when it was <c>xs:untypedAtomic</c>.</returns>
     /// <exception cref="XPathException">The lexical form is not an <c>xs:double</c> (FORG0001).</exception>
-    public static XdmItem Normalize(in XdmItem item) =>
-        item.TryGetUntypedAtomic(out var lexical) ? UntypedAtomicCast.Cast(lexical!, XPathItemType.Double) : item;
+    public static XdmItem Normalize(in XdmItem item, bool xsd11Floating = false) =>
+        item.TryGetUntypedAtomic(out var lexical)
+            ? UntypedAtomicCast.Cast(lexical!, XPathItemType.Double, xsd11Floating: xsd11Floating)
+            : item;
 
     /// <summary>Prepares a value that must be a number.</summary>
     /// <param name="item">The atomic value.</param>
+    /// <param name="xsd11Floating">Whether <c>+INF</c> is a double (XPath 4.0).</param>
     /// <returns>The number, an <c>xs:untypedAtomic</c> value cast to <c>xs:double</c>.</returns>
     /// <exception cref="XPathException">The lexical form is not an <c>xs:double</c> (FORG0001), or the value is not a number (FORG0006).</exception>
-    public static XdmItem Number(in XdmItem item)
+    public static XdmItem Number(in XdmItem item, bool xsd11Floating = false)
     {
-        var value = Normalize(in item);
+        var value = Normalize(in item, xsd11Floating);
         return IsNumber(in value) ? value : throw XPathErrors.Exception(XPathErrorCodes.FORG0006);
     }
 
@@ -50,7 +54,7 @@ internal static class AggregateInput
 
         // The leading nodes of the document model are added as doubles read from their characters: the string value of such a node is
         // xs:untypedAtomic, which is cast to xs:double and added to a double, so no string and no item is created for it.
-        var folded = FoldNodes(items, out var running);
+        var folded = FoldNodes(items, context.Xsd11Floating, out var running);
         if (folded == items.Length)
         {
             return XdmItem.FromDouble(running);
@@ -66,13 +70,17 @@ internal static class AggregateInput
                 return SumDurations(items, first, context);
             }
 
-            total = Number(first);
+            total = Number(first, context.Xsd11Floating);
             next = 1;
         }
 
         for (var i = next; i < items.Length; i++)
         {
-            total = NumericArithmetic.Add(total, Number(XPathAtomization.AtomizeUntyped(items[i])), context.Limits);
+            total = NumericArithmetic.Add(
+                total,
+                Number(XPathAtomization.AtomizeUntyped(items[i]), context.Xsd11Floating),
+                context.Limits
+            );
         }
 
         return total;
@@ -81,7 +89,7 @@ internal static class AggregateInput
     // Adds the doubles of the leading items that are documents, elements, attributes, or text nodes of an XmlDocumentTree, in order; the first
     // value that is not a number raises the cast error as the item by item cast does. Returns the number of items folded, which is zero when
     // the first item is of another kind.
-    private static int FoldNodes(ReadOnlySpan<XdmItem> items, out double total)
+    private static int FoldNodes(ReadOnlySpan<XdmItem> items, bool xsd11Floating, out double total)
     {
         total = 0;
         var count = 0;
@@ -97,7 +105,7 @@ internal static class AggregateInput
                 break;
             }
 
-            var value = UntypedAtomicCast.ToDouble(tree.GetStringValueSpan(node.Node.Index));
+            var value = UntypedAtomicCast.ToDouble(tree.GetStringValueSpan(node.Node.Index), xsd11Floating);
             total = count == 0 ? value : total + value;
         }
 

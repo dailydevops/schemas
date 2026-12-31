@@ -72,8 +72,23 @@ internal sealed class CastingTable
     {
         ArgumentNullException.ThrowIfNull(statics);
 
-        var table = statics.Version == XPathVersion.V40 ? Xsd11Floating : this;
-        return statics.UnboundedTemporal ? table.Unbounded : table;
+        return With(statics.UnboundedTemporal, statics.Version == XPathVersion.V40);
+    }
+
+    /// <summary>Gets the table of a running evaluation, for a conversion that has no static context of its own (#3439).</summary>
+    /// <param name="context">The evaluation context, <see langword="null"/> for none.</param>
+    /// <returns>The table; a table that is flagged already keeps its flags.</returns>
+    public CastingTable For(XPathEvaluationContext? context) =>
+        context is null ? this : With(context.UnboundedTemporal, context.Xsd11Floating);
+
+    /// <summary>Gets the table with the given flags added.</summary>
+    /// <param name="unboundedTemporal">Whether a date, time, or duration beyond the cap is kept.</param>
+    /// <param name="xsd11Floating">Whether <c>+INF</c> is a float and a double.</param>
+    /// <returns>The table.</returns>
+    public CastingTable With(bool unboundedTemporal, bool xsd11Floating)
+    {
+        var table = xsd11Floating ? Xsd11Floating : this;
+        return unboundedTemporal ? table.Unbounded : table;
     }
 
     /// <summary>Gets the number of rows.</summary>

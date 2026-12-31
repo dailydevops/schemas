@@ -43,6 +43,13 @@ public class LabeledRecordDeclarationTests
         await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XPST0017"));
 
     [Test]
+    [Arguments($"{Complex} string((map{{'r': xs:untypedAtomic('+INF')}} cast as local:complex)?r)")]
+    [Arguments($"{Complex} string(local:complex(xs:untypedAtomic('+INF'))?r)")]
+    [Arguments($"{Complex} string((map{{'r': '+INF'}} cast as local:complex)?r)")]
+    public async Task FieldCast_OfPlusInf_IsInfinity(string query) =>
+        await Assert.That(Run40(query)).IsEqualTo(("INF", string.Empty));
+
+    [Test]
     public async Task Constructor_WithAValueOfTheWrongType_IsAnXPTY0004() =>
         await Assert.That(Run40($"{Complex} local:complex('x')")).IsEqualTo((string.Empty, "XPTY0004"));
 

@@ -167,10 +167,17 @@ internal static class PrimitiveConversions
     /// <summary>Parses a lexical form as <c>xs:double</c> without a string or an item.</summary>
     /// <param name="lexical">The lexical form.</param>
     /// <param name="value">The value, zero on a failure.</param>
+    /// <param name="xsd11Floating">Whether <c>+INF</c> is a double (XPath 4.0).</param>
     /// <returns>The status, the one that the item overload gives for the same text.</returns>
-    public static CastStatus ToDouble(ReadOnlySpan<char> lexical, out double value)
+    public static CastStatus ToDouble(ReadOnlySpan<char> lexical, out double value, bool xsd11Floating = false)
     {
         var parsed = DoubleType.Parse(lexical);
+        // Only a failed form is read again, so every value of XSD 1.0 keeps its path.
+        if (!parsed.Success && xsd11Floating)
+        {
+            parsed = Double11Type.Parse(lexical);
+        }
+
         value = parsed.Success ? parsed.Value : 0;
         return parsed.Success ? CastStatus.Ok : Failure(parsed.Error, CastStatus.DecimalOverflow);
     }

@@ -54,6 +54,28 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
+    public async Task Load_UnderXQuery40_ConvertsPlusInfInTheGlobals(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = Served()
+            .Add(
+                "urn:synthetic:dyn:inf",
+                "module namespace i = 'urn:synthetic:dyn:inf'; declare variable $i:n := string(number('+INF'));"
+            );
+
+        await Assert
+            .That(
+                Run(
+                    "load-xquery-module('urn:synthetic:dyn:inf')('variables')(QName('urn:synthetic:dyn:inf', 'n'))",
+                    resolver,
+                    version: XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(("INF", string.Empty));
+    }
+
+    [Test]
     public async Task Load_DoesNotExposeTheContextItemDeclarationAsAVariable(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

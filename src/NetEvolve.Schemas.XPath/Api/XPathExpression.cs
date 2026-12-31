@@ -137,7 +137,7 @@ public sealed class XPathExpression
         }
         finally
         {
-            context.UnboundedTemporal = outer;
+            (context.UnboundedTemporal, context.Xsd11Floating) = outer;
         }
     }
 
@@ -159,7 +159,7 @@ public sealed class XPathExpression
         }
         finally
         {
-            context.UnboundedTemporal = outer;
+            (context.UnboundedTemporal, context.Xsd11Floating) = outer;
         }
     }
 
@@ -194,7 +194,7 @@ public sealed class XPathExpression
         }
         finally
         {
-            context.UnboundedTemporal = outer;
+            (context.UnboundedTemporal, context.Xsd11Floating) = outer;
         }
     }
 
@@ -219,15 +219,16 @@ public sealed class XPathExpression
         }
         finally
         {
-            context.UnboundedTemporal = outer;
+            (context.UnboundedTemporal, context.Xsd11Floating) = outer;
         }
     }
 
     // Returns the setting to restore: an evaluation may run inside another one on the same context.
-    private bool Enter(XPathEvaluationContext context)
+    private (bool UnboundedTemporal, bool Xsd11Floating) Enter(XPathEvaluationContext context)
     {
-        var outer = context.UnboundedTemporal;
+        var outer = (context.UnboundedTemporal, context.Xsd11Floating);
         context.UnboundedTemporal = _unboundedTemporal;
+        context.Xsd11Floating = Version == XPathVersion.V40;
         return outer;
     }
 }
