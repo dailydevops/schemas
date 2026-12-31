@@ -37,6 +37,7 @@ internal static class DateFormatter
     /// Whether the XPath 4.0 rules apply: the <c>AD</c>, <c>CE</c>, and <c>OS</c> calendars number the years without a year zero, a week
     /// belongs to the month of its Thursday, and a time zone name that is unknown is the offset without <c>GMT</c>.
     /// </param>
+    /// <param name="plainOffset">Whether the place is a known country code: an offset without a name is written without <c>GMT</c>, as under XPath 4.0.</param>
     /// <returns>The text.</returns>
     /// <exception cref="Errors.XPathException">A component is not available for the type of the value (FOFD1350, XTDE1350).</exception>
     public static string Format(
@@ -47,7 +48,8 @@ internal static class DateFormatter
         bool xslt20,
         string? zoneName = null,
         BigInteger? exactYear = null,
-        bool xpath4 = false
+        bool xpath4 = false,
+        bool plainOffset = false
     )
     {
         long days = 0,
@@ -100,7 +102,10 @@ internal static class DateFormatter
                         exactYear is { Sign: <= 0 } ? exactYear - 1 : exactYear
                     ),
                     'w' when xpath4 && IsInNextMonth(calendar, days, year, month, day) => Number(1, marker),
-                    'Z' when xpath4 && zoneName is null && value.TimezoneOffsetMinutes is { } and not 0 => Zone(
+                    'Z'
+                        when (xpath4 || plainOffset)
+                            && zoneName is null
+                            && value.TimezoneOffsetMinutes is { } and not 0 => Zone(
                         value.TimezoneOffsetMinutes,
                         marker,
                         null,

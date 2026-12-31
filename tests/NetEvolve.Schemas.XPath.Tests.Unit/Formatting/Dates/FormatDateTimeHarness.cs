@@ -48,6 +48,10 @@ internal static class FormatDateTimeHarness
         string? place = null
     ) => Run(name, value, picture, [language, calendar, place], XPathVersion.V31, XPathHostRequirements.None);
 
+    /// <summary>Formats in a version with the five-argument form; a <see langword="null"/> argument is the empty sequence.</summary>
+    internal static string Format(string name, string value, string picture, string? place, XPathVersion version) =>
+        Run(name, value, picture, [null, null, place], version, XPathHostRequirements.None);
+
     /// <summary>Formats with a version and a host flag, in the two-argument form.</summary>
     internal static string Format(
         string name,

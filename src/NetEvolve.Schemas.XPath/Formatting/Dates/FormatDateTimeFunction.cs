@@ -160,6 +160,7 @@ internal sealed class FormatDateTimeFunction : XPathFunction
         DateCalendar selected = DateCalendarGregorian.Ad;
         var names = DateNamesRegistry.Default;
         string? zoneName = null;
+        var plainOffset = false;
         if (arguments.Length > 2)
         {
             names = DateNamesRegistry.Resolve(Text(arguments[2]), out var languageFallback);
@@ -182,14 +183,24 @@ internal sealed class FormatDateTimeFunction : XPathFunction
             prefix += fallback ? "[Calendar: AD]" : string.Empty;
             // The time zone data of a place does not reach beyond the cap.
             value = beyondCap is null
-                ? DatePlace.Apply(in value, Optional(arguments, 4), YearNumbering.Xsd11, out zoneName)
+                ? DatePlace.Apply(in value, Optional(arguments, 4), YearNumbering.Xsd11, out zoneName, out plainOffset)
                 : value;
         }
 
         invocation.Result = XdmSequence.Create(
             XdmItem.FromString(
                 prefix
-                    + DateFormatter.Format(in value, picture!, selected, names, _xslt20, zoneName, beyondCap, _xpath4)
+                    + DateFormatter.Format(
+                        in value,
+                        picture!,
+                        selected,
+                        names,
+                        _xslt20,
+                        zoneName,
+                        beyondCap,
+                        _xpath4,
+                        plainOffset
+                    )
             )
         );
         return XPathEvaluationStatus.Ok;

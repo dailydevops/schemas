@@ -235,7 +235,6 @@ fn-fold-right/fold-right-023	#3536	The case exceeds an engine limit that is inte
 fn-format-integer/format-integer-077	#2584	Collation and CLDR data beyond the supported parameters are not available.
 fn-format-number/numberformat121	#3536	The case exceeds an engine limit by design of the case.
 fn-format-number/numberformat122	#3536	The case exceeds an engine limit by design of the case.
-fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-011	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
