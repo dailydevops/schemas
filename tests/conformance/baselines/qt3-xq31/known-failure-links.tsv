@@ -143,7 +143,6 @@ fn-ends-with/fn-ends-with-30	#2584	A Unicode Collation Algorithm collation optio
 fn-ends-with/fn-ends-with-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-ends-with/fn-ends-with-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-ends-with/fn-ends-with-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-filter/filter-006	#3533	An untyped function result is not coerced to xs:boolean.
 fn-fold-left/fold-left-009	#3532	A path step with an atomic result reorders the left operand.
 fn-format-dateTime/format-dateTime-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-dateTime/format-dateTime-025b	#3535	Time zone names of the [ZN] picture are not implemented.
@@ -814,7 +813,6 @@ prod-ContextItemDecl/contextDecl-057	#3521	import schema and validate are not im
 prod-ContextItemDecl/contextDecl-058	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-EQName/eqname-008	#3474	A character reference in a braced URI literal is not expanded.
 prod-EQName/eqname-029	#3474	A character reference in a braced URI literal is not expanded.
-prod-GeneralComp.eq/GenCompEq-22	#3530	An untyped value is not cast to xs:QName in a general comparison.
 prod-StringConstructor/string-constructor-029	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-030	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-031	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.

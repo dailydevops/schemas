@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Compatibility;
 using NetEvolve.Schemas.XPath.Compilation;
@@ -62,7 +63,17 @@ internal static class ComparisonLowerings
             >= ComparisonOperator.ValueEqual => new ValueComparisonNode(node.Operator, left, right, table, collation),
             _ => context.StaticContext.XPath10Compatibility
                 ? new CompatibilityGeneralComparisonNode(node.Operator, left, right, table, collation)
-                : new GeneralComparisonNode(node.Operator, left, right, table, collation),
+                : new GeneralComparisonNode(
+                    node.Operator,
+                    left,
+                    right,
+                    table,
+                    collation,
+                    // XPath 3.0 casts an untyped value compared with an xs:QName in the namespaces of the static context; XPath 2.0 raises XPTY0004.
+                    context.StaticContext.Version == XPathVersion.V20
+                        ? null
+                        : new StaticNamespaceContext(context.StaticContext)
+                ),
         };
     }
 }
