@@ -3,7 +3,7 @@
 using System.Collections.Generic;
 
 /// <summary>
-/// The parameter names of the built-in functions of the fn, math, map, and array namespaces and of the EXPath Binary Module, as Functions and Operators 4.0 declares
+/// The parameter names of the built-in functions of the fn, math, map, and array namespaces and of the EXPath Binary and File Modules, as Functions and Operators 4.0 declares
 /// them (qt4cg/qtspecs commit f0c99407, 2026-12-15, <c>function-catalog.xml</c>), with the default of a parameter where the draft gives a
 /// plain literal one. A keyword argument of a static call binds by these names. The names are internal; a function of the fn namespace is
 /// keyed by its local name, one of the map, array, and math namespaces by its prefix and local name. Generated from the catalog; the
@@ -377,6 +377,51 @@ internal static class FunctionParameterNames
         ["Q{http://expath.org/ns/binary}is-bit-set"] = [("value", null), ("index", null)],
         ["Q{http://expath.org/ns/binary}set-bits"] = [("value", null), ("indices", null), ("set", null)],
         ["Q{http://expath.org/ns/binary}count-bits-set"] = [("value", null)],
+
+        // The functions of the EXPath File Module 4.0 (http://expath.org/ns/file), keyed by their expanded name.
+        ["Q{http://expath.org/ns/file}exists"] = [("path", null)],
+        ["Q{http://expath.org/ns/file}is-dir"] = [("path", null)],
+        ["Q{http://expath.org/ns/file}is-file"] = [("path", null)],
+        ["Q{http://expath.org/ns/file}is-absolute"] = [("path", null)],
+        ["Q{http://expath.org/ns/file}last-modified"] = [("path", null)],
+        ["Q{http://expath.org/ns/file}size"] = [("path", null), ("recursive", "()")],
+        ["Q{http://expath.org/ns/file}append"] = [("file", null), ("value", null), ("options", "{}")],
+        ["Q{http://expath.org/ns/file}append-binary"] = [("file", null), ("value", null)],
+        ["Q{http://expath.org/ns/file}append-text"] = [("file", null), ("value", null), ("encoding", "\"UTF-8\"")],
+        ["Q{http://expath.org/ns/file}append-text-lines"] =
+        [
+            ("file", null),
+            ("lines", null),
+            ("encoding", "\"UTF-8\""),
+        ],
+        ["Q{http://expath.org/ns/file}copy"] = [("source", null), ("target", null)],
+        ["Q{http://expath.org/ns/file}create-dir"] = [("dir", null)],
+        ["Q{http://expath.org/ns/file}create-temp-dir"] = [("prefix", "()"), ("suffix", "()"), ("dir", "()")],
+        ["Q{http://expath.org/ns/file}create-temp-file"] = [("prefix", "()"), ("suffix", "()"), ("dir", "()")],
+        ["Q{http://expath.org/ns/file}delete"] = [("path", null), ("recursive", "()")],
+        ["Q{http://expath.org/ns/file}list"] = [("dir", null), ("recursive", "()"), ("pattern", "()")],
+        ["Q{http://expath.org/ns/file}list-roots"] = [],
+        ["Q{http://expath.org/ns/file}move"] = [("source", null), ("target", null)],
+        ["Q{http://expath.org/ns/file}read-binary"] = [("file", null), ("offset", "0"), ("length", "()")],
+        ["Q{http://expath.org/ns/file}read-text"] = [("file", null), ("options", "()")],
+        ["Q{http://expath.org/ns/file}read-text-lines"] = [("file", null), ("options", "()")],
+        ["Q{http://expath.org/ns/file}write"] = [("file", null), ("value", null), ("options", "{}")],
+        ["Q{http://expath.org/ns/file}write-binary"] = [("file", null), ("value", null), ("offset", "()")],
+        ["Q{http://expath.org/ns/file}write-text"] = [("file", null), ("value", null), ("encoding", "\"UTF-8\"")],
+        ["Q{http://expath.org/ns/file}write-text-lines"] = [("file", null), ("lines", null), ("encoding", "\"UTF-8\"")],
+        ["Q{http://expath.org/ns/file}name"] = [("path", null)],
+        ["Q{http://expath.org/ns/file}parent"] = [("path", null)],
+        ["Q{http://expath.org/ns/file}children"] = [("dir", null)],
+        ["Q{http://expath.org/ns/file}descendants"] = [("dir", null), ("options", "{}")],
+        ["Q{http://expath.org/ns/file}path-to-native"] = [("path", null)],
+        ["Q{http://expath.org/ns/file}path-to-uri"] = [("path", null)],
+        ["Q{http://expath.org/ns/file}resolve-path"] = [("path", null), ("base", "()")],
+        ["Q{http://expath.org/ns/file}dir-separator"] = [],
+        ["Q{http://expath.org/ns/file}line-separator"] = [],
+        ["Q{http://expath.org/ns/file}path-separator"] = [],
+        ["Q{http://expath.org/ns/file}temp-dir"] = [],
+        ["Q{http://expath.org/ns/file}base-dir"] = [],
+        ["Q{http://expath.org/ns/file}current-dir"] = [],
     };
 
     /// <summary>Gets the parameters of a built-in function.</summary>

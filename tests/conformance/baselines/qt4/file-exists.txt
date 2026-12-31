@@ -2,10 +2,7 @@ file-exists/EXPath-file-exists-001
 file-exists/EXPath-file-exists-002
 file-exists/EXPath-file-exists-003
 file-exists/EXPath-file-exists-004
-file-exists/EXPath-file-exists-005
 file-exists/EXPath-file-exists-006
-file-exists/EXPath-file-exists-007
-file-exists/EXPath-file-exists-008
 file-exists/EXPath-file-exists-009
 file-exists/EXPath-file-exists-010
 file-exists/EXPath-file-exists-011

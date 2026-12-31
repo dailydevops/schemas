@@ -21,6 +21,8 @@ public sealed class XPathEvaluationContext : IDisposable
     private int _implicitTimezoneMinutes;
     private DateTimeOffset? _currentDateTime;
     private int _unitsSinceCheck;
+    private long _fileBytesWritten;
+    private int _fileEntriesCreated;
     private XPathLimits _limits = XPathLimits.Default;
     private int _maxExternalResources = ValidationLimits.Default.MaxExternalResources;
     private IXdmTypeAnnotationSource _annotations = UntypedAnnotationSource.Instance;
@@ -44,6 +46,29 @@ public sealed class XPathEvaluationContext : IDisposable
 
     /// <summary>Gets or sets the resolver for external resources; <see langword="null"/> denies them (FODC0002).</summary>
     public IXPathResourceResolver? ResourceResolver { get; set; }
+
+    /// <summary>
+    /// Gets or sets the opt-in of the host to the file system functions of the EXPath File Module; <see langword="null"/>, the default, denies every one of
+    /// them with <c>file:access-denied</c>. <see cref="Reset"/> drops it.
+    /// </summary>
+    /// <remarks>An expression cannot set or widen the policy. Everything that is evaluated on this context has the grant, an XQuery query included; a context that a processor creates itself has none.</remarks>
+    public XPathFileAccess? FileAccess { get; set; }
+
+    /// <summary>Counts what a write is about to do against the totals of the policy; <see langword="false"/>, with nothing counted, when a total would be passed.</summary>
+    internal bool TryReserveFileWrite(XPathFileAccess policy, long bytes, int entries)
+    {
+        if (
+            bytes > policy.MaxTotalWriteBytes - _fileBytesWritten
+            || entries > policy.MaxCreatedEntries - _fileEntriesCreated
+        )
+        {
+            return false;
+        }
+
+        _fileBytesWritten += bytes;
+        _fileEntriesCreated += entries;
+        return true;
+    }
 
     /// <summary>Gets or sets a value indicating whether <c>fn:parse-xml</c> and <c>fn:parse-xml-fragment</c> may resolve external general entities.</summary>
     /// <remarks>
@@ -339,7 +364,7 @@ public sealed class XPathEvaluationContext : IDisposable
         Focus = new XPathFocus(null, position, size);
     }
 
-    /// <summary>Clears the focus, the variables, and the host slots; the resource resolver and the limits stay.</summary>
+    /// <summary>Clears the focus, the variables, the host slots, and the file access grant with its totals; the resource resolver and the limits stay.</summary>
     /// <exception cref="ObjectDisposedException">The context is disposed.</exception>
     public void Reset()
     {
@@ -350,6 +375,9 @@ public sealed class XPathEvaluationContext : IDisposable
         FrameDepth = 0;
         TailCall = null;
         _currentDateTime = null;
+        FileAccess = null;
+        _fileBytesWritten = 0;
+        _fileEntriesCreated = 0;
         Variables.Clear();
         Host.Clear();
     }
