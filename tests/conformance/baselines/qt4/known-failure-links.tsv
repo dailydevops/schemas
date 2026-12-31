@@ -634,8 +634,6 @@ fn-function-arity/fn-function-arity-010	#3509	Run the staticTyping cases of the 
 fn-function-arity/fn-function-arity-012	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-function-lookup/fn-function-lookup-530a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-function-lookup/fn-function-lookup-713	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-function-lookup/fn-function-lookup-760	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-function-lookup/fn-function-lookup-764	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-function-lookup/fn-function-lookup-766b	#3512	Apply the option rules and error codes of fn:transform.
 fn-function-name/fn-function-name-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-generate-id/generate-id-025	#3551	Complete the JNode cases that remain after the data model.
@@ -719,63 +717,12 @@ fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selecti
 fn-json-to-xml/json-to-xml-043	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-error-028	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-error-042	#3485	Validate the XML representation of JSON against its schema.
-fn-load-xquery-module/fn-load-xquery-module-003	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-004	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-005	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-006	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-007	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-008	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-009	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-010	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-011	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-012	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-013	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-014	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-015	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-018	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-019	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-020	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-021	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-022a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-022b	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-023a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-024	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-025	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-026	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-027	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-028	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-029	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-030	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-033	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-034	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-035	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-036	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-037	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-040	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-041	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-042	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-045	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-046	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-050	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-051	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-060	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-061	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-062	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-063	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-064	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-065	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-066	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-067	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-068	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-069	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-070a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-071	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-072	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-073	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-074	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-075	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-076	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-077	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-empty	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-location/fn-location-004	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-001	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -1314,7 +1261,6 @@ fn-system-properties/fn-system-properties-schema-aware	#3510	Report the supporte
 fn-system-properties/fn-system-properties-supports-binary-library	#3510	Report the supported capabilities in fn:system-properties.
 fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dtd-validation	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-system-properties/fn-system-properties-supports-dynamic-xquery	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-file-library	#3550	Give the QT4 runner a file access policy for the expath-file cases.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
@@ -1851,13 +1797,8 @@ prod-ForClause/ForExpr031	#3517	Raise XQST0089 for a positional variable with th
 prod-ForClause/ForExprType046a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ForClause/K2-ForExprWith-2	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/FunctionCall-464	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-465	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-466	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-467	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-FunctionCall/function-call-promotion-410	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-411	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/function-call-reserved-function-names-024a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-GeneralComp.eq/GenCompEq-28	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/GenCompEq-33	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/GenCompEq-34	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -1895,7 +1836,6 @@ prod-InstanceofExpr/instanceof407	#3350	The declared signature, argument types, 
 prod-LetClause/let-map-016	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-Literal/Literals-40-908	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Lookup/Lookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
@@ -1903,8 +1843,6 @@ prod-Lookup/Lookup-019a	#3488	Accept decimal keys with an integer value in the l
 prod-Lookup/Lookup-030	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-118a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-119a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-460	#3486	Do not raise dynamic errors in operands that the result does not need.
-prod-Lookup/Lookup-462	#3486	Do not raise dynamic errors in operands that the result does not need.
 prod-MapConstructor/MapConstructor-010a	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-011a	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-025a	#3489	Apply the XPath 4.0 map constructor syntax variants.
@@ -1928,13 +1866,10 @@ prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindi
 prod-MethodCall/method-902	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-910	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-MethodCall/method-920	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-005a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-013	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-307	#3551	Complete the JNode cases that remain after the data model.
-prod-Predicate/predicate-530	#3486	Do not raise dynamic errors in operands that the result does not need.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.

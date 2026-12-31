@@ -8,8 +8,9 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// A dynamic call with keyword arguments (XPath 4.0). The names are known only for an inline function; any other function item
-/// raises XPTY0004, as does an unknown or repeated name or a skipped parameter. ponytail: no default values for a skipped parameter.
+/// A dynamic call with keyword arguments (XPath 4.0). The names are known only for an inline function; the grammar has no
+/// keyword argument for a function reference or a built-in function, so that call raises XPST0003. Any other function item, an
+/// unknown or repeated name, and a skipped parameter raise XPTY0004. ponytail: no default values for a skipped parameter.
 /// </summary>
 internal sealed class KeywordDynamicCallNode : ExecutableNode
 {
@@ -42,7 +43,10 @@ internal sealed class KeywordDynamicCallNode : ExecutableNode
         var function = FunctionInvoker.Require(_function.Evaluate(context), _location);
         if (function is not InlineFunction inline)
         {
-            throw Error();
+            // The grammar has no keyword argument for a function reference or a built-in function.
+            throw function is NamedFunction
+                ? XPathErrors.Exception(XPathErrorCodes.XPST0003, _location.Offset, _location.Length)
+                : Error();
         }
 
         var slots = new int[_names.Length];

@@ -10,6 +10,8 @@
     <ProjectReference Include="../../src/NetEvolve.Schemas.Xsd/NetEvolve.Schemas.Xsd.csproj" SetTargetFramework="$(LibraryLegTargetFramework)" />
     <!-- Supplies the XSLT runner for the fn:transform slot of the QT3 engine (#2347). -->
     <ProjectReference Include="../../src/NetEvolve.Schemas.Schematron/NetEvolve.Schemas.Schematron.csproj" SetTargetFramework="$(LibraryLegTargetFramework)" />
+    <!-- Supplies the XQuery processor behind the module provider seam of fn:load-xquery-module (#3487). -->
+    <ProjectReference Include="../../src/NetEvolve.Schemas.XQuery/NetEvolve.Schemas.XQuery.csproj" SetTargetFramework="$(LibraryLegTargetFramework)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />

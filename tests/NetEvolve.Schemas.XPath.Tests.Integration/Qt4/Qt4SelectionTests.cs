@@ -58,6 +58,19 @@ public class Qt4SelectionTests
     }
 
     [Test]
+    public async Task Select_CaseForAProcessorWithoutAFeatureTheRunnerProvides_IsExcluded()
+    {
+        var absent = Select(string.Empty, Dependency("feature", "fn-load-xquery-module", "false"));
+        var present = Select(string.Empty, Dependency("feature", "fn-load-xquery-module"));
+        var other = Select(string.Empty, Dependency("feature", "schemaImport", "false"));
+
+        await Assert.That(absent.Selected.Count).IsEqualTo(0);
+        await Assert.That(absent.Excluded[0].Reason).Contains("fn-load-xquery-module");
+        await Assert.That(present.Selected.Count).IsEqualTo(1);
+        await Assert.That(other.Selected.Count).IsEqualTo(1);
+    }
+
+    [Test]
     [Arguments("feature", "higherOrderFunctions")]
     [Arguments("feature", "schemaImport")]
     [Arguments("xml-version", "1.1")]
