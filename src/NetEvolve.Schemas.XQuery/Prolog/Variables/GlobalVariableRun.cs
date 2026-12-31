@@ -292,6 +292,11 @@ internal sealed class GlobalVariableRun : IHostSlotResolver
                 throw XPathErrors.Exception(XPathErrorCodes.XPDY0002, location.Offset, location.Length);
             }
 
+            if (variable.Coercion is { } plan && variable.Declaration is not ContextItemDeclaration)
+            {
+                value = plan.Coerce(value, _context.Annotations, _context.Limits, _context);
+            }
+
             if (variable.Type is { } type && !type.Matches(value, _context.Annotations))
             {
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);

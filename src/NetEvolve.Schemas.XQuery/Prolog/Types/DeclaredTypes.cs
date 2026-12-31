@@ -255,6 +255,24 @@ internal sealed class DeclaredTypes : IXPathNamedItemTypes, IXPathLabeledRecordT
             }
 
             constructor = new RecordConstructor(record, names.GetRange(0, arity).ToArray());
+
+            // The function item of the constructor has the signature of the draft: the types of the fields, and the record type as the result.
+            for (var i = 0; i < arity; i++)
+            {
+                var field = record.Fields[IndexOf(record.Fields, names[i])];
+                if (field.Type is { } fieldType)
+                {
+                    constructor.DeclareParameter(
+                        i,
+                        SequenceTypeInfo.Bind(
+                            fieldType,
+                            field.Context is { } fieldContext ? fieldContext() : found.Owner._context
+                        )
+                    );
+                }
+            }
+
+            constructor.DeclareResult(arity, arity, SequenceTypeInfo.OfLabeledRecord(record));
             entry.Constructors.Add(arity, constructor);
             return true;
         }
@@ -475,6 +493,7 @@ internal sealed class DeclaredTypes : IXPathNamedItemTypes, IXPathLabeledRecordT
                 }
             }
 
+            List<(Records.RecordFieldDeclaration Field, LabeledRecordField Existing)>? redeclared = null;
             foreach (var field in record.Fields)
             {
                 Func<XPathEvaluationContext?, XdmSequence>? initializer = null;
@@ -496,7 +515,7 @@ internal sealed class DeclaredTypes : IXPathNamedItemTypes, IXPathLabeledRecordT
                 if (!existing.IsFixed || !field.IsFixed)
                 {
                     throw TypeErrorCodes.Create(
-                        TypeErrorCodes.DuplicateField,
+                        TypeErrorCodes.RedeclaredField,
                         $"The record type '{record.Name.LocalName}' redeclares the field '{field.Name}', which is not fixed in both the base type and this one.",
                         field.Location.Offset,
                         field.Location.Length
@@ -505,17 +524,9 @@ internal sealed class DeclaredTypes : IXPathNamedItemTypes, IXPathLabeledRecordT
 
                 // A redeclared field keeps its place and takes the type of the inherited field when it has none; a type of its own must be a subtype.
                 var context = field.Type is null ? existing.Context : () => owner._context;
-                if (field.Type is { } own && existing.Type is { } original)
+                if (field.Type is not null && existing.Type is not null)
                 {
-                    var derived = SequenceTypeInfo.Bind(own, owner._context);
-                    var inheritedType = SequenceTypeInfo.Bind(original, existing.Context?.Invoke() ?? owner._context);
-                    if (!derived.IsSubtypeOf(inheritedType))
-                    {
-                        throw BadBase(
-                            record,
-                            $"The record type '{record.Name.LocalName}' redeclares the field '{field.Name}' with a type that is not a subtype of the inherited type."
-                        );
-                    }
+                    (redeclared ??= []).Add((field, existing));
                 }
 
                 fields[index] = new LabeledRecordField(
@@ -536,6 +547,36 @@ internal sealed class DeclaredTypes : IXPathNamedItemTypes, IXPathLabeledRecordT
             }
 
             entry.Built = new LabeledRecordType(entry.Name, baseType, fields, () => owner._context, constraint);
+
+            // A type of its own for a redeclared field must be a subtype of the inherited one. The check binds the types, which can name this record type
+            // (a field of the type of the record itself), so it runs once the type is built.
+            if (redeclared is not null)
+            {
+                try
+                {
+                    foreach (var (field, existing) in redeclared)
+                    {
+                        var derived = SequenceTypeInfo.Bind(field.Type!, owner._context);
+                        var inheritedType = SequenceTypeInfo.Bind(
+                            existing.Type!,
+                            existing.Context?.Invoke() ?? owner._context
+                        );
+                        if (!derived.IsSubtypeOf(inheritedType))
+                        {
+                            throw BadBase(
+                                record,
+                                $"The record type '{record.Name.LocalName}' redeclares the field '{field.Name}' with a type that is not a subtype of the inherited type."
+                            );
+                        }
+                    }
+                }
+                catch (XPathException)
+                {
+                    entry.Built = null;
+                    throw;
+                }
+            }
+
             return entry.Built;
         }
         finally
@@ -544,7 +585,7 @@ internal sealed class DeclaredTypes : IXPathNamedItemTypes, IXPathLabeledRecordT
         }
     }
 
-    private static int IndexOf(List<LabeledRecordField> fields, string name)
+    private static int IndexOf(IReadOnlyList<LabeledRecordField> fields, string name)
     {
         for (var i = 0; i < fields.Count; i++)
         {

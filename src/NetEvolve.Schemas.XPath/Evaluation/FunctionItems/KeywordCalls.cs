@@ -273,8 +273,9 @@ internal static class KeywordCalls
 
     // The keyword call of a constructor function is the map of the supplied fields coerced to the record type, which is what the
     // constructor does with its arguments: a field that is left out, at any position, takes its initial value from the coercion.
-    // ponytail: the placeholder ? is not accepted here (XPST0017); it needs a function item with the parameters of the constructor.
-    private static CoerceExpression ToRecord(
+    // A placeholder ? leaves its field open: the call is the inline function of the open fields, whose body builds the record from the fixed arguments and the
+    // parameters. Limitation: the fixed arguments are evaluated at each call of that function and not once when it is created.
+    private static Expression ToRecord(
         FunctionCall node,
         LabeledRecordType record,
         string namespaceName,
@@ -299,11 +300,13 @@ internal static class KeywordCalls
             context,
             activeHost
         );
-        if (!constructor.IsRecordConstructor || FunctionItemLowerings.HasPlaceholder(node.Arguments))
+        if (!constructor.IsRecordConstructor)
         {
             throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
         }
 
+        // A placeholder leaves a field open: the call is the inline function of the open fields, which builds the record (XPath 4.0, Partial Function Application).
+        List<FunctionParameter>? open = null;
         var values = new Expression?[parameters.Count];
         for (var i = 0; i < node.Arguments.Count; i++)
         {
@@ -316,6 +319,13 @@ internal static class KeywordCalls
                     string.Equals(field.Name, keyword.Name.LocalName, StringComparison.Ordinal)
                 );
                 argument = keyword.Value;
+            }
+
+            if (argument is ArgumentPlaceholder placeholder)
+            {
+                var name = new QualifiedName(placeholder.Location, null, $"placeholder{i}", null);
+                (open ??= []).Add(new FunctionParameter(placeholder.Location, name, null));
+                argument = new VariableReference(placeholder.Location, name);
             }
 
             if (index < 0 || index >= values.Length || values[index] is not null)
@@ -344,11 +354,12 @@ internal static class KeywordCalls
             node.Location,
             new QualifiedName(node.Location, null, node.Name.LocalName, namespaceName)
         );
-        return new CoerceExpression(
+        var built = new CoerceExpression(
             node.Location,
             new MapConstructor(node.Location, entries),
             new SequenceType(node.Location, type, Occurrence.ExactlyOne)
         );
+        return open is null ? built : new InlineFunctionExpression(node.Location, open, null, built);
     }
 
     // A function of the fn namespace is keyed by its local name, one of the map, array, and math namespaces by its prefix and local name.

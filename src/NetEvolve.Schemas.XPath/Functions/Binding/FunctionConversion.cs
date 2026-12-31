@@ -194,9 +194,21 @@ internal static class FunctionConversion
     {
         foreach (var alternative in alternatives)
         {
-            // A labeled record alternative is only matched, which the caller did already: a plain map is not converted to it.
-            if (alternative.Matcher is { IsLabeledRecord: true })
+            // A labeled record alternative converts a map by the coercion rules of the record type (XPath 4.0, Coercion Rules); a value that is no map is skipped.
+            if (alternative.Matcher is { IsLabeledRecord: true } record)
             {
+                try
+                {
+                    if (record.TryCoerceRecord(item, source, limits, out var coerced, context) && coerced.Count == 1)
+                    {
+                        return coerced[0];
+                    }
+                }
+                catch (XPathException failure) when (RejectsItem(failure, type.AtomicOnly))
+                {
+                    // This alternative does not accept the item: the next one is tried.
+                }
+
                 continue;
             }
 

@@ -168,6 +168,16 @@ internal readonly struct ItemTypeMatcher
                     context.Version >= XPathVersion.V40
                         ? Bind(map.KeyType, context)
                         : new(ItemTypeKind.Atomic, default, ResolveAtomic(((AtomicType)map.KeyType).Name, context));
+                // The key of a map is an atomic value, so a labeled record type, which is a map, cannot be the key type (XPath 4.0, Map Types).
+                if (key._kind == ItemTypeKind.LabeledRecord)
+                {
+                    throw XPathErrors.Exception(
+                        XPathErrorCodes.XPST0152,
+                        map.KeyType.Location.Offset,
+                        map.KeyType.Location.Length
+                    );
+                }
+
                 var values = SequenceTypeMatcher.Create(map.ValueType, context);
                 return key._kind == ItemTypeKind.Atomic
                     ? new(ItemTypeKind.Map, default, key._type, values)
