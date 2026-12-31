@@ -126,7 +126,7 @@ internal static class FlowLowerings
             ?? SmallIntegers[value];
     }
 
-    private static XdmItem ParseInteger(IntegerLiteral node)
+    internal static XdmItem ParseInteger(IntegerLiteral node)
     {
         var parsed = XsdDecimal.Parse(node.Lexeme.AsSpan());
         if (parsed.Success)
@@ -141,13 +141,13 @@ internal static class FlowLowerings
         throw Overflow(node);
     }
 
-    private static XdmItem ParseDecimal(DecimalLiteral node)
+    internal static XdmItem ParseDecimal(DecimalLiteral node)
     {
         var parsed = XsdDecimal.Parse(node.Lexeme.AsSpan());
         return parsed.Success ? XdmItem.FromDecimal(parsed.Value) : throw Overflow(node);
     }
 
-    private static XdmItem ParseDouble(DoubleLiteral node)
+    internal static XdmItem ParseDouble(DoubleLiteral node)
     {
         var parsed = XsdFloatingPoint.ParseDouble(node.Lexeme.AsSpan(), XsdVersion.V10);
         return parsed.Success ? XdmItem.FromDouble(parsed.Value) : throw Overflow(node);

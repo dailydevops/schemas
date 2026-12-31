@@ -33,6 +33,9 @@ internal abstract class XPathFunction : XPathHostFunction
     // parameter that the conversion type cannot express (a function type). Copy on write, like the results.
     private (int Index, SequenceTypeInfo Type)[] _staticParameters = [];
 
+    /// <summary>Gets the annotations of the function (XQuery 4.0); none unless a declaration in a prolog annotates it.</summary>
+    internal virtual IReadOnlyList<FunctionAnnotation> Annotations => FunctionAnnotation.None;
+
     /// <summary>Initializes a new instance of the <see cref="XPathFunction"/> class.</summary>
     /// <param name="name">The expanded name.</param>
     /// <param name="minArity">The minimum number of arguments.</param>

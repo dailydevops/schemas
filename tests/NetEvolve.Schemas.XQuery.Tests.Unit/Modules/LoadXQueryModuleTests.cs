@@ -54,6 +54,26 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
+    public async Task Load_UnderXQuery40_KeepsTheAnnotationsOfAFunction(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var resolver = new DynamicResolver().Add(
+            "urn:synthetic:dyn:annotated",
+            "module namespace a = 'urn:synthetic:dyn:annotated'; declare %a:note('n') function a:f() { 1 };"
+        );
+
+        await Assert
+            .That(
+                Run(
+                    "load-xquery-module('urn:synthetic:dyn:annotated', map{})('functions')(QName('urn:synthetic:dyn:annotated', 'f'))(0) ! string-join(function-annotations(.)?*, ' ')",
+                    resolver,
+                    version: NetEvolve.Schemas.XQuery.Api.XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(("n", string.Empty));
+    }
+
+    [Test]
     public async Task Load_UnderXQuery40_ConvertsPlusInfInTheGlobals(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

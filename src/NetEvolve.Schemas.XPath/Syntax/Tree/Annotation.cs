@@ -9,11 +9,21 @@ internal sealed class Annotation
     /// <param name="location">The source location, from the percent sign to the last token.</param>
     /// <param name="name">The name of the annotation.</param>
     /// <param name="values">The values of the literals in order: the decoded string, or the text of a number.</param>
-    public Annotation(SourceSpan location, QualifiedName name, IReadOnlyList<string> values)
+    /// <param name="arguments">
+    /// The literals as expressions in order (XPath 4.0): a string, a number with an optional sign, <c>true()</c> or <c>false()</c>, or a QName literal; empty
+    /// before XPath 4.0, where <paramref name="values"/> is the only form.
+    /// </param>
+    public Annotation(
+        SourceSpan location,
+        QualifiedName name,
+        IReadOnlyList<string> values,
+        IReadOnlyList<Expression>? arguments = null
+    )
     {
         Location = location;
         Name = name;
         Values = values;
+        Arguments = arguments ?? [];
     }
 
     /// <summary>Gets the source location.</summary>
@@ -24,4 +34,7 @@ internal sealed class Annotation
 
     /// <summary>Gets the values of the literals in order.</summary>
     public IReadOnlyList<string> Values { get; }
+
+    /// <summary>Gets the literals as expressions in order (XPath 4.0), empty before XPath 4.0.</summary>
+    public IReadOnlyList<Expression> Arguments { get; }
 }

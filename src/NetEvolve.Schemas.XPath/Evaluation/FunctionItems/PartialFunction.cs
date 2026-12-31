@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
@@ -41,6 +42,9 @@ internal sealed class PartialFunction : XdmFunction
         _fixed = fixedArguments;
         _open = open;
     }
+
+    /// <inheritdoc />
+    internal override IReadOnlyList<FunctionAnnotation> Annotations => _target.Annotations;
 
     /// <inheritdoc />
     /// <remarks>Both bind the same positions of equivalent functions, and the arguments they bind are identical.</remarks>

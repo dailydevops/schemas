@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -26,6 +27,9 @@ internal sealed class CoercedFunction : XdmFunction
 
         _inner = inner;
     }
+
+    /// <inheritdoc />
+    internal override IReadOnlyList<FunctionAnnotation> Annotations => _inner.Annotations;
 
     /// <inheritdoc />
     public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)

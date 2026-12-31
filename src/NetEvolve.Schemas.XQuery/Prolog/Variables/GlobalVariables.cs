@@ -217,11 +217,14 @@ internal sealed class GlobalVariables
             {
                 variable.Type = SequenceTypeMatcher.Create(type, current);
 
-                // XQuery 4.0 coerces the context value to the type of the main module; the types of library modules only have to match.
+                // XQuery 4.0 coerces the context value to the type of the main module; the types of library modules only have to match. It coerces the value
+                // of a declared variable as well, the way a let clause does, so a map is a record of a declared record type.
                 if (
-                    declaration is ContextItemDeclaration
-                    && variable.Name.NamespaceName == ContextItemDeclaration.ReservedNamespace
-                    && LanguageLevel.Of(context.Version) >= XQueryVersion.V40
+                    LanguageLevel.Of(context.Version) >= XQueryVersion.V40
+                    && (
+                        declaration is not ContextItemDeclaration
+                        || variable.Name.NamespaceName == ContextItemDeclaration.ReservedNamespace
+                    )
                 )
                 {
                     variable.Coercion = CoercionPlan.Create(type, current);

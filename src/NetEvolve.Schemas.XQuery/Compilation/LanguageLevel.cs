@@ -37,10 +37,13 @@ internal static class LanguageLevel
         ("math", "http://www.w3.org/2005/xpath-functions/math"),
     ];
 
-    // The prefix that XQuery 4.0 adds to the list of predeclared prefixes (draft specification, "Static Context").
+    // The prefixes that XQuery 4.0 adds to the list of predeclared prefixes (draft specification, "Static Context"): the namespace of the errors, of the
+    // annotations and options of the language, and of the serialization parameters.
     private static readonly (string Prefix, string Namespace)[] Predeclared40 =
     [
         ("err", "http://www.w3.org/2005/xqt-errors"),
+        ("xq", "http://www.w3.org/2012/xquery"),
+        ("output", "http://www.w3.org/2010/xslt-xquery-serialization"),
     ];
 
     /// <summary>Gets a static context of a level.</summary>

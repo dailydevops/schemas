@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XQuery.Modules;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -17,6 +18,9 @@ internal sealed class LoadedModuleFunction : XdmFunction
     private readonly XQueryModuleLoader _loader;
     private readonly GlobalVariableRun _run;
     private readonly UserFunction _function;
+
+    /// <inheritdoc />
+    internal override IReadOnlyList<FunctionAnnotation> Annotations => _function.Annotations;
 
     /// <summary>Initializes a new instance of the <see cref="LoadedModuleFunction"/> class.</summary>
     /// <param name="loader">The loader of the evaluation that loaded the module.</param>

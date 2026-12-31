@@ -39,6 +39,9 @@ internal class NamedFunction : XdmFunction
     /// </summary>
     private protected virtual CapturedSlots Slots => default;
 
+    /// <inheritdoc />
+    internal override IReadOnlyList<FunctionAnnotation> Annotations => _function.Annotations;
+
     /// <summary>Creates the function item, which keeps the host slots of the context when a module provider is in force.</summary>
     /// <param name="function">The function.</param>
     /// <param name="signature">The signature, see <see cref="SignatureOf(XPathFunction, int)"/>.</param>

@@ -108,6 +108,26 @@ internal sealed partial class SequenceTypeInfo
     public static SequenceTypeInfo BuiltInNodes(Occurrence occurrence) =>
         FromParameter(new XPathParameterType(XPathItemType.Node, occurrence));
 
+    /// <summary>Gets the type of exactly one instance of a labeled record type, the result type of its constructor function.</summary>
+    /// <param name="record">The record type.</param>
+    /// <returns>The type.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
+    internal static SequenceTypeInfo OfLabeledRecord(LabeledRecordType record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+
+        return new(
+            ItemKind.Labeled,
+            default,
+            null,
+            null,
+            Occurrence.ExactlyOne,
+            false,
+            new XPathParameterType(XPathItemType.Item, Occurrence.ExactlyOne),
+            labeled: record
+        );
+    }
+
     /// <summary>Gets the signature of a typed function test, <see langword="null"/> for <c>function(*)</c> and for a type that is not a function test.</summary>
     public FunctionSignature? Function { get; }
 
@@ -211,6 +231,8 @@ internal sealed partial class SequenceTypeInfo
                 );
             case AnyRecordTest:
                 return new(ItemKind.AnyRecord, default, null, null, syntax.Occurrence, false, conversion);
+            case TypedRecordTest:
+                return new(ItemKind.Record, default, null, null, syntax.Occurrence, false, conversion);
             case AnyArrayTest:
                 return new(ItemKind.Array, default, null, null, syntax.Occurrence, false, conversion);
             case TypedArrayTest array:
@@ -314,6 +336,13 @@ internal sealed partial class SequenceTypeInfo
     private bool ItemIsSubtype(SequenceTypeInfo other)
     {
         if (other._kind == ItemKind.Any)
+        {
+            return true;
+        }
+
+        // A labeled record type is nominal: it is no subtype of a record test that only lists fields (XPath 4.0, Record Types). The fields of such a test are not
+        // compared here, so any other type stays a subtype of it, as it was before the test had a kind of its own.
+        if (other._kind == ItemKind.Record && _kind != ItemKind.Labeled)
         {
             return true;
         }
@@ -522,6 +551,7 @@ internal sealed partial class SequenceTypeInfo
         AnyRecord = 8,
         JNode = 9,
         Never = 10,
+        Record = 11,
     }
 
     private const string XNodeKey = "xnode()";

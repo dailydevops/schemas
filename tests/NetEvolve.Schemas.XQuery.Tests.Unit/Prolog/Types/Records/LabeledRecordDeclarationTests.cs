@@ -307,9 +307,15 @@ public class LabeledRecordDeclarationTests
     [Test]
     [Arguments($"{Calc} calc:negate(1)")]
     [Arguments($"{Calc} calc:negate(map{{'other': 1}})")]
-    [Arguments($"{Calc} calc:negate(map{{'value': 3}})")]
     public async Task Constructor_WithAFieldValueMatchingNoRecordName_IsAnXPTY0004(string query) =>
         await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XPTY0004"));
+
+    // A plain map is converted to the first record type of the union that accepts it, as it is for the parameter of a function (XPath 4.0, Coercion Rules).
+    [Test]
+    public async Task Constructor_WithAMapThatTheFirstRecordNameAccepts_ConvertsTheMap() =>
+        await Assert
+            .That(Run40($"{Calc} calc:negate(map{{'value': 3}})?operand instance of calc:num"))
+            .IsEqualTo(("true", string.Empty));
 
     [Test]
     [Arguments(
@@ -338,12 +344,16 @@ public class LabeledRecordDeclarationTests
 
     [Test]
     [Arguments("declare record local:r(a as xs:integer, a as xs:string); 1")]
+    public async Task Record_WithADuplicateFieldName_IsAnXQST0021(string query) =>
+        await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XQST0021"));
+
+    [Test]
     [Arguments("declare record local:a(x as xs:integer); declare record local:b extends local:a(x as xs:integer); 1")]
     [Arguments(
         "declare record local:a(%fixed x as xs:integer := 1); declare record local:b extends local:a(x as xs:integer); 1"
     )]
-    public async Task Record_WithADuplicateFieldName_IsAnXQST0021(string query) =>
-        await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XQST0021"));
+    public async Task DerivedRecord_ThatRedeclaresAFieldWithoutFixingBoth_IsAnXPST0021(string query) =>
+        await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XPST0021"));
 
     [Test]
     [Arguments("declare type local:t as xs:integer; declare record local:t(x as xs:integer); 1")]
