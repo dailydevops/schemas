@@ -335,7 +335,7 @@ public class SerializeEncodingTests
                 + $"<output:{name}/></output:serialization-parameters>"
         );
 
-        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0017");
     }
 
     [Test]
@@ -353,7 +353,7 @@ public class SerializeEncodingTests
         );
 
         await Assert.That(Serialize(Root("<a>\u00e9</a>"), normalized)).IsEqualTo("<a>e\u0301</a>");
-        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), invalid)).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), invalid)).IsEqualTo("SEPM0017");
     }
 
     [Test]

@@ -373,7 +373,7 @@ public class SerializeFunctionTests
     [Arguments("<output:suppress-indentation/>")]
     [Arguments("<output:cdata-section-elements value=\"zz:e\"/>")]
     [Arguments("<output:suppress-indentation value=\"zz:e\"/>")]
-    public async Task Serialize_NameParameterWithoutValueOrWithUnboundPrefix_RaisesSepm0016(
+    public async Task Serialize_NameParameterWithoutValueOrWithUnboundPrefix_RaisesSepm0017(
         string parameter,
         CancellationToken cancellationToken
     )
@@ -384,7 +384,7 @@ public class SerializeFunctionTests
             $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\">{parameter}</output:serialization-parameters>"
         );
 
-        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0017");
     }
 
     [Test]
@@ -419,14 +419,14 @@ public class SerializeFunctionTests
     }
 
     [Test]
-    public async Task Serialize_ParameterElement_ReadsBooleansAndSkipsForeignChildren(
+    public async Task Serialize_ParameterElement_ReadsBooleansAndSkipsVendorChildren(
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var parameters = Root(
-            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\">text<x value=\"1\"/><output:method value=\"xml\"/><output:omit-xml-declaration value=\"no\"/></output:serialization-parameters>"
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><x:y xmlns:x=\"http://vendor.example.com/\" value=\"1\"/><output:method value=\"xml\"/><output:omit-xml-declaration value=\"no\"/></output:serialization-parameters>"
         );
 
         await Assert
@@ -435,7 +435,7 @@ public class SerializeFunctionTests
     }
 
     [Test]
-    public async Task Serialize_ParameterElementWithContent_IsIgnored(CancellationToken cancellationToken)
+    public async Task Serialize_ParameterElementWithContent_RaisesSepm0017(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -443,11 +443,11 @@ public class SerializeFunctionTests
             $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:use-character-maps><output:character-map character=\"a\" map-string=\"b\"/></output:use-character-maps><output:media-type>a</output:media-type></output:serialization-parameters>"
         );
 
-        await Assert.That(Text(Delta3Harness.Call("serialize", Root("<a/>"), parameters))).IsEqualTo("<a/>");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0017");
     }
 
     [Test]
-    public async Task Serialize_ParameterElementWithoutValue_RaisesSepm0016(CancellationToken cancellationToken)
+    public async Task Serialize_ParameterElementWithoutValue_RaisesSepm0017(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -455,31 +455,33 @@ public class SerializeFunctionTests
             $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:method other=\"x\"/></output:serialization-parameters>"
         );
 
-        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0017");
     }
 
     [Test]
     [Arguments("<other/>")]
     [Arguments("<output:serialization-parameters xmlns:output=\"http://example.com/other\"/>")]
-    public async Task Serialize_ForeignParameterNode_RaisesSepm0016(string xml, CancellationToken cancellationToken)
+    public async Task Serialize_ForeignParameterNode_RaisesXpty0004(string xml, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), Root(xml))).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), Root(xml))).IsEqualTo("XPTY0004");
     }
 
     [Test]
-    public async Task Serialize_StringParameters_RaiseSepm0016(CancellationToken cancellationToken)
+    public async Task Serialize_StringParameters_RaiseXpty0004(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert
             .That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), Delta3Harness.Str("method")))
-            .IsEqualTo("SEPM0016");
+            .IsEqualTo("XPTY0004");
     }
 
     [Test]
-    public async Task Serialize_MapWithANonStringKeyOrMethod_RaisesSepm0016(CancellationToken cancellationToken)
+    public async Task Serialize_MapWithANonStringKey_RaisesSepm0016AndAMethodOfAnotherTypeXpty0004(
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -487,7 +489,7 @@ public class SerializeFunctionTests
         var method = XdmMap.Empty.Put(XdmItem.FromString("method"), Delta3Harness.Ints(1)).ToSequence();
 
         await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), key)).IsEqualTo("SEPM0016");
-        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), method)).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), method)).IsEqualTo("XPTY0004");
     }
 
     [Test]

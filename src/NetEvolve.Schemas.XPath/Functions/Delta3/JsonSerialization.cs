@@ -21,8 +21,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal static class JsonSerialization
 {
     private static readonly SourceSpan NoLocation = new(-1, 0);
-    private static readonly Func<string, string> Escape = static value => EscapeString(value, true);
-    private static readonly Func<string, string> EscapeKeepingSolidus = static value => EscapeString(value, false);
+    private static readonly Func<string, string> Escape = static value => EscapeString(value, true, null);
+    private static readonly Func<string, string> EscapeKeepingSolidus = static value =>
+        EscapeString(value, false, null);
 
     /// <summary>Serializes a sequence of at most one item.</summary>
     /// <param name="items">The sequence.</param>
@@ -58,10 +59,16 @@ internal static class JsonSerialization
     /// <param name="value">The value.</param>
     /// <param name="map">The character map, or <see langword="null"/>.</param>
     /// <param name="escapeSolidus">Whether <c>/</c> is written as <c>\/</c>.</param>
+    /// <param name="encoding">The encoding that limits the characters of the result, or <see langword="null"/> when it holds every character.</param>
     /// <returns>The quoted string.</returns>
-    internal static string Quote(string value, CharacterMap? map, bool escapeSolidus = true)
+    internal static string Quote(string value, CharacterMap? map, bool escapeSolidus = true, Encoding? encoding = null)
     {
-        var escape = escapeSolidus ? Escape : EscapeKeepingSolidus;
+        // A character that the encoding cannot represent is written as an escape sequence (one per UTF-16 code unit), as the
+        // serialization of JSON requires.
+        var escape =
+            encoding is not null ? text => EscapeString(text, escapeSolidus, encoding)
+            : escapeSolidus ? Escape
+            : EscapeKeepingSolidus;
         return "\"" + (map is null ? escape(value) : map.Apply(value, escape)) + "\"";
     }
 
@@ -127,11 +134,12 @@ internal static class JsonSerialization
         return output.Append('"').ToString();
     }
 
-    private static string EscapeString(string value, bool escapeSolidus)
+    private static string EscapeString(string value, bool escapeSolidus, Encoding? encoding)
     {
         var output = new StringBuilder(value.Length);
-        foreach (var c in value)
+        for (var i = 0; i < value.Length; i++)
         {
+            var c = value[i];
             switch (c)
             {
                 case '"':
@@ -162,6 +170,30 @@ internal static class JsonSerialization
                     if (c < ' ' || (c >= '\u007f' && c <= '\u009f'))
                     {
                         _ = output.Append("\\u").Append(((int)c).ToString("X4", CultureInfo.InvariantCulture));
+                    }
+                    else if (encoding is not null)
+                    {
+                        // A surrogate pair is one character: it is written as is when the encoding can hold it.
+                        var width =
+                            char.IsHighSurrogate(c) && i + 1 < value.Length && char.IsLowSurrogate(value[i + 1])
+                                ? 2
+                                : 1;
+                        if (SerializationEncoding.CanEncode(encoding, value, i, width))
+                        {
+                            _ = output.Append(value, i, width);
+                            i += width - 1;
+                        }
+                        else
+                        {
+                            for (var unit = 0; unit < width; unit++)
+                            {
+                                _ = output
+                                    .Append("\\u")
+                                    .Append(((int)value[i + unit]).ToString("X4", CultureInfo.InvariantCulture));
+                            }
+
+                            i += width - 1;
+                        }
                     }
                     else
                     {
@@ -194,7 +226,7 @@ internal static class JsonSerialization
         private string QuoteText(string value) =>
             _canonical
                 ? QuoteCanonical(value, _parameters.NormalizationForm)
-                : Quote(value, _parameters.CharacterMap, _parameters.EscapeSolidus);
+                : Quote(value, _parameters.CharacterMap, _parameters.EscapeSolidus, _parameters.Encoding);
 
         // A sequence is one JSON value: the empty sequence is null, one item is its value, several items are an error.
         public void WriteSequence(in XdmSequence sequence, int depth)
@@ -366,7 +398,7 @@ internal static class JsonSerialization
                 first = false;
                 NewLine(depth);
                 _ = _output
-                    .Append(Quote(key, _parameters.CharacterMap, _parameters.EscapeSolidus))
+                    .Append(Quote(key, _parameters.CharacterMap, _parameters.EscapeSolidus, _parameters.Encoding))
                     .Append(_parameters.Indent ? ": " : ":");
                 WriteSequence(entry.Value, depth);
             }
