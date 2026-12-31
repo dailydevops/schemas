@@ -378,7 +378,17 @@ internal static class FunctionConversion
 
         return TryPromote(item, target.AtomicTypeId, out var promoted) ? promoted
             : target.Relabels && TryRelabel(item, target.AtomicTypeId, out var relabeled) ? relabeled
+            : target.Relabels && TryStringToUri(item, target.AtomicTypeId, out var uri) ? uri
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
+
+    // XPath 4.0, Coercion Rules: an xs:string (or a type derived from it) is cast to xs:anyURI when that type is required; a string that is no URI stays a type error.
+    private static bool TryStringToUri(in XdmItem item, XdmTypeId target, out XdmItem converted)
+    {
+        converted = default;
+        return target == XdmTypes.Get("anyURI")
+            && XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsString)
+            && CastingCatalog.Default.Table.TryCast(item, target, out converted) == CastStatus.Ok;
     }
 
     // XPath 4.0, Coercion Rules: an instance of the primitive type that the target derives from takes the target type when its value belongs to it. The cast

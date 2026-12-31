@@ -42,6 +42,7 @@ internal sealed class QuantifiedNode : BindingNode
     /// <param name="body">The <c>satisfies</c> expression.</param>
     /// <param name="itemType">The type each item must match, or <see langword="null"/>.</param>
     /// <param name="bindingLocation">The location of the binding, reported with XPTY0004.</param>
+    /// <param name="coercion">The coercion plan of the declared item type (XPath 4.0), or <see langword="null"/> when an item only has to match.</param>
     /// <exception cref="System.ArgumentNullException">An expression is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException">The local name of <paramref name="name"/> is empty.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="quantifier"/> is not a defined quantifier.</exception>
@@ -51,9 +52,10 @@ internal sealed class QuantifiedNode : BindingNode
         ExecutableNode source,
         ExecutableNode body,
         SequenceTypeMatcher? itemType,
-        SourceSpan bindingLocation
+        SourceSpan bindingLocation,
+        CoercionPlan? coercion = null
     )
-        : base(name, source, body, null, itemType, bindingLocation)
+        : base(name, source, body, null, itemType, bindingLocation, null, coercion)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)quantifier, (int)Quantifier.Some, nameof(quantifier));
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)quantifier, (int)Quantifier.Every, nameof(quantifier));
