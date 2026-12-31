@@ -4,17 +4,24 @@ using NetEvolve.Schemas.Xml.Contracts;
 
 /// <summary>
 /// Forwards the events to an inner sink without the white-space-only text that holds a line break, which is the indentation of the
-/// expected XML of an <c>assert-xml</c>.
+/// expected XML of an <c>assert-xml</c>. White space at the top level of the fragment is forwarded, because the comparison of that white
+/// space is decided by the checker.
 /// </summary>
 internal sealed class UnindentedSink(IXmlSink inner) : IXmlSink
 {
+    private int _depth;
+
     public XmlNameTable Names => inner.Names;
 
     public void StartDocument(in XmlDeclaration declaration) => inner.StartDocument(in declaration);
 
     public void EndDocument() => inner.EndDocument();
 
-    public void StartElement(XmlName name, XmlPosition position) => inner.StartElement(name, position);
+    public void StartElement(XmlName name, XmlPosition position)
+    {
+        _depth++;
+        inner.StartElement(name, position);
+    }
 
     public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri) => inner.NamespaceDeclaration(prefix, uri);
 
@@ -22,11 +29,15 @@ internal sealed class UnindentedSink(IXmlSink inner) : IXmlSink
 
     public void EndAttributes() => inner.EndAttributes();
 
-    public void EndElement(XmlName name) => inner.EndElement(name);
+    public void EndElement(XmlName name)
+    {
+        _depth--;
+        inner.EndElement(name);
+    }
 
     public void Text(ReadOnlySpan<char> text, XmlTextKind kind)
     {
-        if (!text.IsWhiteSpace() || !text.Contains('\n'))
+        if (_depth == 0 || !text.IsWhiteSpace() || !text.Contains('\n'))
         {
             inner.Text(text, kind);
         }

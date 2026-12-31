@@ -75,7 +75,7 @@ internal static class AssertXmlChecker
             return string.Equals(expected, serialized, StringComparison.Ordinal)
                 || string.Equals(
                     Serialize(assertion.IgnorePrefixes, sink =>
-                        WriteChildren(expectedTree.Document.FirstChild, new UnindentedSink(sink))
+                        WriteExpected(assertion, expectedTree, new UnindentedSink(sink), unindent: true)
                     ),
                     serialized,
                     StringComparison.Ordinal
@@ -211,18 +211,36 @@ internal static class AssertXmlChecker
 
     // An inline expected value that is a document (one element and no other text) is compared without the white space around that
     // element, which is the layout of the catalog file. A fragment is compared as it is.
-    private static void WriteExpected(Qt3Assertion assertion, XmlDocumentTree expected, IXmlSink sink)
+    private static void WriteExpected(
+        Qt3Assertion assertion,
+        XmlDocumentTree expected,
+        IXmlSink sink,
+        bool unindent = false
+    )
     {
         var wrapper = expected.Document.FirstChild;
         var document = assertion.File is null && IsDocument(wrapper);
         for (var node = wrapper.FirstChild; !node.IsEmpty; node = node.NextSibling)
         {
+            if (unindent && IsLineBreakBetween(node, wrapper))
+            {
+                continue;
+            }
             if (!document || node.Kind != XmlNodeKind.Text)
             {
                 XmlTreePump.Pump(node, sink);
             }
         }
     }
+
+    // The white space that holds a line break between two top-level nodes is indentation; the white space before the first and after the
+    // last node is not, because the comparison of that is decided by the rule of a single root element.
+    private static bool IsLineBreakBetween(XmlNode node, XmlNode wrapper) =>
+        node.Kind == XmlNodeKind.Text
+        && node != wrapper.FirstChild
+        && !node.NextSibling.IsEmpty
+        && string.IsNullOrWhiteSpace(node.StringValue)
+        && node.StringValue.Contains('\n', StringComparison.Ordinal);
 
     private static bool IsDocument(XmlNode wrapper)
     {
