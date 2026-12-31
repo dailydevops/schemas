@@ -25,6 +25,8 @@ public class Xpath40RegexCharacterClassTests
     [Arguments("matches('b', '^[a-a-x-x]$')", "false")]
     [Arguments("matches('a-1x-7', '^[a-c-1-4x-z-7-9]*$')", "true")]
     [Arguments("matches('a-1z6', '^[a-c-1-4x-z-7-9]*$')", "false")]
+    [Arguments("matches('-', '^[a-z--]$')", "true")]
+    [Arguments("matches('m', '^[a-z--]$')", "true")]
     public async Task HyphenBetweenMembers_IsALiteralMember(string expression, string expected) =>
         await Assert.That(Run(expression)).IsEqualTo(expected);
 
