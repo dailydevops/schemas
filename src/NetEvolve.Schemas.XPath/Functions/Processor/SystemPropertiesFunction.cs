@@ -44,7 +44,7 @@ internal sealed class SystemPropertiesFunction : XPathFunction
         Add("supports-xinclude", XdmItem.FromBoolean(false));
         Add("supports-dtd-validation", XdmItem.FromBoolean(false));
         Add("supports-dtd-attribute-typing", XdmItem.FromBoolean(false));
-        Add("supports-invisible-xml", XdmItem.FromBoolean(false));
+        Add("supports-invisible-xml", XdmItem.FromBoolean(true));
         Add("supports-dynamic-xquery", XdmItem.FromBoolean(context.ModuleProvider is not null));
         Add("supports-dynamic-xslt", XdmItem.FromBoolean(context.Host.Transform is not null));
         Add("supports-binary-library", XdmItem.FromBoolean(false));
