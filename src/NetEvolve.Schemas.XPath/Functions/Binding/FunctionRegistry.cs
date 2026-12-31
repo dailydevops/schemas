@@ -217,6 +217,8 @@ internal sealed class FunctionRegistry
             JsonToXmlFunction json => new JsonToXmlFunction(json.TakesOptions, json.IsVersion40, context.StaticBase),
             CsvDocFunction => new CsvDocFunction(context.StaticBase),
             HtmlDocFunction => new HtmlDocFunction(context.StaticBase),
+            JsonDocFunction json => new JsonDocFunction(json.TakesOptions, context.StaticBase, json.IsVersion40),
+            UnparsedBinaryFunction => new UnparsedBinaryFunction(context.StaticBase),
             _ => candidate,
         };
 

@@ -41,6 +41,10 @@ internal sealed class JsonDocFunction : DocumentFunction
 
     private readonly bool _v40;
 
+    internal bool TakesOptions => MaxArity == 2;
+
+    internal bool IsVersion40 => _v40;
+
     /// <inheritdoc />
     public override XPathVersionMask Versions => _v40 ? XPathVersionMask.V40 : XPathVersionMask.V31;
 
