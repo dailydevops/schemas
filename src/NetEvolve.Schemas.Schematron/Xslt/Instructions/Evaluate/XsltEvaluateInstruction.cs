@@ -20,8 +20,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 /// <remarks>
 /// Limitations: <c>base-uri</c>, <c>schema-aware</c>, and <c>xpath-default-namespace</c> are rejected; <c>xsl:with-param</c> takes
-/// only the attribute <see langword="select"/>, and the attributes <c>tunnel</c> and <see langword="as"/> of a parameter are not read; the attribute
-/// <see langword="as"/> of the element is limited to the atomic types that the variable declarations check. <c>xsl:fallback</c>
+/// only the attribute <see langword="select"/>, and the attributes <c>tunnel</c> and <see langword="as"/> of a parameter are not read; <c>xsl:fallback</c>
 /// children are ignored, because the element is supported.
 /// </remarks>
 internal sealed class XsltEvaluateInstruction : IXsltInstruction
@@ -87,17 +86,23 @@ internal sealed class XsltEvaluateInstruction : IXsltInstruction
 
         ok &= TryCompileOptional(context, element, "context-item", out var contextItem);
         ok &= TryCompileOptional(context, element, "namespace-context", out var namespaceContext);
-        string? declaredType = null;
+        XsltSequenceType? declaredType = null;
         if (
             XsltElementReader.TryGetAttribute(element, "as", out var typeText)
-            && !ConstantValue.TryGetSupportedType(typeText, context.Scope.Namespaces, out declaredType)
+            && !XsltSequenceType.TryParse(
+                typeText,
+                XsltElementReader.StaticContext(element),
+                out declaredType,
+                out var typeProblem
+            )
         )
         {
             XsltProblems.Report(
                 context.Problems,
-                SchematronDiagnosticCodes.Unsupported,
-                $"The type '{typeText}' of the xsl:evaluate element is not supported; only xs:string, xs:boolean, xs:double, and xs:integer are checked.",
-                element
+                SchematronDiagnosticCodes.ExpressionInvalid,
+                $"The type '{typeText}' of the xsl:evaluate element is not valid: {typeProblem.Message}",
+                element,
+                typeProblem.Code
             );
             ok = false;
         }

@@ -43,6 +43,7 @@ internal sealed class XsltNextIterationInstruction : IXsltInstruction
 
         var keys = new List<string>();
         var types = new List<string?>();
+        var checks = new List<XsltSequenceType?>();
         for (var child = iterate.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
             if (XsltElementReader.IsXslt(child, "param"))
@@ -54,11 +55,22 @@ internal sealed class XsltNextIterationInstruction : IXsltInstruction
                     XsltElementReader.TryGetAttribute(parameter, "as", out var typeText)
                     && ConstantValue.TryGetSupportedType(typeText, context.Scope.Namespaces, out declared);
                 types.Add(declared);
+                XsltSequenceType? check = null;
+                _ =
+                    XsltElementReader.TryGetAttribute(parameter, "as", out var checkText)
+                    && XsltSequenceType.TryParse(
+                        checkText,
+                        XsltElementReader.StaticContext(parameter),
+                        out check,
+                        out _
+                    );
+                checks.Add(check);
             }
         }
 
         var indexes = new List<int>();
         var values = new List<QueryExpression>();
+        var valueTypes = new List<XsltSequenceType?>();
         var ok = true;
         for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
@@ -75,7 +87,7 @@ internal sealed class XsltNextIterationInstruction : IXsltInstruction
             }
             else if (child.Kind == XmlNodeKind.Element && !XsltElementReader.IsXslt(child, "fallback"))
             {
-                ok &= TryReadWithParam(context, new XPathNode(child), keys, types, indexes, values);
+                ok &= TryReadWithParam(context, new XPathNode(child), keys, types, checks, indexes, values, valueTypes);
             }
         }
 
@@ -87,6 +99,7 @@ internal sealed class XsltNextIterationInstruction : IXsltInstruction
         executable = new XsltNextIterationExecutable(
             indexes.ToArray(),
             values.ToArray(),
+            valueTypes.ToArray(),
             XsltElementResolver.LocationOf(element, null)
         );
         return true;
@@ -97,8 +110,10 @@ internal sealed class XsltNextIterationInstruction : IXsltInstruction
         XPathNode element,
         List<string> keys,
         List<string?> types,
+        List<XsltSequenceType?> checks,
         List<int> indexes,
-        List<QueryExpression> values
+        List<QueryExpression> values,
+        List<XsltSequenceType?> valueTypes
     )
     {
         if (!XsltElementReader.IsXslt(element.Node, "with-param"))
@@ -178,6 +193,7 @@ internal sealed class XsltNextIterationInstruction : IXsltInstruction
 
         indexes.Add(index);
         values.Add(value);
+        valueTypes.Add(checks[index]);
         return true;
     }
 }

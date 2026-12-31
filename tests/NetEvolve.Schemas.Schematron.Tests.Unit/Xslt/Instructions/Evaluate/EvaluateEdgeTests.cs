@@ -88,9 +88,39 @@ public class EvaluateEdgeTests
     public async Task ContextItem_ThatIsNoExpression_FailsTheBuild() =>
         await AssertBuildFails(Let("t", "<xsl:evaluate xpath=\"'1'\" context-item=\"1 +\"/>"), "NES3202");
 
+    // A variable with content wraps its items in a document node, so the typed items need the as attribute of the variable.
+    private static string LetAs(string name, string content) =>
+        $"<xsl:variable name=\"{name}\" as=\"item()*\">{content}</xsl:variable>";
+
     [Test]
-    public async Task As_WithAnUnsupportedType_FailsTheBuild() =>
-        await AssertBuildFails(Let("t", "<xsl:evaluate xpath=\"'1'\" as=\"xs:date\"/>"), "xs:date");
+    public async Task As_WithAnUnknownType_FailsTheBuild() =>
+        await AssertBuildFails(Let("t", "<xsl:evaluate xpath=\"'1'\" as=\"xs:nosuch\"/>"), "xs:nosuch");
+
+    [Test]
+    public async Task As_SequenceType_AcceptsASequence() =>
+        await AssertHolds(LetAs("t", "<xsl:evaluate xpath=\"'(1, 2)'\" as=\"xs:integer*\"/>"), "count($t) = 2");
+
+    [Test]
+    public async Task As_WithAnotherAtomicType_ChecksTheResult() =>
+        await AssertHolds(
+            LetAs("t", "<xsl:evaluate xpath=\"'xs:date(''2020-01-02'')'\" as=\"xs:date\"/>"),
+            "$t instance of xs:date"
+        );
+
+    [Test]
+    public async Task As_IntegerForDouble_IsPromoted() =>
+        await AssertHolds(LetAs("t", "<xsl:evaluate xpath=\"'1'\" as=\"xs:double\"/>"), "$t instance of xs:double");
+
+    [Test]
+    public async Task As_UntypedAtomicForInteger_IsCast() =>
+        await AssertHolds(
+            LetAs("t", "<xsl:evaluate xpath=\"'xs:untypedAtomic(''4'')'\" as=\"xs:integer\"/>"),
+            "$t instance of xs:integer"
+        );
+
+    [Test]
+    public async Task As_SequenceForSingleItemType_FailsTheEvaluation() =>
+        await AssertEvaluationFails(Let("t", "<xsl:evaluate xpath=\"'(1, 2)'\" as=\"xs:integer\"/>"), "XPTY0004");
 
     [Test]
     public async Task WithParam_WithoutName_FailsTheBuild() =>
