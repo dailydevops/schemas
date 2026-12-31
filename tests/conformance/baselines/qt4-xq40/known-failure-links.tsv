@@ -11,26 +11,8 @@ app-Demos/mandelbrot-recursive	#3579	A function in no namespace is rejected with
 app-Demos/mandelbrot-vectorized	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 app-Demos/mandelbrot-while	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 app-Demos/raytracer	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-UseCaseJSON/UseCaseJSON-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-app-UseCaseJSON/UseCaseJSON-002	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-003	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-UseCaseJSON/UseCaseJSON-004	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-005	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-006	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-007	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-app-UseCaseJSON/UseCaseJSON-010	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-011	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseJSON/UseCaseJSON-014	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-app-UseCaseNLP/UseCaseNLP-001	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-002	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-app-UseCaseNLP/UseCaseNLP-004	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-005	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-006a	#3454	fn:json-doc ignores the static base URI.
-app-UseCaseNLP/UseCaseNLP-006b	#3454	fn:json-doc ignores the static base URI.
 app-UseCaseR31/UseCaseR31-028	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-UseCaseR31/UseCaseR31-030	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-Walmsley/d1e42340	#3454	fn:json-doc ignores the static base URI.
 app-Walmsley/d1e74610	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -50,9 +32,6 @@ app-spec-examples/fo-test-fn-collation-available-002	#2584	Collation URIs with a
 app-spec-examples/fo-test-fn-compare-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-compare-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-compare-026	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-app-spec-examples/fo-test-fn-concat-002	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-app-spec-examples/fo-test-fn-concat-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-app-spec-examples/fo-test-fn-concat-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-contains-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -138,10 +117,8 @@ app-spec-examples/fo-test-fn-xsd-validator-002	#3594	fn:xsd-validator with an in
 app-spec-examples/fo-test-fn-year-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-year-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-map-build-008	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
-app-spec-examples/fo-test-map-merge-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 array-filter/array-filter-404	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 array-for-each-pair/array-for-each-pair-420	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-array-index-where/array-index-where-123	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 array-sort-by/array-sort-by-106	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 bin-bin/bin-bin13	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
@@ -316,20 +293,6 @@ fn-compare/compare-409	#3463	Add the unicode-case-insensitive collation of XPath
 fn-compare/compare-410	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-compare/compare-411	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-compare/compare-QName-05	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-fn-concat/K4-concat-01	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-02	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-03	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-04	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-05	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-06	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-07	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-11	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-12	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-13	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-14	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-15	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-16	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-concat/K4-concat-17	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-82	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -476,9 +439,6 @@ fn-error/fn-error-40-003	#3350	The declared signature, argument types, or arity 
 fn-error/fn-error-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-error/fn-error-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-error/fn-error-52	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-every/every-37	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
-fn-every/every-38	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
-fn-filter/filter-006	#3533	An untyped function result is not coerced to xs:boolean.
 fn-fold-left/fold-left-022	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-left/fold-left-023	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is intentional.
@@ -607,9 +567,6 @@ fn-json-doc/fn-json-doc-bom-002	#3454	fn:json-doc ignores the static base URI, s
 fn-json-doc/fn-json-doc-bom-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-004	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-005	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-json-doc/json-doc-044a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
-fn-json-to-xml/fn-json-to-xml-709	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
-fn-json-to-xml/fn-json-to-xml-737	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
 fn-json-to-xml/json-to-xml-015	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-json-to-xml/json-to-xml-018	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-json-to-xml/json-to-xml-019	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
@@ -1030,16 +987,11 @@ fn-parse-csv/parse-csv-041	#3576	The QT4 XQuery 4.0 run does not bind the result
 fn-parse-csv/parse-csv-049	#3576	The QT4 XQuery 4.0 run does not bind the result item as the context item of the assert expression.
 fn-parse-csv/parse-csv-068	#3576	The QT4 XQuery 4.0 run does not bind the result item as the context item of the assert expression.
 fn-parse-csv/parse-csv-069	#3576	The QT4 XQuery 4.0 run does not bind the result item as the context item of the assert expression.
-fn-parse-json/fn-parse-json-065a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
 fn-parse-json/fn-parse-json-101	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-parse-json/fn-parse-json-102	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-parse-json/fn-parse-json-103	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-parse-json/fn-parse-json-104	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-parse-json/fn-parse-json-105	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-parse-json/fn-parse-json-714	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
-fn-parse-json/fn-parse-json-737	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
-fn-parse-json/fn-parse-json-925a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
-fn-parse-json/fn-parse-json-946	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 fn-parse-xml-fragment/parse-xml-fragment-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-parse-xml-fragment/parse-xml-fragment-501	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-parse-xml-fragment/parse-xml-fragment-502	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -1178,8 +1130,6 @@ fn-serialize/serialize-xml-146	#3455	fn:serialize does not check the serializati
 fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-165	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-xml-canonical-5	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-some/some-37	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
-fn-some/some-38	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with/fn-starts-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1289,8 +1239,6 @@ fn-substring-before/fn-substring-before-52	#2584	Collation URIs with a language,
 fn-substring-before/fn-substring-before-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-before/fn-substring-before-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring/substring-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring/substring-40-002	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring/substring-40-003	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-017	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1440,15 +1388,7 @@ fn-transform/fn-transform-err-8	#3453	The QT3 XQuery runner does not bind a host
 fn-transform/fn-transform-err-9	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-err-9a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-trim-space/trim-space-027	#3543	Accept sequences of atomic items as operands of the || operator.
-fn-trim-space/trim-space-033	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-trim-space/trim-space-041	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-trim-space/trim-space-042	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-trim-space/trim-space-043	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-trim-space/trim-space-044	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-trim-space/trim-space-050	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-type-of/type-of-206	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-unparsed-binary/fn-unparsed-binary-027	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-unparsed-binary/fn-unparsed-binary-031	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-unparsed-text-lines/fn-unparsed-text-lines-40-014	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-unparsed-text/fn-unparsed-text-2620-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-unparsed-text/fn-unparsed-text-2620-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -1512,145 +1452,28 @@ fn-year-from-dateTime/fn-year-from-dateTime-40-04	#3471	Accept xs:date, xs:time,
 fn-year-from-dateTime/fn-year-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-year-from-dateTime/fn-year-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-year-from-dateTime/fn-year-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-map-build/map-build-123	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 map-get/map-get-406b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-map-merge/map-merge-026a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-409	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-410	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-411	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-412	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-413	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-414	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-merge/map-merge-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 map-put/map-put-028b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-misc-BuiltInKeywords/Keywords-array-append-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-build-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-empty-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-filter-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-foot-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-for-each-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-for-each-pair-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-get-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-get-2	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-head-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-index-of-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-index-where-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-insert-before-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-items-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-join-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-put-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-remove-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-reverse-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-size-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-slice-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-sort-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-sort-by-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-sort-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-split-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-subarray-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-tail-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-trunk-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-analyze-string-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-apply-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-build-dateTime-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-build-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-char-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-collation-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-collation-key-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-concat-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-contains-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-contains-subsequence-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-contains-token-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-csv-doc-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-csv-to-xml-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-current-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-data-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-day-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-deep-equal-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-distinct-values-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-divide-decimals-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-ends-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-ends-with-subsequence-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-error-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-expanded-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-function-annotations-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-function-lookup-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-hash-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-hours-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-html-doc-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-idref-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-in-scope-namespaces-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-in-scope-prefixes-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-invisible-xml-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-jkey-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-json-doc-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-json-to-xml-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-jtree-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-load-xquery-module-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-local-name-from-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-location-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-map-to-element-1	#3343	fn:map-to-element is not implemented.
 misc-BuiltInKeywords/Keywords-fn-matching-segments-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-minutes-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-month-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-namespace-uri-for-prefix-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-namespace-uri-from-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-normalize-space-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-normalize-unicode-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-op-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-pad-string-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-parse-csv-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-parse-html-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-parse-json-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-parse-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-partial-apply-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-parts-of-dateTime-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-prefix-from-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-random-number-generator-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-regex-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-remove-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-replicate-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-resolve-QName-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-round-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-round-half-to-even-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-scan-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-seconds-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-seconds-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-sort-by-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-sort-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-starts-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-starts-with-subsequence-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-string-join-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-string-length-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-subsequence-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-substring-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-substring-after-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-substring-before-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-timezone-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-trace-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-transform-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-trim-space-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-update-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-xml-to-json-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-year-from-dateTime-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-build-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-contains-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-empty-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-entries-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-filter-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-for-each-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-get-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-items-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-keys-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-merge-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-put-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-remove-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-map-size-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-math-pow-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-CombinedErrorCodes/XPTY0019-XPTY0020a	#3610	An axis step over an atomic context item raises another code than XPTY0020.
 misc-CombinedErrorCodes/XQST0045-1a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 misc-CombinedErrorCodes/XQST0060a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
@@ -3405,7 +3228,6 @@ misc-Namespaces/namespaces-111	#3477	Apply the XPath 4.0 rules for names and con
 misc-Namespaces/namespaces-114	#3589	Namespace nodes of a constructed or copied element give another result.
 misc-Namespaces/namespaces-124	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-125	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-127	#3551	Complete the JNode cases that remain after the data model.
 misc-Namespaces/namespaces-147	#3589	Namespace nodes of a constructed or copied element give another result.
 misc-Namespaces/namespaces-165	#3495	Support the ##any default element namespace.
 misc-Namespaces/namespaces-193	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
@@ -3654,7 +3476,6 @@ prod-Annotation/annotation-assertion-40-28	#3580	Annotations of functions and fu
 prod-Annotation/annotation-assertion-40-30	#3580	Annotations of functions and function items are rejected or not returned.
 prod-Annotation/annotation-assertion-40-31	#3580	Annotations of functions and function items are rejected or not returned.
 prod-ArrowExpr/ArrowExpr-428	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-ArrowExpr/ArrowPostfix-010a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 prod-AxisStep.J/JAxes-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 prod-AxisStep.J/JAxes-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 prod-AxisStep.J/JAxes-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -3767,48 +3588,13 @@ prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and r
 prod-ChoiceItemType/choice-type-109	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CompAttrConstructor/Constr-compattr-compname-20	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-compname-21	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-compname-22	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-compname-23	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-eqname-1	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-eqname-2	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-1	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-2	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-3	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-4	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-5	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompAttrConstructor/Constr-compattr-eqname-entities-6	#3474	A character reference in a braced URI literal is not expanded.
 prod-CompAttrConstructor/K2-ComputeConAttr-64	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompAttrConstructor/K2-ComputeConAttr-65	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompAttrConstructor/K2-ComputeConAttr-66	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-CompAttrConstructor/K2-ComputeConAttr-66a	#3589	Namespace nodes of a constructed or copied element give another result.
-prod-CompAttrConstructor/K2-ComputeConAttr-69	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompDocConstructor/Constr-compdoc-jnode-1	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompElemConstructor/Constr-compelem-compname-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompElemConstructor/Constr-compelem-eqname-1	#3467	Computed constructors reject a name given as a Q{uri}local string.
-prod-CompElemConstructor/Constr-compelem-eqname-2	#3467	Computed constructors reject a name given as a Q{uri}local string.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-1	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-2	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-3	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-4	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-5	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompElemConstructor/Constr-compelem-eqname-entities-6	#3474	A character reference in a braced URI literal is not expanded.
-prod-CompElemConstructor/Constr-compelem-jnode-1	#3551	Complete the JNode cases that remain after the data model.
-prod-CompElemConstructor/Constr-compelem-jnode-2	#3551	Complete the JNode cases that remain after the data model.
-prod-CompElemConstructor/Constr-compelem-jnode-3	#3551	Complete the JNode cases that remain after the data model.
-prod-CompElemConstructor/Constr-compelem-jnode-4	#3551	Complete the JNode cases that remain after the data model.
-prod-CompElemConstructor/Constr-compelem-jnode-5	#3551	Complete the JNode cases that remain after the data model.
-prod-CompElemConstructor/Constr-compelem-jnode-6	#3551	Complete the JNode cases that remain after the data model.
-prod-CompElemConstructor/Constr-compelem-name-20	#3467	Computed constructors reject a name given as a Q{uri}local string.
-prod-CompElemConstructor/Constr-compelem-name-21	#3467	Computed constructors reject a name given as a Q{uri}local string.
-prod-CompElemConstructor/Constr-compelem-name-22	#3467	Computed constructors reject a name given as a Q{uri}local string.
-prod-CompElemConstructor/Constr-compelem-name-23	#3467	Computed constructors reject a name given as a Q{uri}local string.
 prod-CompElemConstructor/K2-ComputeConElem-19	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-CompElemConstructor/K2-ComputeConElem-21	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-prod-CompElemConstructor/K2-ComputeConElem-29	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompElemConstructor/K2-ComputeConElem-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompElemConstructor/K2-ComputeConElem-31	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-043a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-046	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-047	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
@@ -3836,11 +3622,6 @@ prod-DefaultNamespaceDecl/default-namespace-40-16	#3495	Support the ##any defaul
 prod-DefaultNamespaceDecl/default-namespace-40-17	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default-namespace-40-18	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default element namespace.
-prod-DirElemConstructor/Constr-direlem-jnode-1	#3551	Complete the JNode cases that remain after the data model.
-prod-DirElemConstructor/Constr-direlem-jnode-2	#3551	Complete the JNode cases that remain after the data model.
-prod-DirElemConstructor/Constr-direlem-jnode-3	#3551	Complete the JNode cases that remain after the data model.
-prod-DirElemConstructor/Constr-direlem-jnode-4	#3551	Complete the JNode cases that remain after the data model.
-prod-DirElemContent/K2-DirectConElemContent-49	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DirectConstructor/Constr-pi-content-9	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-DynamicFunctionCall/DynamicFunctionCall-126	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-127	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -3883,8 +3664,6 @@ prod-DynamicFunctionCall/DynamicFunctionCall-R-133	#3468	Apply the XPath 4.0 coe
 prod-DynamicFunctionCall/DynamicFunctionCall-R-134	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-136	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-137	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-EQName/eqname-008	#3474	A character reference in a braced URI literal is not expanded.
-prod-EQName/eqname-029	#3474	A character reference in a braced URI literal is not expanded.
 prod-EQName/eqname-040	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-EQName/eqname-041	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-EQName/eqname-042	#3499	Accept all QName literal and EQName forms of XPath 4.0.
@@ -3921,10 +3700,6 @@ prod-FunctionCall/FunctionCall-434	#3468	Apply the XPath 4.0 coercion rules to t
 prod-FunctionCall/FunctionCall-435	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-437	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/FunctionCall-464	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-465	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-466	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-467	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-FunctionCall/function-call-promotion-401	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-402	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-404	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -3934,8 +3709,6 @@ prod-FunctionCall/function-call-promotion-408	#3468	Apply the XPath 4.0 coercion
 prod-FunctionCall/function-call-promotion-409	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-410	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-411	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/function-call-reserved-function-names-005a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/function-call-reserved-function-names-024a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-FunctionDecl/function-decl-40-025	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-FunctionDecl/function-decl-40-026	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-FunctionDecl/function-decl-40-027	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
@@ -3961,7 +3734,6 @@ prod-FunctionDecl/function-decl-40-923	#3585	Default values, keyword arguments, 
 prod-FunctionDecl/function-decl-reserved-function-names-010a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-FunctionDecl/function-declaration-023a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-FunctionDecl/function-declaration-025a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-prod-GeneralComp.eq/GenCompEq-22	#3530	An untyped value is not cast to xs:QName in a general comparison.
 prod-GeneralComp.eq/GenCompEq-28	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/GenCompEq-33	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/GenCompEq-34	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -4004,8 +3776,6 @@ prod-InlineFunctionExpr/inline-fn-018a	#3580	Annotations of functions and functi
 prod-InlineFunctionExpr/inline-fn-019a	#3580	Annotations of functions and function items are rejected or not returned.
 prod-InlineFunctionExpr/inline-fn-053	#3580	Annotations of functions and function items are rejected or not returned.
 prod-InlineFunctionExpr/inline-fn-054	#3580	Annotations of functions and function items are rejected or not returned.
-prod-InstanceofExpr/instanceof406	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-prod-InstanceofExpr/instanceof407	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 prod-ItemTypeDecl/itemTypeDecl-003	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-004	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-013	#3583	A named item type declaration gives another result or error.
@@ -4024,7 +3794,6 @@ prod-ItemTypeDecl/itemTypeDecl-092	#3583	A named item type declaration gives ano
 prod-ItemTypeDecl/itemTypeDecl-093	#3583	A named item type declaration gives another result or error.
 prod-LetClause/let-map-016	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-Literal/Literals-40-908	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Lookup/Lookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
@@ -4033,8 +3802,6 @@ prod-Lookup/Lookup-030	#3488	Accept decimal keys with an integer value in the lo
 prod-Lookup/Lookup-118a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-119a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-413	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-Lookup/Lookup-460	#3486	Do not raise dynamic errors in operands that the result does not need.
-prod-Lookup/Lookup-462	#3486	Do not raise dynamic errors in operands that the result does not need.
 prod-MapConstructor/MapConstructor-010a	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-011a	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-016a	#3593	A map constructor as a path step raises XPST0003.
@@ -4060,13 +3827,11 @@ prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindi
 prod-MethodCall/method-902	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-910	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-MethodCall/method-920	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-ModuleImport/modules-45	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-46	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-47	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-48	#3591	A declaration outside the target namespace of a library module raises XQST0048.
 prod-ModuleImport/modules-49	#3591	A declaration outside the target namespace of a library module raises XQST0048.
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-005a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-NamedRecordTypeDecl/recordTypeDecl-018	#3582	A named record type declaration gives another result or error.
 prod-NamedRecordTypeDecl/recordTypeDecl-021	#3582	A named record type declaration gives another result or error.
 prod-NamedRecordTypeDecl/recordTypeDecl-022	#3582	A named record type declaration gives another result or error.
@@ -4105,7 +3870,6 @@ prod-PathExpr/PathExpr-5p	#3590	A leading lone slash before a comparison operato
 prod-PathExpr/PathExpr-7p	#3590	A leading lone slash before a comparison operator raises XPST0003.
 prod-PathExpr/PathExpr-8p	#3590	A leading lone slash before a comparison operator raises XPST0003.
 prod-PathExpr/PathExpr-9p	#3590	A leading lone slash before a comparison operator raises XPST0003.
-prod-Predicate/predicate-530	#3486	Do not raise dynamic errors in operands that the result does not need.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -4129,7 +3893,6 @@ prod-StepExpr/Steps-leading-lone-slash-2b	#3590	A leading lone slash before a co
 prod-StepExpr/Steps-leading-lone-slash-3b	#3590	A leading lone slash before a comparison operator raises XPST0003.
 prod-StepExpr/Steps-leading-lone-slash-4a	#3590	A leading lone slash before a comparison operator raises XPST0003.
 prod-StepExpr/Steps-leading-lone-slash-5b	#3590	A leading lone slash before a comparison operator raises XPST0003.
-prod-TreatExpr/treat-as-32	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
