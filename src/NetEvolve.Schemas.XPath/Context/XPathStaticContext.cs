@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Context;
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Xml.Model;
@@ -31,6 +32,8 @@ public sealed class XPathStaticContext
     private readonly Dictionary<XPathQName, int> _hostSlots;
     private readonly XPathFunctionLibrary[] _layers;
     private readonly CollationRegistry _collations;
+    private readonly CollationRegistry _versionCollations;
+    private readonly ConcurrentDictionary<XPathFunction, XPathFunction> _boundFunctions = new();
     private readonly string? _defaultCollationSource;
 
     private XPathStaticContext(Builder builder)
@@ -51,6 +54,7 @@ public sealed class XPathStaticContext
         _hostSlots = new Dictionary<XPathQName, int>(builder.HostSlots);
         _layers = [.. builder.Layers];
         _collations = builder.Collations;
+        _versionCollations = builder.Collations.ForVersion(builder.Version);
         _defaultCollationSource = builder.DefaultCollationSource;
         SchemaProvider = builder.SchemaProvider;
         NamedItemTypes = builder.NamedItemTypes;
@@ -61,7 +65,7 @@ public sealed class XPathStaticContext
         // Resolved here, so the order of WithDefaultCollation, WithCollation, and WithBaseUri does not matter; an unknown URI is FOCH0002.
         DefaultCollation = _defaultCollationSource is null
             ? CodepointCollation.Instance
-            : _collations.Resolve(_defaultCollationSource, StaticBase);
+            : _versionCollations.Resolve(_defaultCollationSource, StaticBase);
     }
 
     /// <summary>Gets the default static context: XPath 2.0, no compatibility mode, no host function.</summary>
@@ -139,7 +143,10 @@ public sealed class XPathStaticContext
     /// <summary>Gets the resolver of the functions that are neither built in nor host functions; <see langword="null"/> for none.</summary>
     internal IXPathFunctionResolver? FunctionResolver { get; }
 
-    internal CollationRegistry Collations => _collations;
+    internal CollationRegistry Collations => _versionCollations;
+
+    /// <summary>Gets the functions that were bound to this context, by the catalog function they come from, so that every call site of one function gets the same instance (function items of two references to one function are then recognized as equivalent).</summary>
+    internal ConcurrentDictionary<XPathFunction, XPathFunction> BoundFunctions => _boundFunctions;
 
     /// <summary>Gets the default collation (XPath 2.0, 2.1.1): the codepoint collation unless <see cref="Builder.WithDefaultCollation"/> set another one.</summary>
     internal XPathCollation DefaultCollation { get; }
@@ -156,7 +163,7 @@ public sealed class XPathStaticContext
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
 #pragma warning disable CA1054 // The collation URI is a string of the specification, which may be relative.
     public bool TryGetCollation(string uri, out XPathCollation? collation) =>
-        _collations.TryResolve(uri, StaticBase, out collation);
+        _versionCollations.TryResolve(uri, StaticBase, out collation);
 #pragma warning restore CA1054
 
     /// <summary>Creates a builder that starts from this context.</summary>

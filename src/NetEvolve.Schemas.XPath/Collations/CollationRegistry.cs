@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Collations.Uca;
 using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
-/// Maps a collation URI to a collation (Functions and Operators 1.0, 7.3): the codepoint and the HTML ASCII case-insensitive collation are the built-in collations, a URI of the Unicode Collation Algorithm family resolves when the slice honors its parameters (<c>Collations/Uca</c>), a
+/// Maps a collation URI to a collation (Functions and Operators 1.0, 7.3): the codepoint and the HTML ASCII case-insensitive collation are the built-in collations (and, under XPath 4.0 only, the Unicode case-insensitive collation, see <see cref="ForVersion"/>), a URI of the Unicode Collation Algorithm family resolves when the slice honors its parameters (<c>Collations/Uca</c>), a
 /// relative URI is resolved against the static base URI before the lookup, and every URI that is not registered is FOCH0002 instead of a
 /// silent fallback. Immutable and thread-safe: a host adds a collation through <see cref="With"/>, which returns a new registry.
 /// </summary>
@@ -21,8 +21,13 @@ using NetEvolve.Schemas.XPath.Errors;
 internal sealed class CollationRegistry
 {
     private readonly Dictionary<string, XPathCollation> _collations;
+    private readonly bool _xpath4;
 
-    private CollationRegistry(Dictionary<string, XPathCollation> collations) => _collations = collations;
+    private CollationRegistry(Dictionary<string, XPathCollation> collations, bool xpath4 = false)
+    {
+        _collations = collations;
+        _xpath4 = xpath4;
+    }
 
     /// <summary>Gets the registry of the built-in collations: the codepoint collation and the HTML ASCII case-insensitive collation.</summary>
     public static CollationRegistry Default { get; } =
@@ -43,8 +48,18 @@ internal sealed class CollationRegistry
         ArgumentNullException.ThrowIfNull(collation);
 
         return new CollationRegistry(
-            new Dictionary<string, XPathCollation>(_collations, StringComparer.Ordinal) { [collation.Uri] = collation }
+            new Dictionary<string, XPathCollation>(_collations, StringComparer.Ordinal) { [collation.Uri] = collation },
+            _xpath4
         );
+    }
+
+    /// <summary>Gets the registry that a static context of a language version sees: the Unicode case-insensitive collation is a collation of XPath 4.0, so it is known under that version only, and XPath 3.1 and lower keep raising FOCH0002 for it.</summary>
+    /// <param name="version">The language version of the static context.</param>
+    /// <returns>This registry, or a registry with the same collations that does, or does not, recognize the collation of XPath 4.0; the collations that a host added are kept, and one of them under the URI of a built-in collation wins.</returns>
+    public CollationRegistry ForVersion(XPathVersion version)
+    {
+        var xpath4 = version == XPathVersion.V40;
+        return xpath4 == _xpath4 ? this : new CollationRegistry(_collations, xpath4);
     }
 
     /// <summary>Looks a collation up.</summary>
@@ -66,6 +81,12 @@ internal sealed class CollationRegistry
 
         if (_collations.TryGetValue(absolute, out collation))
         {
+            return true;
+        }
+
+        if (_xpath4 && string.Equals(absolute, UnicodeCaseInsensitiveCollation.Instance.Uri, StringComparison.Ordinal))
+        {
+            collation = UnicodeCaseInsensitiveCollation.Instance;
             return true;
         }
 

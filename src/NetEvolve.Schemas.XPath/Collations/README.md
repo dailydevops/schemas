@@ -4,7 +4,7 @@ The collation registry of the XPath 2.0 engine (Functions and Operators 1.0, sec
 the two functions that compare strings: `fn:compare` (two and three arguments) and `fn:codepoint-equal`. One registration file
 (`Registration.cs`) stages the group into the default function catalog.
 
-## Two built-in collations
+## Built-in collations
 
 The HTML ASCII case-insensitive collation, `http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive`
 (Functions and Operators 3.1, 5.3.2), folds the letters A to Z to a to z and compares every other character by code point; `é` and
@@ -12,6 +12,14 @@ The HTML ASCII case-insensitive collation, `http://www.w3.org/2005/xpath-functio
 orders strings by Unicode code point, not by UTF-16 code unit: a supplementary character follows U+FFFD, which a comparison of the
 code units gets the other way round. No operating system culture data is used, so the result is the same on every target framework
 (`netstandard2.0`, `net10.0`, `net11.0`), and a comparison allocates nothing.
+
+The Unicode case-insensitive collation, `http://www.w3.org/2005/xpath-functions/collation/unicode-case-insensitive` (Functions and
+Operators 4.0, 5.3.4), is known under XPath 4.0 only; under XPath 3.1 and lower it stays `FOCH0002`. Two strings compare as their
+lower-cased forms (`fn:lower-case`, full case mapping with the Final_Sigma rule) in the codepoint collation, and the collation key of
+a string is its lower-cased form. The collation units are the code points of the lower-cased form: a match can start or end inside the
+code points of one character that lower-cases to several (U+0130 gives `i` and U+0307), and then the whole character counts as matched.
+The registry of a static context is `CollationRegistry.ForVersion`; a host collation under the same URI wins. The functions that
+search for the last occurrence lower-case the whole text once, so the Final_Sigma rule sees the characters before a match.
 
 A URI of the Unicode Collation Algorithm family (`http://www.w3.org/2013/collation/UCA`, with or without `?strength=primary|secondary|tertiary`) resolves to the Unicode
 collation of `Uca/` (DEF-43, #55; strengths primary to tertiary, see `Uca/README.md`). Every other collation URI is the

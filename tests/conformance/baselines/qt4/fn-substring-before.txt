@@ -21,5 +21,3 @@ fn-substring-before/fn-substring-before-46
 fn-substring-before/fn-substring-before-50
 fn-substring-before/fn-substring-before-51
 fn-substring-before/fn-substring-before-52
-fn-substring-before/fn-substring-before-60
-fn-substring-before/fn-substring-before-61

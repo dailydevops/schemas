@@ -68,6 +68,18 @@ public static class XmlTreePump
             ,
             allows ref struct
 #endif
+        => Walk(node, ref sink, undeclarePrefixes: false);
+
+    // Like Pump, but a prefix that the parent has in scope and the element has not is undeclared too, which only XML 1.1 allows.
+    internal static void PumpUndeclaringPrefixes(XmlNode node, IXmlSink sink) =>
+        Walk(node, ref sink, undeclarePrefixes: true);
+
+    private static void Walk<TSink>(XmlNode node, ref TSink sink, bool undeclarePrefixes)
+        where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         ArgumentNullException.ThrowIfNull(node.Tree, nameof(node));
 
@@ -93,7 +105,7 @@ public static class XmlTreePump
         var entities = FindEntitySink(ref sink);
         while (true)
         {
-            var kind = Open(tree, index, root, ref sink, target, ref slot, info, entities);
+            var kind = Open(tree, index, root, ref sink, target, ref slot, info, entities, undeclarePrefixes);
             var child = kind is XmlNodeKind.Document or XmlNodeKind.Element or XmlNodeKind.EntityReference
                 ? tree.GetFirstInterchangeChild(index)
                 : XmlTree.NoNode;
@@ -131,7 +143,8 @@ public static class XmlTreePump
         XmlNameTable target,
         ref int slot,
         IXmlAttributeInfoSink? info,
-        IXmlEntityReferenceSink? entities
+        IXmlEntityReferenceSink? entities,
+        bool undeclarePrefixes
     )
         where TSink : IXmlSink
 #if NET9_0_OR_GREATER
@@ -159,7 +172,7 @@ public static class XmlTreePump
                 entities?.StartEntityReference(Map(tree, tree.GetName(index).Local, target));
                 break;
             case XmlNodeKind.Element:
-                OpenElement(tree, index, root, ref sink, target, ref slot, info);
+                OpenElement(tree, index, root, ref sink, target, ref slot, info, undeclarePrefixes);
                 break;
             case XmlNodeKind.Text:
                 sink.Text(tree.GetValueSpan(index), XmlTextKind.Text);
@@ -221,7 +234,8 @@ public static class XmlTreePump
         ref TSink sink,
         XmlNameTable target,
         ref int slot,
-        IXmlAttributeInfoSink? info
+        IXmlAttributeInfoSink? info,
+        bool undeclarePrefixes
     )
         where TSink : IXmlSink
 #if NET9_0_OR_GREATER
@@ -259,11 +273,11 @@ public static class XmlTreePump
         if (parent != XmlTree.NoNode)
         {
             // A default namespace in scope on the parent but not here was undeclared by an empty URI. XML 1.0 cannot
-            // undeclare a prefix, so a prefixed binding simply stays in scope in the output.
+            // undeclare a prefix, so a prefixed binding simply stays in scope in the output unless the caller writes XML 1.1.
             for (var ns = tree.GetFirstNamespace(parent); ns != XmlTree.NoNode; ns = tree.GetNextNamespace(ns))
             {
                 var prefix = tree.GetName(ns).Local;
-                if (prefix.IsEmpty && !IsPrefixBound(tree, index, prefix))
+                if ((prefix.IsEmpty || undeclarePrefixes) && !IsPrefixBound(tree, index, prefix))
                 {
                     sink.NamespaceDeclaration(Map(tree, prefix, target), default);
                 }

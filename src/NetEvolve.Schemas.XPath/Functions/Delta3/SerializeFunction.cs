@@ -26,8 +26,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// <para>
 /// Limitation: of the parameters <c>method</c>, <c>omit-xml-declaration</c> (the default is yes, as for the function), <c>indent</c> (xml,
-/// xhtml, and json), <c>item-separator</c>, <c>allow-duplicate-names</c>, <c>json-node-output-method</c>, and <c>use-character-maps</c>
-/// (text, json, and adaptive) take effect; the character maps do not reach the markup of the xml, xhtml, and html methods.
+/// xhtml, and json), <c>item-separator</c>, <c>allow-duplicate-names</c>, <c>json-node-output-method</c>, <c>use-character-maps</c>,
+/// and <c>undeclare-prefixes</c> (xml and xhtml of version 1.1) take effect.
 /// <c>suppress-indentation</c> takes effect wherever <c>indent</c> does, and <c>cdata-section-elements</c> in the xml method only; the
 /// <c>version</c> and <c>standalone</c> are written in the XML declaration (xml and xhtml), and <c>doctype-system</c> with <c>doctype-public</c> is written as a document type declaration when the xml method serializes one element (the public identifier alone is ignored); the
 /// other parameters are read and ignored. The html and xhtml methods write the doctype parameters (<c>doctype-public</c>, <c>doctype-system</c>), <c>&lt;!DOCTYPE html&gt;</c> for an <c>html</c> root of HTML 5 (<c>html-version</c>), the content-type <c>meta</c> element (<c>include-content-type</c>, <c>media-type</c>), and the escaped URI attributes (<c>escape-uri-attributes</c>). The <c>encoding</c> is written in the XML declaration, and a character it cannot represent is written as a character
@@ -178,6 +178,16 @@ internal sealed class SerializeFunction : Delta3Function
 
     private static string SerializeCore(in XdmSequence items, SerializationParameters parameters, XPathLimits limits)
     {
+        // XML 1.0 cannot undeclare a prefix (Serialization 3.1, 5.1.6).
+        if (
+            parameters.UndeclarePrefixes
+            && parameters.Method is SerializationMethod.Xml or SerializationMethod.Xhtml
+            && parameters.Version is null or "1.0"
+        )
+        {
+            throw SerializeErrors.UndeclarePrefixesNeedsXml11();
+        }
+
         switch (parameters.Method)
         {
             case SerializationMethod.Json:
@@ -213,7 +223,9 @@ internal sealed class SerializeFunction : Delta3Function
     {
         var html = parameters.Method == SerializationMethod.Html;
         var names = new SpanInterningNameTable(MaxDistinctNames);
-        IXmlSink sink = html ? new HtmlSerializationSink(names) : new XhtmlSerializationSink(names);
+        IXmlSink sink = html
+            ? new HtmlSerializationSink(names, parameters.IsVersion40 && parameters.Html5)
+            : new XhtmlSerializationSink(names);
 
         // XPath 4.0 strings may hold control characters: XHTML is XML, so version 1.0 rejects them, and HTML writes them as references (#3470).
         var control = parameters.IsVersion40
@@ -239,7 +251,12 @@ internal sealed class SerializeFunction : Delta3Function
             layout = IndentationText.BreakAttributes(layout, parameters.IndentUnit);
         }
 
-        var markup = SerializationEncoding.ApplyToMarkup(layout, parameters, null);
+        var markup = SerializationEncoding.ApplyToMarkup(layout, parameters, Placeholders(parameters));
+        if (parameters.CharacterMap is { } restored)
+        {
+            markup = restored.Restore(markup);
+        }
+
         if (control is not null)
         {
             markup = control.Restore(markup);
@@ -257,11 +274,18 @@ internal sealed class SerializeFunction : Delta3Function
         var wrapper = writer.Names.Intern(string.Empty, Wrapper, string.Empty);
         var declaration = new XmlDeclaration(string.Empty, string.Empty, null);
         writer.StartDocument(in declaration);
+        if (parameters.UndeclarePrefixes)
+        {
+            writer.UseXml11Rules();
+        }
+
         writer.StartElement(wrapper, default);
         writer.EndAttributes();
 
         // XPath 4.0 strings may hold control characters: XML 1.0 rejects them, XML 1.1 writes them as references (#3470).
-        var control = parameters.IsVersion40 ? new ControlCharacterSink(writer, reject: !IsXml11(parameters)) : null;
+        var control = parameters.IsVersion40
+            ? new ControlCharacterSink(writer, reject: !IsXml11(parameters), carriageReturn: true)
+            : null;
         var inner = control is null ? (IXmlSink)writer : control;
         var indenting = parameters.Indent
             ? new IndentingXmlSink(inner, parameters.SuppressIndentation, parameters.IndentUnit)
@@ -296,12 +320,7 @@ internal sealed class SerializeFunction : Delta3Function
                 + "</w>";
         }
 
-        // The placeholders of the character map stand for replacement strings that are written as they are.
-        var written = SerializationEncoding.ApplyToMarkup(
-            layout,
-            parameters,
-            parameters.CharacterMap is null ? null : static c => c >= '\uE000' && c <= '\uF8FF'
-        );
+        var written = SerializationEncoding.ApplyToMarkup(layout, parameters, Placeholders(parameters));
         if (parameters.CharacterMap is { } restored)
         {
             written = restored.Restore(written);
@@ -319,6 +338,10 @@ internal sealed class SerializeFunction : Delta3Function
         var prolog = parameters.OmitDeclaration ? string.Empty : Declaration(parameters);
         return prolog + Doctype(in items, parameters, body) + body;
     }
+
+    // The placeholders of the character map stand for replacement strings that are written as they are.
+    private static Func<char, bool>? Placeholders(SerializationParameters parameters) =>
+        parameters.CharacterMap is null ? null : static c => c >= '\uE000' && c <= '\uF8FF';
 
     private static bool IsXml11(SerializationParameters parameters) =>
         string.Equals(parameters.Version, "1.1", StringComparison.Ordinal);
@@ -561,8 +584,20 @@ internal sealed class SerializeFunction : Delta3Function
         {
             for (var child = node.FirstChild; !child.IsEmpty; child = child.NextSibling)
             {
-                XmlTreePump.Pump(child, writer);
+                Pump(child, parameters, writer);
             }
+        }
+        else
+        {
+            Pump(node, parameters, writer);
+        }
+    }
+
+    private static void Pump(XmlNode node, SerializationParameters parameters, IXmlSink writer)
+    {
+        if (parameters.UndeclarePrefixes && parameters.Method != SerializationMethod.Html)
+        {
+            XmlTreePump.PumpUndeclaringPrefixes(node, writer);
         }
         else
         {

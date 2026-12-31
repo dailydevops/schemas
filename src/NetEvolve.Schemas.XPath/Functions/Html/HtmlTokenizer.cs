@@ -11,8 +11,8 @@ using NetEvolve.Schemas.XPath.Functions.Strings;
 /// the newlines normalized, and records every parse error that the specification names.
 /// </summary>
 /// <remarks>
-/// Limitation: the script data states that handle <c>&lt;!--</c> and <c>&lt;script</c> inside a script (the escaped and double-escaped
-/// states) are not modeled: a script ends at the first <c>&lt;/script</c>.
+/// The script data escape states (13.2.5.4 and following) are folded into <see cref="FindScriptEnd"/>: a <c>&lt;!--</c> escapes the script
+/// text and a <c>&lt;script</c> inside it double-escapes it, so that a <c>&lt;/script</c> there does not end the element.
 /// </remarks>
 internal sealed class HtmlTokenizer
 {
@@ -823,8 +823,88 @@ internal sealed class HtmlTokenizer
         return Characters(text);
     }
 
+    // The script data states: finds the "</script" that ends the element, or -1. The states are script data, escaped (after "<!--"), and double
+    // escaped (after "<script" inside an escaped text); "-->" leaves both escaped states, and "</script" leaves the double escaped one.
+    private int FindScriptEnd()
+    {
+        var escaped = false;
+        var doubleEscaped = false;
+        var dashes = 0;
+        var i = _position;
+        while (i < _input.Length)
+        {
+            var c = _input[i];
+            if (c == '-')
+            {
+                dashes = escaped ? dashes + 1 : 0;
+                i++;
+                continue;
+            }
+
+            if (c == '>')
+            {
+                if (escaped && dashes >= 2)
+                {
+                    escaped = false;
+                    doubleEscaped = false;
+                }
+
+                dashes = 0;
+                i++;
+                continue;
+            }
+
+            dashes = 0;
+            if (c != '<')
+            {
+                i++;
+                continue;
+            }
+
+            if (!escaped && Matches(i + 1, "!--", ignoreCase: false))
+            {
+                escaped = true;
+
+                // The two dashes of the opening count: "<!-->" and "<!--->" close the escape at once.
+                dashes = 2;
+                i += 4;
+                continue;
+            }
+
+            if (Matches(i + 1, "/script", ignoreCase: true) && IsTagNameEnd(i + 8))
+            {
+                if (!doubleEscaped)
+                {
+                    return i;
+                }
+
+                doubleEscaped = false;
+                i += 8;
+                continue;
+            }
+
+            if (escaped && !doubleEscaped && Matches(i + 1, "script", ignoreCase: true) && IsTagNameEnd(i + 7))
+            {
+                doubleEscaped = true;
+                i += 7;
+                continue;
+            }
+
+            i++;
+        }
+
+        return -1;
+    }
+
+    private bool IsTagNameEnd(int at) => at < _input.Length && (IsSpace(_input[at]) || _input[at] is '/' or '>');
+
     private int FindEndTag()
     {
+        if (State == HtmlTokenizerState.ScriptData)
+        {
+            return FindScriptEnd();
+        }
+
         var at = _position;
         while (true)
         {

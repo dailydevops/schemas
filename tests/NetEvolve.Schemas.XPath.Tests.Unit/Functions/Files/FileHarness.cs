@@ -25,16 +25,16 @@ internal static class FileHarness
 
     internal static string Denied { get; } = Err("access-denied");
 
-    private static CompiledExpression Compile(string expression)
+    private static CompiledExpression Compile(string expression, XPathVersion version = XPathVersion.V40)
     {
-        if (!XPathParser.TryParse(expression.AsSpan(), XPathVersion.V40, out var syntax, out var diagnostic))
+        if (!XPathParser.TryParse(expression.AsSpan(), version, out var syntax, out var diagnostic))
         {
             throw new XPathException(diagnostic);
         }
 
         var statics = XPathStaticContext
             .Default.ToBuilder()
-            .WithVersion(XPathVersion.V40)
+            .WithVersion(version)
             .WithNamespace("file", Namespace)
             .WithNamespace("bin", "http://expath.org/ns/binary")
             .WithNamespace("fn", "http://www.w3.org/2005/xpath-functions")
@@ -107,6 +107,21 @@ internal static class FileHarness
         try
         {
             _ = Run(expression, context);
+            return "none";
+        }
+        catch (XPathException exception)
+        {
+            return exception.Diagnostic.Code;
+        }
+    }
+
+    /// <summary>The code of the error of compiling or evaluating an expression under another language version, <c>none</c> when there is none.</summary>
+    internal static string CodeAt(string expression, XPathFileAccess? access, XPathVersion version)
+    {
+        try
+        {
+            using var context = new XPathEvaluationContext { FileAccess = access };
+            _ = Compile(expression, version).Evaluate(context);
             return "none";
         }
         catch (XPathException exception)

@@ -344,6 +344,7 @@ namespace NetEvolve.Schemas.XPath.Context
         public const long DefaultMaxReadBytes = 1048576;
         public const long DefaultMaxWriteBytes = 1048576;
         public XPathFileAccess(System.Collections.Generic.IEnumerable<string> readRoots, System.Collections.Generic.IEnumerable<string>? writeRoots = null, string? baseDirectory = null, long maxReadBytes = 1048576, long maxWriteBytes = 1048576, int maxEntries = 1000, long maxTotalWriteBytes = 16777216, int maxCreatedEntries = 1000) { }
+        public bool AllowExtendedFunctions { get; }
         public string BaseDirectory { get; }
         public int MaxCreatedEntries { get; }
         public int MaxEntries { get; }
@@ -352,6 +353,7 @@ namespace NetEvolve.Schemas.XPath.Context
         public long MaxWriteBytes { get; }
         public System.Collections.Generic.IReadOnlyList<string> ReadRoots { get; }
         public System.Collections.Generic.IReadOnlyList<string> WriteRoots { get; }
+        public NetEvolve.Schemas.XPath.Context.XPathFileAccess WithExtendedFunctions(bool allow = true) { }
     }
     public sealed class XPathStaticContext
     {

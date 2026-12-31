@@ -208,6 +208,13 @@ internal static class XPathEngine
         var table = new ComparisonOperatorTable(xpath40);
         ComparisonOperators.Register(table, binaryOrdering, xpath40);
         TemporalOperators.Register(table);
+        if (xpath40)
+        {
+            // XPath 4.0 orders every type (a value comparison is defined by fn:compare): QNames, Gregorian values, and durations.
+            Xpath4ComparisonOperators.Register(table);
+            TemporalOperators.RegisterOrdering(table);
+        }
+
         return table;
     }
 

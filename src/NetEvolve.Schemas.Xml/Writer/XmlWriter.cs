@@ -161,6 +161,9 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         return _stream is null ? Task.CompletedTask : _stream.FlushAsync(cancellationToken);
     }
 
+    // For a caller that writes XML 1.1 content without a declaration of its own (fn:serialize with undeclare-prefixes).
+    internal void UseXml11Rules() => _xml11 = true;
+
     /// <inheritdoc />
     public void StartDocument(in XmlDeclaration declaration)
     {

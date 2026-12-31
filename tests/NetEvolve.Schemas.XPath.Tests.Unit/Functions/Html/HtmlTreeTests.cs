@@ -521,6 +521,41 @@ public class HtmlTreeTests
     )]
     [Arguments("<!DOCTYPE html><style>\0</style", "0<html> 1<head> 2<style> 3\"\uFFFD</style\" 1<body>")]
     [Arguments("<!DOCTYPE html><script></script/>x", "0<html> 1<head> 2<script> 1<body> 2\"x\"")]
+    [Arguments(
+        "<!DOCTYPE html><script><!-- <script></script> --></script>x",
+        "0<html> 1<head> 2<script> 3\"<!-- <script></script> -->\" 1<body> 2\"x\""
+    )]
+    [Arguments("<!DOCTYPE html><script><!-- </script>x", "0<html> 1<head> 2<script> 3\"<!-- \" 1<body> 2\"x\"")]
+    [Arguments("<!DOCTYPE html><script><!--> </script>x", "0<html> 1<head> 2<script> 3\"<!--> \" 1<body> 2\"x\"")]
+    [Arguments("<!DOCTYPE html><script><!---> </script>x", "0<html> 1<head> 2<script> 3\"<!---> \" 1<body> 2\"x\"")]
+    [Arguments(
+        "<!DOCTYPE html><script><!-- <script> </script> </script>x",
+        "0<html> 1<head> 2<script> 3\"<!-- <script> </script> \" 1<body> 2\"x\""
+    )]
+    [Arguments(
+        "<!DOCTYPE html><script><!-- <scripts> </script>x",
+        "0<html> 1<head> 2<script> 3\"<!-- <scripts> \" 1<body> 2\"x\""
+    )]
+    [Arguments(
+        "<!DOCTYPE html><script><!-- <script> --> </script>x",
+        "0<html> 1<head> 2<script> 3\"<!-- <script> --> \" 1<body> 2\"x\""
+    )]
+    [Arguments(
+        "<!DOCTYPE html><SCRIPT><!-- <ScRiPt> </SCRIPT> --></script>x",
+        "0<html> 1<head> 2<script> 3\"<!-- <ScRiPt> </SCRIPT> -->\" 1<body> 2\"x\""
+    )]
+    [Arguments(
+        "<!DOCTYPE html><script><!-- <script/> </script> --></script>x",
+        "0<html> 1<head> 2<script> 3\"<!-- <script/> </script> -->\" 1<body> 2\"x\""
+    )]
+    [Arguments(
+        "<!DOCTYPE html><script><!-- <script> --> <script> </script> </script>x",
+        "0<html> 1<head> 2<script> 3\"<!-- <script> --> <script> \" 2\" \" 1<body> 2\"x\""
+    )]
+    [Arguments(
+        "<!DOCTYPE html><script><!-- <script> </script>",
+        "0<html> 1<head> 2<script> 3\"<!-- <script> </script>\" 1<body>"
+    )]
     [Arguments("<!DOCTYPE html><plaintext>\0", "0<html> 1<head> 1<body> 2<plaintext> 3\"\uFFFD\"")]
     [Arguments("<!DOCTYPE html><P>a</P><DiV ID=A>\0</dIv>", "0<html> 1<head> 1<body> 2<p> 3\"a\" 2<div id=A>")]
     [Arguments(

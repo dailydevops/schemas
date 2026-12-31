@@ -57,6 +57,12 @@ internal sealed class SerializationParameters
     /// <summary>Gets a value indicating whether the html and xhtml methods escape the URI attributes; the default is yes.</summary>
     public bool EscapeUriAttributes { get; private set; } = true;
 
+    /// <summary>
+    /// Gets a value indicating whether the xml and xhtml methods of version 1.1 undeclare the prefixes a child does not have in scope
+    /// (<c>undeclare-prefixes</c>); the default is no.
+    /// </summary>
+    public bool UndeclarePrefixes { get; private set; }
+
     /// <summary>Gets a value indicating whether whitespace may be added for readability.</summary>
     public bool Indent { get; private set; }
 
@@ -71,6 +77,9 @@ internal sealed class SerializationParameters
 
     /// <summary>Gets the name of the encoding as written in the XML declaration; <see langword="null"/> for the default <c>UTF-8</c>.</summary>
     public string? EncodingName { get; private set; }
+
+    /// <summary>Gets a value indicating whether the parameter <c>byte-order-mark</c> is true; only the file functions that write the serialized octets act on it.</summary>
+    public bool ByteOrderMark { get; private set; }
 
     /// <summary>Gets the encoding that limits the characters of the result; <see langword="null"/> when it holds every character.</summary>
     public Encoding? Encoding { get; private set; }
@@ -425,6 +434,7 @@ internal sealed class SerializationParameters
                     or "include-content-type"
                     or "media-type"
                     or "escape-uri-attributes"
+                    or "undeclare-prefixes"
         )
         {
             return;
@@ -480,8 +490,8 @@ internal sealed class SerializationParameters
                 NormalizationForm = SerializationEncoding.ParseForm(String(in value));
                 break;
             case "byte-order-mark":
-                // The result is a string, so the byte order mark has no effect; the value is still checked.
-                _ = Boolean(in value);
+                // The result of fn:serialize is a string, so the mark has no effect there; the file functions write it.
+                ByteOrderMark = Boolean(in value);
                 break;
             case "html-version":
                 Html5 = HtmlVersion(in value);
@@ -494,6 +504,9 @@ internal sealed class SerializationParameters
                 break;
             case "escape-uri-attributes":
                 EscapeUriAttributes = Boolean(in value);
+                break;
+            case "undeclare-prefixes":
+                UndeclarePrefixes = Boolean(in value);
                 break;
             case "use-character-maps":
                 ReadCharacterMap(in value);
@@ -730,7 +743,7 @@ internal sealed class SerializationParameters
                 NormalizationForm = SerializationEncoding.ParseForm(raw);
                 break;
             case "byte-order-mark":
-                _ = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+                ByteOrderMark = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
                 break;
             case "doctype-system":
                 DoctypeSystem = raw;
@@ -746,6 +759,9 @@ internal sealed class SerializationParameters
                 break;
             case "escape-uri-attributes":
                 EscapeUriAttributes = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+                break;
+            case "undeclare-prefixes":
+                UndeclarePrefixes = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
                 break;
             case "cdata-section-elements":
                 CdataSectionElements = ReadNames(in child, raw);
