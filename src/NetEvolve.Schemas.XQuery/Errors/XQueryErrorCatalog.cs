@@ -248,6 +248,10 @@ internal static class XQueryErrorCatalog
         new("XQST0111", "A Prolog contains more than one decimal format declaration for the same name."),
         new("XQST0114", "A decimal format declaration specifies the same property more than once."),
         new(
+            "XQST0118",
+            "In a direct element constructor, the name used in the end tag must exactly match the name used in the corresponding start tag."
+        ),
+        new(
             "XQTY0024",
             "The content sequence in an element constructor contains an attribute node following a node that is not an attribute node."
         ),

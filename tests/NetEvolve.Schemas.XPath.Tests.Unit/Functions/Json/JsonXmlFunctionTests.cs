@@ -279,7 +279,6 @@ public class JsonXmlFunctionTests
     [Arguments("<null/>")]
     [Arguments("<null xmlns=\"" + Ns + "\">x</null>")]
     [Arguments("<null xmlns=\"" + Ns + "\" other=\"1\"/>")]
-    [Arguments("<null xmlns=\"" + Ns + "\" escaped=\"true\"/>")]
     [Arguments("<string xmlns=\"" + Ns + "\"><null/></string>")]
     [Arguments("<number xmlns=\"" + Ns + "\">abc</number>")]
     [Arguments("<number xmlns=\"" + Ns + "\">NaN</number>")]

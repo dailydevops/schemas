@@ -16,7 +16,6 @@ prod-NamedRecordTypeDecl/recordTypeDecl-102
 prod-NamedRecordTypeDecl/recordTypeDecl-120
 prod-NamedRecordTypeDecl/recordTypeDecl-126
 prod-NamedRecordTypeDecl/recordTypeDecl-133
-prod-NamedRecordTypeDecl/recordTypeDecl-157
 prod-NamedRecordTypeDecl/recordTypeDecl-165
 prod-NamedRecordTypeDecl/recordTypeDecl-166
 prod-NamedRecordTypeDecl/recordTypeDecl-172

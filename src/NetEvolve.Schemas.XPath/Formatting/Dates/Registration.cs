@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 /// <summary>
 /// The registration file of the date formatting group: its module initializer stages <see cref="Register"/> into the default catalog
 /// (#123, AP8, option B), so no shared list names the group. The group holds <c>format-date</c>, <c>format-dateTime</c>, and
-/// <c>format-time</c>, each with two and with five arguments.
+/// <c>format-time</c>, each with two and with five arguments, and under XPath 4.0 with two to five.
 /// </summary>
 /// <remarks>
 /// Every function is registered twice with disjoint version masks, like <c>format-number</c>: for XPath 3.0 and 3.1 without a host
@@ -31,6 +31,9 @@ internal static class Registration
 
         foreach (var kind in new[] { XsdDateTimeKind.DateTime, XsdDateTimeKind.Date, XsdDateTimeKind.Time })
         {
+            // XPath 4.0 sees the 3.1 functions too: the V40 overload, with two to five arguments, comes first.
+            builder.Add(new FormatDateTimeFunction(kind));
+
             foreach (var arity in new[] { 2, 5 })
             {
                 builder.Add(new FormatDateTimeFunction(kind, arity, false));

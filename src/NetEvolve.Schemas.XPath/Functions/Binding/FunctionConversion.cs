@@ -8,6 +8,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
@@ -96,7 +97,14 @@ internal static class FunctionConversion
                 : ConvertAtomic(atomic, atomic.Count, type, context?.UnboundedTemporal == true);
         }
 
-        var count = argument.Count;
+        // XPath 4.0, Coercion Rules: a JNode does not match xnode(), so it is replaced by its value. ponytail: every such parameter takes at most one item.
+        var value = argument;
+        while (type.CoercesJNode && value.Count == 1 && value[0].TryGetJNode(out var jnode))
+        {
+            value = jnode.Value;
+        }
+
+        var count = value.Count;
         if (!MatchesOccurrence(count, type.Occurrence))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -104,21 +112,21 @@ internal static class FunctionConversion
 
         if (count == 0)
         {
-            return argument;
+            return value;
         }
 
         if (type.ItemType == XPathItemType.Node)
         {
             for (var i = 0; i < count; i++)
             {
-                if (!argument[i].IsNode)
+                if (!value[i].IsNode)
                 {
                     throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
                 }
             }
         }
 
-        return argument;
+        return value;
     }
 
     // XPath 4.0, Coercion Rules, for a choice item type and an enumeration type: an item that is an instance of the type is kept, and any other item is converted to the
@@ -260,7 +268,7 @@ internal static class FunctionConversion
         {
             var only = atomic[0];
             var converted = ConvertItem(only, target, unboundedTemporal);
-            return converted.Kind == only.Kind ? atomic : XdmSequence.Create(converted);
+            return converted.TypeId == only.TypeId ? atomic : XdmSequence.Create(converted);
         }
 
         // Copy on the first change: a sequence that needs no conversion is returned as it is.
@@ -274,7 +282,7 @@ internal static class FunctionConversion
                 var converted = ConvertItem(item, target, unboundedTemporal);
                 if (items is null)
                 {
-                    if (converted.Kind == item.Kind)
+                    if (converted.TypeId == item.TypeId)
                     {
                         continue;
                     }
@@ -343,9 +351,41 @@ internal static class FunctionConversion
             return item;
         }
 
-        return TryPromote(item, target.AtomicTypeId, out var promoted)
-            ? promoted
+        return TryPromote(item, target.AtomicTypeId, out var promoted) ? promoted
+            : target.Relabels && TryRelabel(item, target.AtomicTypeId, out var relabeled) ? relabeled
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
+
+    // XPath 4.0, Coercion Rules: an instance of the primitive type that the target derives from takes the target type when its value belongs to it. The cast
+    // decides the value space, and an unchanged string value proves that the cast changed the type annotation only (no truncation, no whitespace collapsing).
+    private static bool TryRelabel(in XdmItem item, XdmTypeId target, out XdmItem relabeled)
+    {
+        relabeled = default;
+        if (target.Value >= XdmUserTypes.FirstHandle)
+        {
+            return false;
+        }
+
+        var primitive = target;
+        var anyAtomic = XdmTypes.Get("anyAtomicType");
+        while (XdmTypes.ParentOf(primitive) is var parent && parent != anyAtomic && parent.Value > 0)
+        {
+            primitive = parent;
+        }
+
+        if (
+            primitive == target
+            || !XdmTypes.IsDerivedFrom(item.TypeId, primitive)
+            || CastingCatalog.Default.Table.TryCast(item, target, out var cast) != CastStatus.Ok
+            || !string.Equals(StringFunction.OfAtomic(item), StringFunction.OfAtomic(cast), StringComparison.Ordinal)
+        )
+        {
+            return false;
+        }
+
+        // A cast to some derived types keeps the annotation of the primitive family, so the target is set here.
+        relabeled = cast.WithTypeId(target);
+        return true;
     }
 
     // Subtype substitution: the item keeps its own type when that type is the expected one or derives from it. The numeric pseudo type is

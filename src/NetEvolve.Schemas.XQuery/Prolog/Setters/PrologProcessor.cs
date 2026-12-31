@@ -244,12 +244,17 @@ internal static class PrologProcessor
             }
 
             // The default element namespace does not apply to an option name: the name needs a prefix that is in scope, or a namespace URI that is not empty.
+            // XQuery 3.0 reads an unprefixed name and a Q{} name as a name in no namespace, which an implementation may ignore.
             string? namespaceName;
             if (option.NamespaceUri is not null)
             {
-                namespaceName = option.NamespaceUri.Length == 0 ? null : option.NamespaceUri;
+                namespaceName = option.NamespaceUri;
             }
-            else if (option.Prefix.Length == 0 || !builder.Namespaces.TryGetValue(option.Prefix, out namespaceName))
+            else if (option.Prefix.Length == 0)
+            {
+                namespaceName = level != XQueryVersion.V10 ? string.Empty : null;
+            }
+            else if (!builder.Namespaces.TryGetValue(option.Prefix, out namespaceName))
             {
                 namespaceName = null;
             }

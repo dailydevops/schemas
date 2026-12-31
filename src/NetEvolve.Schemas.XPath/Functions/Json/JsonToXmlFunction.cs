@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Json;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -18,15 +19,17 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// Errors: FOJS0001 for a syntax error, FOJS0003 for a repeated key under <c>duplicates=reject</c>, FOJS0004 for <c>validate=true</c>
 /// (no schema-aware processing), FOJS0005 for an option value that is not allowed, XPTY0004 for an option of the wrong type. The default
-/// of <c>duplicates</c> is <c>retain</c>. Limitations: a number is written as the canonical form of its <c>xs:double</c> value; a
+/// of <c>duplicates</c> is <c>retain</c>. A number keeps its lexical form, and a leading byte order mark is ignored. The result has the
+/// static base URI as its base URI, like the one of <c>fn:parse-xml</c>; the function registry binds it. Limitations: a
 /// character that XML cannot hold becomes U+FFFD, and the fallback function is not used for it; see <see cref="JsonParser"/>.
 /// </remarks>
 internal sealed class JsonToXmlFunction : NodeFunction
 {
     /// <summary>Initializes a new instance of the <see cref="JsonToXmlFunction"/> class.</summary>
     /// <param name="withOptions"><see langword="true"/> for the two-argument form.</param>
-    /// <param name="v40"><see langword="true"/> for the XPath 4.0 form: numbers in their lexical form, the <c>number-parser</c> option, the permitted characters, and an empty option argument.</param>
-    public JsonToXmlFunction(bool withOptions, bool v40 = false)
+    /// <param name="v40"><see langword="true"/> for the XPath 4.0 form: the <c>number-parser</c> option, the permitted characters, and an empty option argument.</param>
+    /// <param name="staticBaseUri">The static base URI that the result gets as its base URI, <see langword="null"/> for none.</param>
+    public JsonToXmlFunction(bool withOptions, bool v40 = false, StaticBase staticBaseUri = default)
         : base(
             "json-to-xml",
             withOptions ? 2 : 1,
@@ -38,9 +41,22 @@ internal sealed class JsonToXmlFunction : NodeFunction
                     new(XPathItemType.Item, v40 ? Occurrence.ZeroOrOne : Occurrence.ExactlyOne),
                 ]
                 : [new(XPathItemType.String, Occurrence.ZeroOrOne)]
-        ) => _v40 = v40;
+        )
+    {
+        _withOptions = withOptions;
+        _v40 = v40;
+        _baseUri = staticBaseUri.Text;
+    }
 
+    private readonly bool _withOptions;
     private readonly bool _v40;
+    private readonly string? _baseUri;
+
+    /// <summary>Gets a value indicating whether this is the two-argument form.</summary>
+    internal bool TakesOptions => _withOptions;
+
+    /// <summary>Gets a value indicating whether this is the XPath 4.0 form.</summary>
+    internal bool IsVersion40 => _v40;
 
     /// <inheritdoc />
     public override XPathVersionMask Versions => _v40 ? XPathVersionMask.V40 : XPathVersionMask.V31;
@@ -58,7 +74,7 @@ internal sealed class JsonToXmlFunction : NodeFunction
             XmlDocumentTree tree;
             try
             {
-                tree = XmlDocumentLoader.LoadFromMemory(xml.AsMemory(), XmlReaderOptions.Default);
+                tree = XmlDocumentLoader.LoadFromMemoryWithBaseUri(xml.AsMemory(), XmlReaderOptions.Default, _baseUri);
             }
             catch (XmlParseException)
             {

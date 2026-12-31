@@ -54,7 +54,6 @@ misc-BuiltInKeywords/Keywords-fn-error-1
 misc-BuiltInKeywords/Keywords-fn-expanded-QName-1
 misc-BuiltInKeywords/Keywords-fn-fold-left-1
 misc-BuiltInKeywords/Keywords-fn-fold-right-1
-misc-BuiltInKeywords/Keywords-fn-format-number-1
 misc-BuiltInKeywords/Keywords-fn-function-annotations-1
 misc-BuiltInKeywords/Keywords-fn-function-lookup-1
 misc-BuiltInKeywords/Keywords-fn-hash-1

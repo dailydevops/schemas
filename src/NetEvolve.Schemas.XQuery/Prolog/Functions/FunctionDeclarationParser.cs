@@ -41,6 +41,18 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
         }
 
         var localName = PrologReader.ReadEQName(cursor, out var nameSpan, out var prefix, out var namespaceUri);
+
+        // An unprefixed name that the grammar reserves for a node test, a type test, or a keyword expression cannot name a function (XQuery 3.0, section 4.18).
+        if (
+            prefix.Length == 0
+            && namespaceUri is null
+            && cursor.Level >= XQueryVersion.V30
+            && IsReserved(localName, cursor.Level)
+        )
+        {
+            throw cursor.Failure($"'{localName}' is a reserved function name.", nameSpan.Offset);
+        }
+
         cursor.SkipBlanks();
         var parser = new ExpressionParser(
             cursor.Text.AsSpan(),
@@ -163,4 +175,24 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
         parser.ResumeAt(parser.Current.Span.End);
         return true;
     }
+
+    private static bool IsReserved(string name, XQueryVersion level) =>
+        name
+            is "attribute"
+                or "comment"
+                or "document-node"
+                or "element"
+                or "empty-sequence"
+                or "function"
+                or "if"
+                or "item"
+                or "namespace-node"
+                or "node"
+                or "processing-instruction"
+                or "schema-attribute"
+                or "schema-element"
+                or "switch"
+                or "text"
+                or "typeswitch"
+        || (level >= XQueryVersion.V31 && name is "array" or "map");
 }

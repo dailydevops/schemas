@@ -41,7 +41,7 @@ internal abstract class QNameFunction : NodeFunction
     protected static XPathParameterType OptionalQName => new(XPathItemType.AnyAtomic, Occurrence.ZeroOrOne);
 
     /// <summary>Gets <c>element()</c> exactly once, declared as <c>node()</c> (see the remarks of the class).</summary>
-    protected static XPathParameterType OneElement => new(XPathItemType.Node, Occurrence.ExactlyOne);
+    protected static XPathParameterType OneElement => XPathParameterType.XNode(Occurrence.ExactlyOne);
 
     /// <summary>Reads an argument that the function conversion has matched against <c>xs:string?</c>.</summary>
     /// <param name="argument">The argument: empty or one string.</param>

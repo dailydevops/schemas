@@ -272,7 +272,7 @@ internal sealed partial class SequenceTypeInfo
         return parameter.ItemType switch
         {
             XPathItemType.Item => new(ItemKind.Any, default, null, null, occurrence, false, parameter),
-            // The node functions take XNodes only until they are extended to JNodes (see BuiltInNodeKey).
+            // Statically an XNode (see BuiltInNodeKey): under the static typing feature a JNode operand is rejected, although evaluation would coerce it.
             XPathItemType.Node => new(ItemKind.Node, default, BuiltInNodeKey, null, occurrence, false, parameter),
             XPathItemType.AnyAtomic => new(ItemKind.Atomic, AnyAtomic, null, null, occurrence, false, parameter),
             XPathItemType.Numeric => new(ItemKind.Numeric, default, null, null, occurrence, false, parameter),

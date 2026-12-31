@@ -4,13 +4,15 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
 
 /// <summary>
 /// Links every baseline entry to an open issue, as the XPath tiers do (<c>known-failure-links.tsv</c>: case id, <c>#issue</c>, reason, tab
 /// separated; <c>known-open-issues.lst</c>: the open issue numbers). A case that a language slice of #46 will make pass links the issue of that
 /// slice: by its test set first, then by the construct its query uses. A case that fails for a defect of the XPath engine links the open issue
-/// that the XPath baseline (<c>tests/conformance/baselines/qt3</c>) names for the same case.
+/// that the XPath baseline (<c>tests/conformance/baselines/qt3</c>) names for the same case. These rules apply to XQuery 1.0; the links of XQuery
+/// 3.0 and 3.1 are maintained by hand.
 /// </summary>
 internal static class Qt3Xq10Links
 {
@@ -84,12 +86,13 @@ internal static class Qt3Xq10Links
 
     private static Dictionary<string, (int Issue, string Reason)>? s_xpathLinks;
 
-    /// <summary>The links file: one line per baseline entry, case id, <c>#issue</c> and reason separated by tabs.</summary>
-    public static string LinksPath { get; } = Path.Combine(Qt3Xq10Suite.BaselineDirectory, "known-failure-links.tsv");
+    /// <summary>The links file of a level: one line per baseline entry, case id, <c>#issue</c> and reason separated by tabs.</summary>
+    public static string LinksPathOf(XQueryVersion level) =>
+        Path.Combine(Qt3Xq10Suite.BaselineDirectoryOf(level), "known-failure-links.tsv");
 
-    /// <summary>The committed list of known open issue numbers, one per line; the guard never asks GitHub.</summary>
-    public static string OpenIssuesPath { get; } =
-        Path.Combine(Qt3Xq10Suite.BaselineDirectory, "known-open-issues.lst");
+    /// <summary>The committed list of known open issue numbers of a level, one per line; the guard never asks GitHub.</summary>
+    public static string OpenIssuesPathOf(XQueryVersion level) =>
+        Path.Combine(Qt3Xq10Suite.BaselineDirectoryOf(level), "known-open-issues.lst");
 
     /// <summary>Gets the issue of the slice that fixes a case, by its test set and by the construct its query uses.</summary>
     /// <param name="caseId">The case id.</param>
@@ -166,12 +169,59 @@ internal static class Qt3Xq10Links
             _ => null,
         };
 
-    /// <summary>Writes the links file and the open issues list for the failing cases.</summary>
+    /// <summary>
+    /// Writes the links file and the open issues list for the failing cases of a level. XQuery 1.0 derives the issue of a case by rule; the
+    /// later levels keep the link that the file already has, so a case without one is linked by hand.
+    /// </summary>
     /// <param name="failing">The included cases that do not pass.</param>
+    /// <param name="level">The language level.</param>
     /// <exception cref="InvalidOperationException">A case has no issue to link.</exception>
-    public static void Write(IEnumerable<Qt3Case> failing)
+    public static void Write(IReadOnlyCollection<Qt3Case> failing, XQueryVersion level)
     {
-        var lines = new List<(string Id, int Issue, string Reason)>();
+        var lines =
+            level == XQueryVersion.V10
+                ? Derive(failing)
+                : Keep([.. failing.Select(testCase => testCase.Id)], File.ReadAllText(LinksPathOf(level)));
+
+        lines.Sort(static (l, r) => string.CompareOrdinal(l.CaseId, r.CaseId));
+        var text = new StringBuilder();
+        foreach (var (id, issue, reason) in lines)
+        {
+            _ = text.Append(id)
+                .Append('\t')
+                .Append('#')
+                .Append(issue.ToString(CultureInfo.InvariantCulture))
+                .Append('\t')
+                .Append(reason)
+                .Append('\n');
+        }
+
+        var utf8 = new UTF8Encoding(false);
+        File.WriteAllText(LinksPathOf(level), text.ToString(), utf8);
+        var open = new StringBuilder(Header);
+        foreach (var issue in lines.Select(l => l.Issue).Distinct().OrderBy(i => i))
+        {
+            _ = open.Append(issue.ToString(CultureInfo.InvariantCulture)).Append('\n');
+        }
+
+        File.WriteAllText(OpenIssuesPathOf(level), open.ToString(), utf8);
+    }
+
+    /// <summary>Keeps the links of the failing cases and drops those of cases that pass now.</summary>
+    internal static List<(string CaseId, int Issue, string Reason)> Keep(
+        IReadOnlyCollection<string> failingIds,
+        string linksText
+    )
+    {
+        var existing = ParseLinkLines(linksText).ToDictionary(link => link.CaseId, StringComparer.Ordinal);
+        var unplaced = failingIds.Where(id => !existing.ContainsKey(id)).ToList();
+        ThrowIfUnplaced(unplaced);
+        return [.. failingIds.Select(id => existing[id])];
+    }
+
+    private static List<(string CaseId, int Issue, string Reason)> Derive(IEnumerable<Qt3Case> failing)
+    {
+        var lines = new List<(string CaseId, int Issue, string Reason)>();
         var unplaced = new List<string>();
         foreach (var testCase in failing)
         {
@@ -193,35 +243,18 @@ internal static class Qt3Xq10Links
             }
         }
 
+        ThrowIfUnplaced(unplaced);
+        return lines;
+    }
+
+    private static void ThrowIfUnplaced(List<string> unplaced)
+    {
         if (unplaced.Count > 0)
         {
             throw new InvalidOperationException(
                 $"{unplaced.Count} cases link no issue:\n{string.Join('\n', unplaced.Take(200))}"
             );
         }
-
-        lines.Sort(static (l, r) => string.CompareOrdinal(l.Id, r.Id));
-        var text = new StringBuilder();
-        foreach (var (id, issue, reason) in lines)
-        {
-            _ = text.Append(id)
-                .Append('\t')
-                .Append('#')
-                .Append(issue.ToString(CultureInfo.InvariantCulture))
-                .Append('\t')
-                .Append(reason)
-                .Append('\n');
-        }
-
-        var utf8 = new UTF8Encoding(false);
-        File.WriteAllText(LinksPath, text.ToString(), utf8);
-        var open = new StringBuilder(Header);
-        foreach (var issue in lines.Select(l => l.Issue).Distinct().OrderBy(i => i))
-        {
-            _ = open.Append(issue.ToString(CultureInfo.InvariantCulture)).Append('\n');
-        }
-
-        File.WriteAllText(OpenIssuesPath, open.ToString(), utf8);
     }
 
     internal static List<(string CaseId, int Issue)> ParseLinks(string text) =>

@@ -1,2 +1,0 @@
-prod-DirElemContent.namespace/K2-DirectConElemNamespace-2
-prod-DirElemContent.namespace/K2-DirectConElemNamespace-3

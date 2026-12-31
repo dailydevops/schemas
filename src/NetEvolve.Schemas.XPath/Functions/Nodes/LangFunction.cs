@@ -25,7 +25,7 @@ internal sealed class LangFunction : NodeFunction
             2,
             [
                 new XPathParameterType(XPathItemType.String, Occurrence.ZeroOrOne),
-                new XPathParameterType(XPathItemType.Node, Occurrence.ExactlyOne),
+                XPathParameterType.XNode(Occurrence.ExactlyOne),
             ]
         ) { }
 
