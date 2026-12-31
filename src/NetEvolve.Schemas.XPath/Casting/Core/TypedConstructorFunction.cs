@@ -55,7 +55,6 @@ internal sealed class TypedConstructorFunction : XPathFunction
             return null;
         }
 
-        var table = CastingCatalog.Default.Table;
         try
         {
             // The operand only decides how a lexical xs:QName resolves its prefix; a string literal is the value of an argument that is not a QName.
@@ -63,7 +62,7 @@ internal sealed class TypedConstructorFunction : XPathFunction
                 type,
                 new StringLiteral(type.Location, string.Empty),
                 context,
-                context.UnboundedTemporal ? table.Unbounded : table
+                CastingCatalog.Default.Table.For(context)
             );
             return new(name, plan);
         }
