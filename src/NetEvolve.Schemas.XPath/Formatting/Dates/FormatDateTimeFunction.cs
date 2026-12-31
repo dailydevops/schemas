@@ -15,7 +15,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>format-date</c>, <c>format-dateTime</c>, and <c>format-time</c> with two and with five arguments (Functions and Operators 3.1,
-/// 9.8): the value formatted with a picture string. The empty sequence gives the empty sequence. The picture is read by
+/// 9.8; XPath 4.0 takes two to five): the value formatted with a picture string. The empty sequence gives the empty sequence. The picture is read by
 /// <see cref="DatePicture"/>, the components are written by <see cref="DateFormatter"/>. The function exists for XPath 3.0 and 3.1, and
 /// for XPath 2.0 under <see cref="XPathHostRequirements.Xslt20Host"/> with the error codes of XSLT 2.0.
 /// </summary>
@@ -63,27 +63,33 @@ internal sealed class FormatDateTimeFunction : XPathFunction
     private static readonly PictureCache<DatePicture> Pictures = new();
 
     private readonly bool _xslt20;
-    private readonly int _arity;
+    private readonly bool _xpath4;
 
     /// <summary>Initializes a new instance of the <see cref="FormatDateTimeFunction"/> class.</summary>
     /// <param name="kind">The type of the value: <see cref="XsdDateTimeKind.DateTime"/>, <see cref="XsdDateTimeKind.Date"/>, or <see cref="XsdDateTimeKind.Time"/>.</param>
     /// <param name="arity">2 or 5.</param>
     /// <param name="xslt20">Whether the function is the one of the XSLT 2.0 host, with its error codes.</param>
     public FormatDateTimeFunction(XsdDateTimeKind kind, int arity, bool xslt20)
+        : this(kind, arity, arity) => _xslt20 = xslt20;
+
+    /// <summary>Initializes the XPath 4.0 function, which takes two to five arguments.</summary>
+    /// <param name="kind">The type of the value.</param>
+    public FormatDateTimeFunction(XsdDateTimeKind kind)
+        : this(kind, 2, 5) => _xpath4 = true;
+
+    private FormatDateTimeFunction(XsdDateTimeKind kind, int minArity, int maxArity)
         : base(
             new XPathQName(XPathStaticContext.Default.DefaultFunctionNamespace, NameOf(kind)),
-            arity,
-            arity,
-            Parameters(kind, arity)
-        )
-    {
-        _xslt20 = xslt20;
-        _arity = arity;
-    }
+            minArity,
+            maxArity,
+            Parameters(kind, maxArity)
+        ) { }
 
     /// <summary>Gets the language versions in which the function is visible: XPath 2.0 for the XSLT 2.0 function, XPath 3.0 and 3.1 for the other.</summary>
     public override XPathVersionMask Versions =>
-        _xslt20 ? XPathVersionMask.V20 : XPathVersionMask.V30 | XPathVersionMask.V31;
+        _xslt20 ? XPathVersionMask.V20
+        : _xpath4 ? XPathVersionMask.V40
+        : XPathVersionMask.V30 | XPathVersionMask.V31;
 
     /// <summary>Gets the host flag: the XSLT 2.0 function is visible only when the host sets <see cref="XPathHostRequirements.Xslt20Host"/>.</summary>
     public override XPathHostRequirements HostRequirements =>
@@ -153,7 +159,7 @@ internal sealed class FormatDateTimeFunction : XPathFunction
         DateCalendar selected = DateCalendarGregorian.Ad;
         var names = DateNamesRegistry.Default;
         string? zoneName = null;
-        if (_arity == 5)
+        if (arguments.Length > 2)
         {
             names = DateNamesRegistry.Resolve(Text(arguments[2]), out var languageFallback);
             if (languageFallback)
@@ -161,7 +167,7 @@ internal sealed class FormatDateTimeFunction : XPathFunction
                 prefix = "[Language: en]";
             }
 
-            var fallback = ResolveCalendar(Text(arguments[3]), out selected);
+            var fallback = ResolveCalendar(Optional(arguments, 3), out selected);
             if (
                 !fallback
                 && value.Kind != XsdDateTimeKind.Time
@@ -174,16 +180,20 @@ internal sealed class FormatDateTimeFunction : XPathFunction
 
             prefix += fallback ? "[Calendar: AD]" : string.Empty;
             // The time zone data of a place does not reach beyond the cap.
-            value = beyondCap is null ? DatePlace.Apply(in value, Text(arguments[4]), out zoneName) : value;
+            value = beyondCap is null ? DatePlace.Apply(in value, Optional(arguments, 4), out zoneName) : value;
         }
 
         invocation.Result = XdmSequence.Create(
             XdmItem.FromString(
-                prefix + DateFormatter.Format(in value, picture!, selected, names, _xslt20, zoneName, beyondCap)
+                prefix
+                    + DateFormatter.Format(in value, picture!, selected, names, _xslt20, zoneName, beyondCap, _xpath4)
             )
         );
         return XPathEvaluationStatus.Ok;
     }
+
+    private static string? Optional(ReadOnlySpan<XdmSequence> arguments, int index) =>
+        index < arguments.Length ? Text(arguments[index]) : null;
 
     private static string? Text(XdmSequence argument) =>
         !argument.IsEmpty && argument[0].TryGetString(out var text) ? text : null;

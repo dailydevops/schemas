@@ -114,7 +114,11 @@ internal static class IntegerFormatter
 
     private static string Decimal(BigInteger value, IntegerPicture picture)
     {
-        var digits = value.ToString(CultureInfo.InvariantCulture).PadLeft(picture.MinimumDigits, '0');
+        var text =
+            picture.Radix == 0
+                ? value.ToString(CultureInfo.InvariantCulture)
+                : InRadix(value, picture.Radix, picture.UpperCaseDigits);
+        var digits = text.PadLeft(picture.MinimumDigits, '0');
         var builder = new StringBuilder(digits.Length + 8);
         for (var i = 0; i < digits.Length; i++)
         {
@@ -131,6 +135,23 @@ internal static class IntegerFormatter
         }
 
         return builder.ToString();
+    }
+
+    // The value is not negative; 0 is the one digit 0.
+    private static string InRadix(BigInteger value, int radix, bool upperCase)
+    {
+        var letter = upperCase ? 'A' : 'a';
+        var builder = new StringBuilder();
+        do
+        {
+            value = BigInteger.DivRem(value, radix, out var remainder);
+            var digit = (int)remainder;
+            _ = builder.Append((char)(digit < 10 ? '0' + digit : letter + digit - 10));
+        } while (!value.IsZero);
+
+        var chars = builder.ToString().ToCharArray();
+        Array.Reverse(chars);
+        return new string(chars);
     }
 
     // The separator written to the left of the digits that have this many digits (the digit itself and the ones to its right).
