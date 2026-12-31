@@ -307,6 +307,15 @@ internal sealed class GeneralComparisonNode : ExecutableNode
             };
         }
 
+        if (_table.ExactNumbers && other.Kind is XdmItemKind.XsInteger or XdmItemKind.XsDecimal or XdmItemKind.XsFloat)
+        {
+            // XPath 4.0: the text is cast to the primitive type of the number, and the two are compared by their exact values.
+            var cast = ComparisonOperands.CastToNumber(text.ToString(), in other, context.Xsd11Floating);
+            return textIsLeft
+                ? NumericComparison.CompareExact(_relation, cast, other)
+                : NumericComparison.CompareExact(_relation, other, cast);
+        }
+
         if (other.Kind is XdmItemKind.XsInteger or XdmItemKind.XsDecimal or XdmItemKind.XsFloat or XdmItemKind.XsDouble)
         {
             var number = UntypedAtomicCast.ToDouble(text, context.Xsd11Floating);
@@ -327,7 +336,8 @@ internal sealed class GeneralComparisonNode : ExecutableNode
             ref right,
             context.UnboundedTemporal,
             context.Xsd11Floating,
-            _namespaces
+            _namespaces,
+            _table.ExactNumbers
         );
 
         if (_collation is not null && TextComparison.TryCompare(_collation, _relation, left, right, out var holds))

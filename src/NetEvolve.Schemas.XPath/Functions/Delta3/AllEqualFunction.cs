@@ -32,7 +32,9 @@ internal sealed class AllEqualFunction : Delta4Function, ICollationAware
             exact = items[i].Kind is not (XdmItemKind.XsFloat or XdmItemKind.XsDouble);
         }
 
-        var seen = new HashSet<XdmItem>(AtomicEquality.CreateDistinctComparer(invocation.Context, collation, exact));
+        var seen = new HashSet<XdmItem>(
+            AtomicEquality.CreateDistinctComparer(invocation.Context, collation, exact, exactComparison: true)
+        );
         for (var i = 0; i < items.Count; i++)
         {
             invocation.Context.Charge(1);

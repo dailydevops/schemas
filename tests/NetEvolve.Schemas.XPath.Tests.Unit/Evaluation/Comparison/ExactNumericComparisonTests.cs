@@ -72,7 +72,7 @@ public class ExactNumericComparisonTests
     [Arguments("xs:untypedAtomic('1.5') = xs:float('1.5')", "boolean:True")]
     [Arguments("parse-xml('<a>1.2e0</a>')/* = (1.2, 1.3)", "boolean:False")]
     [Arguments("parse-xml('<a>1.2</a>')/* = (1.2, 1.3)", "boolean:True")]
-    [Arguments("parse-xml('<a>0.1</a>')/* = 0.1e0", "boolean:False")]
+    [Arguments("parse-xml('<a>0.1</a>')/* = 0.1e0", "boolean:True")]
     public async Task GeneralComparison_ComparesTheExactValues(string expression, string expected) =>
         await Assert.That(Run(expression)).IsEqualTo(expected);
 

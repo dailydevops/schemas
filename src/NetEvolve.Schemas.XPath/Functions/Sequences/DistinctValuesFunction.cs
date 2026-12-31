@@ -15,9 +15,23 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>The values go through a hash set, so the cost is linear in the number of values; the set is the one allocation of a call that has two or more values. A host collation hashes through <see cref="XPathCollation.GetHashCode(string)"/>: its default is a constant, so strings under such a collation cost quadratic time until the host overrides it.</remarks>
 internal sealed class DistinctValuesFunction : SequenceFunction, ICollationAware
 {
+    private readonly bool _xpath4;
+
     /// <summary>Initializes a new instance of the <see cref="DistinctValuesFunction"/> class.</summary>
     public DistinctValuesFunction()
         : base("distinct-values", 1, 2, [Atomics, Collation]) { }
+
+    private DistinctValuesFunction(bool xpath4)
+        : this() => _xpath4 = xpath4;
+
+    /// <summary>Creates the function of XPath 4.0, which tells numbers of different types apart by their exact values.</summary>
+    /// <returns>The function.</returns>
+    public static DistinctValuesFunction CreateForXPath40() => new(xpath4: true);
+
+    /// <inheritdoc />
+    /// <remarks>The masks must not overlap, and the function of XPath 4.0 is registered first.</remarks>
+    public override XPathVersionMask Versions =>
+        _xpath4 ? XPathVersionMask.V40 : XPathVersionMask.All & ~XPathVersionMask.V40;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The collation is not registered (FOCH0002).</exception>
@@ -40,7 +54,9 @@ internal sealed class DistinctValuesFunction : SequenceFunction, ICollationAware
             exact = items[i].Kind is not (XdmItemKind.XsFloat or XdmItemKind.XsDouble);
         }
 
-        var seen = new HashSet<XdmItem>(AtomicEquality.CreateDistinctComparer(invocation.Context, collation, exact));
+        var seen = new HashSet<XdmItem>(
+            AtomicEquality.CreateDistinctComparer(invocation.Context, collation, exact, _xpath4)
+        );
         var kept = default(XdmItemList);
         try
         {

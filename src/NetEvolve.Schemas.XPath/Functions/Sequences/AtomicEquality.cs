@@ -41,12 +41,14 @@ internal static class AtomicEquality
     /// <param name="context">The dynamic context, which gives the implicit timezone.</param>
     /// <param name="collation">The collation that compares the strings, <see langword="null"/> for the codepoint collation.</param>
     /// <param name="exactNumbers"><see langword="true"/> when the values hold no <c>xs:float</c> and no <c>xs:double</c>, so that integers and decimals hash by their exact value.</param>
+    /// <param name="exactComparison"><see langword="true"/> for the rule of XPath 4.0, under which numbers of different types are equal only when their exact values are.</param>
     /// <returns>The comparer.</returns>
     public static IEqualityComparer<XdmItem> CreateDistinctComparer(
         XPathEvaluationContext context,
         XPathCollation? collation = null,
-        bool exactNumbers = false
-    ) => new Comparer(context, collation, exactNumbers);
+        bool exactNumbers = false,
+        bool exactComparison = false
+    ) => new Comparer(context, collation, exactNumbers, exactComparison);
 
     /// <summary>Determines whether two atomic values are equal.</summary>
     /// <param name="left">The first value.</param>
@@ -54,13 +56,15 @@ internal static class AtomicEquality
     /// <param name="nanEqual">Whether NaN is equal to NaN.</param>
     /// <param name="context">The dynamic context, which gives the implicit timezone.</param>
     /// <param name="collation">The collation that compares the strings, <see langword="null"/> for the codepoint collation.</param>
+    /// <param name="exactComparison"><see langword="true"/> for the rule of XPath 4.0, under which numbers of different types are equal only when their exact values are.</param>
     /// <returns><see langword="true"/> when the values are equal; <see langword="false"/> for values that are different or that cannot be compared, and for nodes.</returns>
     public static bool AreEqual(
         in XdmItem left,
         in XdmItem right,
         bool nanEqual,
         XPathEvaluationContext? context = null,
-        XPathCollation? collation = null
+        XPathCollation? collation = null,
+        bool exactComparison = false
     )
     {
         var family = FamilyOf(left);
@@ -74,8 +78,8 @@ internal static class AtomicEquality
             case Family.Numeric:
                 var leftNaN = IsNaN(in left);
                 var rightNaN = IsNaN(in right);
-                return leftNaN || rightNaN
-                    ? nanEqual && leftNaN && rightNaN
+                return leftNaN || rightNaN ? nanEqual && leftNaN && rightNaN
+                    : exactComparison ? NumericComparison.CompareExact(ComparisonRelation.Equal, left, right)
                     : NumericComparison.Compare(ComparisonRelation.Equal, left, right);
             case Family.Text:
                 return collation is null || ReferenceEquals(collation, CodepointCollation.Instance)
@@ -232,10 +236,15 @@ internal static class AtomicEquality
         Other,
     }
 
-    private sealed class Comparer(XPathEvaluationContext context, XPathCollation? collation, bool exactNumbers)
-        : IEqualityComparer<XdmItem>
+    private sealed class Comparer(
+        XPathEvaluationContext context,
+        XPathCollation? collation,
+        bool exactNumbers,
+        bool exactComparison
+    ) : IEqualityComparer<XdmItem>
     {
-        public bool Equals(XdmItem x, XdmItem y) => AreEqual(in x, in y, nanEqual: true, context, collation);
+        public bool Equals(XdmItem x, XdmItem y) =>
+            AreEqual(in x, in y, nanEqual: true, context, collation, exactComparison);
 
         public int GetHashCode(XdmItem obj) =>
             HashCode(in obj, context.ImplicitTimezoneMinutes, collation, exactNumbers);
