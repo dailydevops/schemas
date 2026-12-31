@@ -2,6 +2,9 @@
 
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arithmetic;
+using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Maps;
 using static NetEvolve.Schemas.XPath.Tests.Unit.Functions.HigherOrder.HigherOrderFixture;
 
 /// <summary>
@@ -75,6 +78,19 @@ public class ExactNumericComparisonTests
     [Arguments("parse-xml('<a>0.1</a>')/* = 0.1e0", "boolean:True")]
     public async Task GeneralComparison_ComparesTheExactValues(string expression, string expected) =>
         await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
+    // An untyped "+INF" is a float and a double under XPath 4.0, also on the way from a decimal to the double fallback.
+    [Arguments("xs:float('INF') = xs:untypedAtomic('+INF')")]
+    [Arguments("1.0 < xs:untypedAtomic('+INF')")]
+    public async Task GeneralComparison_CastsAnUntypedPlusInf(string expression)
+    {
+        var compiled = MapFixture.TryCompile(expression, out _, XPathVersion.V40);
+        // The public entry point sets this flag from the version of the expression.
+        using var context = new XPathEvaluationContext { Xsd11Floating = true };
+
+        await Assert.That(ArithmeticFixture.Describe(compiled!.Evaluate(context))).IsEqualTo("boolean:True");
+    }
 
     [Test]
     [Arguments("fn:number(xs:decimal('617375191608514839')) eq 617375191608514839", "boolean:False")]
