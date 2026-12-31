@@ -180,6 +180,12 @@ internal static class FunctionConversion
     {
         foreach (var alternative in alternatives)
         {
+            // A labeled record alternative is only matched, which the caller did already: a plain map is not converted to it.
+            if (alternative.Matcher is { IsLabeledRecord: true })
+            {
+                continue;
+            }
+
             try
             {
                 var result = Convert(item, alternative, source, limits, context);
