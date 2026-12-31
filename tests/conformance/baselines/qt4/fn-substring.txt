@@ -1,6 +1,4 @@
 fn-substring/substring-40-001
-fn-substring/substring-40-002
-fn-substring/substring-40-003
 fn-substring/substring-40-004
 fn-substring/substring-40-005
 fn-substring/substring-40-017

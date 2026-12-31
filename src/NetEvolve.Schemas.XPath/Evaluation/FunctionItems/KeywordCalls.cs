@@ -23,6 +23,7 @@ internal static class KeywordCalls
     private const string MapNamespace = FunctionNamespace + "/map";
     private const string ArrayNamespace = FunctionNamespace + "/array";
     private const string MathNamespace = FunctionNamespace + "/math";
+    private const string StringOfContextItem = "fn:string(.)";
 
     public static Expression ToPositional(
         FunctionCall node,
@@ -395,6 +396,12 @@ internal static class KeywordCalls
             "()" => new ParenthesizedExpression(node.Location, null),
             "{}" => new MapConstructor(node.Location, []),
             "." => new ContextItemExpression(node.Location),
+            // The default of a parameter that takes the string value of the context item; the name is fixed to the fn namespace, whatever the default function namespace is.
+            StringOfContextItem => new FunctionCall(
+                node.Location,
+                new QualifiedName(node.Location, null, "string", FunctionNamespace),
+                [new ContextItemExpression(node.Location)]
+            ),
             _ when text[0] is '"' or '\'' => new StringLiteral(node.Location, text.Substring(1, text.Length - 2)),
             _ => new IntegerLiteral(node.Location, text),
         };

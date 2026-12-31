@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Types;
 
+using System;
 using System.Collections.Generic;
 
 /// <summary>
@@ -9,6 +10,9 @@ using System.Collections.Generic;
 internal sealed class QualifiedFunctionSignature : FunctionSignature
 {
     private readonly bool[]? _approximate;
+
+    // The positions of a partial application in the signature that the flags belong to; null when the flags are this signature's own.
+    private readonly IReadOnlyList<int>? _kept;
 
     /// <summary>Initializes a new instance of the <see cref="QualifiedFunctionSignature"/> class.</summary>
     /// <param name="parameters">The parameter types.</param>
@@ -36,9 +40,42 @@ internal sealed class QualifiedFunctionSignature : FunctionSignature
         }
     }
 
+    private QualifiedFunctionSignature(
+        IReadOnlyList<SequenceTypeInfo> parameters,
+        SequenceTypeInfo result,
+        bool[] approximate,
+        IReadOnlyList<int> kept
+    )
+        : base(parameters, result)
+    {
+        _approximate = approximate;
+        _kept = kept;
+    }
+
     /// <inheritdoc />
     public override bool InvariantParameters { get; }
 
     /// <inheritdoc />
-    private protected override bool IsApproximate(int index) => _approximate is not null && _approximate[index];
+    /// <remarks>A parameter whose type only approximates the declared one stays approximate in the partial application, so XPath 4.0 invariance does not apply to it either. The partial application shares the flags of this signature, so it allocates no array for them.</remarks>
+    public override FunctionSignature Keep(IReadOnlyList<int> kept)
+    {
+        ArgumentNullException.ThrowIfNull(kept);
+
+        if (_approximate is null)
+        {
+            return base.Keep(kept);
+        }
+
+        var parameters = new SequenceTypeInfo[kept.Count];
+        for (var i = 0; i < parameters.Length; i++)
+        {
+            parameters[i] = Parameter(kept[i]);
+        }
+
+        return new QualifiedFunctionSignature(parameters, Result, _approximate, kept);
+    }
+
+    /// <inheritdoc />
+    private protected override bool IsApproximate(int index) =>
+        _approximate is not null && _approximate[_kept is null ? index : _kept[index]];
 }

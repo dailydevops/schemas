@@ -28,6 +28,7 @@ internal static class Registration
         builder.Add(new MapForEachWithPositionFunction());
         builder.Add(new MapGetWithDefaultFunction());
 
+        builder.Add(new MapMergeFunction(functions: true));
         builder.Add(new MapMergeFunction());
         builder.Add(new MapSizeFunction());
         builder.Add(new MapKeysFunction());

@@ -80,7 +80,7 @@ internal sealed class FunctionLookupFunction : FunctionItemFunction
         )
         {
             var function = Bind(found!, _statics, _activeHost);
-            var signature = NamedFunction.SignatureOf(function, (int)arity);
+            var signature = NamedFunction.SignatureOf(function, (int)arity, _statics.Version);
             invocation.Result = XdmSequence.Create(
                 XdmItem.FromFunction(NamedFunction.Create(function, signature, invocation.Context))
             );

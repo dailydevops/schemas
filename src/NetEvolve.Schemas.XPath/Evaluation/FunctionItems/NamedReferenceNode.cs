@@ -18,12 +18,13 @@ internal sealed class NamedReferenceNode : ExecutableNode
     /// <summary>Initializes a new instance of the <see cref="NamedReferenceNode"/> class.</summary>
     /// <param name="function">The function the reference names.</param>
     /// <param name="arity">The arity of the reference.</param>
-    public NamedReferenceNode(XPathFunction function, int arity)
+    /// <param name="version">The language version, which decides the signature of a built-in function.</param>
+    public NamedReferenceNode(XPathFunction function, int arity, XPathVersion version)
     {
         ArgumentNullException.ThrowIfNull(function);
 
         _function = function;
-        _signature = NamedFunction.SignatureOf(function, arity);
+        _signature = NamedFunction.SignatureOf(function, arity, version);
     }
 
     /// <inheritdoc />
