@@ -62,7 +62,7 @@ internal sealed class CastingTable
         _xsd11Floating ? this : _xsd11 ??= new CastingTable(this, _unboundedTemporal, true);
 
     /// <summary>
-    /// Gets the table of a static context: XPath 4.0 follows XSD 1.1, so <c>+INF</c> is a float and a double there (#3420), and a
+    /// Gets the table of a static context: XPath 4.0 follows XSD 1.1, so <c>+INF</c> is a float and a double there (#3420) and the year 0000 is a year (#3518), and a
     /// context that opted into the unbounded temporal types keeps the values beyond the caps.
     /// </summary>
     /// <param name="statics">The static context.</param>
@@ -171,6 +171,11 @@ internal sealed class CastingTable
         if (!(_xsd11Floating && status == CastStatus.InvalidLexical))
         {
             return status;
+        }
+
+        if (TemporalConversions.HasYear(target))
+        {
+            return TemporalConversions.ParseYearZero(in source, target, status, out result);
         }
 
         // XPath 4.0 follows XSD 1.1: +INF is a float and a double (#3420), the types derived from xs:string and xs:anyURI take the characters of XML 1.1 and
