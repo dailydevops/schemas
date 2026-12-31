@@ -26,7 +26,7 @@ internal static class Registration
         builder.Add(new CsvToXmlFunction());
         builder.Add(new CsvDocFunction());
 
-        // The result of parse-csv and csv-doc is the parsed-csv-structure-record, which built-in functions do not label yet.
+        // The result of parse-csv and csv-doc is the parsed-csv-structure-record, labeled by CsvRecord.
         builder.Declare("parse-csv", "map(*)?");
         builder.Declare("csv-doc", "map(*)?");
         builder.Declare("csv-to-xml", "document-node()?");

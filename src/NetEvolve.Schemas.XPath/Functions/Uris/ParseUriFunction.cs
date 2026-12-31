@@ -16,8 +16,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// string that is no URI but looks like one, such as a file name. The empty sequence gives the empty sequence. It exists in XPath 4.0 only.
 /// </summary>
 /// <remarks>
-/// The result is an ordinary map with one entry for each of the fourteen fields of the record type, in the order of the draft; a field that is not present is
-/// the empty sequence. Limitation: the map carries no record label. See <see cref="UriParser"/> for the transformations, and <see cref="UriOptions"/> for the options.
+/// The result is a labeled map with one entry for each of the fourteen fields of the record type, in the order of the draft; a field that is not present is
+/// the empty sequence. See <see cref="UriParser"/> for the transformations, and <see cref="UriOptions"/> for the options.
 /// </remarks>
 internal sealed class ParseUriFunction : Delta4Function
 {
