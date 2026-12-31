@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <c>fn:parse-json</c>. The empty sequence gives the empty sequence. It exists from XPath 3.1 on.
 /// </summary>
 /// <remarks>
-/// Errors: FOUT1170, FOUT1190, and FOUT1200 when the resource cannot be read as text (<see cref="DocumentErrors"/>; the default resolver
+/// Errors: FOUT1170, FOUT1190, and FOUT1200 when the resource cannot be read as text (FOUT1200 also for bytes that are no UTF-8; the characters of the text are left to the parser) (<see cref="DocumentErrors"/>; the default resolver
 /// denies every URI), and the errors of <see cref="ParseJsonFunction"/>. Limitation: the encoding is inferred (UTF-8 unless a byte order
 /// mark says otherwise); the function holds the static base URI like <c>fn:doc</c> (<see cref="DocumentFunction"/>).
 /// </remarks>
@@ -63,13 +63,28 @@ internal sealed class JsonDocFunction : DocumentFunction
             throw DocumentErrors.Exception(DocumentErrors.FOUT1170);
         }
 
+        // The characters that XML does not permit are left to the parser (a control character is FOJS0001, a character that XML 1.0 does not
+        // permit in a string goes to the fallback function), and bytes that are no UTF-8 are FOUT1200, which the test cases accept.
+        const bool lenient = true;
         if (
             !DocumentPool
                 .For(invocation.Context)
-                .TryGetText(resolver, reference, StaticBaseUri, absolute!, null, false, out var text, out var error)
+                .TryGetText(
+                    resolver,
+                    reference,
+                    StaticBaseUri,
+                    absolute!,
+                    null,
+                    false,
+                    out var text,
+                    out var error,
+                    lenient
+                )
         )
         {
-            throw DocumentErrors.Exception(error);
+            throw DocumentErrors.Exception(
+                lenient && error == DocumentErrors.FOUT1190 ? DocumentErrors.FOUT1200 : error
+            );
         }
 
         invocation.Result = JsonParser.Parse(text, in options, invocation.Context);
