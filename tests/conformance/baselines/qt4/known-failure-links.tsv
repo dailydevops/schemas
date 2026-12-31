@@ -70,16 +70,10 @@ array-filter/array-filter-404	#3465	Compare xs:decimal, xs:float, and xs:double 
 array-index-where/array-index-where-123	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 array-sort-by/array-sort-by-106	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-bin-bin/bin-bin13	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-bin/bin-bin14	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 bin-from-octets/EXPath-binary-from-octets-003	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 bin-from-octets/EXPath-binary-from-octets-004	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 bin-from-octets/bin-from-octets4	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 bin-from-octets/bin-from-octets5	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-hex/bin-hex15	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-hex/bin-hex16	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-octal/bin-octal12	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-octal/bin-octal13	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 bin-pack-double/EXPath-binary-pack-double-001	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 bin-pack-double/bin-pack-double15	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 bin-pack-float/bin-pack-float15	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
@@ -1350,22 +1344,8 @@ op-QName-equal/K-QNameEQ-10a	#3466	Order xs:QName, Gregorian, and duration value
 op-QName-equal/K-QNameEQ-7a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-QName-equal/K-QNameEQ-8a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-QName-equal/K-QNameEQ-9a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-base64Binary-equal/base64BinaryEqual-40-01	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-02	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-03	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-04	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-05	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-equal/base64BinaryEqual-40-08	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-01	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-02	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-03	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-04	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-01	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-02	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-03	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-04	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-05	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-concat/op-concat-24	#3543	Accept sequences of atomic items as operands of the || operator.
 op-concat/op-concat-25	#3543	Accept sequences of atomic items as operands of the || operator.
 op-concat/op-concat-26	#3543	Accept sequences of atomic items as operands of the || operator.
@@ -1406,7 +1386,6 @@ op-duration-equal/K-DurationEQ-57a	#3466	Order xs:QName, Gregorian, and duration
 op-duration-equal/K-DurationEQ-58a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-duration-equal/K-DurationEQ-59a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-duration-equal/K-DurationEQ-60a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-hexBinary-equal/K-HexBinaryEQ-9	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-multiply-dayTimeDuration/multiply-duration-403	#3475	Multiply and divide xs:duration values by a number.
 op-multiply-dayTimeDuration/multiply-duration-404	#3475	Multiply and divide xs:duration values by a number.
 op-multiply-dayTimeDuration/multiply-duration-405	#3475	Multiply and divide xs:duration values by a number.
