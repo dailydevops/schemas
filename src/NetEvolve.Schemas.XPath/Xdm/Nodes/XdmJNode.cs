@@ -217,17 +217,19 @@ internal sealed class XdmJNode
     /// <returns>The id.</returns>
     internal string GenerateId()
     {
-        var builder = new StringBuilder();
+        var steps = new List<string>();
         for (var node = this; node.Parent is not null; node = node.Parent)
         {
-            // The steps are collected from the node to the root, so they are reversed below.
-            _ = builder.Insert(
-                0,
-                node.IsItemAxisChild ? "i" : string.Create(CultureInfo.InvariantCulture, $"c{node.Position}")
-            );
+            steps.Add(node.IsItemAxisChild ? "i" : "c" + node.Position.ToString(CultureInfo.InvariantCulture));
         }
 
-        return string.Create(CultureInfo.InvariantCulture, $"j{TreeId}{builder}");
+        var builder = new StringBuilder("j").Append(TreeId.ToString(CultureInfo.InvariantCulture));
+        for (var i = steps.Count - 1; i >= 0; i--)
+        {
+            _ = builder.Append(steps[i]);
+        }
+
+        return builder.ToString();
     }
 
     /// <summary>Gets the hash code that agrees with <see cref="IsSameNode"/>.</summary>
