@@ -8,14 +8,3 @@ fn-update/fn-update-map-035
 fn-update/fn-update-mixed-009
 fn-update/fn-update-mixed-010
 fn-update/fn-update-mixed-011
-fn-update/fn-update-xnode-062
-fn-update/fn-update-xnode-078
-fn-update/fn-update-xnode-088
-fn-update/fn-update-xnode-122
-fn-update/fn-update-xquf-setToUntyped-001
-fn-update/fn-update-xquf-setToUntyped-002
-fn-update/fn-update-xquf-setToUntyped-003
-fn-update/fn-update-xquf-setToUntyped-004
-fn-update/fn-update-xquf-setToUntyped-005
-fn-update/fn-update-xquf-setToUntyped-006
-fn-update/fn-update-xquf-setToUntyped-007
