@@ -29,7 +29,14 @@ internal sealed class XsltOutputInstruction : IXsltInstruction
     ];
 
     // The boolean parameters that XSLT 4.0 adds; they are checked under xslt4 only (xslt3 ignores them).
-    private static readonly string[] Booleans4 = ["escape-solidus", "indent-attributes", "json-lines", "csv-header"];
+    private static readonly string[] Booleans4 =
+    [
+        "canonical",
+        "escape-solidus",
+        "indent-attributes",
+        "json-lines",
+        "csv-header",
+    ];
 
     /// <inheritdoc />
     public XPathQName Name { get; } = new(XsltInstructionRegistry.Namespace, "output");

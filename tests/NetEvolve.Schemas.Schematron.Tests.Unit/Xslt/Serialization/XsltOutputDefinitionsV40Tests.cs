@@ -176,12 +176,27 @@ public class XsltOutputDefinitionsV40Tests
     }
 
     [Test]
-    public async Task Canonical_IsNotMapped(CancellationToken cancellationToken)
+    public async Task Canonical_ReachesTheSerializationParametersUnderTheV40Profile(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var definitions = Read(Declaration("canonical=\"yes\""));
 
-        await Assert.That(definitions.Unnamed.TryGet(XdmItem.FromString("canonical"), out _)).IsFalse();
+        await Assert.That(definitions.Unnamed.TryGet(XdmItem.FromString("canonical"), out _)).IsTrue();
+        await Assert.That(Parameters(definitions, SerializationProfile.V40).Canonical).IsTrue();
+        await Assert.That(Parameters(definitions, SerializationProfile.V31).Canonical).IsFalse();
+    }
+
+    [Test]
+    public async Task Canonical_OfTwoPrecedencesThatDiffer_IsTheHigherOne(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Parameters(
+            Read(Declaration("canonical=\"yes\"", 1), Declaration("canonical=\"no\"", 2)),
+            SerializationProfile.V40
+        );
+
+        await Assert.That(parameters.Canonical).IsFalse();
     }
 }

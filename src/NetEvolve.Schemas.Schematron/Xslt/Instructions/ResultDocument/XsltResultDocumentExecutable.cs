@@ -51,6 +51,7 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
     /// <summary>Gets the serialization attributes that XSLT 4.0 adds; they are read under <c>xslt4</c> only (#2989).</summary>
     internal static string[] SerializationAttributes4 { get; } =
     [
+        "canonical",
         "escape-solidus",
         "json-lines",
         "indent-unit",
@@ -140,6 +141,7 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
                     name
                     is "indent"
                         or "omit-xml-declaration"
+                        or "canonical"
                         or "escape-solidus"
                         or "json-lines"
                         or "indent-attributes"

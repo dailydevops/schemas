@@ -50,6 +50,9 @@ public class XsltSerializationCompileV40Tests
     [Arguments("<xsl:output method=\"csv\"/>", "xslt3", false)]
     [Arguments("<xsl:output json-lines=\"maybe\"/>", "xslt4", false)]
     [Arguments("<xsl:output json-lines=\"maybe\"/>", "xslt3", true)]
+    [Arguments("<xsl:output canonical=\"yes\"/>", "xslt4", true)]
+    [Arguments("<xsl:output canonical=\"maybe\"/>", "xslt4", false)]
+    [Arguments("<xsl:output canonical=\"maybe\"/>", "xslt3", true)]
     [Arguments("<xsl:output escape-solidus=\"no\" indent-attributes=\"1\"/>", "xslt4", true)]
     public async Task Output_Compiles_ByBinding(
         string fragment,
@@ -76,7 +79,7 @@ public class XsltSerializationCompileV40Tests
 
         var ok = Compile(
             new XsltResultDocumentInstruction(),
-            "<xsl:result-document href=\"o\" method=\"json\" json-lines=\"yes\" escape-solidus=\"no\" indent-unit=\"  \" line-ending=\"\\n\" csv-separator=\";\"/>",
+            "<xsl:result-document href=\"o\" method=\"json\" canonical=\"yes\" json-lines=\"yes\" escape-solidus=\"no\" indent-unit=\"  \" line-ending=\"\\n\" csv-separator=\";\"/>",
             binding,
             out var problems
         );

@@ -58,21 +58,8 @@ public class UnreadAttributeTests
     }
 
     [Test]
-    [Arguments("canonical")]
-    public async Task Xslt4_OutputCanonical_IsRejectedWithAnErrorThatNamesIt(string attribute)
-    {
-        ArgumentNullException.ThrowIfNull(attribute);
-
-        var failure = BuildOutputFailure("xslt4", $"{attribute}=\"yes\"");
-
-        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert
-            .That(failure.Issues[0].Message)
-            .IsEqualTo($"The XSLT 4.0 attribute '{attribute}' of 'xsl:output' is not supported.");
-        await Assert.That(failure.Issues[0].Location.ToString()).StartsWith(SchemaSystemId);
-    }
-
-    [Test]
+    [Arguments("canonical=\"yes\"")]
+    [Arguments("method=\"json\" canonical=\"true\"")]
     [Arguments("escape-solidus=\"no\"")]
     [Arguments("json-lines=\"yes\"")]
     [Arguments("indent-unit=\"\\t\"")]
@@ -99,6 +86,7 @@ public class UnreadAttributeTests
     }
 
     [Test]
+    [Arguments("canonical")]
     [Arguments("escape-solidus")]
     [Arguments("json-lines")]
     [Arguments("indent-attributes")]
