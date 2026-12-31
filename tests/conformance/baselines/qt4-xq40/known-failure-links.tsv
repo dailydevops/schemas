@@ -1050,8 +1050,6 @@ fn-serialize/serialize-xml-144	#3455	fn:serialize does not check the serializati
 fn-serialize/serialize-xml-145	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-146	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-165	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-xml-canonical-5	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with/fn-starts-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
