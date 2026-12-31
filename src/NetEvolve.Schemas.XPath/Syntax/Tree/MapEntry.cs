@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// One entry of a map constructor (production MapConstructorEntry): <c>key : value</c> (XPath 3.1), or under XPath 4.0 a single expression without a
-/// colon, whose maps are merged into the result (<see cref="IsMerge"/>).
+/// colon, whose maps are merged into the result (<see cref="Key"/> is then <see langword="null"/>).
 /// </summary>
 internal sealed class MapEntry : SyntaxNode
 {
@@ -28,10 +28,7 @@ internal sealed class MapEntry : SyntaxNode
     /// <summary>Gets the key, <see langword="null"/> for an entry that merges the maps of its expression.</summary>
     public Expression? Key { get; }
 
-    /// <summary>Gets a value indicating whether the entry is a single expression without a colon: <see cref="Value"/> then yields the maps to merge.</summary>
-    public bool IsMerge => Key is null;
-
-    /// <summary>Gets the value.</summary>
+    /// <summary>Gets the value, or for an entry without a key the expression whose maps are merged.</summary>
     public Expression Value { get; }
 
     /// <inheritdoc />
