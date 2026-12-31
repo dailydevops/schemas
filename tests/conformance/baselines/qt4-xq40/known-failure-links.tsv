@@ -479,7 +479,6 @@ fn-error/fn-error-52	#3350	The declared signature, argument types, or arity of a
 fn-every/every-37	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 fn-every/every-38	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 fn-filter/filter-006	#3533	An untyped function result is not coerced to xs:boolean.
-fn-fold-left/fold-left-009	#3532	A path step with an atomic result reorders the left operand.
 fn-fold-left/fold-left-022	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-left/fold-left-023	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is intentional.
@@ -1653,9 +1652,6 @@ misc-BuiltInKeywords/Keywords-map-remove-1	#3350	The declared signature, argumen
 misc-BuiltInKeywords/Keywords-map-size-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-math-pow-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-CombinedErrorCodes/XPTY0019-XPTY0020a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-misc-CombinedErrorCodes/XPTY0019_1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-misc-CombinedErrorCodes/XPTY0019_2a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-misc-CombinedErrorCodes/XPTY0019_3a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 misc-CombinedErrorCodes/XQST0045-1a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 misc-CombinedErrorCodes/XQST0060a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 misc-HigherOrderFunctions/hof-919a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -3406,9 +3402,7 @@ misc-Namespaces/namespaces-106	#3494	Return the in-scope namespace nodes of the 
 misc-Namespaces/namespaces-107	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-108	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-111	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-misc-Namespaces/namespaces-113	#3589	Namespace nodes of a constructed or copied element give another result.
 misc-Namespaces/namespaces-114	#3589	Namespace nodes of a constructed or copied element give another result.
-misc-Namespaces/namespaces-115	#3589	Namespace nodes of a constructed or copied element give another result.
 misc-Namespaces/namespaces-124	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-125	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-127	#3551	Complete the JNode cases that remain after the data model.
@@ -3689,27 +3683,13 @@ prod-AxisStep.J/JAxes-041	#3573	The QT4 XQuery 4.0 run does not serve the resour
 prod-AxisStep.J/JAxes-042	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 prod-AxisStep.J/JAxes-217	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the data model.
-prod-AxisStep.ancestor-or-self/ancestorself-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.ancestor/ancestor-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.following-or-self/following-or-self-1	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.following-sibling-or-self/following-sibling-or-self-1	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.following-sibling/followingsibling-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.following/following-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.preceding-or-self/preceding-or-self-1	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep.preceding-or-self/preceding-or-self-23	#3589	Namespace nodes of a constructed or copied element give another result.
-prod-AxisStep.preceding-sibling-or-self/preceding-sibling-or-self-1	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.preceding-sibling/preceding-sibling-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.preceding/preceding-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep/K2-Axes-38a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep/K2-Axes-39a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep/K2-Axes-40a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep/K2-Axes-41a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep/K2-Axes-50a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep/K2-Axes-51a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep/K2-Axes-53a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep/K2-Axes-99a	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 prod-AxisStep/axis-err-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep/statictypingaxis-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-ButWithExpr/butWith-008	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-ButWithExpr/butWith-907	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-CastExpr.composite/cast-array-001	#3469	Cast and castable as array, map, and record target types.
@@ -3829,7 +3809,6 @@ prod-CompElemConstructor/K2-ComputeConElem-21	#3575	The QT4 XQuery 4.0 run does 
 prod-CompElemConstructor/K2-ComputeConElem-29	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompElemConstructor/K2-ComputeConElem-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompElemConstructor/K2-ComputeConElem-31	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompNamespaceConstructor/nscons-004	#3529	A namespace constructor for the prefix xml breaks serialization.
 prod-CompNamespaceConstructor/nscons-043a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-046	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-047	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
@@ -4043,10 +4022,7 @@ prod-ItemTypeDecl/itemTypeDecl-090	#3583	A named item type declaration gives ano
 prod-ItemTypeDecl/itemTypeDecl-091	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-092	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-093	#3583	A named item type declaration gives another result or error.
-prod-LetClause/let-arr-020	#3478	Apply the static and type rules of let destructuring and keyword variable names.
-prod-LetClause/let-arr-021	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-LetClause/let-map-016	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-LetClause/let-map-020	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-908	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
@@ -4122,10 +4098,7 @@ prod-NamespaceDecl/namespaceDecl-35	#3581	A predeclared prefix of XQuery 4.0 is 
 prod-OptionDecl.serialization/Serialization-038	#3581	A predeclared prefix of XQuery 4.0 is not bound.
 prod-OrderByClause/orderBy69	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
-prod-PathExpr.J/PathExpr-J-012	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-013	#3551	Complete the JNode cases that remain after the data model.
-prod-PathExpr.J/PathExpr-J-112	#3551	Complete the JNode cases that remain after the data model.
-prod-PathExpr.J/PathExpr-J-113	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-307	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-422	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr/PathExpr-5p	#3590	A leading lone slash before a comparison operator raises XPST0003.
