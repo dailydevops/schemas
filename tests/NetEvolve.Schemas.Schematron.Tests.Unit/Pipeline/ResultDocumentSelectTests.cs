@@ -59,6 +59,13 @@ public class ResultDocumentSelectTests
     [Arguments("method=\"csv\" csv-separator=\" \"", "['a','b']", "csv", "a b\n")]
     [Arguments("method=\"json\" escape-solidus=\"no\"", "'a/b'", "json", "\"a/b\"")]
     [Arguments("method=\"json\" json-lines=\"yes\"", "(1, 2)", "json", "1\n2")]
+    [Arguments("method=\"json\" canonical=\"yes\"", "map{'b':1.0e0,'a':'x/y'}", "json", "{\"a\":\"x/y\",\"b\":1}")]
+    [Arguments(
+        "method=\"xml\" canonical=\"yes\" indent=\"yes\"",
+        "parse-xml('&lt;r b=&quot;1&quot; a=&quot;2&quot;>&lt;c/>&lt;/r>')",
+        "xml",
+        "<r a=\"2\" b=\"1\"><c></c></r>"
+    )]
     [Arguments(
         "method=\"xml\" omit-xml-declaration=\"yes\" indent=\"yes\" indent-unit=\"    \"",
         "parse-xml('&lt;r>&lt;c/>&lt;/r>')",
@@ -80,15 +87,14 @@ public class ResultDocumentSelectTests
     }
 
     [Test]
-    public async Task Build_WithCanonical_IsRejectedWithAnErrorThatNamesIt()
+    public async Task Validate_WithCanonicalThatCannotBeProduced_ReportsTheErrorAndWritesNothing()
     {
-        var schema = Schema("<xsl:result-document href=\"out\" canonical=\"yes\">x</xsl:result-document>");
-
-        var failure = Capture(() => Run(schema));
+        var (result, writer) = Run(Schema("<xsl:result-document href=\"out\" canonical=\"yes\" select=\"'x'\"/>"));
 
         _ = await Assert
-            .That(failure.Message)
-            .Contains("The XSLT 4.0 attribute 'canonical' of 'xsl:result-document' is not supported.");
+            .That(result.Issues.Any(issue => issue.Message.Contains("canonical form", StringComparison.Ordinal)))
+            .IsTrue();
+        _ = await Assert.That(writer.Documents).IsEmpty();
     }
 
     [Test]

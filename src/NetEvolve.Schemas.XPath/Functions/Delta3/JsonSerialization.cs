@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -11,7 +12,12 @@ using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
-/// <summary>The json output method (XSLT and XQuery Serialization 3.1, 10): arrays, maps, numbers, booleans, strings, and the empty sequence as null.</summary>
+/// <summary>
+/// The json output method (XSLT and XQuery Serialization 3.1, 10): arrays, maps, numbers, booleans, strings, and the empty sequence as null.
+/// With the <c>canonical</c> parameter of Serialization 4.0 the output follows RFC 8785: the entries of a map sorted by the UTF-16 code units
+/// of the key, a number written as an <c>xs:double</c> the way ECMAScript does, strings with the minimal escapes, no indentation, and no
+/// character map; a value that has no such form (NaN, an infinity, an unpaired surrogate) is <c>SERE0024</c>.
+/// </summary>
 internal static class JsonSerialization
 {
     private static readonly SourceSpan NoLocation = new(-1, 0);
@@ -57,6 +63,68 @@ internal static class JsonSerialization
     {
         var escape = escapeSolidus ? Escape : EscapeKeepingSolidus;
         return "\"" + (map is null ? escape(value) : map.Apply(value, escape)) + "\"";
+    }
+
+    /// <summary>Quotes a string as RFC 8785 writes it: normalized first, only the escapes that JSON requires, and the hexadecimal digits in lowercase.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="form">The normalization form, or <see langword="null"/> for none.</param>
+    /// <returns>The quoted string.</returns>
+    /// <exception cref="Errors.XPathException">The string has an unpaired surrogate (SERE0024).</exception>
+    internal static string QuoteCanonical(string value, System.Text.NormalizationForm? form)
+    {
+        var text = SerializationEncoding.Normalize(value, form);
+        var output = new StringBuilder(text.Length + 2);
+        _ = output.Append('"');
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            switch (c)
+            {
+                case '"':
+                    _ = output.Append("\\\"");
+                    break;
+                case '\\':
+                    _ = output.Append("\\\\");
+                    break;
+                case '\b':
+                    _ = output.Append("\\b");
+                    break;
+                case '\f':
+                    _ = output.Append("\\f");
+                    break;
+                case '\n':
+                    _ = output.Append("\\n");
+                    break;
+                case '\r':
+                    _ = output.Append("\\r");
+                    break;
+                case '\t':
+                    _ = output.Append("\\t");
+                    break;
+                default:
+                    if (c < ' ')
+                    {
+                        _ = output.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                    }
+                    else if (char.IsHighSurrogate(c) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+                    {
+                        _ = output.Append(c).Append(text[++i]);
+                    }
+                    else if (char.IsSurrogate(c))
+                    {
+                        // I-JSON (RFC 7493, 2.1) allows no unpaired surrogate.
+                        throw SerializeErrors.CanonicalizationFailed();
+                    }
+                    else
+                    {
+                        _ = output.Append(c);
+                    }
+
+                    break;
+            }
+        }
+
+        return output.Append('"').ToString();
     }
 
     private static string EscapeString(string value, bool escapeSolidus)
@@ -112,13 +180,21 @@ internal static class JsonSerialization
         private readonly StringBuilder _output;
         private readonly SerializationParameters _parameters;
         private readonly XPathLimits _limits;
+        private readonly bool _canonical;
 
         public Writer(StringBuilder output, SerializationParameters parameters, XPathLimits limits)
         {
             _output = output;
             _parameters = parameters;
             _limits = limits;
+            _canonical = parameters.Canonical;
         }
+
+        // The text of a JSON string: the character map and escape-solidus have no effect on the canonical form.
+        private string QuoteText(string value) =>
+            _canonical
+                ? QuoteCanonical(value, _parameters.NormalizationForm)
+                : Quote(value, _parameters.CharacterMap, _parameters.EscapeSolidus);
 
         // A sequence is one JSON value: the empty sequence is null, one item is its value, several items are an error.
         public void WriteSequence(in XdmSequence sequence, int depth)
@@ -172,10 +248,12 @@ internal static class JsonSerialization
             {
                 var text = SerializeFunction.SerializeItems(
                     XdmSequence.Create(current),
-                    SerializationParameters.ForNode(_parameters.JsonNodeOutputMethod),
+                    _canonical
+                        ? _parameters.ForCanonicalNode()
+                        : SerializationParameters.ForNode(_parameters.JsonNodeOutputMethod),
                     _limits
                 );
-                _ = _output.Append(Quote(text, _parameters.CharacterMap, _parameters.EscapeSolidus));
+                _ = _output.Append(QuoteText(text));
                 return;
             }
 
@@ -201,6 +279,17 @@ internal static class JsonSerialization
                 return;
             }
 
+            if (_canonical && NumericPromotion.TryToDouble(in item, out var number))
+            {
+                if (double.IsNaN(number) || double.IsInfinity(number))
+                {
+                    throw SerializeErrors.CanonicalizationFailed();
+                }
+
+                _ = _output.Append(EcmaScriptNumber.Format(number));
+                return;
+            }
+
             if (item.Kind is XdmItemKind.XsDouble or XdmItemKind.XsFloat)
             {
                 _ = item.TryGetDouble(out var value);
@@ -217,7 +306,7 @@ internal static class JsonSerialization
                     or XdmItemKind.XsDouble
                     or XdmItemKind.XsFloat
                 ? _output.Append(text)
-                : _output.Append(Quote(text, _parameters.CharacterMap, _parameters.EscapeSolidus));
+                : _output.Append(QuoteText(text));
         }
 
         private void WriteArray(XdmArray array, int depth)
@@ -252,6 +341,12 @@ internal static class JsonSerialization
                 return;
             }
 
+            if (_canonical)
+            {
+                WriteCanonicalMap(map, depth);
+                return;
+            }
+
             _ = _output.Append('{');
             var seen = _parameters.AllowDuplicateNames ? null : new HashSet<string>(StringComparer.Ordinal);
             var first = true;
@@ -280,10 +375,44 @@ internal static class JsonSerialization
             _ = _output.Append('}');
         }
 
+        // RFC 8785, 3.2.3: the entries are sorted by the UTF-16 code units of the (normalized) key; two equal keys are an error in any case.
+        private void WriteCanonicalMap(XdmMap map, int depth)
+        {
+            var entries = new List<KeyValuePair<string, XdmSequence>>(map.Count);
+            foreach (var entry in map.Entries())
+            {
+                var key = SerializationEncoding.Normalize(
+                    StringFunction.OfAtomic(entry.Key),
+                    _parameters.NormalizationForm
+                );
+                entries.Add(new KeyValuePair<string, XdmSequence>(key, entry.Value));
+            }
+
+            entries.Sort(static (left, right) => string.CompareOrdinal(left.Key, right.Key));
+            _ = _output.Append('{');
+            for (var i = 0; i < entries.Count; i++)
+            {
+                if (i > 0)
+                {
+                    if (string.Equals(entries[i - 1].Key, entries[i].Key, StringComparison.Ordinal))
+                    {
+                        throw SerializeErrors.DuplicateName();
+                    }
+
+                    _ = _output.Append(',');
+                }
+
+                _ = _output.Append(QuoteCanonical(entries[i].Key, null)).Append(':');
+                WriteSequence(entries[i].Value, depth);
+            }
+
+            _ = _output.Append('}');
+        }
+
         private void NewLine(int depth)
         {
             // json-lines keeps every item on one line, so the line breaks of indent are dropped.
-            if (!_parameters.Indent || _parameters.JsonLines)
+            if (!_parameters.Indent || _parameters.JsonLines || _canonical)
             {
                 return;
             }

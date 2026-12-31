@@ -24,8 +24,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// maps of one name and one precedence), XTSE1590 (a reference to an undeclared character map), XTSE1600 (a character map that
 /// references itself). Only the parameters <c>method</c>, <c>item-separator</c>, <c>indent</c>, <c>omit-xml-declaration</c>,
 /// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>use-character-maps</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, <c>doctype-system</c>, <c>encoding</c>, <c>normalization-form</c>, <c>byte-order-mark</c>, <c>html-version</c>, <c>include-content-type</c>, <c>media-type</c>, <c>escape-uri-attributes</c>, <c>json-node-output-method</c>, and <c>allow-duplicate-names</c> reach the serializer,
-/// and so do the parameters of XSLT 4.0 <c>escape-solidus</c>, <c>json-lines</c>, <c>indent-unit</c>, <c>indent-attributes</c>, <c>line-ending</c>, <c>csv-separator</c>,
-/// <c>csv-quote-character</c>, and <c>csv-header</c> (#2989); the reader of the parameters ignores them under the 3.1 profile. <c>canonical</c> is not mapped (deferred).
+/// and so do the parameters of XSLT 4.0 <c>canonical</c>, <c>escape-solidus</c>, <c>json-lines</c>, <c>indent-unit</c>, <c>indent-attributes</c>, <c>line-ending</c>, <c>csv-separator</c>,
+/// <c>csv-quote-character</c>, and <c>csv-header</c> (#2989); the reader of the parameters ignores them under the 3.1 profile. The serializer applies <c>canonical</c> (Canonical XML 1.1 for xml and xhtml, RFC 8785 for json) under the 4.0 profile only (#3396).
 /// </remarks>
 internal sealed class XsltOutputDefinitions
 {
@@ -35,6 +35,7 @@ internal sealed class XsltOutputDefinitions
 
     private static readonly string[] Flags =
     [
+        "canonical",
         "indent",
         "omit-xml-declaration",
         "byte-order-mark",
@@ -56,6 +57,7 @@ internal sealed class XsltOutputDefinitions
         "allow-duplicate-names",
         "build-tree",
         "byte-order-mark",
+        "canonical",
         "csv-header",
         "csv-quote-character",
         "csv-separator",

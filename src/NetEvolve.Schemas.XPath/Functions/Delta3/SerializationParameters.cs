@@ -122,6 +122,35 @@ internal sealed class SerializationParameters
     /// <returns>The parameters.</returns>
     public static SerializationParameters ForNode(SerializationMethod method) => new() { Method = method };
 
+    /// <summary>
+    /// Creates the parameters of a node that the canonical json method serializes (Serialization 4.0): every parameter is inherited
+    /// and only the method is the one of <see cref="JsonNodeOutputMethod"/>.
+    /// </summary>
+    /// <returns>The parameters.</returns>
+    public SerializationParameters ForCanonicalNode()
+    {
+        var result = (SerializationParameters)MemberwiseClone();
+        result.Method = JsonNodeOutputMethod;
+        return result;
+    }
+
+    /// <summary>
+    /// Creates the parameters of the markup that the canonical xhtml method hands to the canonicalization: of all parameters only
+    /// <see cref="Html5"/>, <see cref="IncludeContentType"/>, <see cref="MediaType"/>, and the <see cref="NormalizationForm"/> remain (Serialization 4.0).
+    /// </summary>
+    /// <returns>The parameters.</returns>
+    public SerializationParameters ForCanonicalMarkup() =>
+        new()
+        {
+            Method = SerializationMethod.Xhtml,
+            Canonical = true,
+            Html5 = Html5,
+            IncludeContentType = IncludeContentType,
+            MediaType = MediaType,
+            NormalizationForm = NormalizationForm,
+            EscapeUriAttributes = false,
+        };
+
     /// <summary>Reads the parameters argument.</summary>
     /// <param name="argument">The second argument: empty, a map, or an <c>output:serialization-parameters</c> element.</param>
     /// <returns>The parameters.</returns>
@@ -290,7 +319,7 @@ internal sealed class SerializationParameters
         switch (key)
         {
             case "canonical":
-                Canonical = Boolean(in value);
+                Canonical = CoercedBoolean(in value);
                 break;
             case "escape-solidus":
                 EscapeSolidus = Boolean(in value);
@@ -557,6 +586,24 @@ internal sealed class SerializationParameters
     // yes, no, or omit (the lexical forms of the boolean values are those of the other flags); omit leaves the pseudo-attribute out.
     private static bool? ParseStandalone(string raw) =>
         raw == "omit" ? null : ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+
+    // The value of canonical as the QT4 test suite passes it: an xs:untypedAtomic is cast to xs:boolean (true, false, 1, or 0), as the
+    // function conversion rules of fn:serialize ask. The other flags still take an xs:boolean only.
+    private static bool CoercedBoolean(in XdmSequence value)
+    {
+        var item = ExactlyOne(in value);
+        if (!item.TryGetUntypedAtomic(out var lexical))
+        {
+            return Boolean(in value);
+        }
+
+        return lexical!.Trim() switch
+        {
+            "true" or "1" => true,
+            "false" or "0" => false,
+            _ => throw XPathErrors.Exception(XPathErrorCodes.FORG0001),
+        };
+    }
 
     private static bool Boolean(in XdmSequence value) =>
         ExactlyOne(in value).TryGetBoolean(out var result)
