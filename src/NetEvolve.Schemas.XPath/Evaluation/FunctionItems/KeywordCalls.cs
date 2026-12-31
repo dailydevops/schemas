@@ -273,9 +273,7 @@ internal static class KeywordCalls
 
     // The keyword call of a constructor function is the map of the supplied fields coerced to the record type, which is what the
     // constructor does with its arguments: a field that is left out, at any position, takes its initial value from the coercion.
-    // A placeholder ? leaves its field open: the call is the inline function of the open fields, whose body builds the record from the fixed arguments and the
-    // parameters. The names of the parameters hold a space, so no variable of the query has one. Limitation: the fixed arguments are evaluated at each call of that
-    // function and not once when it is created.
+    // A placeholder ? leaves its field open: the call is the partial application of an inline function that builds the record (XPath 4.0, Partial Function Application).
     private static Expression ToRecord(
         FunctionCall node,
         LabeledRecordType record,
@@ -307,7 +305,7 @@ internal static class KeywordCalls
         }
 
         // A placeholder leaves a field open: the call is the inline function of the open fields, which builds the record (XPath 4.0, Partial Function Application).
-        List<FunctionParameter>? open = null;
+        var hasPlaceholder = false;
         var values = new Expression?[parameters.Count];
         for (var i = 0; i < node.Arguments.Count; i++)
         {
@@ -322,12 +320,7 @@ internal static class KeywordCalls
                 argument = keyword.Value;
             }
 
-            if (argument is ArgumentPlaceholder placeholder)
-            {
-                var name = new QualifiedName(placeholder.Location, null, $"placeholder {i}", null);
-                (open ??= []).Add(new FunctionParameter(placeholder.Location, name, null));
-                argument = new VariableReference(placeholder.Location, name);
-            }
+            hasPlaceholder |= argument is ArgumentPlaceholder;
 
             if (index < 0 || index >= values.Length || values[index] is not null)
             {
@@ -337,12 +330,24 @@ internal static class KeywordCalls
             values[index] = argument;
         }
 
+        // With a placeholder every supplied argument becomes a parameter of an inline function that builds the record, and the call is a partial application of
+        // that function: the fixed arguments are evaluated once, when the function item is created. The parameter names hold a space, so no variable of the query has one.
         var entries = new List<MapEntry>(node.Arguments.Count);
+        var functionParameters = new List<FunctionParameter>();
+        var callArguments = new List<Expression>();
         for (var i = 0; i < values.Length; i++)
         {
             if (values[i] is { } value)
             {
                 var key = new StringLiteral(node.Location, parameters[i].Name);
+                if (hasPlaceholder)
+                {
+                    var name = new QualifiedName(node.Location, null, $"field {i}", null);
+                    functionParameters.Add(new FunctionParameter(node.Location, name, null));
+                    callArguments.Add(value);
+                    value = new VariableReference(node.Location, name);
+                }
+
                 entries.Add(new MapEntry(node.Location, key, value));
             }
             else if (parameters[i].Initializer is null)
@@ -360,7 +365,13 @@ internal static class KeywordCalls
             new MapConstructor(node.Location, entries),
             new SequenceType(node.Location, type, Occurrence.ExactlyOne)
         );
-        return open is null ? built : new InlineFunctionExpression(node.Location, open, null, built);
+        return hasPlaceholder
+            ? new DynamicFunctionCall(
+                node.Location,
+                new InlineFunctionExpression(node.Location, functionParameters, null, built),
+                callArguments
+            )
+            : built;
     }
 
     // A function of the fn namespace is keyed by its local name, one of the map, array, and math namespaces by its prefix and local name.

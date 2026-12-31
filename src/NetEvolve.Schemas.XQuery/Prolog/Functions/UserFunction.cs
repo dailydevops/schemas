@@ -134,7 +134,7 @@ internal sealed class UserFunction : XPathFunction
     internal IReadOnlyList<FunctionAnnotation> DeclaredAnnotations
     {
         get => _annotations;
-        init => _annotations = value;
+        set => _annotations = value;
     }
 
     /// <inheritdoc />

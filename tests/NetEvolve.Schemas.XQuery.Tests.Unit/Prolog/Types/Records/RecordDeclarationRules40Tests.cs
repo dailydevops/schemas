@@ -214,6 +214,14 @@ public class RecordDeclarationRules40Tests
         "2 3 9"
     )]
     [Arguments(
+        "declare record local:p(x, y, z := 4); string-join((1 to 2) ! (local:p(., y := ?)(17)?x ! string()), ' ')",
+        "1 2"
+    )]
+    [Arguments(
+        "declare record local:point(x := 2, y := 3, z := 4); let $f := local:point(y := ?, x := ?) return string-join($f(1, 2)?* ! string(), ' ')",
+        "1 2 4"
+    )]
+    [Arguments(
         "declare record local:point(x := 2, y := 3, z := 4); let $placeholder1 := 8 let $f := local:point($placeholder1, y := ?) return string-join($f(17)?* ! string(), ' ')",
         "8 17 4"
     )]
