@@ -68,7 +68,7 @@ public class XPath40ButWithTests
     [Arguments("(" + Date + " but with map { 'year': 2030, 'month': 10 })?year", "integer:2030")]
     [Arguments("(" + Date + " but with map { 'year': 2030, 'month': 10 })?day", "integer:13")]
     [Arguments("(" + Date + " but with map { 'month': 10 })?month", "integer:10")]
-    [Arguments("count((" + Date + " but with map { })?*)", "integer:7")]
+    [Arguments("Q{http://www.w3.org/2005/xpath-functions/map}size(" + Date + " but with map { })", "integer:7")]
     [Arguments("(" + Date + " but with map { 'year': 2030 } but with map { 'year': 2031 })?year", "integer:2031")]
     [Arguments("(" + Date + " but with map { 'year': 2030 }) instance of map(*)", "boolean:True")]
     [Arguments(
