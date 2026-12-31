@@ -59,5 +59,3 @@ fn-serialize/serialize-xml-144
 fn-serialize/serialize-xml-145
 fn-serialize/serialize-xml-146
 fn-serialize/serialize-xml-147
-fn-serialize/serialize-xml-165
-fn-serialize/serialize-xml-canonical-5

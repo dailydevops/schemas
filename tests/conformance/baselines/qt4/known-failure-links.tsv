@@ -723,8 +723,6 @@ fn-serialize/serialize-xml-144	#3455	fn:serialize does not check the serializati
 fn-serialize/serialize-xml-145	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-146	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-165	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-xml-canonical-5	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-siblings/fn-siblings-011	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.

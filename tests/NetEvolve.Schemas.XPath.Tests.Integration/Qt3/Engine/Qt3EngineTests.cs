@@ -384,6 +384,39 @@ public class Qt3EngineTests
         await Assert.That(Text(result.Items[0])).IsEqualTo("3");
     }
 
+    private static EngineResult EvaluateEntitySource(string entityUri)
+    {
+        using var directory = new TempDirectory();
+        var environment = "<environment name=\"e\"><source role=\".\" file=\"entity.xml\"/></environment>";
+        var root = WriteSuite(
+            directory,
+            ("set", environment + CaseXml("string(.)", environment: "<environment ref=\"e\"/>"))
+        );
+        File.WriteAllText(
+            Path.Combine(directory.Path, "entity.xml"),
+            $"<!DOCTYPE doc [<!ENTITY ext SYSTEM '{entityUri}'>]><doc>Hello, &ext;!</doc>"
+        );
+        File.WriteAllText(Path.Combine(directory.Path, "world.txt"), "world");
+        return new Qt3Engine(root, XPathVersion.V40).Evaluate(Qt3CatalogReader.Read(root)[0].Cases[0]);
+    }
+
+    [Test]
+    public async Task Evaluate_SourceWithAnExternalEntity_ReadsTheEntityFromTheFolderOfTheSource()
+    {
+        var result = EvaluateEntitySource("world.txt");
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value).Because(result.Reason + result.ErrorCode);
+        await Assert.That(Text(result.Items[0])).IsEqualTo("Hello, world!");
+    }
+
+    [Test]
+    public async Task Evaluate_SourceWithAnExternalEntityOutsideTheFolder_DoesNotLoad()
+    {
+        var result = EvaluateEntitySource("../outside.txt");
+
+        await Assert.That(result.Kind).IsNotEqualTo(EngineResultKind.Value);
+    }
+
     [Test]
     public async Task Read_Resource_KeepsFileAndUri()
     {

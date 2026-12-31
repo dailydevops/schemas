@@ -283,7 +283,9 @@ internal sealed class SerializeFunction : Delta3Function
         writer.EndAttributes();
 
         // XPath 4.0 strings may hold control characters: XML 1.0 rejects them, XML 1.1 writes them as references (#3470).
-        var control = parameters.IsVersion40 ? new ControlCharacterSink(writer, reject: !IsXml11(parameters)) : null;
+        var control = parameters.IsVersion40
+            ? new ControlCharacterSink(writer, reject: !IsXml11(parameters), carriageReturn: true)
+            : null;
         var inner = control is null ? (IXmlSink)writer : control;
         var indenting = parameters.Indent
             ? new IndentingXmlSink(inner, parameters.SuppressIndentation, parameters.IndentUnit)

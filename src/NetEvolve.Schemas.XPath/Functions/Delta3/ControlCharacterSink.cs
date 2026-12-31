@@ -10,7 +10,8 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// into the markup of the xml, xhtml, and html methods: a character of U+0001 to U+001F other than tab, line feed, and carriage return
 /// is an error (SERE0006) when the markup is XML 1.0, and every one of them and U+007F to U+009F is written as a character reference
 /// otherwise. A comment, a processing instruction, and a CDATA section cannot hold a character reference, so a control character there is
-/// always SERE0006. Everything else is forwarded unchanged.
+/// always SERE0006. When asked to, a carriage return in text and attribute values is written as the reference <c>&amp;#xD;</c> as well; it is
+/// permitted in both versions of XML, so it is never rejected. Everything else is forwarded unchanged.
 /// </summary>
 /// <remarks>
 /// The writer behind the sink refuses what XML 1.0 does not permit and escapes the ampersand of a written reference, so a character that is
@@ -21,16 +22,19 @@ internal sealed class ControlCharacterSink : IXmlSink
 {
     private readonly IXmlSink _inner;
     private readonly bool _reject;
+    private readonly bool _carriageReturn;
     private readonly string _token = Guid.NewGuid().ToString("N");
     private readonly bool[] _used = new bool[0xA0];
 
     /// <summary>Initializes a new instance of the <see cref="ControlCharacterSink"/> class.</summary>
     /// <param name="inner">The sink that receives the markup.</param>
     /// <param name="reject"><see langword="true"/> for XML 1.0 markup, which cannot hold the C0 control characters at all.</param>
-    public ControlCharacterSink(IXmlSink inner, bool reject)
+    /// <param name="carriageReturn"><see langword="true"/> to write a carriage return of text and attribute values as <c>&amp;#xD;</c>.</param>
+    public ControlCharacterSink(IXmlSink inner, bool reject, bool carriageReturn = false)
     {
         _inner = inner;
         _reject = reject;
+        _carriageReturn = carriageReturn;
     }
 
     /// <inheritdoc />
@@ -90,6 +94,8 @@ internal sealed class ControlCharacterSink : IXmlSink
 
     private static bool IsControl(char c) => c < ' ' ? c is not ('\t' or '\n' or '\r') : c >= '\u007F' && c <= '\u009F';
 
+    private bool IsMasked(char c) => IsControl(c) || (_carriageReturn && c == '\r');
+
     private string Marker(int code) => "~" + _token + code.ToString("X2", CultureInfo.InvariantCulture) + "~";
 
     // A control character in a comment, a processing instruction, or a CDATA section has no reference to stand for it.
@@ -111,7 +117,7 @@ internal sealed class ControlCharacterSink : IXmlSink
         var first = -1;
         for (var i = 0; i < text.Length; i++)
         {
-            if (IsControl(text[i]))
+            if (IsMasked(text[i]))
             {
                 first = i;
                 break;
@@ -127,14 +133,14 @@ internal sealed class ControlCharacterSink : IXmlSink
         for (var i = 0; i < text.Length; i++)
         {
             var c = text[i];
-            if (!IsControl(c))
+            if (!IsMasked(c))
             {
                 _ = masked.Append(c);
                 continue;
             }
 
             // U+007F to U+009F are characters of XML 1.0, but are written as references in every version.
-            if (c < ' ' && _reject)
+            if (c < ' ' && c != '\r' && _reject)
             {
                 throw SerializeErrors.CharacterNotPermitted();
             }

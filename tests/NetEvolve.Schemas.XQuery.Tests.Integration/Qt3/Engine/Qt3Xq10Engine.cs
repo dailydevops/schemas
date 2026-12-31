@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Engine;
 
 using System.Collections.Concurrent;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Api;
@@ -359,7 +360,20 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
     private static XmlDocumentTree LoadBytes(byte[] bytes, Qt3Source source)
     {
         var baseUri = Uri.TryCreate(source.DocumentUri, UriKind.Absolute, out var uri) ? uri : null;
-        var options = XmlReaderOptions.Default.WithDtdProcessing(true);
+        // An external entity and an external subset are read only from the folder of the source file; nothing else is served.
+        var access = DtdValidationOptions
+            .Default.WithAllowExternalGeneralEntities(true)
+            .WithAllowExternalSubset(true)
+            .WithResolver(
+                new Qt3SourceResolver(
+                    [],
+                    [],
+                    null,
+                    Path.GetDirectoryName(Path.GetFullPath(source.File)),
+                    serveFiles: true
+                )
+            );
+        var options = XmlReaderOptions.Default.WithDtdProcessing(true).WithExternalAccess(access);
         try
         {
             return XmlDocumentLoader.LoadFromMemory(bytes, options.WithXmlId(true), baseUri);

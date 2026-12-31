@@ -36,7 +36,7 @@ public class SerializeLineEndingTests
 
         var result = Serialize(Root("<a b=\"x&#xA;y&#xD;z\">p&#xD;q\nr</a>"), parameters);
 
-        await Assert.That(result).IsEqualTo("<a b=\"x&#10;y&#13;z\">p&#13;q\rr</a>");
+        await Assert.That(result).IsEqualTo("<a b=\"x&#10;y&#xD;z\">p&#xD;q\rr</a>");
     }
 
     [Test]
