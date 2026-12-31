@@ -111,6 +111,27 @@ public class LanguageLevel40Tests
         await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((value, string.Empty));
 
     [Test]
+    [Arguments("try { 1 } catch err:FOAR0001 { 2 }", "1")]
+    [Arguments("try { 1 div 0 } catch err:FOAR0001 { 2 }", "2")]
+    [Arguments("declare namespace err = 'http://www.w3.org/2005/xqt-errors'; try { 1 } catch err:FOAR0001 { 2 }", "1")]
+    public async Task ErrPrefix_UnderVersion40_IsPredeclared(string query, string value) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((value, string.Empty));
+
+    [Test]
+    public async Task ErrPrefix_UnderVersion40_CanBeRedeclaredByTheUser()
+    {
+        const string query = "declare namespace err = 'urn:x:err'; declare function err:f() { 'mine' }; err:f()";
+
+        await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo(("mine", string.Empty));
+    }
+
+    [Test]
+    [Arguments(XQueryVersion.V30)]
+    [Arguments(XQueryVersion.V31)]
+    public async Task ErrPrefix_BelowVersion40_StaysUndeclared(XQueryVersion level) =>
+        await Assert.That(RunAt("try { 1 } catch err:FOAR0001 { 2 }", level).Code).IsEqualTo("XPST0081");
+
+    [Test]
     public async Task PredeclaredNamespace_RedeclaredByTheUser_Wins()
     {
         const string query =
