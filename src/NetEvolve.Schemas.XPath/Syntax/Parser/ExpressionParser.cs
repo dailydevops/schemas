@@ -305,6 +305,15 @@ internal ref partial struct ExpressionParser
     {
         var start = Advance().Span.Offset;
         var bindings = ParseLetBindings();
+
+        // XPath 4.0: a following let clause means the same as a comma. Its bindings join this expression, so a long chain of clauses
+        // does not nest and does not use up the nesting depth.
+        while (_v40 && _current.Kind == XPathTokenKind.Let)
+        {
+            _ = Advance();
+            bindings.AddRange(ParseLetBindings());
+        }
+
         var result = ParseForLetReturn();
         return new LetExpression(Span(start), bindings, result);
     }
@@ -360,17 +369,22 @@ internal ref partial struct ExpressionParser
         var source = ParseExprSingle();
 
         var span = Span(start);
-        var temporary = new QualifiedName(span, null, "destructuring-" + _destructurings++, DestructuringNamespace);
-        if (declared is null && opener != XPathTokenKind.LeftParen)
+        var temporary = NextTemporary(span);
+        var container = opener switch
         {
-            declared = new SequenceType(
-                span,
-                opener == XPathTokenKind.LeftBracket ? new AnyArrayTest(span) : new AnyMapTest(span),
-                Occurrence.ExactlyOne
-            );
+            XPathTokenKind.LeftBracket => new SequenceType(span, new AnyArrayTest(span), Occurrence.ExactlyOne),
+            XPathTokenKind.LeftBrace => new SequenceType(span, new AnyMapTest(span), Occurrence.ExactlyOne),
+            _ => null,
+        };
+        bindings.Add(new VariableBinding(span, temporary, source, declared ?? container));
+        if (declared is not null && container is not null)
+        {
+            // The value coerced to the declared type has to be a single array or map, whatever that type allows.
+            var coerced = new VariableReference(span, temporary);
+            temporary = NextTemporary(span);
+            bindings.Add(new VariableBinding(span, temporary, coerced, container));
         }
 
-        bindings.Add(new VariableBinding(span, temporary, source, declared));
         for (var i = 0; i < targets.Count; i++)
         {
             var (name, type, offset) = targets[i];
@@ -406,6 +420,9 @@ internal ref partial struct ExpressionParser
             bindings.Add(new VariableBinding(targetSpan, name, value, type));
         }
     }
+
+    private QualifiedName NextTemporary(SourceSpan span) =>
+        new(span, null, "destructuring-" + _destructurings++, DestructuringNamespace);
 
     // [6] QuantifiedExpr
     private QuantifiedExpression ParseQuantified()

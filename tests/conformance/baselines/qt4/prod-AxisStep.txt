@@ -4,6 +4,3 @@ prod-AxisStep/Axes116
 prod-AxisStep/Axes118
 prod-AxisStep/Axes120
 prod-AxisStep/Axes122
-prod-AxisStep/K2-Axes-50a
-prod-AxisStep/K2-Axes-53a
-prod-AxisStep/statictypingaxis-1a

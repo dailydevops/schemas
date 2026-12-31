@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V40;
 
 using System;
+using System.Linq;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
@@ -150,6 +151,55 @@ public class XPath40LetDestructuringTests
         await Assert
             .That(Run("let $x := 5 return (let $($a, $b) := (1, 2) return $a, let $[$c] := [3] return $c, $x)"))
             .IsEqualTo("integer:1, integer:3, integer:5");
+
+    // The coerced value of a declared type has to be a single array or map, whatever the declared type allows.
+    [Test]
+    [Arguments("let $[$a] as array(*)? := () return $a")]
+    [Arguments("let $[$a] as array(*)? := [1][false()] return 1")]
+    [Arguments("let $[$a] as array(*)* := ([1], [2]) return 1")]
+    [Arguments("let $[$a] as item() := map { 1: 2 } return $a")]
+    [Arguments("let ${$a} as map(*)? := () return 1")]
+    [Arguments("let ${$a} as map(*)* := (map { }, map { }) return 1")]
+    [Arguments("let ${$a} as item() := [1] return 1")]
+    public async Task Evaluate_DestructuringBinding_WithoutASingleContainer_RaisesXPTY0004(string expression) =>
+        await Assert.That(Code(expression)).IsEqualTo("XPTY0004");
+
+    [Test]
+    [Arguments("let $[$a] as array(*)? := [1] return $a", "integer:1")]
+    [Arguments("let ${$a} as map(*)* := map { 'a': 2 } return $a", "integer:2")]
+    public async Task Evaluate_DestructuringBinding_WithAWiderDeclaredType_AcceptsASingleContainer(
+        string expression,
+        string expected
+    ) => await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("NaN")]
+    [Arguments("allowing")]
+    [Arguments("ancestor")]
+    [Arguments("ancestor-or-self")]
+    [Arguments("and")]
+    [Arguments("as")]
+    [Arguments("at")]
+    [Arguments("div")]
+    [Arguments("for")]
+    [Arguments("function")]
+    [Arguments("if")]
+    [Arguments("let")]
+    [Arguments("map")]
+    [Arguments("return")]
+    [Arguments("to")]
+    [Arguments("union")]
+    public async Task Evaluate_KeywordVariableName_IsAccepted(string name) =>
+        await Assert.That(Run($"let ${name} := 1 return ${name}")).IsEqualTo("integer:1");
+
+    // Variables named like keywords, one let clause each: more clauses than the parser allows nesting levels.
+    [Test]
+    public async Task Evaluate_ManyChainedLetClauses_DoNotExceedTheNestingDepth()
+    {
+        var clauses = string.Concat(Enumerable.Range(0, 150).Select(i => $"let $v{i} := {i} "));
+
+        await Assert.That(Run(clauses + "return $v0 + $v149")).IsEqualTo("integer:149");
+    }
 
     private static string Run(string expression)
     {

@@ -373,7 +373,12 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
                 var source = StepSource(current);
                 if (!MayBeNode(source))
                 {
-                    throw Error(XPathErrorCodes.XPTY0019, node);
+                    throw Error(
+                        _environment.Context.Version == XPathVersion.V40
+                            ? XPathErrorCodes.XPTY0004
+                            : XPathErrorCodes.XPTY0019,
+                        node
+                    );
                 }
 
                 _context = Nodes(source).Prime();

@@ -1,6 +1,3 @@
 prod-PathExpr.J/PathExpr-J-007
-prod-PathExpr.J/PathExpr-J-012
 prod-PathExpr.J/PathExpr-J-013
-prod-PathExpr.J/PathExpr-J-112
-prod-PathExpr.J/PathExpr-J-113
 prod-PathExpr.J/PathExpr-J-307
