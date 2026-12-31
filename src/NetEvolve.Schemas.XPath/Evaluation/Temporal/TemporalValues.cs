@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.Xml.Datatypes.Floating;
 using NetEvolve.Schemas.Xml.Datatypes.Ordering;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
@@ -50,6 +51,14 @@ internal static class TemporalValues
                 : value;
         return DateTimeTimeline.TimeOnTimeline(in mapped, offset.HasValue ? 0 : -implicitTimezoneMinutes);
     }
+
+    /// <summary><see cref="Instant(in XsdDateTime, int, bool)"/> with the year numbering of the expression that runs on this thread.</summary>
+    /// <param name="value">The value of any of the eight date and time types.</param>
+    /// <param name="implicitTimezoneMinutes">The implicit timezone in minutes from UTC.</param>
+    /// <returns>The seconds.</returns>
+    /// <remarks>For Schematron, which may not use the namespace of the numbering itself.</remarks>
+    public static XsdDecimal InstantOfRun(in XsdDateTime value, int implicitTimezoneMinutes) =>
+        Instant(in value, implicitTimezoneMinutes, YearNumbering.Xsd11);
 
     /// <summary><see cref="Instant(in XsdDateTime, int, bool)"/> for a year of any width: the same seconds for a value within the cap.</summary>
     public static XsdDecimal Instant(in XsdBigDateTime value, int implicitTimezoneMinutes, bool xsd11)
