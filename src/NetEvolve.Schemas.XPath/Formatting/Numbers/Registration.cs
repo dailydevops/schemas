@@ -29,11 +29,14 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        // XPath 4.0 sees the 3.1 functions too: the V40 overload comes first.
+        builder.Add(FormatNumberFunction.ForXPath4());
         builder.Add(FormatNumberFunction.ForXPath3());
         builder.Add(FormatNumberFunction.ForXslt30());
         builder.Add(FormatNumberFunction.ForXslt20());
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("format-number", "xs:string");
+        builder.DeclareParameter("format-number", 2, "(xs:string | map(*))?", XPathVersionMask.V40);
     }
 }

@@ -34,6 +34,12 @@ internal sealed class IntegerPicture
     /// <summary>Gets a value indicating whether the modifier asks for the ordinal form.</summary>
     public bool Ordinal { get; }
 
+    /// <summary>Gets the radix of a radix pattern of XPath 4.0 (2 to 36), 0 for any other picture.</summary>
+    public int Radix { get; private set; }
+
+    /// <summary>Gets a value indicating whether a radix pattern writes the letter digits in upper case.</summary>
+    public bool UpperCaseDigits { get; private set; }
+
     /// <summary>Gets the code point of the zero digit of a decimal pattern.</summary>
     public int ZeroDigit { get; private set; } = '0';
 
@@ -61,6 +67,59 @@ internal sealed class IntegerPicture
         return semicolon < 0
             ? TryParse(picture, ReadOnlySpan<char>.Empty, out result, out problem)
             : TryParse(picture.Substring(0, semicolon), picture.AsSpan(semicolon + 1), out result, out problem);
+    }
+
+    /// <summary>
+    /// Parses a picture string of XPath 4.0 (Functions and Operators 4.0, 4.6): as <see cref="TryParse(string, out IntegerPicture?, out string?)"/>,
+    /// and a primary format token may be a radix (2 to 36), a circumflex, and a pattern of <c>x</c> or <c>X</c> digit signs. A circumflex
+    /// without such a radix and digit sign is a grouping separator, as before.
+    /// </summary>
+    /// <param name="picture">The picture string.</param>
+    /// <param name="result">The picture, <see langword="null"/> when the string is not valid.</param>
+    /// <param name="problem">The rule that is broken, <see langword="null"/> when the string is valid.</param>
+    /// <returns><see langword="true"/> when the string is valid.</returns>
+    public static bool TryParseWithRadix(string picture, out IntegerPicture? result, out string? problem)
+    {
+        var semicolon = picture.AsSpan().LastIndexOf(';');
+        var token = semicolon < 0 ? picture : picture.Substring(0, semicolon);
+        var caret = token.AsSpan().IndexOf('^');
+        var radix = caret < 0 ? 0 : ReadRadix(token.AsSpan(0, caret));
+        if (radix == 0 || token.AsSpan(caret + 1).IndexOfAny('x', 'X') < 0)
+        {
+            return TryParse(picture, out result, out problem);
+        }
+
+        var modifier = semicolon < 0 ? ReadOnlySpan<char>.Empty : picture.AsSpan(semicolon + 1);
+        if (!TryParseModifier(modifier, out var ordinal, out _))
+        {
+            result = null;
+            problem = $"The format modifier '{modifier.ToString()}' is not valid.";
+            return false;
+        }
+
+        return TryParseDecimal(token.Substring(caret + 1), ordinal, radix, out result, out problem);
+    }
+
+    // ASCII digits without a leading zero that spell 2 to 36; 0 for any other text.
+    private static int ReadRadix(ReadOnlySpan<char> text)
+    {
+        if (text.Length is 0 or > 2 || text[0] == '0')
+        {
+            return 0;
+        }
+
+        var radix = 0;
+        foreach (var c in text)
+        {
+            if (c is < '0' or > '9')
+            {
+                return 0;
+            }
+
+            radix = (radix * 10) + (c - '0');
+        }
+
+        return radix is >= 2 and <= 36 ? radix : 0;
     }
 
     /// <summary>Parses a primary format token and a format modifier that are already split, as <see cref="TryParse(string, out IntegerPicture?, out string?)"/> does at the last semicolon.</summary>
@@ -91,7 +150,7 @@ internal sealed class IntegerPicture
 
         if (HasDecimalDigit(token))
         {
-            return TryParseDecimal(token, ordinal, out result, out problem);
+            return TryParseDecimal(token, ordinal, 0, out result, out problem);
         }
 
         problem = null;
@@ -166,7 +225,14 @@ internal sealed class IntegerPicture
         return false;
     }
 
-    private static bool TryParseDecimal(string token, bool ordinal, out IntegerPicture? result, out string? problem)
+    // With a radix the mandatory digit signs are x or X, and a decimal digit is no digit sign.
+    private static bool TryParseDecimal(
+        string token,
+        bool ordinal,
+        int radix,
+        out IntegerPicture? result,
+        out string? problem
+    )
     {
         result = null;
         var zero = -1;
@@ -179,7 +245,20 @@ internal sealed class IntegerPicture
         {
             var length = char.IsHighSurrogate(token, i) ? 2 : 1;
             var category = FormatUnicode.CategoryAt(token, i);
-            if (category == UnicodeGeneralCategory.Nd)
+            if (radix != 0 && token[i] is 'x' or 'X')
+            {
+                if (zero >= 0 && zero != token[i])
+                {
+                    problem = "The picture string mixes the digit signs x and X.";
+                    return false;
+                }
+
+                zero = token[i];
+                mandatory++;
+                digits++;
+                previousSeparator = false;
+            }
+            else if (radix == 0 && category == UnicodeGeneralCategory.Nd)
             {
                 _ = FormatUnicode.TryGetDecimalDigitZero(FormatUnicode.CodePointAt(token, i), out var familyZero);
                 if (zero >= 0 && familyZero != zero)
@@ -204,7 +283,7 @@ internal sealed class IntegerPicture
                 digits++;
                 previousSeparator = false;
             }
-            else if (FormatUnicode.IsAlphanumeric(category))
+            else if (FormatUnicode.IsAlphanumeric(category) || category == UnicodeGeneralCategory.Nd)
             {
                 problem = "The picture string mixes digits with letters or other numbers.";
                 return false;
@@ -228,6 +307,12 @@ internal sealed class IntegerPicture
             return false;
         }
 
+        if (mandatory == 0)
+        {
+            problem = "The picture string has no mandatory digit sign.";
+            return false;
+        }
+
         // Counted from the right.
         var fromRight = new List<KeyValuePair<int, string>>(separators.Count);
         for (var i = separators.Count - 1; i >= 0; i--)
@@ -238,7 +323,9 @@ internal sealed class IntegerPicture
         problem = null;
         result = new IntegerPicture(IntegerSequence.Decimal, ordinal)
         {
-            ZeroDigit = zero,
+            Radix = radix,
+            UpperCaseDigits = zero == 'X',
+            ZeroDigit = radix == 0 ? zero : '0',
             MinimumDigits = mandatory,
             DigitSigns = digits,
             Separators = fromRight,

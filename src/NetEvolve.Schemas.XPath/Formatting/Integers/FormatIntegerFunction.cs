@@ -23,8 +23,14 @@ internal sealed class FormatIntegerFunction : XPathFunction
 {
     private static readonly PictureCache<IntegerPicture> Pictures = new();
 
+    // The same picture text means something else with a radix, so the caches are separate.
+    private static readonly PictureCache<IntegerPicture> RadixPictures = new();
+
+    private readonly bool _xpath4;
+
     /// <summary>Initializes a new instance of the <see cref="FormatIntegerFunction"/> class.</summary>
-    public FormatIntegerFunction()
+    /// <param name="xpath4">Whether the function is the one of XPath 4.0, which reads a radix in the picture.</param>
+    public FormatIntegerFunction(bool xpath4 = false)
         : base(
             new XPathQName(XPathStaticContext.Default.DefaultFunctionNamespace, "format-integer"),
             2,
@@ -34,10 +40,11 @@ internal sealed class FormatIntegerFunction : XPathFunction
                 new XPathParameterType(XPathItemType.String, Occurrence.ExactlyOne),
                 new XPathParameterType(XPathItemType.String, Occurrence.ZeroOrOne),
             ]
-        ) { }
+        ) => _xpath4 = xpath4;
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => XPathVersionMask.V30 | XPathVersionMask.V31;
+    public override XPathVersionMask Versions =>
+        _xpath4 ? XPathVersionMask.V40 : XPathVersionMask.V30 | XPathVersionMask.V31;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The picture string is not valid (FODF1310).</exception>
@@ -51,7 +58,10 @@ internal sealed class FormatIntegerFunction : XPathFunction
         }
 
         _ = arguments[1][0].TryGetString(out var text);
-        if (!Pictures.TryGet(text!, IntegerPicture.TryParse, out var picture, out var problem))
+        var valid = _xpath4
+            ? RadixPictures.TryGet(text!, IntegerPicture.TryParseWithRadix, out var picture, out var problem)
+            : Pictures.TryGet(text!, IntegerPicture.TryParse, out picture, out problem);
+        if (!valid)
         {
             throw FormatNumberErrors.InvalidPicture(false, problem);
         }

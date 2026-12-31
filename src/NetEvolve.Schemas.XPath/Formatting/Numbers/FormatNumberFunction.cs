@@ -10,11 +10,13 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Strings;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>format-number</c> in two arities (Functions and Operators 3.1, 4.7.2; XSLT 2.0, 16.4): the number formatted with a picture string
-/// and a decimal format. There are three instances in the default catalog: the XPath 3.0 and 3.1 function (the 3.1 rules, FODF codes, no host
+/// and a decimal format. There are four instances in the default catalog: the XPath 4.0 function (the 4.0 rules, an
+/// option map as third argument), the XPath 3.0 and 3.1 function (the 3.1 rules, FODF codes, no host
 /// flag), the XSLT 2.0 function (the XSLT 2.0 rules, XTDE codes, visible in a 2.0 static context only under
 /// <see cref="XPathHostRequirements.Xslt20Host"/>), and the XSLT 3.0 function (the 3.1 rules, FODF codes, visible in a 2.0 static context only
 /// under <see cref="XPathHostRequirements.Xslt30Host"/>). The empty sequence as the number is NaN.
@@ -29,7 +31,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// A call that is compiled binds the function to its static context (<see cref="BindTo"/>): a prefixed name is resolved with the static
 /// namespaces (an unprefixed name stays in no namespace), an XPath 3.0 static context reads pictures without the exponent separator, and
-/// 1.0 compatibility mode takes the number as <c>xs:double?</c>.
+/// 1.0 compatibility mode takes the number as <c>xs:double?</c>. The XPath 4.0 function keeps its parameter declarations on that copy.
 /// </para>
 /// <para>
 /// Limitations: a function that is not bound resolves a prefix with the namespace context it was built with, and with none in the default
@@ -53,6 +55,7 @@ internal sealed class FormatNumberFunction : XPathFunction
 
     private readonly bool _xslt20;
     private readonly bool _xslt30;
+    private readonly bool _xpath4;
     private readonly INamespaceContext _namespaces;
     private readonly NumberPictureRules _rules;
 
@@ -61,7 +64,8 @@ internal sealed class FormatNumberFunction : XPathFunction
         bool xslt30,
         INamespaceContext? namespaces,
         NumberPictureRules rules,
-        bool compatibility = false
+        bool compatibility = false,
+        bool xpath4 = false
     )
         : base(
             new XPathQName(XPathStaticContext.Default.DefaultFunctionNamespace, "format-number"),
@@ -74,12 +78,17 @@ internal sealed class FormatNumberFunction : XPathFunction
                     Occurrence.ZeroOrOne
                 ),
                 new XPathParameterType(XPathItemType.String, Occurrence.ExactlyOne),
-                new XPathParameterType(XPathItemType.String, xslt20 ? Occurrence.ExactlyOne : Occurrence.ZeroOrOne),
+                // XPath 4.0 takes a name or an option map, which the function reads itself.
+                new XPathParameterType(
+                    xpath4 ? XPathItemType.Item : XPathItemType.String,
+                    xslt20 ? Occurrence.ExactlyOne : Occurrence.ZeroOrOne
+                ),
             ]
         )
     {
         _xslt20 = xslt20;
         _xslt30 = xslt30;
+        _xpath4 = xpath4;
         _namespaces = namespaces ?? NoNamespaceContext.Instance;
         _rules = rules;
     }
@@ -96,23 +105,28 @@ internal sealed class FormatNumberFunction : XPathFunction
     {
         ArgumentNullException.ThrowIfNull(statics);
 
-        var rules =
-            _xslt20 || _xslt30 ? _rules
-            : statics.Version == XPathVersion.V30 ? NumberPictureRules.Xpath30
-            : statics.Version == XPathVersion.V40 ? NumberPictureRules.Xpath40
-            : _rules;
-        return new FormatNumberFunction(
+        var rules = !_xslt20 && !_xslt30 && statics.Version == XPathVersion.V30 ? NumberPictureRules.Xpath30 : _rules;
+        var bound = new FormatNumberFunction(
             _xslt20,
             _xslt30,
             new PrefixedNamespaces(new StaticNamespaceContext(statics)),
             rules,
-            statics.XPath10Compatibility
+            statics.XPath10Compatibility,
+            _xpath4
         );
+        if (_xpath4)
+        {
+            bound.CopyDeclarationsFrom(this);
+        }
+
+        return bound;
     }
 
     /// <summary>Gets the language versions in which the function is visible: XPath 2.0 for the XSLT 2.0 function, XPath 3.0 and 3.1 for the other.</summary>
     public override XPathVersionMask Versions =>
-        _xslt20 || _xslt30 ? XPathVersionMask.V20 : XPathVersionMask.V30 | XPathVersionMask.V31;
+        _xslt20 || _xslt30 ? XPathVersionMask.V20
+        : _xpath4 ? XPathVersionMask.V40
+        : XPathVersionMask.V30 | XPathVersionMask.V31;
 
     /// <summary>
     /// Gets the host flag: the XSLT 2.0 function is visible only when the host sets <see cref="XPathHostRequirements.Xslt20Host"/>, the
@@ -128,6 +142,13 @@ internal sealed class FormatNumberFunction : XPathFunction
     /// <returns>The function.</returns>
     public static FormatNumberFunction ForXPath3(INamespaceContext? namespaces = null) =>
         new(false, false, namespaces, NumberPictureRules.Xpath31);
+
+    /// <summary>
+    /// Creates the function of XPath 4.0: the 4.0 rules, the FODF error codes, and a third argument that is a decimal format name or an
+    /// option map (<see cref="DecimalFormatOptions"/>).
+    /// </summary>
+    /// <returns>The function.</returns>
+    public static FormatNumberFunction ForXPath4() => new(false, false, null, NumberPictureRules.Xpath40, xpath4: true);
 
     /// <summary>
     /// Creates the function of the XSLT 3.0 host in a 2.0 static context: the 3.1 rules and the FODF error codes, so the exponent separator
@@ -193,15 +214,31 @@ internal sealed class FormatNumberFunction : XPathFunction
         var provider = context.Host.DecimalFormats;
         XPathDecimalFormat? declared;
         string? name = null;
+        XPathQName? qualified = null;
+        DecimalFormatOptions? options = null;
         if (arguments.Length > 2 && !arguments[2].IsEmpty)
         {
-            _ = arguments[2][0].TryGetString(out name);
+            if (!_xpath4)
+            {
+                _ = arguments[2][0].TryGetString(out name);
+            }
+            else if (XdmMap.TryRead(arguments[2], out var map))
+            {
+                options = DecimalFormatOptions.Read(map!, context);
+                qualified = options.FormatName;
+                name = qualified?.LocalName;
+            }
+            else
+            {
+                name = DecimalFormatOptions.Text(arguments[2], context);
+            }
         }
 
         // XPath 3: an empty name is the unnamed format. XSLT 2.0 has no empty name: the empty string is not a QName.
-        if (name is not null && (_xslt20 || name.Trim(' ', '\t', '\r', '\n').Length > 0))
+        if (name is not null && (_xslt20 || qualified is not null || name.Trim(' ', '\t', '\r', '\n').Length > 0))
         {
-            if (!DecimalFormatName.TryParse(name, _xslt20, _namespaces, out var qname))
+            var qname = qualified.GetValueOrDefault();
+            if (qualified is null && !DecimalFormatName.TryParse(name, _xslt20, _namespaces, out qname))
             {
                 throw FormatNumberErrors.UnknownFormat(_xslt20, name);
             }
@@ -219,11 +256,22 @@ internal sealed class FormatNumberFunction : XPathFunction
         }
         else if (provider is null || !provider.TryGetDecimalFormat(default, out declared) || declared is null)
         {
-            return DecimalFormatModel.Default;
+            if (options is not { HasProperties: true })
+            {
+                return DecimalFormatModel.Default;
+            }
+
+            declared = new XPathDecimalFormat();
         }
 
-        return DecimalFormatModel.TryCreate(declared, rules, out var model, out var problem)
-            ? model!
+        var overridden = options is { HasProperties: true };
+        if (overridden)
+        {
+            declared = options!.ApplyTo(declared);
+        }
+
+        return DecimalFormatModel.TryCreate(declared, rules, out var model, out var problem) ? model!
+            : overridden ? throw FormatNumberErrors.InvalidProperty(problem!)
             : throw FormatNumberErrors.InvalidPicture(_xslt20, problem);
     }
 

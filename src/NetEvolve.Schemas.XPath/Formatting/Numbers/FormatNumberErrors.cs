@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Errors;
 internal static class FormatNumberErrors
 {
     internal static readonly XPathErrorCode FODF1280 = new("FODF1280");
+    internal static readonly XPathErrorCode FODF1290 = new("FODF1290");
     internal static readonly XPathErrorCode FODF1310 = new("FODF1310");
     internal static readonly XPathErrorCode XTDE1280 = new("XTDE1280");
     internal static readonly XPathErrorCode XTDE1310 = new("XTDE1310");
@@ -28,6 +29,11 @@ internal static class FormatNumberErrors
             $"The decimal format name '{name}' is not a valid name or names no decimal format."
         );
     }
+
+    /// <summary>Creates the error for an option of the XPath 4.0 option map that is not valid for its decimal format property.</summary>
+    /// <param name="problem">The rule that is broken.</param>
+    /// <returns>The exception to throw.</returns>
+    public static XPathException InvalidProperty(string problem) => Create(FODF1290, problem);
 
     /// <summary>Creates the error for a picture string, or a decimal format, that breaks a rule.</summary>
     /// <param name="xslt20">Whether the XSLT 2.0 code applies.</param>

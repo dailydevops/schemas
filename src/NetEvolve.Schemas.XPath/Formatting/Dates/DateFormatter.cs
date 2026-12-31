@@ -33,6 +33,10 @@ internal static class DateFormatter
     /// <param name="xslt20">Whether the XSLT 2.0 error codes apply.</param>
     /// <param name="zoneName">The abbreviated name of the time zone of the place, written by the name presentation instead of the offset.</param>
     /// <param name="exactYear">The year of a value beyond the cap, whose <paramref name="value"/> holds the year of the 400-year cycle; Gregorian calendars only.</param>
+    /// <param name="xpath4">
+    /// Whether the XPath 4.0 rules apply: the <c>AD</c>, <c>CE</c>, and <c>OS</c> calendars number the years without a year zero, a week
+    /// belongs to the month of its Thursday, and a time zone name that is unknown is the offset without <c>GMT</c>.
+    /// </param>
     /// <returns>The text.</returns>
     /// <exception cref="Errors.XPathException">A component is not available for the type of the value (FOFD1350, XTDE1350).</exception>
     public static string Format(
@@ -42,7 +46,8 @@ internal static class DateFormatter
         DateNames names,
         bool xslt20,
         string? zoneName = null,
-        BigInteger? exactYear = null
+        BigInteger? exactYear = null,
+        bool xpath4 = false
     )
     {
         long days = 0,
@@ -62,6 +67,8 @@ internal static class DateFormatter
             }
         }
 
+        // XSD numbers the years with a year zero; historians do not, so year 0 is 1 BC.
+        var historical = xpath4 && calendar.Designator is "AD" or "OS";
         var builder = new StringBuilder();
         foreach (var part in picture.Parts)
         {
@@ -77,7 +84,31 @@ internal static class DateFormatter
                 throw DateFormatErrors.ComponentNotAvailable(xslt20, marker.Component, TypeName(value.Kind));
             }
 
-            _ = builder.Append(Write(in value, marker, calendar, names, days, year, month, day, zoneName, exactYear));
+            _ = builder.Append(
+                marker.Component switch
+                {
+                    'Y' or 'E' when historical => Write(
+                        in value,
+                        marker,
+                        calendar,
+                        names,
+                        days,
+                        year <= 0 ? year - 1 : year,
+                        month,
+                        day,
+                        zoneName,
+                        exactYear is { Sign: <= 0 } ? exactYear - 1 : exactYear
+                    ),
+                    'w' when xpath4 && IsInNextMonth(calendar, days, year, month, day) => Number(1, marker),
+                    'Z' when xpath4 && zoneName is null && value.TimezoneOffsetMinutes is { } and not 0 => Zone(
+                        value.TimezoneOffsetMinutes,
+                        marker,
+                        null,
+                        prefixName: false
+                    ),
+                    _ => Write(in value, marker, calendar, names, days, year, month, day, zoneName, exactYear),
+                }
+            );
         }
 
         return builder.ToString();
@@ -282,14 +313,15 @@ internal static class DateFormatter
         };
     }
 
-    private static string Zone(int? offset, DatePicture.Marker marker, string? zoneName)
+    private static string Zone(int? offset, DatePicture.Marker marker, string? zoneName, bool prefixName = true)
     {
         if (offset is not { } minutes)
         {
             return marker.Military ? "J" : string.Empty;
         }
 
-        var prefix = marker.Component == 'z' || marker.Name != DatePicture.NameStyle.None ? "GMT" : string.Empty;
+        var prefix =
+            marker.Component == 'z' || (prefixName && marker.Name != DatePicture.NameStyle.None) ? "GMT" : string.Empty;
         if (marker.Name != DatePicture.NameStyle.None && zoneName is not null)
         {
             return marker.Name == DatePicture.NameStyle.Lower ? DateCasing.Lower(zoneName) : zoneName;
@@ -370,6 +402,10 @@ internal static class DateFormatter
 
         return days >= FirstWeekStart(calendar, year + 1) ? 1 : ((days - start) / 7) + 1;
     }
+
+    // Whether the Thursday of the week of a day lies in the next month, so the week is week 1 of that month.
+    private static bool IsInNextMonth(DateCalendar calendar, long days, long year, int month, int day) =>
+        day - DayOfWeek(days) + 4 > calendar.DaysInMonth(year, month);
 
     // Week 1 of a month is the first week, starting on Monday, with at least four days in the month; the days before it belong to the
     // last week of the previous month.
