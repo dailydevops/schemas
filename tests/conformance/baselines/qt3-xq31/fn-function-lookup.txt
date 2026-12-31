@@ -1,6 +1,4 @@
-fn-function-lookup/fn-function-lookup-760
 fn-function-lookup/fn-function-lookup-761
-fn-function-lookup/fn-function-lookup-763
 fn-function-lookup/fn-function-lookup-764
 fn-function-lookup/fn-function-lookup-766a
 fn-function-lookup/fn-function-lookup-766b
