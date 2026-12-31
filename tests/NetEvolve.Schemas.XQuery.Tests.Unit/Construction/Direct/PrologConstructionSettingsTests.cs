@@ -72,6 +72,26 @@ public class PrologConstructionSettingsTests
     }
 
     [Test]
+    [Arguments("inherit", "w=urn:w")]
+    [Arguments("no-inherit", "")]
+    public async Task NoPreserve_DescendantsOfACopy_DoNotTakeTheNamespacesThatTheirCopiedParentNeeds(
+        string mode,
+        string expected
+    )
+    {
+        var (node, _) = EvalNode(
+            $"declare copy-namespaces no-preserve, {mode}; "
+                + "<w:r xmlns:w=\"urn:w\">{ <n:b xmlns:n=\"urn:n\"><c><d/></c></n:b> }</w:r>"
+        );
+
+        var copy = node!.Value.FirstChild;
+
+        await Assert.That(copy.InScope()).Contains("n=urn:n");
+        await Assert.That(string.Join(",", copy.FirstChild.InScope())).IsEqualTo(expected);
+        await Assert.That(string.Join(",", copy.FirstChild.FirstChild.InScope())).IsEqualTo(expected);
+    }
+
+    [Test]
     public async Task Preserve_KeepsTheNamespacesOfACopiedElement()
     {
         var (node, _) = EvalNode(
