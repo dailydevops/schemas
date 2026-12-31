@@ -559,7 +559,9 @@ public sealed partial class RegexProgram
                         return Math.Min((body * node.Min) + body + 3, Cap);
                     }
 
-                    return Math.Min((body * node.Max) + (node.Max - node.Min), Cap);
+                    // The skipping way of an optional part takes at most the size of the body for its EmitUnset instructions.
+                    var unset = _backtracking && node.Min == 0 && node.Max == 1 ? body : 0;
+                    return Math.Min((body * node.Max) + (node.Max - node.Min) + unset, Cap);
                 case RegexNodeKind.Concat:
                 case RegexNodeKind.Alternation:
                     var total = 0L;

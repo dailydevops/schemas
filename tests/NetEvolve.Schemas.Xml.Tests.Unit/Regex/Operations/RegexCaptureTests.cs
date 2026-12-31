@@ -74,6 +74,7 @@ public class RegexCaptureTests
     [Arguments(@"^((.)?a\2)+$", "babaa", "0,5|4,1|-")]
     [Arguments(@"^((x)?a\2)+$", "xaxa", "0,4|3,1|-")]
     [Arguments(@"^(?:(a)|b\1)+$", "aba", "0,3|0,1")]
+    [Arguments(@"^((a)?b\2){0,11000}$", "aba", "0,3|0,3|0,1")]
     public async Task BackReference_ToASkippedOptionalGroup_MatchesTheEmptyString(
         string pattern,
         string input,
