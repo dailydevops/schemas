@@ -1,5 +1,3 @@
-prod-Annotation/annotation-35
-prod-Annotation/annotation-36
 prod-Annotation/annotation-40-01
 prod-Annotation/annotation-40-02
 prod-Annotation/annotation-40-03

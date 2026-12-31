@@ -1,5 +1,0 @@
-prod-ExtensionExpr/K-ExtensionExpression-4a
-prod-ExtensionExpr/K-ExtensionExpression-4b
-prod-ExtensionExpr/pragma-no-namespace-003a
-prod-ExtensionExpr/pragma-no-namespace-004a
-prod-ExtensionExpr/pragma-no-namespace-005a
