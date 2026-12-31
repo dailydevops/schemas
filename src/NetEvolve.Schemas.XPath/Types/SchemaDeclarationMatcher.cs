@@ -131,7 +131,7 @@ internal sealed class SchemaDeclarationMatcher
         }
 
         // A list or union declared type has no handle to compare with: at least the node must have been validated.
-        // ponytail: any validated type passes for it; compare definitions when such types get handles.
+        // Any validated type passes for such a declaration, because its type has no handle to compare with.
         if (_assessedOnly && _type.Value == 0 && annotations.GetTypeAnnotation(node) == XdmTypeId.Untyped)
         {
             return false;

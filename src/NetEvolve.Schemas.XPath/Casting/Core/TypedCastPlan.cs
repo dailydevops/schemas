@@ -19,7 +19,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// A value that is already an instance of the target is returned unchanged. Otherwise the alternatives of a choice are tried in the order written and the first
 /// that succeeds wins. An atomic alternative casts the atomized value through the casting table; an enumeration alternative casts it to <c>xs:string</c> and
 /// accepts a listed string. A record, map, or array target (not allowed in a choice, XPST0080) converts the item without atomization and casts its members.
-/// The remaining item types (kind tests, function tests, <c>item()</c>) are not cast targets and are rejected with XPST0051.
+/// The remaining item types (kind tests, function tests, <c>item()</c>) are not cast targets and are rejected with XPST0051, inside a choice with XPST0080.
 /// </remarks>
 internal sealed class TypedCastPlan
 {
