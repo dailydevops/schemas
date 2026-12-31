@@ -189,6 +189,23 @@ public class UpdateFunctionTests
         "FOUP0004"
     )]
     [Arguments("update(parse-xml('<a><b/></a>'), fn { .//b }, {'rename': QName('urn:x', 'xml:c')})", "FOUP0004")]
+    [Arguments("update((), fn { . }, {'delete': ()})", "XPTY0004")]
+    [Arguments("update({'a': 1}, fn { .//a }, parse-xml('<a/>'))", "XPTY0004")]
+    [Arguments("update({'a': 1}, fn { .//a }, {1: 'x'})", "XPTY0004")]
+    [Arguments("update(parse-xml('<a/>'), fn { 1 }, {'delete': ()})", "XPTY0004")]
+    [Arguments("update(parse-xml('<a/>'), fn { jtree({'k': 1}) }, {'delete': ()})", "FOUP0003")]
+    [Arguments("update(parse-xml('<a/>'), fn { . }, {'delete': ()})", "FOUP0003")]
+    [Arguments(
+        "update(parse-xml('<a><b/></a>'), fn { .//b }, {'insert-after': parse-xml('<c x=\"1\"/>')/c/@x})",
+        "FOUP0004"
+    )]
+    [Arguments("update(parse-xml('<a><b/></a>'), fn { .//b }, {'rename': 'c'})", "XPTY0004")]
+    [Arguments("update(parse-xml('<a><!--c--></a>'), fn { .//comment() }, {'rename': QName('', 'c')})", "FOUP0004")]
+    [Arguments(
+        "update(parse-xml('<a><?pi v?></a>'), fn { .//processing-instruction() }, {'replace-value': 'x?>y'})",
+        "FOUP0004"
+    )]
+    [Arguments("update([1], fn { * }, {'insert-after': parse-xml('<c/>')/c})", "FOUP0004")]
     public async Task Update_Errors(string query, string code, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -196,6 +213,82 @@ public class UpdateFunctionTests
         var failure = Assert.Throws<XPathException>(() => _ = Text(query));
 
         await Assert.That(failure.Diagnostic.Code).IsEqualTo(code);
+    }
+
+    [Test]
+    [Arguments("update([1], fn { * }, {'insert-after': jtree([7, 8])})", """[1,7,8]""")]
+    public async Task Update_JNodeContributions(string query, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Json(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("<a><b/></a>", "<a><b/></a>")]
+    [Arguments("<a x='1'><b y='2'/></a>", "<a x=\"1\"><b y=\"2\"/></a>")]
+    public async Task Update_NothingSelected_CopiesTheTree(
+        string xml,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(xml);
+
+        var query = $"serialize(update(parse-xml(\"{xml}\"), fn {{ () }}, {{'delete': ()}}))";
+
+        await Assert.That(Text(query)).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Update_NothingSelected_ExceedsTheSequenceSize(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var context = new XPathEvaluationContext { Limits = XPathLimits.Default.WithMaxSequenceSize(3) };
+        var expression = Compile("update(parse-xml('<a><b/><b/><b/><b/></a>'), fn { () }, {'delete': ()})");
+
+        var failure = Assert.Throws<XPathException>(() => _ = expression.Evaluate(context));
+
+        await Assert.That(failure.Diagnostic.Code).EndsWith(XPathLimitErrors.SequenceSizeExceeded.LocalName);
+    }
+
+    [Test]
+    public async Task Update_ConstructedTreeExceedsTheSequenceSize(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var context = new XPathEvaluationContext { Limits = XPathLimits.Default.WithMaxSequenceSize(4) };
+        var expression = Compile(
+            "update(parse-xml('<a><b/><b/><b/><b/><b/></a>'), fn { (.//b)[1] }, {'rename': QName('', 'c')})"
+        );
+
+        var failure = Assert.Throws<XPathException>(() => _ = expression.Evaluate(context));
+
+        await Assert.That(failure.Diagnostic.Code).EndsWith(XPathLimitErrors.SequenceSizeExceeded.LocalName);
+    }
+
+    [Test]
+    public async Task Update_ConstructedTreeExceedsTheWorkBudget(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var context = new XPathEvaluationContext { WorkBudget = new XPathWorkBudget(22) };
+        var expression = Compile(
+            "update(parse-xml('<a><b/><b/><b/><b/><b/></a>'), fn { (.//b)[1] }, {'rename': QName('', 'c')})"
+        );
+
+        var failure = Assert.Throws<XPathException>(() => _ = expression.Evaluate(context));
+
+        await Assert.That(failure.Diagnostic.Code).EndsWith(XPathLimitErrors.WorkBudgetExceeded.LocalName);
+    }
+
+    [Test]
+    public async Task Update_SequenceValuedMember_KeepsItsItems(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        const string Query = "update({'a': (1, 2)}, fn { .//a }, {'rename': 'b'}) ! jvalue()?b";
+
+        await Assert.That(Text(Query)).IsEqualTo("1|2");
     }
 
     [Test]
