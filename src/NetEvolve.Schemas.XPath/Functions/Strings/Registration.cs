@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Strings;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -45,7 +46,9 @@ internal static class Registration
         builder.Add(new UpperCaseFunction());
         builder.Add(new LowerCaseFunction());
         builder.Add(new NormalizeUnicodeFunction());
-        builder.Add(new CodepointsToStringFunction());
+        // XPath 4.0 resolves the first registration that matches, and its mask includes XPath 3.1, so the XPath 4.0 one comes first.
+        builder.Add(new CodepointsToStringFunction(XPathVersionMask.V40));
+        builder.Add(new CodepointsToStringFunction(XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31));
         builder.Add(new StringToCodepointsFunction());
 
         // The functions that Functions and Operators 4.0 adds; each one is visible in XPath 4.0 only (#50, #2773).

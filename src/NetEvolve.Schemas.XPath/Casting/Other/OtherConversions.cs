@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Casting.Other;
 using NetEvolve.Schemas.Xml.Datatypes.Binary;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -85,12 +86,26 @@ internal static class OtherConversions
     /// <param name="source">The source value.</param>
     /// <param name="result">The result.</param>
     /// <returns>The status.</returns>
-    public static CastStatus ToAnyUri(in XdmItem source, out XdmItem result)
+    public static CastStatus ToAnyUri(in XdmItem source, out XdmItem result) => ToAnyUri(in source, false, out result);
+
+    /// <summary>Converts to <c>xs:anyURI</c> with the characters of XML 1.1; XPath 4.0 retries a failed cast with it (#3470). The datatype layer of this library keeps the characters of XML 1.0 for <c>xs:anyURI</c> in XSD 1.1 as well, so the check is made here.</summary>
+    /// <param name="source">The source value.</param>
+    /// <param name="result">The result.</param>
+    /// <returns>The status.</returns>
+    public static CastStatus ToAnyUriXsd11(in XdmItem source, out XdmItem result) =>
+        ToAnyUri(in source, true, out result);
+
+    private static CastStatus ToAnyUri(in XdmItem source, bool xml11, out XdmItem result)
     {
         result = default;
         if (source.TryGetString(out var lexical) || source.TryGetUntypedAtomic(out lexical))
         {
-            if (!AnyUriType.Validate(lexical.AsSpan()).IsValid)
+            // The datatype layer checks the characters of XML 1.0; XPath 4.0 takes those of XML 1.1, so the datatype does not decide for it.
+            if (
+                xml11
+                    ? XmlCharClass.IndexOfNonChar11(lexical.AsSpan()) >= 0
+                    : !AnyUriType.Validate(lexical.AsSpan()).IsValid
+            )
             {
                 return CastStatus.InvalidLexical;
             }

@@ -43,6 +43,7 @@ internal readonly struct XPathParameterType
         Matcher = null;
         UserCast = null;
         UntypedError = null;
+        Xsd11Floating = false;
     }
 
     private XPathParameterType(
@@ -56,13 +57,15 @@ internal readonly struct XPathParameterType
         XPathParameterType[]? alternatives = null,
         bool atomicOnly = false,
         bool coercesJNode = false,
-        bool relabels = false
+        bool relabels = false,
+        bool xsd11Floating = false
     )
     {
         CoercesJNode = coercesJNode;
         Relabels = relabels;
         Alternatives = alternatives;
         AtomicOnly = atomicOnly;
+        Xsd11Floating = xsd11Floating;
         UntypedError = untypedError;
         RejectsJNode = rejectsJNode;
         ItemType = itemType;
@@ -102,6 +105,12 @@ internal readonly struct XPathParameterType
 
     /// <summary>Gets a value indicating whether every alternative is atomic or an enumeration, so that an item is atomized once before the alternatives are tried.</summary>
     internal bool AtomicOnly { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the type was declared by XPath 4.0, so the cast of an <c>xs:untypedAtomic</c> value accepts
+    /// <c>+INF</c>, also where a host converts to a declared type outside an evaluation of an expression (#3439).
+    /// </summary>
+    internal bool Xsd11Floating { get; }
 
     /// <summary>Gets a value indicating whether an argument that is a JNode is an error instead of being atomized: the key of a map (decision 4 of #3011).</summary>
     internal bool RejectsJNode { get; }
@@ -183,7 +192,13 @@ internal readonly struct XPathParameterType
                 var bound = ItemTypeMatcher.Bind(item, context);
                 if (bound.IsNumeric)
                 {
-                    return new(XPathItemType.Numeric, occurrence, default, null);
+                    return new(
+                        XPathItemType.Numeric,
+                        occurrence,
+                        default,
+                        null,
+                        xsd11Floating: original.Version == XPathVersion.V40
+                    );
                 }
 
                 var atomic = bound.Type;
@@ -209,7 +224,8 @@ internal readonly struct XPathParameterType
                     untypedError: !IsNamespaceSensitive(atomic) ? null
                         : original.Version < XPathVersion.V30 ? XPathErrorCodes.XPTY0004
                         : XPathErrorCodes.XPTY0117,
-                    relabels: original.Version >= XPathVersion.V40
+                    relabels: original.Version >= XPathVersion.V40,
+                    xsd11Floating: original.Version == XPathVersion.V40
                 );
             case ChoiceItemType or EnumerationType when coerceChoices:
                 // The matcher binds the original syntax, which expands a name itself; the alternatives bind in the context of the declaration.

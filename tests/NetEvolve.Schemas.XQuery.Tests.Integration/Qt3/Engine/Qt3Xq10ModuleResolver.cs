@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XQuery.Modules;
 /// location hint gets every module of the target namespace; a request with one gets the modules of the namespace whose <c>location</c> attribute or file
 /// path matches the hint. The module text is read from the pinned suite by the runner, never by the engine.
 /// </summary>
-internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver
+internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver, Api.IXQueryModuleResolver
 {
     private static readonly XNamespace Ns = "http://www.w3.org/2010/09/qt-fots-catalog";
 
@@ -60,6 +60,31 @@ internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver
         }
 
         return entries.Count == 0 ? null : new Qt3Xq10ModuleResolver(entries);
+    }
+
+    /// <summary>Serves <c>fn:load-xquery-module</c> from the same modules: the first module of the namespace that the hint, if any, selects.</summary>
+    bool Api.IXQueryModuleResolver.TryResolve(
+        string targetNamespace,
+        string? locationHint,
+        CancellationToken cancellationToken,
+        out string? moduleSource
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        foreach (var entry in _entries)
+        {
+            if (
+                string.Equals(entry.Uri, targetNamespace, StringComparison.Ordinal)
+                && (locationHint is null || entry.Matches(locationHint))
+            )
+            {
+                moduleSource = File.ReadAllText(entry.File);
+                return true;
+            }
+        }
+
+        moduleSource = null;
+        return false;
     }
 
     public IReadOnlyList<XQueryModuleSource> Resolve(XQueryModuleRequest request)

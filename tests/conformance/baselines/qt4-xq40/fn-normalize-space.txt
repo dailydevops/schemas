@@ -4,5 +4,3 @@ fn-normalize-space/fn-normalize-space-41
 fn-normalize-space/fn-normalize-space-42
 fn-normalize-space/fn-normalize-space-43
 fn-normalize-space/fn-normalize-space-44
-fn-normalize-space/normalize-space-40-001
-fn-normalize-space/normalize-space-40-002

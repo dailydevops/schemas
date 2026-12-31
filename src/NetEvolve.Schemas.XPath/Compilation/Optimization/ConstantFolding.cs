@@ -30,8 +30,9 @@ internal static class ConstantFolding
         {
             ArithmeticNode { Left: ConstantNode, Right: ConstantNode } => Fold(node),
             UnaryArithmeticNode { Operand: ConstantNode } => Fold(node),
-            CompatibilityArithmeticNode { Left: ConstantNode, Right: ConstantNode } => Fold(node),
-            CompatibilityUnaryNode { Operand: ConstantNode } => Fold(node),
+            CompatibilityArithmeticNode { Left: ConstantNode left, Right: ConstantNode right }
+                when IsNumber(left, right) => Fold(node),
+            CompatibilityUnaryNode { Operand: ConstantNode operand } when IsNumber(operand.Value) => Fold(node),
             CompatibilityGeneralComparisonNode { Left: ConstantNode left, Right: ConstantNode right }
                 when IsNumber(left, right) => Fold(node),
             ValueComparisonNode { Left: ConstantNode left, Right: ConstantNode right } when IsNumber(left, right) =>

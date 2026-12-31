@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Casting.Core;
 
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -25,7 +26,30 @@ internal static class CastTargetResolver
         ArgumentNullException.ThrowIfNull(context);
 
         return !ItemTypeMatcher.TryResolveBuiltInList(type.Name, context, CastingCatalog.Default.Table, out _)
-            && ItemTypeMatcher.Bind(new AtomicType(type.Name.Location, type.Name), context).IsNumeric;
+            && BindTarget(type.Name, context).IsNumeric;
+    }
+
+    // XQuery 3.0 and 3.1: a name that is no simple type in scope is XQST0052, and xs:anySimpleType is XPST0080, as the abstract types are; the other hosts keep XPST0051.
+    private static ItemTypeMatcher BindTarget(QualifiedName name, XPathStaticContext context)
+    {
+        try
+        {
+            return ItemTypeMatcher.Bind(new AtomicType(name.Location, name), context);
+        }
+        catch (XPathException exception)
+            when (context.UndeclaredNodeTypeNames
+                && context.Version is XPathVersion.V30 or XPathVersion.V31
+                && exception.Diagnostic.QName == XPathErrorCodes.XPST0051
+            )
+        {
+            throw XPathErrors.Exception(
+                ItemTypeMatcher.IsBuiltInType(name, context, "anySimpleType")
+                    ? XPathErrorCodes.XPST0080
+                    : XPathErrorCodes.XQST0052,
+                name.Location.Offset,
+                name.Location.Length
+            );
+        }
     }
 
     /// <summary>Resolves the target type.</summary>
@@ -61,8 +85,7 @@ internal static class CastTargetResolver
         }
 
         // The binder of the item types reports an unbound prefix, a name that is not an atomic built-in type, and a version-gated type.
-        var bound = ItemTypeMatcher.Bind(new AtomicType(name.Location, name), context);
-        var id = bound.Type;
+        var id = BindTarget(name, context).Type;
         if (
             id == XdmTypes.Get("anyAtomicType")
             || (

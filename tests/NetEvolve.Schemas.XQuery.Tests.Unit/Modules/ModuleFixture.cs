@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Modules;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
+using XQueryVersion = NetEvolve.Schemas.XQuery.Api.XQueryVersion;
 
 internal static class ModuleFixture
 {
@@ -16,10 +17,11 @@ internal static class ModuleFixture
     public static (string Value, string Code) Run(
         string query,
         IXQueryModuleResolver? resolver,
-        XQueryModuleOptions? options = null
+        XQueryModuleOptions? options = null,
+        XQueryVersion version = XQueryVersion.V10
     )
     {
-        var compiled = XQueryCompiler.TryCompile(query, null, resolver, options);
+        var compiled = XQueryCompiler.TryCompile(query, null, resolver, options, version);
         if (!compiled.Success)
         {
             return (string.Empty, compiled.Diagnostic.Code);

@@ -459,14 +459,152 @@ public class XsdValidatorFunctionTests
             .IsEqualTo("FODC0009");
     }
 
+    private const string AttributeSchemaText = """
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" xmlns="urn:t">
+          <xs:simpleType name="small"><xs:restriction base="xs:int"><xs:maxInclusive value="9"/></xs:restriction></xs:simpleType>
+          <xs:complexType name="box"/>
+          <xs:attribute name="size" type="small"/>
+          <xs:attribute name="unit" type="xs:string" fixed="cm"/>
+          <xs:attribute name="list" type="xs:NMTOKENS"/>
+          <xs:attribute name="ref" type="xs:IDREF"/>
+          <xs:attribute name="name" type="xs:QName"/>
+          <xs:element name="item">
+            <xs:complexType><xs:attribute name="kind" type="xs:string"/></xs:complexType>
+          </xs:element>
+        </xs:schema>
+        """;
+
+    private static string Attribute(string attributes, string name) =>
+        $"{Source($"<e xmlns:t='urn:t' xmlns:p='urn:p' {attributes}/>")}/*/@{name}";
+
+    private static string AttributeCall(string attributes, string name, string options = "") =>
+        $"xsd-validator({{ 'schema': {Schema(AttributeSchemaText)}, 'return-error-details': true(){options} }})({Attribute(attributes, name)})";
+
     [Test]
-    public async Task AttributeTarget_IsFodc0009(CancellationToken token)
+    [Arguments("t:size='7'", "t:size", "attribute(t:size, xs:int)", "data($n) instance of xs:int and data($n) eq 7")]
+    [Arguments("t:unit='cm'", "t:unit", "attribute(t:unit, xs:string)", "data($n) eq 'cm'")]
+    [Arguments("t:unit=''", "t:size", "", "")]
+    [Arguments("t:list='a b'", "t:list", "attribute(t:list)", "count(data($n)) eq 2")]
+    [Arguments("t:ref='nowhere'", "t:ref", "attribute(t:ref)", "data($n) instance of xs:IDREF")]
+    [Arguments("t:name='p:x'", "t:name", "attribute(t:name)", "namespace-uri-from-QName(data($n)) eq 'urn:p'")]
+    public async Task Attribute_Strict_DeclaredAndValid_IsTypedAndParentless(
+        string attributes,
+        string name,
+        string type,
+        string check
+    )
+    {
+        ArgumentNullException.ThrowIfNull(type);
+
+        var call = AttributeCall(attributes, name);
+        if (type.Length == 0)
+        {
+            await AssertTrue($"empty({call})", Empty);
+            return;
+        }
+
+        await AssertTrue(
+            $"let $r := {call} let $n := $r?typed-node return ($r?is-valid and empty($r?error-details) "
+                + $"and $n instance of {type} and empty($n/parent::node()) and {check})",
+            Empty
+        );
+    }
+
+    [Test]
+    [Arguments("t:size='70'", "t:size")]
+    [Arguments("t:size='x'", "t:size")]
+    [Arguments("t:unit='mm'", "t:unit")]
+    [Arguments("t:name='q:x'", "t:name")]
+    [Arguments("t:other='1'", "t:other")]
+    [Arguments("kind='a'", "kind")]
+    public async Task Attribute_Strict_InvalidOrNotGloballyDeclared_IsInvalidWithAnIssue(
+        string attributes,
+        string name
+    ) =>
+        await AssertTrue(
+            $"let $r := {AttributeCall(attributes, name)} return (not($r?is-valid) and empty($r?typed-node) and exists($r?error-details?message))",
+            Empty
+        );
+
+    [Test]
+    public async Task Attribute_Lax_AssessesTheDeclaredAndLeavesTheUndeclaredUntyped(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        const string Lax = ", 'validation-mode': 'lax'";
+
+        await AssertTrue(
+            $"let $r := {AttributeCall("t:other='1'", "t:other", Lax)} let $n := $r?typed-node return ($r?is-valid "
+                + "and data($n) instance of xs:untypedAtomic and $n eq '1' and empty($n/parent::node()) and node-name($n) eq xs:QName('t:other'))",
+            Empty
+        );
+        await AssertTrue($"data({AttributeCall("t:size='7'", "t:size", Lax)}?typed-node) instance of xs:int", Empty);
+        await AssertTrue($"not({AttributeCall("t:size='70'", "t:size", Lax)}?is-valid)", Empty);
+    }
+
+    [Test]
+    public async Task Attribute_ByType_AssessesTheValueAgainstTheNamedType(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        const string Small = ", 'type': xs:QName('t:small')";
+
+        await AssertTrue(
+            $"let $r := {AttributeCall("any='7'", "any", Small)} return ($r?is-valid "
+                + "and $r?typed-node instance of attribute(any, xs:int) and data($r?typed-node) instance of xs:int)",
+            Empty
+        );
+        await AssertTrue($"not({AttributeCall("any='70'", "any", Small)}?is-valid)", Empty);
+        await AssertTrue(
+            $"let $r := {AttributeCall("any=''", "any", ", 'type': xs:QName('xs:string')")} return ($r?is-valid and data($r?typed-node) instance of xs:string)",
+            Empty
+        );
+        await AssertTrue(
+            $"let $r := {AttributeCall("any='7'", "any", ", 'type': xs:QName('t:box')")} return (not($r?is-valid) and exists($r?error-details?message))",
+            Empty
+        );
+    }
+
+    [Test]
+    public async Task Attribute_ReturnTypedNodeFalse_HasNoTypedNode(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+
+        await AssertTrue(
+            $"let $r := {AttributeCall("t:size='7'", "t:size", ", 'return-typed-node': false()")} return ($r?is-valid and empty($r?typed-node))",
+            Empty
+        );
+    }
+
+    [Test]
+    public async Task Attribute_ParentlessOperand_IsValidated(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var call =
-            $"xsd-validator({{ 'schema': {Schema(SchemaText)} }})({Source("<item xmlns='urn:t' kind='a'><qty>1</qty></item>")}/*/@kind)";
+            $"let $v := xsd-validator({{ 'schema': {Schema(AttributeSchemaText)} }}) "
+            + $"return $v($v({Attribute("t:size='7'", "t:size")})?typed-node)?is-valid";
 
-        await Assert.That(Code(call, Empty)).IsEqualTo("FODC0009");
+        await AssertTrue(call, Empty);
+    }
+
+    [Test]
+    [Arguments("schemaLocation", "urn:t http://example.test/s.xsd")]
+    [Arguments("noNamespaceSchemaLocation", "http://example.test/s.xsd")]
+    [Arguments("type", "xs:int")]
+    [Arguments("nil", "true")]
+    public async Task Attribute_OfTheSchemaInstanceNamespace_LoadsNothing(string name, string value)
+    {
+        var resolver = new MapResolver([]);
+        var attributes =
+            $"xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xmlns:xs='http://www.w3.org/2001/XMLSchema' xsi:{name}='{value}'";
+        var operand = $"{Source($"<e {attributes}/>")}/*/@*";
+
+        var result = Run(
+            $"xsd-validator({{ 'use-xsi-schema-location': true(), 'trust-external': true() }})({operand})?is-valid",
+            Empty,
+            resolver
+        );
+
+        await Assert.That(result[0].TryGetBoolean(out var flag) && flag).IsTrue();
+        await Assert.That(resolver.Requests).IsEmpty();
     }
 
     [Test]

@@ -30,6 +30,7 @@ internal sealed class ErrorFunction : SequenceFunction
     {
         var arguments = invocation.Arguments;
         var code = XPathErrorCodes.FOER0000;
+        string? prefix = null;
         if (!_emptyCodeAllowed && arguments.Length == 1 && arguments[0].IsEmpty)
         {
             // The one-argument form takes xs:QName exactly once; the empty sequence is allowed only with a description.
@@ -44,6 +45,7 @@ internal sealed class ErrorFunction : SequenceFunction
             }
 
             code = new XPathErrorCode(name!.Name.NamespaceName ?? string.Empty, name.Name.LocalName);
+            prefix = name.Prefix;
         }
 
         var message = arguments.Length > 1 && arguments[1][0].TryGetString(out var description) ? description! : null;
@@ -52,6 +54,9 @@ internal sealed class ErrorFunction : SequenceFunction
             code.ToString(),
             message ?? (XPathErrorCodes.TryGetMessage(code, out var known) ? known : code.ToString()),
             arguments.Length > 2 ? arguments[2] : null
-        );
+        )
+        {
+            CodePrefix = prefix,
+        };
     }
 }

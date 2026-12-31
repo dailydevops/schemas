@@ -48,16 +48,18 @@ internal sealed class UserAtomicCast
     /// <param name="namespaces">The namespaces that resolve the prefix of a lexical form, <see langword="null"/> when the operand may not be cast from its lexical form.</param>
     /// <param name="result">The converted value, <see langword="default"/> unless the status is <see cref="CastStatus.Ok"/>.</param>
     /// <param name="unboundedTemporal">Whether a date, time, or duration beyond the cap is kept.</param>
+    /// <param name="xsd11Floating">Whether the built-in ancestor reads <c>+INF</c>; the type still checks the lexical form itself.</param>
     /// <returns>The status; a lexical form that the type does not accept is <see cref="CastStatus.InvalidLexical"/> (FORG0001).</returns>
     public CastStatus TryCast(
         in XdmItem source,
         INamespaceContext? namespaces,
         out XdmItem result,
-        bool unboundedTemporal = false
+        bool unboundedTemporal = false,
+        bool xsd11Floating = false
     )
     {
         result = default;
-        var table = unboundedTemporal ? _table.Unbounded : _table;
+        var table = _table.With(unboundedTemporal, xsd11Floating);
         var effective = XdmUserTypes.BuiltInAncestor(source.TypeId);
         var text = ReadText(in source, effective);
         XdmItem value;

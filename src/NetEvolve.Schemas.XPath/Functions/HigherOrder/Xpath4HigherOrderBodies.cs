@@ -635,13 +635,13 @@ internal static class Xpath4HigherOrderBodies
                 key is null ? call[0] : Callbacks.Call(key, context, call),
                 context.Annotations
             );
-            keys[i] = convertUntyped ? ToNumbers(atoms) : atoms;
+            keys[i] = convertUntyped ? ToNumbers(atoms, context.Xsd11Floating) : atoms;
         }
 
         return keys;
     }
 
-    private static XdmSequence ToNumbers(in XdmSequence atoms)
+    private static XdmSequence ToNumbers(in XdmSequence atoms, bool xsd11Floating)
     {
         XdmItem[]? converted = null;
         for (var i = 0; i < atoms.Count; i++)
@@ -657,7 +657,7 @@ internal static class Xpath4HigherOrderBodies
                     }
                 }
 
-                converted[i] = XdmItem.FromDouble(UntypedAtomicCast.ToDouble(lexical.AsSpan()));
+                converted[i] = XdmItem.FromDouble(UntypedAtomicCast.ToDouble(lexical.AsSpan(), xsd11Floating));
             }
         }
 

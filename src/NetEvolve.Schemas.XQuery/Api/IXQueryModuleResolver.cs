@@ -13,8 +13,8 @@ public interface IXQueryModuleResolver
     /// <param name="locationHint">The location hint as written, <see langword="null"/> when the import has none.</param>
     /// <param name="cancellationToken">The token of the compilation.</param>
     /// <param name="moduleSource">The text of the library module of the target namespace.</param>
-    /// <returns><see langword="true"/> when a module was found; the next location hint is asked otherwise.</returns>
-    /// <remarks>An import with several hints asks once per hint, in the order they are written, until one is found.</remarks>
+    /// <returns><see langword="true"/> when a module was found.</returns>
+    /// <remarks>An import with several hints asks once per hint, in the order they are written. Under XQuery 1.0 the first hint that yields a module wins; from XQuery 3.0 on every hint is asked and the modules of all of them are imported, and the import fails only when no hint yields a module.</remarks>
     bool TryResolve(
         string targetNamespace,
         string? locationHint,

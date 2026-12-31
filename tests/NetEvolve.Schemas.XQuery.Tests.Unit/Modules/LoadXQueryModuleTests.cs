@@ -54,6 +54,28 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
+    public async Task Load_UnderXQuery40_ConvertsPlusInfInTheGlobals(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = Served()
+            .Add(
+                "urn:synthetic:dyn:inf",
+                "module namespace i = 'urn:synthetic:dyn:inf'; declare variable $i:n := string(number('+INF'));"
+            );
+
+        await Assert
+            .That(
+                Run(
+                    "load-xquery-module('urn:synthetic:dyn:inf')('variables')(QName('urn:synthetic:dyn:inf', 'n'))",
+                    resolver,
+                    version: XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(("INF", string.Empty));
+    }
+
+    [Test]
     public async Task Load_DoesNotExposeTheContextItemDeclarationAsAVariable(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -307,6 +329,83 @@ public class LoadXQueryModuleTests
             .IsEqualTo((string.Empty, "XPDY0002"));
     }
 
+    private const string PrivateModule =
+        "module namespace p = 'urn:synthetic:dyn:private';"
+        + " declare variable $p:pub := 1;"
+        + " declare %private variable $p:hidden := 2;"
+        + " declare function p:open() { p:secret() + $p:hidden };"
+        + " declare %private function p:secret() { 40 };";
+
+    [Test]
+    [Arguments("map:size(load-xquery-module('urn:synthetic:dyn:private')('variables'))", "1")]
+    [Arguments("map:size(load-xquery-module('urn:synthetic:dyn:private')('functions'))", "1")]
+    [Arguments(
+        "empty(load-xquery-module('urn:synthetic:dyn:private')('variables')(QName('urn:synthetic:dyn:private', 'hidden')))",
+        "true"
+    )]
+    [Arguments(
+        "empty(load-xquery-module('urn:synthetic:dyn:private')('functions')(QName('urn:synthetic:dyn:private', 'secret')))",
+        "true"
+    )]
+    [Arguments(
+        "load-xquery-module('urn:synthetic:dyn:private')('functions')(QName('urn:synthetic:dyn:private', 'open'))(0)()",
+        "42"
+    )]
+    public async Task Load_DoesNotReturnPrivateDeclarations_ButTheModuleStillUsesThem(
+        string body,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new DynamicResolver().Add("urn:synthetic:dyn:private", PrivateModule);
+
+        await Assert.That(Query(body, resolver)).IsEqualTo((expected, string.Empty));
+    }
+
+    [Test]
+    [Arguments("map{'context-item': 'item'}", "", "FOQM0005")]
+    [Arguments("map{'context-item': <a/>}", "1", "")]
+    public async Task Load_ContextItemThatDoesNotMatchTheDeclaredType_IsFOQM0005(
+        string options,
+        string value,
+        string code,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new DynamicResolver().Add(
+            "urn:synthetic:dyn:node",
+            "module namespace n = 'urn:synthetic:dyn:node'; declare context item as node() external; declare variable $n:c := .;"
+        );
+
+        await Assert
+            .That(
+                Query(
+                    $"count(load-xquery-module('urn:synthetic:dyn:node', {options})('variables')(QName('urn:synthetic:dyn:node', 'c')))",
+                    resolver
+                )
+            )
+            .IsEqualTo((value, code));
+    }
+
+    [Test]
+    public async Task Load_TypeErrorInAnInitializer_KeepsItsOwnCode(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new DynamicResolver().Add(
+            "urn:synthetic:dyn:bad",
+            "module namespace b = 'urn:synthetic:dyn:bad'; declare variable $b:v as xs:integer := 'text';"
+        );
+
+        await Assert
+            .That(Query("load-xquery-module('urn:synthetic:dyn:bad')('variables')", resolver))
+            .IsEqualTo((string.Empty, "XPTY0004"));
+    }
+
     [Test]
     [Arguments("map{'nonexistent-option': 1}")]
     [Arguments("map{'vendor-options': map{}}")]
@@ -354,7 +453,9 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_AsksEveryLocationHintInOrderUntilOneYieldsTheModule(CancellationToken cancellationToken)
+    public async Task Load_AsksEveryLocationHintInOrderAndSkipsTheOnesWithoutAModule(
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -368,7 +469,11 @@ public class LoadXQueryModuleTests
         await Assert.That(result).IsEqualTo(("1", string.Empty));
         await Assert
             .That(resolver.Requests)
-            .IsEquivalentTo(["urn:synthetic:dyn:basic@first.xq", "urn:synthetic:dyn:basic@second.xq"]);
+            .IsEquivalentTo([
+                "urn:synthetic:dyn:basic@first.xq",
+                "urn:synthetic:dyn:basic@second.xq",
+                "urn:synthetic:dyn:basic@third.xq",
+            ]);
     }
 
     [Test]

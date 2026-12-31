@@ -3,6 +3,8 @@ namespace NetEvolve.Schemas.XPath.Casting.Core;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Derived;
+using NetEvolve.Schemas.XPath.Casting.Other;
 using NetEvolve.Schemas.XPath.Casting.Temporal;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Types;
@@ -70,8 +72,23 @@ internal sealed class CastingTable
     {
         ArgumentNullException.ThrowIfNull(statics);
 
-        var table = statics.Version == XPathVersion.V40 ? Xsd11Floating : this;
-        return statics.UnboundedTemporal ? table.Unbounded : table;
+        return With(statics.UnboundedTemporal, statics.Version == XPathVersion.V40);
+    }
+
+    /// <summary>Gets the table of a running evaluation, for a conversion that has no static context of its own (#3439).</summary>
+    /// <param name="context">The evaluation context, <see langword="null"/> for none.</param>
+    /// <returns>The table; a table that is flagged already keeps its flags.</returns>
+    public CastingTable For(XPathEvaluationContext? context) =>
+        context is null ? this : With(context.UnboundedTemporal, context.Xsd11Floating);
+
+    /// <summary>Gets the table with the given flags added.</summary>
+    /// <param name="unboundedTemporal">Whether a date, time, or duration beyond the cap is kept.</param>
+    /// <param name="xsd11Floating">Whether <c>+INF</c> is a float and a double.</param>
+    /// <returns>The table.</returns>
+    public CastingTable With(bool unboundedTemporal, bool xsd11Floating)
+    {
+        var table = xsd11Floating ? Xsd11Floating : this;
+        return unboundedTemporal ? table.Unbounded : table;
     }
 
     /// <summary>Gets the number of rows.</summary>
@@ -151,9 +168,26 @@ internal sealed class CastingTable
             return TemporalConversions.ParseBeyondCap(in source, target, status, out result);
         }
 
-        return _xsd11Floating && status == CastStatus.InvalidLexical
-            ? PrimitiveConversions.ParseXsd11Floating(in source, target, status, out result)
-            : status;
+        if (!(_xsd11Floating && status == CastStatus.InvalidLexical))
+        {
+            return status;
+        }
+
+        // XPath 4.0 follows XSD 1.1: +INF is a float and a double (#3420), the types derived from xs:string and xs:anyURI take the characters of XML 1.1 and
+        // the name characters of the fifth edition of XML 1.0 (#3470, #3515).
+        var stringStatus = DerivedRegistration.ConvertXsd11String(in source, target, out var text);
+        if (stringStatus == CastStatus.NotAllowed && target == XdmTypeId.AnyUri)
+        {
+            stringStatus = OtherConversions.ToAnyUriXsd11(in source, out text);
+        }
+
+        if (stringStatus != CastStatus.NotAllowed)
+        {
+            result = text;
+            return stringStatus == CastStatus.Ok ? CastStatus.Ok : status;
+        }
+
+        return PrimitiveConversions.ParseXsd11Floating(in source, target, status, out result);
     }
 
     internal static long Key(XdmTypeId source, XdmTypeId target) => ((long)source.Value << 32) | (uint)target.Value;

@@ -1,5 +1,3 @@
 prod-ChoiceItemType/choice-type-108
 prod-ChoiceItemType/choice-type-109
 prod-ChoiceItemType/choice-type-156
-prod-ChoiceItemType/union-type-009
-prod-ChoiceItemType/union-type-010
