@@ -65,6 +65,7 @@ internal sealed class XQueryProgram
     private XdmSequence EvaluateCore(XPathEvaluationContext context)
     {
         using var loading = EnterModuleLoading(context);
+        using var language = new SchemaImportScope(context);
         if (_globals.IsEmpty && _hostScope is null)
         {
             return _expression.Evaluate(context);
@@ -93,6 +94,22 @@ internal sealed class XQueryProgram
     private HostVariableSnapshot.Scope EnterHostVariables(XPathEvaluationContext context) =>
         _hostScope is { } functions ? functions.EnterHostVariables(context) : default;
 
+    // An XQuery query cannot import a schema, which fn:system-properties reports; the context gets its own value back afterwards.
+    private readonly struct SchemaImportScope : IDisposable
+    {
+        private readonly XPathEvaluationContext _context;
+        private readonly bool _previous;
+
+        public SchemaImportScope(XPathEvaluationContext context)
+        {
+            _context = context;
+            _previous = context.SchemaImportRejected;
+            context.SchemaImportRejected = true;
+        }
+
+        public void Dispose() => _context.SchemaImportRejected = _previous;
+    }
+
     /// <summary>Evaluates the query; never throws for dynamic errors.</summary>
     /// <param name="context">The evaluation context.</param>
     /// <returns>The result.</returns>
@@ -115,6 +132,7 @@ internal sealed class XQueryProgram
     private XPathResult TryEvaluateCore(XPathEvaluationContext context)
     {
         using var loading = EnterModuleLoading(context);
+        using var language = new SchemaImportScope(context);
         if (_globals.IsEmpty && _hostScope is null)
         {
             return _expression.TryEvaluate(context);

@@ -18,7 +18,6 @@ app-spec-examples/fo-test-fn-contains-006
 app-spec-examples/fo-test-fn-contains-007
 app-spec-examples/fo-test-fn-day-from-dateTime-004
 app-spec-examples/fo-test-fn-day-from-dateTime-005
-app-spec-examples/fo-test-fn-deep-equal-020
 app-spec-examples/fo-test-fn-ends-with-004
 app-spec-examples/fo-test-fn-ends-with-005
 app-spec-examples/fo-test-fn-ends-with-006
@@ -90,8 +89,6 @@ app-spec-examples/fo-test-fn-timezone-from-dateTime-005
 app-spec-examples/fo-test-fn-type-of-012
 app-spec-examples/fo-test-fn-unparsed-text-lines-001
 app-spec-examples/fo-test-fn-unparsed-text-lines-002
-app-spec-examples/fo-test-fn-xsd-validator-001
-app-spec-examples/fo-test-fn-xsd-validator-002
 app-spec-examples/fo-test-fn-year-from-dateTime-006
 app-spec-examples/fo-test-fn-year-from-dateTime-007
 app-spec-examples/fo-test-map-build-008

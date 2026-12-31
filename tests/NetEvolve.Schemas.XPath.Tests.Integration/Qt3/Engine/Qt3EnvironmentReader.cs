@@ -84,6 +84,7 @@ internal static class Qt3EnvironmentReader
                 Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar
             ).AbsoluteUri;
         }
+        var undefined = string.Equals(baseUri, "#UNDEFINED", StringComparison.Ordinal);
         return new Qt3Environment(
             sources,
             parameters,
@@ -92,8 +93,9 @@ internal static class Qt3EnvironmentReader
             collections,
             decimalFormats,
             schemas,
-            string.Equals(baseUri, "#UNDEFINED", StringComparison.Ordinal) ? null : baseUri,
-            ReadModules(environment, directory)
+            undefined ? null : baseUri,
+            ReadModules(environment, directory),
+            undefined
         );
     }
 

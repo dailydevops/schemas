@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
@@ -22,8 +23,17 @@ internal ref partial struct ExpressionParser
                 var rootedStart = Mark();
 
                 // A host that reads `<` as the start of a constructor (XQuery 1.0, A.3.1, the leading lone slash): behind the slash it starts a step,
-                // and the host handler or the parser rejects what is no constructor, so `/ < 5` is XPST0003.
-                if (StartsStep(_current.Kind) || (_extension is not null && _current.Kind == XPathTokenKind.Less))
+                // and the host handler or the parser rejects what is no constructor, so `/ < 5` is XPST0003. Under 4.0 the tokenization is revised
+                // (qt4cg issue 1321): `<` starts a step only where a direct element constructor begins (`/<a/>`); otherwise the slash stands alone
+                // and `<` is the comparison operator (`/<a div 3`).
+                if (
+                    StartsStep(_current.Kind)
+                    || (
+                        _extension is not null
+                        && _current.Kind == XPathTokenKind.Less
+                        && (!_v40 || BeginsDirectElement(_text, _current.Span.Offset))
+                    )
+                )
                 {
                     ParseRelativeSteps();
                 }
@@ -68,6 +78,89 @@ internal ref partial struct ExpressionParser
 
             Push(ParseStep());
         }
+    }
+
+    // Whether the text at the offset of a "<" begins a direct element constructor: a name directly after the "<", then attributes
+    // (name, "=", a quoted value), and the end of the start tag, ">" or "/>". Whitespace after the "<" or a name followed by anything else
+    // (`< a`, `<a div 3`, `<a * 3`, `<9`) is a comparison.
+    private static bool BeginsDirectElement(ReadOnlySpan<char> text, int offset)
+    {
+        var i = offset + 1;
+        if (!SkipName(text, ref i))
+        {
+            return false;
+        }
+
+        while (true)
+        {
+            var spaced = false;
+            while (i < text.Length && char.IsWhiteSpace(text[i]))
+            {
+                i++;
+                spaced = true;
+            }
+
+            if (i >= text.Length)
+            {
+                return false;
+            }
+
+            if (text[i] == '>' || (text[i] == '/' && i + 1 < text.Length && text[i + 1] == '>'))
+            {
+                return true;
+            }
+
+            if (!spaced || !SkipName(text, ref i))
+            {
+                return false;
+            }
+
+            while (i < text.Length && char.IsWhiteSpace(text[i]))
+            {
+                i++;
+            }
+
+            if (i >= text.Length || text[i] != '=')
+            {
+                return false;
+            }
+
+            i++;
+            while (i < text.Length && char.IsWhiteSpace(text[i]))
+            {
+                i++;
+            }
+
+            if (i >= text.Length || (text[i] != '"' && text[i] != '\''))
+            {
+                return false;
+            }
+
+            var close = text.Slice(i + 1).IndexOf(text[i]);
+            if (close < 0)
+            {
+                return false;
+            }
+
+            i += close + 2;
+        }
+    }
+
+    private static bool SkipName(ReadOnlySpan<char> text, ref int index)
+    {
+        var i = index;
+        if (i >= text.Length || !(char.IsLetter(text[i]) || text[i] == '_'))
+        {
+            return false;
+        }
+
+        while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] is '_' or '-' or '.' or ':'))
+        {
+            i++;
+        }
+
+        index = i;
+        return true;
     }
 
     private static bool StartsStep(XPathTokenKind kind) =>
@@ -484,7 +577,8 @@ internal ref partial struct ExpressionParser
     // XPath 3.1 [MapConstructor]: map { key : value, ... }; the keys and values are ExprSingle, so they enter the depth
     // bound through ParseExprSingle.
     // XPath 4.0 makes the "map" keyword optional ("{ k : v }") and lets an entry be a single ExprSingle without the colon: the
-    // shorthand "{ $a }" stands for "{ 'a' : $a }". The shorthand is resolved here, so the tree keeps its key and value form.
+    // shorthand "{ $a }" stands for "{ 'a' : $a }". The shorthand is resolved here, so the tree keeps its key and value form. Any other
+    // single expression is an entry that delivers the maps to merge ("map{ b:b }" is a path of one name test, a type error when it is no map).
     private MapConstructor ParseMapConstructor(bool bare = false)
     {
         var start = bare ? _current.Span.Offset : Advance().Span.Offset;
@@ -516,7 +610,7 @@ internal ref partial struct ExpressionParser
         var span = Span(entryStart);
         if (expression is not VariableReference variable)
         {
-            throw Fail(span);
+            return new MapEntry(span, expression);
         }
 
         return new MapEntry(span, new StringLiteral(expression.Location, variable.Name.LocalName), expression);
@@ -561,12 +655,19 @@ internal ref partial struct ExpressionParser
 
         Expect(XPathTokenKind.LeftParen);
         List<FunctionParameter> parameters = [];
+        Dictionary<string, int> written = new(StringComparer.Ordinal);
         if (_current.Kind != XPathTokenKind.RightParen)
         {
             do
             {
                 var parameterStart = _current.Span.Offset;
                 Expect(XPathTokenKind.Dollar);
+                var spelled = TextOf(_current).ToString();
+                if (!written.ContainsKey(spelled))
+                {
+                    written.Add(spelled, written.Count);
+                }
+
                 var name = ParseVariableName();
                 var type = Accept(XPathTokenKind.As) ? ParseSequenceType() : null;
                 parameters.Add(new FunctionParameter(Span(parameterStart), name, type));
@@ -590,17 +691,21 @@ internal ref partial struct ExpressionParser
             parameters,
             returnType,
             body,
-            TokenForm(inlineSpan),
+            TokenForm(inlineSpan, written),
             annotations
         );
     }
 
     // The token sequence of a source range, one separator after every token, so that two inline functions that differ only in white space or
     // comments have the same form (Data Model 4.0, function equivalence: "defined using the same sequence of lexical tokens").
-    private readonly string TokenForm(SourceSpan span)
+    // The name of a parameter is replaced by its position wherever it is written, so that two functions that only name their parameters
+    // differently have the same form. Every written occurrence takes the same position, which renames a variable of the body that
+    // shares the name with a parameter as one unit, so no two bindings of the form fall together that differ in the function.
+    private readonly string TokenForm(SourceSpan span, Dictionary<string, int>? parameters = null)
     {
         var lexer = new XPathLexer(_text, _version, span.Offset);
         var form = new StringBuilder();
+        var afterDollar = false;
         while (true)
         {
             var token = lexer.Next();
@@ -610,7 +715,13 @@ internal ref partial struct ExpressionParser
             }
 
             var text = _text.Slice(token.Span.Offset, token.Span.Length).ToString();
-            _ = form.Append(text).Append('\u0001');
+            var index =
+                afterDollar && parameters is not null && parameters.TryGetValue(text, out var position) ? position : -1;
+            afterDollar = token.Kind == XPathTokenKind.Dollar;
+            _ =
+                index < 0
+                    ? form.Append(text).Append('\u0001')
+                    : form.Append('\u0002').Append(index.ToString(CultureInfo.InvariantCulture)).Append('\u0001');
         }
     }
 

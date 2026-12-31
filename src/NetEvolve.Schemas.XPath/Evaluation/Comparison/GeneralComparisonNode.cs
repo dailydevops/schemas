@@ -97,6 +97,11 @@ internal sealed class GeneralComparisonNode : ExecutableNode
     /// <summary>Gets the right operand.</summary>
     public ExecutableNode Right => _right;
 
+    /// <summary>Determines whether the comparison follows XPath 4.0, which compares numbers by their exact values.</summary>
+    /// <remarks>A method and not a property: the characterization of the lowered trees renders the properties of the nodes.</remarks>
+    /// <returns><see langword="true"/> for XPath 4.0.</returns>
+    internal bool UsesExactNumbers() => _table.ExactNumbers;
+
     /// <summary>Gets the default collation for strings, <see langword="null"/> for the codepoint collation.</summary>
     public XPathCollation? Collation => _collation;
 
@@ -307,6 +312,15 @@ internal sealed class GeneralComparisonNode : ExecutableNode
             };
         }
 
+        if (_table.ExactNumbers && other.Kind is XdmItemKind.XsInteger or XdmItemKind.XsDecimal or XdmItemKind.XsFloat)
+        {
+            // XPath 4.0: the text is cast to the primitive type of the number, and the two are compared by their exact values.
+            var cast = ComparisonOperands.CastToNumber(text.ToString(), in other, context.Xsd11Floating);
+            return textIsLeft
+                ? NumericComparison.CompareExact(_relation, cast, other)
+                : NumericComparison.CompareExact(_relation, other, cast);
+        }
+
         if (other.Kind is XdmItemKind.XsInteger or XdmItemKind.XsDecimal or XdmItemKind.XsFloat or XdmItemKind.XsDouble)
         {
             var number = UntypedAtomicCast.ToDouble(text, context.Xsd11Floating);
@@ -327,7 +341,8 @@ internal sealed class GeneralComparisonNode : ExecutableNode
             ref right,
             context.UnboundedTemporal,
             context.Xsd11Floating,
-            _namespaces
+            _namespaces,
+            _table.ExactNumbers
         );
 
         if (_collation is not null && TextComparison.TryCompare(_collation, _relation, left, right, out var holds))

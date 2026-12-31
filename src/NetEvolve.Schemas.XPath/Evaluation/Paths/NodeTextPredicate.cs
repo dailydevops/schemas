@@ -122,6 +122,13 @@ internal sealed class NodeTextPredicate : CompiledNodePredicate
             numeric = otherNumeric;
         }
 
+        // XPath 4.0 compares a number by its exact value and casts the text to the primitive type of the literal, which the double of this
+        // form cannot do, so the comparison takes the general route.
+        if (numeric && comparison.UsesExactNumbers())
+        {
+            return null;
+        }
+
         var operand = literalIsLeft ? comparison.Right : comparison.Left;
         if (operand is ContextItemNode)
         {
