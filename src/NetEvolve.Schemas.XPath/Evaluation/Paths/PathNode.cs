@@ -68,7 +68,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
         _root = (byte)root;
         _steps = steps;
-        _requirements = Analyze(steps);
+        _requirements = Analyze(steps, root == PathRoot.Relative);
         _location = location ?? new SourceSpan(-1, 0);
 
         // A last step that can only deliver nodes, already in order, is enough once it delivered one: the truth is known.
@@ -150,7 +150,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     /// <inheritdoc />
     /// <exception cref="XPathException">
     /// The context item is absent (XPDY0002), an axis step finds an atomic value (XPTY0020), the leading slash finds one (XPTY0020, XPTY0004 under XPath 4.0), the root is not a
-    /// document node (XPDY0050), a step before the last delivers an atomic value (XPTY0019), or the last step delivers nodes and
+    /// document node (XPDY0050), a step before the last delivers an atomic value (XPTY0019, XPTY0004 under XPath 4.0), or the last step delivers nodes and
     /// atomic values (XPTY0018).
     /// </exception>
     public override XdmSequence Evaluate(XPathEvaluationContext context)
@@ -282,14 +282,20 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     private void EvaluateSteps(XPathEvaluationContext context, ref XdmItemList current, ref XdmItemList next, int limit)
     {
         var index = 0;
+        // Set when the order of a context value stays visible: the later steps cannot rely on the analysis, which started from one node.
+        XPathOrderRequirement? later = null;
         if (Root == PathRoot.Relative)
         {
             if (context.Focus.Value is { } contextValue)
             {
                 // XPath 4.0: the context value is a sequence (a pipeline operand, a focus function body), so the first step applies to each of its items.
-                // The results of the items are concatenated, so they need a sort and a removal of duplicates, and no early stop.
+                // The results of the items are concatenated, so they need a sort and a removal of duplicates, and no early stop, unless a later
+                // step can show the order of the value, as for the left operand of a relative path.
                 EvaluateOverContextValue(context, contextValue, ref current);
-                Finish(ref current, 0, XPathOrderRequirement.Sort);
+                var keeps = KeepsFirstOrder(_steps);
+                later = keeps ? XPathOrderRequirement.Sort : null;
+                limit = keeps ? 0 : limit;
+                Finish(ref current, 0, keeps ? XPathOrderRequirement.None : XPathOrderRequirement.Sort);
                 index = 1;
             }
             else
@@ -307,7 +313,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         for (; index < _steps.Length; index++)
         {
             _steps[index].EvaluateOver(context, current.Items, ref next, index == _steps.Length - 1 ? limit : 0);
-            Finish(ref next, index);
+            Finish(ref next, index, later);
             (current, next) = (next, current);
             next.Clear();
         }
@@ -517,7 +523,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         return arrays;
     }
 
-    private static XPathOrderRequirement[] Analyze(PathStep[] steps)
+    private static XPathOrderRequirement[] Analyze(PathStep[] steps, bool relative)
     {
         // The array of the path is allocated at the first step that needs something; a path that needs nothing, the common case, shares
         // one immutable array per length.
@@ -526,6 +532,12 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         for (var i = 0; i < steps.Length; i++)
         {
             var composed = steps[i].Compose(properties);
+            if (i == 0 && relative && KeepsFirstOrder(steps))
+            {
+                properties = composed;
+                continue;
+            }
+
             var requirement = XPathOrderAnalysis.GetRequirement(composed);
             if (requirement != XPathOrderRequirement.None)
             {
@@ -544,6 +556,26 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
                     ? NoRequirements[steps.Length]
                     : new XPathOrderRequirement[steps.Length]
             );
+    }
+
+    // The left operand of a relative path is an expression of its own, whose order and duplicates stay (XPath 3.1, 3.3): a later step that
+    // is no axis step can show them, by an atomic result or by position(). Its nodes are brought into document order after that step.
+    private static bool KeepsFirstOrder(PathStep[] steps)
+    {
+        if (steps[0] is not ExpressionPathStep)
+        {
+            return false;
+        }
+
+        for (var i = 1; i < steps.Length; i++)
+        {
+            if (!steps[i].DeliversNodesOnly)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // The direct walk and the walk for a truth test read the rows of an XML tree: they start at an XNode. A context item that is no XNode takes the list pipeline,
@@ -629,7 +661,8 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         }
         else if (index != _steps.Length - 1)
         {
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0019);
+            // XPath 4.0 has no code of its own for this: it is the general type error.
+            throw XPathErrors.Exception(_implicitJTree ? XPathErrorCodes.XPTY0004 : XPathErrorCodes.XPTY0019);
         }
         else if (nodes > 0)
         {

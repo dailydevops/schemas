@@ -1510,16 +1510,6 @@ op-to/RangeExpr-410j	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410k	#3536	The case exceeds an engine limit that is intentional.
 prod-ArrowExpr/ArrowExpr-428	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the data model.
-prod-AxisStep.ancestor-or-self/ancestorself-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.ancestor/ancestor-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.following-or-self/following-or-self-1	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.following-sibling-or-self/following-sibling-or-self-1	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.following-sibling/followingsibling-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.following/following-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.preceding-or-self/preceding-or-self-1	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.preceding-sibling-or-self/preceding-sibling-or-self-1	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.preceding-sibling/preceding-sibling-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep.preceding/preceding-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-AxisStep.static-typing/ST-Axes001	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 prod-AxisStep.static-typing/ST-Axes002	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 prod-AxisStep.static-typing/ST-Axes003	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
@@ -1541,9 +1531,6 @@ prod-AxisStep/Axes116	#3494	Return the in-scope namespace nodes of the namespace
 prod-AxisStep/Axes118	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 prod-AxisStep/Axes120	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 prod-AxisStep/Axes122	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-prod-AxisStep/K2-Axes-50a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep/K2-Axes-53a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
-prod-AxisStep/statictypingaxis-1a	#3498	Raise the XPath 4.0 error code for an atomic value in a non-last path step.
 prod-ButWithExpr/butWith-008	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-ButWithExpr/butWith-907	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-CastExpr.composite/cast-array-001	#3469	Cast and castable as array, map, and record target types.
@@ -1757,11 +1744,7 @@ prod-GeneralComp.gt/general-comp-numeric-gt-001	#3465	Compare xs:decimal, xs:flo
 prod-GeneralComp.gt/general-comp-numeric-gt-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.gt/general-comp-numeric-gt-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-LetClause/let-arr-020	#3478	Apply the static and type rules of let destructuring and keyword variable names.
-prod-LetClause/let-arr-021	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-LetClause/let-map-016	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-LetClause/let-map-020	#3478	Apply the static and type rules of let destructuring and keyword variable names.
-prod-LetClause/xquery30keywords	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-908	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
@@ -1801,10 +1784,7 @@ prod-MethodCall/method-920	#3481	Reject the reserved function names and the prop
 prod-NamedFunctionRef/named-function-ref-reserved-function-names-005a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
-prod-PathExpr.J/PathExpr-J-012	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-013	#3551	Complete the JNode cases that remain after the data model.
-prod-PathExpr.J/PathExpr-J-112	#3551	Complete the JNode cases that remain after the data model.
-prod-PathExpr.J/PathExpr-J-113	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-307	#3551	Complete the JNode cases that remain after the data model.
 prod-Predicate/predicate-530	#3486	Do not raise dynamic errors in operands that the result does not need.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.

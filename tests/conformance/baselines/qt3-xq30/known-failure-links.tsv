@@ -5,7 +5,6 @@ app-Duplicates/duplicates-maps-3	#3453	The QT3 XQuery runner does not bind a hos
 app-Duplicates/duplicates-maps-4	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Duplicates/duplicates-windows-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-filter/filter-006	#3533	An untyped function result is not coerced to xs:boolean.
-fn-fold-left/fold-left-009	#3532	A path step with an atomic result reorders the left operand.
 fn-format-dateTime/format-dateTime-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-dateTime/format-dateTime-025b	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-format-dateTime/format-dateTime-025d	#3535	Time zone names of the [ZN] picture are not implemented.
