@@ -83,6 +83,30 @@ The W3C QT3 test suite is pinned by commit, not by branch. The archive is the Gi
   (`tests/conformance/baselines/qt3-xp30` and `qt3-xp31`) are described in
   `tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md`.
 
+## QT4 (`qt4.json`)
+
+The QT4 test suite is pinned by commit, like QT3. The XPath 4.0 runner lives in `tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt4`; its
+baselines are `tests/conformance/baselines/qt4/<test-set>.txt`, written only by `Qt4ConformanceTests.Baseline_Regenerate` (explicit, run on one
+target framework), and every entry links an open issue in `known-failure-links.tsv`.
+
+- **Resources:** the test sets that read a file placed relative to the test-set file (`fn-unparsed-text*`, `fn-csv-doc`, `fn-html-doc`,
+  `fn-lowest`, `fn-highest`, `fn-location`, `fn-parse-json`, `fn-parse-xml*`) get the directory of the test-set file as
+  static base URI, and the resolver serves files below the suite root only. A case that declares the static base URI as `#UNDEFINED` keeps it
+  undefined.
+- **Static typing:** a case that carries the dependency `feature staticTyping` on the case or on its test set is compiled with static typing on;
+  the expressions of assertions never are.
+- **Documented deviation (#3511):** 13 cases expect a processor without an optional feature or with an older Unicode version, through a dependency
+  with `satisfied="false"` for something this library has. They cannot pass as long as the library has the feature, so they stay in the baseline and
+  linked to #3511 on purpose:
+  - `unicode-version` 18.0 (`fn-graphemes/graphemes-1045`, `-1046`, `-1177`, `-1187`, `-1188`): the grapheme break rules of an older Unicode
+    version; the library embeds Unicode 18.0.
+  - `unicode-normalization-form` `FULLY-NORMALIZED` (`fn-normalize-unicode/cbcl-fn-normalize-unicode-001a`, `-006a`): the cases expect
+    `FOCH0003`; the library supports the form.
+  - `feature fn-transform-XSLT` and `fn-transform-XSLT30` (`fn-transform/fn-transform-901`, `-902`, `-err-14`): the cases expect `FOXT0004` or
+    `FOXT0002` from a processor without dynamic XSLT; the library runs XSLT.
+  - `feature typedData` and `fn-invisible-xml` (`fn-system-properties/fn-system-properties-accepts-typed-data-false`,
+    `-supports-dynamic-xslt-false`, `-supports-invisible-xml-false`): the cases expect these properties to be `false`.
+
 ## Suites without releases
 
 Some suites publish no tags or releases, so there is no release asset to pin. `xsts.json` pins the commit

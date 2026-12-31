@@ -1,2 +1,1 @@
-fn-function-arity/fn-function-arity-010
 fn-function-arity/fn-function-arity-012
