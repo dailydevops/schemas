@@ -110,8 +110,6 @@ app-spec-examples/fo-test-fn-timezone-from-dateTime-005	#3471	Accept xs:date, xs
 app-spec-examples/fo-test-fn-type-of-012	#3500	Label the maps that built-in functions return with their built-in record type.
 app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-spec-examples/fo-test-fn-xsd-validator-001	#3594	fn:xsd-validator with an inline schema element raises FODC0009.
-app-spec-examples/fo-test-fn-xsd-validator-002	#3594	fn:xsd-validator with an inline schema element raises FODC0009.
 app-spec-examples/fo-test-fn-year-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-year-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-map-build-008	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
@@ -2843,38 +2841,6 @@ misc-HtmlTestSuite/html-test-1375	#3573	The QT4 XQuery 4.0 run does not serve th
 misc-HtmlTestSuite/html-test-1376	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 misc-HtmlTestSuite/html-test-1377	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 misc-HtmlTestSuite/html-test-1378	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-misc-JMESPathTestSuite/JMESPath-slice-1-15	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JMESPathTestSuite/JMESPath-slice-1-24	#3551	Complete the JNode cases that remain after the data model.
-misc-JMESPathTestSuite/JMESPath-slice-1-26	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-basic-multiple-selectors-index-and-slice	#3551	Complete the JNode cases that remain after the data model.
-misc-JSONPathTestSuite/JSONPath-basic-multiple-selectors-index-and-slice-overlapping	#3551	Complete the JNode cases that remain after the data model.
-misc-JSONPathTestSuite/JSONPath-basic-multiple-selectors-wildcard-and-slice	#3551	Complete the JNode cases that remain after the data model.
-misc-JSONPathTestSuite/JSONPath-filter-multiple-selectors-filter-and-slice	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-filter-non-singular-existence-slice	#3551	Complete the JNode cases that remain after the data model.
-misc-JSONPathTestSuite/JSONPath-slice-selector-excessively-large-step	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-slice-selector-excessively-large-to-value	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-slice-selector-excessively-small-from-value	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-slice-selector-negative-from	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-slice-selector-negative-from-negative-to-positive-step	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-slice-selector-negative-from-positive-to	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-slice-selector-positive-from-negative-to	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-slice-selector-slice-selector-with-step	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-newline-between-colon-and-end	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-newline-between-colon-and-step	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-newline-between-end-and-colon	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-newline-between-start-and-colon	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-return-between-colon-and-end	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-return-between-colon-and-step	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-return-between-end-and-colon	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-return-between-start-and-colon	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-space-between-colon-and-end	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-space-between-colon-and-step	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-space-between-end-and-colon	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-space-between-start-and-colon	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-tab-between-colon-and-end	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-tab-between-colon-and-step	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-tab-between-end-and-colon	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
-misc-JSONPathTestSuite/JSONPath-whitespace-slice-tab-between-start-and-colon	#3584	A predicate with a sequence of numbers raises FORG0006 instead of selecting the positions.
 misc-JsonTestSuite/i_number_double_huge_neg_exp	#3454	fn:json-doc ignores the static base URI.
 misc-JsonTestSuite/i_number_huge_exp	#3454	fn:json-doc ignores the static base URI.
 misc-JsonTestSuite/i_number_neg_int_huge_exp	#3454	fn:json-doc ignores the static base URI.
@@ -3545,7 +3511,6 @@ prod-CompAttrConstructor/Constr-compattr-eqname-entities-4	#3467	A Q{uri}local s
 prod-CompAttrConstructor/Constr-compattr-eqname-entities-5	#3474	A character reference in a braced URI literal is not expanded.
 prod-CompAttrConstructor/Constr-compattr-eqname-entities-6	#3474	A character reference in a braced URI literal is not expanded.
 prod-CompAttrConstructor/K2-ComputeConAttr-64	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompAttrConstructor/K2-ComputeConAttr-65	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompAttrConstructor/K2-ComputeConAttr-66	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-CompAttrConstructor/K2-ComputeConAttr-66a	#3589	Namespace nodes of a constructed or copied element give another result.
 prod-CompAttrConstructor/K2-ComputeConAttr-69	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
@@ -3576,13 +3541,11 @@ prod-CompElemConstructor/K2-ComputeConElem-30	#3477	Apply the XPath 4.0 rules fo
 prod-CompElemConstructor/K2-ComputeConElem-31	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-043a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-046	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompNamespaceConstructor/nscons-047	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-048	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-CompNamespaceConstructor/nscons-053	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 prod-CompNamespaceConstructor/nscons-054	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 prod-CompNamespaceConstructor/nscons-055	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 prod-CompPIConstructor/K2-ComputeConPI-15	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompPIConstructor/K2-ComputeConPI-16	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompPIConstructor/K2-ComputeConPI-17	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-038a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -3746,8 +3709,6 @@ prod-ItemTypeDecl/itemTypeDecl-090	#3583	A named item type declaration gives ano
 prod-ItemTypeDecl/itemTypeDecl-091	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-092	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-093	#3583	A named item type declaration gives another result or error.
-prod-LetClause/let-map-016	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Lookup/Lookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
@@ -3756,27 +3717,15 @@ prod-Lookup/Lookup-030	#3488	Accept decimal keys with an integer value in the lo
 prod-Lookup/Lookup-118a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-119a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-413	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-MapConstructor/MapConstructor-010a	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-011a	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-016a	#3593	A map constructor as a path step raises XPST0003.
-prod-MapConstructor/MapConstructor-018a	#3593	A map constructor as a path step raises XPST0003.
 prod-MapConstructor/MapConstructor-025a	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-450	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-451	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-452	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-453	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-454	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-456	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-500	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-501	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-502	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-503	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-504	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-505	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-506	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-510	#3551	Complete the JNode cases that remain after the data model.
 prod-MapConstructor/MapConstructor-511	#3551	Complete the JNode cases that remain after the data model.
-prod-MapConstructor/MapConstructor-512	#3551	Complete the JNode cases that remain after the data model.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-MethodCall/method-902	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
@@ -3791,12 +3740,7 @@ prod-NamedRecordTypeDecl/recordTypeDecl-120	#3575	The QT4 XQuery 4.0 run does no
 prod-NamedRecordTypeDecl/recordTypeDecl-126	#3582	A named record type declaration gives another result or error.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-OrderByClause/orderBy69	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-422	#3551	Complete the JNode cases that remain after the data model.
-prod-PathExpr/PathExpr-5p	#3590	A leading lone slash before a comparison operator raises XPST0003.
-prod-PathExpr/PathExpr-7p	#3590	A leading lone slash before a comparison operator raises XPST0003.
-prod-PathExpr/PathExpr-8p	#3590	A leading lone slash before a comparison operator raises XPST0003.
-prod-PathExpr/PathExpr-9p	#3590	A leading lone slash before a comparison operator raises XPST0003.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -3816,10 +3760,6 @@ prod-SequenceType/built-in-record-type-102	#3575	The QT4 XQuery 4.0 run does not
 prod-SequenceType/built-in-record-type-103	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-104	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-106	#3500	Label the maps that built-in functions return with their built-in record type.
-prod-StepExpr/Steps-leading-lone-slash-2b	#3590	A leading lone slash before a comparison operator raises XPST0003.
-prod-StepExpr/Steps-leading-lone-slash-3b	#3590	A leading lone slash before a comparison operator raises XPST0003.
-prod-StepExpr/Steps-leading-lone-slash-4a	#3590	A leading lone slash before a comparison operator raises XPST0003.
-prod-StepExpr/Steps-leading-lone-slash-5b	#3590	A leading lone slash before a comparison operator raises XPST0003.
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
