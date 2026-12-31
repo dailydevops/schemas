@@ -45,7 +45,7 @@ internal sealed class UnparsedEntityFunction : NodeFunction
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         _ = invocation.Arguments[0][0].TryGetString(out var name);
-        _ = TryGetNode(ref invocation, 1, out var node);
+        _ = TryGetNode(ref invocation, 1, out var node, generalized: true);
         var result = string.Empty;
         foreach (var entity in node.Tree!.UnparsedEntities)
         {

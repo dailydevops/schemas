@@ -2,5 +2,4 @@ prod-LetClause/let-arr-020
 prod-LetClause/let-arr-021
 prod-LetClause/let-map-016
 prod-LetClause/let-map-020
-prod-LetClause/letexprwith-30
 prod-LetClause/xquery30keywords

@@ -14,7 +14,7 @@ internal sealed class HasChildrenFunction : Delta3Function
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var has = TryGetNode(ref invocation, 0, out var node) && !node.FirstChild().IsEmpty();
+        var has = TryGetNode(ref invocation, 0, out var node, generalized: true) && !node.FirstChild().IsEmpty();
         invocation.Result = XdmSequence.Create(XdmItem.FromBoolean(has));
         return XPathEvaluationStatus.Ok;
     }

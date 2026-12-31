@@ -66,7 +66,7 @@ internal sealed class KeyFunction : NodeFunction
             throw KeyError();
         }
 
-        _ = TryGetNode(ref invocation, 2, out var node);
+        _ = TryGetNode(ref invocation, 2, out var node, generalized: true);
         if (!provider.TryLookup(in name, in arguments[1], in node, arguments.Length > 2, out var nodes))
         {
             throw KeyError();

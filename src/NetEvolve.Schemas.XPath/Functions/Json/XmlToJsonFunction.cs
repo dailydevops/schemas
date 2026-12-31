@@ -31,10 +31,10 @@ internal sealed class XmlToJsonFunction : NodeFunction
             withOptions
                 ?
                 [
-                    new(XPathItemType.Node, Occurrence.ZeroOrOne),
+                    XPathParameterType.XNode(Occurrence.ZeroOrOne),
                     new(XPathItemType.Item, v40 ? Occurrence.ZeroOrOne : Occurrence.ExactlyOne),
                 ]
-                : [new(XPathItemType.Node, Occurrence.ZeroOrOne)]
+                : [XPathParameterType.XNode(Occurrence.ZeroOrOne)]
         ) => _v40 = v40;
 
     private readonly bool _v40;

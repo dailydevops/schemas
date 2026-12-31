@@ -1,3 +1,1 @@
-prod-CoerceExpr/coerce-003
 prod-CoerceExpr/coerce-016
-prod-CoerceExpr/coerce-017
