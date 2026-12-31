@@ -60,6 +60,12 @@ public sealed class XPathException : Exception
     /// <summary>Gets the diagnostic.</summary>
     public XPathDiagnostic Diagnostic { get; }
 
+    /// <summary>
+    /// Gets the namespace prefix that <c>fn:error</c> was given with the name of the error, <see langword="null"/> when the name had none or the
+    /// error was not raised by <c>fn:error</c>. It labels the name that a catch clause binds to <c>$err:code</c>; it takes no part in matching.
+    /// </summary>
+    internal string? CodePrefix { get; set; }
+
     private static XPathDiagnostic ForMessage(string message) =>
         new(default, XPathErrorKind.Engine, message ?? string.Empty, -1, 0);
 }
