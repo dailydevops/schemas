@@ -453,6 +453,12 @@ internal ref partial struct ExpressionParser
         {
             case XPathTokenKind.Name:
                 _ = Advance();
+                // XPath 4.0 reads "a:b" as one QName token, which no key specifier allows; the rule of 3.1 reads the name "a" only.
+                if (_v40 && ContinuesAsQName(token))
+                {
+                    throw Unexpected();
+                }
+
                 return new LookupExpression(Span(start), operand, LookupKeyKind.Name, TextOf(token).ToString(), null);
             case XPathTokenKind.IntegerLiteral:
                 _ = Advance();
@@ -481,10 +487,19 @@ internal ref partial struct ExpressionParser
         }
     }
 
+    // Whether the current token is a colon that is directly followed by a name, with no space on either side of it after the name
+    // "name": "name:local" is one QName token in XPath 4.0.
+    private bool ContinuesAsQName(XPathToken name) =>
+        _current.Kind == XPathTokenKind.Colon
+        && _current.Span.Offset == name.Span.Offset + name.Span.Length
+        && PeekKind() == XPathTokenKind.Name
+        && _peeked.Span.Offset == _current.Span.Offset + _current.Span.Length;
+
     // XPath 3.1 [MapConstructor]: map { key : value, ... }; the keys and values are ExprSingle, so they enter the depth
     // bound through ParseExprSingle.
     // XPath 4.0 makes the "map" keyword optional ("{ k : v }") and lets an entry be a single ExprSingle without the colon: the
-    // shorthand "{ $a }" stands for "{ 'a' : $a }". The shorthand is resolved here, so the tree keeps its key and value form.
+    // shorthand "{ $a }" stands for "{ 'a' : $a }" and is resolved here, so the tree keeps its key and value form; any other expression
+    // is an entry without a value, whose maps and JNodes give the entries when the constructor is evaluated.
     private MapConstructor ParseMapConstructor(bool bare = false)
     {
         var start = bare ? _current.Span.Offset : Advance().Span.Offset;
@@ -498,7 +513,7 @@ internal ref partial struct ExpressionParser
                 var key = ParseExprSingle();
                 if (_v40 && _current.Kind != XPathTokenKind.Colon)
                 {
-                    entries.Add(ShorthandEntry(entryStart, key));
+                    entries.Add(EntryWithoutValue(entryStart, key));
                     continue;
                 }
 
@@ -511,15 +526,13 @@ internal ref partial struct ExpressionParser
         return new MapConstructor(Span(start), entries);
     }
 
-    private MapEntry ShorthandEntry(int entryStart, Expression expression)
+    // An entry without a colon is the shorthand of a variable reference, or an expression of maps and JNodes whose entries join the map.
+    private MapEntry EntryWithoutValue(int entryStart, Expression expression)
     {
         var span = Span(entryStart);
-        if (expression is not VariableReference variable)
-        {
-            throw Fail(span);
-        }
-
-        return new MapEntry(span, new StringLiteral(expression.Location, variable.Name.LocalName), expression);
+        return expression is VariableReference variable
+            ? new MapEntry(span, new StringLiteral(expression.Location, variable.Name.LocalName), expression)
+            : new MapEntry(span, expression, null);
     }
 
     // XPath 3.1 [SquareArrayConstructor]: [ member, ... ] with ExprSingle members.

@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Functions.Maps;
 
+using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -10,15 +11,17 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The executable form of a map constructor (XPath 3.1, 3.11.1.1): the key of each entry is atomized and must be one atomic value, the
-/// value is any sequence, and two entries with the same key (<see cref="MapKeys"/>) are XQDY0137.
+/// value is any sequence, and two entries with the same key (<see cref="MapKeys"/>) are XQDY0137. Under XPath 4.0 an entry without a
+/// value is an expression of maps and JNodes: each map adds its entries, a JNode with a key adds that key and its value, and the
+/// value of a JNode without a key (the root) is read as an entry again; any other item is XPTY0004.
 /// </summary>
 internal sealed class MapConstructorNode : ExecutableNode
 {
     private readonly ExecutableNode[] _keys;
-    private readonly ExecutableNode[] _values;
+    private readonly ExecutableNode?[] _values;
     private readonly SourceSpan[] _locations;
 
-    private MapConstructorNode(ExecutableNode[] keys, ExecutableNode[] values, SourceSpan[] locations)
+    private MapConstructorNode(ExecutableNode[] keys, ExecutableNode?[] values, SourceSpan[] locations)
     {
         _keys = keys;
         _values = values;
@@ -37,12 +40,12 @@ internal sealed class MapConstructorNode : ExecutableNode
 
         var count = node.Entries.Count;
         var keys = new ExecutableNode[count];
-        var values = new ExecutableNode[count];
+        var values = new ExecutableNode?[count];
         var locations = new SourceSpan[count];
         for (var i = 0; i < count; i++)
         {
             keys[i] = context.Lower(node.Entries[i].Key);
-            values[i] = context.Lower(node.Entries[i].Value);
+            values[i] = node.Entries[i].Value is { } value ? context.Lower(value) : null;
             locations[i] = node.Entries[i].Location;
         }
 
@@ -72,6 +75,12 @@ internal sealed class MapConstructorNode : ExecutableNode
         {
             var keyValue = _keys[i].Evaluate(context);
             var location = _locations[i];
+            if (_values[i] is not { } valueNode)
+            {
+                map = Merge(map, in keyValue, location, context);
+                continue;
+            }
+
             if (HasJNode(keyValue))
             {
                 // Decision 4 of #3011: a JNode is no map key.
@@ -84,14 +93,42 @@ internal sealed class MapConstructorNode : ExecutableNode
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
             }
 
-            if (map.TryGetEntry(key[0], out _))
-            {
-                throw XPathErrors.Exception(XPathErrorCodes.XQDY0137, location.Offset, location.Length);
-            }
-
-            map = map.Put(key[0], _values[i].Evaluate(context));
+            map = Add(map, key[0], valueNode.Evaluate(context), location);
         }
 
         return map.ToSequence();
+    }
+
+    private static XdmMap Add(XdmMap map, in XdmItem key, in XdmSequence value, SourceSpan location) =>
+        map.TryGetEntry(key, out _)
+            ? throw XPathErrors.Exception(XPathErrorCodes.XQDY0137, location.Offset, location.Length)
+            : map.Put(key, value);
+
+    private static XdmMap Merge(XdmMap map, in XdmSequence entries, SourceSpan location, XPathEvaluationContext context)
+    {
+        RuntimeHelpers.EnsureSufficientExecutionStack();
+        for (var i = 0; i < entries.Count; i++)
+        {
+            var item = entries[i];
+            if (item.TryGetJNode(out var jnode))
+            {
+                map = jnode.Key is { } jnodeKey
+                    ? Add(map, jnodeKey, jnode.Value, location)
+                    : Merge(map, jnode.Value, location, context);
+            }
+            else if (item.TryGetFunction(out var function) && function is XdmMap source)
+            {
+                foreach (var entry in source.Entries())
+                {
+                    map = Add(map, entry.Key, entry.Value, location);
+                }
+            }
+            else
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
+            }
+        }
+
+        return map;
     }
 }

@@ -36,12 +36,24 @@ public class XPath40BareMapConstructorTests
     }
 
     [Test]
+    [Arguments("{ 1 }", "MapConstructor(MapEntry(IntegerLiteral<Lexeme=1>))")]
+    [Arguments("{ 'a' }", "MapConstructor(MapEntry(StringLiteral<Value=a>))")]
+    [Arguments(
+        "{ $a + 1 }",
+        "MapConstructor(MapEntry(ArithmeticExpression<Operator=Add>(VariableReference(a) IntegerLiteral<Lexeme=1>)))"
+    )]
+    public async Task Parse_AnEntryThatIsNotAVariable_IsAnEntryWithoutAValue_InVersion40(
+        string text,
+        string expected
+    ) => await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
     [Arguments("{ 1 }")]
     [Arguments("{ 'a' }")]
     [Arguments("{ $a + 1 }")]
-    public async Task Parse_ShorthandOfANonVariable_FailsWithXPST0003(string text)
+    public async Task Parse_AnEntryThatIsNotAVariable_InVersion31_FailsWithXPST0003(string text)
     {
-        var diagnostic = Diagnose(text, XPathVersion.V40);
+        var diagnostic = Diagnose(text, XPathVersion.V31);
 
         await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0003);
     }
