@@ -143,15 +143,22 @@ internal readonly struct XmlToJsonWriter
         }
     }
 
-    // Only key, escaped, and escaped-key may appear without a namespace; escaped is for strings only. Returns whether escaped is true.
+    // Only key, escaped, and escaped-key may appear without a namespace, and none may appear in the namespace of the functions; an attribute in
+    // another namespace is ignored. The boolean escaped is checked on every element but takes effect on strings only. Returns whether it is true on a string.
     private bool CheckAttributes(XmlNode element, bool stringElement)
     {
         var escaped = false;
         for (var attribute = element.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
         {
             var name = attribute.Name;
-            if (_names.GetString(name.NamespaceUri).Length != 0)
+            var attributeNamespace = _names.GetString(name.NamespaceUri);
+            if (attributeNamespace.Length != 0)
             {
+                if (attributeNamespace == JsonXml.Namespace)
+                {
+                    throw Invalid();
+                }
+
                 continue;
             }
 
@@ -159,8 +166,8 @@ internal readonly struct XmlToJsonWriter
             {
                 case "key" or "escaped-key":
                     break;
-                case "escaped" when stringElement:
-                    escaped = Flag(attribute.StringValue);
+                case "escaped":
+                    escaped = Flag(attribute.StringValue) && stringElement;
                     break;
                 default:
                     throw Invalid();
@@ -413,7 +420,7 @@ internal readonly struct XmlToJsonWriter
         return start;
     }
 
-    // The normalized key of XPath 4.0: the key with its escape sequences resolved when it is marked as escaped.
+    // The normalized key: the key with its escape sequences resolved when it is marked as escaped.
     private static string NormalizedKey(string key, bool escaped)
     {
         if (!escaped || key.AsSpan().IndexOf('\\') < 0)
@@ -491,7 +498,7 @@ internal readonly struct XmlToJsonWriter
         foreach (var child in Members(element))
         {
             var (key, escapedKey) = KeyOf(child);
-            if (!keys.Add(_v40 ? NormalizedKey(key, escapedKey) : key))
+            if (!keys.Add(NormalizedKey(key, escapedKey)))
             {
                 throw Invalid();
             }

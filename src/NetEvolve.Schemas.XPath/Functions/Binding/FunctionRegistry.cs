@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XPath.Functions.Csv;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Functions.Html;
+using NetEvolve.Schemas.XPath.Functions.Json;
 using NetEvolve.Schemas.XPath.Functions.QNames;
 using NetEvolve.Schemas.XPath.Functions.SchemaValidation;
 using NetEvolve.Schemas.XPath.Functions.TypeAnnotations;
@@ -213,6 +214,7 @@ internal sealed class FunctionRegistry
                 context.StaticBase
             ),
             UnparsedTextLinesFunction lines => new UnparsedTextLinesFunction(lines.TakesOptions, context.StaticBase),
+            JsonToXmlFunction json => new JsonToXmlFunction(json.TakesOptions, json.IsVersion40, context.StaticBase),
             CsvDocFunction => new CsvDocFunction(context.StaticBase),
             HtmlDocFunction => new HtmlDocFunction(context.StaticBase),
             _ => candidate,
