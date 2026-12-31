@@ -72,6 +72,17 @@ internal static class UntypedAtomicCast
         return status == CastStatus.Ok ? result : throw XPathErrors.Exception(status.ToErrorCode());
     }
 
+    /// <summary>Tries to cast a lexical form to a target type by its handle, without raising the error of a failed cast.</summary>
+    /// <param name="lexical">The lexical form of the <c>xs:untypedAtomic</c> value.</param>
+    /// <param name="target">The handle of the target type, an atomic type that the casting table has a row for.</param>
+    /// <param name="result">The item when the cast succeeds.</param>
+    /// <param name="xsd11Floating">Whether <c>+INF</c> is a float and a double.</param>
+    /// <returns><see langword="true"/> when the lexical form is a value of the type.</returns>
+    internal static bool TryCast(string lexical, XdmTypeId target, out XdmItem result, bool xsd11Floating = false) =>
+        CastingCatalog
+            .Default.Table.With(false, xsd11Floating)
+            .TryCast(XdmItem.FromUntypedAtomic(lexical), target, out result) == CastStatus.Ok;
+
     /// <summary>Casts a lexical form to <c>xs:double</c> without a string or an item; the casting table gives the same value and error.</summary>
     /// <param name="lexical">The lexical form of the <c>xs:untypedAtomic</c> value.</param>
     /// <param name="xsd11Floating">Whether <c>+INF</c> is a double.</param>

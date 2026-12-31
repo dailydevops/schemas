@@ -22,8 +22,9 @@ namespace. The functions work on values in memory and do no I/O. Parameter names
 - A binary argument is an `xs:hexBinary` or an `xs:base64Binary` value; a binary result is always an `xs:base64Binary`.
 - The errors are those of the 4.0 specification in the namespace of the module: `bin:index-out-of-range`, `bin:negative-size`,
   `bin:non-numeric-character`, `bin:differing-length-arguments`, `bin:unknown-encoding`, `bin:conversion-error`, and `bin:integer-too-large`.
-  The version 1.0 codes `bin:octet-out-of-range` and `bin:unknown-significance-order` are gone: an octet outside 0 to 255 and a value of
-  `$order` that is not in the enumeration are `XPTY0004`.
+  The 4.0 draft drops the version 1.0 codes `bin:octet-out-of-range` and `bin:unknown-significance-order`, but the pinned QT4 suite still
+  expects them, so an integer outside 0 to 255 raises `bin:octet-out-of-range` and an `$order` string that is not in the enumeration raises
+  `bin:unknown-significance-order`. An argument of the wrong type is `XPTY0004`.
 - Offsets, sizes, counts, and indices are `xs:integer` values of any width and are compared as big integers before they are narrowed.
 
 ## Limits

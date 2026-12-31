@@ -113,16 +113,8 @@ app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3573	The QT4 XQuery 4.0 ru
 app-spec-examples/fo-test-fn-year-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-year-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-map-build-008	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
-array-filter/array-filter-404	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 array-for-each-pair/array-for-each-pair-420	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-array-sort-by/array-sort-by-106	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-bin-bin/bin-bin13	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-bin/bin-bin14	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-hex/bin-hex15	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-hex/bin-hex16	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-octal/bin-octal12	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
-bin-octal/bin-octal13	#3461	Raise the EXPath binary module errors for invalid octets and orders, and accept white space in bin:bin, bin:hex, and bin:octal.
 file-append-binary/EXPath-file-appendBinary2-002	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-append-text-lines/EXPath-file-appendTextLines3-011	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-append-text/EXPath-file-appendText2-003	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
@@ -209,8 +201,6 @@ file-write/EXPath-file-write3-001	#3549	Implement the EXPath file module functio
 file-write/EXPath-file-write3-002	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-write/EXPath-file-write3-003	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-write/EXPath-file-write3-010	#3549	Implement the EXPath file module functions that are registered but always denied.
-fn-all-different/all-different-033	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-all-equal/all-equal-032	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-analyze-string/analyzeString-030	#3502	The flag c (comments) of the regular expression functions is not supported.
 fn-analyze-string/analyzeString-031	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
 fn-analyze-string/analyzeString-032	#3577	The QT4 XQuery 4.0 run compares the white space of assert-xml results exactly.
@@ -383,20 +373,10 @@ fn-deep-equal/deep-equal-40-functions-013	#3472	Compare function items in fn:dee
 fn-deep-equal/deep-equal-40-functions-016	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-normalize-unicode-006	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-default-language/default-language-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-distinct-values/cbcl-distinct-values-002c	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-distinct-values/distinct-values-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-distinct-values/distinct-values-405	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-distinct-values/fn-distinct-values-1a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-distinct-values/fn-distinct-values-mixed-args-012a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-distinct-values/fn-distinct-values-mixed-args-013a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-drop-while/drop-while-014	#3536	The case exceeds an engine limit that is intentional.
-fn-duplicate-values/cbcl-duplicate-values-002c	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-fn-duplicate-values/duplicate-values-407	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-duplicate-values/fn-duplicate-values-1a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-duplicate-values/fn-duplicate-values-mixed-args-012	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-duplicate-values/fn-duplicate-values-mixed-args-013	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-element-to-map-plan/element-to-map-plan-700	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-element-to-map/element-to-map-101	#3557	Fn:element-to-map layout of mixed content and uniform plans for repeated children.
 fn-element-to-map/element-to-map-507	#3557	Fn:element-to-map layout of mixed content and uniform plans for repeated children.
@@ -545,7 +525,6 @@ fn-html-doc/html-doc-006	#3573	The QT4 XQuery 4.0 run does not serve the resourc
 fn-html-doc/html-doc-007	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-html-doc/html-doc-008	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-html-doc/html-doc-010	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-index-where/index-where-110	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-jkey/fn-jkey-006	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 fn-json-doc/fn-json-doc-bom-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-002	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
@@ -947,12 +926,6 @@ fn-normalize-space/fn-normalize-space-43	#3350	The declared signature, argument 
 fn-normalize-space/fn-normalize-space-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-unicode/fn-normalize-unicode-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-unicode/fn-normalize-unicode2args-5a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-number/fn-numberdec1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-number/fn-numberintg1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-number/fn-numberlng1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-number/fn-numbernint1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-number/fn-numbernni1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-number/fn-numberpint1args-2a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-op/fn-op-vc-006	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-parse-QName/parse-qname-101	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-parse-csv/parse-csv-002	#3576	The QT4 XQuery 4.0 run does not bind the result item as the context item of the assert expression.
@@ -3308,22 +3281,8 @@ op-QName-equal/K-QNameEQ-10a	#3466	Order xs:QName, Gregorian, and duration value
 op-QName-equal/K-QNameEQ-7a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-QName-equal/K-QNameEQ-8a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-QName-equal/K-QNameEQ-9a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-base64Binary-equal/base64BinaryEqual-40-01	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-02	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-03	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-04	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-05	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-equal/base64BinaryEqual-40-08	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-01	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-02	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-03	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-greater-than/base64BinaryEqual-gt-40-04	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-01	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-02	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-03	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-04	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-less-than/base64Binary-lt-40-05	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-concat/op-concat-24	#3543	Accept sequences of atomic items as operands of the || operator.
 op-concat/op-concat-25	#3543	Accept sequences of atomic items as operands of the || operator.
 op-concat/op-concat-26	#3543	Accept sequences of atomic items as operands of the || operator.
@@ -3382,7 +3341,6 @@ op-duration-equal/K-DurationEQ-57a	#3466	Order xs:QName, Gregorian, and duration
 op-duration-equal/K-DurationEQ-58a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-duration-equal/K-DurationEQ-59a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-duration-equal/K-DurationEQ-60a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-hexBinary-equal/K-HexBinaryEQ-9	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-multiply-dayTimeDuration/multiply-duration-403	#3475	Multiply and divide xs:duration values by a number.
 op-multiply-dayTimeDuration/multiply-duration-404	#3475	Multiply and divide xs:duration values by a number.
 op-multiply-dayTimeDuration/multiply-duration-405	#3475	Multiply and divide xs:duration values by a number.
@@ -3420,8 +3378,6 @@ prod-AxisStep.J/JAxes-042	#3573	The QT4 XQuery 4.0 run does not serve the resour
 prod-AxisStep.J/JAxes-217	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.preceding-or-self/preceding-or-self-23	#3589	Namespace nodes of a constructed or copied element give another result.
-prod-ButWithExpr/butWith-008	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
-prod-ButWithExpr/butWith-907	#3462	Apply the XPath 4.0 rules of the but with expression for typed values and duplicate keys.
 prod-CastExpr.composite/cast-array-001	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-array-003	#3469	Cast and castable as array, map, and record target types.
@@ -3618,12 +3574,6 @@ prod-FunctionDecl/function-decl-40-921	#3585	Default values, keyword arguments, 
 prod-FunctionDecl/function-decl-40-922	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-40-923	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-reserved-function-names-010a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-GeneralComp.eq/GenCompEq-28	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/GenCompEq-33	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/GenCompEq-34	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/general-comp-numeric-eq-001	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/general-comp-numeric-eq-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.eq/general-comp-numeric-eq-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.gt/general-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GeneralComp.gt/general-comp-QName-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GeneralComp.gt/general-comp-duration-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
@@ -3646,9 +3596,6 @@ prod-GeneralComp.gt/general-comp-gYMD-022	#3466	Order xs:QName, Gregorian, and d
 prod-GeneralComp.gt/general-comp-gYMD-023	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GeneralComp.gt/general-comp-gYMD-024	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GeneralComp.gt/general-comp-gYMD-025	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-numeric-gt-001	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.gt/general-comp-numeric-gt-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-GeneralComp.gt/general-comp-numeric-gt-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GroupByClause/group-022a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-GroupByClause/group-025	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-GroupByClause/group-026	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -3744,11 +3691,6 @@ prod-ValueComp/value-comp-gYMD-022	#3466	Order xs:QName, Gregorian, and duration
 prod-ValueComp/value-comp-gYMD-023	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-ValueComp/value-comp-gYMD-024	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-ValueComp/value-comp-gYMD-025	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-numeric-001	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-ValueComp/value-comp-numeric-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-ValueComp/value-comp-numeric-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-ValueComp/value-comp-numeric-004	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-ValueComp/value-comp-numeric-005	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-VarDecl/K-InternalVariablesWith-15c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17d	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.

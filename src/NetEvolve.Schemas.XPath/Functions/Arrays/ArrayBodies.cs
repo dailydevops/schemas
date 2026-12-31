@@ -440,8 +440,12 @@ internal static class ArrayBodies
     }
 
     // Orders two keys, which are sequences of atomic values: item by item, and a shorter key before a longer one that starts with it.
-    internal sealed class KeyComparer(XdmSequence[] keys, XPathEvaluationContext context, XPathCollation collation)
-        : IComparer<int>
+    internal sealed class KeyComparer(
+        XdmSequence[] keys,
+        XPathEvaluationContext context,
+        XPathCollation collation,
+        bool exactNumbers = false
+    ) : IComparer<int>
     {
         public int Compare(int x, int y)
         {
@@ -489,7 +493,12 @@ internal static class ArrayBodies
         }
 
         private bool Holds(ComparisonRelation relation, in XdmItem left, in XdmItem right) =>
-            XPathEngine.Comparison.TryGetContextual(relation, left.TypeId, right.TypeId, out var implementation)
+            (exactNumbers ? XPathEngine.ComparisonV40 : XPathEngine.Comparison).TryGetContextual(
+                relation,
+                left.TypeId,
+                right.TypeId,
+                out var implementation
+            )
                 ? implementation!(relation, left, right, context)
                 : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 

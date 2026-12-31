@@ -11,9 +11,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// right map replace those with the same key.
 /// </summary>
 /// <remarks>
-/// A left operand that is a record of a labeled record type gives a record of the same type: its fixed fields are left out, the
+/// The left operand must be a record of a labeled record type; it gives a record of the same type: its fixed fields are left out, the
 /// entries of the right map replace the others, and the result is coerced to the type, which checks the entries, supplies the fixed fields,
-/// and checks the integrity constraint. A plain map is not coerced to any type. An operand that is not exactly one map is XPTY0004.
+/// and checks the integrity constraint. A plain map has no label to coerce to, so it is XPTY0004, as is an operand that is not exactly one
+/// map. A JNode operand is replaced by its value, as the coercion rules do for an operand whose required type is a map.
 /// </remarks>
 internal sealed class ButWithNode : ExecutableNode
 {
@@ -41,17 +42,14 @@ internal sealed class ButWithNode : ExecutableNode
 
         var target = ReadMap(_left.Evaluate(context));
         var source = ReadMap(_right.Evaluate(context));
-        var label = target.Label;
+        var label = target.Label ?? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 
         // The fixed fields of a record are not carried over: the coercion to its label supplies them again.
-        if (label is not null)
+        foreach (var field in label.Fields)
         {
-            foreach (var field in label.Fields)
+            if (field.IsFixed)
             {
-                if (field.IsFixed)
-                {
-                    target = target.Remove(XdmItem.FromString(field.Name));
-                }
+                target = target.Remove(XdmItem.FromString(field.Name));
             }
         }
 
@@ -60,11 +58,12 @@ internal sealed class ButWithNode : ExecutableNode
             target = target.Put(entry.Key, entry.Value);
         }
 
-        return (
-            label is null ? target : label.Coerce(target, context.Annotations, context.Limits, context)
-        ).ToSequence();
+        return label.Coerce(target, context.Annotations, context.Limits, context).ToSequence();
     }
 
+    // A JNode is no map: the coercion rules replace it by its value, one level only.
     private static XdmMap ReadMap(in XdmSequence value) =>
-        XdmMap.TryRead(value, out var map) ? map! : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        XdmMap.TryRead(value.Count == 1 && value[0].TryGetJNode(out var jnode) ? jnode.Value : value, out var map)
+            ? map!
+            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 }
