@@ -338,7 +338,8 @@ internal sealed class Qt3Engine : IQt3Engine
     // The pool of the context keeps the first tree of a URI, so fn:doc gets the one read here with the DTD processed.
     private static void PoolWithDtd(Qt3Environment environment, XPathEvaluationContext context)
     {
-        var options = XmlReaderOptions.Default.WithDtdProcessing(true);
+        // Some QT3 and QT4 sources are XML 1.1; the option applies only to a document that declares that version.
+        var options = XmlReaderOptions.Default.WithDtdProcessing(true).WithXml11Processing(true);
         foreach (var source in environment.Sources)
         {
             _ = ResourceUris.Resolve(source.DocumentUri, environment.StaticBaseUri, out var absolute);
@@ -454,7 +455,7 @@ internal sealed class Qt3Engine : IQt3Engine
     private static XmlDocumentTree LoadBytes(byte[] bytes, Qt3Source source)
     {
         var baseUri = Uri.TryCreate(source.DocumentUri, UriKind.Absolute, out var uri) ? uri : null;
-        var options = XmlReaderOptions.Default.WithDtdProcessing(true);
+        var options = XmlReaderOptions.Default.WithDtdProcessing(true).WithXml11Processing(true);
         try
         {
             return XmlDocumentLoader.LoadFromMemory(bytes, options.WithXmlId(true), baseUri);

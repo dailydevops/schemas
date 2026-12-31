@@ -159,9 +159,20 @@ internal ref partial struct ExpressionParser
         return new AxisStep(Span(start), axis, test, predicates);
     }
 
-    // The default axis is child, except for an attribute test, which selects attributes.
-    private static Axis DefaultAxis(NodeTest test) =>
-        test is AttributeTest or SchemaAttributeTest ? Axis.Attribute : Axis.Child;
+    // The default axis is child, except for an attribute test, which selects attributes, and for namespace-node(), which
+    // selects from the namespace axis (XPath 3.0, section 3.3.5); a host without that axis reports XQST0134.
+    private readonly Axis DefaultAxis(NodeTest test) =>
+        test switch
+        {
+            AttributeTest or SchemaAttributeTest => Axis.Attribute,
+            NamespaceNodeTest when _extension is IRejectsNamespaceAxis => throw XPathErrors.Exception(
+                XPathErrorCodes.XQST0134,
+                test.Location.Offset,
+                test.Location.Length
+            ),
+            NamespaceNodeTest => Axis.Namespace,
+            _ => Axis.Child,
+        };
 
     // [25] ForwardAxis and [29] ReverseAxis: the axis name and "::".
     private Axis ParseAxisName()

@@ -683,10 +683,6 @@ fn-html-doc/html-doc-006	#3507	Serve the test resources of the QT4 selection to 
 fn-html-doc/html-doc-007	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-html-doc/html-doc-008	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-html-doc/html-doc-010	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-in-scope-prefixes/fn-in-scope-prefixes-27	#3516	Load XML 1.1 source documents in the QT4 runner.
-fn-in-scope-prefixes/fn-in-scope-prefixes-28	#3516	Load XML 1.1 source documents in the QT4 runner.
-fn-in-scope-prefixes/fn-in-scope-prefixes-29	#3516	Load XML 1.1 source documents in the QT4 runner.
-fn-in-scope-prefixes/fn-in-scope-prefixes-30	#3516	Load XML 1.1 source documents in the QT4 runner.
 fn-index-where/index-where-110	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-innermost/fn-innermost-008	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-innermost/fn-innermost-010	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
@@ -1125,15 +1121,13 @@ fn-serialize/serialize-xml-025b	#3455	fn:serialize does not check the serializat
 fn-serialize/serialize-xml-029b	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-030b	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-031b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-035b	#3516	Load XML 1.1 source documents in the QT4 runner.
-fn-serialize/serialize-xml-036b	#3516	Load XML 1.1 source documents in the QT4 runner.
+fn-serialize/serialize-xml-035b	#3600	fn:serialize does not apply the undeclare-prefixes parameter.
 fn-serialize/serialize-xml-106a	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-107-40	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-120b-40	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-126	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-131a	#3516	Load XML 1.1 source documents in the QT4 runner.
-fn-serialize/serialize-xml-135	#3516	Load XML 1.1 source documents in the QT4 runner.
-fn-serialize/serialize-xml-136	#3516	Load XML 1.1 source documents in the QT4 runner.
+fn-serialize/serialize-xml-131a	#3455	fn:serialize does not check the serialization parameters as required.
+fn-serialize/serialize-xml-135	#3600	fn:serialize does not apply the undeclare-prefixes parameter.
 fn-serialize/serialize-xml-140c	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-142b	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-143	#3455	fn:serialize does not check the serialization parameters as required.

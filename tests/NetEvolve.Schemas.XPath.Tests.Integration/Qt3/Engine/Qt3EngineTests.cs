@@ -77,6 +77,32 @@ public class Qt3EngineTests
     }
 
     [Test]
+    public async Task Evaluate_Xml11Source_UndeclaresThePrefix(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var directory = new TempDirectory();
+        var root = WriteSuite(
+            directory,
+            (
+                "set",
+                "<environment name=\"x\"><source role=\".\" file=\"x.xml\"/></environment>"
+                    + CaseXml("count(in-scope-prefixes(/*/*)[. = 'p'])", environment: "<environment ref=\"x\"/>")
+            )
+        );
+        await File.WriteAllTextAsync(
+            Path.Combine(directory.Path, "x.xml"),
+            "<?xml version=\"1.1\"?><r xmlns:p=\"urn:p\"><c xmlns:p=\"\"/></r>",
+            cancellationToken
+        );
+
+        var result = new Qt3Engine(root).Evaluate(Qt3CatalogReader.Read(root)[0].Cases[0]);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value).Because(result.Reason);
+        await Assert.That(Text(result.Items[0])).IsEqualTo("0");
+    }
+
+    [Test]
     public async Task Evaluate_SchemaEnvironmentWithStrictSource_ContextItemIsTyped()
     {
         var result = EvaluateWithSchema("<r xmlns=\"urn:s\">5</r>", "data(/s:r) instance of xs:int");

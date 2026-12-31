@@ -251,6 +251,7 @@ internal static class XQueryErrorCatalog
             "XQST0118",
             "In a direct element constructor, the name used in the end tag must exactly match the name used in the corresponding start tag."
         ),
+        new("XQST0134", "A step selects namespace nodes, and XQuery has no namespace axis (XQuery 3.0)."),
         new(
             "XQTY0024",
             "The content sequence in an element constructor contains an attribute node following a node that is not an attribute node."

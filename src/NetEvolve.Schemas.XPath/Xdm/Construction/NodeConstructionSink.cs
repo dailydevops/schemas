@@ -620,7 +620,8 @@ internal sealed class NodeConstructionSink : IDisposable
         for (var i = 0; i < _explicit.Count; i++)
         {
             var (prefix, uri) = _explicit[i];
-            if (!_declared.Exists(d => d.Prefix == prefix) && (Lookup(prefix) != uri || !frame.Inherit))
+            // The prefix xml is bound everywhere and is never declared.
+            if (!IsXml(uri) && !_declared.Exists(d => d.Prefix == prefix) && (Lookup(prefix) != uri || !frame.Inherit))
             {
                 Declare(prefix, uri);
             }

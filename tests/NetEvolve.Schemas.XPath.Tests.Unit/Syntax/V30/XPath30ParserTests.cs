@@ -68,7 +68,7 @@ public class XPath30ParserTests
         "$x instance of namespace-node()",
         $"InstanceOfExpression(VariableReference(x) {Ex}(KindItemType(NamespaceNodeTest)))"
     )]
-    [Arguments("namespace-node()", "AxisStep<Axis=Child>(NamespaceNodeTest)")]
+    [Arguments("namespace-node()", "AxisStep<Axis=Namespace>(NamespaceNodeTest)")]
     public async Task Parse_Version30Construct_BuildsTheExpectedTree(string text, string expected) =>
         await Assert.That(Tree(text)).IsEqualTo(expected);
 

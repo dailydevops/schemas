@@ -780,7 +780,6 @@ misc-UCACollation/UCA-collation-022a	#2584	A Unicode Collation Algorithm collati
 misc-UCACollation/UCA-collation-023	#2584	A Unicode Collation Algorithm collation option is not implemented.
 misc-UCACollation/UCA-reorder-codes-002	#2584	A Unicode Collation Algorithm collation option is not implemented.
 misc-UCACollation/UCA-reorder-codes-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
-prod-AxisStep/Axes112	#3528	A step to namespace nodes does not raise XQST0134.
 prod-CompAttrConstructor/Constr-compattr-compname-20	#3467	A Q{uri}local string is rejected as a computed name.
 prod-CompAttrConstructor/Constr-compattr-compname-21	#3467	A Q{uri}local string is rejected as a computed name.
 prod-CompAttrConstructor/Constr-compattr-compname-22	#3467	A Q{uri}local string is rejected as a computed name.
@@ -805,7 +804,6 @@ prod-CompElemConstructor/Constr-compelem-name-20	#3467	A Q{uri}local string is r
 prod-CompElemConstructor/Constr-compelem-name-21	#3467	A Q{uri}local string is rejected as a computed name.
 prod-CompElemConstructor/Constr-compelem-name-22	#3467	A Q{uri}local string is rejected as a computed name.
 prod-CompElemConstructor/Constr-compelem-name-23	#3467	A Q{uri}local string is rejected as a computed name.
-prod-CompNamespaceConstructor/nscons-004	#3529	A namespace constructor for the prefix xml breaks serialization.
 prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
