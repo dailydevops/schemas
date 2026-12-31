@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Functions.Nodes;
 
+using System;
 using System.Globalization;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -39,6 +40,10 @@ internal class GenerateIdFunction : NodeFunction
             "d",
             node.Tree!.TreeId.ToString(CultureInfo.InvariantCulture),
             "n",
-            node.Node.Index.ToString(CultureInfo.InvariantCulture)
+            node.Node.Index.ToString(CultureInfo.InvariantCulture),
+            // A namespace node of an element that shares the row, and the implicit xml node, differ from the nodes of the other elements.
+            node.OwnerPart == 0
+                ? string.Empty
+                : (node.OwnerPart < 0 ? "x" : "o") + Math.Abs(node.OwnerPart).ToString(CultureInfo.InvariantCulture)
         );
 }

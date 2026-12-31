@@ -3,10 +3,6 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Axes;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>Per-axis facts of the eighteen axes.</summary>
-/// <remarks>
-/// Limitation: the document model derives the namespace nodes of an element from its declarations, so the implicit
-/// <c>xml</c> namespace node is not delivered by the namespace axis (#54).
-/// </remarks>
 internal static class XPathAxes
 {
     private const XPathAxisProperties Forward = XPathAxisProperties.InDocumentOrder | XPathAxisProperties.DuplicateFree;

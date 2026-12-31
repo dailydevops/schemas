@@ -3095,8 +3095,6 @@ misc-JsonTestSuite/y_structure_true_in_array	#3454	fn:json-doc ignores the stati
 misc-JsonTestSuite/y_structure_whitespace_array	#3454	fn:json-doc ignores the static base URI.
 misc-Namespaces/namespaces-022	#3495	Support the ##any default element namespace.
 misc-Namespaces/namespaces-023	#3495	Support the ##any default element namespace.
-misc-Namespaces/namespaces-035	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-misc-Namespaces/namespaces-037	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 misc-Namespaces/namespaces-067	#3589	Namespace nodes of a constructed or copied element give another result.
 misc-Namespaces/namespaces-111	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 misc-Namespaces/namespaces-114	#3589	Namespace nodes of a constructed or copied element give another result.

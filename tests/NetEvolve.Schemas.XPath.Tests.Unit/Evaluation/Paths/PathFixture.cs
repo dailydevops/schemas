@@ -160,7 +160,11 @@ internal static class PathFixture
 
     private static Dictionary<string, XPathNode> BuildKeys()
     {
-        var keys = new Dictionary<string, XPathNode>(AxisFixture.Nodes, StringComparer.Ordinal);
+        var keys = new Dictionary<string, XPathNode>(AxisFixture.Nodes, StringComparer.Ordinal)
+        {
+            // The implicit xml namespace node of the document element, which XPath 4.0 delivers after the node of p.
+            ["nsxml"] = XPathNode.ImplicitXmlOf(AxisFixture.Nodes["a"].Node),
+        };
         var tree = BuildNested();
         var doc = new XPathNode(tree.Document);
         var r = doc.FirstChild();

@@ -286,6 +286,13 @@ internal sealed class XQueryConstructionSink : IDisposable
     {
         if (item.TryGetNode(out var node))
         {
+            if (node.IsImplicitXml)
+            {
+                // Every element has the xml binding already, so the node adds nothing; it is namespace content all the same.
+                CheckNamespaceNodeContext();
+                return;
+            }
+
             CopyNode(node.Node);
             return;
         }
@@ -583,7 +590,7 @@ internal sealed class XQueryConstructionSink : IDisposable
         _attributes.Add((name, value.ToString(), copied));
     }
 
-    private void AddNamespaceNode(XmlNode node)
+    private void CheckNamespaceNodeContext()
     {
         if (_frames.Count == 0 || _frames[_frames.Count - 1].IsDocument)
         {
@@ -597,6 +604,11 @@ internal sealed class XQueryConstructionSink : IDisposable
                 "A namespace node cannot follow other content of an element."
             );
         }
+    }
+
+    private void AddNamespaceNode(XmlNode node)
+    {
+        CheckNamespaceNodeContext();
 
         var names = node.Tree!.Names;
         var prefix = MapSymbol(names, node.Name.Local);

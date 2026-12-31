@@ -229,7 +229,7 @@ internal sealed class XPointerExpression
 
         foreach (var item in result.Value)
         {
-            if (!item.TryGetNode(out var node) || node.Node.Kind is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
+            if (!item.TryGetNode(out var node) || node.Kind is XdmNodeKind.Attribute or XdmNodeKind.Namespace)
             {
                 selected.Clear();
                 return false;

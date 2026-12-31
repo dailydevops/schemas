@@ -85,7 +85,7 @@ internal static class AdaptiveSerialization
                 _ = output.Append('"');
                 break;
             case XdmNodeKind.Namespace:
-                var prefix = node.Tree!.Names.GetString(node.Name().Local);
+                var prefix = node.NamespacePrefix();
                 _ = output.Append(prefix.Length == 0 ? "xmlns" : "xmlns:" + prefix).Append("=\"");
                 AppendAttributeValue(node.StringValue(), output);
                 _ = output.Append('"');

@@ -1,8 +1,2 @@
 fn-outermost/fn-outermost-008
 fn-outermost/fn-outermost-010
-fn-outermost/fn-outermost-017
-fn-outermost/fn-outermost-018
-fn-outermost/fn-outermost-019
-fn-outermost/fn-outermost-020
-fn-outermost/fn-outermost-021
-fn-outermost/fn-outermost-022

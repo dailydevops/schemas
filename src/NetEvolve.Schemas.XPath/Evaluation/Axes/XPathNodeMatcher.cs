@@ -16,6 +16,8 @@ internal readonly struct XPathNodeMatcher
     private readonly bool _anyNamespace;
     private readonly bool _requireDocumentElement;
     private readonly bool _neverMatches;
+    private readonly bool _implicitXml;
+    private readonly bool _localIsXml;
 
     internal XPathNodeMatcher(
         XPathNodeTestKind kind,
@@ -24,9 +26,13 @@ internal readonly struct XPathNodeMatcher
         bool anyLocal,
         bool anyNamespace,
         bool requireDocumentElement,
-        bool neverMatches
+        bool neverMatches,
+        bool implicitXml = false,
+        bool localIsXml = false
     )
     {
+        _implicitXml = implicitXml;
+        _localIsXml = localIsXml;
         _kind = kind;
         _local = local;
         _namespace = namespaceUri;
@@ -48,11 +54,30 @@ internal readonly struct XPathNodeMatcher
             && !_anyLocal;
     }
 
+    /// <summary>Gets a value indicating whether the namespace axis delivers the implicit <c>xml</c> namespace node of an element (XPath 4.0).</summary>
+    public bool IncludesImplicitXml => _implicitXml;
+
+    /// <summary>Determines whether the implicit <c>xml</c> namespace node passes the test, whichever axis the node was reached from.</summary>
+    /// <returns><see langword="true"/> for <c>node()</c>, <c>namespace-node()</c>, <c>*</c>, and the name <c>xml</c>.</returns>
+    /// <remarks>The node has no row and its name need not be in the name table of the tree, so it is decided on the text of the name.</remarks>
+    public bool MatchesImplicitXml() =>
+        _kind switch
+        {
+            XPathNodeTestKind.AnyNode => true,
+            XPathNodeTestKind.Namespace => (_anyLocal || _localIsXml) && (_anyNamespace || _namespace.IsEmpty),
+            _ => false,
+        };
+
     /// <summary>Determines whether a node passes the test.</summary>
     /// <param name="node">The node, from the tree the matcher is bound to.</param>
     /// <returns><see langword="true"/> when the node matches.</returns>
     public bool Matches(in XPathNode node)
     {
+        if (node.IsImplicitXml)
+        {
+            return MatchesImplicitXml();
+        }
+
         if (_neverMatches)
         {
             return false;

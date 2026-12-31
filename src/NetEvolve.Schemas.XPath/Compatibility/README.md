@@ -17,7 +17,7 @@ compiled and create the nodes of this folder instead of the nodes of the mode wi
 ## Limitations
 
 - **The namespace axis** is supported in every mode, as XPath 1.0 and 3.2.1.1 in compatibility mode require (DEF-42, #54). The document model
-  derives namespace nodes from declarations, so the implicit `xml` namespace node is not delivered.
+  derives namespace nodes from declarations, so the implicit `xml` namespace node is not delivered before XPath 4.0; under XPath 4.0 the axis delivers it, and the namespace nodes of two elements are distinct nodes.
 - **The incompatibilities of Appendix I.1 remain**, because the mode follows XPath 2.0: a number with a leading `+`, in exponential
   notation, or written `INF` is a number, and `Infinity` is NaN; a number is converted to a string by the XPath 2.0 rules (`INF`, and scientific
   notation outside 1E-6 to 1E+6); a boolean compared with a number by `<` or `>` is not compared as two numbers
