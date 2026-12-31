@@ -1,5 +1,3 @@
-fn-matches/K2-MatchesFunc-16
-fn-matches/K2-MatchesFunc-16b
 fn-matches/matches-40-002
 fn-matches/matches-40-003
 fn-matches/matches-40-004
@@ -10,4 +8,3 @@ fn-matches/matches-40-024
 fn-matches/matches-40-025
 fn-matches/matches-40-026
 fn-matches/matches-40-027
-fn-matches/matches-40-914
