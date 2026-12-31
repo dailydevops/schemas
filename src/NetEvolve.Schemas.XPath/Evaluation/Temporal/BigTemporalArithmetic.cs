@@ -38,16 +38,18 @@ internal static class BigTemporalArithmetic
         }
         catch (XPathException exception) when (exception.Diagnostic.QName.LocalName is "FODT0001" or "FODT0002")
         {
-            return Apply(@operator, in left, in right, context.ImplicitTimezoneMinutes);
+            return Apply(@operator, in left, in right, context.ImplicitTimezoneMinutes, YearNumbering.Xsd11);
         }
     }
 
     /// <summary>Applies an operator to operands of types that have an entry for it.</summary>
+    /// <remarks><paramref name="xsd11"/> says whether the years are numbered by XML Schema 1.1, which XPath 4.0 follows.</remarks>
     public static XdmItem Apply(
         ArithmeticOperator @operator,
         in XdmItem left,
         in XdmItem right,
-        int implicitTimezoneMinutes = 0
+        int implicitTimezoneMinutes,
+        bool xsd11
     )
     {
         try
@@ -56,13 +58,13 @@ internal static class BigTemporalArithmetic
             if (IsMoment(in left))
             {
                 return IsMoment(in right)
-                    ? Difference(in left, in right, implicitTimezoneMinutes)
-                    : Move(in left, in right, subtract);
+                    ? Difference(in left, in right, implicitTimezoneMinutes, xsd11)
+                    : Move(in left, in right, subtract, xsd11);
             }
 
             if (IsMoment(in right))
             {
-                return Move(in right, in left, false);
+                return Move(in right, in left, false, xsd11);
             }
 
             if (!left.TryGetBigDuration(out var a))
@@ -105,15 +107,17 @@ internal static class BigTemporalArithmetic
     private static bool IsMoment(in XdmItem item) =>
         item.Kind is XdmItemKind.DateTime or XdmItemKind.Date or XdmItemKind.Time;
 
-    private static XdmItem Difference(in XdmItem left, in XdmItem right, int timezone)
+    private static XdmItem Difference(in XdmItem left, in XdmItem right, int timezone, bool xsd11)
     {
         _ = left.TryGetBigTemporal(out var a);
         _ = right.TryGetBigTemporal(out var b);
-        return DayTime(TemporalValues.Instant(in a, timezone).Subtract(TemporalValues.Instant(in b, timezone)));
+        return DayTime(
+            TemporalValues.Instant(in a, timezone, xsd11).Subtract(TemporalValues.Instant(in b, timezone, xsd11))
+        );
     }
 
     // As TemporalValues.AddDuration: months first with the day pinned, then the seconds; a date starts at its first moment.
-    private static XdmItem Move(in XdmItem moment, in XdmItem duration, bool subtract)
+    private static XdmItem Move(in XdmItem moment, in XdmItem duration, bool subtract, bool xsd11)
     {
         _ = moment.TryGetBigTemporal(out var value);
         _ = duration.TryGetBigDuration(out var span);
@@ -130,7 +134,7 @@ internal static class BigTemporalArithmetic
         var source = value.Reduced;
         var year =
             isTime ? 1972
-            : value.Year.Sign < 0 ? value.Year + 1
+            : value.Year.Sign < 0 && !xsd11 ? value.Year + 1
             : value.Year;
         var start = XsdBigDateTime.Normalize(
             XsdDateTime.Create(
@@ -161,7 +165,7 @@ internal static class BigTemporalArithmetic
                     moved.TimezoneOffsetMinutes
                 ),
                 isTime ? BigInteger.Zero
-                    : result.Sign <= 0 ? result - 1
+                    : result.Sign <= 0 && !xsd11 ? result - 1
                     : result
             )
         );

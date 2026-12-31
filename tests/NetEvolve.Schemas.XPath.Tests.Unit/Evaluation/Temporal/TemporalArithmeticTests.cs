@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Temporal;
 
+using NetEvolve.Schemas.XPath.Context;
 using static TemporalFixture;
 
 public class TemporalArithmeticTests

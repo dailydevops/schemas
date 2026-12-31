@@ -104,15 +104,16 @@ internal static class DateTimeValues
     /// <summary>Moves a value to another timezone: a value without one gains it, a value with one keeps its instant, and no timezone removes it.</summary>
     /// <param name="value">The <c>xs:dateTime</c>, <c>xs:date</c>, or <c>xs:time</c> value.</param>
     /// <param name="timezone">The offset in minutes, <see langword="null"/> for no timezone.</param>
+    /// <param name="xsd11">Whether the years are numbered by XML Schema 1.1, which XPath 4.0 follows: a year 0 exists and -1 precedes it.</param>
     /// <returns>The adjusted value of the same type.</returns>
-    internal static XsdDateTime Adjust(in XsdDateTime value, int? timezone)
+    internal static XsdDateTime Adjust(in XsdDateTime value, int? timezone, bool xsd11)
     {
         if (value.TimezoneOffsetMinutes is not { } current || timezone is not { } target)
         {
             return WithTimezone(in value, timezone);
         }
 
-        return current == target ? value : WithTimezone(Shift(in value, target - current), target);
+        return current == target ? value : WithTimezone(Shift(in value, target - current, xsd11), target);
     }
 
     /// <summary>Creates the value of the current date and time of the dynamic context.</summary>
@@ -175,7 +176,7 @@ internal static class DateTimeValues
 
     // Moves the local value by a number of minutes; the timezone of the result is not meant to be read. A date is moved as its
     // first moment and keeps the day it falls on; a time wraps around the day.
-    private static XsdDateTime Shift(in XsdDateTime value, int minutes)
+    private static XsdDateTime Shift(in XsdDateTime value, int minutes, bool xsd11)
     {
         var shift = new XsdDuration(0, new XsdDecimal(minutes * (long)SecondsPerMinute, 0));
         switch (value.Kind)
@@ -183,7 +184,7 @@ internal static class DateTimeValues
             case XsdDateTimeKind.Date:
                 var start = XsdDateTime.Create(
                     XsdDateTimeKind.DateTime,
-                    TemporalRange.ToTimelineYear(value.Year),
+                    TemporalRange.ToTimelineYear(value.Year, xsd11),
                     value.Month,
                     value.Day,
                     0,
@@ -194,7 +195,7 @@ internal static class DateTimeValues
                 var day = DateTimeTimeline.Add(in shift, in start);
                 return XsdDateTime.Create(
                     XsdDateTimeKind.Date,
-                    TemporalRange.FromTimelineYear(day.Year),
+                    TemporalRange.FromTimelineYear(day.Year, xsd11),
                     day.Month,
                     day.Day,
                     0,
@@ -218,7 +219,7 @@ internal static class DateTimeValues
             default:
                 var local = XsdDateTime.Create(
                     value.Kind,
-                    TemporalRange.ToTimelineYear(value.Year),
+                    TemporalRange.ToTimelineYear(value.Year, xsd11),
                     value.Month,
                     value.Day,
                     value.Hour,
@@ -229,7 +230,7 @@ internal static class DateTimeValues
                 var moved = DateTimeTimeline.Add(in shift, in local);
                 return XsdDateTime.Create(
                     value.Kind,
-                    TemporalRange.FromTimelineYear(moved.Year),
+                    TemporalRange.FromTimelineYear(moved.Year, xsd11),
                     moved.Month,
                     moved.Day,
                     moved.Hour,

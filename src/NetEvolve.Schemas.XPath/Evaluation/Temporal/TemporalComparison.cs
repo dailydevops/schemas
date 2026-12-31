@@ -49,7 +49,7 @@ internal static class TemporalComparison
 
         if (left.IsBeyondCap || right.IsBeyondCap)
         {
-            return CompareBigMoments(relation, in left, in right, context.ImplicitTimezoneMinutes);
+            return CompareBigMoments(relation, in left, in right, context.ImplicitTimezoneMinutes, YearNumbering.Xsd11);
         }
 
         if (!left.TryGetTemporal(out var a) || !right.TryGetTemporal(out var b))
@@ -58,9 +58,10 @@ internal static class TemporalComparison
         }
 
         var timezone = context.ImplicitTimezoneMinutes;
+        var xsd11 = YearNumbering.Xsd11;
         return ComparisonRelations.Holds(
             relation,
-            TemporalValues.Instant(in a, timezone).CompareTo(TemporalValues.Instant(in b, timezone))
+            TemporalValues.Instant(in a, timezone, xsd11).CompareTo(TemporalValues.Instant(in b, timezone, xsd11))
         );
     }
 
@@ -105,7 +106,13 @@ internal static class TemporalComparison
         return ComparisonRelations.Holds(relation, order);
     }
 
-    private static bool CompareBigMoments(ComparisonRelation relation, in XdmItem left, in XdmItem right, int timezone)
+    private static bool CompareBigMoments(
+        ComparisonRelation relation,
+        in XdmItem left,
+        in XdmItem right,
+        int timezone,
+        bool xsd11
+    )
     {
         if (!left.TryGetBigTemporal(out var a) || !right.TryGetBigTemporal(out var b))
         {
@@ -114,7 +121,7 @@ internal static class TemporalComparison
 
         return ComparisonRelations.Holds(
             relation,
-            TemporalValues.Instant(in a, timezone).CompareTo(TemporalValues.Instant(in b, timezone))
+            TemporalValues.Instant(in a, timezone, xsd11).CompareTo(TemporalValues.Instant(in b, timezone, xsd11))
         );
     }
 }

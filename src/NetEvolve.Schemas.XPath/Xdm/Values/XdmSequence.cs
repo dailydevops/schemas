@@ -3,7 +3,9 @@ namespace NetEvolve.Schemas.XPath.Xdm.Values;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 
 /// <summary>A flat sequence of items: never nested, and a singleton equals its item.</summary>
 /// <remarks>
@@ -206,7 +208,11 @@ public readonly struct XdmSequence : IEquatable<XdmSequence>
     {
         ArgumentNullException.ThrowIfNull(source);
 
-        return new(new XdmLazyItems(source));
+        // The items are computed on the read, which may come after the expression has returned; a sequence made while the years are numbered by
+        // XML Schema 1.1 (XPath 4.0) reads with that numbering (#3566). Nothing is wrapped for XPath 3.1 and lower, nor for a range of integers.
+        return new(
+            new XdmLazyItems(YearNumbering.Xsd11 && source is not RangeItems ? new YearNumberedItems(source) : source)
+        );
     }
 
     /// <summary>Concatenates two sequences into one flat sequence; lazy operands are read.</summary>

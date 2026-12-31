@@ -2,6 +2,8 @@ namespace NetEvolve.Schemas.XPath.Xdm.Maps;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -34,21 +36,26 @@ internal sealed class HamtMap
     private readonly int _seed;
     private readonly int _next;
 
-    private HamtMap(Node? root, int count, int seed, int next)
+    // The year numbering of the keys (#3566): a map takes the numbering of the expression that puts its first entry and keeps it, so a lookup
+    // and a hash agree with the keys that are stored whichever expression reads the map later. It matters for the date and time keys with a timezone only.
+    private readonly bool _xsd11;
+
+    private HamtMap(Node? root, int count, int seed, int next, bool xsd11)
     {
         _root = root;
         Count = count;
         _seed = seed;
         _next = next;
+        _xsd11 = xsd11;
     }
 
     /// <summary>Gets the map without entries; its hash seed is chosen once per process.</summary>
-    public static HamtMap Empty { get; } = new(null, 0, Guid.NewGuid().GetHashCode(), 0);
+    public static HamtMap Empty { get; } = new(null, 0, Guid.NewGuid().GetHashCode(), 0, false);
 
     /// <summary>Gets the map without entries and with a given hash seed; a seam for tests that show the order does not follow the hash.</summary>
     /// <param name="seed">The seed that is mixed into every key hash.</param>
     /// <returns>The empty map.</returns>
-    internal static HamtMap EmptyWithSeed(int seed) => new(null, 0, seed, 0);
+    internal static HamtMap EmptyWithSeed(int seed) => new(null, 0, seed, 0, false);
 
     /// <summary>Gets the number that the next new entry takes; a seam for tests of the overflow.</summary>
     internal int NextSequence => _next;
@@ -56,12 +63,12 @@ internal sealed class HamtMap
     /// <summary>Returns the map with the next sequence number set; a seam that tests use to reach the overflow of the counter.</summary>
     /// <param name="next">The number, greater than every sequence number of the map.</param>
     /// <returns>The new map.</returns>
-    internal HamtMap WithNextSequence(int next) => new(_root, Count, _seed, next);
+    internal HamtMap WithNextSequence(int next) => new(_root, Count, _seed, next, _xsd11);
 
     // The mix is a bijection of the key hash for one seed, so keys with the same hash keep sharing it; it does not allocate.
-    private int Seeded(in XdmItem key)
+    private int Seeded(in XdmItem key, bool xsd11)
     {
-        var mixed = unchecked((uint)(MapKeys.Hash(in key) ^ _seed) * 0x9E3779B1u);
+        var mixed = unchecked((uint)(MapKeys.Hash(in key, xsd11) ^ _seed) * 0x9E3779B1u);
         return unchecked((int)(mixed ^ (mixed >> 15)));
     }
 
@@ -81,20 +88,20 @@ internal sealed class HamtMap
             return false;
         }
 
-        var hash = Seeded(in key);
+        var hash = Seeded(in key, _xsd11);
         var shift = 0;
         while (true)
         {
             if (node.IsCollision)
             {
-                return TryFind(node.Entries, hash, in key, out entry);
+                return TryFind(node.Entries, hash, in key, _xsd11, out entry);
             }
 
             var bit = Bit(hash, shift);
             if ((node.DataMap & bit) != 0)
             {
                 entry = node.Entries[Index(node.DataMap, bit)];
-                return entry.Hash == hash && MapKeys.SameKey(in entry.Key, in key);
+                return entry.Hash == hash && MapKeys.SameKey(in entry.Key, in key, _xsd11);
             }
 
             if ((node.NodeMap & bit) == 0)
@@ -123,21 +130,24 @@ internal sealed class HamtMap
     /// <param name="key">The key.</param>
     /// <param name="value">The value.</param>
     /// <returns>The new map; this map is unchanged.</returns>
-    public HamtMap Put(in XdmItem key, in XdmSequence value)
+    public HamtMap Put(in XdmItem key, in XdmSequence value) =>
+        PutNumbered(in key, in value, _root is null ? YearNumbering.Xsd11 : _xsd11);
+
+    private HamtMap PutNumbered(in XdmItem key, in XdmSequence value, bool xsd11)
     {
         if (_next == int.MaxValue)
         {
-            return Renumbered().Put(in key, in value);
+            return Renumbered().PutNumbered(in key, in value, xsd11);
         }
 
-        var entry = new HamtEntry(key, value, Seeded(in key), _next);
+        var entry = new HamtEntry(key, value, Seeded(in key, xsd11), _next);
         if (_root is null)
         {
-            return new(Node.Single(entry), 1, _seed, _next + 1);
+            return new(Node.Single(entry), 1, _seed, _next + 1, xsd11);
         }
 
-        var root = PutAt(_root, entry, 0, out var added);
-        return new(root, added ? Count + 1 : Count, _seed, added ? _next + 1 : _next);
+        var root = PutAt(_root, entry, 0, xsd11, out var added);
+        return new(root, added ? Count + 1 : Count, _seed, added ? _next + 1 : _next, xsd11);
     }
 
     /// <summary>Returns the map without the entry of a key.</summary>
@@ -150,15 +160,15 @@ internal sealed class HamtMap
             return this;
         }
 
-        var root = RemoveAt(_root, Seeded(in key), in key, 0, out var removed);
+        var root = RemoveAt(_root, Seeded(in key, _xsd11), in key, 0, _xsd11, out var removed);
         if (!removed)
         {
             return this;
         }
 
-        return root is not null ? new(root, Count - 1, _seed, _next)
+        return root is not null ? new(root, Count - 1, _seed, _next, _xsd11)
             : _seed == Empty._seed ? Empty
-            : new(null, 0, _seed, 0);
+            : new(null, 0, _seed, 0, false);
     }
 
     /// <summary>Gets the entries in the insertion order.</summary>
@@ -187,10 +197,10 @@ internal sealed class HamtMap
     /// <returns>The new map.</returns>
     internal HamtMap Renumbered()
     {
-        var map = new HamtMap(null, 0, _seed, 0);
+        var map = new HamtMap(null, 0, _seed, 0, _xsd11);
         foreach (var entry in Entries())
         {
-            map = map.Put(in entry.Key, in entry.Value);
+            map = map.PutNumbered(in entry.Key, in entry.Value, _xsd11);
         }
 
         return map;
@@ -209,11 +219,11 @@ internal sealed class HamtMap
         }
     }
 
-    private static Node PutAt(Node node, in HamtEntry entry, int shift, out bool added)
+    private static Node PutAt(Node node, in HamtEntry entry, int shift, bool xsd11, out bool added)
     {
         if (node.IsCollision)
         {
-            var at = IndexOf(node.Entries, entry.Hash, in entry.Key);
+            var at = IndexOf(node.Entries, entry.Hash, in entry.Key, xsd11);
             added = at < 0;
             return Node.Collision(
                 at < 0 ? Append(node.Entries, entry) : Replace(node.Entries, at, Keeping(node.Entries[at], in entry))
@@ -224,7 +234,7 @@ internal sealed class HamtMap
         if ((node.NodeMap & bit) != 0)
         {
             var child = Index(node.NodeMap, bit);
-            return node.WithChild(child, PutAt(node.Children[child], entry, shift + Bits, out added));
+            return node.WithChild(child, PutAt(node.Children[child], entry, shift + Bits, xsd11, out added));
         }
 
         if ((node.DataMap & bit) == 0)
@@ -235,7 +245,7 @@ internal sealed class HamtMap
 
         var index = Index(node.DataMap, bit);
         var existing = node.Entries[index];
-        if (existing.Hash == entry.Hash && MapKeys.SameKey(in existing.Key, in entry.Key))
+        if (existing.Hash == entry.Hash && MapKeys.SameKey(in existing.Key, in entry.Key, xsd11))
         {
             added = false;
             return node.WithEntry(index, Keeping(existing, in entry));
@@ -264,11 +274,11 @@ internal sealed class HamtMap
             : Node.Pair(a | b, a < b ? first : second, a < b ? second : first);
     }
 
-    private static Node? RemoveAt(Node node, int hash, in XdmItem key, int shift, out bool removed)
+    private static Node? RemoveAt(Node node, int hash, in XdmItem key, int shift, bool xsd11, out bool removed)
     {
         if (node.IsCollision)
         {
-            var at = IndexOf(node.Entries, hash, in key);
+            var at = IndexOf(node.Entries, hash, in key, xsd11);
             removed = at >= 0;
             return at < 0 ? node
                 : node.Entries.Length == 1 ? null
@@ -279,7 +289,7 @@ internal sealed class HamtMap
         if ((node.NodeMap & bit) != 0)
         {
             var child = Index(node.NodeMap, bit);
-            var reduced = RemoveAt(node.Children[child], hash, in key, shift + Bits, out removed);
+            var reduced = RemoveAt(node.Children[child], hash, in key, shift + Bits, xsd11, out removed);
             if (!removed)
             {
                 return node;
@@ -296,22 +306,22 @@ internal sealed class HamtMap
 
         var index = Index(node.DataMap, bit);
         var existing = node.Entries[index];
-        removed = existing.Hash == hash && MapKeys.SameKey(in existing.Key, in key);
+        removed = existing.Hash == hash && MapKeys.SameKey(in existing.Key, in key, xsd11);
         return removed ? node.WithoutEntry(bit, index) : node;
     }
 
-    private static bool TryFind(HamtEntry[] entries, int hash, in XdmItem key, out HamtEntry entry)
+    private static bool TryFind(HamtEntry[] entries, int hash, in XdmItem key, bool xsd11, out HamtEntry entry)
     {
-        var at = IndexOf(entries, hash, in key);
+        var at = IndexOf(entries, hash, in key, xsd11);
         entry = at >= 0 ? entries[at] : default;
         return at >= 0;
     }
 
-    private static int IndexOf(HamtEntry[] entries, int hash, in XdmItem key)
+    private static int IndexOf(HamtEntry[] entries, int hash, in XdmItem key, bool xsd11)
     {
         for (var i = 0; i < entries.Length; i++)
         {
-            if (entries[i].Hash == hash && MapKeys.SameKey(in entries[i].Key, in key))
+            if (entries[i].Hash == hash && MapKeys.SameKey(in entries[i].Key, in key, xsd11))
             {
                 return i;
             }

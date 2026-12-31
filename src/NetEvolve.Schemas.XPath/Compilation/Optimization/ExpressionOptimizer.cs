@@ -17,13 +17,14 @@ internal static class ExpressionOptimizer
     /// <summary>Applies the enabled rewrites to a node that was just lowered, its operands being rewritten already.</summary>
     /// <param name="node">The node.</param>
     /// <param name="optimizations">The rewrites that are enabled.</param>
+    /// <param name="version">The language version of the expression; a fold evaluates by its rules.</param>
     /// <returns>The node itself, or the node that replaces it.</returns>
     /// <remarks>
     /// The rewrites run in a fixed order: constant folding, the positional cutoff (of a path: while its steps are lowered), the early exits of existence, of boolean tests, and of count
     /// comparisons. A node of a kind that only some of them look at is dispatched once to those, in that order, so a node that none of them
     /// looks at (a constant, a variable, a function call with no early exit) is not offered to each in turn.
     /// </remarks>
-    public static ExecutableNode Rewrite(ExecutableNode node, XPathOptimizations optimizations)
+    public static ExecutableNode Rewrite(ExecutableNode node, XPathOptimizations optimizations, XPathVersion version)
     {
         ArgumentNullException.ThrowIfNull(node);
 
@@ -33,7 +34,7 @@ internal static class ExpressionOptimizer
         }
 
         var rewritten =
-            (optimizations & XPathOptimizations.ConstantFolding) != 0 ? ConstantFolding.Rewrite(node) : node;
+            (optimizations & XPathOptimizations.ConstantFolding) != 0 ? ConstantFolding.Rewrite(node, version) : node;
         switch (rewritten)
         {
             case PathNode path:

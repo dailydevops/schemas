@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -54,7 +55,15 @@ internal sealed class CompiledExpression
 
         // One comparison per evaluation: the tree is as deep as the recursion of the operators below it.
         context.Limits.ThrowIfTreeTooDeep(Depth, _location);
-        return Root.Evaluate(context);
+        var outer = YearNumbering.Enter(Version == XPathVersion.V40);
+        try
+        {
+            return Root.Evaluate(context);
+        }
+        finally
+        {
+            YearNumbering.Leave(outer);
+        }
     }
 
     /// <summary>Evaluates the expression to its effective boolean value.</summary>
@@ -66,6 +75,14 @@ internal sealed class CompiledExpression
         ArgumentNullException.ThrowIfNull(context);
 
         context.Limits.ThrowIfTreeTooDeep(Depth, _location);
-        return Root.EvaluateBoolean(context);
+        var outer = YearNumbering.Enter(Version == XPathVersion.V40);
+        try
+        {
+            return Root.EvaluateBoolean(context);
+        }
+        finally
+        {
+            YearNumbering.Leave(outer);
+        }
     }
 }

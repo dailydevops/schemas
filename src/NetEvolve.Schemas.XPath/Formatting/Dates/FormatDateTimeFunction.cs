@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Formatting;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
@@ -180,7 +181,9 @@ internal sealed class FormatDateTimeFunction : XPathFunction
 
             prefix += fallback ? "[Calendar: AD]" : string.Empty;
             // The time zone data of a place does not reach beyond the cap.
-            value = beyondCap is null ? DatePlace.Apply(in value, Optional(arguments, 4), out zoneName) : value;
+            value = beyondCap is null
+                ? DatePlace.Apply(in value, Optional(arguments, 4), YearNumbering.Xsd11, out zoneName)
+                : value;
         }
 
         invocation.Result = XdmSequence.Create(

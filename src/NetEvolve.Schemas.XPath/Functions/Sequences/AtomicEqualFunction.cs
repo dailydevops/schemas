@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>fn:atomic-equal</c> (Functions and Operators 4.0, 2.2.1): whether two atomic items are equal under the rules that compare the keys
-/// of a map. It raises no error, depends on no context, and finds NaN equal to NaN. The comparison is <see cref="MapKeys.SameKey"/>, except
+/// of a map. It raises no error, depends on no context, and finds NaN equal to NaN. The comparison is <see cref="MapKeys.SameKey(in XdmItem, in XdmItem)"/>, except
 /// that <c>xs:hexBinary</c> and <c>xs:base64Binary</c> values compare by their octets (the change of the draft of 2025-08-19); the keys of
 /// a map keep the rule of XPath 3.1, so a map in an older version does not change.
 /// </summary>

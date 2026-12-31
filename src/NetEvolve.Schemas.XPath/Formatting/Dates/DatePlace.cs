@@ -20,9 +20,10 @@ internal static class DatePlace
     /// <summary>Adjusts a value to a place.</summary>
     /// <param name="value">The value.</param>
     /// <param name="place">The place, an IANA time zone name, or <see langword="null"/>.</param>
+    /// <param name="xsd11">Whether the years are numbered by XML Schema 1.1, which XPath 4.0 follows.</param>
     /// <param name="zoneName">The abbreviated name of the zone, such as <c>EST</c>, or <see langword="null"/> when none is known.</param>
     /// <returns>The adjusted value, or <paramref name="value"/> when the place is not applied.</returns>
-    public static XsdDateTime Apply(in XsdDateTime value, string? place, out string? zoneName)
+    public static XsdDateTime Apply(in XsdDateTime value, string? place, bool xsd11, out string? zoneName)
     {
         zoneName = null;
         if (
@@ -35,7 +36,7 @@ internal static class DatePlace
             return value;
         }
 
-        var utc = DateTimeValues.Adjust(in value, 0);
+        var utc = DateTimeValues.Adjust(in value, 0, xsd11);
         if (utc.Year is < 1 or > 9999)
         {
             return value;
@@ -43,7 +44,7 @@ internal static class DatePlace
 
         var instant = new DateTimeOffset((int)utc.Year, utc.Month, utc.Day, utc.Hour, utc.Minute, 0, TimeSpan.Zero);
         zoneName = Abbreviate(standard!, daylight!, zone!.IsDaylightSavingTime(instant));
-        return DateTimeValues.Adjust(in utc, (int)zone.GetUtcOffset(instant).TotalMinutes);
+        return DateTimeValues.Adjust(in utc, (int)zone.GetUtcOffset(instant).TotalMinutes, xsd11);
     }
 
     // The display names are localized by the platform; they are read under en-US, the language the abbreviations derive from. The platform

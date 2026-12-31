@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Temporal;
 
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -155,15 +156,31 @@ internal static class TemporalOperators
                     continue;
                 }
 
-                Add(table, unboundedTemporal, ArithmeticOperator.Add, moment, duration, TemporalArithmetic.AddToMoment);
-                Add(table, unboundedTemporal, ArithmeticOperator.Add, duration, moment, TemporalArithmetic.AddToMoment);
-                Add(
+                // The year numbering is a dynamic setting of the run (XPath 4.0 follows XML Schema 1.1), so these rows read the context.
+                AddContextual(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Add,
+                    moment,
+                    duration,
+                    static (in a, in b, context) => TemporalArithmetic.AddToMoment(in a, in b, YearNumbering.Xsd11)
+                );
+                AddContextual(
+                    table,
+                    unboundedTemporal,
+                    ArithmeticOperator.Add,
+                    duration,
+                    moment,
+                    static (in a, in b, context) => TemporalArithmetic.AddToMoment(in a, in b, YearNumbering.Xsd11)
+                );
+                AddContextual(
                     table,
                     unboundedTemporal,
                     ArithmeticOperator.Subtract,
                     moment,
                     duration,
-                    TemporalArithmetic.SubtractFromMoment
+                    static (in a, in b, context) =>
+                        TemporalArithmetic.SubtractFromMoment(in a, in b, YearNumbering.Xsd11)
                 );
             }
 

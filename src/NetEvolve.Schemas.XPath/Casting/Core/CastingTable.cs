@@ -79,7 +79,7 @@ internal sealed class CastingTable
     /// <param name="context">The evaluation context, <see langword="null"/> for none.</param>
     /// <returns>The table; a table that is flagged already keeps its flags.</returns>
     public CastingTable For(XPathEvaluationContext? context) =>
-        context is null ? this : With(context.UnboundedTemporal, context.Xsd11Floating);
+        With(context?.UnboundedTemporal == true, context?.Xsd11Floating == true || YearNumbering.Xsd11);
 
     /// <summary>Gets the table with the given flags added.</summary>
     /// <param name="unboundedTemporal">Whether a date, time, or duration beyond the cap is kept.</param>

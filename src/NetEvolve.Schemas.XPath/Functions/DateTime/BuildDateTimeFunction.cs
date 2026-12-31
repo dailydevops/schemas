@@ -30,10 +30,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// The errors are checked in this order: a field set that no type has is FODT0005, a timezone outside the range of -PT14H to PT14H or with
 /// a fraction of a minute is FODT0003, any other field outside its range is FORG0001. A year of more than 17 digits is FODT0001, because the
-/// datatype layer does not support it. Limitation: <c>fn:build-dateTime</c>, <c>fn:parts-of-dateTime</c>, and <c>fn:days-in-month</c> read and
-/// write the year in the numbering of XML Schema 1.1 and of the draft (the year before 0001 is 0000, and -0001 precedes it), but the
-/// comparison and the arithmetic of the library keep the numbering of XML Schema 1.0, which has no year 0: a value of the year 0 and a
-/// value of the year -1 are the same year there, and <c>fn:unix-dateTime</c>, which adds to the epoch, gives -0001 for the instant that the draft places in 0000.
+/// datatype layer does not support it. <c>fn:build-dateTime</c>, <c>fn:parts-of-dateTime</c>, and <c>fn:days-in-month</c> read and
+/// write the year in the numbering of XML Schema 1.1 and of the draft (the year before 0001 is 0000, and -0001 precedes it), and so do the
+/// comparison, the arithmetic, the timezone adjustment, and the map keys of the library under XPath 4.0 (#3566), so a value of the year 0 is not the
+/// year -1 and <c>fn:unix-dateTime</c>, which adds to the epoch, gives 0000 for the instant that the draft places there.
 /// </para>
 /// </remarks>
 internal sealed class BuildDateTimeFunction : Xpath4DateTimeFunction

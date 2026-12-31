@@ -59,12 +59,17 @@ internal static class TemporalRange
             : seconds;
 
     /// <summary>Gets the year as the numbering of XML Schema 1.1 that the timeline of the datatype layer uses: the year before 1 is 0.</summary>
-    /// <param name="year">The year in the numbering of XML Schema 1.0, which XPath 2.0 refers to: there is no year 0, and -1 precedes 1.</param>
+    /// <param name="year">The year in the numbering of the language version.</param>
+    /// <param name="xsd11">
+    /// <see langword="true"/> under XPath 4.0, which follows XML Schema 1.1: the year is the one of the timeline already, 0 precedes 1 and -1 precedes 0.
+    /// <see langword="false"/> for XPath 3.1 and lower, which refer to XML Schema 1.0: there is no year 0, and -1 precedes 1.
+    /// </param>
     /// <returns>The year with a year 0.</returns>
-    public static long ToTimelineYear(long year) => year < 0 ? year + 1 : year;
+    public static long ToTimelineYear(long year, bool xsd11) => xsd11 || year >= 0 ? year : year + 1;
 
-    /// <summary>Gets the year in the numbering of XML Schema 1.0 from the one of the timeline.</summary>
+    /// <summary>Gets the year in the numbering of the language version from the one of the timeline.</summary>
     /// <param name="year">The year with a year 0.</param>
-    /// <returns>The year without a year 0.</returns>
-    public static long FromTimelineYear(long year) => year <= 0 ? year - 1 : year;
+    /// <param name="xsd11"><see langword="true"/> under XPath 4.0, where the timeline numbering is the language numbering; <see langword="false"/> for XPath 3.1 and lower, where there is no year 0.</param>
+    /// <returns>The year in the numbering of the language version.</returns>
+    public static long FromTimelineYear(long year, bool xsd11) => xsd11 || year > 0 ? year : year - 1;
 }

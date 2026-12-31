@@ -62,7 +62,7 @@ internal sealed class SecondsFunction : Xpath4DateTimeFunction
 
         if (item.TryGetUntypedAtomic(out var lexical))
         {
-            _ = UntypedAtomicCast.Cast(lexical!, XdmTypeId.XsDecimal).TryGetDecimal(out var parsed);
+            _ = UntypedAtomicCast.Cast(lexical!, XdmTypeId.XsDecimal, false, false).TryGetDecimal(out var parsed);
             return parsed;
         }
 
