@@ -13,6 +13,10 @@ public class XPath40QNameLiteralTests
     [Arguments("#a", "QNameLiteral(a)")]
     [Arguments("#Q{urn:x}local", "QNameLiteral(Q{urn:x}local)")]
     [Arguments("#Q{}local", "QNameLiteral(Q{}local)")]
+    [Arguments("# a", "QNameLiteral(a)")]
+    [Arguments("#(: note :)a", "QNameLiteral(a)")]
+    [Arguments("# Q{urn:x}local", "QNameLiteral(Q{urn:x}local)")]
+    [Arguments("#Q{urn:x}p:local", "QNameLiteral(Q{urn:x}local)")]
     [Arguments("#div", "QNameLiteral(div)")]
     [Arguments("#if", "QNameLiteral(if)")]
     public async Task Parse_QNameLiteral_IsALiteralNode(string text, string expected) =>
@@ -40,7 +44,6 @@ public class XPath40QNameLiteralTests
 
     [Test]
     [Arguments("#")]
-    [Arguments("# a")]
     [Arguments("#1")]
     [Arguments("#a:")]
     [Arguments("#:a")]
