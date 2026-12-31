@@ -30,7 +30,7 @@ internal sealed class XPathXsdOutcome
     /// <summary>Gets the annotated copy; <see langword="null"/> unless the node is valid and the typed node was asked for.</summary>
     internal XPathValidatedDocument? Typed { get; }
 
-    /// <summary>Gets the root of the typed node inside <see cref="Typed"/>: its document node for a document node, its parentless element for an element.</summary>
+    /// <summary>Gets the root of the typed node inside <see cref="Typed"/>: its document node for a document node, its parentless element for an element, its parentless attribute for an attribute.</summary>
     internal XmlNode TypedRoot { get; }
 
     /// <summary>Gets the invalidities; empty when the node is valid or the details were not asked for.</summary>
