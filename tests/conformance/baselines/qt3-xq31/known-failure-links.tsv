@@ -23,9 +23,6 @@ app-Walmsley/d1e78807	#3453	The QT3 XQuery runner does not bind a host service o
 app-Walmsley/d1e78807c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807d	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 app-Walmsley/d1e78807g	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-app-Walmsley/d1e78807i	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-Walmsley/d1e78807j	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-Walmsley/d1e78807k	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-compare-002	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-compare-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-compare-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -186,9 +183,7 @@ fn-format-number/numberformat905err	#3453	The QT3 XQuery runner does not bind a 
 fn-format-time/format-time-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025b	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are not implemented.
-fn-function-lookup/fn-function-lookup-760	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-function-lookup/fn-function-lookup-761	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-function-lookup/fn-function-lookup-763	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-function-lookup/fn-function-lookup-764	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-function-lookup/fn-function-lookup-766a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-function-lookup/fn-function-lookup-766b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -215,62 +210,6 @@ fn-json-to-xml/json-to-xml-043	#3453	The QT3 XQuery runner does not bind a host 
 fn-json-to-xml/json-to-xml-049	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 fn-load-xquery-module/fn-load-xquery-module-003	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-load-xquery-module/fn-load-xquery-module-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-005	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-008	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-009	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-010	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-011	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-012	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-013	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-014	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-015	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-016	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-017	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-018	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-019	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-021	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-022	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-023	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-024	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-025	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-026	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-027	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-028	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-029	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-030	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-031	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-032	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-033	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-034	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-035	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-036	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-037	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-038	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-040	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-041	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-042	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-043	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-044	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-045	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-046	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-060	#3525	fn:load-xquery-module returns private declarations or reports the wrong code.
-fn-load-xquery-module/fn-load-xquery-module-061	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-062	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-063	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-064	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-065	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-066	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-067	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-068	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-069	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-070	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-071	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-072	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-073	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-074	#3525	fn:load-xquery-module returns private declarations or reports the wrong code.
 fn-matches/fn-matches-50	#3534	Sub-tests of the regular expression case fail.
 fn-parse-json/fn-parse-json-053	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 fn-parse-json/fn-parse-json-055	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
@@ -509,7 +448,6 @@ fn-transform/fn-transform-err-8	#3453	The QT3 XQuery runner does not bind a host
 fn-transform/fn-transform-err-9	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-err-9a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-unparsed-text/fn-unparsed-text-054a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-misc-CombinedErrorCodes/XQST0093a	#3523	A module import cycle raises XQST0093.
 misc-JsonTestSuite/i_number_double_huge_neg_exp	#3454	fn:json-doc ignores the static base URI.
 misc-JsonTestSuite/i_number_huge_exp	#3454	fn:json-doc ignores the static base URI.
 misc-JsonTestSuite/i_number_neg_int_huge_exp	#3454	fn:json-doc ignores the static base URI.
@@ -884,13 +822,6 @@ prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-12a	#3505	An invalid cast ta
 prod-EQName/eqname-008	#3474	A character reference in a braced URI literal is not expanded.
 prod-EQName/eqname-029	#3474	A character reference in a braced URI literal is not expanded.
 prod-GeneralComp.eq/GenCompEq-22	#3530	An untyped value is not cast to xs:QName in a general comparison.
-prod-ModuleImport/errata8-001a	#3523	A module import cycle raises XQST0093.
-prod-ModuleImport/errata8-002a	#3523	A module import cycle raises XQST0093.
-prod-ModuleImport/modules-28a	#3523	A module import cycle raises XQST0093.
-prod-ModuleImport/modules-30	#3524	Only the module of the first location hint is imported.
-prod-ModuleImport/modules-31	#3524	Only the module of the first location hint is imported.
-prod-ModuleImport/modules-32	#3524	Only the module of the first location hint is imported.
-prod-ModuleImport/modules-33	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-029	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-030	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-031	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.

@@ -133,7 +133,7 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
         }
 
         var run = new GlobalVariableRun(linked.Globals, child, graph.SlotStart);
-        using var scope = run.Enter();
+        using var scope = run.Enter(DynamicErrorCodes.ValueMismatch);
         // A context item declaration is carried as a variable but is none: the run computes it when it is entered.
         foreach (var variable in linked.Globals.Variables)
         {
@@ -149,7 +149,7 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
         {
             foreach (var variable in root.Variables)
             {
-                if (variable.Declaration is ContextItemDeclaration)
+                if (variable.Declaration is ContextItemDeclaration || variable.IsPrivate)
                 {
                     continue;
                 }
@@ -165,7 +165,7 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
 
             foreach (var function in root.Functions.Functions)
             {
-                if (function.Declaration.IsExternal)
+                if (function.Declaration.IsExternal || function.IsPrivate)
                 {
                     continue;
                 }

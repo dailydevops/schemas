@@ -131,11 +131,18 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
 
         // The expression of an assertion is compiled under the latest level, like the assertions of the XPath runner.
         // The engine reads no module file itself: the runner serves the modules that the case and its environment list, and nothing else.
+
+        // fn:load-xquery-module reads the same modules, except in the cases that expect a processor without the feature (they depend on it being unsatisfied).
+        var withoutLoader = testCase.Dependencies.Any(d =>
+            d is { Type: "feature", Value: "fn-load-xquery-module", Satisfied: false }
+        );
+        var modules = Qt3Xq10ModuleResolver.ForCase(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name);
         var compiled = XQueryCompiler.TryCompile(
             query,
             statics,
-            Qt3Xq10ModuleResolver.ForCase(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name),
-            version: isAssertion ? AssertionLevel : _level
+            modules,
+            version: isAssertion ? AssertionLevel : _level,
+            dynamicResolver: withoutLoader ? null : modules
         );
         if (!compiled.Success)
         {
@@ -186,6 +193,13 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
                 sequence[i] = ToItem(items[i]);
             }
             variables.Add((Result, XdmSequence.Create(sequence)));
+
+            // An assertion over a single node reads it as the context item as well (the module import cases assert "/result/impl = ..."), unless the
+            // environment of the case supplies a context item of its own.
+            if (sequence is [{ IsNode: true } node] && !environment.Sources.Any(source => source.Role == "."))
+            {
+                context.SetContextItem(node);
+            }
         }
         foreach (var (name, value) in variables)
         {

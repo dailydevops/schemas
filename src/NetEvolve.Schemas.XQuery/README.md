@@ -118,7 +118,7 @@ var statics = XQueryStaticContext.Default.ToBuilder().WithModuleResolver(new InM
 var query = XQueryExpression.Compile("import module namespace m = 'urn:example:math'; m:twice(21)", statics);
 ```
 
-An import with several location hints asks once per hint until one is found. Equal text of one target namespace is one module. The base URI of a module is its location hint when that is an absolute URI, otherwise the base URI of the static context.
+An import with several location hints asks once per hint. Under XQuery 1.0 the first hint that yields a module wins; from XQuery 3.0 on every hint is asked, the modules of all of them are imported, and the import fails with XQST0059 only when no hint yields a module. An import of a namespace sees every loaded module of that namespace, also one that another import brought in. A cycle of module imports is the static error XQST0093 under XQuery 1.0 only; from 3.0 on a cycle of variables is the dynamic error XQDY0054 when it is read. `fn:load-xquery-module` returns the public variables and functions only; a `context-item` option that does not match the declared type is FOQM0005. Equal text of one target namespace is one module. The base URI of a module is its location hint when that is an absolute URI, otherwise the base URI of the static context.
 
 ### Loading modules at run time
 
