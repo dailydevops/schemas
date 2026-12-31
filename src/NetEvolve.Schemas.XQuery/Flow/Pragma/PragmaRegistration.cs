@@ -48,20 +48,20 @@ internal static class PragmaRegistration
     {
         foreach (var pragma in node.Pragmas)
         {
-            // The name has no default namespace, and a prefix bound to the empty namespace names nothing.
+            // The name has no default namespace, and a prefix bound to the empty namespace names nothing. XQuery 3.1 reads a name without a prefix and a
+            // Q{} name as a name in no namespace, which is a name that the pragma is ignored for.
             var namespaceUri = pragma.NamespaceUri;
+            var inNoNamespace = context.StaticContext.Version >= XPathVersion.V31 && pragma.Prefix is null;
             if (
                 namespaceUri is null
-                && (
-                    pragma.Prefix is not { } prefix
-                    || !context.StaticContext.TryResolveNamespace(prefix, out namespaceUri)
-                )
+                && pragma.Prefix is { } prefix
+                && !context.StaticContext.TryResolveNamespace(prefix, out namespaceUri)
             )
             {
                 namespaceUri = null;
             }
 
-            if (string.IsNullOrEmpty(namespaceUri))
+            if (!inNoNamespace && string.IsNullOrEmpty(namespaceUri))
             {
                 throw XQueryErrors.CreateException(
                     "XPST0081",

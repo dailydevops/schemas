@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -283,7 +284,7 @@ internal static class DirectConstructorScanner
                     if (position + 1 < text.Length && text[position + 1] == '/')
                     {
                         Flush(content, literal, !hasReference);
-                        ReadEndTag(text, ref position, name);
+                        ReadEndTag(text, ref position, name, parser.Version);
                         return;
                     }
 
@@ -353,7 +354,7 @@ internal static class DirectConstructorScanner
         }
     }
 
-    private static void ReadEndTag(ReadOnlySpan<char> text, ref int position, QualifiedName name)
+    private static void ReadEndTag(ReadOnlySpan<char> text, ref int position, QualifiedName name, XPathVersion version)
     {
         var tag = position;
         position += 2;
@@ -370,7 +371,11 @@ internal static class DirectConstructorScanner
             || !string.Equals(closing.LocalName, name.LocalName, StringComparison.Ordinal)
         )
         {
-            throw Syntax($"The end tag '{Display(closing)}' does not match the start tag '{Display(name)}'.", tag);
+            // XQuery 3.0 names the mismatch XQST0118; XQuery 1.0 reports it as a syntax error.
+            var message = $"The end tag '{Display(closing)}' does not match the start tag '{Display(name)}'.";
+            throw version >= XPathVersion.V30
+                ? XQueryErrors.CreateException("XQST0118", message, tag, position - tag)
+                : Syntax(message, tag);
         }
     }
 
