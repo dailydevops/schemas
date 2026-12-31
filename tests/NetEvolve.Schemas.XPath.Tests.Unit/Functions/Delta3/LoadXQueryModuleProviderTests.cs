@@ -49,6 +49,20 @@ public class LoadXQueryModuleProviderTests
     private static XdmItem QNameKey(string ns, string local) =>
         XdmItem.FromQName(new XdmQName(new XsdQName(ns, local), null));
 
+    [Test]
+    [Arguments(XPathVersion.V31, null)]
+    [Arguments(XPathVersion.V40, "load-xquery-module-record")]
+    public async Task Result_IsLabeledWithItsRecord_FromXPath40(XPathVersion version, string? record)
+    {
+        _ = Delta3Harness.TryResolve("load-xquery-module", 1, out var function, version);
+        using var context = new XPathEvaluationContext { ModuleProvider = new RecordingProvider() };
+
+        var value = function!.Call(context, [Text("urn:synthetic:m")]);
+
+        await Assert.That(XdmMap.TryRead(in value, out var map)).IsTrue();
+        await Assert.That(map!.Label?.Name.LocalName).IsEqualTo(record);
+    }
+
     private static (XdmSequence Value, string Code) Call(RecordingProvider? provider, params XdmSequence[] arguments)
     {
         _ = Delta3Harness.TryResolve("load-xquery-module", arguments.Length, out var function, XPathVersion.V31);

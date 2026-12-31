@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -58,7 +59,8 @@ internal sealed class ParseUriFunction : Delta4Function
             .Put(Key("fragment"), Text(uri.Fragment))
             .Put(Key("path-segments"), Strings(uri.PathSegments))
             .Put(Key("query-parameters"), Parameters(uri))
-            .Put(Key("filepath"), Text(uri.Filepath));
+            .Put(Key("filepath"), Text(uri.Filepath))
+            .WithLabel(BuiltInRecordTypes.Get("uri-structure-record"));
 
     private static XdmItem Key(string name) => XdmItem.FromString(name);
 

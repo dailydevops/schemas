@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// static context, and have no constructor function. The fields and their types are those of the function catalog.
 /// </summary>
 /// <remarks>
-/// Limitations: the built-in functions that return such a record do not label their result yet, except <c>fn:divide-decimals</c> and those of <c>fn:schema-type-record</c>. The key type <c>(xs:integer | xs:string)</c>
+/// Limitations: the values of the map of <c>fn:element-to-map-plan</c> are not labeled. The key type <c>(xs:integer | xs:string)</c>
 /// of the two group maps is written <c>xs:anyAtomicType</c>, because the parser accepts only a type name as the key of a map type.
 /// </remarks>
 internal static class BuiltInRecordTypes
@@ -34,6 +34,15 @@ internal static class BuiltInRecordTypes
     /// <param name="type">The type when the result is <see langword="true"/>.</param>
     /// <returns><see langword="true"/> when the name is a built-in record type.</returns>
     public static bool TryGet(XPathQName name, out LabeledRecordType type) => Types.TryGetValue(name, out type!);
+
+    /// <summary>Gets a built-in record type that a function labels its result with.</summary>
+    /// <param name="local">The local name.</param>
+    /// <returns>The type.</returns>
+    /// <exception cref="InvalidOperationException">No built-in record type has the name.</exception>
+    public static LabeledRecordType Get(string local) =>
+        Types.TryGetValue(new XPathQName(FunctionNamespace, local), out var type)
+            ? type
+            : throw new InvalidOperationException($"The built-in record type fn:{local} is not defined.");
 
     private static Dictionary<XPathQName, LabeledRecordType> Create()
     {

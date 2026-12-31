@@ -58,6 +58,8 @@ internal static class Registration
         // The XPath 4.0 instance comes first: an XPath 4.0 context also matches the XPath 3.1 mask, and the first match wins.
         builder.Add(new TransformFunction(default, version40: true));
         builder.Add(new TransformFunction());
+        builder.Add(new LoadXQueryModuleFunction(withOptions: false, version40: true));
+        builder.Add(new LoadXQueryModuleFunction(withOptions: true, version40: true));
         builder.Add(new LoadXQueryModuleFunction(withOptions: false));
         builder.Add(new LoadXQueryModuleFunction(withOptions: true));
         builder.Add(new FootFunction());

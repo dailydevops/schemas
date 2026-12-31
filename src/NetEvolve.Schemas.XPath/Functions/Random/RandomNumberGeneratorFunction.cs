@@ -26,16 +26,20 @@ internal sealed class RandomNumberGeneratorFunction : XPathFunction
 
     /// <summary>Initializes a new instance of the <see cref="RandomNumberGeneratorFunction"/> class.</summary>
     /// <param name="withSeed"><see langword="true"/> for the one-argument form.</param>
-    public RandomNumberGeneratorFunction(bool withSeed)
+    /// <param name="version40"><see langword="true"/> for the form of XPath 4.0, whose map is labeled with its record type.</param>
+    public RandomNumberGeneratorFunction(bool withSeed, bool version40 = false)
         : base(
             new XPathQName(FunctionNamespace, "random-number-generator"),
             withSeed ? 1 : 0,
             withSeed ? 1 : 0,
             withSeed ? [new XPathParameterType(XPathItemType.AnyAtomic, Occurrence.ZeroOrOne)] : []
-        ) { }
+        ) => IsVersion40 = version40;
+
+    /// <summary>Gets a value indicating whether the instance serves XPath 4.0.</summary>
+    internal bool IsVersion40 { get; }
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => XPathVersionMask.V31;
+    public override XPathVersionMask Versions => IsVersion40 ? XPathVersionMask.V40 : XPathVersionMask.V31;
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
@@ -47,21 +51,23 @@ internal sealed class RandomNumberGeneratorFunction : XPathFunction
                     System.Globalization.CultureInfo.InvariantCulture
                 );
 
-        invocation.Result = Generator(Hash(seed)).ToSequence();
+        invocation.Result = Generator(Hash(seed), IsVersion40).ToSequence();
         return XPathEvaluationStatus.Ok;
     }
 
     /// <summary>Creates the generator map for a state.</summary>
     /// <param name="state">The state.</param>
+    /// <param name="labeled"><see langword="true"/> to label the map as <c>fn:random-number-generator-record</c> (XPath 4.0).</param>
     /// <returns>The map.</returns>
-    internal static XdmMap Generator(ulong state)
+    internal static XdmMap Generator(ulong state, bool labeled = false)
     {
         var next = state;
         var number = ToDouble(Step(ref next));
-        return XdmMap
+        var map = XdmMap
             .Empty.Put(XdmItem.FromString("number"), XdmSequence.Create(XdmItem.FromDouble(number)))
-            .Put(XdmItem.FromString("next"), XdmSequence.Create(XdmItem.FromFunction(new NextFunction(next))))
+            .Put(XdmItem.FromString("next"), XdmSequence.Create(XdmItem.FromFunction(new NextFunction(next, labeled))))
             .Put(XdmItem.FromString("permute"), XdmSequence.Create(XdmItem.FromFunction(new PermuteFunction(state))));
+        return labeled ? map.WithLabel(BuiltInRecordTypes.Get("random-number-generator-record")) : map;
     }
 
     private static ulong Hash(string text)
@@ -85,11 +91,17 @@ internal sealed class RandomNumberGeneratorFunction : XPathFunction
 
     private static double ToDouble(ulong value) => (value >> 11) * (1.0 / (1UL << 53));
 
-    private sealed class NextFunction(ulong state)
-        : XdmFunction(null, new FunctionSignature([], DeclaredResultTypes.Bind("map(xs:string, item())")))
+    private sealed class NextFunction(ulong state, bool labeled)
+        : XdmFunction(
+            null,
+            new FunctionSignature(
+                [],
+                DeclaredResultTypes.Bind(labeled ? "fn:random-number-generator-record" : "map(xs:string, item())")
+            )
+        )
     {
         public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments) =>
-            Generator(state).ToSequence();
+            Generator(state, labeled).ToSequence();
     }
 
     private sealed class PermuteFunction(ulong state)

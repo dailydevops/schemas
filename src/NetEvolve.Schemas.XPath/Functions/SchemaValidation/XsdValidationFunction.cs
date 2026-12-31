@@ -88,6 +88,7 @@ internal sealed class XsdValidationFunction : XdmFunction
             .Empty.Put(Key("is-valid"), XdmSequence.Create(XdmItem.FromBoolean(outcome.IsValid)))
             .Put(Key("typed-node"), typed)
             .Put(Key("error-details"), details)
+            .WithLabel(BuiltInRecordTypes.Get("validation-result-record"))
             .ToSequence();
     }
 
