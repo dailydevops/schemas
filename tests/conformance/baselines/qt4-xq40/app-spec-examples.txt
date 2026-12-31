@@ -33,8 +33,6 @@ app-spec-examples/fo-test-fn-format-number-012
 app-spec-examples/fo-test-fn-format-number-013
 app-spec-examples/fo-test-fn-format-number-014
 app-spec-examples/fo-test-fn-format-number-015
-app-spec-examples/fo-test-fn-function-annotations-002
-app-spec-examples/fo-test-fn-function-annotations-003
 app-spec-examples/fo-test-fn-function-name-001
 app-spec-examples/fo-test-fn-has-children-008
 app-spec-examples/fo-test-fn-has-children-009
