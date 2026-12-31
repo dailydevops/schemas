@@ -287,6 +287,17 @@ public class LabeledRecordDeclarationTests
         await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
+    [Arguments(
+        $"{Calc} declare record calc:mixed(value as (calc:num | xs:integer)); calc:mixed(calc:num(1))?value?value",
+        "1"
+    )]
+    [Arguments($"{Calc} declare record calc:mixed(value as (calc:num | xs:integer)); calc:mixed(3)?value", "3")]
+    public async Task Constructor_WithAFieldOfAChoiceOfARecordNameAndAnAtomicType_ConvertsTheValue(
+        string query,
+        string expected
+    ) => await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
     [Arguments($"{Calc} calc:negate(1)")]
     [Arguments($"{Calc} calc:negate(map{{'other': 1}})")]
     [Arguments($"{Calc} calc:negate(map{{'value': 3}})")]
