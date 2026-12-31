@@ -1,0 +1,956 @@
+app-UseCaseJSON/UseCaseJSON-001	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseJSON/UseCaseJSON-002	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseJSON/UseCaseJSON-003	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-UseCaseJSON/UseCaseJSON-004	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseJSON/UseCaseJSON-005	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseJSON/UseCaseJSON-006	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseJSON/UseCaseJSON-007	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseJSON/UseCaseJSON-010	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseJSON/UseCaseJSON-011	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseJSON/UseCaseJSON-014	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseNLP/UseCaseNLP-001	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseNLP/UseCaseNLP-002	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseNLP/UseCaseNLP-003	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseNLP/UseCaseNLP-004	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseNLP/UseCaseNLP-005	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseNLP/UseCaseNLP-006a	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseNLP/UseCaseNLP-006b	#3454	fn:json-doc ignores the static base URI.
+app-UseCaseR31/UseCaseR31-028	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-UseCaseR31/UseCaseR31-030	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-Walmsley/d1e42340	#3454	fn:json-doc ignores the static base URI.
+app-Walmsley/d1e74610	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-Walmsley/d1e78807	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-Walmsley/d1e78807c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-Walmsley/d1e78807d	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+app-Walmsley/d1e78807g	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+app-Walmsley/d1e78807i	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-Walmsley/d1e78807j	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-Walmsley/d1e78807k	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-spec-examples/fo-test-fn-compare-002	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-spec-examples/fo-test-fn-compare-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-compare-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-spec-examples/fo-test-fn-contains-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-contains-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-contains-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-contains-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-element-with-id-001	#3521	import schema and validate are not implemented.
+app-spec-examples/fo-test-fn-element-with-id-002	#3521	import schema and validate are not implemented.
+app-spec-examples/fo-test-fn-ends-with-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-ends-with-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-ends-with-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-ends-with-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-ends-with-008	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-format-number-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-spec-examples/fo-test-fn-format-number-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-spec-examples/fo-test-fn-format-number-008	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-spec-examples/fo-test-fn-format-number-009	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-spec-examples/fo-test-fn-format-number-010	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+app-spec-examples/fo-test-fn-id-001	#3521	import schema and validate are not implemented.
+app-spec-examples/fo-test-fn-id-002	#3521	import schema and validate are not implemented.
+app-spec-examples/fo-test-fn-idref-001	#3521	import schema and validate are not implemented.
+app-spec-examples/fo-test-fn-idref-002	#3521	import schema and validate are not implemented.
+app-spec-examples/fo-test-fn-json-to-xml-004	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+app-spec-examples/fo-test-fn-parse-json-004	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+app-spec-examples/fo-test-fn-starts-with-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-starts-with-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-starts-with-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-starts-with-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-starts-with-008	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-substring-after-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-substring-after-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-substring-after-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-substring-after-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-substring-before-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-substring-before-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-substring-before-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-substring-before-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
+array-sort/array-sort-collation-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+array-sort/array-sort-collation-2	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+array-sort/array-sort-collation-3	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+array-sort/array-sort-collation-4	#2584	A Unicode Collation Algorithm collation option is not implemented.
+array-sort/array-sort-collation-5	#2584	A Unicode Collation Algorithm collation option is not implemented.
+array-sort/array-sort-collation-8	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-collation-key/collation-key-008	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-collation-key/collation-key-009l	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-collation-key/collation-key-009u	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-collation-key/collation-key-012	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-collation-key/collation-key-013	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-017	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-018	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-019	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-020	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-021	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-022	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-023	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-024	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-025	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-026	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-027	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-028	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-029	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-030	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-031	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-032	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-033	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-034	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-035	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-036	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-037	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-038	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-039	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-040	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-041	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-042	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-043	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-044	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-compare/compare-045	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-17	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-17-dyn	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-18	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-18-dyn	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-19	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-20	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-21	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-22	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-23	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-24	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-25	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-26	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-27	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-28	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-29	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-30	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-34	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-35	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-36	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-37	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-contains/fn-contains-38	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-default-language/default-language-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-ends-with/fn-ends-with-17	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-18	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-19	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-20	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-21	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-22	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-23	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-24	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-25	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-26	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-27	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-28	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-29	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-30	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-ends-with/fn-ends-with-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-filter/filter-006	#3533	An untyped function result is not coerced to xs:boolean.
+fn-fold-left/fold-left-009	#3532	A path step with an atomic result reorders the left operand.
+fn-format-dateTime/format-dateTime-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-dateTime/format-dateTime-025b	#3535	Time zone names of the [ZN] picture are not implemented.
+fn-format-dateTime/format-dateTime-025d	#3535	Time zone names of the [ZN] picture are not implemented.
+fn-format-number/cbcl-fn-format-number-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/cbcl-fn-format-number-005	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/cbcl-fn-format-number-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/cbcl-fn-format-number-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat09	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat107	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat11	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat12	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat121	#3536	The case exceeds an engine limit by design of the case.
+fn-format-number/numberformat122	#3536	The case exceeds an engine limit by design of the case.
+fn-format-number/numberformat123	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat13	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat14	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat16	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat18	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat19	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat20	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat26	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat27	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat30	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat32	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat34	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat40	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat64	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat70	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat71	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat81	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat82	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat83	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat87	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-number/numberformat905err	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-time/format-time-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-format-time/format-time-025b	#3535	Time zone names of the [ZN] picture are not implemented.
+fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are not implemented.
+fn-function-lookup/fn-function-lookup-760	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-function-lookup/fn-function-lookup-761	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-function-lookup/fn-function-lookup-763	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-function-lookup/fn-function-lookup-764	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-function-lookup/fn-function-lookup-766a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-function-lookup/fn-function-lookup-766b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-function-lookup/fn-function-lookup-800	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-json-doc/json-doc-012	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-doc/json-doc-021	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-doc/json-doc-022	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-doc/json-doc-025	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-doc/json-doc-027	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-doc/json-doc-042	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-to-xml/json-to-xml-012	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-to-xml/json-to-xml-015	#3458	fn:json-to-xml rejects a byte order mark or sets no base URI.
+fn-json-to-xml/json-to-xml-018	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-json-to-xml/json-to-xml-019	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-json-to-xml/json-to-xml-021	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-to-xml/json-to-xml-022	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-json-to-xml/json-to-xml-025	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-to-xml/json-to-xml-027	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-to-xml/json-to-xml-030	#3457	fn:json-to-xml does not keep the lexical form of a number.
+fn-json-to-xml/json-to-xml-031	#3457	fn:json-to-xml does not keep the lexical form of a number.
+fn-json-to-xml/json-to-xml-036	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-json-to-xml/json-to-xml-039	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-json-to-xml/json-to-xml-040	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-json-to-xml/json-to-xml-041	#3458	fn:json-to-xml rejects a byte order mark or sets no base URI.
+fn-json-to-xml/json-to-xml-042	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-json-to-xml/json-to-xml-043	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-json-to-xml/json-to-xml-049	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-load-xquery-module/fn-load-xquery-module-003	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-005	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-008	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-009	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-010	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-011	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-012	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-013	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-014	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-015	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-016	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-017	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-018	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-019	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-021	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-022	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-023	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-024	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-025	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-026	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-027	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-028	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-029	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-030	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-031	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-032	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-033	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-034	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-035	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-036	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-037	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-038	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-040	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-041	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-042	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-043	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-044	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-045	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-046	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-060	#3525	fn:load-xquery-module returns private declarations or reports the wrong code.
+fn-load-xquery-module/fn-load-xquery-module-061	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-062	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-063	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-064	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-065	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-066	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-067	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-068	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-069	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-070	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-071	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-072	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-073	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-load-xquery-module/fn-load-xquery-module-074	#3525	fn:load-xquery-module returns private declarations or reports the wrong code.
+fn-matches/fn-matches-50	#3534	Sub-tests of the regular expression case fail.
+fn-parse-json/fn-parse-json-053	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-055	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-056	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-058	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-059	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-061	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-062	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-064	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-101	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-parse-json/fn-parse-json-102	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-parse-json/fn-parse-json-103	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-parse-json/fn-parse-json-104	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-parse-json/fn-parse-json-105	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-parse-json/fn-parse-json-106	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-107	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-108	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-109	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-110	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-919	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-943	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-945	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-json/fn-parse-json-946	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
+fn-parse-xml-fragment/parse-xml-fragment-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-parse-xml-fragment/parse-xml-fragment-012	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-parse-xml/parse-xml-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-parse-xml/parse-xml-010	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-random-number-generator/fn-random-number-generator-21	#3536	The case exceeds an engine limit by design of the case.
+fn-random-number-generator/fn-random-number-generator-22	#3536	The case exceeds an engine limit by design of the case.
+fn-serialize/serialize-json-114	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-005	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-005b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-007	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-007b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-009	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-009b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-014	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-014b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-015	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-015b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-016	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-016b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-017	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-017b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-018	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-018b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-019	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-019b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-020	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-020b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-021	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-021b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-022	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-022b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-023	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-023b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-024	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-024b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-025	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-025b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-029	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-029b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-030	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-030b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-031	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-031b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-106a	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-107a	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-120	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-120b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-126	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-131a	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-142	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-serialize/serialize-xml-142b	#3455	fn:serialize does not check or apply the serialization parameters.
+fn-sort/fn-sort-collation-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-sort/fn-sort-collation-2	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-sort/fn-sort-collation-3	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-sort/fn-sort-collation-4	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-sort/fn-sort-collation-5	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-sort/fn-sort-collation-8	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-17	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-18	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-19	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-20	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-21	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-22	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-23	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-24	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-25	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-26	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-27	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-28	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-29	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-30	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-27	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-28	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-29	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-30	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-34	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-35	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-36	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-37	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-38	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-39	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-40	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-41	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-42	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-after/fn-substring-after-43	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-27	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-28	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-29	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-30	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-34	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-35	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-36	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-37	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-38	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-39	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-40	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-41	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-42	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-substring-before/fn-substring-before-43	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-transform/fn-transform-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-10	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-11	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-12	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-13	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-13a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-14	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-15	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-16	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-17	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-18	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-19	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-1a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-1b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-1c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-1d	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-1e	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-2	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-20	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-21	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-22	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-23	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-24	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-25	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-26	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-27	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-28	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-29	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-3	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-30	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-31	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-32	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-33	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-34	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-35	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-36	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-36a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-37	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-38	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-39	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-3a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-4	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-40	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-41	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-42	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-43	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-44	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-45	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-46	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-47	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-48	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-5	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-50	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-51	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-52	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-53	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-54	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-55	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-56	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-57	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-58	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-6	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-60	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-61	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-62	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-63	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-64	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-65	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-66	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-67	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-7	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-7a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-7b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-7c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-7d	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-7e	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-8	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-82a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-82b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-82c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-82d	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-83	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-84	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-9	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-901	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-902	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-10	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-11	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-12	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-13	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-14	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-15	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-16	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-17	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-18	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-2	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-3	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-4	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-5	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-6	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-7	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-8	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-9	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-transform/fn-transform-err-9a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-unparsed-text/fn-unparsed-text-054a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+fn-xml-to-json/xml-to-json-065	#3459	fn:xml-to-json raises or misses FOJS0006.
+fn-xml-to-json/xml-to-json-069	#3459	fn:xml-to-json raises or misses FOJS0006.
+fn-xml-to-json/xml-to-json-D-501	#3459	fn:xml-to-json raises or misses FOJS0006.
+fn-xml-to-json/xml-to-json-D-502	#3459	fn:xml-to-json raises or misses FOJS0006.
+fn-xml-to-json/xml-to-json-D-503	#3459	fn:xml-to-json raises or misses FOJS0006.
+fn-xml-to-json/xml-to-json-D-507	#3459	fn:xml-to-json raises or misses FOJS0006.
+misc-CombinedErrorCodes/XQST0093a	#3523	A module import cycle raises XQST0093.
+misc-JsonTestSuite/i_number_double_huge_neg_exp	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_number_huge_exp	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_number_neg_int_huge_exp	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_number_pos_double_huge_exp	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_number_real_neg_overflow	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_number_real_pos_overflow	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_number_real_underflow	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_number_too_big_neg_int	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_number_too_big_pos_int	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_number_very_big_negative_int	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_object_key_lone_2nd_surrogate	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_1st_surrogate_but_2nd_missing	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_1st_valid_surrogate_2nd_invalid	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_UTF-16LE_with_BOM	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_UTF-8_invalid_sequence	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_UTF8_surrogate_U+D800	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_incomplete_surrogate_and_escape_valid	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_incomplete_surrogate_pair	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_incomplete_surrogates_escape_valid	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_invalid_lonely_surrogate	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_invalid_surrogate	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_invalid_utf-8	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_inverted_surrogates_U+1D11E	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_iso_latin_1	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_lone_second_surrogate	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/i_string_lone_utf8_continuation_byte	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_not_in_unicode_range	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_overlong_sequence_2_bytes	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_overlong_sequence_6_bytes	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_overlong_sequence_6_bytes_null	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_truncated-utf-8	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_utf16BE_no_BOM	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_string_utf16LE_no_BOM	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/i_structure_500_nested_arrays	#3536	The case exceeds an engine limit by design of the case.
+misc-JsonTestSuite/i_structure_UTF-8_BOM_empty_object	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_1_true_without_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_a_invalid_utf8	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_colon_instead_of_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_comma_after_close	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_comma_and_number	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_double_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_double_extra_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_extra_close	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_extra_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_incomplete	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_incomplete_invalid_value	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_inner_array_no_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_invalid_utf8	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_items_separated_by_semicolon	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_just_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_just_minus	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_missing_value	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_newlines_unclosed	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_number_and_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_number_and_several_commas	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_spaces_vertical_tab_formfeed	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/n_array_star_inside	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_unclosed	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_unclosed_trailing_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_unclosed_with_new_lines	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_array_unclosed_with_object_inside	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_incomplete_false	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_incomplete_null	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_incomplete_true	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_multidigit_number_then_00	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/n_number_++	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_+1	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_+Inf	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_-01	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_-1.0.	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_-2.	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_-NaN	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_.-1	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_.2e-3	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_0.1.2	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_0.3e	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_0.3e+	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_0.e1	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_0_capital_E	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_0_capital_E+	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_0e	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_0e+	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_1.0e	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_1.0e+	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_1.0e-	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_1_000	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_1eE2	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_2.e+3	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_2.e-3	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_2.e3	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_9.e+	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_Inf	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_NaN	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_U+FF11_fullwidth_digit_one	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_expression	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_hex_1_digit	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_hex_2_digits	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_infinity	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_invalid+-	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_invalid-negative-real	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_invalid-utf-8-in-bigger-int	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_invalid-utf-8-in-exponent	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_invalid-utf-8-in-int	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_minus_infinity	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_minus_sign_with_trailing_garbage	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_minus_space_1	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_neg_int_starting_with_zero	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_neg_real_without_int_part	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_neg_with_garbage_at_end	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_real_garbage_after_e	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_real_with_invalid_utf8_after_e	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_real_without_fractional_part	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_starting_with_dot	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_with_alpha	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_with_alpha_char	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_number_with_leading_zero	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_bad_value	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_bracket_key	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_comma_instead_of_colon	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_double_colon	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_emoji	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_garbage_at_end	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_key_with_single_quotes	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_lone_continuation_byte_in_key_and_trailing_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_missing_colon	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_missing_key	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_missing_semicolon	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_missing_value	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_no-colon	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_non_string_key	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_non_string_key_but_huge_number_instead	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_repeated_null_null	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_several_trailing_commas	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_single_quote	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_trailing_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_trailing_comment	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_trailing_comment_open	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_trailing_comment_slash_open	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_trailing_comment_slash_open_incomplete	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_two_commas_in_a_row	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_unquoted_key	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_unterminated-value	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_with_single_string	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_object_with_trailing_garbage	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_single_space	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_1_surrogate_then_escape	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_1_surrogate_then_escape_u	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_1_surrogate_then_escape_u1	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_1_surrogate_then_escape_u1x	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_accentuated_char_no_quotes	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_backslash_00	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/n_string_escape_x	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_escaped_backslash_bad	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_escaped_ctrl_char_tab	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_escaped_emoji	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_incomplete_escape	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_incomplete_escaped_character	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_incomplete_surrogate	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_incomplete_surrogate_escape_invalid	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_invalid-utf-8-in-escape	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_invalid_backslash_esc	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_invalid_unicode_escape	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_invalid_utf8_after_escape	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_leading_uescaped_thinspace	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_no_quotes_with_bad_escape	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_single_doublequote	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_single_quote	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_single_string_no_double_quotes	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_start_escape_unclosed	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_unescaped_crtl_char	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/n_string_unescaped_newline	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_unescaped_tab	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_unicode_CapitalU	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_string_with_trailing_garbage	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_100000_opening_arrays	#3536	The case exceeds an engine limit by design of the case.
+misc-JsonTestSuite/n_structure_U+2060_word_joined	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_UTF8_BOM_no_data	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_angle_bracket_.	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_angle_bracket_null	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_array_trailing_garbage	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_array_with_extra_array_close	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_array_with_unclosed_string	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_ascii-unicode-identifier	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_capitalized_True	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_close_unopened_array	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_comma_instead_of_closing_brace	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_double_array	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_end_array	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_incomplete_UTF8_BOM	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_lone-invalid-utf-8	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_lone-open-bracket	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_no_data	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_null-byte-outside-string	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_number_with_trailing_garbage	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_object_followed_by_closing_object	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_object_unclosed_no_value	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_object_with_comment	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_object_with_trailing_garbage	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_array_apostrophe	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_array_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_array_object	#3536	The case exceeds an engine limit by design of the case.
+misc-JsonTestSuite/n_structure_open_array_open_object	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_array_open_string	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_array_string	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_object	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_object_close_array	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_object_comma	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_object_open_array	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_object_open_string	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_object_string_with_apostrophes	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_open_open	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_single_eacute	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_single_star	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_trailing_%23	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_uescaped_LF_before_string	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_unclosed_array	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_unclosed_array_partial_null	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_unclosed_array_unfinished_false	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_unclosed_array_unfinished_true	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_unclosed_object	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_unicode-identifier	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_whitespace_U+2060_word_joiner	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/n_structure_whitespace_formfeed	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/y_array_arraysWithSpaces	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_array_empty	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_array_empty-string	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_array_ending_with_newline	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_array_false	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_array_heterogeneous	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_array_null	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_array_with_1_and_newline	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_array_with_leading_space	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_array_with_several_null	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_array_with_trailing_space	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_0e+1	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_0e1	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_after_space	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_double_close_to_zero	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_int_with_exp	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_minus_zero	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_negative_int	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_negative_one	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_negative_zero	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_real_capital_e	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_real_capital_e_neg_exp	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_real_capital_e_pos_exp	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_real_exponent	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_real_fraction_exponent	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_real_neg_exp	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_real_pos_exponent	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_simple_int	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_number_simple_real	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_basic	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_duplicated_key	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_duplicated_key_and_value	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_empty	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_empty_key	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_escaped_null_in_key	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_extreme_numbers	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_long_strings	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_simple	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_string_unicode	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_object_with_newlines	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_1_2_3_bytes_UTF-8_sequences	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_accepted_surrogate_pair	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_accepted_surrogate_pairs	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_allowed_escapes	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_backslash_and_u_escaped_zero	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_backslash_doublequotes	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_comments	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_double_escape_a	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_double_escape_n	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_escaped_control_character	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_escaped_noncharacter	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_in_array	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_in_array_with_leading_space	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_last_surrogates_1_and_2	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_nbsp_uescaped	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_nonCharacterInUTF-8_U+10FFFF	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_nonCharacterInUTF-8_U+FFFF	#3537	fn:json-doc reports FOUT1200 for the encoding or the characters of the file.
+misc-JsonTestSuite/y_string_null_escape	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_one-byte-utf-8	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_pi	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_reservedCharacterInUTF-8_U+1BFFF	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_simple_ascii	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_space	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_surrogates_U+1D11E_MUSICAL_SYMBOL_G_CLEF	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_three-byte-utf-8	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_two-byte-utf-8	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_u+2028_line_sep	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_u+2029_par_sep	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_uEscape	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_uescaped_newline	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unescaped_char_delete	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unicode	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unicodeEscapedBackslash	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unicode_2	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unicode_U+10FFFE_nonchar	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unicode_U+1FFFE_nonchar	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unicode_U+200B_ZERO_WIDTH_SPACE	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unicode_U+2064_invisible_plus	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unicode_U+FDD0_nonchar	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unicode_U+FFFE_nonchar	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_unicode_escaped_double_quote	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_utf8	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_string_with_del_character	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_structure_lonely_false	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_structure_lonely_int	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_structure_lonely_negative_real	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_structure_lonely_null	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_structure_lonely_string	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_structure_lonely_true	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_structure_string_empty	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_structure_trailing_newline	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_structure_true_in_array	#3454	fn:json-doc ignores the static base URI.
+misc-JsonTestSuite/y_structure_whitespace_array	#3454	fn:json-doc ignores the static base URI.
+misc-UCACollation/UCA-collation-012	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-013	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-014	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-015	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-016	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-017	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-019	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-020	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-021	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-022	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-022a	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-023	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-reorder-codes-002	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-reorder-codes-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
+prod-Annotation/annotation-35	#3527	An annotation in a reserved namespace is accepted.
+prod-Annotation/annotation-36	#3527	An annotation in a reserved namespace is accepted.
+prod-AxisStep/Axes112	#3528	A step to namespace nodes does not raise XQST0134.
+prod-CastExpr/K-SeqExprCast-4a	#3505	An invalid cast target type reports XPST0051.
+prod-CastExpr/K-SeqExprCast-5a	#3505	An invalid cast target type reports XPST0051.
+prod-CastExpr/K-SeqExprCast-7a	#3505	An invalid cast target type reports XPST0051.
+prod-CastExpr/K-SeqExprCast-9a	#3505	An invalid cast target type reports XPST0051.
+prod-CastableExpr/K-SeqExprCastable-5a	#3505	An invalid cast target type reports XPST0051.
+prod-CastableExpr/K-SeqExprCastable-6a	#3505	An invalid cast target type reports XPST0051.
+prod-CompAttrConstructor/Constr-compattr-compname-20	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompAttrConstructor/Constr-compattr-compname-21	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompAttrConstructor/Constr-compattr-compname-22	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompAttrConstructor/Constr-compattr-compname-23	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompAttrConstructor/Constr-compattr-eqname-1	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompAttrConstructor/Constr-compattr-eqname-2	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompAttrConstructor/Constr-compattr-eqname-entities-1	#3474	A character reference in a braced URI literal is not expanded.
+prod-CompAttrConstructor/Constr-compattr-eqname-entities-2	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompAttrConstructor/Constr-compattr-eqname-entities-3	#3474	A character reference in a braced URI literal is not expanded.
+prod-CompAttrConstructor/Constr-compattr-eqname-entities-4	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompAttrConstructor/Constr-compattr-eqname-entities-5	#3474	A character reference in a braced URI literal is not expanded.
+prod-CompAttrConstructor/Constr-compattr-eqname-entities-6	#3474	A character reference in a braced URI literal is not expanded.
+prod-CompElemConstructor/Constr-compelem-eqname-1	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompElemConstructor/Constr-compelem-eqname-2	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompElemConstructor/Constr-compelem-eqname-entities-1	#3474	A character reference in a braced URI literal is not expanded.
+prod-CompElemConstructor/Constr-compelem-eqname-entities-2	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompElemConstructor/Constr-compelem-eqname-entities-3	#3474	A character reference in a braced URI literal is not expanded.
+prod-CompElemConstructor/Constr-compelem-eqname-entities-4	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompElemConstructor/Constr-compelem-eqname-entities-5	#3474	A character reference in a braced URI literal is not expanded.
+prod-CompElemConstructor/Constr-compelem-eqname-entities-6	#3474	A character reference in a braced URI literal is not expanded.
+prod-CompElemConstructor/Constr-compelem-name-20	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompElemConstructor/Constr-compelem-name-21	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompElemConstructor/Constr-compelem-name-22	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompElemConstructor/Constr-compelem-name-23	#3467	A Q{uri}local string is rejected as a computed name.
+prod-CompNamespaceConstructor/nscons-004	#3529	A namespace constructor for the prefix xml breaks serialization.
+prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-ContextItemDecl/contextDecl-056	#3521	import schema and validate are not implemented.
+prod-ContextItemDecl/contextDecl-057	#3521	import schema and validate are not implemented.
+prod-ContextItemDecl/contextDecl-058	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-12a	#3505	An invalid cast target type reports XPST0051.
+prod-DirAttributeList/K2-DirectConElemAttr-6a	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
+prod-DirElemConstructor/Constr-elem-matchtag-1	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
+prod-DirElemConstructor/Constr-elem-matchtag-2a	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
+prod-DirElemConstructor/K2-DirectConElem-15	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
+prod-DirElemContent.namespace/K2-DirectConElemNamespace-2	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
+prod-DirElemContent.namespace/K2-DirectConElemNamespace-3	#3497	A mismatched end tag reports XPST0003 instead of XQST0118.
+prod-EQName/eqname-008	#3474	A character reference in a braced URI literal is not expanded.
+prod-EQName/eqname-029	#3474	A character reference in a braced URI literal is not expanded.
+prod-ExtensionExpr/K-ExtensionExpression-4a	#3526	A pragma or option name in no namespace raises XPST0081.
+prod-ExtensionExpr/pragma-no-namespace-003	#3526	A pragma or option name in no namespace raises XPST0081.
+prod-ExtensionExpr/pragma-no-namespace-004	#3526	A pragma or option name in no namespace raises XPST0081.
+prod-ExtensionExpr/pragma-no-namespace-005	#3526	A pragma or option name in no namespace raises XPST0081.
+prod-FunctionDecl/function-decl-reserved-function-names-002	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-004	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-006	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-008	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-010	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-012	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-014	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-016	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-018	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-020	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-022	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-024	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-026	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-028	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-030	#3482	A reserved function name is accepted in a declaration.
+prod-FunctionDecl/function-decl-reserved-function-names-032	#3482	A reserved function name is accepted in a declaration.
+prod-GeneralComp.eq/GenCompEq-22	#3530	An untyped value is not cast to xs:QName in a general comparison.
+prod-ModuleImport/errata8-001a	#3523	A module import cycle raises XQST0093.
+prod-ModuleImport/errata8-002a	#3523	A module import cycle raises XQST0093.
+prod-ModuleImport/modules-28a	#3523	A module import cycle raises XQST0093.
+prod-ModuleImport/modules-30	#3524	Only the module of the first location hint is imported.
+prod-ModuleImport/modules-31	#3524	Only the module of the first location hint is imported.
+prod-ModuleImport/modules-32	#3524	Only the module of the first location hint is imported.
+prod-ModuleImport/modules-33	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-OptionDecl/K-OptionDeclarationProlog-1b	#3526	A pragma or option name in no namespace raises XPST0081.
+prod-StringConstructor/string-constructor-029	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-StringConstructor/string-constructor-030	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-StringConstructor/string-constructor-031	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-StringConstructor/string-constructor-032	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-StringConstructor/string-constructor-033	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-StringConstructor/string-constructor-034	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
+prod-TryCatchExpr/try-019	#3519	An empty try expression is rejected.
+prod-TryCatchExpr/try-020	#3519	An empty try expression is rejected.
+prod-TryCatchExpr/try-catch-err-code-variable-1	#3513	The names of a caught error lose their prefix.
+prod-TryCatchExpr/try-catch-err-code-variable-10	#3513	The names of a caught error lose their prefix.
+prod-TryCatchExpr/try-catch-err-code-variable-14	#3513	The names of a caught error lose their prefix.
+prod-TryCatchExpr/try-catch-err-code-variable-2	#3513	The names of a caught error lose their prefix.
+prod-TryCatchExpr/try-catch-err-code-variable-5	#3513	The names of a caught error lose their prefix.
+prod-TryCatchExpr/try-catch-err-code-variable-6	#3513	The names of a caught error lose their prefix.
+prod-TryCatchExpr/try-catch-err-code-variable-9	#3513	The names of a caught error lose their prefix.
+prod-TryCatchExpr/try-catch-fn-error-8	#3513	The names of a caught error lose their prefix.
+prod-TypeswitchExpr/typeswitch-union-branch-1	#3490	A union of sequence types in a typeswitch case is not implemented.
+prod-TypeswitchExpr/typeswitch-union-branch-1-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
+prod-TypeswitchExpr/typeswitch-union-branch-2	#3490	A union of sequence types in a typeswitch case is not implemented.
+prod-TypeswitchExpr/typeswitch-union-branch-2-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
+prod-TypeswitchExpr/typeswitch-union-branch-both	#3490	A union of sequence types in a typeswitch case is not implemented.
+prod-TypeswitchExpr/typeswitch-union-branch-both-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
+prod-TypeswitchExpr/typeswitch-union-multi	#3490	A union of sequence types in a typeswitch case is not implemented.
+prod-TypeswitchExpr/typeswitch-union-nomatch	#3490	A union of sequence types in a typeswitch case is not implemented.
+prod-TypeswitchExpr/typeswitch-union-nomatch-2	#3490	A union of sequence types in a typeswitch case is not implemented.
