@@ -73,10 +73,13 @@ internal static class Xslt30Engine
 
     private static XdmSequence Options(Xslt30Case testCase)
     {
-        var map = XdmMap.Empty.Put(
-            XdmItem.FromString("stylesheet-location"),
-            XdmSequence.Create(XdmItem.FromString(new Uri(testCase.StylesheetFile!).AbsoluteUri))
-        );
+        // The suite measures the XSLT 3.0 processor, also for the forwards-compatibility cases that declare a later version.
+        var map = XdmMap
+            .Empty.Put(
+                XdmItem.FromString("stylesheet-location"),
+                XdmSequence.Create(XdmItem.FromString(new Uri(testCase.StylesheetFile!).AbsoluteUri))
+            )
+            .Put(XdmItem.FromString("xslt-version"), XdmSequence.Create(XdmItem.FromInteger(3)));
         if (testCase.InitialTemplate is { } template)
         {
             map = map.Put(

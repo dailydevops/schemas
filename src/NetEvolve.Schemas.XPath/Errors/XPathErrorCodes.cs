@@ -247,6 +247,14 @@ internal static class XPathErrorCodes
         "A string that is marked as escaped has an invalid escape sequence."
     );
 
+    internal static readonly XPathErrorCode FOJS0008 = Define(
+        "FOJS0008",
+        "An element cannot be converted with the selected layout."
+    );
+    internal static readonly XPathErrorCode FOJS0010 = Define(
+        "FOJS0010",
+        "A value cannot be cast to the type that the conversion plan prescribes."
+    );
     internal static readonly XPathErrorCode FOUP0003 = Define(
         "FOUP0003",
         "A selected node cannot be reached from the origin node of the update."

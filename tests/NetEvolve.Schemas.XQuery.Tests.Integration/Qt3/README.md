@@ -26,16 +26,16 @@ the links, and the conformance tests.
 
 ## Baselines and links
 
-- `tests/conformance/baselines/qt3-xq30/<test set>.txt` lists the failing XQuery 3.0 cases. It has no links file: the language slices of #47
-  shrink it. Regenerate it with `Qt3Xq10BaselineRegenerationTests.Baseline_RegenerateXQuery30`. A case shared with XQuery 1.0 is
+- `tests/conformance/baselines/qt3-xq30/<test set>.txt` lists the failing XQuery 3.0 cases. Its links file is described below. Regenerate it with `Qt3Xq10BaselineRegenerationTests.Baseline_RegenerateXQuery30`. A case shared with XQuery 1.0 is
   recorded in both directories, because the two levels run it with different grammars.
-- `tests/conformance/baselines/qt3-xq31/<test set>.txt` lists the failing XQuery 3.1 cases, with no links file, and is regenerated with `Baseline_RegenerateXQuery31`. The 3.0 slices of #47 and the 3.1 slices of #48 shrink it. A case shared with a lower level is recorded in each directory.
+- `tests/conformance/baselines/qt3-xq31/<test set>.txt` lists the failing XQuery 3.1 cases, and is regenerated with `Baseline_RegenerateXQuery31`. The 3.0 slices of #47 and the 3.1 slices of #48 shrink it. A case shared with a lower level is recorded in each directory.
 - `tests/conformance/baselines/qt3-xq10/<test set>.txt` lists the included cases that fail, one file per test set that has an included case.
-- `known-failure-links.tsv` links every entry to the open issue that fixes it (the language slice of #46, or a bug issue); a test fails when an
+- `known-failure-links.tsv` of each of the three directories links every entry to the open issue that fixes it; a test fails when an
   entry has no link or the issue is not in `known-open-issues.lst`. The test needs no network.
 - A slice that makes cases pass removes their ids from the baseline files and their lines from the links file; an unexpected pass fails the run.
 - Regenerate with the explicit test `Qt3Xq10BaselineRegenerationTests.Baseline_Regenerate`. It rewrites the files with the baseline writer and
-  fails when a case has no issue to link.
+  fails when a case has no issue to link. XQuery 1.0 derives the issue by rule (`Links/Qt3Xq10Links.cs`); XQuery 3.0 and 3.1 keep the links the
+  files already have, so a new failure is added to the file by hand first.
 
 ## Rate
 

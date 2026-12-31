@@ -6,5 +6,3 @@ fn-update/fn-update-map-033
 fn-update/fn-update-map-034
 fn-update/fn-update-map-035
 fn-update/fn-update-mixed-009
-fn-update/fn-update-mixed-010
-fn-update/fn-update-mixed-011

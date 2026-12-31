@@ -20,7 +20,6 @@ app-spec-examples/fo-test-fn-contains-007
 app-spec-examples/fo-test-fn-day-from-dateTime-004
 app-spec-examples/fo-test-fn-day-from-dateTime-005
 app-spec-examples/fo-test-fn-deep-equal-020
-app-spec-examples/fo-test-fn-element-to-map-001
 app-spec-examples/fo-test-fn-ends-with-004
 app-spec-examples/fo-test-fn-ends-with-005
 app-spec-examples/fo-test-fn-ends-with-006
