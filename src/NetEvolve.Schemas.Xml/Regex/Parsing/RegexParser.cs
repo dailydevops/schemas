@@ -164,6 +164,9 @@ public static class RegexParser
         private readonly NameEdition _names;
         private readonly bool _legacyUnicode;
         private readonly bool _xsd11Classes;
+
+        // A hyphen between the members of a class is a literal member: XSD 1.1 mode and XPath 4.0 (#3501).
+        private readonly bool _hyphenMembers;
         private readonly bool _anchors;
         private readonly bool _xpath40;
         private int _wordSet = -1;
@@ -202,6 +205,7 @@ public static class RegexParser
             _xsd11Classes = syntax.Xsd11Classes;
             _anchors = syntax.Anchors;
             _xpath40 = syntax.Xpath40 && syntax.Dialect == RegexDialect.XPath;
+            _hyphenMembers = _xsd11Classes || _xpath40;
             _dialect = syntax.Dialect;
             _options = syntax.Options;
             _map = map;
@@ -1086,8 +1090,8 @@ public static class RegexParser
                         continue;
                     }
 
-                    // XSD 1.1: a hyphen between members is a literal member, but a hyphen after a hyphen is not ([--z]).
-                    if (!builder.IsEmpty && next != ']' && (!_xsd11Classes || afterHyphen))
+                    // XSD 1.1 and XPath 4.0: a hyphen between members is a literal member, but a hyphen after a hyphen is not ([--z]).
+                    if (!builder.IsEmpty && next != ']' && (!_hyphenMembers || afterHyphen))
                     {
                         SetError(RegexError.InvalidCharacterClass, _pos);
                         return false;

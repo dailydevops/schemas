@@ -10,4 +10,3 @@ fn-json-to-xml/json-to-xml-036
 fn-json-to-xml/json-to-xml-039
 fn-json-to-xml/json-to-xml-040
 fn-json-to-xml/json-to-xml-043
-fn-json-to-xml/json-to-xml-error-027a

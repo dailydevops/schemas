@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Casting.Core;
 
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Derived;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -103,11 +104,19 @@ internal sealed class ConstructorFunction : XPathFunction
     }
 
     // A user-defined type keeps the table of its registration. Another table casts differently only for a temporal target under the
-    // opt-in and for a float or double target (xs:numeric included) under XPath 4.0.
+    // opt-in and for a float or double target (xs:numeric included), a string type, and xs:anyURI under XPath 4.0.
     private ConstructorFunction Rebound(XPathStaticContext statics)
     {
-        var floating = _target == XdmTypeId.XsDouble || _target == XdmTypeId.XsFloat;
-        if (_user is not null || !(statics.UnboundedTemporal || (floating && statics.Version == XPathVersion.V40)))
+        // The version is checked first: the types of XSD 1.1 are only looked up for XPath 4.0.
+        var xsd11 =
+            statics.Version == XPathVersion.V40
+            && (
+                _target == XdmTypeId.XsDouble
+                || _target == XdmTypeId.XsFloat
+                || _target == XdmTypeId.AnyUri
+                || DerivedRegistration.IsXsd11StringType(_target)
+            );
+        if (_user is not null || !(statics.UnboundedTemporal || xsd11))
         {
             return this;
         }

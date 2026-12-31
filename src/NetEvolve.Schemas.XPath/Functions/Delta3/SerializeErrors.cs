@@ -17,6 +17,9 @@ internal static class SerializeErrors
     /// <summary>The normalization form is not supported.</summary>
     internal static readonly XPathErrorCode SESU0011 = new("SESU0011");
 
+    /// <summary>A character is not permitted in the markup of the version that is serialized: a control character in XML 1.0, or in a comment or a processing instruction.</summary>
+    internal static readonly XPathErrorCode SERE0006 = new("SERE0006");
+
     /// <summary>A character cannot be represented in the encoding and has no character reference at its place.</summary>
     internal static readonly XPathErrorCode SERE0008 = new("SERE0008");
 
@@ -59,6 +62,11 @@ internal static class SerializeErrors
     /// <returns>The exception to throw.</returns>
     internal static XPathException UnsupportedNormalization() =>
         Create(SESU0011, "Only the normalization forms NFC, NFD, NFKC, NFKD, and none are supported.");
+
+    /// <summary>Builds the exception for <see cref="SERE0006"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException CharacterNotPermitted() =>
+        Create(SERE0006, "A control character is not permitted in the serialized markup.");
 
     /// <summary>Builds the exception for <see cref="SERE0008"/>.</summary>
     /// <returns>The exception to throw.</returns>

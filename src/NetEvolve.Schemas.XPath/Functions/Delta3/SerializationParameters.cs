@@ -24,6 +24,9 @@ internal sealed class SerializationParameters
 
     private SerializationProfile _profile;
 
+    /// <summary>Gets a value indicating whether these are the parameters of the XPath 4.0 function, which writes the control characters of XPath 4.0 strings as the markup methods require (#3470).</summary>
+    internal bool IsVersion40 => _profile == SerializationProfile.V40;
+
     /// <summary>Gets the output method.</summary>
     public SerializationMethod Method { get; private set; }
 

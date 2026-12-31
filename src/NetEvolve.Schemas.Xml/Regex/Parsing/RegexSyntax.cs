@@ -12,13 +12,13 @@ public readonly record struct RegexSyntax
 {
     /// <summary>Initializes a new instance of the <see cref="RegexSyntax"/> struct without flags.</summary>
     /// <param name="dialect">The dialect.</param>
-    /// <param name="names">The name edition behind <c>\i \I \c \C</c>: the XSD pattern facet passes the Fifth Edition in both XSD modes, the XPath functions the Second Edition.</param>
+    /// <param name="names">The name edition behind <c>\i \I \c \C</c>: the XSD pattern facet passes the Fifth Edition in both XSD modes, the XPath functions the Second Edition, and XPath 4.0 the Fifth Edition.</param>
     public RegexSyntax(RegexDialect dialect, NameEdition names)
         : this(dialect, names, RegexOptions.None) { }
 
     /// <summary>Initializes a new instance of the <see cref="RegexSyntax"/> struct.</summary>
     /// <param name="dialect">The dialect.</param>
-    /// <param name="names">The name edition behind <c>\i \I \c \C</c>: the XSD pattern facet passes the Fifth Edition in both XSD modes, the XPath functions the Second Edition.</param>
+    /// <param name="names">The name edition behind <c>\i \I \c \C</c>: the XSD pattern facet passes the Fifth Edition in both XSD modes, the XPath functions the Second Edition, and XPath 4.0 the Fifth Edition.</param>
     /// <param name="options">The options; only the XPath dialect has flags, any flag with the XSD dialect is <see cref="RegexError.InvalidFlag"/>.</param>
     public RegexSyntax(RegexDialect dialect, NameEdition names, RegexOptions options)
     {
@@ -29,7 +29,7 @@ public readonly record struct RegexSyntax
         Xsd11Classes = false;
     }
 
-    // The XPath dialect with the syntax of XPath 4.0 (word boundaries and lookaround assertions) or without it.
+    // The XPath dialect with the syntax of XPath 4.0 (word boundaries, lookaround assertions, and a hyphen between the members of a character class) or without it.
     internal RegexSyntax(RegexDialect dialect, NameEdition names, RegexOptions options, bool xpath40)
         : this(dialect, names, options) => Xpath40 = xpath40;
 
@@ -55,7 +55,7 @@ public readonly record struct RegexSyntax
     internal bool LegacyUnicode { get; }
 
     // XSD 1.1 mode of the XSD pattern facet: a hyphen may stand between the members of a character class, and a block name that
-    // is not known stands for all characters (Datatypes 1.1, appendix G). Not public API.
+    // is not known stands for all characters (Datatypes 1.1, appendix G). Not public API. XPath 4.0 takes the hyphen rule alone, from Xpath40.
     internal bool Xsd11Classes { get; }
 
     // The XSD dialect reads ^ and $ outside a character class as anchors (switch AcceptPatternAnchors). Not public API.

@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Casting.Derived;
 
+using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
@@ -147,6 +149,63 @@ internal static class DerivedRegistration
         {
             builder.Add(new CastRow(sources[i], target, CastCell.ValueDependent, conversion));
         }
+    }
+
+    // The types derived from xs:string whose lexical space follows the characters of XML: XPath 4.0 applies XSD 1.1 to them, which takes the
+    // name characters of the fifth edition of XML 1.0 and the characters of XML 1.1 (#3515, #3470).
+    private static readonly string[] Xsd11StringNames =
+    [
+        "normalizedString",
+        "token",
+        "language",
+        "Name",
+        "NCName",
+        "ID",
+        "IDREF",
+        "ENTITY",
+        "NMTOKEN",
+    ];
+
+    private static readonly Lazy<Dictionary<int, DerivedStringType>> Xsd11StringTypes = new(CreateXsd11StringTypes);
+
+    /// <summary>
+    /// Converts a value to a type derived from <c>xs:string</c> by the rules of XSD 1.1, which use the name characters of the fifth edition of XML 1.0
+    /// and the characters of XML 1.1. XPath 4.0 retries a cast that failed under XSD 1.0 with it, so every value of the older rules stays valid (#3515, #3470).
+    /// </summary>
+    /// <param name="source">The source value, an item of one of the primitive types.</param>
+    /// <param name="target">The target type.</param>
+    /// <param name="result">The result, <see langword="default"/> unless the status is <see cref="CastStatus.Ok"/>.</param>
+    /// <returns><see cref="CastStatus.NotAllowed"/> when <paramref name="target"/> is not such a type, otherwise the status of the conversion.</returns>
+    internal static CastStatus ConvertXsd11String(in XdmItem source, XdmTypeId target, out XdmItem result)
+    {
+        if (Xsd11StringTypes.Value.TryGetValue(target.Value, out var type))
+        {
+            return type.Convert(in source, out result);
+        }
+
+        result = default;
+        return CastStatus.NotAllowed;
+    }
+
+    /// <summary>Determines whether a type is one of the string types that <see cref="ConvertXsd11String"/> retries.</summary>
+    /// <param name="type">The type.</param>
+    /// <returns><see langword="true"/> for the types derived from <c>xs:string</c> except <c>xs:string</c> itself.</returns>
+    internal static bool IsXsd11StringType(XdmTypeId type) => Xsd11StringTypes.Value.ContainsKey(type.Value);
+
+    private static Dictionary<int, DerivedStringType> CreateXsd11StringTypes()
+    {
+        var registry = BuiltInDatatypes.For(XsdVersion.V11);
+        var types = new Dictionary<int, DerivedStringType>(Xsd11StringNames.Length);
+        for (var i = 0; i < Xsd11StringNames.Length; i++)
+        {
+            var id = XdmTypes.Get(Xsd11StringNames[i]);
+            types.Add(
+                id.Value,
+                new DerivedStringType(id, (AtomicDescriptor<XsdString>)registry.Get(Xsd11StringNames[i]))
+            );
+        }
+
+        return types;
     }
 
     private static XdmTypeId[] Types(string[] names)
