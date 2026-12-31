@@ -37,8 +37,6 @@ app-spec-examples/fo-test-fn-month-from-dateTime-005
 app-spec-examples/fo-test-fn-node-type-annotation-003
 app-spec-examples/fo-test-fn-node-type-annotation-004
 app-spec-examples/fo-test-fn-parse-QName-005
-app-spec-examples/fo-test-fn-random-number-generator-003
-app-spec-examples/fo-test-fn-random-number-generator-004
 app-spec-examples/fo-test-fn-remove-005
 app-spec-examples/fo-test-fn-remove-006
 app-spec-examples/fo-test-fn-replace-015

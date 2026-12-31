@@ -37,8 +37,6 @@ app-spec-examples/fo-test-fn-month-from-dateTime-005	#3471	Accept xs:date, xs:ti
 app-spec-examples/fo-test-fn-node-type-annotation-003	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-node-type-annotation-004	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-parse-QName-005	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-app-spec-examples/fo-test-fn-random-number-generator-003	#3542	Add the take entry to the map that fn:random-number-generator returns.
-app-spec-examples/fo-test-fn-random-number-generator-004	#3542	Add the take entry to the map that fn:random-number-generator returns.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-replace-015	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -691,7 +689,6 @@ fn-json-to-xml/json-to-xml-error-028	#3485	Validate the XML representation of JS
 fn-json-to-xml/json-to-xml-error-042	#3485	Validate the XML representation of JSON against its schema.
 fn-load-xquery-module/fn-load-xquery-module-022a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-023a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-024	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-050	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-051	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-070a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
@@ -1007,13 +1004,10 @@ fn-random-number-generator/fn-random-number-generator-36a	#3500	Label the maps t
 fn-random-number-generator/fn-random-number-generator-37a	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-random-number-generator/fn-random-number-generator-47	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-48	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-49	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-50	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-51	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-52	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-53	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-54	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-55	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-56	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-57	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-regex/fn-regex-015	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-regex/fn-regex-023	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-remove/K-SeqRemoveFunc-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1654,7 +1648,6 @@ prod-GeneralComp.gt/general-comp-numeric-gt-001	#3465	Compare xs:decimal, xs:flo
 prod-GeneralComp.gt/general-comp-numeric-gt-002	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.gt/general-comp-numeric-gt-003	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
