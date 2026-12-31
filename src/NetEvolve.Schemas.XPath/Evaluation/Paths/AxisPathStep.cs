@@ -297,7 +297,8 @@ internal class AxisPathStep : PathStep
                 return;
             }
 
-            throw XPathErrors.Exception(XPathErrorCodes.XPTY0020);
+            // XPath 4.0 raises XPTY0004 for an axis step on an item that is neither a node, a map nor an array; earlier versions XPTY0020.
+            throw XPathErrors.Exception(_implicitJTree ? XPathErrorCodes.XPTY0004 : XPathErrorCodes.XPTY0020);
         }
 
         var tree = node.Tree;

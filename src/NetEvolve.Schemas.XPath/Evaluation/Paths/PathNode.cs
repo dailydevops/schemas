@@ -381,7 +381,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         if (Root == PathRoot.Relative)
         {
             var item = context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
-            start = item.TryGetNode(out var node) ? node : throw XPathErrors.Exception(XPathErrorCodes.XPTY0020);
+            start = item.TryGetNode(out var node) ? node : throw XPathErrors.Exception(NotANode());
         }
         else
         {
