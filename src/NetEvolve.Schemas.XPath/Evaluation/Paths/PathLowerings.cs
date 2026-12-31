@@ -285,6 +285,7 @@ internal static class PathLowerings
             var cut = new CutoffAxisPathStep(axis, test, typed, PositionalCutoffRewrite.Skip(lowered), cutoff)
             {
                 NodeFilter = filter,
+                NumericSequences = IsV40(context),
             };
             return IsV40(context) ? cut.WithImplicitJTree() : cut;
         }
@@ -296,6 +297,7 @@ internal static class PathLowerings
         }
 
         step.NodeFilter = filter;
+        step.NumericSequences = IsV40(context);
         step.NonPositional =
             predicates.Count > 0
             && NonPositionalPredicates.All(

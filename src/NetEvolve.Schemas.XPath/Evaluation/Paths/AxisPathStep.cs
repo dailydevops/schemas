@@ -106,6 +106,10 @@ internal class AxisPathStep : PathStep
     /// <remarks>Such a predicate decides for each node alone, so a truth test may evaluate it node by node and stop at the first node that passes.</remarks>
     public bool NonPositional { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether a predicate that yields a sequence of numbers selects the items at those positions (XPath 4.0); set by the lowering.</summary>
+    /// <remarks>Without it, such a predicate has no effective boolean value (FORG0006), as before XPath 4.0.</remarks>
+    public bool NumericSequences { get; set; }
+
     /// <summary>Gets or sets the filter of an XPath 4.0 union or dynamic node test, <see langword="null"/> for a plain node test; set by the lowering, which then makes <see cref="Test"/> <c>node()</c>.</summary>
     /// <remarks>The filter decides before the predicates count positions, like the node test.</remarks>
     /// <exception cref="InvalidOperationException">A filter is set on a step that has a type name to check; the lowering never does.</exception>
@@ -179,6 +183,7 @@ internal class AxisPathStep : PathStep
             : Create(Axis, Test, GetTyped(), predicates);
         step.NodeFilter = NodeFilter;
         step._implicitJTree = _implicitJTree;
+        step.NumericSequences = NumericSequences;
         return step;
     }
 
@@ -362,7 +367,7 @@ internal class AxisPathStep : PathStep
         cutoff?.Apply(ref delivered);
         if (_predicates.Length > 0)
         {
-            PredicateFilter.Apply(context, _predicates, ref delivered);
+            PredicateFilter.Apply(context, _predicates, ref delivered, NumericSequences);
         }
 
         results.AddRange(delivered.Items);
@@ -427,7 +432,7 @@ internal class AxisPathStep : PathStep
         cutoff?.Apply(ref delivered);
         if (_predicates.Length > 0)
         {
-            PredicateFilter.Apply(context, _predicates, ref delivered);
+            PredicateFilter.Apply(context, _predicates, ref delivered, NumericSequences);
         }
 
         results.AddRange(delivered.Items);
