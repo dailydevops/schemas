@@ -1,1 +1,2 @@
 file-exists/EXPath-file-exists-002
+file-exists/EXPath-file-exists-010

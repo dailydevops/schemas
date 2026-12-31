@@ -119,6 +119,7 @@ file-descendants/EXPath-file-descendants-recurse-001	#3549	Implement the EXPath 
 file-descendants/EXPath-file-descendants-recurse-002	#3549	Implement the EXPath file module functions that are registered but always denied.
 file-descendants/EXPath-file-descendants-recurse-003	#3549	Implement the EXPath file module functions that are registered but always denied.
 file-exists/EXPath-file-exists-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
+file-exists/EXPath-file-exists-010	#3550	Give the QT4 runner a file access policy for the expath-file cases.
 file-is-absolute/EXPath-file-isAbsolute-001	#3549	Implement the EXPath file module functions that are registered but always denied.
 file-is-dir/EXPath-file-isDir-005	#3550	Give the QT4 runner a file access policy for the expath-file cases.
 file-is-file/EXPath-file-isFile-002	#3550	Give the QT4 runner a file access policy for the expath-file cases.
