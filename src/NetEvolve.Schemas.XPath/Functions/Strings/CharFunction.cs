@@ -17,9 +17,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// other type is XPTY0004.
 /// </summary>
 /// <remarks>
-/// Limitation: the draft lists <c>\b</c> (U+0008) and <c>\f</c> (U+000C) as escapes and also requires every result character to be
-/// permitted, which U+0008 and U+000C are not in XML 1.0 (and in this engine). The permitted-character rule wins, so those two escapes are FOCH0001
-/// (the same as <c>fn:char(8)</c> and <c>fn:char(12)</c>). Only the names of the HTML5 table are recognized.
+/// The permitted characters are those of XML 1.1 (#3470), so <c>\b</c> (U+0008) and <c>\f</c> (U+000C) and the other control characters
+/// except U+0000 are valid. Only the names of the HTML5 table are recognized.
 /// </remarks>
 internal sealed class CharFunction : Xpath4TextFunction
 {
@@ -38,7 +37,7 @@ internal sealed class CharFunction : Xpath4TextFunction
                 !item.TryGetInteger(out var codePoint)
                 || codePoint < 0
                 || codePoint > 0x10FFFF
-                || !XmlCharClass.IsChar((int)codePoint)
+                || !XmlCharClass.IsChar11((int)codePoint)
             )
             {
                 throw XPathErrors.Exception(XPathErrorCodes.FOCH0001);
@@ -63,6 +62,8 @@ internal sealed class CharFunction : Xpath4TextFunction
             "\\n" => "\n",
             "\\r" => "\r",
             "\\t" => "\t",
+            "\\b" => "\b",
+            "\\f" => "\f",
             _ => Lookup(name),
         };
         Return(ref invocation, result);
@@ -81,7 +82,7 @@ internal sealed class CharFunction : Xpath4TextFunction
         var at = 0;
         while (at < value.Length)
         {
-            if (!XmlCharClass.IsChar(CodePoints.Next(value.AsSpan(), ref at)))
+            if (!XmlCharClass.IsChar11(CodePoints.Next(value.AsSpan(), ref at)))
             {
                 throw XPathErrors.Exception(XPathErrorCodes.FOCH0001);
             }

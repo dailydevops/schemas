@@ -305,8 +305,6 @@ public class Xpath4StringFunctionTests
     [Arguments("char('no-such-entity')", "FOCH0001")]
     [Arguments("char('Aacute ')", "FOCH0001")]
     [Arguments("char('&aacute;')", "FOCH0001")]
-    [Arguments("char('\\b')", "FOCH0001")]
-    [Arguments("char('\\f')", "FOCH0001")]
     [Arguments("char(1.5)", "XPTY0004")]
     [Arguments("char(true())", "XPTY0004")]
     [Arguments("char(())", "XPTY0004")]
