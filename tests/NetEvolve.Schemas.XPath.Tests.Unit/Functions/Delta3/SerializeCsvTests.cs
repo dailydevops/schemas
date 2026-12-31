@@ -195,26 +195,47 @@ public class SerializeCsvTests
     }
 
     [Test]
-    public async Task Record_WithoutRows_IsSere0025(CancellationToken cancellationToken)
+    public async Task Map_WithoutRowsAndColumns_IsSere0025(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var map = XdmMap.Empty.Put(XdmItem.FromString("columns"), XdmSequence.Empty);
+        var map = XdmMap.Empty.Put(XdmItem.FromString("other"), XdmSequence.Empty);
 
         await Assert.That(Capture(() => Serialize(map.ToSequence(), V40()))).IsEqualTo("SERE0025");
     }
 
     [Test]
-    public async Task Field_WithSeveralItemsOrNone_IsSere0025(CancellationToken cancellationToken)
+    public async Task Record_WithoutRows_WritesTheHeaderOnly(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var map = XdmMap.Empty.Put(XdmItem.FromString("columns"), Str("a"));
+
+        await Assert.That(Serialize(map.ToSequence(), V40(("csv-header", Bool(true))))).IsEqualTo("a\n");
+    }
+
+    [Test]
+    public async Task Record_WithoutColumns_WritesTheRows(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var map = XdmMap.Empty.Put(XdmItem.FromString("rows"), Row("1"));
+
+        await Assert.That(Serialize(map.ToSequence(), V40(("csv-header", Bool(true))))).IsEqualTo("1\n");
+    }
+
+    // The fields of a row are the concatenation of the strings of its members; a nested array is atomized.
+    [Test]
+    public async Task Fields_AreTheConcatenationOfTheMembers(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var two = Many(XdmItem.FromString("a"), XdmItem.FromString("b"));
-        var severalItems = XdmSequence.Create(XdmArray.Empty.Append(two).ToItem());
-        var noItem = XdmSequence.Create(XdmArray.Empty.Append(XdmSequence.Empty).ToItem());
+        var row = XdmSequence.Create(
+            XdmArray.Empty.Append(two).Append(XdmSequence.Empty).Append(Row("c", "d")).ToItem()
+        );
 
-        await Assert.That(Capture(() => Serialize(severalItems, V40()))).IsEqualTo("SERE0025");
-        await Assert.That(Capture(() => Serialize(noItem, V40()))).IsEqualTo("SERE0025");
+        await Assert.That(Serialize(row, V40())).IsEqualTo("a,b,c,d\n");
     }
 
     [Test]

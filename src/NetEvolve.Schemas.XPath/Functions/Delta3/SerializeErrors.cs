@@ -90,7 +90,7 @@ internal static class SerializeErrors
     internal static XPathException NotCsvInput() =>
         Create(
             SERE0025,
-            "The csv input must be a record with rows, a sequence of arrays, or a JNode that holds one, and every field must be one atomic value."
+            "The csv input must be a record with rows, a sequence of arrays, or a JNode that holds one, and every field must be an atomic value or a node."
         );
 
     /// <summary>Builds the exception for <see cref="SEPM0016"/>.</summary>
