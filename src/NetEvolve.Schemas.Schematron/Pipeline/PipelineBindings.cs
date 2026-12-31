@@ -27,8 +27,8 @@ internal static class PipelineBindings
     /// <summary>Gets the registry of a build.</summary>
     internal static QueryBindingRegistry Registry { get; } = QueryBindingRegistry.Create(Extend);
 
-    /// <summary>Gets the binding of fn:transform: the registered xslt3 binding.</summary>
-    internal static IQueryBinding Transform => Registry["xslt3"];
+    /// <summary>Gets the binding of fn:transform: the registered xslt4 binding for XSLT 4.0, else the xslt3 binding.</summary>
+    internal static IQueryBinding Transform(bool xslt4) => Registry[xslt4 ? "xslt4" : "xslt3"];
 
     private static XPathStaticContext Extend(
         IQueryBinding binding,
