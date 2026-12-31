@@ -169,4 +169,98 @@ public class Qt3Xq10EngineTests
     [Test]
     public async Task Evaluate_CaseOfAnotherTestSet_KeepsTheDefaultLimitAndServesNoSuiteFile() =>
         await Assert.That(RunSuiteWalk("fn-doc", "Catalog001")).IsNotEqualTo(CaseOutcome.Pass);
+
+    // A file beside the test-set file, and optionally one in the directory above the suite.
+    private static CaseOutcome RunWithFile(
+        string query,
+        string assertion,
+        XQueryVersion level,
+        string name,
+        string text,
+        string environment = ""
+    )
+    {
+        using var directory = new TempDirectory();
+        var body =
+            $"<test-case name=\"c1\">{environment}<test><![CDATA[{query}]]></test><result>{assertion}</result></test-case>";
+        var root = WriteSuite(directory, ("set", body));
+        File.WriteAllText(Path.Combine(directory.Path, name), text);
+
+        var testCase = Qt3CatalogReader.Read(root)[0].Cases[0];
+        return Qt3Runner.Run(testCase, new Qt3Xq10Engine(root, level)).Outcome;
+    }
+
+    [Test]
+    [Arguments(XQueryVersion.V30, CaseOutcome.Pass)]
+    [Arguments(XQueryVersion.V31, CaseOutcome.Pass)]
+    [Arguments(XQueryVersion.V10, CaseOutcome.Fail)]
+    public async Task Evaluate_RelativeTextReference_IsServedBelowTheTestSetDirectoryOfTheXQuery3Levels(
+        XQueryVersion level,
+        CaseOutcome outcome
+    ) =>
+        await Assert
+            .That(
+                RunWithFile(
+                    "unparsed-text('data.txt')",
+                    "<assert-string-value>hello</assert-string-value>",
+                    level,
+                    "data.txt",
+                    "hello"
+                )
+            )
+            .IsEqualTo(outcome);
+
+    [Test]
+    public async Task Evaluate_RelativeReferenceWithUndefinedStaticBaseUri_IsFOUT1170() =>
+        await Assert
+            .That(
+                RunWithFile(
+                    "unparsed-text('data.txt')",
+                    "<error code=\"FOUT1170\"/>",
+                    XQueryVersion.V31,
+                    "data.txt",
+                    "hello",
+                    "<environment><static-base-uri uri=\"#UNDEFINED\"/></environment>"
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_RelativeJsonReference_IsServedBelowTheTestSetDirectory() =>
+        await Assert
+            .That(
+                RunWithFile(
+                    "json-doc('data.json')?a",
+                    "<assert-eq>1</assert-eq>",
+                    XQueryVersion.V31,
+                    "data.json",
+                    "{\"a\": 1}"
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_ReferenceAboveTheTestSetDirectory_IsNotServed(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var name = $"outside-{Guid.NewGuid():N}.txt";
+        var outside = Path.Combine(Path.GetTempPath(), name);
+        await File.WriteAllTextAsync(outside, "secret", cancellationToken);
+        try
+        {
+            var outcome = RunWithFile(
+                $"unparsed-text('../{name}')",
+                "<assert-string-value>secret</assert-string-value>",
+                XQueryVersion.V31,
+                "other.txt",
+                "x"
+            );
+
+            await Assert.That(outcome).IsEqualTo(CaseOutcome.Fail);
+        }
+        finally
+        {
+            File.Delete(outside);
+        }
+    }
 }

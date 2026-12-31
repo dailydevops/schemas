@@ -42,7 +42,6 @@ fn-matches/fn-matches-50	#3534	Sub-tests of the regular expression case fail.
 fn-parse-xml-fragment/parse-xml-fragment-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-xml-fragment/parse-xml-fragment-012	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-xml/parse-xml-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-parse-xml/parse-xml-010	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-serialize/serialize-xml-005	#3455	fn:serialize does not check or apply the serialization parameters.
 fn-serialize/serialize-xml-005b	#3455	fn:serialize does not check or apply the serialization parameters.
 fn-serialize/serialize-xml-007	#3455	fn:serialize does not check or apply the serialization parameters.
