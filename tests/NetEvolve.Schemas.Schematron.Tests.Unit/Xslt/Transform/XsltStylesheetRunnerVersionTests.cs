@@ -203,12 +203,48 @@ public class XsltStylesheetRunnerVersionTests
     }
 
     [Test]
+    [Arguments("fixed-namespaces=\"p=urn:p\"")]
+    [Arguments("_fixed-namespaces=\"p={'urn:p'}\"")]
+    public async Task FixedNamespaces_OnThePrincipalRoot_BindThePrefix(string attribute)
+    {
+        var stylesheet =
+            $"<xsl:stylesheet version=\"4.0\" {Xsl} {attribute}><xsl:template match=\"/\"><xsl:result-document href=\"o\" method=\"text\" select=\"namespace-uri-from-QName(xs:QName('p:x'))\"/></xsl:template></xsl:stylesheet>";
+
+        await Assert.That(Run(stylesheet)).IsEqualTo("urn:p");
+    }
+
+    [Test]
+    public async Task UsedPackage_UnderXslt40_CallsItsFunction()
+    {
+        var package =
+            $"<xsl:package name=\"urn:pkg\" version=\"4.0\" package-version=\"1.0\" {Xsl} xmlns:m=\"urn:m\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">"
+            + "<xsl:function name=\"m:f\" visibility=\"public\" as=\"xs:boolean\"><xsl:sequence select=\"1 instance of xs:integer\"/></xsl:function>"
+            + "</xsl:package>";
+        var resolver = new InMemoryResourceResolver().Add("urn:test:pkg.xsl", Encoding.UTF8.GetBytes(package));
+        var body =
+            "<xsl:use-package name=\"urn:pkg\"><xsl:package-location href=\"urn:test:pkg.xsl\"/></xsl:use-package>"
+            + "<xsl:template match=\"/\" xmlns:m=\"urn:m\"><xsl:result-document href=\"o\" method=\"text\" select=\"string(m:f())\"/></xsl:template>";
+
+        await Assert.That(Run(Stylesheet("4.0", body), resolver: resolver)).IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task Version40_ReadsAResourceThroughTheResolverOfTheHost()
+    {
+        var resolver = new InMemoryResourceResolver().Add("urn:test:data.txt", Encoding.UTF8.GetBytes("data"));
+        var body =
+            "<xsl:template match=\"/\"><xsl:result-document href=\"o\" method=\"text\" select=\"unparsed-text('urn:test:data.txt')\"/></xsl:template>";
+
+        await Assert.That(Run(Stylesheet("4.0", body), resolver: resolver)).IsEqualTo("data");
+    }
+
+    [Test]
     public async Task Version40_DoesNotOpenAnyResourceWithoutAResolver()
     {
         var text = Run(
             Stylesheet(
                 "4.0",
-                "<xsl:template match=\"/\"><xsl:result-document href=\"o\" method=\"text\" select=\"string(unparsed-text('file:///etc/hosts'))\"/></xsl:template>"
+                "<xsl:template match=\"/\"><xsl:result-document href=\"o\" method=\"text\" select=\"unparsed-text('urn:test:data.txt')\"/></xsl:template>"
             )
         );
 

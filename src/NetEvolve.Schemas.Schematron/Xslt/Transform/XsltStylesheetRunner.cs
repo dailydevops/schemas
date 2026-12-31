@@ -344,6 +344,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 loader,
                 problems,
                 limits,
+                out var root,
                 out var principal,
                 out var systemId,
                 out var xslt4,
@@ -362,8 +363,22 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             cancellationToken,
             packageResolver: _packages,
             packageLocations: xslt4,
-            xslt4: xslt4
+            xslt4: xslt4,
+            rootShadow: xslt4 ? XsltDeclarations.RootShadow(origin, resolved) : null,
+            locationShadow: xslt4 ? XsltDeclarations.LocationShadow(origin, resolved, settings) : null
         );
+        // The linker reads the root attributes of the other modules; the principal root is read here (XSLT 4.0, fixed-namespaces).
+        if (
+            xslt4
+            && !(
+                XsltDeclarations.RootShadow(origin, resolved)(root, systemId, problems)
+                && XsltFixedNamespaces.TryRegister(root, systemId, loader, problems, cancellationToken)
+            )
+        )
+        {
+            return null;
+        }
+
         if (!linker.TryLink(principal, systemId, out var modules))
         {
             return null;
@@ -500,6 +515,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         ModuleLoader loader,
         Problems problems,
         XPathLimits limits,
+        out XPathNode principalRoot,
         out List<XPathNode> principal,
         out string? systemId,
         out bool xslt4,
@@ -507,6 +523,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
+        principalRoot = default;
         principal = [];
         systemId = null;
         xslt4 = false;
@@ -581,6 +598,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             );
             return false;
         }
+
+        principalRoot = new XPathNode(element);
 
         // An xsl:expose of the principal package only describes what a using package would see; nothing uses this package (XSLT 3.0, 3.5.4).
         var isPackage = XsltElementReader.IsXslt(element, "package");
