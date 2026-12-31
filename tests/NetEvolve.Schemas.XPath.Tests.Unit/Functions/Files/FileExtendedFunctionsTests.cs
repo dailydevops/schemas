@@ -714,4 +714,144 @@ public class FileExtendedFunctionsTests
             .IsEqualTo(FileHarness.Err("limit-exceeded"));
         await Assert.That(File.Exists(sandbox.At("a.txt"))).IsTrue();
     }
+
+    [Test]
+    [Arguments("file:list('missing', true())", "not-found")]
+    [Arguments("file:list('a.txt', true())", "no-dir")]
+    [Arguments("file:size('missing', true())", "not-found")]
+    [Arguments("file:move('missing', 'x')", "not-found")]
+    [Arguments("file:move('sub', 'a.txt')", "exists")]
+    [Arguments("file:create-temp-file('a', 'b', 'missing')", "no-dir")]
+    [Arguments("file:create-temp-dir('a', 'b', 'a.txt')", "no-dir")]
+    public async Task ExtendedFunctions_ReportTheErrorsOfTheModule(string call, string local)
+    {
+        using var sandbox = new FileSandbox();
+        await Assert.That(FileHarness.Code(call, Extended(sandbox))).IsEqualTo(FileHarness.Err(local));
+    }
+
+    [Test]
+    [Arguments("file:descendants('.', map { 'depth': -1 })")]
+    [Arguments("file:descendants('.', map { 'depth': 'x' })")]
+    [Arguments("file:descendants('.', 1)")]
+    [Arguments("file:descendants('.', map { 'filter': 1 })")]
+    [Arguments("file:descendants('.', map { 'recurse': 1 })")]
+    public async Task Descendants_RefusesOptionsOfTheWrongType(string call)
+    {
+        using var sandbox = new FileSandbox();
+
+        await Assert.That(FileHarness.Code(call, Extended(sandbox))).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    public async Task Copy_OfAFileOntoADirectoryUnderItsName_IsADirectoryError()
+    {
+        using var sandbox = new FileSandbox();
+        _ = Directory.CreateDirectory(sandbox.At("target/a.txt"));
+
+        await Assert
+            .That(FileHarness.Code("file:copy('a.txt', 'target')", Extended(sandbox)))
+            .IsEqualTo(FileHarness.Err("is-dir"));
+        await Assert
+            .That(FileHarness.Code("file:move('a.txt', 'target')", Extended(sandbox)))
+            .IsEqualTo(FileHarness.Err("is-dir"));
+    }
+
+    [Test]
+    public async Task Copy_OfAFileAboveTheWriteLimit_IsRefusedBeforeAnythingIsCreated()
+    {
+        using var sandbox = new FileSandbox();
+        var policy = new XPathFileAccess([sandbox.Root], [sandbox.Root], maxWriteBytes: 3).WithExtendedFunctions();
+
+        await Assert
+            .That(FileHarness.Code("file:copy('a.txt', 'c.txt')", policy))
+            .IsEqualTo(FileHarness.Err("limit-exceeded"));
+        await Assert.That(File.Exists(sandbox.At("c.txt"))).IsFalse();
+    }
+
+    [Test]
+    public async Task Copy_CountsTheOctetsAgainstTheTotalOfTheContext()
+    {
+        using var sandbox = new FileSandbox();
+        var policy = new XPathFileAccess([sandbox.Root], [sandbox.Root], maxTotalWriteBytes: 8).WithExtendedFunctions();
+        using var context = new XPathEvaluationContext { FileAccess = policy };
+
+        await Assert.That(FileHarness.Code("file:copy('a.txt', 'c1.txt')", context)).IsEqualTo("none");
+        await Assert
+            .That(FileHarness.Code("file:copy('a.txt', 'c2.txt')", context))
+            .IsEqualTo(FileHarness.Err("limit-exceeded"));
+        await Assert.That(File.Exists(sandbox.At("c2.txt"))).IsFalse();
+    }
+
+    [Test]
+    public async Task WriteOnlyRoot_GivesTheUniformErrorForTreeFunctions()
+    {
+        using var sandbox = new FileSandbox();
+        var policy = new XPathFileAccess(
+            [sandbox.Root],
+            [sandbox.Sibling],
+            baseDirectory: sandbox.Root
+        ).WithExtendedFunctions();
+        var many = Path.Combine(sandbox.Sibling, "many");
+        _ = Directory.CreateDirectory(many);
+        for (var i = 0; i < 4; i++)
+        {
+            FileSandbox.WriteText(Path.Combine(many, $"f{i}.txt"), "x");
+        }
+
+        var limited = new XPathFileAccess(
+            [sandbox.Root],
+            [sandbox.Sibling],
+            baseDirectory: sandbox.Root,
+            maxEntries: 2
+        ).WithExtendedFunctions();
+
+        await Assert
+            .That(FileHarness.Code($"file:delete({FileHarness.Lit(many)}, true())", limited))
+            .IsEqualTo(FileHarness.Denied);
+        await Assert.That(File.Exists(Path.Combine(many, "f0.txt"))).IsTrue();
+        await Assert.That(FileHarness.Code($"file:delete({FileHarness.Lit(many)}, true())", policy)).IsEqualTo("none");
+        await Assert.That(Directory.Exists(many)).IsFalse();
+    }
+
+    [Test]
+    public async Task Write_ToAWriteOnlyRoot_AndAppendAboveTheLimit_BehaveLikeTheTextFunctions()
+    {
+        using var sandbox = new FileSandbox();
+        var policy = new XPathFileAccess(
+            [sandbox.Root],
+            [sandbox.Sibling],
+            baseDirectory: sandbox.Root,
+            maxWriteBytes: 4
+        ).WithExtendedFunctions();
+        var target = FileHarness.Lit(Path.Combine(sandbox.Sibling, "w.txt"));
+
+        await Assert
+            .That(FileHarness.Code($"file:write({target}, 'abc', map {{ 'method': 'text' }})", policy))
+            .IsEqualTo("none");
+        await Assert
+            .That(FileHarness.Code($"file:append({target}, 'de', map {{ 'method': 'text' }})", policy))
+            .IsEqualTo(FileHarness.Denied);
+        await Assert.That(FileSandbox.ReadText(Path.Combine(sandbox.Sibling, "w.txt"))).IsEqualTo("abc");
+    }
+
+    [Test]
+    public async Task Write_WithAnEncoding_EncodesTheText()
+    {
+        using var sandbox = new FileSandbox();
+
+        _ = Run("file:write('e.txt', 'ä', map { 'method': 'text', 'encoding': 'ISO-8859-1' })", Extended(sandbox));
+
+        await Assert.That(Convert.ToHexString(FileSandbox.ReadBytes(sandbox.At("e.txt")))).IsEqualTo("E4");
+    }
+
+    [Test]
+    public async Task CreateTemp_InAWriteOnlyRoot_AndWithoutAWriteRoot_BehavesAsDocumented()
+    {
+        using var sandbox = new FileSandbox();
+        var readOnly = new XPathFileAccess([sandbox.Root]).WithExtendedFunctions();
+
+        await Assert.That(FileHarness.Code("file:temp-dir()", readOnly)).IsEqualTo(FileHarness.Denied);
+        await Assert.That(FileHarness.Code("file:list-roots()", readOnly)).IsEqualTo("none");
+        await Assert.That(FileHarness.Code("file:create-temp-dir()", readOnly)).IsEqualTo(FileHarness.Denied);
+    }
 }
