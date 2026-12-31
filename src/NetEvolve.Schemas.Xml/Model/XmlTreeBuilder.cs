@@ -129,6 +129,9 @@ public sealed class XmlTreeBuilder
 
     internal string? BaseUriString { get; set; }
 
+    /// <summary>Gets the number of nodes written so far; the next node of the finished tree gets this index.</summary>
+    internal int RowCount => _rows.Count;
+
     // The most namespace rows one tree may hold, charged in FlushTag; the loaders set the MaxNodeCount of the options.
     internal int MaxNamespaceRows { get; set; } = int.MaxValue;
 

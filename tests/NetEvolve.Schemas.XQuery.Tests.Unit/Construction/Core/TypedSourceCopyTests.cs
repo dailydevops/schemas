@@ -75,6 +75,60 @@ public class TypedSourceCopyTests
         await Assert.That(libraryPreserves).IsEqualTo("XQTY0086");
     }
 
+    private const string Preserving = "declare construction preserve; declare copy-namespaces preserve, inherit; ";
+
+    [Test]
+    [Arguments(Preserving + "<x>{ /r/n }</x>/n instance of element(*, xs:string)")]
+    [Arguments(Preserving + "<x>{ /r/w }</x>/w/n instance of element(*, xs:string)")]
+    [Arguments(Preserving + "<x>{ /r/e/@a }</x>/@a instance of attribute(*, xs:string)")]
+    [Arguments(Preserving + "<x>{ /r/e }</x>/e/@a instance of attribute(*, xs:string)")]
+    [Arguments(Preserving + "<x>{ / }</x>/r/n instance of element(*, xs:string)")]
+    [Arguments(Preserving + "element x { /r/n }/n instance of element(*, xs:string)")]
+    [Arguments(Preserving + "<y>{ <x>{ /r/n }</x>/n }</y>/n instance of element(*, xs:string)")]
+    [Arguments(Preserving + "data(<x>{ /r/n }</x>/n) instance of xs:integer")]
+    [Arguments(Preserving + "<x>{ /r/w }</x>/w instance of element(*, xs:string)")]
+    public async Task Copy_UnderConstructionPreserve_KeepsTheTypeAnnotation(string query) =>
+        await Assert.That(Evaluate(query, typed: true)).IsEqualTo("true");
+
+    [Test]
+    [Arguments("declare construction strip; <x>{ /r/n }</x>/n instance of element(*, xs:string)")]
+    [Arguments("<x>{ /r/n }</x>/n instance of element(*, xs:string)")]
+    [Arguments("declare construction strip; data(<x>{ /r/n }</x>/n) instance of xs:integer")]
+    [Arguments(Preserving + "<x>{ /r/e }</x>/e instance of element(*, xs:string)")]
+    [Arguments(Preserving + "<x>{ string(/r/n) }</x> instance of element(*, xs:string)")]
+    public async Task Copy_WithoutAnAnnotationToKeep_IsNotTyped(string query) =>
+        await Assert
+            .That(Evaluate(query, typed: true))
+            .IsEqualTo(query.Contains("text()", StringComparison.Ordinal) ? "true" : "false");
+
+    [Test]
+    public async Task Copy_OfAnUntypedSource_UnderConstructionPreserve_IsNotTyped() =>
+        await Assert
+            .That(Evaluate(Preserving + "<x>{ /r/n }</x>/n instance of element(*, xs:string)", typed: false))
+            .IsEqualTo("false");
+
+    [Test]
+    [Arguments(Preserving + "count(data(<x>{ /r/l }</x>/l))", "2")]
+    [Arguments(Preserving + "data(<x>{ /r/n }</x>/n) + 1", "2")]
+    [Arguments(Preserving + "count(data(<x>{ /r/q }</x>/q))", "1")]
+    [Arguments(
+        Preserving + "let $c := <x>{ /r/n }</x> return (data($c/n), data(/r/n)) instance of xs:integer+",
+        "true"
+    )]
+    [Arguments(
+        Preserving
+            + "let $c := <x>{ /r/n }</x> return (/r/w/n instance of element(*, xs:string), /r/w instance of element(*, xs:string))",
+        "true true"
+    )]
+    [Arguments(Preserving + "let $c := <x>{ /r/n }</x> return data(/r/e/@a) instance of xs:integer", "true")]
+    [Arguments(Preserving + "let $c := <x>{ /r/n }</x> return nilled($c/n)", "false")]
+    public async Task Copy_KeepsTheTypedValueAndLeavesOtherNodesToTheSource(string query, string expected) =>
+        await Assert.That(Evaluate(query, typed: true)).IsEqualTo(expected);
+
+    [Test]
+    public async Task Copy_OfAnElementWithElementOnlyContent_HasNoTypedValue() =>
+        await Assert.That(Run(Preserving + "data(<x>{ /r/w }</x>/w)", typed: true)).IsEqualTo("FOTY0012");
+
     private static string Run(string query, bool typed, string? library = null)
     {
         var resolver = new InMemoryModuleResolver();
@@ -103,6 +157,8 @@ public class TypedSourceCopyTests
 
     private static string Evaluate(string query, bool typed)
     {
+        ArgumentNullException.ThrowIfNull(query);
+
         using var context = Context(typed, out _);
         return QueryFixture.Render(XQueryCompiler.TryCompile(query).Program!.Evaluate(context));
     }
@@ -129,7 +185,7 @@ public class TypedSourceCopyTests
         public bool TryGetTypeAnnotation(in XPathNode node, out XdmTypeId type)
         {
             type = XdmTypeId.XsString;
-            return Owns(node) && LocalName(node) is "q" or "qa" or "l" or "n" or "w";
+            return Owns(node) && LocalName(node) is "q" or "qa" or "l" or "n" or "w" or "a";
         }
 
         public bool TryGetTypedValue(in XPathNode node, out XdmSequence typedValue)
@@ -148,7 +204,7 @@ public class TypedSourceCopyTests
                 case "l":
                     typedValue = XdmSequence.Create(new[] { XdmItem.FromInteger(1), Name });
                     return true;
-                case "n":
+                case "n" or "a":
                     typedValue = XdmSequence.Create(XdmItem.FromInteger(1));
                     return true;
                 default:

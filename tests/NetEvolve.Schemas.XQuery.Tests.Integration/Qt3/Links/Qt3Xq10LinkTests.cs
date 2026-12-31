@@ -10,7 +10,8 @@ public class Qt3Xq10LinkTests
     public async Task Baseline_EveryEntry_LinksAKnownOpenIssue(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var ids = Qt3Xq10Suite.LoadBaselines(XQueryVersion.V10).Values.SelectMany(baseline => baseline.Ids).ToList();
+        var baselines = Qt3Xq10Suite.LoadBaselines(XQueryVersion.V10);
+        var ids = baselines.Values.SelectMany(baseline => baseline.Ids).ToList();
         var links = Qt3Xq10Links.ParseLinks(await File.ReadAllTextAsync(Qt3Xq10Links.LinksPath, cancellationToken));
         var open = Qt3Xq10Links.ParseIssues(
             await File.ReadAllTextAsync(Qt3Xq10Links.OpenIssuesPath, cancellationToken)
@@ -18,7 +19,8 @@ public class Qt3Xq10LinkTests
 
         var problems = Qt3Xq10Links.Verify(ids, links, open);
 
-        await Assert.That(ids).IsNotEmpty();
+        // The baseline may be empty once every included case passes; the files of the test sets still have to load.
+        await Assert.That(baselines).IsNotEmpty();
         await Assert.That(problems).IsEmpty().Because(string.Join('\n', problems.Take(20)));
     }
 

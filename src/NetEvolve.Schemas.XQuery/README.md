@@ -139,7 +139,7 @@ using var context = new XQueryEvaluationContext { TypedDocument = validatedDocum
 context.SetContextItem(XdmItem.FromNode(new XPathNode(validatedDocument.Document)));
 ```
 
-With a typed document, `fn:data`, the operators, and `instance of` read the type annotations and typed values. With `declare construction preserve`, copying a node whose typed value is namespace-sensitive (`xs:QName`, `xs:NOTATION`, and the types that restrict, list, or unite them) is the error `XQTY0086` where the namespace bindings do not travel with the copy: for an attribute copied on its own, and for an element that is copied with `declare copy-namespaces no-preserve`. A copied element keeps its in-scope namespaces under `preserve`, so that copy is allowed. Copies stay untyped; keeping the type annotation of a copied node under `construction preserve` is not implemented.
+With a typed document, `fn:data`, the operators, and `instance of` read the type annotations and typed values. With `declare construction preserve`, copying a node whose typed value is namespace-sensitive (`xs:QName`, `xs:NOTATION`, and the types that restrict, list, or unite them) is the error `XQTY0086` where the namespace bindings do not travel with the copy: for an attribute copied on its own, and for an element that is copied with `declare copy-namespaces no-preserve`. A copied element keeps its in-scope namespaces under `preserve`, so that copy is allowed. Under `declare construction preserve`, a copied element or attribute keeps the type annotation and typed value of its source, so the copy answers `instance of` with the type of its source; under `declare construction strip`, the default, copies are untyped.
 
 ## Security defaults
 
