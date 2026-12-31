@@ -1,5 +1,4 @@
 app-Demos/calculator
-app-Demos/fun-babel
 app-Demos/fun-dense
 app-Demos/fun-glyph-forge
 app-Demos/fun-labyrinth
