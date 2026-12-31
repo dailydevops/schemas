@@ -1,4 +1,3 @@
-app-Demos/calculator
 app-Demos/fun-dense
 app-Demos/fun-glyph-forge
 app-Demos/mandelbrot-anonymous

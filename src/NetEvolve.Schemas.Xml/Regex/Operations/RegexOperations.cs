@@ -44,6 +44,18 @@ public sealed class RegexOperations
 
     internal RegexProgram Program => _program;
 
+    // The name of a capturing group of the XPath 4.0 syntax (#3503), or null for an unnamed group and for a number outside the groups.
+    internal string? GetGroupName(int number) =>
+        _tree.GroupNames is { } names && (uint)number < (uint)names.Length ? names[number] : null;
+
+    // The number of the capturing group with the exact name, or -1 when no group has it.
+    internal int GetGroupNumber(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        return _tree.GroupNames is { } names ? Array.IndexOf(names, name) : -1;
+    }
+
     /// <summary>Compiles the tree of a parsed pattern of the XPath dialect for the operations.</summary>
     /// <param name="tree">The tree, parsed in the XPath dialect with the flags of the call.</param>
     /// <param name="operations">The operations, <see langword="null"/> on an error.</param>

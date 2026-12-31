@@ -2,7 +2,7 @@ app-spec-examples/fo-test-fn-QName-002	#3499	Accept all QName literal and EQName
 app-spec-examples/fo-test-fn-analyze-string-002	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 app-spec-examples/fo-test-fn-analyze-string-003	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 app-spec-examples/fo-test-fn-analyze-string-004	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
-app-spec-examples/fo-test-fn-analyze-string-006	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
+app-spec-examples/fo-test-fn-analyze-string-006	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 app-spec-examples/fo-test-fn-atomic-equal-015	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-collation-available-001	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-collation-available-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -18,17 +18,11 @@ app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
-app-spec-examples/fo-test-fn-matches-010	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-matches-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-matching-segments-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-matching-segments-012	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-node-type-annotation-003	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-node-type-annotation-004	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-parse-QName-005	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-app-spec-examples/fo-test-fn-replace-015	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-replace-016	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-serialize-003	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-starts-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -184,8 +178,6 @@ fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-002	#2736	Dates and date
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-003	#2736	Dates and dateTimes beyond the supported year range are accepted.
-fn-analyze-string/analyzeString-038	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-analyze-string/analyzeString-039	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-analyze-string/analyzeString-041	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 fn-analyze-string/analyzeString-044	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-analyze-string/analyzeString-045	#3539	Decide how the QT4 runner compares white space in assert-xml results.
@@ -416,14 +408,6 @@ fn-lowest/lowest-003	#3507	Serve the test resources of the QT4 selection to the 
 fn-lowest/lowest-005	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-901	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-902	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-matches/matches-40-003	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matches/matches-40-004	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-020	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-021	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-022	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-023	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-024	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-matching-segments/matching-segments-025	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-40	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-41	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -474,22 +458,6 @@ fn-remove/remove-402	#3350	The declared signature, argument types, or arity of a
 fn-remove/remove-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-404	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-406	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-replace/fn-replace-319	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-320	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-321	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-322	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-323	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-324	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-326	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-327	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-328	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-329	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-331	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-332	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-333	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-334	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-335	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-fn-replace/fn-replace-340	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-round-half-to-even/fn-round-half-to-even-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-serialize/serialize-adaptive-004a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-adaptive-137	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.

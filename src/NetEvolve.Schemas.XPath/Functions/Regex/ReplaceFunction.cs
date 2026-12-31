@@ -70,7 +70,11 @@ internal sealed class ReplaceFunction : BoundRegexFunction
         }
 
         var literal = Cache.IsLiteral(operations);
-        if (callback is null && !literal && !ReplacementSyntax.IsValid(replacement.AsSpan()))
+        if (
+            callback is null
+            && !literal
+            && !ReplacementSyntax.IsValid(replacement.AsSpan(), IsXPath40 ? operations : null)
+        )
         {
             throw XPathErrors.Exception(XPathErrorCodes.FORX0004);
         }
@@ -145,7 +149,7 @@ internal sealed class ReplaceFunction : BoundRegexFunction
                     replaced = true;
                     if (callback is not null)
                     {
-                        builder.Append(CallReplacement(callback, context, input, in segment).AsSpan());
+                        builder.Append(CallReplacement(callback, context, input, in segment, operations).AsSpan());
                     }
                     else if (literal)
                     {
@@ -153,7 +157,7 @@ internal sealed class ReplaceFunction : BoundRegexFunction
                     }
                     else
                     {
-                        ReplacementExpander.Append(ref builder, replacement.AsSpan(), in segment);
+                        ReplacementExpander.Append(ref builder, replacement.AsSpan(), in segment, operations);
                     }
                 }
                 else
@@ -181,7 +185,8 @@ internal sealed class ReplaceFunction : BoundRegexFunction
         XdmFunction callback,
         XPathEvaluationContext context,
         string input,
-        in MatchSegment segment
+        in MatchSegment segment,
+        RegexOperations operations
     )
     {
         var arguments = new XdmSequence[callback.Arity];
@@ -198,7 +203,13 @@ internal sealed class ReplaceFunction : BoundRegexFunction
                 if (segment.TryGetGroup(number, out var range))
                 {
                     var text = XdmItem.FromUntypedAtomic(input.Substring(range.Offset, range.Length));
-                    groups = groups.Put(XdmItem.FromInteger(number), XdmSequence.Create(text));
+
+                    // A named capturing subexpression (#3503) is keyed by its name, and any other group by its number.
+                    var name = operations.GetGroupName(number);
+                    groups = groups.Put(
+                        name is null ? XdmItem.FromInteger(number) : XdmItem.FromString(name),
+                        XdmSequence.Create(text)
+                    );
                 }
             }
 

@@ -18,7 +18,8 @@ public sealed class RegexTree
         int root,
         RegexCharacterSet[] sets,
         RegexDialect dialect,
-        RegexOptions flags
+        RegexOptions flags,
+        string?[]? groupNames = null
     )
     {
         _nodes = nodes;
@@ -27,6 +28,7 @@ public sealed class RegexTree
         _sets = sets;
         Dialect = dialect;
         Options = flags;
+        GroupNames = groupNames;
     }
 
     /// <summary>Gets the dialect the pattern was parsed in.</summary>
@@ -34,6 +36,10 @@ public sealed class RegexTree
 
     /// <summary>Gets the flags the pattern was parsed with; the matcher needs them to compile the tree.</summary>
     public RegexOptions Options { get; }
+
+    // The names of the named capturing groups of the XPath 4.0 syntax (#3503), indexed by group number with entry 0 unused and null for an
+    // unnamed group; null when no group has a name. Not public API.
+    internal string?[]? GroupNames { get; }
 
     /// <summary>Gets the index of the root node.</summary>
     public int Root { get; }
