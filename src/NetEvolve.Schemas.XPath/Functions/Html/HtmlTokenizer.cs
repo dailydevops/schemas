@@ -481,7 +481,7 @@ internal sealed class HtmlTokenizer
             return data.Substring(0, data.Length - 2);
         }
 
-        return data.EndsWith('-') ? data.Substring(0, data.Length - 1) : data;
+        return data.Length > 0 && data[data.Length - 1] == '-' ? data.Substring(0, data.Length - 1) : data;
     }
 
     private HtmlToken Comment(string data)
