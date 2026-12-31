@@ -2,6 +2,8 @@ namespace NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using System.Threading;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
@@ -205,6 +207,27 @@ internal sealed class XdmJNode
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Builds the id of <c>fn:generate-id</c> (Functions and Operators 4.0): <c>j</c>, the number of the tree, and for each step from the root <c>c</c> and the position among
+    /// the children, or <c>i</c> for the node of the item axis. The id consists of ASCII letters and digits, starts with a letter, and differs from every id of an XNode,
+    /// which starts with <c>d</c>. Two nodes have the same id exactly when they are the same node, because the position of a child identifies it among its siblings.
+    /// </summary>
+    /// <returns>The id.</returns>
+    internal string GenerateId()
+    {
+        var builder = new StringBuilder();
+        for (var node = this; node.Parent is not null; node = node.Parent)
+        {
+            // The steps are collected from the node to the root, so they are reversed below.
+            _ = builder.Insert(
+                0,
+                node.IsItemAxisChild ? "i" : string.Create(CultureInfo.InvariantCulture, $"c{node.Position}")
+            );
+        }
+
+        return string.Create(CultureInfo.InvariantCulture, $"j{TreeId}{builder}");
     }
 
     /// <summary>Gets the hash code that agrees with <see cref="IsSameNode"/>.</summary>

@@ -48,6 +48,7 @@ internal static class Registration
         builder.Add(new StringFunction());
         builder.Add(new DataFunction());
         builder.Add(new DataContextItemFunction());
+        builder.Add(new GenerateIdFunction(generic: true));
         builder.Add(new GenerateIdFunction());
         builder.Add(new Xslt20GenerateIdFunction());
         builder.Add(new KeyFunction());
@@ -70,6 +71,7 @@ internal static class Registration
         builder.Declare("string", "xs:string");
         builder.Declare("data", "xs:anyAtomicType*");
         builder.Declare("generate-id", "xs:string");
+        builder.DeclareParameter("generate-id", 0, "node()?", XPathVersionMask.V40);
         builder.Declare("key", "node()*");
     }
 }
