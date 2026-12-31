@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
@@ -118,6 +119,7 @@ internal sealed class UserFunctions : IXPathFunctionResolver
             }
 
             var isPrivate = AnnotationRules.Check(function.Annotations, context, AnnotationSite.Function);
+            var annotations = FunctionAnnotationResolver.Resolve(function.Annotations, context);
             foreach (var parameter in function.Parameters)
             {
                 AnnotationWalker.Check(parameter.Type, context);
@@ -224,6 +226,7 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                 )
                 {
                     IsPrivate = isPrivate,
+                    DeclaredAnnotations = annotations,
                 };
 
                 // The signature of a function item of this function (XQuery 3.0, section 3.1.7) is the declared one, so that a function test matches it.

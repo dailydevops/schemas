@@ -52,6 +52,9 @@ internal sealed class FunctionItemNode : ExecutableNode
         Statics = statics;
     }
 
+    /// <summary>Gets the annotations of the inline function expression (XQuery 4.0), none when it has none.</summary>
+    public IReadOnlyList<FunctionAnnotation> Annotations { get; init; } = FunctionAnnotation.None;
+
     /// <summary>Gets the signature of the function; its arity is the number of parameters.</summary>
     public FunctionSignature Signature { get; }
 

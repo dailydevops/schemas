@@ -47,32 +47,49 @@ internal ref partial struct ExpressionParser
             _ = Advance();
             var name = CreateName(nameToken);
             var values = new List<string>();
+            var arguments = _v40 ? new List<Expression>() : null;
             if (Accept(XPathTokenKind.LeftParen))
             {
-                do
+                // XPath 4.0 accepts an empty argument list, which is the same as none.
+                if (_v40 && _current.Kind == XPathTokenKind.RightParen)
                 {
-                    var literal = _current;
-                    switch (literal.Kind)
-                    {
-                        case XPathTokenKind.StringLiteral:
-                            values.Add(UnquoteString(literal));
-                            break;
-                        case XPathTokenKind.IntegerLiteral
-                        or XPathTokenKind.DecimalLiteral
-                        or XPathTokenKind.DoubleLiteral:
-                            values.Add(TextOf(literal).ToString());
-                            break;
-                        default:
-                            throw Unexpected();
-                    }
-
                     _ = Advance();
-                } while (Accept(XPathTokenKind.Comma));
+                }
+                else
+                {
+                    do
+                    {
+                        if (_v40)
+                        {
+                            var argument = ParseAnnotationArgument40();
+                            arguments!.Add(argument);
+                            values.Add(argument is StringLiteral text ? text.Value : ArgumentText(argument));
+                            continue;
+                        }
 
-                Expect(XPathTokenKind.RightParen);
+                        var literal = _current;
+                        switch (literal.Kind)
+                        {
+                            case XPathTokenKind.StringLiteral:
+                                values.Add(UnquoteString(literal));
+                                break;
+                            case XPathTokenKind.IntegerLiteral
+                            or XPathTokenKind.DecimalLiteral
+                            or XPathTokenKind.DoubleLiteral:
+                                values.Add(TextOf(literal).ToString());
+                                break;
+                            default:
+                                throw Unexpected();
+                        }
+
+                        _ = Advance();
+                    } while (Accept(XPathTokenKind.Comma));
+
+                    Expect(XPathTokenKind.RightParen);
+                }
             }
 
-            annotations.Add(new Annotation(Span(start), name, values));
+            annotations.Add(new Annotation(Span(start), name, values, arguments));
 
             // The lexer reads a word behind a name as an operator, so a "function" that follows the annotation would arrive as a name; the token is read again as the start of an operand.
             ResumeAt(_current.Span.Offset);
@@ -80,4 +97,40 @@ internal ref partial struct ExpressionParser
 
         return annotations;
     }
+
+    // XPath 4.0 annotation values: a string, a number with an optional sign, true() or false(), or a QName literal; the sign is part of the lexeme.
+    private Expression ParseAnnotationArgument40()
+    {
+        Expression argument;
+        switch (_current.Kind)
+        {
+            case XPathTokenKind.StringLiteral:
+                var literal = _current;
+                _ = Advance();
+                argument = new StringLiteral(literal.Span, UnquoteString(literal));
+                break;
+            case XPathTokenKind.Hash:
+                argument = ParseQNameLiteral();
+                break;
+            case XPathTokenKind.Name:
+                argument = ParseJNodeBooleanKey();
+                break;
+            default:
+                argument = ParseJNodeNumericKey();
+                break;
+        }
+
+        return argument;
+    }
+
+    private static string ArgumentText(Expression argument) =>
+        argument switch
+        {
+            IntegerLiteral integer => integer.Lexeme,
+            DecimalLiteral number => number.Lexeme,
+            DoubleLiteral number => number.Lexeme,
+            FunctionCall call => call.Name.LocalName,
+            QNameLiteral name => name.Name.LocalName,
+            _ => string.Empty,
+        };
 }
