@@ -230,6 +230,7 @@ internal static class FileReading
         try
         {
             using var stream = new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.Read, 4096);
+            HandlePath.Verify(stream, policy.ReadRoots[XPathFileAccess.FindRoot(policy.ReadRoots, full)]);
             var size = stream.CanSeek ? stream.Length : -1;
             if (size >= 0 && (offset > size || (length is { } given && offset + given > size)))
             {

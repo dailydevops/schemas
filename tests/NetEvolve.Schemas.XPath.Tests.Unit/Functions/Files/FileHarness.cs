@@ -54,8 +54,14 @@ internal static class FileHarness
     /// <summary>Evaluates an expression; every item is described, a binary item as the kind and its octets in hexadecimal.</summary>
     internal static string Run(string expression, XPathFileAccess? access)
     {
-        var compiled = Compile(expression);
         using var context = new XPathEvaluationContext { FileAccess = access };
+        return Run(expression, context);
+    }
+
+    /// <summary>Evaluates an expression in a context of the caller, so the budgets of several evaluations add up.</summary>
+    internal static string Run(string expression, XPathEvaluationContext context)
+    {
+        var compiled = Compile(expression);
 
         var result = compiled.Evaluate(context);
         if (result.IsEmpty)
@@ -87,6 +93,20 @@ internal static class FileHarness
         try
         {
             _ = Run(expression, access);
+            return "none";
+        }
+        catch (XPathException exception)
+        {
+            return exception.Diagnostic.Code;
+        }
+    }
+
+    /// <summary>The code of the error of an evaluation in a context of the caller, <c>none</c> when there is none.</summary>
+    internal static string Code(string expression, XPathEvaluationContext context)
+    {
+        try
+        {
+            _ = Run(expression, context);
             return "none";
         }
         catch (XPathException exception)

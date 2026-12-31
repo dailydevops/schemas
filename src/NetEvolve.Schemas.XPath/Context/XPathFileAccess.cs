@@ -18,16 +18,21 @@ using System.IO;
 /// root; a host that wants both lists the directory in both. A root directory itself can be read or listed but never be deleted or overwritten.
 /// </para>
 /// <para>
+/// Inside a root, the path that is checked and opened always starts with the root as the host configured it, whatever spelling the expression used.
+/// A write root that is not a read root tells nothing about its content: a write that fails there is <c>file:access-denied</c> with one message.
+/// </para>
+/// <para>
 /// A path that has a <c>..</c> segment is refused where it touches the file system, and so is a path with a control character, a colon (except
-/// for a Windows drive), a Windows device or UNC prefix, a <c>file:</c> URI with an authority or a query, and any other URI scheme. A symbolic
+/// for a Windows drive), a rooted path that is not fully qualified (<c>C:x</c>, <c>\x</c>), a Windows device or UNC prefix, a <c>file:</c> URI with an authority or a query, and any other URI scheme. A symbolic
 /// link, a junction, or another reparse point below a root is never followed: a path through one is refused, a listing leaves one out. A refusal is
 /// the same <c>file:access-denied</c> whether the target exists or not, and its message does not name the path.
 /// </para>
 /// <para>
-/// Limitations: the check and the use of a path are two steps, so a link that is created below a root between them can still be followed (time of
-/// check to time of use), and a hard link below a root is an ordinary name for its data; the roots themselves are trusted and are not checked for
-/// links; a file that is not a regular file (a named pipe, for one) inside a root is the host's to keep out. Keep a root in a directory that no
-/// untrusted process writes to.
+/// Limitations: the check and the use of a path are two steps. <b>No untrusted process may write below a root.</b> On Windows and Linux the
+/// opened file is verified to lie below the root before it is read, truncated, or written; an empty file can still have been created outside before
+/// that refusal, and listings, questions, <c>file:create-dir</c>, and <c>file:delete</c> have no such check, nor has any function on another
+/// platform. A hard link below a root is an ordinary name for its data; the roots themselves are trusted and are not checked for links; a file that
+/// is not a regular file (a named pipe, for one) inside a root is the host's to keep out.
 /// </para>
 /// </remarks>
 public sealed class XPathFileAccess
@@ -41,6 +46,10 @@ public sealed class XPathFileAccess
     /// <summary>The default of <see cref="MaxEntries"/>.</summary>
     public const int DefaultMaxEntries = 1_000;
 
+    internal const long DefaultMaxTotalWriteBytes = 16 * DefaultMaxWriteBytes;
+
+    internal const int DefaultMaxCreatedEntries = 1_000;
+
     /// <summary>Initializes a new instance of the <see cref="XPathFileAccess"/> class.</summary>
     /// <param name="readRoots">The directories that an expression may read from and ask questions about; may be empty when <paramref name="writeRoots"/> is not.</param>
     /// <param name="writeRoots">The directories that an expression may write to, create in, and delete from; <see langword="null"/> or empty for none.</param>
@@ -48,6 +57,8 @@ public sealed class XPathFileAccess
     /// <param name="maxReadBytes">The most octets that one read returns or decodes; a file above it is refused, counted while it is read.</param>
     /// <param name="maxWriteBytes">The most octets that one file holds after a write or an append.</param>
     /// <param name="maxEntries">The most entries that one listing returns.</param>
+    /// <param name="maxTotalWriteBytes">The most octets that all writes of one evaluation context send together, until <see cref="XPathEvaluationContext.Reset"/>.</param>
+    /// <param name="maxCreatedEntries">The most files and directories that one evaluation context creates, until <see cref="XPathEvaluationContext.Reset"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="readRoots"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A root or the base directory is empty or white space.</exception>
     /// <exception cref="ArgumentOutOfRangeException">There is no root, the base directory is outside the roots, or a limit is less than one.</exception>
@@ -57,13 +68,17 @@ public sealed class XPathFileAccess
         string? baseDirectory = null,
         long maxReadBytes = DefaultMaxReadBytes,
         long maxWriteBytes = DefaultMaxWriteBytes,
-        int maxEntries = DefaultMaxEntries
+        int maxEntries = DefaultMaxEntries,
+        long maxTotalWriteBytes = DefaultMaxTotalWriteBytes,
+        int maxCreatedEntries = DefaultMaxCreatedEntries
     )
     {
         ArgumentNullException.ThrowIfNull(readRoots);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxReadBytes, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxWriteBytes, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxEntries, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxTotalWriteBytes, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxCreatedEntries, 1);
 
         ReadRoots = Normalize(readRoots);
         WriteRoots = writeRoots is null ? Normalize([]) : Normalize(writeRoots);
@@ -78,13 +93,17 @@ public sealed class XPathFileAccess
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
 
             BaseDirectory = Trim(Path.GetFullPath(baseDirectory));
-            var inside = Contains(ReadRoots, BaseDirectory) || Contains(WriteRoots, BaseDirectory);
-            ArgumentOutOfRangeException.ThrowIfEqual(inside, false);
+            var roots = Contains(ReadRoots, BaseDirectory) ? ReadRoots : WriteRoots;
+            var index = FindRoot(roots, BaseDirectory);
+            ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(baseDirectory));
+            BaseDirectory = Rebase(roots[index], BaseDirectory);
         }
 
         MaxReadBytes = maxReadBytes;
         MaxWriteBytes = maxWriteBytes;
         MaxEntries = maxEntries;
+        MaxTotalWriteBytes = maxTotalWriteBytes;
+        MaxCreatedEntries = maxCreatedEntries;
     }
 
     /// <summary>Gets the canonical read roots.</summary>
@@ -105,6 +124,12 @@ public sealed class XPathFileAccess
     /// <summary>Gets the most entries that one listing returns.</summary>
     public int MaxEntries { get; }
 
+    /// <summary>Gets the most octets that all writes of one evaluation context send together.</summary>
+    public long MaxTotalWriteBytes { get; }
+
+    /// <summary>Gets the most files and directories that one evaluation context creates.</summary>
+    public int MaxCreatedEntries { get; }
+
     internal static StringComparison Comparison { get; } =
         Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
@@ -118,21 +143,28 @@ public sealed class XPathFileAccess
     }
 
     // Whether the full path is the root or lies below it, compared as whole segments: /a/root-evil is not inside /a/root.
-    internal static bool Contains(IReadOnlyList<string> roots, string full) => IndexOfRoot(roots, full) >= 0;
+    internal static bool Contains(IReadOnlyList<string> roots, string full) => FindRoot(roots, full) >= 0;
 
-    internal static int IndexOfRoot(IReadOnlyList<string> roots, string full)
+    // The root in the spelling of the path comes first: in a case-sensitive directory, two roots can differ in the case only.
+    internal static int FindRoot(IReadOnlyList<string> roots, string full)
+    {
+        var exact = IndexOfRoot(roots, full, StringComparison.Ordinal);
+        return exact >= 0 ? exact : IndexOfRoot(roots, full, Comparison);
+    }
+
+    internal static int IndexOfRoot(IReadOnlyList<string> roots, string full, StringComparison comparison)
     {
         for (var i = 0; i < roots.Count; i++)
         {
             var root = roots[i];
-            if (string.Equals(root, full, Comparison))
+            if (string.Equals(root, full, comparison))
             {
                 return i;
             }
 
             var prefix =
                 root[root.Length - 1] == Path.DirectorySeparatorChar ? root : root + Path.DirectorySeparatorChar;
-            if (full.StartsWith(prefix, Comparison))
+            if (full.StartsWith(prefix, comparison))
             {
                 return i;
             }
@@ -140,6 +172,16 @@ public sealed class XPathFileAccess
 
         return -1;
     }
+
+    // The configured spelling of the root, then the rest of the path: a root is matched ignoring case on Windows, and in a case-sensitive
+    // directory the spelling of the expression would name another directory.
+    internal static string Rebase(string root, string full) =>
+        full.Length <= root.Length
+            ? root
+            : Path.Combine(
+                root,
+                full.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            );
 
     private static ReadOnlyCollection<string> Normalize(IEnumerable<string> roots)
     {

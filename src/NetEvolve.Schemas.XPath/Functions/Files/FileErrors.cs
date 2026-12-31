@@ -27,6 +27,9 @@ internal static class FileErrors
     internal static XPathException Denied(string reason) =>
         Create(AccessDenied, "File system access was denied: " + reason);
 
+    /// <summary>Every failure of a write that depends on the content of a root that is not readable.</summary>
+    internal static XPathException HiddenWrite() => Denied("the write is not possible.");
+
     /// <summary>A read, a write, or a listing is above the limit of the policy.</summary>
     internal static XPathException Limit(string what) =>
         Create(LimitExceeded, "The file access limit was exceeded: " + what);

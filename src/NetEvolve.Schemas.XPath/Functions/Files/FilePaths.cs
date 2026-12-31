@@ -117,6 +117,8 @@ internal static class FilePaths
             throw FileErrors.IsRelative();
         }
 
+        // Checked here too: the combination with a base would turn "\x" into a relative path.
+        FileGuard.RejectPartiallyQualified(path);
         var combined = path;
         if (!IsAbsoluteText(path) && baseText is not null)
         {

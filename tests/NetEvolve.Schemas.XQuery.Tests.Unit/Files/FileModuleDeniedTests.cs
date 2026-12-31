@@ -27,4 +27,22 @@ public sealed class FileModuleDeniedTests
 
         await Assert.That(failure!.Diagnostic.Code).IsEqualTo("{http://expath.org/ns/file}access-denied");
     }
+
+    [Test]
+    public async Task ACallerContextWithAPolicy_GetsTheFunctions()
+    {
+        var compiled = XQueryCompiler.TryCompile(
+            "declare namespace file = 'http://expath.org/ns/file'; file:exists('.')",
+            version: XQueryVersion.V40
+        );
+        using var context = new XPathEvaluationContext
+        {
+            FileAccess = new XPathFileAccess([System.IO.Path.GetTempPath()]),
+        };
+
+        var result = compiled.Program!.Evaluate(context);
+
+        _ = result[0].TryGetBoolean(out var exists);
+        await Assert.That(exists).IsTrue();
+    }
 }

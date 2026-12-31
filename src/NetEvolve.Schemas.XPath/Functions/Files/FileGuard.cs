@@ -39,13 +39,53 @@ internal static class FileGuard
         var root = MatchRoot(policy, full, kind)
             ?? throw FileErrors.Denied("the path is outside the allowed directories.");
 
+        full = XPathFileAccess.Rebase(root, full);
+
+        // Ordinal on purpose: what is not certainly readable tells nothing.
+        var readable = XPathFileAccess.IndexOfRoot(policy.ReadRoots, full, StringComparison.Ordinal) >= 0;
         if (touchesFileSystem)
         {
-            RejectLinks(root, full);
+            try
+            {
+                RejectLinks(root, full);
+            }
+            catch (Errors.XPathException) when (kind == FileAccessKind.Write && !readable)
+            {
+                throw FileErrors.HiddenWrite();
+            }
         }
 
         // A root is any configured root, not only the one that matched first: with the roots /data and /data/out, /data/out is a root.
-        return new GuardedPath(full, IsAnyRoot(policy.ReadRoots, full) || IsAnyRoot(policy.WriteRoots, full), trailing);
+        var isRoot = IsAnyRoot(policy.ReadRoots, full) || IsAnyRoot(policy.WriteRoots, full);
+        return new GuardedPath(full, isRoot, trailing, readable);
+    }
+
+    /// <summary>Whether a directory is a configured root or has one below it, under any name that the platform can tell is the same directory.</summary>
+    internal static bool EqualsOrContainsRoot(XPathFileAccess policy, string full)
+    {
+        var real = HandlePath.Canonical(full);
+        return AnyRootWithin(policy.ReadRoots, full, real) || AnyRootWithin(policy.WriteRoots, full, real);
+    }
+
+    private static bool AnyRootWithin(IReadOnlyList<string> roots, string full, string? real)
+    {
+        for (var i = 0; i < roots.Count; i++)
+        {
+            // Ignoring case on every platform: a file system may do so wherever it runs, and a refusal too many is harmless.
+            if (
+                HandlePath.IsWithin(roots[i], full, StringComparison.OrdinalIgnoreCase)
+                || (
+                    real is not null
+                    && HandlePath.Canonical(roots[i]) is { } root
+                    && HandlePath.IsWithin(root, real, StringComparison.OrdinalIgnoreCase)
+                )
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsAnyRoot(IReadOnlyList<string> roots, string full)
@@ -134,6 +174,8 @@ internal static class FileGuard
             throw FileErrors.Denied("UNC and device paths are not allowed.");
         }
 
+        RejectPartiallyQualified(path);
+
         if (strict)
         {
             foreach (var segment in path.Split('/', '\\'))
@@ -152,6 +194,21 @@ internal static class FileGuard
         catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException)
         {
             throw FileErrors.Denied("the path is not valid.");
+        }
+    }
+
+    // "C:x" depends on the directory of the process on that drive, and "\x" on its current drive.
+    internal static void RejectPartiallyQualified(string path)
+    {
+        if (
+            IsWindows
+            && (
+                (path.Length >= 1 && IsSeparator(path[0]) && (path.Length == 1 || !IsSeparator(path[1])))
+                || (path.Length >= 2 && path[1] == ':' && (path.Length == 2 || !IsSeparator(path[2])))
+            )
+        )
+        {
+            throw FileErrors.Denied("a rooted path must be fully qualified.");
         }
     }
 
@@ -308,7 +365,7 @@ internal static class FileGuard
     {
         if (kind != FileAccessKind.Write)
         {
-            var index = XPathFileAccess.IndexOfRoot(policy.ReadRoots, full);
+            var index = XPathFileAccess.FindRoot(policy.ReadRoots, full);
             if (index >= 0)
             {
                 return policy.ReadRoots[index];
@@ -317,7 +374,7 @@ internal static class FileGuard
 
         if (kind != FileAccessKind.Read)
         {
-            var index = XPathFileAccess.IndexOfRoot(policy.WriteRoots, full);
+            var index = XPathFileAccess.FindRoot(policy.WriteRoots, full);
             if (index >= 0)
             {
                 return policy.WriteRoots[index];

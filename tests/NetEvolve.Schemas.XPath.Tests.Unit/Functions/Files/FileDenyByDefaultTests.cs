@@ -84,7 +84,7 @@ public class FileDenyByDefaultTests
     }
 
     [Test]
-    public async Task EvaluationContext_Reset_KeepsTheHostPolicy()
+    public async Task EvaluationContext_Reset_DropsTheHostPolicy()
     {
         using var sandbox = new FileSandbox();
         var policy = sandbox.ReadOnly();
@@ -92,7 +92,7 @@ public class FileDenyByDefaultTests
 
         context.Reset();
 
-        await Assert.That(context.FileAccess).IsSameReferenceAs(policy);
+        await Assert.That(context.FileAccess).IsNull();
     }
 
     [Test]

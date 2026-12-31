@@ -68,7 +68,7 @@ public class FilePathGuardTests
     public async Task FileUri_WithAnEncodedTraversal_IsDenied()
     {
         using var sandbox = new FileSandbox();
-        var uri = "file://" + sandbox.Root.Replace('\\', '/') + "/%2e%2e/outside.txt";
+        var uri = "file:///" + sandbox.Root.Replace('\\', '/').TrimStart('/') + "/%2e%2e/outside.txt";
         var slash = "file://" + sandbox.Root.Replace('\\', '/') + "/sub%2f..%2f..%2foutside.txt";
 
         await Assert
@@ -107,7 +107,7 @@ public class FilePathGuardTests
     public async Task FileUri_InsideTheRoot_IsRead()
     {
         using var sandbox = new FileSandbox();
-        var uri = "file://" + sandbox.Root.Replace('\\', '/') + "/a.txt";
+        var uri = "file:///" + sandbox.Root.Replace('\\', '/').TrimStart('/') + "/a.txt";
 
         await Assert
             .That(FileHarness.Run($"file:read-text({FileHarness.Lit(uri)})", sandbox.ReadOnly()))
