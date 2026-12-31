@@ -57,6 +57,12 @@ internal sealed class SerializationParameters
     /// <summary>Gets a value indicating whether the html and xhtml methods escape the URI attributes; the default is yes.</summary>
     public bool EscapeUriAttributes { get; private set; } = true;
 
+    /// <summary>
+    /// Gets a value indicating whether the xml and xhtml methods of version 1.1 undeclare the prefixes a child does not have in scope
+    /// (<c>undeclare-prefixes</c>); the default is no.
+    /// </summary>
+    public bool UndeclarePrefixes { get; private set; }
+
     /// <summary>Gets a value indicating whether whitespace may be added for readability.</summary>
     public bool Indent { get; private set; }
 
@@ -425,6 +431,7 @@ internal sealed class SerializationParameters
                     or "include-content-type"
                     or "media-type"
                     or "escape-uri-attributes"
+                    or "undeclare-prefixes"
         )
         {
             return;
@@ -494,6 +501,9 @@ internal sealed class SerializationParameters
                 break;
             case "escape-uri-attributes":
                 EscapeUriAttributes = Boolean(in value);
+                break;
+            case "undeclare-prefixes":
+                UndeclarePrefixes = Boolean(in value);
                 break;
             case "use-character-maps":
                 ReadCharacterMap(in value);
@@ -746,6 +756,9 @@ internal sealed class SerializationParameters
                 break;
             case "escape-uri-attributes":
                 EscapeUriAttributes = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+                break;
+            case "undeclare-prefixes":
+                UndeclarePrefixes = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
                 break;
             case "cdata-section-elements":
                 CdataSectionElements = ReadNames(in child, raw);

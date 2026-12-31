@@ -40,13 +40,6 @@ app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-format-number-009	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-010	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-011	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-012	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-013	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-014	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-format-number-015	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-function-name-001	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-has-children-008	#3551	Complete the JNode cases that remain after the data model.
 app-spec-examples/fo-test-fn-has-children-009	#3551	Complete the JNode cases that remain after the data model.
@@ -343,46 +336,8 @@ fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is inte
 fn-fold-right/fold-right-023	#3536	The case exceeds an engine limit that is intentional.
 fn-format-dateTime/format-dateTime-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-integer/format-integer-077	#2584	Collation and CLDR data beyond the supported parameters are not available.
-fn-format-number/cbcl-fn-format-number-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-005	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/cbcl-fn-format-number-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-40-87	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-40-88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-503	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-505	#3586	fn:format-number returns another result than the case expects.
-fn-format-number/numberformat-506	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-507	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat-553	#3586	fn:format-number returns another result than the case expects.
-fn-format-number/numberformat-555	#3586	fn:format-number returns another result than the case expects.
-fn-format-number/numberformat09	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat107	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat11	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat12	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/numberformat121	#3536	The case exceeds an engine limit by design of the case.
 fn-format-number/numberformat122	#3536	The case exceeds an engine limit by design of the case.
-fn-format-number/numberformat123	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat13	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat14	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat16	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat18	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat19	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat20	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat26	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat27	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat30	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat32	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat34	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat40	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat64	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat70	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat71	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat81	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat82	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat83	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat87	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/numberformat905err	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -672,12 +627,6 @@ fn-replace/fn-replace-340	#3503	Support named capture groups, back references, a
 fn-round-half-to-even/fn-round-half-to-even-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-serialize/serialize-adaptive-004a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-adaptive-137	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-html-004	#3587	fn:serialize with the html method returns another string than the case expects.
-fn-serialize/serialize-html-005	#3587	fn:serialize with the html method returns another string than the case expects.
-fn-serialize/serialize-html-006	#3587	fn:serialize with the html method returns another string than the case expects.
-fn-serialize/serialize-html-007	#3587	fn:serialize with the html method returns another string than the case expects.
-fn-serialize/serialize-html-010	#3587	fn:serialize with the html method returns another string than the case expects.
-fn-serialize/serialize-html-011	#3587	fn:serialize with the html method returns another string than the case expects.
 fn-serialize/serialize-json-114	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-122a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-json-330	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
@@ -2951,9 +2900,6 @@ prod-CastExpr.composite/cast-map-909	#3469	Cast and castable as array, map, and 
 prod-CastExpr.composite/cast-record-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-record-003	#3469	Cast and castable as array, map, and record target types.
 prod-CastExpr.composite/cast-record-014	#3582	A named record type declaration gives another result or error.
-prod-CastExpr/K-SeqExprCast-4a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
-prod-CastExpr/K-SeqExprCast-5a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
-prod-CastExpr/K-SeqExprCast-7a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
 prod-CastExpr/K2-SeqExprCast-210a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastExpr/K2-SeqExprCast-422a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastExpr/K2-SeqExprCast-423a	#3419	The lexical check of xs:anyURI is not applied in casts.
@@ -2979,8 +2925,6 @@ prod-CastableExpr.composite/castable-map-007	#3469	Cast and castable as array, m
 prod-CastableExpr.composite/castable-map-008	#3551	Complete the JNode cases that remain after the data model.
 prod-CastableExpr.composite/castable-record-002	#3469	Cast and castable as array, map, and record target types.
 prod-CastableExpr.composite/castable-record-003	#3469	Cast and castable as array, map, and record target types.
-prod-CastableExpr/K-SeqExprCastable-5a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
-prod-CastableExpr/K-SeqExprCastable-6a	#3596	Cast to xs:anySimpleType, xs:untyped, or xs:anyType raises XPST0051 where XPST0080 or XQST0052 is expected.
 prod-CastableExpr/K2-SeqExprCastable-6a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastableExpr/K2-SeqExprCastable-7a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and record target types.

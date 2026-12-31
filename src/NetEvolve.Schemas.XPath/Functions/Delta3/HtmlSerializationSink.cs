@@ -9,7 +9,7 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// The sink of the html serialization method (Serialization 3.1, 7, HTML 5): an element in no namespace or in the XHTML namespace
 /// is an HTML element, written without a prefix and never self-closed; a void element has no end tag, the content of
 /// <c>script</c> and <c>style</c> is not escaped, a boolean attribute whose value equals its name is minimized, and a processing
-/// instruction ends with <c>&gt;</c>. No XML declaration is written.
+/// instruction ends with <c>&gt;</c> (HTML 5 under Serialization 4.0 writes it as a comment instead). No XML declaration is written.
 /// </summary>
 internal sealed class HtmlSerializationSink : IXmlSink
 {
@@ -75,9 +75,18 @@ internal sealed class HtmlSerializationSink : IXmlSink
     private bool _htmlElement;
     private int _rawDepth;
 
+    private readonly bool _instructionsAsComments;
+
     /// <summary>Initializes a new instance of the <see cref="HtmlSerializationSink"/> class.</summary>
     /// <param name="names">The name table of the sink.</param>
-    public HtmlSerializationSink(XmlNameTable names) => Names = names;
+    /// <param name="instructionsAsComments">
+    /// <see langword="true"/> for HTML 5 under Serialization 4.0, which writes a processing instruction as a comment.
+    /// </param>
+    public HtmlSerializationSink(XmlNameTable names, bool instructionsAsComments = false)
+    {
+        Names = names;
+        _instructionsAsComments = instructionsAsComments;
+    }
 
     /// <inheritdoc />
     public XmlNameTable Names { get; }
@@ -201,6 +210,20 @@ internal sealed class HtmlSerializationSink : IXmlSink
     public void ProcessingInstruction(XmlSymbol target, ReadOnlySpan<char> data)
     {
         CloseTag();
+        if (_instructionsAsComments)
+        {
+            _ = _output.Append("<!--?");
+            AppendSeparated(Names.GetString(target).AsSpan());
+            if (!data.IsEmpty)
+            {
+                _ = _output.Append(' ');
+                AppendSeparated(data);
+            }
+
+            _ = _output.Append("?-->");
+            return;
+        }
+
         _ = _output.Append("<?").Append(Names.GetString(target));
         if (!data.IsEmpty)
         {
@@ -270,6 +293,20 @@ internal sealed class HtmlSerializationSink : IXmlSink
         }
 
         _ = _output.Append(Names.GetString(name.Local));
+    }
+
+    // Two adjacent hyphens are separated by a space, so the content cannot end the comment.
+    private void AppendSeparated(ReadOnlySpan<char> value)
+    {
+        for (var i = 0; i < value.Length; i++)
+        {
+            if (i > 0 && value[i] == '-' && value[i - 1] == '-')
+            {
+                _ = _output.Append(' ');
+            }
+
+            _ = _output.Append(value[i]);
+        }
     }
 
     // StringBuilder takes no span on netstandard2.0.

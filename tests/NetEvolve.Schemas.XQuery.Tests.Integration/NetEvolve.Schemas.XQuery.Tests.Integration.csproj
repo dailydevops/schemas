@@ -46,6 +46,7 @@
     <Compile Include="$(XPathQt3)/Engine/Qt3Source.cs" Link="Qt3/Shared/Engine/Qt3Source.cs" />
     <Compile Include="$(XPathQt3)/Engine/Qt3Param.cs" Link="Qt3/Shared/Engine/Qt3Param.cs" />
     <Compile Include="$(XPathQt3)/Engine/Qt3DecimalFormat.cs" Link="Qt3/Shared/Engine/Qt3DecimalFormat.cs" />
+    <Compile Include="$(XPathQt3)/Engine/Qt3DecimalFormats.cs" Link="Qt3/Shared/Engine/Qt3DecimalFormats.cs" />
     <Compile Include="$(XPathQt3)/Engine/Qt3Environment.cs" Link="Qt3/Shared/Engine/Qt3Environment.cs" />
     <Compile Include="$(XPathQt3)/Engine/Qt3EnvironmentReader.cs" Link="Qt3/Shared/Engine/Qt3EnvironmentReader.cs" />
     <Compile Include="$(XPathQt3)/Engine/Qt3EnvironmentCatalog.cs" Link="Qt3/Shared/Engine/Qt3EnvironmentCatalog.cs" />

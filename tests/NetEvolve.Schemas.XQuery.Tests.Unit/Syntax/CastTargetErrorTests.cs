@@ -5,7 +5,8 @@ using NetEvolve.Schemas.XQuery.Compilation;
 
 /// <summary>
 /// The static errors of a cast or castable target type: XQuery 3.0 and 3.1 report a name that is not a simple type in scope as XQST0052 and
-/// <c>xs:anySimpleType</c>, <c>xs:anyAtomicType</c>, and <c>xs:NOTATION</c> as XPST0080; XQuery 1.0 and 4.0 report XPST0051 for the first group.
+/// <c>xs:anySimpleType</c>, <c>xs:anyAtomicType</c>, and <c>xs:NOTATION</c> as XPST0080; XQuery 1.0 reports XPST0051 for the first group, and
+/// XQuery 4.0 keeps XPST0051 for an unknown name only.
 /// </summary>
 public class CastTargetErrorTests
 {
@@ -49,10 +50,25 @@ public class CastTargetErrorTests
         await Assert.That(CodeOf(query, XQueryVersion.V10)).IsEqualTo("XPST0051");
 
     [Test]
-    [Arguments("'string' cast as xs:untyped")]
     [Arguments("3 cast as xs:doesNotExist")]
     public async Task CastTarget_NotASimpleTypeInScope_IsXPST0051InFourZero(string query) =>
         await Assert.That(CodeOf(query, XQueryVersion.V40)).IsEqualTo("XPST0051");
+
+    [Test]
+    [Arguments("'string' cast as xs:anySimpleType", "XPST0080")]
+    [Arguments("'string' castable as xs:anySimpleType", "XPST0080")]
+    [Arguments("'string' cast as xs:untyped", "XQST0052")]
+    [Arguments("'string' castable as xs:untyped", "XQST0052")]
+    [Arguments("'string' cast as xs:anyType", "XQST0052")]
+    [Arguments("'string' castable as xs:anyType", "XQST0052")]
+    public async Task CastTarget_BuiltInNonAtomicType_HasItsOwnCodeInFourZero(string query, string expected) =>
+        await Assert.That(CodeOf(query, XQueryVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("declare record local:r(a as xs:integer); 1 castable as local:r")]
+    [Arguments("declare type local:t as xs:integer; 1 castable as local:t")]
+    public async Task CastTarget_DeclaredRecordOrItemType_StaysValidInFourZero(string query) =>
+        await Assert.That(CodeOf(query, XQueryVersion.V40)).IsEqualTo(string.Empty);
 
     [Test]
     public async Task CastTarget_UnboundPrefix_StaysXPST0081() =>

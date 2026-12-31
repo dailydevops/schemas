@@ -234,7 +234,7 @@ internal sealed class Qt3Engine : IQt3Engine
         context.ModuleProvider = new XQueryModuleProvider(
             new Qt3ModuleResolver(_environments.Modules(testCase), _environments.TestSetDirectory(testCase))
         );
-        context.Host.DecimalFormats = new Qt3DecimalFormats(environment);
+        context.Host.DecimalFormats = new Qt3DecimalFormats(environment, VariableName);
         context.Host.Transform = TransformProvider;
         // The validator of the environment is the imported schema of fn:xsd-validator, which also validates the documents that fn:doc loads with an xsd-validation option.
         // A case that describes a processor without schema validation (the dependency schemaValidation with satisfied="false") gets none.

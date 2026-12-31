@@ -29,7 +29,8 @@ internal static class CastTargetResolver
             && BindTarget(type.Name, context).IsNumeric;
     }
 
-    // XQuery 3.0 and 3.1: a name that is no simple type in scope is XQST0052, and xs:anySimpleType is XPST0080, as the abstract types are; the other hosts keep XPST0051.
+    // XQuery 3.0 and 3.1: a name that is no simple type in scope is XQST0052, and xs:anySimpleType is XPST0080, as the abstract types are.
+    // XQuery 4.0 does so for the built-in non-atomic types only, because an unknown name may be a record or item type there; the other hosts keep XPST0051.
     private static ItemTypeMatcher BindTarget(QualifiedName name, XPathStaticContext context)
     {
         try
@@ -38,8 +39,11 @@ internal static class CastTargetResolver
         }
         catch (XPathException exception)
             when (context.UndeclaredNodeTypeNames
-                && context.Version is XPathVersion.V30 or XPathVersion.V31
                 && exception.Diagnostic.QName == XPathErrorCodes.XPST0051
+                && (
+                    context.Version is XPathVersion.V30 or XPathVersion.V31
+                    || (context.Version == XPathVersion.V40 && IsNonAtomicBuiltIn(name, context))
+                )
             )
         {
             throw XPathErrors.Exception(
@@ -51,6 +55,11 @@ internal static class CastTargetResolver
             );
         }
     }
+
+    private static bool IsNonAtomicBuiltIn(QualifiedName name, XPathStaticContext context) =>
+        ItemTypeMatcher.IsBuiltInType(name, context, "anySimpleType")
+        || ItemTypeMatcher.IsBuiltInType(name, context, "anyType")
+        || ItemTypeMatcher.IsBuiltInType(name, context, "untyped");
 
     /// <summary>Resolves the target type.</summary>
     /// <param name="type">The single type of the expression.</param>

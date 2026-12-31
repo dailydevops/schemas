@@ -1,11 +1,5 @@
 fn-serialize/serialize-adaptive-004a
 fn-serialize/serialize-adaptive-137
-fn-serialize/serialize-html-004
-fn-serialize/serialize-html-005
-fn-serialize/serialize-html-006
-fn-serialize/serialize-html-007
-fn-serialize/serialize-html-010
-fn-serialize/serialize-html-011
 fn-serialize/serialize-json-114
 fn-serialize/serialize-json-122a
 fn-serialize/serialize-json-330

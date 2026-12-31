@@ -1,4 +1,2 @@
-prod-CastableExpr/K-SeqExprCastable-5a
-prod-CastableExpr/K-SeqExprCastable-6a
 prod-CastableExpr/K2-SeqExprCastable-6a
 prod-CastableExpr/K2-SeqExprCastable-7a
