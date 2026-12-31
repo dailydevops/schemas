@@ -27,7 +27,9 @@ public class FileModuleDeniedTests
 
         await Assert
             .That(
-                result.Issues.Any(issue => issue.Constraint.Contains("access-denied", System.StringComparison.Ordinal))
+                result.Issues.Any(issue =>
+                    issue.Constraint?.Contains("access-denied", System.StringComparison.Ordinal) == true
+                )
             )
             .IsTrue();
     }
