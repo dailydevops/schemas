@@ -121,7 +121,8 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
 
         // A case whose environment names no static base URI is run at the location of its test-set file, the base URI the catalog assumes:
         // a relative base URI declaration then resolves against it, and a case may expect static-base-uri() to end with the file path.
-        if (environment.StaticBaseUri is null)
+        // An environment that declares the base URI as undefined keeps it undefined: its cases expect FOUT1170 for a relative reference.
+        if (environment.StaticBaseUri is null && !environment.StaticBaseUriUndefined)
         {
             environment = environment with { StaticBaseUri = new Uri(_environments.TestSetFile(testCase)).AbsoluteUri };
         }
@@ -164,6 +165,9 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         // The XPath 4.0 test sets of fn:doc and fn:doc-available read the documents below the suite (../docs/...) relative to the test-set file, so the
         // whole suite is served; the 3.x tiers keep their baselines.
         var servesSuiteDocuments = _level == XQueryVersion.V40 && testCase.TestSet is "fn-doc" or "fn-doc-available";
+        // The XQuery 3.x levels serve the files below the directory of the test-set file (the data files that a case names relative to the static base
+        // URI: fn:unparsed-text, fn:json-doc, fn:doc), and nothing above it. The suite root and the 1.0 and 4.0 tiers are unchanged (#3453).
+        var servesTestSetFiles = _level is XQueryVersion.V30 or XQueryVersion.V31;
         using var context = new XPathEvaluationContext
         {
             // The cases of fn:generate that a consumer reads without an end would otherwise keep millions of growing states in memory.
@@ -175,9 +179,9 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
                 environment.Resources,
                 environment.StaticBaseUri,
                 walksSuite || servesSuiteDocuments ? _suiteRoot
-                    : servesTestSet ? Path.GetDirectoryName(_environments.TestSetFile(testCase))
+                    : servesTestSet || servesTestSetFiles ? Path.GetDirectoryName(_environments.TestSetFile(testCase))
                     : null,
-                serveFiles: walksSuite || servesTestSet || servesSuiteDocuments
+                serveFiles: walksSuite || servesTestSet || servesSuiteDocuments || servesTestSetFiles
             ),
         };
         if (walksSuite)
