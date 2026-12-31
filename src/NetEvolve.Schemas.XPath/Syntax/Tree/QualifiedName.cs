@@ -9,7 +9,7 @@ internal sealed class QualifiedName : SyntaxNode
     /// <param name="location">The source location.</param>
     /// <param name="prefix">Gets the prefix, or <see langword="null"/> when the name has none.</param>
     /// <param name="localName">Gets the local name.</param>
-    /// <param name="namespaceUri">Gets the namespace URI of a <c>Q{uri}local</c> name, which then has no prefix; <see langword="null"/> for every other name.</param>
+    /// <param name="namespaceUri">Gets the namespace URI of a <c>Q{uri}local</c> name, which has a prefix only in a QName literal of the form <c>Q{uri}prefix:local</c>, and then the prefix is never resolved; <see langword="null"/> for every other name.</param>
     public QualifiedName(SourceSpan location, string? prefix, string localName, string? namespaceUri = null)
         : base(location)
     {
@@ -24,7 +24,7 @@ internal sealed class QualifiedName : SyntaxNode
     /// <summary>Gets the local name.</summary>
     public string LocalName { get; }
 
-    /// <summary>Gets the namespace URI of a <c>Q{uri}local</c> name, which then has no prefix; <see langword="null"/> for every other name.</summary>
+    /// <summary>Gets the namespace URI of a <c>Q{uri}local</c> name, which has a prefix only in a QName literal of the form <c>Q{uri}prefix:local</c>, and then the prefix is never resolved; <see langword="null"/> for every other name.</summary>
     public string? NamespaceUri { get; }
 
     /// <inheritdoc />

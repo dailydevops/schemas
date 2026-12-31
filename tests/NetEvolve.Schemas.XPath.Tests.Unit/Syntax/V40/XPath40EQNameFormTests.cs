@@ -25,7 +25,7 @@ public class XPath40EQNameFormTests
     [Arguments("#Q{http://www.example.com}ex:a ! prefix-from-QName(.)", "string:ex")]
     [Arguments("#Q{http://www.example.com}ex:a ! local-name-from-QName(.)", "string:a")]
     [Arguments("# Q{http://www.example.com}ex:a ! prefix-from-QName(.)", "string:ex")]
-    [Arguments("#Q{http://www.example.com}a ! empty(prefix-from-QName(.))", "boolean:True")]
+    [Arguments("#Q{http://www.example.com}a ! (prefix-from-QName(.), 'none')[1]", "string:none")]
     [Arguments("#Q{ http://www.example.com }ex:a ! namespace-uri-from-QName(.)", "string:http://www.example.com")]
     [Arguments("#Q{urn:a}ex:a ! namespace-uri-from-QName(.)", "string:urn:a")]
     public async Task Evaluate_QNameLiteralWithABracedUriAndAPrefix_KeepsTheUriAndThePrefix(
@@ -67,8 +67,12 @@ public class XPath40EQNameFormTests
     [Arguments("#Q{ }ex:a")]
     [Arguments("let $Q{}ex:a := 1 return 1")]
     [Arguments("let $x := 1 return $Q{}ex:x")]
-    public async Task Compile_PrefixWithTheEmptyBracedUri_FailsWithXPST0154(string expression) =>
-        await Assert.That(Code(expression, version: XPathVersion.V40)).IsEqualTo("XPST0154");
+    public async Task Parse_PrefixWithTheEmptyBracedUri_FailsWithXPST0154(string expression)
+    {
+        var diagnostic = Diagnose(expression, XPathVersion.V40);
+
+        await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0154);
+    }
 
     [Test]
     [Arguments("#Q{}a ! namespace-uri-from-QName(.)")]
@@ -79,7 +83,7 @@ public class XPath40EQNameFormTests
     [Test]
     [Arguments("local-name(element # Q{}div {})", "string:div")]
     [Arguments("local-name(element #(: c :) Q{urn:x}div {})", "string:div")]
-    [Arguments("namespace-uri(element # Q{urn:x}div {})", "string:urn:x")]
+    [Arguments("string(namespace-uri(element # Q{urn:x}div {}))", "string:urn:x")]
     [Arguments("local-name(element #Q{urn:x}p:div {})", "string:div")]
     public async Task Evaluate_ComputedConstructorNamedByAQNameLiteral_AllowsWhiteSpaceAfterTheHash(
         string expression,

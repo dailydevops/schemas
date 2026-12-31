@@ -520,22 +520,19 @@ internal ref partial struct ExpressionParser
         return new NamedFunctionReference(Span(nameToken.Span.Offset), name, value);
     }
 
-    // XPath 4.0 [QNameLiteral] and [MarkedNCName]: "#" and an EQName with no whitespace in between. The prefix of a
-    // prefixed name is resolved when the expression is lowered.
+    // XPath 4.0 [QNameLiteral] and [MarkedNCName]: "#" and an EQName; white space and comments may lie between them. The
+    // prefix of a prefixed name is resolved when the expression is lowered, the prefix of a Q{uri}prefix:local name never.
     private QNameLiteral ParseQNameLiteral()
     {
         var hash = Advance();
         var nameToken = _current;
-        if (
-            nameToken.Kind is not (XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName)
-            || nameToken.Span.Offset != hash.Span.Offset + hash.Span.Length
-        )
+        if (nameToken.Kind is not (XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName))
         {
             throw Unexpected();
         }
 
         _ = Advance();
-        return new QNameLiteral(Span(hash.Span.Offset), CreateName(nameToken));
+        return new QNameLiteral(Span(hash.Span.Offset), CreateName(nameToken, BracedPrefix.Keep));
     }
 
     // XPath 3.1 [Lookup] and [UnaryLookup]: "?" and a key specifier, which is a name, an integer, "*", or a
@@ -930,7 +927,7 @@ internal ref partial struct ExpressionParser
         probe.ResumeAt(keywordEnd);
         if (named && probe._current.Kind != XPathTokenKind.LeftBrace)
         {
-            if (probe._current.Kind == XPathTokenKind.Hash && probe.IsMarkedNameStart())
+            if (probe._current.Kind == XPathTokenKind.Hash)
             {
                 _ = probe.Advance();
             }
@@ -1007,10 +1004,6 @@ internal ref partial struct ExpressionParser
                 return false;
         }
     }
-
-    // A marked name has no white space between the "#" and the name.
-    private readonly bool IsMarkedNameStart() =>
-        _text.Length > _current.Span.End && !char.IsWhiteSpace(_text[_current.Span.End]);
 
     // The name of a constructor: an EQName for an element or an attribute, an NCName for a namespace or a processing instruction.
     private readonly bool IsConstructorName(ComputedNodeKind kind) =>
@@ -1138,7 +1131,7 @@ internal ref partial struct ExpressionParser
         }
 
         _ = Advance();
-        return CreateName(token);
+        return CreateName(token, BracedPrefix.Drop);
     }
 
     // Same split as CreateName, without the intermediate QualifiedName that would be dropped.
@@ -1148,6 +1141,11 @@ internal ref partial struct ExpressionParser
         if (token.Kind == XPathTokenKind.BracedName)
         {
             var close = text.IndexOf('}');
+            if (text.Slice(close + 1).IndexOf(':') >= 0)
+            {
+                throw Fail(token);
+            }
+
             return new NameTest(
                 token.Span,
                 NameTestKind.QualifiedName,
@@ -1233,19 +1231,43 @@ internal ref partial struct ExpressionParser
 
     private static bool IsUriWhitespace(char c) => c is ' ' or '\t' or '\n' or '\r';
 
-    private readonly QualifiedName CreateName(XPathToken token)
+    // What a name of the form Q{uri}prefix:local (XPath 4.0) does with its prefix: Reject is for every name that does not allow one.
+    private enum BracedPrefix
+    {
+        Reject,
+        Drop,
+        Keep,
+    }
+
+    private readonly QualifiedName CreateName(XPathToken token, BracedPrefix bracedPrefix = BracedPrefix.Reject)
     {
         var text = TextOf(token);
         if (token.Kind == XPathTokenKind.BracedName)
         {
-            // Q{uri}local: the lexer guarantees both braces and a local name.
+            // Q{uri}local or Q{uri}prefix:local: the lexer guarantees both braces and a local name.
             var close = text.IndexOf('}');
-            return new QualifiedName(
-                token.Span,
-                null,
-                NameCache.Intern(text.Slice(close + 1)),
-                BracedUri(text.Slice(2, close - 2), token.Span.Offset + 2)
-            );
+            var namespaceUri = BracedUri(text.Slice(2, close - 2), token.Span.Offset + 2);
+            var local = text.Slice(close + 1);
+            var separator = local.IndexOf(':');
+            if (separator < 0)
+            {
+                return new QualifiedName(token.Span, null, NameCache.Intern(local), namespaceUri);
+            }
+
+            if (bracedPrefix == BracedPrefix.Reject)
+            {
+                throw Fail(token);
+            }
+
+            // The prefix is no namespace binding: a prefix before the empty namespace is a static error (XPST0154).
+            return namespaceUri.Length == 0
+                ? throw XPathErrors.Exception(XPathErrorCodes.XPST0154, token.Span.Offset, token.Span.Length)
+                : new QualifiedName(
+                    token.Span,
+                    bracedPrefix == BracedPrefix.Keep ? NameCache.Intern(local.Slice(0, separator)) : null,
+                    NameCache.Intern(local.Slice(separator + 1)),
+                    namespaceUri
+                );
         }
 
         var colon = text.IndexOf(':');

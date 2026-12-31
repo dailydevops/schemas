@@ -21,6 +21,7 @@ public class XPath40JNodeTypeParserTests
     [Arguments("$x instance of jnode(true())", "JNodeType<KeySelector=Constant>(FunctionCall")]
     [Arguments("$x instance of jnode(false(), item())", "JNodeType<KeySelector=Constant>(FunctionCall")]
     [Arguments("$x instance of jnode(#a)", "JNodeType<KeySelector=Constant>(QNameLiteral")]
+    [Arguments("$x instance of jnode(# a)", "JNodeType<KeySelector=Constant>(QNameLiteral")]
     [Arguments("$x instance of jnode(#p:a, xs:string)", "JNodeType<KeySelector=Constant>(QNameLiteral")]
     [Arguments("$x instance of jnode(#Q{urn:x}a)", "JNodeType<KeySelector=Constant>(QNameLiteral")]
     [Arguments(
@@ -85,7 +86,6 @@ public class XPath40JNodeTypeParserTests
     [Arguments("$x instance of jnode(p:k)")]
     [Arguments("$x instance of jnode(true(1))")]
     [Arguments("$x instance of jnode(not(true()))")]
-    [Arguments("$x instance of jnode(# a)")]
     public async Task Parse_MalformedJNodeType_FailsWithXPST0003(string text) =>
         await Assert.That(Diagnose(text, XPathVersion.V40).QName).IsEqualTo(XPathErrorCodes.XPST0003);
 

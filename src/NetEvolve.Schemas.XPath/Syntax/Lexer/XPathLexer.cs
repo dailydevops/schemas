@@ -398,6 +398,16 @@ internal ref struct XPathLexer
         }
 
         var local = NcNameLength(localStart);
+        if (local > 0 && _v40 && Peek(localStart + local) == ':')
+        {
+            // XPath 4.0: Q{uri}prefix:local; the parser accepts the prefix in a QName literal and a variable name only.
+            var qualified = NcNameLength(localStart + local + 1);
+            if (qualified > 0)
+            {
+                local += 1 + qualified;
+            }
+        }
+
         return local > 0
             ? Emit(XPathTokenKind.BracedName, start, localStart + local - start, true)
             : Fail(XPathLexicalError.InvalidBracedName, start, localStart);
