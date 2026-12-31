@@ -19,7 +19,7 @@ app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-has-children-008	#3551	Complete the JNode cases that remain after the data model.
 app-spec-examples/fo-test-fn-has-children-009	#3551	Complete the JNode cases that remain after the data model.
-app-spec-examples/fo-test-fn-load-xquery-module-001	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
+app-spec-examples/fo-test-fn-load-xquery-module-001	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 app-spec-examples/fo-test-fn-matches-010	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matches-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matching-segments-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -453,10 +453,10 @@ fn-csv-doc/fn-csv-doc-bom-002	#3507	Serve the test resources of the QT4 selectio
 fn-csv-doc/fn-csv-doc-bom-003	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-csv-doc/fn-csv-doc-bom-004	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-csv-doc/fn-csv-doc-bom-005	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-deep-equal/deep-equal-40-function-items-119	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-120	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-122	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-normalize-unicode-006	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
+fn-deep-equal/deep-equal-40-function-items-119	#3645	Documented deviation: the QT4 fn:deep-equal case expects a result that the draft does not give.
+fn-deep-equal/deep-equal-40-function-items-120	#3645	Documented deviation: the QT4 fn:deep-equal case expects a result that the draft does not give.
+fn-deep-equal/deep-equal-40-function-items-122	#3645	Documented deviation: the QT4 fn:deep-equal case expects a result that the draft does not give.
+fn-deep-equal/deep-equal-40-normalize-unicode-006	#3645	Documented deviation: the QT4 fn:deep-equal case expects a result that the draft does not give.
 fn-distinct-values/distinct-values-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -519,7 +519,7 @@ fn-function-annotations/fn-function-annotations-012	#3350	The declared signature
 fn-function-arity/fn-function-arity-010	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-function-arity/fn-function-arity-012	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-function-lookup/fn-function-lookup-713	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-function-lookup/fn-function-lookup-766b	#3512	Apply the option rules and error codes of fn:transform.
+fn-function-lookup/fn-function-lookup-766b	#3511	Cases that expect an absent optional feature stay baselined as a documented deviation.
 fn-function-name/fn-function-name-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-generate-id/generate-id-025	#3551	Complete the JNode cases that remain after the data model.
 fn-generate-id/generate-id-026	#3551	Complete the JNode cases that remain after the data model.
@@ -591,12 +591,12 @@ fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selecti
 fn-json-to-xml/json-to-xml-043	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-error-028	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-error-042	#3485	Validate the XML representation of JSON against its schema.
-fn-load-xquery-module/fn-load-xquery-module-022a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-023a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-050	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-051	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-070a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-empty	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
+fn-load-xquery-module/fn-load-xquery-module-022a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
+fn-load-xquery-module/fn-load-xquery-module-023a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
+fn-load-xquery-module/fn-load-xquery-module-050	#3521	Support import schema in the modules that fn:load-xquery-module loads.
+fn-load-xquery-module/fn-load-xquery-module-051	#3521	Support import schema in the modules that fn:load-xquery-module loads.
+fn-load-xquery-module/fn-load-xquery-module-070a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
+fn-load-xquery-module/fn-load-xquery-module-empty	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 fn-location/fn-location-004	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-001	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-002	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -1210,7 +1210,7 @@ prod-RecordType/RecordType-010	#3468	Apply the XPath 4.0 coercion rules to typed
 prod-RecordType/RecordType-015	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-018	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-SequenceType/built-in-record-type-004	#3542	fn:random-number-generator returns no take entry.
-prod-SequenceType/built-in-record-type-102	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
+prod-SequenceType/built-in-record-type-102	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-103	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-104	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-106	#3500	Label the maps that built-in functions return with their built-in record type.
