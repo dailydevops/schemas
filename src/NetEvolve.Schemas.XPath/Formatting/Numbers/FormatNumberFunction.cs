@@ -190,7 +190,7 @@ internal sealed class FormatNumberFunction : XPathFunction
         var builder = new TextBuilder(initial, invocation.Context.Limits);
         try
         {
-            NumberFormatter.Format(in number, picture!, format, ref builder);
+            NumberFormatter.Format(in number, picture!, format, ref builder, rules == NumberPictureRules.Xpath40);
             invocation.Result = XdmSequence.Create(XdmItem.FromString(builder.ToString()));
         }
         finally

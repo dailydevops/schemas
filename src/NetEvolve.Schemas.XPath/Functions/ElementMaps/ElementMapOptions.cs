@@ -32,6 +32,8 @@ internal sealed class ElementMapOptions
 
     internal bool TryGetElement(string name, out ElementPlan plan) => _elements.TryGetValue(name, out plan!);
 
+    internal bool HasAttribute(string name) => _attributes.ContainsKey(name);
+
     internal ScalarType? AttributeType(string name) => _attributes.TryGetValue(name, out var type) ? type : null;
 
     /// <summary>Reads the option map; the empty sequence gives the defaults.</summary>

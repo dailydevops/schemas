@@ -1,6 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
+using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
@@ -273,7 +276,12 @@ internal static class FunctionItemLowerings
             arguments[i] = context.Lower(node.Arguments[i]);
         }
 
-        return new DynamicCallNode(function, arguments, node.Location);
+        return new DynamicCallNode(
+            function,
+            arguments,
+            node.Location,
+            context.StaticContext.Version == XPathVersion.V40
+        );
     }
 
     private static ExecutableNode?[] LowerPartialArguments(IReadOnlyList<Expression> arguments, LoweringContext context)
@@ -342,7 +350,7 @@ internal static class FunctionItemLowerings
                 free,
                 freeSlots,
                 bodyDepth,
-                node.TokenSequence(),
+                NameFreeVariables(node.TokenSequence(), free, context),
                 context.StaticContext
             )
             {
@@ -356,5 +364,50 @@ internal static class FunctionItemLowerings
                 scopes[i].Dispose();
             }
         }
+    }
+
+    // The name of a captured variable is replaced by its position among the free variables of the body, so that two function items that
+    // only name their captured variables differently have the same form. A variable that the form cannot expand keeps its name.
+    private static string? NameFreeVariables(string? form, XPathQName[] free, LoweringContext context)
+    {
+        if (form is null || free.Length == 0)
+        {
+            return form;
+        }
+
+        var positions = new Dictionary<XPathQName, int>(free.Length);
+        for (var i = 0; i < free.Length; i++)
+        {
+            positions[free[i]] = i;
+        }
+
+        var result = new StringBuilder(form.Length);
+        var start = 0;
+        var afterDollar = false;
+        while (start < form.Length)
+        {
+            var end = start + form.AsSpan(start).IndexOf('\u0001');
+            var token = form.Substring(start, end - start);
+            var index = -1;
+            if (
+                afterDollar
+                && token.Length > 0
+                && token[0] != '\u0002'
+                && context.TryExpandWrittenVariable(token, out var name)
+            )
+            {
+                index = positions.TryGetValue(name, out var position) ? position : -1;
+            }
+
+            afterDollar = string.Equals(token, "$", StringComparison.Ordinal);
+            _ =
+                index < 0
+                    ? result.Append(token)
+                    : result.Append('\u0003').Append(index.ToString(CultureInfo.InvariantCulture));
+            _ = result.Append('\u0001');
+            start = end + 1;
+        }
+
+        return result.ToString();
     }
 }

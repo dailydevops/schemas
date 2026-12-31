@@ -189,6 +189,7 @@ internal static class FlowLowerings
         using var valuePositionScope = binding.ValuePosition is null
             ? null
             : (IDisposable)context.DeclareVariable(binding.ValuePosition);
+        RequireDistinctNames(binding, context);
         if (binding.Kind is { } kind)
         {
             structured = new StructuredBinding(
@@ -204,6 +205,30 @@ internal static class FlowLowerings
                 ? context.Lower(node.Return)
                 : context.Lower(new ForExpression(node.Location, Tail(node.Bindings), node.Return));
         return new ForNode(name, source, body, node.Location, position, itemType, binding.Location, structured);
+    }
+
+    // XPath 4.0: the variables of one for binding have distinct expanded names (XQST0089); all of them are declared here.
+    private static void RequireDistinctNames(VariableBinding binding, LoweringContext context)
+    {
+        QualifiedName?[] declared = [binding.Name, binding.Position, binding.ValueName, binding.ValuePosition];
+        for (var i = 1; i < declared.Length; i++)
+        {
+            for (var j = 0; j < i; j++)
+            {
+                if (
+                    declared[i] is { } left
+                    && declared[j] is { } right
+                    && context.ResolveVariable(left).Equals(context.ResolveVariable(right))
+                )
+                {
+                    throw XPathErrors.Exception(
+                        XPathErrorCodes.XQST0089,
+                        binding.Location.Offset,
+                        binding.Location.Length
+                    );
+                }
+            }
+        }
     }
 
     private static QuantifiedNode LowerQuantified(QuantifiedExpression node, LoweringContext context)

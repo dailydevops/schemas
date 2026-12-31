@@ -9,7 +9,6 @@ misc-BuiltInKeywords/Keywords-fn-fold-left-1
 misc-BuiltInKeywords/Keywords-fn-fold-right-1
 misc-BuiltInKeywords/Keywords-fn-load-xquery-module-1
 misc-BuiltInKeywords/Keywords-fn-location-1
-misc-BuiltInKeywords/Keywords-fn-map-to-element-1
 misc-BuiltInKeywords/Keywords-fn-matching-segments-1
 misc-BuiltInKeywords/Keywords-fn-parse-csv-1
 misc-BuiltInKeywords/Keywords-fn-parse-uri-1

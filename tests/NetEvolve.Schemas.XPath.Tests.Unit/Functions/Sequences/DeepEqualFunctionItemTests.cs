@@ -114,8 +114,57 @@ public class DeepEqualFunctionItemTests
     }
 
     [Test]
+    // parameters are compared by position, not by name
+    [Arguments("deep-equal(fn($x) { $x }, fn($y) { $y })", "boolean:True")]
+    [Arguments("deep-equal(fn($x) { $x + 1 }, fn($y) { $y + 1 })", "boolean:True")]
+    [Arguments("deep-equal(fn($x, $y) { $x - $y }, fn($a, $b) { $a - $b })", "boolean:True")]
+    [Arguments("deep-equal(fn($x) { upper-case(string($x)) }, fn($y) { upper-case(string($y)) })", "boolean:True")]
+    [Arguments("deep-equal([ fn($x) { $x } ], [ fn($y) { $y } ])", "boolean:True")]
+    [Arguments("deep-equal({ 'f': fn($x) { $x } }, { 'f': fn($y) { $y } })", "boolean:True")]
+    [Arguments("deep-equal(fn($x) { let $x := 1 return $x }, fn($y) { let $y := 1 return $y })", "boolean:True")]
+    [Arguments("deep-equal(fn($x, $y) { $x - $y }, fn($x, $y) { $y - $x })", "boolean:False")]
+    [Arguments("deep-equal(fn($x, $y) { $x - $y }, fn($a, $b) { $b - $a })", "boolean:False")]
+    [Arguments("deep-equal(fn($x) { $x }, fn($x, $y) { $x })", "boolean:False")]
+    [Arguments("deep-equal(fn($x) { $x }, fn($x) { $x + 1 })", "boolean:False")]
+    [Arguments("deep-equal(fn($x as xs:integer) { $x }, fn($y as xs:decimal) { $y })", "boolean:False")]
+    [Arguments("deep-equal(fn($x) { $x + 1 }, fn($y) { 1 + $y })", "boolean:False")]
+    // captured variables are compared by position, not by name
+    [Arguments("let $a := { 'a': 1 }, $b := { 'a': 1 } return deep-equal(fn() { $a }, fn() { $b })", "boolean:True")]
+    [Arguments("let $a := 1, $b := 2 return deep-equal(fn() { $a - $b }, fn() { $a - $b })", "boolean:True")]
+    [Arguments("let $a := 1, $b := 2 return deep-equal(fn() { $a - $b }, fn() { $b - $a })", "boolean:False")]
+    [Arguments("let $a := { 'a': 1 }, $b := { 'a': 2 } return deep-equal(fn() { $a }, fn() { $b })", "boolean:False")]
+    // a named reference compares the part of the focus its function reads, and none for a function that reads none
+    [Arguments("deep-equal((1) ! last#0, (2) ! last#0)", "boolean:True")]
+    [Arguments("deep-equal((1, 2, 3) ! last#0, (4, 5, 6) ! last#0)", "boolean:True")]
+    [Arguments("let $f := (1, 2, 3) ! last#0 return deep-equal($f, reverse($f))", "boolean:True")]
+    [Arguments("deep-equal([ [ { 'f': (1) ! last#0 } ] ], [ [ { 'f': (2) ! last#0 } ] ])", "boolean:True")]
+    [Arguments("deep-equal((1) ! position#0, (2) ! position#0)", "boolean:True")]
+    [Arguments("deep-equal((1) ! last#0, (1, 2) ! last#0)", "boolean:False")]
+    [Arguments("deep-equal((1, 2) ! last#0, (1, 2) ! position#0)", "boolean:False")]
+    [Arguments("let $f := (1, 2) ! position#0 return deep-equal($f[1], $f[2])", "boolean:False")]
+    [Arguments("deep-equal((1) ! last#0, (2) ! last#0, { 'items-equal': fn($a, $b) { false() } })", "boolean:False")]
+    [Arguments("deep-equal((1) ! last#0, (2) ! last#0, { 'items-equal': fn($a, $b) { () } })", "boolean:True")]
+    [Arguments("let $f := ('a', 'a') ! concat(., ?) return deep-equal($f[1], $f[2])", "boolean:True")]
+    [Arguments("let $f := ('a', 'b') ! concat(., ?) return deep-equal($f[1], $f[2])", "boolean:False")]
+    [Arguments("let $f := (1, 1) ! string#0 return deep-equal($f[1], $f[2])", "boolean:True")]
+    [Arguments("let $f := (1, 2) ! string#0 return deep-equal($f[1], $f[2])", "boolean:False")]
+    [Arguments("let $f := (1, 1) ! xs:string#0 return deep-equal($f[1], $f[2])", "boolean:True")]
+    [Arguments("let $f := (1, 2) ! xs:string#0 return deep-equal($f[1], $f[2])", "boolean:False")]
+    public async Task DeepEqual_OnFunctionItemsUnderXPath40_IgnoresNamesAndFocusThatHaveNoBearing(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(MapFixture.Run(expression, XPathVersion.V40)).IsEqualTo(expected);
+    }
+
+    [Test]
     [Arguments("deep-equal(function($a) { $a + 1 }, function($a) { $a + 1 })")]
     [Arguments("deep-equal(abs#1, abs#1)")]
+    [Arguments("deep-equal(function($x) { $x }, function($y) { $y })")]
     public async Task DeepEqual_OnFunctionItemsUnderXPath31_StillRaisesFOTY0015(
         string expression,
         CancellationToken cancellationToken

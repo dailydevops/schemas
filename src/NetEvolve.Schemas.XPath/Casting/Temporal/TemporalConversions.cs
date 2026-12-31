@@ -16,7 +16,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// <para>
 /// A lexical form goes through the built-in datatype of the target, which collapses whitespace and checks the lexical space by the XSD 1.0
-/// rules, as XPath 2.0 refers to XML Schema 1.0, for every language version until XPath 3.x is enabled: the year 0000 is not a year, and
+/// rules, as XPath 2.0 refers to XML Schema 1.0, so the year 0000 is not a year (XPath 4.0 follows XSD 1.1, see
+/// <see cref="ParseYearZero"/>), and
 /// <c>24:00:00</c> is the start of the next day. The two
 /// derived duration types come from the XSD 1.1 registry, which is the only one that defines them; their lexical spaces are the ones of XPath
 /// 2.0. A year or a duration component beyond 17 digits, or a fraction beyond the digit cap of the decimal, is an implementation limit
@@ -267,6 +268,37 @@ internal static class TemporalConversions
             default:
                 return overflow;
         }
+    }
+
+    /// <summary>Determines whether the lexical space of a target type has a year, which may be 0000 by the rules of XSD 1.1.</summary>
+    /// <param name="target">The target type.</param>
+    /// <returns><see langword="true"/> for <c>xs:dateTime</c>, <c>xs:dateTimeStamp</c>, <c>xs:date</c>, <c>xs:gYearMonth</c>, and <c>xs:gYear</c>.</returns>
+    internal static bool HasYear(XdmTypeId target) =>
+        XdmTypes.NameOf(target) is "dateTime" or "dateTimeStamp" or "date" or "gYearMonth" or "gYear";
+
+    /// <summary>Parses a lexical form by the XSD 1.1 rules of XPath 4.0: the retry of a cast that the XSD 1.0 rules rejected.</summary>
+    /// <param name="source">The source value.</param>
+    /// <param name="target">A target type for which <see cref="HasYear"/> is true.</param>
+    /// <param name="failed">The status of the XSD 1.0 cast, kept when this one does not apply or fails too.</param>
+    /// <param name="result">The result.</param>
+    /// <returns>The status.</returns>
+    internal static CastStatus ParseYearZero(in XdmItem source, XdmTypeId target, CastStatus failed, out XdmItem result)
+    {
+        result = default;
+        if (!source.TryGetString(out var lexical) && !source.TryGetUntypedAtomic(out lexical))
+        {
+            return failed;
+        }
+
+        var parsed = Temporal(V11, XdmTypes.NameOf(target)!).Parse(lexical.AsSpan());
+        if (!parsed.Success)
+        {
+            return failed;
+        }
+
+        result = XdmItem.FromTemporal(parsed.Value);
+        result = target == DateTimeStampType ? result.WithTypeId(target) : result;
+        return CastStatus.Ok;
     }
 
     private static IDatatypeDescriptor<XsdDateTime> Temporal(DatatypeRegistry registry, string name) =>

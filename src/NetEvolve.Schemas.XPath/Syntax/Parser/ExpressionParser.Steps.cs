@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
@@ -251,13 +252,15 @@ internal ref partial struct ExpressionParser
         return new AxisStep(Span(start), axis, test, predicates);
     }
 
+    private readonly bool RejectsNamespaceAxis => _extension is IRejectsNamespaceAxis { RejectsNamespaceAxis: true };
+
     // The default axis is child, except for an attribute test, which selects attributes, and for namespace-node(), which
     // selects from the namespace axis (XPath 3.0, section 3.3.5); a host without that axis reports XQST0134.
     private readonly Axis DefaultAxis(NodeTest test) =>
         test switch
         {
             AttributeTest or SchemaAttributeTest => Axis.Attribute,
-            NamespaceNodeTest when _extension is IRejectsNamespaceAxis => throw XPathErrors.Exception(
+            NamespaceNodeTest when RejectsNamespaceAxis => throw XPathErrors.Exception(
                 XPathErrorCodes.XQST0134,
                 test.Location.Offset,
                 test.Location.Length
@@ -278,7 +281,7 @@ internal ref partial struct ExpressionParser
             "descendant-or-self" => Axis.DescendantOrSelf,
             "following-sibling" => Axis.FollowingSibling,
             "following" => Axis.Following,
-            "namespace" when _extension is not IRejectsNamespaceAxis => Axis.Namespace,
+            "namespace" when !RejectsNamespaceAxis => Axis.Namespace,
             "parent" => Axis.Parent,
             "ancestor" => Axis.Ancestor,
             "preceding-sibling" => Axis.PrecedingSibling,
@@ -545,6 +548,12 @@ internal ref partial struct ExpressionParser
         {
             case XPathTokenKind.Name:
                 _ = Advance();
+                // XPath 4.0 reads "a:b" as one QName token, which no key specifier allows; the rule of 3.1 reads the name "a" only.
+                if (_v40 && ContinuesAsQName(token))
+                {
+                    throw Unexpected();
+                }
+
                 return new LookupExpression(Span(start), operand, LookupKeyKind.Name, TextOf(token).ToString(), null);
             case XPathTokenKind.IntegerLiteral:
                 _ = Advance();
@@ -572,6 +581,14 @@ internal ref partial struct ExpressionParser
                 throw Unexpected();
         }
     }
+
+    // Whether the current token is a colon that is directly followed by a name, with no space on either side of it after the name
+    // "name": "name:local" is one QName token in XPath 4.0.
+    private bool ContinuesAsQName(XPathToken name) =>
+        _current.Kind == XPathTokenKind.Colon
+        && _current.Span.Offset == name.Span.Offset + name.Span.Length
+        && PeekKind() == XPathTokenKind.Name
+        && _peeked.Span.Offset == _current.Span.Offset + _current.Span.Length;
 
     // XPath 3.1 [MapConstructor]: map { key : value, ... }; the keys and values are ExprSingle, so they enter the depth
     // bound through ParseExprSingle.
@@ -604,6 +621,7 @@ internal ref partial struct ExpressionParser
         return new MapConstructor(Span(start), entries);
     }
 
+    // An entry without a colon is the shorthand of a variable reference, or an expression of maps and JNodes whose entries join the map.
     private MapEntry ShorthandEntry(int entryStart, Expression expression)
     {
         var span = Span(entryStart);
@@ -654,12 +672,19 @@ internal ref partial struct ExpressionParser
 
         Expect(XPathTokenKind.LeftParen);
         List<FunctionParameter> parameters = [];
+        Dictionary<string, int> written = new(StringComparer.Ordinal);
         if (_current.Kind != XPathTokenKind.RightParen)
         {
             do
             {
                 var parameterStart = _current.Span.Offset;
                 Expect(XPathTokenKind.Dollar);
+                var spelled = TextOf(_current).ToString();
+                if (!written.ContainsKey(spelled))
+                {
+                    written.Add(spelled, written.Count);
+                }
+
                 var name = ParseVariableName();
                 var type = Accept(XPathTokenKind.As) ? ParseSequenceType() : null;
                 parameters.Add(new FunctionParameter(Span(parameterStart), name, type));
@@ -683,17 +708,21 @@ internal ref partial struct ExpressionParser
             parameters,
             returnType,
             body,
-            TokenForm(inlineSpan),
+            TokenForm(inlineSpan, written),
             annotations
         );
     }
 
     // The token sequence of a source range, one separator after every token, so that two inline functions that differ only in white space or
     // comments have the same form (Data Model 4.0, function equivalence: "defined using the same sequence of lexical tokens").
-    private readonly string TokenForm(SourceSpan span)
+    // The name of a parameter is replaced by its position wherever it is written, so that two functions that only name their parameters
+    // differently have the same form. Every written occurrence takes the same position, which renames a variable of the body that
+    // shares the name with a parameter as one unit, so no two bindings of the form fall together that differ in the function.
+    private readonly string TokenForm(SourceSpan span, Dictionary<string, int>? parameters = null)
     {
         var lexer = new XPathLexer(_text, _version, span.Offset);
         var form = new StringBuilder();
+        var afterDollar = false;
         while (true)
         {
             var token = lexer.Next();
@@ -703,7 +732,13 @@ internal ref partial struct ExpressionParser
             }
 
             var text = _text.Slice(token.Span.Offset, token.Span.Length).ToString();
-            _ = form.Append(text).Append('\u0001');
+            var index =
+                afterDollar && parameters is not null && parameters.TryGetValue(text, out var position) ? position : -1;
+            afterDollar = token.Kind == XPathTokenKind.Dollar;
+            _ =
+                index < 0
+                    ? form.Append(text).Append('\u0001')
+                    : form.Append('\u0002').Append(index.ToString(CultureInfo.InvariantCulture)).Append('\u0001');
         }
     }
 

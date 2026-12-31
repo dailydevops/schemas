@@ -15,7 +15,6 @@ app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with a language, 
 app-spec-examples/fo-test-fn-contains-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-day-from-dateTime-004	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-day-from-dateTime-005	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-app-spec-examples/fo-test-fn-deep-equal-020	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -23,7 +22,6 @@ app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-hours-from-dateTime-006	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-hours-from-dateTime-007	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-app-spec-examples/fo-test-fn-map-to-element-001	#3343	fn:map-to-element is not implemented.
 app-spec-examples/fo-test-fn-matches-010	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matches-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matching-segments-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -35,8 +33,6 @@ app-spec-examples/fo-test-fn-month-from-dateTime-005	#3471	Accept xs:date, xs:ti
 app-spec-examples/fo-test-fn-node-type-annotation-003	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-node-type-annotation-004	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-parse-QName-005	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-app-spec-examples/fo-test-fn-random-number-generator-003	#3542	Add the take entry to the map that fn:random-number-generator returns.
-app-spec-examples/fo-test-fn-random-number-generator-004	#3542	Add the take entry to the map that fn:random-number-generator returns.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-replace-015	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -356,7 +352,6 @@ fn-analyze-string/analyzeString-039	#3503	Support named capture groups, back ref
 fn-analyze-string/analyzeString-041	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 fn-analyze-string/analyzeString-044	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-analyze-string/analyzeString-045	#3539	Decide how the QT4 runner compares white space in assert-xml results.
-fn-build-dateTime/fn-build-dateTime-year-zero-from-map	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 fn-char/char-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-collation-available/collation-available-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation-key/collation-key-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -477,29 +472,9 @@ fn-day-from-dateTime/fn-day-from-dateTime-40-04	#3471	Accept xs:date, xs:time, a
 fn-day-from-dateTime/fn-day-from-dateTime-40-05	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-day-from-dateTime/fn-day-from-dateTime-40-06	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-day-from-dateTime/fn-day-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
-fn-deep-equal/deep-equal-40-function-items-002	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-012	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-021	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-032	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-043	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-047	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-064	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-066	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-067	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-069	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-072	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-077	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-083	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-085	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-087	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-109	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-114	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-115	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-119	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-120	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-122	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-functions-013	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-functions-016	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-normalize-unicode-006	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-distinct-values/distinct-values-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -515,9 +490,6 @@ fn-doc/fn-doc-40-065	#3473	Apply the xsd-validation option of fn:doc and fn:doc-
 fn-doc/fn-doc-40-066	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc/fn-doc-40-067	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-drop-while/drop-while-014	#3536	The case exceeds an engine limit that is intentional.
-fn-element-to-map/element-to-map-594	#3343	fn:map-to-element is not implemented.
-fn-element-to-map/element-to-map-712	#3343	fn:map-to-element is not implemented.
-fn-element-to-map/element-to-map-726	#3343	fn:map-to-element is not implemented.
 fn-ends-with-subsequence/ends-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with-subsequence/ends-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with/fn-ends-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -558,7 +530,6 @@ fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is inte
 fn-fold-right/fold-right-023	#3536	The case exceeds an engine limit that is intentional.
 fn-for-each-pair/fn-for-each-pair-032	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-format-integer/format-integer-077	#2584	Collation and CLDR data beyond the supported parameters are not available.
-fn-format-number/fn-format-number-limits-007	#3552	Format-number for values at the limits of double precision.
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -566,7 +537,6 @@ fn-function-annotations/fn-function-annotations-011	#3350	The declared signature
 fn-function-annotations/fn-function-annotations-012	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-arity/fn-function-arity-010	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-function-arity/fn-function-arity-012	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-function-lookup/fn-function-lookup-530a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-function-lookup/fn-function-lookup-713	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-function-lookup/fn-function-lookup-766b	#3512	Apply the option rules and error codes of fn:transform.
 fn-function-name/fn-function-name-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -630,7 +600,6 @@ fn-json-to-xml/json-to-xml-error-028	#3485	Validate the XML representation of JS
 fn-json-to-xml/json-to-xml-error-042	#3485	Validate the XML representation of JSON against its schema.
 fn-load-xquery-module/fn-load-xquery-module-022a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-023a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-024	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-050	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-051	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-070a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
@@ -643,234 +612,6 @@ fn-lowest/lowest-005	#3507	Serve the test resources of the QT4 selection to the 
 fn-lowest/lowest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-lowest/lowest-901	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-902	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-map-to-element/map-to-element-001	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-002	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-003	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-004	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-005	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-006	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-007	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-008	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-009	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-010	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-011	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-012	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-013	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-014	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-015	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-016	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-017	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-018	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-019	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-020	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-021	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-022	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-023	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-024	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-025	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-026	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-027	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-028	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-029	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-030	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-031	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-032	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-033	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-034	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-035	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-036	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-037	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-038	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-039	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-040	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-041	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-042	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-043	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-044	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-045	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-046	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-047	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-048	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-049	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-050	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-051	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-053	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-054	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-055	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-056	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-057	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-058	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-059	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-060	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-061	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-062	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-063	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-064	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-065	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-066	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-067	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-068	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-069	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-070	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-071	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-072	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-073	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-074	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-075	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-076	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-077	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-078	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-079	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-080	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-081	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-082	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-083	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-084	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-085	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-086	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-087	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-088	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-089	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-090	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-091	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-092	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-093	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-094	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-095	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-096	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-097	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-098	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-099	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-100	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-101	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-102	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-103	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-104	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-105	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-106	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-107	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-108	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-109	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-110	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-111	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-112	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-113	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-114	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-115	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-116	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-117	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-118	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-119	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-120	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-121	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-122	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-123	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-124	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-125	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-126	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-127	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-128	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-129	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-130	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-131	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-132	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-133	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-134	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-135	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-136	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-137	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-138	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-139	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-140	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-141	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-142	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-143	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-144	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-145	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-146	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-147	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-148	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-149	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-150	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-151	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-152	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-153	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-154	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-155	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-156	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-157	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-158	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-160	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-161	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-162	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-163	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-164	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-166	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-167	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-168	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-169	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-170	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-171	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-180	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-181	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-182	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-183	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-184	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-185	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-186	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-190	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-191	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-192	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-193	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-194	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-195	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-196	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-197	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-200	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-201	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-202	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-203	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-204	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-205	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-206	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-207	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-208	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-209	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-210	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-211	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-212	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-213	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-214	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-215	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-216	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-217	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-218	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-220	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-221	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-222	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-223	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-224	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-225	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-230	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-231	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-232	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-235	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-236	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-240	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-241	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-242	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-250	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-251	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-252	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-253	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-254	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-256	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-257	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-258	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-259	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-260	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-261	#3343	fn:map-to-element is not implemented.
-fn-map-to-element/map-to-element-262	#3343	fn:map-to-element is not implemented.
 fn-matches/matches-40-002	#3502	Support the c flag (comments) of the regular expression functions.
 fn-matches/matches-40-003	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-matches/matches-40-004	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -940,15 +681,10 @@ fn-random-number-generator/fn-random-number-generator-36a	#3500	Label the maps t
 fn-random-number-generator/fn-random-number-generator-37a	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-random-number-generator/fn-random-number-generator-47	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-48	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-49	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-50	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-51	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-52	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-53	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-54	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-random-number-generator/fn-random-number-generator-55	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-regex/fn-regex-001	#3500	Label the maps that built-in functions return with their built-in record type.
-fn-regex/fn-regex-003	#3500	Label the maps that built-in functions return with their built-in record type.
+fn-random-number-generator/fn-random-number-generator-56	#3542	Add the take entry to the map that fn:random-number-generator returns.
+fn-random-number-generator/fn-random-number-generator-57	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-regex/fn-regex-015	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-regex/fn-regex-023	#3500	Label the maps that built-in functions return with their built-in record type.
 fn-remove/K-SeqRemoveFunc-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1074,8 +810,6 @@ fn-string-length/fn-string-length-42	#3350	The declared signature, argument type
 fn-string-length/fn-string-length-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-46	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string/fn-string-61	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-fn-string/fn-string-62	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-subsequence/subsequence-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring-after-last/substring-after-last-017	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-after-last/substring-after-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1153,16 +887,16 @@ fn-substring/substring-40-005	#3350	The declared signature, argument types, or a
 fn-substring/substring-40-017	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-020	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-023	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-system-properties/fn-system-properties-0022	#3510	Report the supported capabilities in fn:system-properties.
+fn-system-properties/fn-system-properties-0021	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-schema-aware	#3510	Report the supported capabilities in fn:system-properties.
-fn-system-properties/fn-system-properties-supports-binary-library	#3510	Report the supported capabilities in fn:system-properties.
+fn-system-properties/fn-system-properties-schema-aware-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-system-properties/fn-system-properties-supports-binary-library-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dtd-validation	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-file-library	#3550	Give the QT4 runner a file access policy for the expath-file cases.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-supports-xinclude	#3510	Report the supported capabilities in fn:system-properties.
+fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-timezone-from-dateTime/fn-timezone-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
@@ -1247,7 +981,6 @@ fn-update/fn-update-map-033	#3454	fn:json-doc ignores the static base URI, so a 
 fn-update/fn-update-map-034	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-update/fn-update-map-035	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
-fn-year-from-date/fn-year-from-date-20	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 fn-year-from-dateTime/fn-year-from-dateTime-40-01	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-year-from-dateTime/fn-year-from-dateTime-40-02	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 fn-year-from-dateTime/fn-year-from-dateTime-40-03	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
@@ -1268,7 +1001,6 @@ misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argum
 misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-load-xquery-module-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-location-1	#3500	Label the maps that built-in functions return with their built-in record type.
-misc-BuiltInKeywords/Keywords-fn-map-to-element-1	#3343	fn:map-to-element is not implemented.
 misc-BuiltInKeywords/Keywords-fn-matching-segments-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-parse-csv-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-parse-uri-1	#3500	Label the maps that built-in functions return with their built-in record type.
@@ -1277,8 +1009,6 @@ misc-BuiltInKeywords/Keywords-fn-random-number-generator-1	#3500	Label the maps 
 misc-BuiltInKeywords/Keywords-fn-regex-1	#3500	Label the maps that built-in functions return with their built-in record type.
 misc-BuiltInKeywords/Keywords-fn-scan-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-sort-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-HigherOrderFunctions/xqhof11a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-misc-HigherOrderFunctions/xqhof12a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 misc-UCACollation/UCA-collation-012	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-collation-013	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-collation-014	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1355,7 +1085,6 @@ op-to/RangeExpr-410g	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410i	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410j	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410k	#3536	The case exceeds an engine limit that is intentional.
-prod-ArrowExpr/ArrowExpr-428	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.static-typing/ST-Axes001	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 prod-AxisStep.static-typing/ST-Axes002	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
@@ -1412,12 +1141,6 @@ prod-CastExpr.derived/cbcl-cast-date-001	#2736	Dates and dateTimes beyond the su
 prod-CastExpr.derived/cbcl-cast-date-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastExpr.derived/cbcl-cast-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastExpr.derived/cbcl-cast-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
-prod-CastExpr.derived/cbcl-cast-gYear-002a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYear-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYear-003b	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYearMonth-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYearMonth-004	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastExpr.derived/cbcl-cast-gYearMonth-004a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 prod-CastExpr/K2-SeqExprCast-210a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastExpr/K2-SeqExprCast-422a	#3419	The lexical check of xs:anyURI is not applied in casts.
 prod-CastExpr/K2-SeqExprCast-423a	#3419	The lexical check of xs:anyURI is not applied in casts.
@@ -1451,14 +1174,6 @@ prod-CastableExpr/cbcl-castable-date-001	#2736	Dates and dateTimes beyond the su
 prod-CastableExpr/cbcl-castable-date-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
-prod-CastableExpr/cbcl-castable-gYear-002	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYear-002a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYear-003	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYear-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYearMonth-003	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYearMonth-003a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYearMonth-004	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
-prod-CastableExpr/cbcl-castable-gYearMonth-004a	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
 prod-ChoiceItemType/choice-type-108	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-109	#3469	Cast and castable as array, map, and record target types.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -1472,14 +1187,7 @@ prod-DynamicFunctionCall/DynamicFunctionCall-131	#3468	Apply the XPath 4.0 coerc
 prod-DynamicFunctionCall/DynamicFunctionCall-132	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-133	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-137	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-142	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-DynamicFunctionCall/DynamicFunctionCall-143	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-DynamicFunctionCall/DynamicFunctionCall-144	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-145	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-146	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-147	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-149	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-152	#3551	Complete the JNode cases that remain after the data model.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-009	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-009a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-010	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -1511,15 +1219,12 @@ prod-EQName/eqname-042	#3499	Accept all QName literal and EQName forms of XPath 
 prod-EQName/eqname-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-EQName/eqname-914	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-ForClause.map/for-map-key-014	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-022	#3517	Raise XQST0089 for a positional variable with the name of the binding variable.
 prod-ForClause.map/for-map-key-023	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.map/for-map-key-024	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.map/for-map-key-025	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-key-value-010	#3517	Raise XQST0089 for a positional variable with the name of the binding variable.
 prod-ForClause.map/for-map-key-value-011	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.map/for-map-key-value-012	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.map/for-map-value-014	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.map/for-map-value-022	#3517	Raise XQST0089 for a positional variable with the name of the binding variable.
 prod-ForClause.map/for-map-value-023	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.map/for-map-value-024	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
@@ -1530,8 +1235,6 @@ prod-ForClause.member/for-member-058	#3479	Iterate sequences of arrays and maps 
 prod-ForClause.member/for-member-059	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-060	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-062	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause/ForExpr024	#3517	Raise XQST0089 for a positional variable with the name of the binding variable.
-prod-ForClause/ForExpr031	#3517	Raise XQST0089 for a positional variable with the name of the binding variable.
 prod-ForClause/ForExprType046a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ForClause/K2-ForExprWith-2	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -1563,24 +1266,7 @@ prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function 
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-Lookup/Lookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-019a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-030	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-118a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-119a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-MapConstructor/MapConstructor-025a	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-500	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-501	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-502	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-504	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-505	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-506	#3489	Apply the XPath 4.0 map constructor syntax variants.
-prod-MapConstructor/MapConstructor-510	#3551	Complete the JNode cases that remain after the data model.
-prod-MapConstructor/MapConstructor-511	#3551	Complete the JNode cases that remain after the data model.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-MethodCall/method-902	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-MethodCall/method-910	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -1601,8 +1287,6 @@ prod-SequenceType/built-in-record-type-102	#3487	Provide an XQuery module provid
 prod-SequenceType/built-in-record-type-103	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-104	#3500	Label the maps that built-in functions return with their built-in record type.
 prod-SequenceType/built-in-record-type-106	#3500	Label the maps that built-in functions return with their built-in record type.
-prod-UnaryLookup/UnaryLookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-UnaryLookup/UnaryLookup-019a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-ValueComp/value-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-ValueComp/value-comp-QName-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-ValueComp/value-comp-duration-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.

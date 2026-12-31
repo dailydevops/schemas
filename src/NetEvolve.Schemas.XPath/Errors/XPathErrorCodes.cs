@@ -233,6 +233,10 @@ internal static class XPathErrorCodes
         "XQST0039",
         "Two parameters of an inline function expression have the same name."
     );
+    internal static readonly XPathErrorCode XQST0089 = Define(
+        "XQST0089",
+        "The variables of one for binding do not have distinct names."
+    );
     internal static readonly XPathErrorCode XQDY0137 = Define(
         "XQDY0137",
         "A map constructor has two entries with the same key."
@@ -260,6 +264,7 @@ internal static class XPathErrorCodes
         "FOJS0008",
         "An element cannot be converted with the selected layout."
     );
+    internal static readonly XPathErrorCode FOJS0009 = Define("FOJS0009", "A map cannot be converted to an element.");
     internal static readonly XPathErrorCode FOJS0010 = Define(
         "FOJS0010",
         "A value cannot be cast to the type that the conversion plan prescribes."

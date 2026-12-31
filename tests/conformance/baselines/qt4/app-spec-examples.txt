@@ -15,7 +15,6 @@ app-spec-examples/fo-test-fn-contains-006
 app-spec-examples/fo-test-fn-contains-007
 app-spec-examples/fo-test-fn-day-from-dateTime-004
 app-spec-examples/fo-test-fn-day-from-dateTime-005
-app-spec-examples/fo-test-fn-deep-equal-020
 app-spec-examples/fo-test-fn-ends-with-004
 app-spec-examples/fo-test-fn-ends-with-005
 app-spec-examples/fo-test-fn-ends-with-006
@@ -23,7 +22,6 @@ app-spec-examples/fo-test-fn-ends-with-007
 app-spec-examples/fo-test-fn-hours-from-dateTime-006
 app-spec-examples/fo-test-fn-hours-from-dateTime-007
 app-spec-examples/fo-test-fn-load-xquery-module-001
-app-spec-examples/fo-test-fn-map-to-element-001
 app-spec-examples/fo-test-fn-matches-010
 app-spec-examples/fo-test-fn-matches-011
 app-spec-examples/fo-test-fn-matching-segments-011
@@ -35,8 +33,6 @@ app-spec-examples/fo-test-fn-month-from-dateTime-005
 app-spec-examples/fo-test-fn-node-type-annotation-003
 app-spec-examples/fo-test-fn-node-type-annotation-004
 app-spec-examples/fo-test-fn-parse-QName-005
-app-spec-examples/fo-test-fn-random-number-generator-003
-app-spec-examples/fo-test-fn-random-number-generator-004
 app-spec-examples/fo-test-fn-remove-005
 app-spec-examples/fo-test-fn-remove-006
 app-spec-examples/fo-test-fn-replace-015
