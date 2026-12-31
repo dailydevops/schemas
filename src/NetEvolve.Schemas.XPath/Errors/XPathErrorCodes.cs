@@ -220,6 +220,10 @@ internal static class XPathErrorCodes
         "A namespace prefix is declared more than once in the declarations before the expression."
     );
     internal static readonly XPathErrorCode XQST0070 = Define("XQST0070", "A name uses the reserved xmlns namespace.");
+    internal static readonly XPathErrorCode XQST0052 = Define(
+        "XQST0052",
+        "The target type of a cast or castable expression is not a simple type in scope."
+    );
     internal static readonly XPathErrorCode XQST0039 = Define(
         "XQST0039",
         "Two parameters of an inline function expression have the same name."

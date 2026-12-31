@@ -549,6 +549,16 @@ internal readonly struct ItemTypeMatcher
         }
     }
 
+    /// <summary>Determines whether a type name is a built-in type of the XML Schema namespace.</summary>
+    /// <param name="name">The type name as written.</param>
+    /// <param name="context">The static context.</param>
+    /// <param name="localName">The local name of the built-in type.</param>
+    /// <returns><see langword="true"/> when the name expands to the built-in type.</returns>
+    /// <exception cref="XPathException">A prefix is not bound (XPST0081).</exception>
+    internal static bool IsBuiltInType(QualifiedName name, XPathStaticContext context, string localName) =>
+        string.Equals(name.LocalName, localName, StringComparison.Ordinal)
+        && string.Equals(ExpandTypeNamespace(name, context), XdmTypes.SchemaNamespace, StringComparison.Ordinal);
+
     // Any built-in type: the type name of an element or attribute test may also be xs:anyType, xs:anySimpleType, or xs:untyped.
     private static XdmTypeId ResolveAny(QualifiedName name, XPathStaticContext context)
     {

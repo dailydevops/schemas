@@ -1,7 +1,6 @@
 app-Demos/calculator
 app-Demos/fun-dense
 app-Demos/fun-glyph-forge
-app-Demos/fun-labyrinth
 app-Demos/mandelbrot-anonymous
 app-Demos/mandelbrot-complex
 app-Demos/mandelbrot-compose

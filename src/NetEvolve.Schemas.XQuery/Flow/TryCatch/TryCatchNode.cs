@@ -243,6 +243,12 @@ internal sealed class TryCatchNode : ExecutableNode
         return null;
     }
 
+    // The prefix of the name that fn:error was given, else `err` for a code of the standard error namespace, which every error of the engine has.
+    private static string? PrefixOf(XPathException failure, XPathErrorCode code) =>
+        failure.CodePrefix is { Length: > 0 } prefix ? prefix
+        : string.Equals(code.Namespace, XPathErrorCode.StandardNamespace, StringComparison.Ordinal) ? "err"
+        : null;
+
     private XdmSequence Handle(XPathEvaluationContext context, Clause clause, XPathException failure)
     {
         var code = failure.Diagnostic.QName;
@@ -250,7 +256,10 @@ internal sealed class TryCatchNode : ExecutableNode
         var values = new XdmSequence[VariableNames.Length];
         values[0] = XdmSequence.Create(
             XdmItem.FromQName(
-                new XdmQName(new XsdQName(code.Namespace.Length == 0 ? null : code.Namespace, code.LocalName), null)
+                new XdmQName(
+                    new XsdQName(code.Namespace.Length == 0 ? null : code.Namespace, code.LocalName),
+                    PrefixOf(failure, code)
+                )
             )
         );
 

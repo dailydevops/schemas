@@ -16,7 +16,7 @@ using NetEvolve.Schemas.XQuery.Registration;
 /// <summary>
 /// The feature file of the try/catch expression (XQuery 3.0, section 3.15): its module initializer stages the handler that reads
 /// <c>try { E } catch N | N ... { R } ...</c> and the lowering. The expression is not part of XQuery 1.0, where <see langword="try"/> stays a name.
-/// XQuery 4.0 adds <c>finally { F }</c>, empty braces, and the variables <c>err:stack-trace</c> and <c>err:map</c>.
+/// XQuery 3.1 allows empty braces in the try and catch clauses. XQuery 4.0 adds <c>finally { F }</c> and the variables <c>err:stack-trace</c> and <c>err:map</c>.
 /// </summary>
 /// <remarks>
 /// The XPath lexer does not know the keywords, so the parser matches them by their text and restarts the lexer behind each one. The name tests of
@@ -276,12 +276,12 @@ internal static class TryCatchRegistration
         return (text.Slice(position, end - position).ToString(), end);
     }
 
-    // XQuery 4.0 allows empty braces.
+    // XQuery 3.1 allows empty braces.
     private static Expression ReadEnclosed(ref ExpressionParser parser)
     {
         var start = parser.Current.Span.Offset;
         parser.Expect(XPathTokenKind.LeftBrace);
-        if (parser.Current.Kind == XPathTokenKind.RightBrace && LanguageLevel.Of(parser.Version) >= XQueryVersion.V40)
+        if (parser.Current.Kind == XPathTokenKind.RightBrace && LanguageLevel.Of(parser.Version) >= XQueryVersion.V31)
         {
             parser.Expect(XPathTokenKind.RightBrace);
             return new ParenthesizedExpression(parser.SpanFrom(start), null);

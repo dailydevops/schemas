@@ -781,12 +781,6 @@ misc-UCACollation/UCA-collation-023	#2584	A Unicode Collation Algorithm collatio
 misc-UCACollation/UCA-reorder-codes-002	#2584	A Unicode Collation Algorithm collation option is not implemented.
 misc-UCACollation/UCA-reorder-codes-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
 prod-AxisStep/Axes112	#3528	A step to namespace nodes does not raise XQST0134.
-prod-CastExpr/K-SeqExprCast-4a	#3505	An invalid cast target type reports XPST0051.
-prod-CastExpr/K-SeqExprCast-5a	#3505	An invalid cast target type reports XPST0051.
-prod-CastExpr/K-SeqExprCast-7a	#3505	An invalid cast target type reports XPST0051.
-prod-CastExpr/K-SeqExprCast-9a	#3505	An invalid cast target type reports XPST0051.
-prod-CastableExpr/K-SeqExprCastable-5a	#3505	An invalid cast target type reports XPST0051.
-prod-CastableExpr/K-SeqExprCastable-6a	#3505	An invalid cast target type reports XPST0051.
 prod-CompAttrConstructor/Constr-compattr-compname-20	#3467	A Q{uri}local string is rejected as a computed name.
 prod-CompAttrConstructor/Constr-compattr-compname-21	#3467	A Q{uri}local string is rejected as a computed name.
 prod-CompAttrConstructor/Constr-compattr-compname-22	#3467	A Q{uri}local string is rejected as a computed name.
@@ -818,7 +812,6 @@ prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a
 prod-ContextItemDecl/contextDecl-056	#3521	import schema and validate are not implemented.
 prod-ContextItemDecl/contextDecl-057	#3521	import schema and validate are not implemented.
 prod-ContextItemDecl/contextDecl-058	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-DefaultNamespaceDecl/K2-DefaultNamespaceProlog-12a	#3505	An invalid cast target type reports XPST0051.
 prod-EQName/eqname-008	#3474	A character reference in a braced URI literal is not expanded.
 prod-EQName/eqname-029	#3474	A character reference in a braced URI literal is not expanded.
 prod-GeneralComp.eq/GenCompEq-22	#3530	An untyped value is not cast to xs:QName in a general comparison.
@@ -828,16 +821,6 @@ prod-StringConstructor/string-constructor-031	#3453	The QT3 XQuery runner does n
 prod-StringConstructor/string-constructor-032	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-033	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-StringConstructor/string-constructor-034	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-TryCatchExpr/try-019	#3519	An empty try expression is rejected.
-prod-TryCatchExpr/try-020	#3519	An empty try expression is rejected.
-prod-TryCatchExpr/try-catch-err-code-variable-1	#3513	The names of a caught error lose their prefix.
-prod-TryCatchExpr/try-catch-err-code-variable-10	#3513	The names of a caught error lose their prefix.
-prod-TryCatchExpr/try-catch-err-code-variable-14	#3513	The names of a caught error lose their prefix.
-prod-TryCatchExpr/try-catch-err-code-variable-2	#3513	The names of a caught error lose their prefix.
-prod-TryCatchExpr/try-catch-err-code-variable-5	#3513	The names of a caught error lose their prefix.
-prod-TryCatchExpr/try-catch-err-code-variable-6	#3513	The names of a caught error lose their prefix.
-prod-TryCatchExpr/try-catch-err-code-variable-9	#3513	The names of a caught error lose their prefix.
-prod-TryCatchExpr/try-catch-fn-error-8	#3513	The names of a caught error lose their prefix.
 prod-TypeswitchExpr/typeswitch-union-branch-1	#3490	A union of sequence types in a typeswitch case is not implemented.
 prod-TypeswitchExpr/typeswitch-union-branch-1-dup	#3490	A union of sequence types in a typeswitch case is not implemented.
 prod-TypeswitchExpr/typeswitch-union-branch-2	#3490	A union of sequence types in a typeswitch case is not implemented.
