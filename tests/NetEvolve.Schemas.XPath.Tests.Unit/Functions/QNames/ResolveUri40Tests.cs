@@ -56,7 +56,8 @@ public class ResolveUri40Tests
 
         var result = function.Call(context, [XdmSequence.Create(XdmItem.FromString("b")), XdmSequence.Empty]);
 
-        await Assert.That(Delta3Harness.Show(result)).IsEqualTo("http://example.com/dir/b");
+        _ = result[0].TryGetAnyUri(out var resolved);
+        await Assert.That(resolved).IsEqualTo("http://example.com/dir/b");
     }
 
     [Test]

@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>The XPath 4.0 option rules of <c>fn:transform</c> (Functions and Operators 4.0, qt4cg/qtspecs commit f0c99407a0db5b0f23fe892f2c6a66602aaece49).</summary>

@@ -90,7 +90,6 @@ misc-BuiltInKeywords/Keywords-fn-regex-1
 misc-BuiltInKeywords/Keywords-fn-remove-1
 misc-BuiltInKeywords/Keywords-fn-replicate-1
 misc-BuiltInKeywords/Keywords-fn-resolve-QName-1
-misc-BuiltInKeywords/Keywords-fn-resolve-uri-1
 misc-BuiltInKeywords/Keywords-fn-round-1
 misc-BuiltInKeywords/Keywords-fn-round-half-to-even-1
 misc-BuiltInKeywords/Keywords-fn-scan-1
