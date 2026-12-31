@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Lookup;
 
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
@@ -23,6 +24,7 @@ internal static class LookupLowerings
             node.KeyKind,
             node.KeyName,
             node.Key is null ? null : context.Lower(node.Key),
-            node.Location
+            node.Location,
+            context.StaticContext.Version >= XPathVersion.V40
         );
 }

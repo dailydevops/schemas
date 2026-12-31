@@ -21,4 +21,7 @@ internal sealed class NumericSequenceFilterNode : FilterNode
 
     /// <inheritdoc />
     internal override bool SelectsByNumericSequence() => true;
+
+    /// <inheritdoc />
+    internal override bool EvaluatesOnlyTheCutoff() => true;
 }

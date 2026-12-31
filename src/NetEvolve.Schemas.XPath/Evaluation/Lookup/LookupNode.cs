@@ -31,6 +31,7 @@ internal sealed class LookupNode : ExecutableNode
     private readonly XdmItem _name;
     private readonly ExecutableNode? _key;
     private readonly SourceSpan _location;
+    private readonly bool _guardsKey;
 
     /// <summary>Initializes a new instance of the <see cref="LookupNode"/> class.</summary>
     /// <param name="operand">The operand; <see langword="null"/> for the unary lookup.</param>
@@ -38,14 +39,17 @@ internal sealed class LookupNode : ExecutableNode
     /// <param name="keyName">The name of a name key.</param>
     /// <param name="key">The integer literal or parenthesized expression of the key.</param>
     /// <param name="location">The location of the lookup.</param>
+    /// <param name="guardsKey">Whether the key expression is left unevaluated when the operand is the empty sequence (XPath 4.0).</param>
     public LookupNode(
         ExecutableNode? operand,
         LookupKeyKind kind,
         string? keyName,
         ExecutableNode? key,
-        SourceSpan location
+        SourceSpan location,
+        bool guardsKey = false
     )
     {
+        _guardsKey = guardsKey;
         _operand = operand;
         _kind = kind;
         _name = keyName is null ? default : XdmItem.FromString(keyName);
@@ -69,6 +73,12 @@ internal sealed class LookupNode : ExecutableNode
         else
         {
             operand = _operand.Evaluate(context);
+        }
+
+        // XPath 4.0: the key is not needed when there is nothing to look it up in, so an error in it is not raised.
+        if (_guardsKey && _operand is not null && !operand.IsUnreadLazy && operand.IsEmpty)
+        {
+            return operand;
         }
 
         var keys = _kind switch
