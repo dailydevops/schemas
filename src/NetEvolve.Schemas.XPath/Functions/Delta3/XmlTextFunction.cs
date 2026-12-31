@@ -370,12 +370,8 @@ internal abstract class XmlTextFunction : Delta3Function
         var declarations = binary
             ? DoctypeProbe.ReadDeclarations(octets.Span, options)
             : DoctypeProbe.ReadDeclarations(text.AsMemory(), options);
-        if (gate.Refused)
-        {
-            throw Refusal();
-        }
-
-        // Without the declarations (the limit is reached) the ignorable whitespace cannot be told.
+        // A request that is not trusted was refused before. Without the declarations (the limit is reached) the ignorable
+        // whitespace cannot be told.
         return gate.LimitReached || declarations is null
             ? throw XPathErrors.Exception(XPathErrorCodes.FODC0002)
             : DocumentWhitespace.StripIgnorable(tree, declarations);

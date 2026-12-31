@@ -572,6 +572,43 @@ public class ParseXmlOptionsTests
         await Assert.That(length).IsEqualTo(1);
     }
 
+    // The external subset is requested by the parser, the validator, and the reader of the declarations.
+    [Test]
+    [Arguments(2, "FODC0002", 2)]
+    [Arguments(3, "", 3)]
+    public async Task DtdValidation_ReadingTheDeclarations_CountsAgainstTheLimit(
+        int limit,
+        string code,
+        int calls,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new DocumentsHarness.FakeResolver().Add(
+            "file:///data/a.dtd",
+            "<!ELEMENT a (b)><!ELEMENT b EMPTY>"
+        );
+        using var context = new XPathEvaluationContext
+        {
+            ResourceResolver = resolver,
+            AllowExternalEntities = true,
+            MaxExternalResources = limit,
+        };
+        context.Variables.Set(
+            new XPathQName(string.Empty, "v"),
+            Delta3Harness.Str("<!DOCTYPE a SYSTEM 'a.dtd'><a> <b/> </a>")
+        );
+
+        var result = Evaluate(
+            "count(parse-xml($v, { 'dtd-validation': true(), 'trust-external': true(), 'base-uri': 'file:///data/' })/a/node())",
+            context
+        );
+
+        await Assert.That(result.Code ?? string.Empty).IsEqualTo(code);
+        await Assert.That(resolver.Calls).IsEqualTo(calls);
+    }
+
     private const string XIncludeDocument =
         "<a xmlns:xi='http://www.w3.org/2001/XInclude'><xi:include href='inc.xml'/></a>";
 
