@@ -4,6 +4,7 @@ using System.Text;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -70,6 +71,64 @@ public class CopiedAnnotationSourceTests
         await Assert.That(Source.TryGetTypedValues(in node, out _)).IsFalse();
         await Assert.That(Source.HasTypedValue(in node)).IsTrue();
         await Assert.That(Source.IsNilled(in node)).IsFalse();
+    }
+
+    [Test]
+    public async Task TryGetComplexType_NodeWithASnapshot_HasNoComplexType()
+    {
+        var (tree, copy, _) = Tree(new CopiedAnnotationMap.Snapshot(XdmTypeId.XsInteger, null, true, false));
+        var node = new XPathNode(new XmlNode(tree, copy));
+        var source = new CopiedAnnotationSource(static () => new TypeSource());
+
+        await Assert.That(source.TryGetComplexType(in node, out var view)).IsFalse();
+        await Assert.That(view).IsNull();
+    }
+
+    [Test]
+    public async Task TryGetComplexType_InnerWithoutTypeSource_HasNoComplexType()
+    {
+        var (tree, _, plain) = Tree(new CopiedAnnotationMap.Snapshot(XdmTypeId.XsInteger, null, true, false));
+        var node = new XPathNode(new XmlNode(tree, plain));
+
+        await Assert.That(Source.TryGetComplexType(in node, out var view)).IsFalse();
+        await Assert.That(view).IsNull();
+    }
+
+    [Test]
+    public async Task TryGetComplexType_NodeWithoutASnapshot_AsksTheInnerSource()
+    {
+        var (tree, _, plain) = Tree(new CopiedAnnotationMap.Snapshot(XdmTypeId.XsInteger, null, true, false));
+        var node = new XPathNode(new XmlNode(tree, plain));
+        var source = new CopiedAnnotationSource(static () => new TypeSource());
+
+        await Assert.That(source.TryGetComplexType(in node, out _)).IsTrue();
+    }
+
+    private sealed class TypeSource : IXdmTypeAnnotationSource, IXdmNodeTypeSource
+    {
+        public bool TryGetComplexType(in XPathNode node, out IXdmComplexTypeView? view)
+        {
+            view = null;
+            return true;
+        }
+
+        public XdmTypeId GetTypeAnnotation(in XPathNode node) => XdmTypeId.Untyped;
+
+        public bool TryGetTypedValue(in XPathNode node, out XdmItem typedValue)
+        {
+            typedValue = default;
+            return false;
+        }
+
+        public bool TryGetTypedValues(in XPathNode node, out XdmSequence values)
+        {
+            values = XdmSequence.Empty;
+            return false;
+        }
+
+        public bool HasTypedValue(in XPathNode node) => false;
+
+        public bool IsNilled(in XPathNode node) => false;
     }
 
     // Registers a snapshot for the element a of a tree and returns the index of that element and of its sibling b, which has none.
