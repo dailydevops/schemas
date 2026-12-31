@@ -210,6 +210,25 @@ internal static class TemporalOperators
         }
     }
 
+    /// <summary>Registers the ordering relations that XPath 4.0 defines for <c>xs:duration</c> (also against the two subtypes, which substitute for it) and for the five Gregorian types, in a table that holds the entries of XPath 3.1.</summary>
+    /// <param name="table">The table.</param>
+    /// <remarks>A duration is ordered by its months and then its seconds, a Gregorian value by its start on the timeline in the implicit timezone when it has none (XPath 4.0, 3.7.2, which defines a value comparison by <c>fn:compare</c>).</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">An entry is already registered.</exception>
+    public static void RegisterOrdering(ComparisonOperatorTable table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+
+        for (var relation = ComparisonRelation.LessThan; relation <= ComparisonRelation.GreaterThanOrEqual; relation++)
+        {
+            table.Register(relation, XdmTypeId.Duration, XdmTypeId.Duration, TemporalComparison.CompareDurations);
+            foreach (var type in Gregorian)
+            {
+                table.RegisterContextual(relation, type, type, TemporalComparison.CompareMoments);
+            }
+        }
+    }
+
     private static void Add(
         ArithmeticOperatorTable table,
         bool unboundedTemporal,

@@ -329,7 +329,7 @@ public class Xpath4ArrayFunctionTests
     [Arguments("array:sort-by([ 1, 2 ], map { 'key': 5 })", "XPTY0004")]
     [Arguments("array:sort-by([ 1, 2 ], map { 'collation': 'http://example.com/unknown-collation' })", "FOCH0002")]
     [Arguments("array:sort-by([ 'a', 'b' ], map { 'key': fn($m) { map {} } })", "FOTY0013")]
-    [Arguments("array:sort-by([ QName('urn:a', 'x'), QName('urn:a', 'y') ], map {})", "XPTY0004")]
+    [Arguments("array:sort-by([ QName('urn:a', 'x'), 1 ], map {})", "XPTY0004")]
     [Arguments("array:sort-with(1, compare#2)", "XPTY0004")]
     [Arguments("array:sort-with([ 1, 2 ], ())", "XPTY0004")]
     [Arguments("array:sort-with([ 1, 2 ], 5)", "XPTY0004")]

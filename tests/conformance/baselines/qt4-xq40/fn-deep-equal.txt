@@ -1,10 +1,8 @@
 fn-deep-equal/deep-equal-40-function-items-025
-fn-deep-equal/deep-equal-40-function-items-027
 fn-deep-equal/deep-equal-40-function-items-060
 fn-deep-equal/deep-equal-40-function-items-078
 fn-deep-equal/deep-equal-40-function-items-111
 fn-deep-equal/deep-equal-40-function-items-119
 fn-deep-equal/deep-equal-40-function-items-120
 fn-deep-equal/deep-equal-40-function-items-122
-fn-deep-equal/deep-equal-40-functions-007
 fn-deep-equal/deep-equal-40-normalize-unicode-006

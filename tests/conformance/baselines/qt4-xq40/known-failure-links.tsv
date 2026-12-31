@@ -199,12 +199,6 @@ fn-collation-key/collation-key-013	#2584	Collation URIs with a language, alterna
 fn-collation-key/collation-key-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-collation-key/collation-key-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-collation-key/collation-key-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-collation-key/collation-key-404	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-405	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-406	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-407	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-408	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-collation-key/collation-key-409	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-collation/fn-collation-UCA-012	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation/fn-collation-UCA-013	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation/fn-collation-UCA-014	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -249,10 +243,6 @@ fn-compare/compare-042	#2584	Collation URIs with a language, alternate, numeric,
 fn-compare/compare-043	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-compare/compare-044	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-compare/compare-045	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-408	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-compare/compare-409	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-compare/compare-410	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-compare/compare-411	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-compare/compare-QName-05	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -283,14 +273,7 @@ fn-contains/fn-contains-37	#2584	Collation URIs with a language, alternate, nume
 fn-contains/fn-contains-38	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-contains/fn-contains-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-contains/fn-contains-44	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-45	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-46	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-contains/fn-contains-47	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-50	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-51	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-52	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-contains/fn-contains-53	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-csv-doc/csv-doc-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-csv-doc/csv-doc-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-csv-doc/csv-doc-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -307,14 +290,12 @@ fn-csv-doc/fn-csv-doc-bom-003	#3573	The QT4 XQuery 4.0 run does not serve the re
 fn-csv-doc/fn-csv-doc-bom-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-csv-doc/fn-csv-doc-bom-005	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-deep-equal/deep-equal-40-function-items-025	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-027	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-060	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-078	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-111	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-119	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-120	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-122	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-functions-007	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-normalize-unicode-006	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-default-language/default-language-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-distinct-values/distinct-values-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -446,7 +427,6 @@ fn-highest/highest-002	#3573	The QT4 XQuery 4.0 run does not serve the resource 
 fn-highest/highest-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-005	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-highest/highest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-highest/highest-901	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-highest/highest-902	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-html-doc/html-doc-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -577,7 +557,6 @@ fn-lowest/lowest-002	#3573	The QT4 XQuery 4.0 run does not serve the resource th
 fn-lowest/lowest-003	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-lowest/lowest-004	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-lowest/lowest-005	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-lowest/lowest-120	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 fn-lowest/lowest-901	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-lowest/lowest-902	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-matches/fn-matches-50a	#3534	Sub-tests of the regular expression case fail.
@@ -784,8 +763,6 @@ fn-starts-with/fn-starts-with-43	#3350	The declared signature, argument types, o
 fn-starts-with/fn-starts-with-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-starts-with/fn-starts-with-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-starts-with/fn-starts-with-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-starts-with/fn-starts-with-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-string-join/K-StringJoinFunc-7a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-join/fn-string-join-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -796,7 +773,6 @@ fn-string-length/fn-string-length-43	#3350	The declared signature, argument type
 fn-string-length/fn-string-length-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-46	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-subsequence/subsequence-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring-after-last/substring-after-last-017	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-after-last/substring-after-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after-last/substring-after-last-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after-last/substring-after-last-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -829,9 +805,6 @@ fn-substring-after/fn-substring-after-46	#2584	Collation URIs with a language, a
 fn-substring-after/fn-substring-after-47	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after/fn-substring-after-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after/fn-substring-after-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-substring-after/fn-substring-after-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-substring-before-last/substring-before-last-017	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-before-last/substring-before-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before-last/substring-before-last-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before-last/substring-before-last-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -864,8 +837,6 @@ fn-substring-before/fn-substring-before-46	#2584	Collation URIs with a language,
 fn-substring-before/fn-substring-before-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before/fn-substring-before-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-before/fn-substring-before-52	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-60	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-substring-before/fn-substring-before-61	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring/substring-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -2913,65 +2884,11 @@ misc-UCACollation/UCA-collation-022a	#2584	Collation URIs with a language, alter
 misc-UCACollation/UCA-collation-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-op-QName-equal/K-QNameEQ-10a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-QName-equal/K-QNameEQ-7a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-QName-equal/K-QNameEQ-8a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-QName-equal/K-QNameEQ-9a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-base64Binary-equal/base64BinaryEqual-40-08	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-concat/op-concat-24	#3543	Accept sequences of atomic items as operands of the || operator.
 op-concat/op-concat-25	#3543	Accept sequences of atomic items as operands of the || operator.
 op-concat/op-concat-26	#3543	Accept sequences of atomic items as operands of the || operator.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-002a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-004a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-006a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-008a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-010a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-equal-012a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-002a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-004a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-006a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-008a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-010a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-greater-than/cbcl-value-greater-than-012a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-002a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-004a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-006a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-008a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-010a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-dayTimeDuration-less-than/cbcl-value-less-equal-012a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-11a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-12a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-13a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-14a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-33a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-34a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-35a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-36a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-37a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-38a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-39a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-40a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-41a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-42a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-43a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-44a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-45a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-46a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-47a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-48a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-49a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-50a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-51a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-52a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-53a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-54a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-55a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-56a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-57a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-58a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-59a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-op-duration-equal/K-DurationEQ-60a	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 prod-AxisStep.J/JAxes-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -3167,28 +3084,6 @@ prod-FunctionDecl/function-decl-40-921	#3585	Default values, keyword arguments, 
 prod-FunctionDecl/function-decl-40-922	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-40-923	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-reserved-function-names-010a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-GeneralComp.gt/general-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-QName-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-duration-006	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-005	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-011	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-012	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-013	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-014	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-015	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-021	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-022	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-023	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-024	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-GeneralComp.gt/general-comp-gYMD-025	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-GroupByClause/group-022a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-GroupByClause/group-025	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-GroupByClause/group-026	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -3242,28 +3137,6 @@ prod-SequenceType/built-in-record-type-106	#3500	Label the maps that built-in fu
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
-prod-ValueComp/value-comp-QName-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-QName-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-duration-006	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-001	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-002	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-003	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-004	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-005	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-011	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-012	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-013	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-014	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-015	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-021	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-022	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-023	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-024	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
-prod-ValueComp/value-comp-gYMD-025	#3466	Order xs:QName, Gregorian, and duration values with the XPath 4.0 comparison operators.
 prod-VarDecl/K-InternalVariablesWith-15c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17d	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
