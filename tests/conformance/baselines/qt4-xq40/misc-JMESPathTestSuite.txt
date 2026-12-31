@@ -1,4 +1,3 @@
-misc-JMESPathTestSuite/JMESPath-functions-1-29
 misc-JMESPathTestSuite/JMESPath-slice-1-15
 misc-JMESPathTestSuite/JMESPath-slice-1-24
 misc-JMESPathTestSuite/JMESPath-slice-1-26

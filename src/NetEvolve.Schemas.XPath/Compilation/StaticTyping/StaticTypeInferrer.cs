@@ -401,7 +401,11 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         var context = StepSource(_context);
         if (!MayBeNode(context))
         {
-            throw Error(XPathErrorCodes.XPTY0020, node);
+            // XPath 4.0 raises XPTY0004 for an axis step on an item that is not a node, a map or an array; earlier versions XPTY0020.
+            throw Error(
+                _environment.Context.Version == XPathVersion.V40 ? XPathErrorCodes.XPTY0004 : XPathErrorCodes.XPTY0020,
+                node
+            );
         }
 
         var item = _environment.NodeTestItem(node.Axis, node.Test);
