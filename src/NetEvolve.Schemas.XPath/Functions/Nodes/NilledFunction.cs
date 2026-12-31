@@ -14,7 +14,7 @@ internal class NilledFunction : NodeFunction
 {
     /// <summary>Initializes a new instance of the <see cref="NilledFunction"/> class.</summary>
     public NilledFunction()
-        : this(1, [new XPathParameterType(XPathItemType.Node, Occurrence.ZeroOrOne)]) { }
+        : this(1, [XPathParameterType.XNode(Occurrence.ZeroOrOne)]) { }
 
     /// <summary>Initializes a new instance of the <see cref="NilledFunction"/> class with one fixed arity.</summary>
     /// <param name="arity">The number of arguments.</param>

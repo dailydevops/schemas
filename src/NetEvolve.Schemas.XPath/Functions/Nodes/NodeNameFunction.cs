@@ -16,7 +16,7 @@ internal abstract class NodeNameFunction : NodeFunction
     /// <param name="localName">The local name.</param>
     /// <exception cref="System.ArgumentException"><paramref name="localName"/> is empty.</exception>
     protected NodeNameFunction(string localName)
-        : base(localName, 0, 1, [new XPathParameterType(XPathItemType.Node, Occurrence.ZeroOrOne)]) { }
+        : base(localName, 0, 1, [XPathParameterType.XNode(Occurrence.ZeroOrOne)]) { }
 
     /// <inheritdoc />
     public sealed override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)

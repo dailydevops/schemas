@@ -31,9 +31,15 @@ internal abstract class NodeFunction : XPathFunction
     /// <param name="invocation">The call; the function conversion has already checked that the argument is a node or empty.</param>
     /// <param name="index">The position of the argument.</param>
     /// <param name="node">The node; <see langword="default"/> for the empty sequence.</param>
+    /// <param name="generalized">Whether the parameter is <c>node()</c>, which a JNode matches, so that a context JNode is not replaced by its value.</param>
     /// <returns><see langword="true"/> for a node, <see langword="false"/> for the empty sequence.</returns>
     /// <exception cref="XPathException">The call has no argument at <paramref name="index"/> and the context item is absent (XPDY0002) or not a node (XPTY0004).</exception>
-    protected static bool TryGetNode(ref XPathFunctionCall invocation, int index, out XPathNode node)
+    protected static bool TryGetNode(
+        ref XPathFunctionCall invocation,
+        int index,
+        out XPathNode node,
+        bool generalized = false
+    )
     {
         if (invocation.Arguments.Length > index)
         {
@@ -56,6 +62,18 @@ internal abstract class NodeFunction : XPathFunction
         }
 
         var item = invocation.Context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
+        // The default argument "." is coerced like a written one: a context JNode is no xnode(), so its value is read.
+        while (!generalized && item.TryGetJNode(out var jnode))
+        {
+            if (jnode.Value.IsEmpty)
+            {
+                node = default;
+                return false;
+            }
+
+            item = jnode.Value.Count == 1 ? jnode.Value[0] : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
         return item.TryGetNode(out node) ? true : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
     }
 }
