@@ -604,11 +604,9 @@ prod-CompElemConstructor/K2-ComputeConElem-19	#3499	Accept all QName literal and
 prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default element namespace.
 prod-DynamicFunctionCall/DynamicFunctionCall-126	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-127	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-130	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-131	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-132	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-133	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-137	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-149	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-009	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-009a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -641,32 +639,17 @@ prod-EQName/eqname-914	#3499	Accept all QName literal and EQName forms of XPath 
 prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-033	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-034	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause/ForExprType046a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-ForClause/K2-ForExprWith-2	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/function-call-promotion-410	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/function-call-promotion-411	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
-prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/K-QuantExprWith-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/K-QuantExprWith-28	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-001	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-002	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-003	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-004	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-005	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/quantexpr-40-006	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-007	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-010	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-015	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-018	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-SequenceType/built-in-record-type-004	#3542	fn:random-number-generator returns no take entry.
-xs-anyURI/xs-anyURI-402	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-404	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-406	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.

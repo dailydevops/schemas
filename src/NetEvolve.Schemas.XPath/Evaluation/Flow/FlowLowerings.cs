@@ -204,7 +204,18 @@ internal static class FlowLowerings
             node.Bindings.Count == 1
                 ? context.Lower(node.Return)
                 : context.Lower(new ForExpression(node.Location, Tail(node.Bindings), node.Return));
-        return new ForNode(name, source, body, node.Location, position, itemType, binding.Location, structured);
+        var coercion = structured is null ? LowerBindingCoercion(binding, context) : null;
+        return new ForNode(
+            name,
+            source,
+            body,
+            node.Location,
+            position,
+            itemType,
+            binding.Location,
+            structured,
+            coercion
+        );
     }
 
     // XPath 4.0: the variables of one for binding have distinct expanded names (XQST0089); all of them are declared here.
@@ -244,12 +255,26 @@ internal static class FlowLowerings
                 : context.Lower(
                     new QuantifiedExpression(node.Location, node.Quantifier, Tail(node.Bindings), node.Satisfies)
                 );
-        return new QuantifiedNode(node.Quantifier, name, source, body, itemType, binding.Location);
+        return new QuantifiedNode(
+            node.Quantifier,
+            name,
+            source,
+            body,
+            itemType,
+            binding.Location,
+            LowerBindingCoercion(binding, context)
+        );
     }
 
     // The declared type of a binding of XPath 4.0 (VarNameAndType), bound while lowering like the type of an instance of expression.
     internal static SequenceTypeMatcher? LowerBindingType(VariableBinding binding, LoweringContext context) =>
         binding.Type is null ? null : SequenceTypeMatcher.Create(binding.Type, context.StaticContext);
+
+    // XPath 4.0 and XQuery 4.0: the declared type of a range variable applies the coercion rules to each item; earlier versions only match.
+    private static CoercionPlan? LowerBindingCoercion(VariableBinding binding, LoweringContext context) =>
+        binding.Type is null || context.StaticContext.Version != XPathVersion.V40
+            ? null
+            : CoercionPlan.Create(binding.Type, context.StaticContext);
 
     // The bindings after the first one; the chain of nodes is built from them one level at a time.
     private static List<VariableBinding> Tail(IReadOnlyList<VariableBinding> bindings)

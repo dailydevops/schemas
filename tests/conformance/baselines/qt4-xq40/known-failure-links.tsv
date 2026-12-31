@@ -845,7 +845,6 @@ prod-CompNamespaceConstructor/nscons-048	#3575	The QT4 XQuery 4.0 run does not s
 prod-CompPIConstructor/K2-ComputeConPI-15	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompPIConstructor/K2-ComputeConPI-17	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-ContextItemDecl/contextDecl-038a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-058	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -857,11 +856,9 @@ prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default 
 prod-DirectConstructor/Constr-pi-content-9	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-DynamicFunctionCall/DynamicFunctionCall-126	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-127	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-130	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-131	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-132	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-133	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-137	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-149	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-004	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-009	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -911,13 +908,10 @@ prod-FunctionCall/FunctionCall-437	#3468	Apply the XPath 4.0 coercion rules to t
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-401	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-402	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/function-call-promotion-404	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-406	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-407	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-408	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-409	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/function-call-promotion-410	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/function-call-promotion-411	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionDecl/function-decl-40-028	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-FunctionDecl/function-decl-40-037	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-40-908	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
@@ -951,17 +945,7 @@ prod-NamedRecordTypeDecl/recordTypeDecl-120	#3575	The QT4 XQuery 4.0 run does no
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-OrderByClause/orderBy69	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-PathExpr.J/PathExpr-J-422	#3551	Complete the JNode cases that remain after the data model.
-prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/K-QuantExprWith-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/K-QuantExprWith-28	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-001	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-002	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-003	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-004	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-005	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/quantexpr-40-006	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-007	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-010	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-015	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-018	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -972,7 +956,6 @@ prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns anothe
 prod-VarDecl/K-InternalVariablesWith-17c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17d	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 xs-QName/xs-QName-005	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-xs-anyURI/xs-anyURI-402	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-403	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-404	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-405	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.

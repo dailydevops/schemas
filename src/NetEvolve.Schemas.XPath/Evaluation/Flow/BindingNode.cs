@@ -36,6 +36,7 @@ internal abstract class BindingNode : ExecutableNode
     private readonly ExecutableNode _source;
     private readonly XPathQName? _position;
     private readonly SequenceTypeMatcher? _itemType;
+    private readonly CoercionPlan? _coercion;
     private readonly SourceSpan _location;
     private readonly StructuredBinding? _structured;
 
@@ -56,6 +57,7 @@ internal abstract class BindingNode : ExecutableNode
     /// <param name="itemType">The type each item must match, or <see langword="null"/> when none is declared.</param>
     /// <param name="location">The location reported with XPTY0004 when an item does not match.</param>
     /// <param name="structured">The XPath 4.0 member or entry binding, or <see langword="null"/> for the items of the source.</param>
+    /// <param name="coercion">The coercion plan of the declared item type (XPath 4.0), or <see langword="null"/> when an item only has to match.</param>
     /// <exception cref="System.ArgumentNullException">An expression is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException">The local name of <paramref name="name"/> is empty.</exception>
     protected BindingNode(
@@ -65,7 +67,8 @@ internal abstract class BindingNode : ExecutableNode
         XPathQName? position,
         SequenceTypeMatcher? itemType,
         SourceSpan location,
-        StructuredBinding? structured = null
+        StructuredBinding? structured = null,
+        CoercionPlan? coercion = null
     )
     {
         ArgumentNullException.ThrowIfNullOrEmpty(name.LocalName, nameof(name));
@@ -79,6 +82,7 @@ internal abstract class BindingNode : ExecutableNode
         _itemType = itemType;
         _location = location;
         _structured = structured;
+        _coercion = coercion;
     }
 
     /// <summary>Gets the expression evaluated for each item.</summary>
@@ -327,13 +331,26 @@ internal abstract class BindingNode : ExecutableNode
     // Checks the item against the declared type, then binds the variable and the position variable.
     private void Bind(XPathEvaluationContext context, in XdmItem item, long position)
     {
-        if (_itemType is not null && !_itemType.Matches(XdmSequence.Create(item), context.Annotations))
+        var value = XdmSequence.Create(item);
+        if (_coercion is not null)
+        {
+            // XPath 4.0: the item is converted by the coercion rules of the declared type; it can become several items, or none, which the cardinality rejects.
+            try
+            {
+                value = _coercion.Coerce(value, context.Annotations, context.Limits, context);
+            }
+            catch (XPathException failure) when (failure.Diagnostic.QName == XPathErrorCodes.XPTY0004)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+            }
+        }
+        else if (_itemType is not null && !_itemType.Matches(value, context.Annotations))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
         }
 
         var variables = context.Variables;
-        variables.Set(_name, item);
+        variables.Set(_name, value);
         if (_position is { } positionName)
         {
             variables.Set(positionName, XdmItem.FromInteger(position));
