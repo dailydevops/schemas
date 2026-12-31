@@ -27,7 +27,7 @@ public static class XPathNavigatorInterop
     {
         ArgumentNullException.ThrowIfNull(node.Tree, nameof(node));
 
-        return XPathTreeNavigator.Create(node.Node);
+        return XPathTreeNavigator.Create(node.Node, null);
     }
 
     /// <summary>Creates a navigator positioned at the document node of a tree.</summary>
@@ -38,7 +38,32 @@ public static class XPathNavigatorInterop
     {
         ArgumentNullException.ThrowIfNull(tree);
 
-        return XPathTreeNavigator.Create(tree.Document);
+        return XPathTreeNavigator.Create(tree.Document, null);
+    }
+
+    /// <summary>Creates a navigator positioned at a node, with options.</summary>
+    /// <param name="node">The node: a document, element, attribute, namespace, text, comment, or processing instruction node.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XPathNavigatorOptions.Default"/>: an untyped navigator.</param>
+    /// <returns>The navigator; its root is the document node of the tree of <paramref name="node"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="default"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="node"/> is a document type or entity reference node, which the data model does not have.</exception>
+    public static XPathNavigator CreateNavigator(this XPathNode node, XPathNavigatorOptions? options)
+    {
+        ArgumentNullException.ThrowIfNull(node.Tree, nameof(node));
+
+        return XPathTreeNavigator.Create(node.Node, options?.TypedDocument);
+    }
+
+    /// <summary>Creates a navigator positioned at the document node of a tree, with options.</summary>
+    /// <param name="tree">The tree.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XPathNavigatorOptions.Default"/>: an untyped navigator.</param>
+    /// <returns>The navigator.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tree"/> is <see langword="null"/>.</exception>
+    public static XPathNavigator CreateNavigator(this XmlTree tree, XPathNavigatorOptions? options)
+    {
+        ArgumentNullException.ThrowIfNull(tree);
+
+        return XPathTreeNavigator.Create(tree.Document, options?.TypedDocument);
     }
 
     /// <summary>Copies the document or the element under a navigator into a tree of this library.</summary>

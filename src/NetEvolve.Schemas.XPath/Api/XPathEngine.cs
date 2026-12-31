@@ -327,7 +327,12 @@ internal static class XPathEngine
 
         if (arguments.Length > flagsIndex)
         {
-            if (
+            // XPath 4.0: the empty sequence stands for no flags.
+            if (arguments[flagsIndex] is ConstantNode { Value: { Count: 0 } } && function.IsXPath40)
+            {
+                flags = string.Empty;
+            }
+            else if (
                 arguments[flagsIndex] is not ConstantNode { Value: { Count: 1 } literal }
                 || !literal[0].TryGetString(out flags)
             )

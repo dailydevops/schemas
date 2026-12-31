@@ -118,6 +118,8 @@ public class RegexRecordTests
     // The record is reusable and can be passed around.
     [Arguments("let $r := regex('a') return for $s in ('a', 'b', 'ca') return $r?matches($s)", "true|false|true")]
     [Arguments("let $f := regex('a')?matches return ('a', 'b') ! $f(.)", "true|false")]
+    [Arguments("regex('a*')?replace('abc', 'x')", "xxbxcx")]
+    [Arguments("regex('x*')?tokenize('abc')", "a|b|c")]
     [Arguments("let $r := regex('x') return $r('flags')", "")]
     [Arguments("let $r := regex('x', 'i') return $r('flags')", "i")]
     public async Task Record_FunctionsMatchTheRegularExpressionFunctions(
@@ -143,7 +145,6 @@ public class RegexRecordTests
     // The error is raised by fn:regex itself, not only when a field function is first called.
     [Arguments("let $r := regex('(') return 1", "FORX0002")]
     // The field functions keep the errors of the functions that define them.
-    [Arguments("regex('a*')?replace('abc', 'x')", "FORX0003")]
     [Arguments("regex('a')?replace('abc', '$')", "FORX0004")]
     [Arguments("regex('a*')?analyze-string('abc')", "FORX0003")]
     [Arguments("regex(1)", "XPTY0004")]

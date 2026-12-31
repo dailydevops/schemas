@@ -8,6 +8,8 @@
     <ProjectReference Include="../NetEvolve.Schemas.Conformance/NetEvolve.Schemas.Conformance.csproj" />
     <ProjectReference Include="../../src/NetEvolve.Schemas.XQuery/NetEvolve.Schemas.XQuery.csproj" SetTargetFramework="$(LibraryLegTargetFramework)" />
     <ProjectReference Include="../../src/NetEvolve.Schemas.XPath/NetEvolve.Schemas.XPath.csproj" SetTargetFramework="$(LibraryLegTargetFramework)" />
+    <!-- The runner validates the sources whose environment asks for it, so that a query reads a typed source (#3131); the engine itself has no dependency on it. -->
+    <ProjectReference Include="../../src/NetEvolve.Schemas.Xsd/NetEvolve.Schemas.Xsd.csproj" SetTargetFramework="$(LibraryLegTargetFramework)" />
   </ItemGroup>
   <ItemGroup>
     <!-- The QT3 runner, the assertion checkers, and the environment reader of the XPath conformance work, linked by name (no test class) so that the XQuery runner shares them and nothing is run twice. -->

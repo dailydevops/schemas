@@ -135,7 +135,11 @@ internal static class PrologProcessor
                 ? Construction.Direct.BoundarySpaceMode.Preserve
                 : Construction.Direct.BoundarySpaceMode.Strip
         );
-        DirectConstructorSettings.SetCopyNamespaces(staticContext, copyNamespaces);
+        // The two declarations may come in either order, and the sink reads both from one place, so the construction mode joins the copy modes here.
+        DirectConstructorSettings.SetCopyNamespaces(
+            staticContext,
+            copyNamespaces.WithPreservedTypes(construction == ConstructionMode.Preserve)
+        );
         DirectConstructorSettings.SetFixedElementNamespace(staticContext, fixedElementNamespace);
         DirectConstructorSettings.SetEmptyGreatest(staticContext, emptyOrder == EmptyOrderMode.Greatest);
         return new PrologResult(

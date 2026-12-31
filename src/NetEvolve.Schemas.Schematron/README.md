@@ -375,7 +375,7 @@ The builder that `ForSchematron` returns takes the options of a build:
 
 `xsl:result-document` in a validation run is off by default and fails the build (`NES3204`). `WithResultDocumentWriter(writer, limits)` enables it in the content of a `property` ([#2717](https://github.com/dailydevops/schemas/issues/2717)). Properties are built when a finding that references them is reported, so a document is produced only when an assertion or report fires. The instruction can stand in the property itself or in a template that the property reaches through `xsl:call-template` or `xsl:apply-templates`; `xsl:apply-templates` in a property needs a schema with at least one top-level XSLT declaration. The resolver of `WithResolver` never grants write access.
 
-Under `xslt4` the instruction also takes `select` instead of a sequence constructor; the value is serialized as is, and both together are `XTSE3185` ([#2906](https://github.com/dailydevops/schemas/issues/2906)). Under `xslt3` `select` is ignored.
+Under `xslt4` the instruction also takes `select` instead of a sequence constructor; the value is serialized as is, and both together are `XTSE3185` ([#2906](https://github.com/dailydevops/schemas/issues/2906)). Under `xslt3` `select` is ignored. Under `xslt4` the instruction also reads the Serialization 4.0 attributes of `xsl:output`, including `method="csv"`; `canonical` is not supported and fails the build.
 
 The package ships `SandboxedFileSystemResultDocumentWriter(outputDirectory)`; any other target implements `ISchematronResultDocumentWriter`.
 

@@ -37,7 +37,21 @@ internal abstract class BoundRegexFunction : RegexFunction
 
     /// <inheritdoc />
     public sealed override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation) =>
-        InvokeBound(ref invocation, Compile(invocation.Arguments, MaxArity - 1));
+        HasPattern(invocation.Arguments)
+            ? InvokeBound(ref invocation, Compile(invocation.Arguments, MaxArity - 1))
+            : InvokeWithoutPattern(ref invocation);
+
+    /// <summary>Gets whether a call has a pattern to compile; <see langword="false"/> only for the empty sequence as the pattern of <c>fn:tokenize</c> under XPath 4.0.</summary>
+    /// <param name="arguments">The converted arguments of the call.</param>
+    /// <returns><see langword="true"/> when the call compiles its pattern.</returns>
+    internal virtual bool HasPattern(ReadOnlySpan<XdmSequence> arguments) => true;
+
+    /// <summary>Runs a call whose pattern is the empty sequence.</summary>
+    /// <param name="invocation">The call.</param>
+    /// <returns>The status.</returns>
+    /// <exception cref="InvalidOperationException">The function has no such form.</exception>
+    internal virtual XPathEvaluationStatus InvokeWithoutPattern(ref XPathFunctionCall invocation) =>
+        throw new InvalidOperationException("The function always has a pattern.");
 
     /// <summary>Runs the function with the operations of the pattern already compiled; the pattern and flag arguments are not read.</summary>
     /// <param name="invocation">The call.</param>

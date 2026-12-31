@@ -165,6 +165,8 @@ public static class RegexParser
         private readonly bool _legacyUnicode;
         private readonly bool _xsd11Classes;
         private readonly bool _anchors;
+        private readonly bool _xpath40;
+        private int _wordSet = -1;
         private readonly RegexDialect _dialect;
         private readonly RegexOptions _options;
         private readonly int[]? _map;
@@ -199,6 +201,7 @@ public static class RegexParser
             _legacyUnicode = syntax.LegacyUnicode;
             _xsd11Classes = syntax.Xsd11Classes;
             _anchors = syntax.Anchors;
+            _xpath40 = syntax.Xpath40 && syntax.Dialect == RegexDialect.XPath;
             _dialect = syntax.Dialect;
             _options = syntax.Options;
             _map = map;
@@ -382,6 +385,12 @@ public static class RegexParser
                 return atom;
             }
 
+            // XPath 4.0: an assertion (^, $, a word boundary, a lookaround) cannot be quantified.
+            if (_xpath40 && _nodes[atom].Kind == RegexNodeKind.Anchor && _p[_pos] is '?' or '*' or '+' or '{')
+            {
+                return Fail(RegexError.InvalidQuantifier, _pos);
+            }
+
             int min;
             int max;
             switch (_p[_pos])
@@ -538,6 +547,16 @@ public static class RegexParser
                 case '.':
                     _pos++;
                     return Add(RegexNode.AnyChar());
+                case '\\' when _xpath40 && _pos + 1 < _p.Length && _p[_pos + 1] is 'b' or 'B':
+                    var boundary = _p[_pos + 1] == 'b';
+                    _pos += 2;
+                    return Add(
+                        RegexNode.Assertion(
+                            boundary ? RegexAssertion.WordBoundary : RegexAssertion.NotWordBoundary,
+                            RegexNode.NoNode,
+                            WordSet()
+                        )
+                    );
                 case '\\':
                     var kind = ParseEscape(false, out var codePoint, out var escapeSet);
                     return kind switch
@@ -774,6 +793,20 @@ public static class RegexParser
             }
 
             _pos++;
+            if (_xpath40)
+            {
+                var look = ReadLookKind();
+                if (look == LookFailed)
+                {
+                    return RegexNode.NoNode;
+                }
+
+                if (look != NoLook)
+                {
+                    return ParseLook(look, level);
+                }
+            }
+
             var number = RegexNode.NoGroup;
             if (IsXPath)
             {
@@ -809,6 +842,142 @@ public static class RegexParser
             }
 
             return Add(RegexNode.Group(inner, number));
+        }
+
+        private const int NoLook = -1;
+        private const int LookFailed = -2;
+
+        // XPath 4.0, _pos after the opening parenthesis: the kind of a lookahead or lookbehind assertion in either spelling, with _pos after
+        // its marker; NoLook for any other group; LookFailed, with the error set, for a named assertion that is not one of the four.
+        private int ReadLookKind()
+        {
+            var rest = _p.Slice(_pos);
+            if (rest.StartsWith("?=".AsSpan(), StringComparison.Ordinal))
+            {
+                _pos += 2;
+                return RegexAssertion.LookAhead;
+            }
+
+            if (rest.StartsWith("?!".AsSpan(), StringComparison.Ordinal))
+            {
+                _pos += 2;
+                return RegexAssertion.NegativeLookAhead;
+            }
+
+            if (rest.StartsWith("?<=".AsSpan(), StringComparison.Ordinal))
+            {
+                _pos += 3;
+                return RegexAssertion.LookBehind;
+            }
+
+            if (rest.StartsWith("?<!".AsSpan(), StringComparison.Ordinal))
+            {
+                _pos += 3;
+                return RegexAssertion.NegativeLookBehind;
+            }
+
+            if (rest.IsEmpty || rest[0] != '*')
+            {
+                return NoLook;
+            }
+
+            var colon = rest.IndexOf(':');
+            var kind =
+                colon < 0
+                    ? NoLook
+                    : rest.Slice(1, colon - 1) switch
+                    {
+                        var name when name.SequenceEqual("positive_lookahead".AsSpan()) => RegexAssertion.LookAhead,
+                        var name when name.SequenceEqual("negative_lookahead".AsSpan()) =>
+                            RegexAssertion.NegativeLookAhead,
+                        var name when name.SequenceEqual("positive_lookbehind".AsSpan()) => RegexAssertion.LookBehind,
+                        var name when name.SequenceEqual("negative_lookbehind".AsSpan()) =>
+                            RegexAssertion.NegativeLookBehind,
+                        _ => NoLook,
+                    };
+            if (kind == NoLook)
+            {
+                SetError(RegexError.ConstructNotAllowed, _pos);
+                return LookFailed;
+            }
+
+            _pos += colon + 1;
+            return kind;
+        }
+
+        // The precondition of a lookaround assertion up to the closing parenthesis. A lookbehind is limited to alternatives that each
+        // consist of single-character constructs, so every alternative has a fixed length.
+        private int ParseLook(int kind, int level)
+        {
+            var inner = ParseRegExp(level + 1);
+            if (inner == RegexNode.NoNode)
+            {
+                return inner;
+            }
+
+            if (_pos >= _p.Length)
+            {
+                return FailEnd();
+            }
+
+            if (RegexAssertion.IsBehind(kind) && !IsFixedLength(inner))
+            {
+                return Fail(RegexError.ConstructNotAllowed, _pos);
+            }
+
+            _pos++;
+            return Add(RegexNode.Assertion(kind, inner, 0));
+        }
+
+        private bool IsFixedLength(int index)
+        {
+            if (_nodes[index].Kind != RegexNodeKind.Alternation)
+            {
+                return IsSingleCharacters(index);
+            }
+
+            for (var child = _nodes[index].FirstChild; child != RegexNode.NoNode; child = _nodes[child].NextSibling)
+            {
+                if (!IsSingleCharacters(child))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private bool IsSingleCharacters(int index)
+        {
+            if (_nodes[index].Kind != RegexNodeKind.Concat)
+            {
+                return IsSingleCharacter(index);
+            }
+
+            for (var child = _nodes[index].FirstChild; child != RegexNode.NoNode; child = _nodes[child].NextSibling)
+            {
+                if (!IsSingleCharacter(child))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private bool IsSingleCharacter(int index) =>
+            _nodes[index].Kind is RegexNodeKind.Character or RegexNodeKind.Set or RegexNodeKind.AnyChar;
+
+        // The index of the set of the word characters, \w, that the word boundaries read; added once.
+        private int WordSet()
+        {
+            if (_wordSet < 0)
+            {
+                _sets.Add(new RegexCharacterSet(MultiCharSet('w')));
+                _wordSet = _sets.Count - 1;
+            }
+
+            return _wordSet;
         }
 
         private bool ReadCodePoint(out int codePoint)

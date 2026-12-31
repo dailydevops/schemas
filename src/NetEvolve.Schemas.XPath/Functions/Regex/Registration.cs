@@ -30,6 +30,12 @@ internal static class Registration
 
         // The flag q exists from Functions and Operators 3.0 on, so XPath 2.0 has its own registration that rejects it (#404).
         var cache = PatternCache.Shared;
+
+        // XPath 4.0 has its own registration, listed first: it allows a pattern that matches the zero-length string, the empty sequence for the
+        // optional arguments, and a function item as the replacement of fn:replace (#3354).
+        builder.Add(new MatchesFunction(cache, XPathVersionMask.V40));
+        builder.Add(new ReplaceFunction(cache, XPathVersionMask.V40));
+        builder.Add(new TokenizeFunction(cache, XPathVersionMask.V40));
         builder.Add(new MatchesFunction(cache, XPathVersionMask.V20));
         builder.Add(new ReplaceFunction(cache, XPathVersionMask.V20));
         builder.Add(new TokenizeFunction(cache, XPathVersionMask.V20));

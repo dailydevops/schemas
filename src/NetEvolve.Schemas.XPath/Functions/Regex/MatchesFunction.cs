@@ -13,7 +13,7 @@ internal sealed class MatchesFunction : BoundRegexFunction
     /// <param name="versions">The language versions of this registration; a registration without XPath 2.0 accepts the flag <c>q</c>.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="cache"/> is <see langword="null"/>.</exception>
     public MatchesFunction(PatternCache cache, XPathVersionMask versions = XPathVersionMask.All)
-        : base("matches", 2, 3, [OptionalString, OneString, OneString], cache, versions) { }
+        : base("matches", 2, 3, [OptionalString, OneString, FlagsType(versions)], cache, versions) { }
 
     /// <inheritdoc />
     internal override XPathEvaluationStatus InvokeBound(ref XPathFunctionCall invocation, RegexOperations operations)
