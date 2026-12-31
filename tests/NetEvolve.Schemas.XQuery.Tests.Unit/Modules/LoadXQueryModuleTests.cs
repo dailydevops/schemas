@@ -354,7 +354,7 @@ public class LoadXQueryModuleTests
     }
 
     [Test]
-    public async Task Load_AsksEveryLocationHintInOrderUntilOneYieldsTheModule(CancellationToken cancellationToken)
+    public async Task Load_AsksEveryLocationHintInOrderAndSkipsTheOnesWithoutAModule(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -368,7 +368,13 @@ public class LoadXQueryModuleTests
         await Assert.That(result).IsEqualTo(("1", string.Empty));
         await Assert
             .That(resolver.Requests)
-            .IsEquivalentTo(["urn:synthetic:dyn:basic@first.xq", "urn:synthetic:dyn:basic@second.xq"]);
+            .IsEquivalentTo(
+                [
+                    "urn:synthetic:dyn:basic@first.xq",
+                    "urn:synthetic:dyn:basic@second.xq",
+                    "urn:synthetic:dyn:basic@third.xq",
+                ]
+            );
     }
 
     [Test]
