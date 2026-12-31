@@ -132,6 +132,9 @@ internal sealed class NodeConstructionSink : IDisposable
         set => _builder.BaseUriString = value;
     }
 
+    // fn:update: a retained node keeps its own in-scope namespaces, even under a renamed parent; a contributed one inherits.
+    internal bool CopiesOwnNamespacesOnly { get; set; }
+
     // fn:update: an attribute named xml:id has the is-id property.
     internal bool MarkXmlId { get; set; }
 
@@ -843,7 +846,7 @@ internal sealed class NodeConstructionSink : IDisposable
 
     private void EnterCopiedElement(XmlNode element, bool isRoot)
     {
-        var inherit = !isRoot || _frames.Count == 0 || _options.InheritNamespaces;
+        var inherit = !isRoot || _frames.Count == 0 || (_options.InheritNamespaces && !CopiesOwnNamespacesOnly);
         StartElementCore(MapName(element), inherit);
         if (_options.PreserveNamespaces && (isRoot || OwnsNamespaces(element)))
         {

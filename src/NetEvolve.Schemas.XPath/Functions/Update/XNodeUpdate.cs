@@ -104,9 +104,12 @@ internal sealed class XNodeUpdate
         return nodes;
     }
 
-    // Contributed nodes see the namespaces of their new parent as well as their own, so copies inherit.
     private NodeConstructionSink CreateSink() =>
-        new(_names, NodeConstructionOptions.Default, _context, _context.Limits.MaxSequenceSize) { MarkXmlId = true };
+        new(_names, NodeConstructionOptions.Default, _context, _context.Limits.MaxSequenceSize)
+        {
+            CopiesOwnNamespacesOnly = true,
+            MarkXmlId = true,
+        };
 
     // The base URI of the tree of C has to make base-uri(C) equal base-uri(N): a relative xml:base on N itself resolves again, so
     // the base of its parent applies then.
@@ -237,7 +240,14 @@ internal sealed class XNodeUpdate
         for (var i = 0; i < replacements.Count; i++)
         {
             var replacement = replacements[i];
-            if (replacement.Name is null && replacement.Value is null)
+            if (replacement.Contributed)
+            {
+                // A contributed node sees the namespaces of its new parent as well as its own.
+                sink.CopiesOwnNamespacesOnly = false;
+                sink.CopyNode(replacement.Node);
+                sink.CopiesOwnNamespacesOnly = true;
+            }
+            else if (replacement.Name is null && replacement.Value is null)
             {
                 sink.CopyNode(replacement.Node);
             }
@@ -361,7 +371,7 @@ internal sealed class XNodeUpdate
                 throw XPathErrors.Exception(XPathErrorCodes.FOUP0004);
             }
 
-            result.Add(new Replacement(node.Node, null, null));
+            result.Add(new Replacement(node.Node, null, null, contributed: true));
         }
     }
 
@@ -395,14 +405,17 @@ internal sealed class XNodeUpdate
 
     private readonly struct Replacement
     {
-        internal Replacement(XmlNode node, XdmQName? name, string? value)
+        internal Replacement(XmlNode node, XdmQName? name, string? value, bool contributed = false)
         {
+            Contributed = contributed;
             Node = node;
             Name = name;
             Value = value;
         }
 
         internal XmlNode Node { get; }
+
+        internal bool Contributed { get; }
 
         internal XdmQName? Name { get; }
 

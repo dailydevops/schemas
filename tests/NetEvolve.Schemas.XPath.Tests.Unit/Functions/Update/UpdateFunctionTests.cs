@@ -67,6 +67,12 @@ public class UpdateFunctionTests
         "<p:a xmlns:p=\"u1\"><p:b xmlns:p=\"u2\"/></p:a>"
     )]
     [Arguments("<a><d/><n/></a>", "*/(d | n)", "{'replace': fn { if (self::d) { parse-xml('<f/>') } }}", "<a><f/></a>")]
+    [Arguments(
+        "<g xmlns:p='u'><p:l/></g>",
+        "g",
+        "{'rename': QName('v', 'm')}",
+        "<m xmlns:p=\"u\" xmlns=\"v\"><p:l xmlns=\"\"/></m>"
+    )]
     [Arguments("<a>x<b/>y</a>", ".//b", "{'delete': ()}", "<a>xy</a>")]
     [Arguments("<a><b>t</b></a>", ".//text()", "{'replace-value': ''}", "<a><b/></a>")]
     public async Task Update_XmlNodes(
