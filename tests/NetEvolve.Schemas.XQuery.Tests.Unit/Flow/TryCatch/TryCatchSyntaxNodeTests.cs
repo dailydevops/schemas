@@ -39,6 +39,25 @@ public class TryCatchSyntaxNodeTests
         await Assert.That(result).IsEqualTo(1);
     }
 
+    [Test]
+    public async Task TryCatchExpression_WithAFinallyClause_ExposesItAsAChild()
+    {
+        var statics = XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V40).Build();
+        var parsed = XQueryParser.TryParse(
+            "try { 1 } finally { () }",
+            out var module,
+            out _,
+            statics.MaxRecursionDepth,
+            statics
+        );
+        var node = (TryCatchExpression)module!.Body;
+
+        await Assert.That(parsed).IsTrue();
+        await Assert.That(node.Catches.Count).IsEqualTo(0);
+        await Assert.That(node.Finally).IsNotNull();
+        await Assert.That(node.Children.Count).IsEqualTo(2);
+    }
+
     private sealed class CountingVisitor : SyntaxVisitor
     {
         public int Visited { get; private set; }

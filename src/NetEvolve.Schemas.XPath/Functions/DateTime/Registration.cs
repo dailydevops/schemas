@@ -57,6 +57,7 @@ internal static class Registration
         builder.Add(new CurrentDateFunction());
         builder.Add(new CurrentTimeFunction());
         builder.Add(new ImplicitTimezoneFunction());
+        builder.Add(new CivilTimezoneFunction());
         builder.Add(new ParseIetfDateFunction());
 
         // The functions of XPath 4.0 (#3333): each one is visible in that version only.
@@ -98,6 +99,7 @@ internal static class Registration
         builder.Declare("current-time", "xs:time");
         builder.Declare("implicit-timezone", "xs:dayTimeDuration");
         builder.Declare("parse-ietf-date", "xs:dateTime?");
+        builder.Declare("civil-timezone", "xs:dayTimeDuration");
 
         // The signatures of the XPath 4.0 draft (qt4cg/qtspecs f0c99407). The conversion at run time keeps the parameter types of the
         // functions, which accept more: an xs:duration without months for xs:dayTimeDuration. The parameter of fn:seconds stays undeclared,

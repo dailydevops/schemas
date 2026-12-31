@@ -32,7 +32,6 @@ misc-BuiltInKeywords/Keywords-fn-apply-1
 misc-BuiltInKeywords/Keywords-fn-build-dateTime-1
 misc-BuiltInKeywords/Keywords-fn-build-uri-1
 misc-BuiltInKeywords/Keywords-fn-char-1
-misc-BuiltInKeywords/Keywords-fn-civil-timezone-1
 misc-BuiltInKeywords/Keywords-fn-collation-1
 misc-BuiltInKeywords/Keywords-fn-collation-key-1
 misc-BuiltInKeywords/Keywords-fn-concat-1

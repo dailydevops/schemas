@@ -57,7 +57,7 @@ public class ProcessorFunctionTests
     )]
     [Arguments(
         "system-properties()?(#supports-dtd-attribute-typing, #supports-invisible-xml, #supports-dynamic-xquery)",
-        "false|false|false"
+        "false|true|false"
     )]
     [Arguments(
         "system-properties()?(#supports-dynamic-xslt, #supports-binary-library, #supports-file-library, #supports-arithmetic-mode-decimal)",
