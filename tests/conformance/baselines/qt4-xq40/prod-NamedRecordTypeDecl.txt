@@ -4,8 +4,6 @@ prod-NamedRecordTypeDecl/recordTypeDecl-022
 prod-NamedRecordTypeDecl/recordTypeDecl-030
 prod-NamedRecordTypeDecl/recordTypeDecl-035
 prod-NamedRecordTypeDecl/recordTypeDecl-036
-prod-NamedRecordTypeDecl/recordTypeDecl-039
-prod-NamedRecordTypeDecl/recordTypeDecl-040
 prod-NamedRecordTypeDecl/recordTypeDecl-044
 prod-NamedRecordTypeDecl/recordTypeDecl-094
 prod-NamedRecordTypeDecl/recordTypeDecl-097
