@@ -41,7 +41,7 @@ internal sealed class RegexRecordFunction : RegexFunction
         _matches = new MatchesFunction(cache, XPathVersionMask.V40);
         _tokenize = new TokenizeFunction(cache, XPathVersionMask.V40);
         _replace = new ReplaceFunction(cache, XPathVersionMask.V40);
-        _analyze = new AnalyzeStringFunction(cache);
+        _analyze = new AnalyzeStringFunction(cache, XPathVersionMask.V40);
         _segments = new MatchingSegmentsFunction(cache);
     }
 

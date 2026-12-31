@@ -17,6 +17,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>analyze-string-result</c> with the children <c>match</c> and <c>non-match</c>; a <c>match</c> holds its text and the nested
 /// elements named group with the attribute <c>nr</c>. The string value of the result is the input. The empty input, and the empty
 /// sequence, give an element without children; a pattern that matches the zero-length string is FORX0003, also for the empty input.
+/// The registration of XPath 4.0 reads the pattern with the regular expression syntax of Functions and Operators 4.0 (word boundaries and
+/// lookaround assertions) and accepts the empty sequence for <c>$flags</c>; it keeps FORX0003 for a zero-length match (#3417).
 /// </summary>
 /// <remarks>
 /// Limitations: the result is annotated only through the untyped source of the context (a host typed document takes precedence, #52); the namespace nodes of the result are the default namespace only; the
@@ -31,16 +33,14 @@ internal sealed class AnalyzeStringFunction : RegexFunction
 
     /// <summary>Initializes a new instance of the <see cref="AnalyzeStringFunction"/> class.</summary>
     /// <param name="cache">The cache of the compiled patterns.</param>
+    /// <param name="versions">The language versions of this registration: XPath 3.0 and 3.1, or XPath 4.0, whose patterns follow the regular expression syntax of Functions and Operators 4.0 and whose <c>$flags</c> may be the empty sequence.</param>
     /// <exception cref="ArgumentNullException"><paramref name="cache"/> is <see langword="null"/>.</exception>
-    public AnalyzeStringFunction(PatternCache cache)
-        : base(
-            "analyze-string",
-            2,
-            3,
-            [OptionalString, OneString, OneString],
-            cache,
-            XPathVersionMask.V30 | XPathVersionMask.V31
-        ) => _patterns = cache;
+    public AnalyzeStringFunction(
+        PatternCache cache,
+        XPathVersionMask versions = XPathVersionMask.V30 | XPathVersionMask.V31
+    )
+        : base("analyze-string", 2, 3, [OptionalString, OneString, FlagsType(versions)], cache, versions) =>
+        _patterns = cache;
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
@@ -68,6 +68,12 @@ internal sealed class AnalyzeStringFunction : RegexFunction
                 var segment = segments.Current;
                 if (segment.Kind == MatchSegmentKind.Match)
                 {
+                    // An assertion of XPath 4.0 can match the zero-length string only in a context that the empty input does not show.
+                    if (segment.Text.Length == 0)
+                    {
+                        throw XPathErrors.Exception(XPathErrorCodes.FORX0003);
+                    }
+
                     WriteMatch(builder, names, segment, parents);
                 }
                 else
@@ -137,7 +143,12 @@ internal sealed class AnalyzeStringFunction : RegexFunction
 
             // A quantified group can keep a capture from an earlier iteration that lies before the current position
             // or outside the enclosing open group. Such a capture cannot be nested in the tree, so it is skipped.
-            if (start < position || (open.Count > 0 && start + range.Length > open.Peek().End))
+            // A group inside a lookahead or lookbehind assertion can capture text outside the match, which the match element cannot hold.
+            if (
+                start < position
+                || start + range.Length > text.Length
+                || (open.Count > 0 && start + range.Length > open.Peek().End)
+            )
             {
                 continue;
             }

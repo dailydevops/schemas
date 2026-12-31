@@ -1,12 +1,13 @@
 namespace NetEvolve.Schemas.XPath.Functions.AnalyzeString;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Regex;
 
 /// <summary>
 /// The registration file of the <c>fn:analyze-string</c> group: its module initializer stages <see cref="Register"/> into the default
-/// catalog (#123, AP8, option B). The function is available from XPath 3.0 on and shares the pattern cache of the regular expression
+/// catalog (#123, AP8, option B). The function is available from XPath 3.0 on, with a registration of its own for XPath 4.0 and shares the pattern cache of the regular expression
 /// functions.
 /// </summary>
 internal static class Registration
@@ -24,6 +25,8 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        // XPath 4.0 has its own registration, listed first, like the regular expression functions: its patterns follow the 4.0 syntax (#3417).
+        builder.Add(new AnalyzeStringFunction(PatternCache.Shared, XPathVersionMask.V40));
         builder.Add(new AnalyzeStringFunction(PatternCache.Shared));
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
