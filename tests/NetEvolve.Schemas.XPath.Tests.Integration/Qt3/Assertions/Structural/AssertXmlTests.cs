@@ -81,6 +81,30 @@ public class AssertXmlTests
     }
 
     [Test]
+    [Arguments("/doc/a", "<a>1</a>\n         ")]
+    [Arguments("/doc/a", "\n  <a>1</a>")]
+    [Arguments("/doc/a", "\n  <a>1</a>\n  ")]
+    public async Task WhiteSpaceAroundTheRootElement_IsNotCompared(string query, string expected)
+    {
+        var result = Run(query, Xml(expected));
+
+        await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Pass).Because(result.Reason ?? string.Empty);
+    }
+
+    [Test]
+    [Arguments("/doc/a", "<a>2</a>\n  ")]
+    [Arguments("/doc/a", "<a> 1 </a>\n  ")]
+    [Arguments("/doc/node()", "<a>1</a>\n  x<b/>")]
+    [Arguments("/doc/node()", "<a>1</a>x<b/>\n  ")]
+    [Arguments("(1, 2)", "1 2\n  ")]
+    public async Task WhiteSpaceThatIsNotAroundASingleRootElement_IsCompared(string query, string expected)
+    {
+        var result = Run(query, Xml(expected));
+
+        await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Fail);
+    }
+
+    [Test]
     public async Task ExpectedXmlFromAFile_IsComparedAsADocument()
     {
         var file = ("expected.xml", "<?xml version=\"1.0\"?>\n<a>1</a>");

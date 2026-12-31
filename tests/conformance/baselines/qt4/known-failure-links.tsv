@@ -535,21 +535,13 @@ fn-json-doc/fn-json-doc-bom-002	#3454	fn:json-doc ignores the static base URI, s
 fn-json-doc/fn-json-doc-bom-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-004	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-doc/fn-json-doc-bom-005	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-json-to-xml/json-to-xml-015	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-016	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-017	#3485	Validate the XML representation of JSON against its schema.
-fn-json-to-xml/json-to-xml-018	#3539	Decide how the QT4 runner compares white space in assert-xml results.
-fn-json-to-xml/json-to-xml-019	#3539	Decide how the QT4 runner compares white space in assert-xml results.
-fn-json-to-xml/json-to-xml-021	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-022a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
 fn-json-to-xml/json-to-xml-025a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
-fn-json-to-xml/json-to-xml-036	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
-fn-json-to-xml/json-to-xml-039	#3539	Decide how the QT4 runner compares white space in assert-xml results.
-fn-json-to-xml/json-to-xml-040	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-json-to-xml/json-to-xml-043	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-error-028	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-error-042	#3485	Validate the XML representation of JSON against its schema.
 fn-load-xquery-module/fn-load-xquery-module-022a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.

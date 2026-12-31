@@ -1,7 +1,5 @@
 app-Walmsley/d1e74610	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-Walmsley/d1e78807c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-Walmsley/d1e78807d	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
 app-spec-examples/fo-test-fn-compare-002	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-compare-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-compare-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -115,12 +113,10 @@ fn-ends-with/fn-ends-with-30	#2584	A Unicode Collation Algorithm collation optio
 fn-ends-with/fn-ends-with-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-ends-with/fn-ends-with-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-ends-with/fn-ends-with-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-format-dateTime/format-dateTime-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-dateTime/format-dateTime-025b	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-format-dateTime/format-dateTime-025d	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-format-number/numberformat121	#3536	The case exceeds an engine limit by design of the case.
 fn-format-number/numberformat122	#3536	The case exceeds an engine limit by design of the case.
-fn-format-time/format-time-025a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-time/format-time-025b	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-format-time/format-time-025c	#3535	Time zone names of the [ZN] picture are not implemented.
 fn-function-lookup/fn-function-lookup-761	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -128,16 +124,6 @@ fn-function-lookup/fn-function-lookup-764	#3453	The QT3 XQuery runner does not b
 fn-function-lookup/fn-function-lookup-766a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-function-lookup/fn-function-lookup-766b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-function-lookup/fn-function-lookup-800	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-json-to-xml/json-to-xml-015	#3458	fn:json-to-xml rejects a byte order mark or sets no base URI.
-fn-json-to-xml/json-to-xml-018	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-json-to-xml/json-to-xml-019	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-json-to-xml/json-to-xml-021	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-json-to-xml/json-to-xml-022	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-json-to-xml/json-to-xml-025	#3456	The escape, fallback or duplicates option of a JSON function is not applied as specified.
-fn-json-to-xml/json-to-xml-036	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-json-to-xml/json-to-xml-039	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-json-to-xml/json-to-xml-040	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-json-to-xml/json-to-xml-043	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-load-xquery-module/fn-load-xquery-module-003	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-load-xquery-module/fn-load-xquery-module-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-matches/fn-matches-50	#3534	Sub-tests of the regular expression case fail.
