@@ -163,6 +163,18 @@ public class XsdElementToMapTests
           <xs:simpleType name="BinEmpty">
             <xs:restriction base="xs:hexBinary"><xs:maxLength value="0"/></xs:restriction>
           </xs:simpleType>
+          <xs:simpleType name="EnumFull">
+            <xs:restriction base="xs:string"><xs:enumeration value=""/><xs:enumeration value="a"/></xs:restriction>
+          </xs:simpleType>
+          <xs:simpleType name="ListEnumEmpty">
+            <xs:restriction base="Ints"><xs:enumeration value=""/></xs:restriction>
+          </xs:simpleType>
+          <xs:simpleType name="ListEnumFull">
+            <xs:restriction base="Ints"><xs:enumeration value="1 2"/></xs:restriction>
+          </xs:simpleType>
+          <xs:simpleType name="PatFull">
+            <xs:restriction base="xs:string"><xs:pattern value="a*"/></xs:restriction>
+          </xs:simpleType>
           <xs:element name="r">
             <xs:complexType>
               <xs:sequence>
@@ -203,6 +215,11 @@ public class XsdElementToMapTests
                     </xs:sequence>
                   </xs:complexType>
                 </xs:element>
+                <xs:element name="ef" type="EnumFull"/>
+                <xs:element name="le" type="ListEnumEmpty"/>
+                <xs:element name="lf" type="ListEnumFull"/>
+                <xs:element name="pf" type="PatFull"/>
+                <xs:element name="at" type="xs:anyType"/>
                 <xs:element name="x"/>
               </xs:sequence>
               <xs:attribute name="u"/>
@@ -215,7 +232,7 @@ public class XsdElementToMapTests
         "<r u=\"12\"><ints>7</ints><lst><i>1</i></lst><grp><g1>a</g1><g2>b</g2></grp>"
         + "<grp2><g1>a</g1><g2>b</g2><g1>c</g1><g2>d</g2></grp2><ch><p>1</p><q>2</q><p>3</p></ch>"
         + "<ext><b>x</b><e>y</e></ext><ee></ee><pe></pe><be></be><zero><only>a</only></zero><wz><k>z</k></wz>"
-        + "<x a=\"12\"><c>1</c></x></r>";
+        + "<ef></ef><le></le><lf>1 2</lf><pf></pf><at>t</at><x a=\"12\"><c>1</c></x></r>";
 
     private static readonly IXsdValidator ValidatorTwo = SchemaValidator
         .ForXsd()
@@ -363,6 +380,7 @@ public class XsdElementToMapTests
             .WithVersion(XPathVersion.V40)
             .WithNamespace("fn", "http://www.w3.org/2005/xpath-functions")
             .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
+            .WithNamespace("map", "http://www.w3.org/2005/xpath-functions/map")
             .WithSchemaProvider(ValidatorTwo.ToXPathSchemaProvider())
             .Build();
         using var evaluation = new XPathEvaluationContext { TypedDocument = inExpression ? null : annotated };
@@ -400,6 +418,11 @@ public class XsdElementToMapTests
     [Arguments("deep-equal(element-to-map($doc/r/ee), map{'ee':''})")]
     [Arguments("deep-equal(element-to-map($doc/r/pe), map{'pe':''})")]
     [Arguments("deep-equal(element-to-map($doc/r/be), map{'be':''})")]
+    [Arguments("deep-equal(element-to-map($doc/r/ef), map{'ef':''})")]
+    [Arguments("map:contains(element-to-map($doc/r/le), 'le')")]
+    [Arguments("deep-equal(element-to-map($doc/r/lf), map{'lf':[1,2]})")]
+    [Arguments("deep-equal(element-to-map($doc/r/pf), map{'pf':''})")]
+    [Arguments("deep-equal(element-to-map($doc/r/at), map{'at':'t'})")]
     [Arguments("deep-equal(element-to-map($doc/r/zero), map{'zero':['a']})")]
     [Arguments("deep-equal(element-to-map($doc/r/wz), map{'wz':map{'k':'z'}})")]
     [Arguments("deep-equal(element-to-map($doc/r/x), map{'x':map{'@a':12,'c':1}})")]

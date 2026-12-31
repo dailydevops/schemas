@@ -8,6 +8,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arithmetic;
 
@@ -416,8 +417,52 @@ public class Xpath40MapToElementFunctionTests
     [Arguments("map-to-element(map{'a':'x'}, map{'plan':'x'})", "XPTY0004")]
     [Arguments("map-to-element('x')", "XPTY0004")]
     [Arguments("map-to-element(map{'a':'x'}, 'x')", "XPTY0004")]
+    [Arguments("map-to-element(map{'Q{urn:a':'x'})", "FOJS0009")]
+    [Arguments("map-to-element(map{'a':map{'x#content':'1'}})", "FOJS0009")]
+    [Arguments("map-to-element(map{'Q{{}a':'x'})", "FOJS0009")]
+    [Arguments("map-to-element(map{'a':['x','y']}, map{'plan':map{'a':map{'layout':'sequence'}}})", "FOJS0009")]
+    [Arguments(
+        "map-to-element(map{'a':[map{'b':'1','c':'2'}]}, map{'plan':map{'a':map{'layout':'mixed'}}})",
+        "FOJS0009"
+    )]
+    [Arguments("map-to-element(map{'a':[map{'#processing-instruction':'x'}]})", "FOJS0009")]
+    [Arguments("map-to-element(map{'a':'not well formed'}, map{'plan':map{'a':map{'layout':'xml'}}})", "FOJS0009")]
+    [Arguments("map-to-element(map{'a':'<!--c-->'}, map{'plan':map{'a':map{'layout':'xml'}}})", "FOJS0009")]
+    [Arguments(
+        "map-to-element(map{'a':map{'b':'x'}}, map{'plan':map{'a':map{'layout':'list-plus','child':'b'}}})",
+        "FOJS0009"
+    )]
+    [Arguments(
+        "map-to-element(map{'a':map{'b b':['x']}}, map{'plan':map{'a':map{'layout':'list-plus','child':'b'}}})",
+        "FOJS0009"
+    )]
     public async Task AnInvalidArgument_RaisesTheErrorOfTheDraft(string expression, string code) =>
         await Assert.That(Code(expression)).IsEqualTo(code);
+
+    [Test]
+    [Arguments("serialize(map-to-element(map{'a':'x'}, map{'plan':map{'*':map{'layout':'deep-skip'}}})) eq '<a>x</a>'")]
+    [Arguments(
+        "serialize(map-to-element(map{'a':["
+            + Nil
+            + "]}, map{'plan':map{'a':map{'layout':'list','child':'b'}}})) instance of xs:string"
+    )]
+    [Arguments("string-to-codepoints(map-to-element(map{'a':'x' || codepoints-to-string((119070, 120))})) = 119070")]
+    public async Task TheLessCommonForms_AreAccepted(string expression) =>
+        await Assert.That(Run(expression)).IsEqualTo(Run("true()"));
+
+    [Test]
+    public async Task TheFunction_HonoursTheResourceLimits(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const string Expression = "map-to-element(map{'a':map{'b':array:build(1 to 100)}})";
+        var compiled = Compile(Expression, XPathVersion.V40, out _)!;
+
+        using var small = new XPathEvaluationContext { Limits = XPathLimits.Default.WithMaxSequenceSize(10) };
+        using var poor = new XPathEvaluationContext { WorkBudget = new XPathWorkBudget(150) };
+
+        await Assert.That(() => compiled.Evaluate(small)).Throws<XPathException>();
+        await Assert.That(() => compiled.Evaluate(poor)).Throws<XPathException>();
+    }
 
     [Test]
     public async Task TheFunction_IsUnknownBeforeXPath40(CancellationToken cancellationToken)
