@@ -600,7 +600,6 @@ fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is inte
 fn-fold-right/fold-right-023	#3536	The case exceeds an engine limit that is intentional.
 fn-for-each-pair/fn-for-each-pair-032	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-format-integer/format-integer-077	#2584	Collation and CLDR data beyond the supported parameters are not available.
-fn-format-number/fn-format-number-limits-007	#3552	Format-number for values at the limits of double precision.
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.

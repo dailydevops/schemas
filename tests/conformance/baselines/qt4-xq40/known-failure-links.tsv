@@ -447,7 +447,6 @@ fn-format-number/cbcl-fn-format-number-004	#3453	The QT3 XQuery runner does not 
 fn-format-number/cbcl-fn-format-number-005	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/cbcl-fn-format-number-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/cbcl-fn-format-number-007	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-format-number/fn-format-number-limits-007	#3552	Format-number for values at the limits of double precision.
 fn-format-number/numberformat-40-87	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/numberformat-40-88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-format-number/numberformat-503	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
