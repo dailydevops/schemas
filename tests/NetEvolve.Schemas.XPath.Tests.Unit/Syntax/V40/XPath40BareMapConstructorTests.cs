@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arithmetic;
+using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Maps;
 using static NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V30.XPath30Dump;
 
 /// <summary>The bare map constructor <c>{ k : v }</c> and the shorthand entry <c>{ $a }</c> of XPath 4.0.</summary>
@@ -35,16 +36,32 @@ public class XPath40BareMapConstructorTests
         await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0003);
     }
 
+    // A single expression without a colon delivers the maps to merge (XQuery 4.0 draft, MapConstructorEntry): it parses, and a value that is
+    // no map is a type error when the constructor runs.
+    [Test]
+    [Arguments("{ 1 }", "MapConstructor(MapEntry(IntegerLiteral<Lexeme=1>))")]
+    [Arguments("{ 'a' }", "MapConstructor(MapEntry(StringLiteral<Value=a>))")]
+    public async Task Parse_EntryOfANonVariable_IsAnEntryThatMergesMaps(string text, string expected) =>
+        await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
+
     [Test]
     [Arguments("{ 1 }")]
     [Arguments("{ 'a' }")]
-    [Arguments("{ $a + 1 }")]
-    public async Task Parse_ShorthandOfANonVariable_FailsWithXPST0003(string text)
-    {
-        var diagnostic = Diagnose(text, XPathVersion.V40);
+    [Arguments("map { (1, 2) }")]
+    public async Task Run_EntryThatIsNoMap_RaisesXPTY0004(string text) =>
+        await Assert.That(MapFixture.Code(text, XPathVersion.V40)).IsEqualTo("XPTY0004");
 
-        await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0003);
-    }
+    [Test]
+    [Arguments("map:size({ { 'a': 1 }, { 'b': 2 } })", "integer:2")]
+    [Arguments("map:size(map { map { 'a': 1 } })", "integer:1")]
+    [Arguments("map:size({ (), { 'a': 1 }, () })", "integer:1")]
+    [Arguments("map:size({ 'a': 1, { 'b': 2 } })", "integer:2")]
+    public async Task Run_EntryThatIsAMap_MergesItsEntries(string text, string expected) =>
+        await Assert.That(MapFixture.Run(text, XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    public async Task Run_EntryThatRepeatsAKey_RaisesXQDY0137() =>
+        await Assert.That(MapFixture.Code("{ { 'a': 1 }, { 'a': 2 } }", XPathVersion.V40)).IsEqualTo("XQDY0137");
 
     [Test]
     public async Task Parse_FocusFunctionBody_IsNotAMapConstructor() =>
