@@ -4,14 +4,17 @@ using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>The error codes of the EXPath Binary Module 4.0, in the namespace of the module (<c>http://expath.org/ns/binary</c>).</summary>
 /// <remarks>
-/// The error codes <c>bin:octet-out-of-range</c> and <c>bin:unknown-significance-order</c> of version 1.0 are gone in 4.0: an octet that is out of range and an
-/// <c>$order</c> that is not in the enumeration are type errors (XPTY0004).
+/// The 4.0 draft drops the error codes <c>bin:octet-out-of-range</c> and <c>bin:unknown-significance-order</c> of version 1.0 and types the
+/// arguments as <c>xs:unsignedByte</c> and as an enumeration, but the pinned QT4 suite still expects both codes. They are raised for an integer
+/// outside 0 to 255 and for an <c>$order</c> string that is not in the enumeration; an argument of the wrong type stays a type error (XPTY0004).
 /// </remarks>
 internal static class BinaryErrors
 {
     /// <summary>The namespace of the module and of its error codes.</summary>
     internal const string Namespace = "http://expath.org/ns/binary";
 
+    private static readonly XPathErrorCode OctetOutOfRangeCode = new(Namespace, "octet-out-of-range");
+    private static readonly XPathErrorCode UnknownSignificanceOrderCode = new(Namespace, "unknown-significance-order");
     private static readonly XPathErrorCode DifferingLengthArguments = new(Namespace, "differing-length-arguments");
     private static readonly XPathErrorCode IndexOutOfRange = new(Namespace, "index-out-of-range");
     private static readonly XPathErrorCode IntegerTooLarge = new(Namespace, "integer-too-large");
@@ -19,6 +22,14 @@ internal static class BinaryErrors
     private static readonly XPathErrorCode NonNumericCharacter = new(Namespace, "non-numeric-character");
     private static readonly XPathErrorCode UnknownEncoding = new(Namespace, "unknown-encoding");
     private static readonly XPathErrorCode ConversionError = new(Namespace, "conversion-error");
+
+    /// <summary>An octet is an integer outside 0 to 255.</summary>
+    internal static XPathException OctetOutOfRange() =>
+        Create(OctetOutOfRangeCode, "An octet is outside the range 0 to 255.");
+
+    /// <summary>The <c>$order</c> argument is a string that is not in the enumeration.</summary>
+    internal static XPathException UnknownOrder() =>
+        Create(UnknownSignificanceOrderCode, "The order is not one of the values of the enumeration.");
 
     /// <summary>The two arguments of a bitwise operation differ in length.</summary>
     internal static XPathException DifferingLength() =>
