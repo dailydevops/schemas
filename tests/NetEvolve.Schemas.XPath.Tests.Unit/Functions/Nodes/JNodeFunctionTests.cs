@@ -99,6 +99,9 @@ public class JNodeFunctionTests
     [Arguments("'y' ! jvalue()", "y")]
     // The root has no key.
     [Arguments("count(jkey(()))", "0")]
+    // An empty context value is the empty argument, not an absent one.
+    [Arguments("count(() -> jkey())", "0")]
+    [Arguments("count(() -> jvalue())", "0")]
     [Arguments("count(jkey(jtree(1)))", "0")]
     [Arguments("count(jtree(7) ! jkey())", "0")]
     // A JNode is an item that is not atomic.
@@ -135,6 +138,9 @@ public class JNodeFunctionTests
     // The context item is absent.
     [Arguments("jkey()", "XPDY0002")]
     [Arguments("jvalue()", "XPDY0002")]
+    // A context value of several items is no argument.
+    [Arguments("(1, 2) -> jkey()", "XPTY0004")]
+    [Arguments("(1, 2) -> jvalue()", "XPTY0004")]
     public async Task Evaluate_RaisesTheError(string query, string code, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
