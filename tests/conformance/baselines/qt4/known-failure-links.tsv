@@ -6,7 +6,6 @@ app-spec-examples/fo-test-fn-QName-002	#3499	Accept all QName literal and EQName
 app-spec-examples/fo-test-fn-analyze-string-002	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 app-spec-examples/fo-test-fn-analyze-string-003	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 app-spec-examples/fo-test-fn-analyze-string-004	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
-app-spec-examples/fo-test-fn-analyze-string-005	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 app-spec-examples/fo-test-fn-analyze-string-006	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-atomic-equal-015	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-collation-available-001	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -36,8 +35,6 @@ app-spec-examples/fo-test-fn-load-xquery-module-001	#3487	Provide an XQuery modu
 app-spec-examples/fo-test-fn-map-to-element-001	#3343	fn:map-to-element is not implemented.
 app-spec-examples/fo-test-fn-matches-010	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matches-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
-app-spec-examples/fo-test-fn-matching-segments-004	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
-app-spec-examples/fo-test-fn-matching-segments-005	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 app-spec-examples/fo-test-fn-matching-segments-011	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-matching-segments-012	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 app-spec-examples/fo-test-fn-minutes-from-dateTime-003	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
@@ -401,8 +398,6 @@ fn-all-equal/all-equal-032	#3465	Compare xs:decimal, xs:float, and xs:double val
 fn-analyze-string/analyzeString-038	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-analyze-string/analyzeString-039	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-analyze-string/analyzeString-041	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
-fn-analyze-string/analyzeString-042	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
-fn-analyze-string/analyzeString-043	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 fn-analyze-string/analyzeString-044	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-analyze-string/analyzeString-045	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-build-dateTime/fn-build-dateTime-year-zero-from-map	#3518	Accept year zero in xs:gYear, xs:gYearMonth, xs:date, and fn:build-dateTime under XPath 4.0.
@@ -585,8 +580,6 @@ fn-duplicate-values/duplicate-values-407	#3465	Compare xs:decimal, xs:float, and
 fn-duplicate-values/fn-duplicate-values-1a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-duplicate-values/fn-duplicate-values-mixed-args-012	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 fn-duplicate-values/fn-duplicate-values-mixed-args-013	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-fn-element-to-map/element-to-map-101	#3557	Fn:element-to-map layout of mixed content and uniform plans for repeated children.
-fn-element-to-map/element-to-map-507	#3557	Fn:element-to-map layout of mixed content and uniform plans for repeated children.
 fn-element-to-map/element-to-map-594	#3343	fn:map-to-element is not implemented.
 fn-element-to-map/element-to-map-712	#3343	fn:map-to-element is not implemented.
 fn-element-to-map/element-to-map-726	#3343	fn:map-to-element is not implemented.
@@ -641,18 +634,8 @@ fn-function-arity/fn-function-arity-010	#3509	Run the staticTyping cases of the 
 fn-function-arity/fn-function-arity-012	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-function-lookup/fn-function-lookup-530a	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-function-lookup/fn-function-lookup-713	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-function-lookup/fn-function-lookup-760	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-function-lookup/fn-function-lookup-764	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-function-lookup/fn-function-lookup-766b	#3512	Apply the option rules and error codes of fn:transform.
 fn-function-name/fn-function-name-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-function-name/fn-function-name-025	#3480	Return the name of the function in fn:function-name for a partial application.
-fn-function-name/fn-function-name-026	#3480	Return the name of the function in fn:function-name for a partial application.
-fn-function-name/fn-function-name-028	#3480	Return the name of the function in fn:function-name for a partial application.
-fn-function-name/fn-function-name-030	#3480	Return the name of the function in fn:function-name for a partial application.
-fn-function-name/fn-function-name-032	#3480	Return the name of the function in fn:function-name for a partial application.
-fn-function-name/fn-function-name-034	#3480	Return the name of the function in fn:function-name for a partial application.
-fn-function-name/fn-function-name-035	#3480	Return the name of the function in fn:function-name for a partial application.
-fn-function-name/fn-function-name-037	#3480	Return the name of the function in fn:function-name for a partial application.
 fn-generate-id/generate-id-025	#3551	Complete the JNode cases that remain after the data model.
 fn-generate-id/generate-id-026	#3551	Complete the JNode cases that remain after the data model.
 fn-generate-id/generate-id-027	#3551	Complete the JNode cases that remain after the data model.
@@ -738,63 +721,12 @@ fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selecti
 fn-json-to-xml/json-to-xml-043	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-json-to-xml/json-to-xml-error-028	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-error-042	#3485	Validate the XML representation of JSON against its schema.
-fn-load-xquery-module/fn-load-xquery-module-003	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-004	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-005	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-006	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-007	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-008	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-009	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-010	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-011	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-012	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-013	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-014	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-015	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-018	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-019	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-020	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-021	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-022a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-022b	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-023a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-024	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-025	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-026	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-027	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-028	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-029	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-030	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-033	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-034	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-035	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-036	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-037	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-040	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-041	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-042	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-045	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-046	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-050	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-051	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-060	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-061	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-062	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-063	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-064	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-065	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-066	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-067	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-068	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-069	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-070a	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-071	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-072	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-073	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-074	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-075	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-076	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-077	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-empty	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-location/fn-location-004	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-lowest/lowest-001	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -1042,7 +974,6 @@ fn-matches/matches-40-024	#3504	Support the Script property in regular expressio
 fn-matches/matches-40-025	#3504	Support the Script property in regular expression category escapes.
 fn-matches/matches-40-026	#3504	Support the Script property in regular expression category escapes.
 fn-matches/matches-40-027	#3504	Support the Script property in regular expression category escapes.
-fn-matching-segments/matching-segments-017	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 fn-matching-segments/matching-segments-020	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-matching-segments/matching-segments-021	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
 fn-matching-segments/matching-segments-022	#3503	Support named capture groups, back references, and group maps in the regular expression functions.
@@ -1088,37 +1019,6 @@ fn-outermost/fn-outermost-019	#3494	Return the in-scope namespace nodes of the n
 fn-outermost/fn-outermost-020	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 fn-outermost/fn-outermost-021	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
 fn-outermost/fn-outermost-022	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-fn-parse-csv/parse-csv-002	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-003	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-004	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-005	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-006	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-007	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-008	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-009	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-010	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-013	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-014	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-015	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-040	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-041	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-049	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-068	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-csv/parse-csv-069	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-001	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-002	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-003	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-005	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-006	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-007	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-008	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-009	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-010	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-014	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-015	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-017	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-022	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-html/fn-parse-html-030	#3506	Bind the context item of assert expressions in the QT4 runner.
 fn-parse-json/fn-parse-json-065a	#3484	Apply the validate, number-parser, and spec options of fn:parse-json, fn:json-doc, and fn:json-to-xml.
 fn-parse-json/fn-parse-json-101	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-json/fn-parse-json-102	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -1133,8 +1033,6 @@ fn-parse-xml-fragment/parse-xml-fragment-022-st	#3509	Run the staticTyping cases
 fn-parse-xml-fragment/parse-xml-fragment-501	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-xml-fragment/parse-xml-fragment-502	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-xml/parse-xml-001	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-parse-xml/parse-xml-415	#3506	Bind the context item of assert expressions in the QT4 runner.
-fn-parse-xml/parse-xml-470	#3496	Support the xinclude option of fn:parse-xml.
 fn-parse-xml/parse-xml-501	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-parse-xml/parse-xml-502	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-partial-apply/fn-partial-apply-13	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -1246,7 +1144,6 @@ fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serializati
 fn-serialize/serialize-xml-165	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-serialize/serialize-xml-canonical-5	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 fn-siblings/fn-siblings-011	#3494	Return the in-scope namespace nodes of the namespace axis and namespace-node() as the QT4 cases expect.
-fn-slice/slice-195	#3483	Handle positions beyond the xs:long range in fn:subsequence and fn:slice.
 fn-some/some-37	#3533	An untyped result of an inline predicate function is not coerced to xs:boolean.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
@@ -1286,8 +1183,6 @@ fn-string-length/fn-string-length-46	#3350	The declared signature, argument type
 fn-string/fn-string-61	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-string/fn-string-62	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 fn-subsequence/subsequence-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-subsequence/subsequence-40-011	#3483	Handle positions beyond the xs:long range in fn:subsequence and fn:slice.
-fn-subsequence/subsequence-40-014	#3483	Handle positions beyond the xs:long range in fn:subsequence and fn:slice.
 fn-substring-after-last/substring-after-last-017	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-substring-after-last/substring-after-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-substring-after-last/substring-after-last-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -1372,7 +1267,6 @@ fn-system-properties/fn-system-properties-schema-aware	#3510	Report the supporte
 fn-system-properties/fn-system-properties-supports-binary-library	#3510	Report the supported capabilities in fn:system-properties.
 fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dtd-validation	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-system-properties/fn-system-properties-supports-dynamic-xquery	#3487	Provide an XQuery module provider to the QT4 runner for fn:load-xquery-module.
 fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-file-library	#3550	Give the QT4 runner a file access policy for the expath-file cases.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
@@ -1479,8 +1373,6 @@ fn-year-from-dateTime/fn-year-from-dateTime-40-06	#3471	Accept xs:date, xs:time,
 fn-year-from-dateTime/fn-year-from-dateTime-40-07	#3471	Accept xs:date, xs:time, and the Gregorian types in the component and timezone extraction functions.
 map-build/map-build-123	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 map-get/map-get-406b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-map-merge/map-merge-003a-hof	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
-map-merge/map-merge-024a-hof	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
 map-merge/map-merge-026a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 map-merge/map-merge-409	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 map-merge/map-merge-410	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1489,8 +1381,6 @@ map-merge/map-merge-412	#3350	The declared signature, argument types, or arity o
 map-merge/map-merge-413	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 map-merge/map-merge-414	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 map-merge/map-merge-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-map-put/map-put-002a-hof	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
-map-put/map-put-003a-hof	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
 map-put/map-put-028b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 misc-BuiltInKeywords/Keywords-array-append-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-build-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -1926,13 +1816,8 @@ prod-ForClause/ForExpr031	#3517	Raise XQST0089 for a positional variable with th
 prod-ForClause/ForExprType046a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ForClause/K2-ForExprWith-2	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/FunctionCall-464	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-465	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-466	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-FunctionCall/FunctionCall-467	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-FunctionCall/function-call-promotion-410	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/function-call-promotion-411	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionCall/function-call-reserved-function-names-024a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-GeneralComp.eq/GenCompEq-28	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/GenCompEq-33	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-GeneralComp.eq/GenCompEq-34	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
@@ -1974,7 +1859,6 @@ prod-LetClause/let-map-020	#3478	Apply the static and type rules of let destruct
 prod-LetClause/xquery30keywords	#3478	Apply the static and type rules of let destructuring and keyword variable names.
 prod-Literal/K-Literals-30a	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-Literal/Literals-40-908	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Lookup/Lookup-018a	#3488	Accept decimal keys with an integer value in the lookup operator.
@@ -1982,8 +1866,6 @@ prod-Lookup/Lookup-019a	#3488	Accept decimal keys with an integer value in the l
 prod-Lookup/Lookup-030	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-118a	#3488	Accept decimal keys with an integer value in the lookup operator.
 prod-Lookup/Lookup-119a	#3488	Accept decimal keys with an integer value in the lookup operator.
-prod-Lookup/Lookup-460	#3486	Do not raise dynamic errors in operands that the result does not need.
-prod-Lookup/Lookup-462	#3486	Do not raise dynamic errors in operands that the result does not need.
 prod-MapConstructor/MapConstructor-010a	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-011a	#3489	Apply the XPath 4.0 map constructor syntax variants.
 prod-MapConstructor/MapConstructor-025a	#3489	Apply the XPath 4.0 map constructor syntax variants.
@@ -2004,16 +1886,9 @@ prod-MapConstructor/MapConstructor-510	#3551	Complete the JNode cases that remai
 prod-MapConstructor/MapConstructor-511	#3551	Complete the JNode cases that remain after the data model.
 prod-MapConstructor/MapConstructor-512	#3551	Complete the JNode cases that remain after the data model.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-MapType/MapType-059a	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
-prod-MapType/MapType-060a	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
-prod-MapType/MapType-063a	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
-prod-MapType/MapType-064a	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
-prod-MapType/MapType-065a	#3491	Type a map as function(xs:anyAtomicType) as item()* under instance of.
 prod-MethodCall/method-902	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-904	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
 prod-MethodCall/method-910	#3476	Call a sequence of function items and the empty sequence with a dynamic call or an arrow.
-prod-MethodCall/method-920	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-005a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-PathExpr.J/PathExpr-J-007	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-012	#3551	Complete the JNode cases that remain after the data model.
@@ -2021,7 +1896,6 @@ prod-PathExpr.J/PathExpr-J-013	#3551	Complete the JNode cases that remain after 
 prod-PathExpr.J/PathExpr-J-112	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-113	#3551	Complete the JNode cases that remain after the data model.
 prod-PathExpr.J/PathExpr-J-307	#3551	Complete the JNode cases that remain after the data model.
-prod-Predicate/predicate-530	#3486	Do not raise dynamic errors in operands that the result does not need.
 prod-QuantifiedExpr/K-QuantExprWith-25	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-26	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-QuantifiedExpr/K-QuantExprWith-27	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
