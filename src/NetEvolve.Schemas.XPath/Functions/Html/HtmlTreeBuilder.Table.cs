@@ -134,12 +134,18 @@ internal sealed partial class HtmlTreeBuilder
                 return false;
             case "form":
                 Error("unexpected-form-in-table");
-                if (HasOpen("template") || _form is not null)
+                // Browsers ignore the tag only for an open form, not for an open template (the standard says both).
+                if (_form is not null && !HasOpen("template"))
                 {
                     return false;
                 }
 
-                _form = InsertElement(token);
+                var form = InsertElement(token);
+                if (!HasOpen("template"))
+                {
+                    _form = form;
+                }
+
                 _ = PopCurrent();
                 return false;
             default:
@@ -586,6 +592,7 @@ internal sealed partial class HtmlTreeBuilder
             case "html":
                 return InBody(token);
             case "option":
+                CloseOpenItem();
                 if (CurrentIs("option"))
                 {
                     _ = PopCurrent();
@@ -594,6 +601,7 @@ internal sealed partial class HtmlTreeBuilder
                 _ = InsertElement(token);
                 return false;
             case "optgroup":
+                CloseOpenItem();
                 if (CurrentIs("option"))
                 {
                     _ = PopCurrent();
@@ -635,6 +643,19 @@ internal sealed partial class HtmlTreeBuilder
             default:
                 // The Living Standard lets any other start tag through to the rules for the body, so a select can hold markup.
                 return InBody(token);
+        }
+    }
+
+    // Browsers end an open p, list item, or ruby annotation that an option or optgroup starts in, as for an hr.
+    private void CloseOpenItem()
+    {
+        while (
+            _open.Count > 0
+            && Current.NamespaceUri == HtmlNames.Html
+            && Current.Name is "p" or "li" or "dd" or "dt" or "rb" or "rp" or "rt" or "rtc"
+        )
+        {
+            _ = PopCurrent();
         }
     }
 

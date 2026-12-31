@@ -441,7 +441,7 @@ internal sealed class HtmlTokenizer
             {
                 _errors.Report("eof-in-comment");
                 _position = _input.Length;
-                return Comment(_input.Substring(start));
+                return Comment(TrimPendingDashes(_input.Substring(start)));
             }
 
             if (dashes + 2 < _input.Length && _input[dashes + 2] == '>')
@@ -461,11 +461,27 @@ internal sealed class HtmlTokenizer
             {
                 _errors.Report("eof-in-comment");
                 _position = _input.Length;
-                return Comment(_input.Substring(start));
+                return Comment(TrimPendingDashes(_input.Substring(start)));
             }
 
             at = dashes + 1;
         }
+    }
+
+    // The dashes (and the bang) of a comment end that the input cuts off are not data: the tokenizer is still in the states that wait for the rest of it.
+    private static string TrimPendingDashes(string data)
+    {
+        if (data.EndsWith("--!", StringComparison.Ordinal))
+        {
+            return data.Substring(0, data.Length - 3);
+        }
+
+        if (data.EndsWith("--", StringComparison.Ordinal))
+        {
+            return data.Substring(0, data.Length - 2);
+        }
+
+        return data.EndsWith('-') ? data.Substring(0, data.Length - 1) : data;
     }
 
     private HtmlToken Comment(string data)
@@ -821,7 +837,8 @@ internal sealed class HtmlTokenizer
             var after = found + 2 + _lastStartTag.Length;
             if (
                 Matches(found + 2, _lastStartTag, ignoreCase: true)
-                && (after >= _input.Length || IsSpace(_input[after]) || _input[after] is '/' or '>')
+                && after < _input.Length
+                && (IsSpace(_input[after]) || _input[after] is '/' or '>')
             )
             {
                 return found;

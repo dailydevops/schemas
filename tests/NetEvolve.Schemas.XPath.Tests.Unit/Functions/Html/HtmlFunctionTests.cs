@@ -147,6 +147,219 @@ public class HtmlFunctionTests
         await Assert.That(BodyOf(html)).IsEqualTo(expected);
     }
 
+    private const string FullDump =
+        "string-join(*:html/descendant::node() ! (if (. instance of element()) then '<' || local-name() || '@' || (count(ancestor::*) - 1) || (if (namespace-uri() = 'http://www.w3.org/2000/svg') then '/svg' else if (namespace-uri() = 'http://www.w3.org/1998/Math/MathML') then '/math' else '') || (if (@*) then '[' || string-join(@* ! (name() || '=' || .), ',') || ']' else '') || '>' else if (. instance of comment()) then '<!--' || . || '-->' else '\"' || . || '\"'), ' ')";
+
+    [Test]
+    [MethodDataSource(typeof(HtmlBrowserCases), nameof(HtmlBrowserCases.All))]
+    public async Task Tree_MatchesTheTreeOfABrowser(string html, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run($"parse-html({Literal("<!DOCTYPE html>" + html)}) ! {FullDump}")).IsEqualTo(expected);
+    }
+
+    [Test]
+    [MethodDataSource(typeof(HtmlBrowserCases), nameof(HtmlBrowserCases.Raw))]
+    public async Task Tree_WithoutADocumentType_MatchesTheTreeOfABrowser(
+        string html,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run($"parse-html({Literal(html)}) ! {FullDump}")).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("<title>t</title", "<head@0> <title@1> \"t</title\" <body@0>")]
+    [Arguments("<textarea>q</textarea", "<head@0> <body@0> <textarea@1> \"q</textarea\"")]
+    [Arguments("<!--c-", "<head@0> <body@0>")]
+    [Arguments("<!--c--", "<head@0> <body@0>")]
+    [Arguments("<!--c--!", "<head@0> <body@0>")]
+    public async Task InputThatEndsInsideARawTextOrAComment_KeepsOnlyWhatIsData(
+        string html,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run($"parse-html({Literal(html)}) ! {FullDump}")).IsEqualTo(expected);
+    }
+
+    private static string Hex(string latin1) => Convert.ToHexString(System.Text.Encoding.Latin1.GetBytes(latin1));
+
+    private static string BodyDump(string octets) =>
+        Run(
+            $"parse-html(xs:hexBinary('{octets}'), map{{'encoding': 'UTF-8'}}) ! string-join(*:html/*:body/descendant::node() ! (if (. instance of element()) then '<' || local-name() || '@' || (count(ancestor::*) - 1) || (if (namespace-uri() = 'http://www.w3.org/2000/svg') then '/svg' else '') || '>' else '\"' || . || '\"'), ' ')"
+        );
+
+    [Test]
+    public async Task NulCharacters_AreIgnoredInHtmlContentAndReplacedInForeignContent(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(BodyDump(Hex("<p>a\0b"))).IsEqualTo("<p@1> \"ab\"");
+        await Assert.That(BodyDump(Hex("<table>\0<tr><td>"))).IsEqualTo("<table@1> <tbody@2> <tr@3> <td@4>");
+        await Assert.That(BodyDump(Hex("<select>\0<option>"))).IsEqualTo("<select@1> <option@2>");
+        await Assert.That(BodyDump(Hex("<svg>a\0b"))).IsEqualTo("<svg@1/svg> \"a\uFFFDb\"");
+    }
+
+    [Test]
+    [Arguments("<meta charset=utf-16><p>\u00C3\u00A4", "ä")]
+    [Arguments("<meta charset=x-unknown><p>\u00C3\u00A4", "ä")]
+    [Arguments("<meta name=a><meta charset=windows-1251><p>\u00E4", "д")]
+    [Arguments("<META CHARSET = \"windows-1251\"><p>\u00E4", "д")]
+    [Arguments("<meta http-equiv=Content-Type content=\"text/html; charset='windows-1251'\"><p>\u00E4", "д")]
+    [Arguments("<meta charset=windows-1251;x><p>\u00E4", "д")]
+    [Arguments("<meta charset><p>\u00C3\u00A4", "ä")]
+    [Arguments("<meta charset= ><p>\u00C3\u00A4", "ä")]
+    [Arguments("<meta charset=\"windows-1251", "")]
+    [Arguments("<meta charset", "")]
+    [Arguments("<p>\u00E4", "\uFFFD")]
+    public async Task Prescan_FindsTheDeclaredEncoding(
+        string text,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var actual = Run($"parse-html(xs:hexBinary('{Hex(text)}')) ! string(//*:p)");
+
+        await Assert.That(actual).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("UTF-16LE")]
+    [Arguments("utf-16be")]
+    [Arguments("UCS-2")]
+    [Arguments("cp1252")]
+    [Arguments("l1")]
+    [Arguments("ascii")]
+    [Arguments("x-cp1251")]
+    [Arguments("utf8")]
+    public async Task EncodingLabels_OfTheEncodingStandard_AreKnown(string label, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var actual = Run($"parse-html(xs:hexBinary('3C703E'), map{{'encoding': '{label}'}}) ! exists(//*:body)");
+
+        await Assert.That(actual).IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task Writer_KeepsSupplementaryCharacters_AndWhitespaceInAttributeValues(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var emoji = Run(
+            $"parse-html({Literal("<p>&#x1F600;</p>")}) ! string-to-codepoints(string(//*:p)) => string-join(',')"
+        );
+        var attribute = Run(
+            $"parse-html({Literal("<p a=\"x&#9;y&#10;z&#13;w\">")}) ! string-to-codepoints(string(//*:p/@a)) => string-join(',')"
+        );
+        var name = Run(
+            $"parse-html({Literal("<p\U0001F600 a\U0001F600=1>")}) ! (local-name(//*:body/*) || '|' || local-name(//*:body/*/@*))"
+        );
+        var duplicate = Run($"parse-html({Literal("<p a:b=1 a:b=2>")}) ! count(//*:p/@*)");
+        var comment = Run($"parse-html({Literal("<!-- a --->")}) ! string((//comment())[1])");
+
+        await Assert.That(emoji).IsEqualTo("128512");
+        await Assert.That(attribute).IsEqualTo("120,9,121,10,122,13,119");
+        await Assert.That(name).IsEqualTo("p\U0001F600|a\U0001F600");
+        await Assert.That(duplicate).IsEqualTo("1");
+        await Assert.That(comment).IsEqualTo(" a - ");
+    }
+
+    [Test]
+    public async Task EveryTokenInEveryContext_IsATreeOrFODC0011(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string[] contexts =
+        [
+            "<table>",
+            "<table><caption>",
+            "<table><colgroup>",
+            "<table><tbody>",
+            "<table><tr>",
+            "<table><tr><td>",
+            "<select>",
+            "<select><option>",
+            "<select><optgroup><option>",
+            "<table><tr><td><select>",
+            "<template>",
+            "<template><tr>",
+            "<svg>",
+            "<math><mi>",
+            "<a><b>",
+            "<ruby>",
+            "<p>",
+            "<form>",
+            "<table><form>",
+        ];
+        string[] names =
+        [
+            "table",
+            "tr",
+            "td",
+            "th",
+            "tbody",
+            "thead",
+            "caption",
+            "colgroup",
+            "col",
+            "select",
+            "option",
+            "optgroup",
+            "template",
+            "form",
+            "input",
+            "div",
+            "p",
+            "a",
+            "b",
+            "body",
+            "html",
+            "head",
+            "li",
+            "dd",
+            "br",
+            "hr",
+            "svg",
+            "textarea",
+            "script",
+            "ruby",
+            "rt",
+            "frameset",
+            "frame",
+            "title",
+            "button",
+            "applet",
+        ];
+        foreach (var context in contexts)
+        {
+            foreach (var name in names)
+            {
+                foreach (var token in new[] { $"<{name}>", $"</{name}>" })
+                {
+                    var actual = Run(
+                        $"parse-html({Literal("<!DOCTYPE html>" + context + token + "x")}, map{{'fail-on-error': true()}}) ! 'ok'"
+                    );
+
+                    await Assert.That(actual is "ok" or "error:FODC0011").IsTrue().Because(context + token);
+                }
+            }
+        }
+    }
+
     [Test]
     [Arguments("<p>&amp; &lt; &copy &eacute; &#65; &#x42; &#128; &notit; &bogus;</p>", "& < © é A B € ¬it; &bogus;")]
     [Arguments("<p>&#0; &#xD800; &#x110000;</p>", "\uFFFD \uFFFD \uFFFD")]
