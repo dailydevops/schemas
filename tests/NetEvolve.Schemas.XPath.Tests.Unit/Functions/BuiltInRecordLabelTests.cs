@@ -67,6 +67,32 @@ public class BuiltInRecordLabelTests
     }
 
     [Test]
+    [Arguments(
+        "element-to-map-plan(parse-xml('<a id=\"x\"><b>1</b></a>'))?a instance of fn:element-conversion-plan-record"
+    )]
+    [Arguments(
+        "element-to-map-plan(parse-xml('<a id=\"x\"><b>1</b></a>'))?b instance of fn:element-conversion-plan-record"
+    )]
+    [Arguments(
+        "element-to-map-plan(parse-xml('<a id=\"x\"/>'))?('@id') instance of fn:attribute-conversion-plan-record"
+    )]
+    [Arguments(
+        "not(element-to-map-plan(parse-xml('<a id=\"x\"/>'))?a instance of fn:attribute-conversion-plan-record)"
+    )]
+    [Arguments(
+        "deep-equal(element-to-map(parse-xml('<a><b/><b id=\"x\"/></a>')/*, map{'plan':element-to-map-plan(parse-xml('<a><b/><b id=\"x\"/></a>'))}), map{'a':[map{}, map{'@id':'x'}]})"
+    )]
+    [Arguments(
+        "element-to-map-plan#1 instance of function(item()*) as map(xs:string, (fn:element-conversion-plan-record | fn:attribute-conversion-plan-record))"
+    )]
+    public async Task ElementToMapPlan_LabelsItsValues_InXPath40(string query, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(query, XPathVersion.V40)).IsEqualTo("boolean:True");
+    }
+
+    [Test]
     [Arguments("fn:regex('a', 'i')?matches(())")]
     [Arguments("fn:regex('|', 'q')?tokenize(())")]
     [Arguments("fn:regex('a')?replace((), 'b')")]
