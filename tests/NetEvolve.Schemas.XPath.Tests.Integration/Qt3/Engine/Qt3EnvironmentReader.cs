@@ -92,8 +92,29 @@ internal static class Qt3EnvironmentReader
             collections,
             decimalFormats,
             schemas,
-            string.Equals(baseUri, "#UNDEFINED", StringComparison.Ordinal) ? null : baseUri
+            string.Equals(baseUri, "#UNDEFINED", StringComparison.Ordinal) ? null : baseUri,
+            ReadModules(environment, directory)
         );
+    }
+
+    /// <summary>Reads the <c>module</c> children of an environment or a test case.</summary>
+    /// <param name="parent">The element.</param>
+    /// <param name="directory">The directory of the file that declares it; the file attributes are relative to it.</param>
+    /// <returns>The modules.</returns>
+    public static List<Qt3Module> ReadModules(XElement parent, string directory)
+    {
+        var modules = new List<Qt3Module>();
+        foreach (var module in parent.Elements(Ns + "module"))
+        {
+            var file = (string?)module.Attribute("file");
+            var uri = (string?)module.Attribute("uri");
+            if (file is not null && uri is not null)
+            {
+                modules.Add(new Qt3Module(Path.GetFullPath(Path.Combine(directory, file)), uri));
+            }
+        }
+
+        return modules;
     }
 
     // A prefix of the name is bound by the declarations in scope at the element, not by the namespaces of the environment.

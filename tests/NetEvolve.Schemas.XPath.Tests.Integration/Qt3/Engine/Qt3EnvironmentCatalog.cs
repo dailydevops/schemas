@@ -46,6 +46,30 @@ internal sealed class Qt3EnvironmentCatalog(string suiteRoot)
         return set.Named.TryGetValue(reference, out var environment) ? environment : catalog.Named[reference];
     }
 
+    /// <summary>Gets the library modules of a case: those of the case itself, then those of its environment.</summary>
+    /// <param name="testCase">The case.</param>
+    /// <returns>The modules.</returns>
+    public IReadOnlyList<Qt3Module> Modules(Qt3Case testCase)
+    {
+        ArgumentNullException.ThrowIfNull(testCase);
+
+        var catalog = _catalog.Value;
+        var set = _sets
+            .GetOrAdd(testCase.TestSet, name => new Lazy<TestSetEnvironments>(
+                () => ReadTestSet(catalog.TestSetFiles[name]),
+                LazyThreadSafetyMode.ExecutionAndPublication
+            ))
+            .Value;
+        var modules = new List<Qt3Module>();
+        if (set.CaseModules.TryGetValue(testCase.Name, out var own))
+        {
+            modules.AddRange(own);
+        }
+
+        modules.AddRange(Resolve(testCase).Modules ?? []);
+        return modules;
+    }
+
     /// <summary>Gets the directory of the test-set file of a case.</summary>
     /// <param name="testCase">The case.</param>
     /// <returns>The absolute directory path.</returns>
@@ -92,15 +116,22 @@ internal sealed class Qt3EnvironmentCatalog(string suiteRoot)
         }
 
         var inline = new Dictionary<string, Qt3Environment>(StringComparer.Ordinal);
+        var modules = new Dictionary<string, IReadOnlyList<Qt3Module>>(StringComparer.Ordinal);
         foreach (var testCase in element.Elements(Ns + "test-case"))
         {
+            var own = Qt3EnvironmentReader.ReadModules(testCase, directory);
+            if (own.Count > 0)
+            {
+                modules[(string)testCase.Attribute("name")!] = own;
+            }
+
             var environment = testCase.Element(Ns + "environment");
             if (environment is not null && environment.Attribute("ref") is null)
             {
                 inline[(string)testCase.Attribute("name")!] = Qt3EnvironmentReader.Read(environment, directory);
             }
         }
-        return new TestSetEnvironments(named, inline);
+        return new TestSetEnvironments(named, inline, modules);
     }
 
     private sealed record Catalog(
@@ -110,6 +141,7 @@ internal sealed class Qt3EnvironmentCatalog(string suiteRoot)
 
     private sealed record TestSetEnvironments(
         IReadOnlyDictionary<string, Qt3Environment> Named,
-        IReadOnlyDictionary<string, Qt3Environment> Inline
+        IReadOnlyDictionary<string, Qt3Environment> Inline,
+        IReadOnlyDictionary<string, IReadOnlyList<Qt3Module>> CaseModules
     );
 }

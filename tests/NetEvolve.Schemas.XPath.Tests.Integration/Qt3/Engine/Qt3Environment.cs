@@ -12,6 +12,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 /// <param name="DecimalFormats">The decimal formats <c>fn:format-number</c> resolves by name.</param>
 /// <param name="Schemas">The schemas the engine registers, in declaration order.</param>
 /// <param name="StaticBaseUri">The static base URI; <see langword="null"/> when the environment gives none or <c>#UNDEFINED</c>.</param>
+/// <param name="Modules">The library modules that <c>fn:load-xquery-module</c> may load.</param>
 internal sealed record Qt3Environment(
     IReadOnlyList<Qt3Source> Sources,
     IReadOnlyList<Qt3Param> Params,
@@ -20,7 +21,8 @@ internal sealed record Qt3Environment(
     IReadOnlyList<Qt3Collection> Collections,
     IReadOnlyList<Qt3DecimalFormat> DecimalFormats,
     IReadOnlyList<Qt3Schema> Schemas,
-    string? StaticBaseUri
+    string? StaticBaseUri,
+    IReadOnlyList<Qt3Module>? Modules = null
 )
 {
     /// <summary>Gets the environment of a case without one: no context item, no variable, no binding.</summary>

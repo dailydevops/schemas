@@ -219,6 +219,10 @@ internal sealed class Qt3Engine : IQt3Engine
                 serveFiles
             ),
         };
+        // The XQuery processor behind fn:load-xquery-module serves the modules that the case and its environment list, and no others.
+        context.ModuleProvider = new XQueryModuleProvider(
+            new Qt3ModuleResolver(_environments.Modules(testCase), _environments.TestSetDirectory(testCase))
+        );
         context.Host.DecimalFormats = new Qt3DecimalFormats(environment);
         context.Host.Transform = TransformProvider;
         // The validator of the environment is the imported schema of fn:xsd-validator, which also validates the documents that fn:doc loads with an xsd-validation option.
