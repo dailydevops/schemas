@@ -90,12 +90,28 @@ public class UcaCollationTests
     }
 
     [Test]
-    public async Task Compare_DecomposedSequenceOfAContraction_IsNotCombinedYet()
+    public async Task Compare_DecomposedSequenceOfAContraction_IsTheContractedLetter()
     {
-        // allkeys.txt has the contraction U+0438 U+0306 equal to U+0439; this slice reads no contractions and applies no normalization,
-        // so the sequence compares as U+0438 followed by an ignorable mark (a documented limitation, pinned until the contraction slice).
-        await Assert.That(Collation.Compare("\u0438\u0306", "\u0438")).IsEqualTo(0);
-        await Assert.That(Collation.Compare("\u0438\u0306", "\u0439")).IsLessThan(0);
+        // allkeys.txt has the contraction U+0438 U+0306 equal to U+0439, so the sequence is the letter, without normalization.
+        await Assert.That(Collation.Compare("\u0438\u0306", "\u0439")).IsEqualTo(0);
+        await Assert.That(Collation.Compare("\u0438\u0306", "\u0438")).IsGreaterThan(0);
+    }
+
+    [Test]
+    // The ranges that share a base weight continue one another (UTS #10, 10.1.3): the Tangut supplement follows the Tangut block.
+    [Arguments(0x17000, 0x187FF)]
+    [Arguments(0x187FF, 0x18D00)]
+    [Arguments(0x18D00, 0x18D7F)]
+    [Arguments(0x18800, 0x18D80)]
+    [Arguments(0x18D80, 0x1B170)]
+    public async Task Compare_RangesOfTheSameImplicitBase_ContinueOneAnother(int lower, int higher)
+    {
+        var table = DucetTable.Shared;
+        table.GetImplicit(lower, out var lowerFirst, out var lowerSecond);
+        table.GetImplicit(higher, out var higherFirst, out var higherSecond);
+
+        await Assert.That((lowerFirst, lowerSecond)).IsNotEqualTo((higherFirst, higherSecond));
+        await Assert.That(Collation.Compare(char.ConvertFromUtf32(lower), char.ConvertFromUtf32(higher))).IsLessThan(0);
     }
 
     [Test]

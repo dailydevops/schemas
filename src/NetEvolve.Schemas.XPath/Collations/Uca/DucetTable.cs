@@ -12,8 +12,8 @@ using System.IO.Compression;
 /// Unicode collation through <see cref="Shared"/>: a process that never names one pays nothing, not even a type load of the data.
 /// </summary>
 /// <remarks>
-/// This slice reads the header and the primary, secondary, and tertiary sections; the contraction section stays compressed and is skipped,
-/// so it costs neither time nor memory until a later slice needs it. Immutable and thread-safe once loaded.
+/// The header and the primary, secondary, tertiary, and contraction sections are read; the elements of the contractions follow those of the
+/// single code points in the same arrays, so an element index means the same for both. Immutable and thread-safe once loaded.
 /// </remarks>
 internal sealed class DucetTable
 {
@@ -23,6 +23,7 @@ internal sealed class DucetTable
     private const int FormatVersion = 1;
     private const int BmpSize = 0x10000;
     private const int MaxSectionLength = 1 << 26;
+    private const int MaxCodePoint = 0x10FFFF;
     private const int UnassignedBase = 0xFBC0;
     private const int CoreHanBase = 0xFB40;
     private const int ExtensionHanBase = 0xFB80;
@@ -39,6 +40,11 @@ internal sealed class DucetTable
     private readonly int[] _rangeStarts;
     private readonly int[] _rangeEnds;
     private readonly int[] _rangeBases;
+    private readonly int[] _rangeOrigins;
+    private readonly int[][] _contractions;
+    private readonly int[] _contractionStarts;
+    private readonly Dictionary<int, int[]> _contractionsByFirst;
+    private readonly ulong[] _starterBits;
 
     private DucetTable(
         string version,
@@ -50,7 +56,9 @@ internal sealed class DucetTable
         byte[] tertiary,
         int[] rangeStarts,
         int[] rangeEnds,
-        int[] rangeBases
+        int[] rangeBases,
+        int[][] contractions,
+        int[] contractionStarts
     )
     {
         Version = version;
@@ -63,6 +71,10 @@ internal sealed class DucetTable
         _rangeStarts = rangeStarts;
         _rangeEnds = rangeEnds;
         _rangeBases = rangeBases;
+        _rangeOrigins = RangeOrigins(rangeStarts, rangeBases);
+        _contractions = contractions;
+        _contractionStarts = contractionStarts;
+        (_contractionsByFirst, _starterBits, MaxContractionLength) = IndexContractions(contractions);
 
         _bmp = new int[BmpSize];
         _firstSupplementary = codePoints.Length;
@@ -87,8 +99,11 @@ internal sealed class DucetTable
     /// <summary>Gets the number of code points that have an entry.</summary>
     public int EntryCount => _codePoints.Length;
 
-    /// <summary>Gets the number of contractions in the data; this slice does not read them.</summary>
+    /// <summary>Gets the number of contractions in the data.</summary>
     public int ContractionCount { get; }
+
+    /// <summary>Gets the number of code points of the longest contraction.</summary>
+    public int MaxContractionLength { get; }
 
     /// <summary>Reads a table.</summary>
     /// <param name="stream">The stream of the compact format.</param>
@@ -204,7 +219,7 @@ internal sealed class DucetTable
             if (codePoint >= _rangeStarts[i] && codePoint <= _rangeEnds[i])
             {
                 first = _rangeBases[i];
-                second = (codePoint - _rangeStarts[i]) | 0x8000;
+                second = (codePoint - _rangeOrigins[i]) | 0x8000;
                 return;
             }
         }
@@ -300,17 +315,58 @@ internal sealed class DucetTable
         starts[entryCount] = weights.Count;
 
         var secondaryData = Inflate(reader);
-        var secondary = new int[weights.Count];
+        var secondary = new List<int>(weights.Count + contractionCount);
         position = 0;
-        for (var i = 0; i < secondary.Length; i++)
+        for (var i = 0; i < weights.Count; i++)
         {
-            secondary[i] = ReadVarint(secondaryData, ref position);
+            secondary.Add(ReadVarint(secondaryData, ref position));
         }
 
-        var tertiary = Inflate(reader);
-        if (tertiary.Length != weights.Count)
+        var tertiaryData = Inflate(reader);
+        if (tertiaryData.Length != weights.Count)
         {
             throw new InvalidDataException("The collation table has a tertiary section of the wrong length.");
+        }
+
+        var tertiary = new List<byte>(tertiaryData);
+
+        var contractionData = Inflate(reader);
+        var contractions = new int[contractionCount][];
+        var contractionStarts = new int[contractionCount + 1];
+        position = 0;
+        for (var i = 0; i < contractionCount; i++)
+        {
+            var length = NextByte(contractionData, ref position);
+            if (length < 2)
+            {
+                throw new InvalidDataException("The collation table has a contraction of less than two code points.");
+            }
+
+            var sequence = new int[length];
+            for (var c = 0; c < length; c++)
+            {
+                sequence[c] = ReadVarint(contractionData, ref position);
+                if (sequence[c] > MaxCodePoint)
+                {
+                    throw new InvalidDataException("The collation table has a contraction with an invalid code point.");
+                }
+            }
+
+            contractions[i] = sequence;
+            contractionStarts[i] = weights.Count;
+            var elements = NextByte(contractionData, ref position);
+            for (var e = 0; e < elements; e++)
+            {
+                weights.Add(ReadVarint(contractionData, ref position));
+                secondary.Add(ReadVarint(contractionData, ref position));
+                tertiary.Add(NextByte(contractionData, ref position));
+            }
+        }
+
+        contractionStarts[contractionCount] = weights.Count;
+        if (position != contractionData.Length)
+        {
+            throw new InvalidDataException("The collation table has data after its last contraction.");
         }
 
         return new DucetTable(
@@ -319,15 +375,185 @@ internal sealed class DucetTable
             codePoints,
             starts,
             weights.ToArray(),
-            secondary,
-            tertiary,
+            secondary.ToArray(),
+            tertiary.ToArray(),
             rangeStarts,
             rangeEnds,
-            rangeBases
+            rangeBases,
+            contractions,
+            contractionStarts
         );
     }
 
-    // The contraction section is skipped by not reading it.
+    // Ranges of the data file that share a base weight continue one another (UTS #10, 10.1.3: Tangut and its supplement count from U+17000,
+    // the components from U+18800), so the offset of a code point is taken from the lowest start of the ranges with its base.
+    private static int[] RangeOrigins(int[] starts, int[] bases)
+    {
+        var origins = new int[starts.Length];
+        for (var i = 0; i < starts.Length; i++)
+        {
+            origins[i] = starts[i];
+            for (var j = 0; j < starts.Length; j++)
+            {
+                if (bases[j] == bases[i] && starts[j] < origins[i])
+                {
+                    origins[i] = starts[j];
+                }
+            }
+        }
+
+        return origins;
+    }
+
+    // The contractions of a first code point, longest first, and a bit per code point that starts one (so a code point that starts none costs a bit test).
+    private static (Dictionary<int, int[]> ByFirst, ulong[] Bits, int MaxLength) IndexContractions(int[][] contractions)
+    {
+        var groups = new Dictionary<int, List<int>>();
+        var maxFirst = 0;
+        var maxLength = 0;
+        for (var i = 0; i < contractions.Length; i++)
+        {
+            var first = contractions[i][0];
+            if (!groups.TryGetValue(first, out var list))
+            {
+                groups[first] = list = [];
+            }
+
+            list.Add(i);
+            maxFirst = Math.Max(maxFirst, first);
+            maxLength = Math.Max(maxLength, contractions[i].Length);
+        }
+
+        var bits = new ulong[(maxFirst >> 6) + 1];
+        var byFirst = new Dictionary<int, int[]>(groups.Count);
+        foreach (var group in groups)
+        {
+            bits[group.Key >> 6] |= 1UL << (group.Key & 63);
+            var ids = group.Value;
+            ids.Sort(
+                (a, b) =>
+                    contractions[b].Length != contractions[a].Length
+                        ? contractions[b].Length.CompareTo(contractions[a].Length)
+                        : a.CompareTo(b)
+            );
+            byFirst[group.Key] = ids.ToArray();
+        }
+
+        return (byFirst, bits, maxLength);
+    }
+
+    /// <summary>Tells whether a code point is the first of a contraction.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns><see langword="true"/> when at least one contraction starts with it.</returns>
+    public bool StartsContraction(int codePoint)
+    {
+        var word = codePoint >> 6;
+        return (uint)word < (uint)_starterBits.Length && (_starterBits[word] & (1UL << (codePoint & 63))) != 0;
+    }
+
+    /// <summary>
+    /// Finds the longest contraction that the text has at a position (UTS #10, S2.1.1), its code points next to each other.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <param name="position">The index of the first code point, which starts a contraction (<see cref="StartsContraction"/>).</param>
+    /// <param name="firstCodePoint">The code point at <paramref name="position"/>.</param>
+    /// <param name="length">The number of UTF-16 units the contraction covers.</param>
+    /// <param name="start">The index of the first element.</param>
+    /// <param name="end">The index after the last element.</param>
+    /// <returns><see langword="false"/> when no contraction starts here.</returns>
+    public bool TryMatchContiguous(
+        ReadOnlySpan<char> text,
+        int position,
+        int firstCodePoint,
+        out int length,
+        out int start,
+        out int end
+    )
+    {
+        if (_contractionsByFirst.TryGetValue(firstCodePoint, out var candidates))
+        {
+            foreach (var id in candidates)
+            {
+                var sequence = _contractions[id];
+                var at = position;
+                var matched = true;
+                for (var i = 0; i < sequence.Length && matched; i++)
+                {
+                    matched = at < text.Length && ReadCodePoint(text, ref at) == sequence[i];
+                }
+
+                if (matched)
+                {
+                    length = at - position;
+                    start = _contractionStarts[id];
+                    end = _contractionStarts[id + 1];
+                    return true;
+                }
+            }
+        }
+
+        length = 0;
+        start = 0;
+        end = 0;
+        return false;
+    }
+
+    /// <summary>Finds the contraction of exactly the given code points.</summary>
+    /// <param name="sequence">The code points.</param>
+    /// <param name="start">The index of the first element.</param>
+    /// <param name="end">The index after the last element.</param>
+    /// <returns><see langword="false"/> when the sequence is no contraction.</returns>
+    public bool TryGetContraction(ReadOnlySpan<int> sequence, out int start, out int end)
+    {
+        if (sequence.Length >= 2 && _contractionsByFirst.TryGetValue(sequence[0], out var candidates))
+        {
+            foreach (var id in candidates)
+            {
+                if (sequence.SequenceEqual(_contractions[id]))
+                {
+                    start = _contractionStarts[id];
+                    end = _contractionStarts[id + 1];
+                    return true;
+                }
+            }
+        }
+
+        start = 0;
+        end = 0;
+        return false;
+    }
+
+    /// <summary>Tells whether a contraction is longer than the given code points and starts with them, so that a further mark may extend it.</summary>
+    /// <param name="prefix">The code points.</param>
+    /// <returns><see langword="true"/> when a longer contraction starts with <paramref name="prefix"/>.</returns>
+    public bool HasLongerContraction(ReadOnlySpan<int> prefix)
+    {
+        if (_contractionsByFirst.TryGetValue(prefix[0], out var candidates))
+        {
+            foreach (var id in candidates)
+            {
+                var sequence = _contractions[id];
+                if (sequence.Length > prefix.Length && prefix.SequenceEqual(sequence.AsSpan(0, prefix.Length)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static int ReadCodePoint(ReadOnlySpan<char> text, ref int index)
+    {
+        int codePoint = text[index++];
+        if (char.IsHighSurrogate((char)codePoint) && index < text.Length && char.IsLowSurrogate(text[index]))
+        {
+            codePoint = char.ConvertToUtf32((char)codePoint, text[index++]);
+        }
+
+        return codePoint;
+    }
+
     private static byte[] Inflate(BinaryReader reader)
     {
         var rawLength = reader.ReadInt32();

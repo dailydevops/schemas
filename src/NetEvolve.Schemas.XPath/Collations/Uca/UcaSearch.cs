@@ -81,6 +81,11 @@ internal sealed class UcaSearch
             text = builder.ToString();
         }
 
+        if (!identical)
+        {
+            (offsets, starts) = MergeContractions(table, text, offsets, starts);
+        }
+
         var result = new UcaSearch([.. offsets], identical ? 1 : levels.Length);
         for (var level = 0; level < result._weights.Length; level++)
         {
@@ -112,6 +117,69 @@ internal sealed class UcaSearch
         }
 
         return result;
+    }
+
+    // A contraction of several starters (a Thai prevowel and its consonant) has the weights of one unit, so its segments are one: the segments whose
+    // start lies inside a contraction of the text that is read are dropped, from both lists of starts.
+    private static (List<int> Offsets, List<int> Starts) MergeContractions(
+        DucetTable table,
+        string text,
+        List<int> offsets,
+        List<int> starts
+    )
+    {
+        var drop = new bool[starts.Count];
+        var any = false;
+        var next = 1;
+        var position = 0;
+        while (position < text.Length)
+        {
+            var at = position;
+            var codePoint = CanonicalDecomposition.ReadCodePoint(text, ref at);
+            if (
+                table.StartsContraction(codePoint)
+                && table.TryMatchContiguous(text.AsSpan(), position, codePoint, out var length, out _, out _)
+            )
+            {
+                at = position + length;
+            }
+
+            while (next < starts.Count - 1 && starts[next] < at)
+            {
+                if (starts[next] > position)
+                {
+                    drop[next] = true;
+                    any = true;
+                }
+
+                next++;
+            }
+
+            position = at;
+        }
+
+        if (!any)
+        {
+            return (offsets, starts);
+        }
+
+        var keptOffsets = new List<int>(offsets.Count);
+        var keptStarts = ReferenceEquals(offsets, starts) ? keptOffsets : new List<int>(starts.Count);
+        for (var i = 0; i < starts.Count; i++)
+        {
+            if (drop[i])
+            {
+                continue;
+            }
+
+            keptOffsets.Add(offsets[i]);
+            if (!ReferenceEquals(keptStarts, keptOffsets))
+            {
+                keptStarts.Add(starts[i]);
+            }
+        }
+
+        return (keptOffsets, keptStarts);
     }
 
     // Closes every segment that ends at or before the source position of the next weight.

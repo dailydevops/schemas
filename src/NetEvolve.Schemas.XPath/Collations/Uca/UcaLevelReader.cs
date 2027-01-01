@@ -23,6 +23,12 @@ internal ref struct UcaLevelReader
     private bool _afterVariable;
     private bool _inNumber;
     private int _digitsLeft;
+    private ulong _consumed;
+    private int _consumedBase;
+
+    // A mark further than this many UTF-16 units from the start of a contraction never joins it: the scan for a discontiguous contraction is bounded,
+    // so a long run of marks costs a constant per starter, not a quadratic scan.
+    private const int ContractionWindow = 64;
 
     /// <summary>Initializes a new instance of the <see cref="UcaLevelReader"/> struct.</summary>
     /// <param name="text">The text.</param>
@@ -38,6 +44,8 @@ internal ref struct UcaLevelReader
         _afterVariable = false;
         _inNumber = false;
         _digitsLeft = 0;
+        _consumed = 0;
+        _consumedBase = 0;
         Source = 0;
         _text = text;
         _table = table;
@@ -86,6 +94,11 @@ internal ref struct UcaLevelReader
                 return true;
             }
 
+            if (_consumed != 0)
+            {
+                SkipConsumed();
+            }
+
             if (_position >= _text.Length)
             {
                 weight = 0;
@@ -102,6 +115,11 @@ internal ref struct UcaLevelReader
                     return true;
                 }
 
+                continue;
+            }
+
+            if (_table.StartsContraction(codePoint) && TryContraction(codePoint, start))
+            {
                 continue;
             }
 
@@ -138,6 +156,149 @@ internal ref struct UcaLevelReader
             }
 
             return true;
+        }
+    }
+
+    // UTS #10, S2.1: the longest contraction whose code points are next to each other, then, while a longer contraction could still follow, the
+    // nonstarters after it that are not blocked from it (no starter, and no mark of the same or a higher combining class between them), each
+    // added when the extended sequence has an entry of its own. An added mark is consumed: it is not read again, while the marks skipped
+    // before it are. Returns false when the code point starts no contraction here; _position is just behind the first code point then.
+    private bool TryContraction(int first, int start)
+    {
+        var limit = NextConsumed(start);
+        var found = _table.TryMatchContiguous(
+            _text.Slice(0, limit),
+            start,
+            first,
+            out var length,
+            out var elementFrom,
+            out var elementTo
+        );
+        Span<int> sequence = stackalloc int[_table.MaxContractionLength];
+        var count = 0;
+        if (found)
+        {
+            var at = start;
+            while (at < start + length)
+            {
+                sequence[count++] = ReadCodePointAt(ref at);
+            }
+        }
+        else
+        {
+            sequence[count++] = first;
+            length = _position - start;
+        }
+
+        var end = start + length;
+        var scan = end;
+        var reach = Math.Min(_text.Length, start + ContractionWindow);
+        var blocked = 0;
+        while (scan < reach && count < sequence.Length && _table.HasLongerContraction(sequence.Slice(0, count)))
+        {
+            if (IsConsumed(scan))
+            {
+                scan++;
+                continue;
+            }
+
+            var next = scan;
+            var codePoint = ReadCodePointAt(ref next);
+            var combining = CanonicalDecomposition.CombiningClass(codePoint);
+            if (combining == 0 || next > reach)
+            {
+                break;
+            }
+
+            if (combining > blocked)
+            {
+                sequence[count] = codePoint;
+                if (_table.TryGetContraction(sequence.Slice(0, count + 1), out var extendedFrom, out var extendedTo))
+                {
+                    count++;
+                    (elementFrom, elementTo) = (extendedFrom, extendedTo);
+                    found = true;
+                    Consume(start, scan, next);
+                    scan = next;
+                    continue;
+                }
+            }
+
+            blocked = Math.Max(blocked, combining);
+            scan = next;
+        }
+
+        if (!found)
+        {
+            return false;
+        }
+
+        _position = end;
+        _element = elementFrom;
+        _elementEnd = elementTo;
+        return true;
+    }
+
+    private int ReadCodePointAt(ref int index)
+    {
+        int codePoint = _text[index++];
+        if (char.IsHighSurrogate((char)codePoint) && index < _text.Length && char.IsLowSurrogate(_text[index]))
+        {
+            codePoint = char.ConvertToUtf32((char)codePoint, _text[index++]);
+        }
+
+        return codePoint;
+    }
+
+    // Marks the units first up to last as consumed, in a window that starts at the units of the current contraction.
+    private void Consume(int windowStart, int first, int last)
+    {
+        if (_consumed != 0)
+        {
+            var shift = windowStart - _consumedBase;
+            _consumed = shift >= ContractionWindow ? 0 : _consumed >> shift;
+        }
+
+        _consumedBase = windowStart;
+        for (var i = first; i < last; i++)
+        {
+            _consumed |= 1UL << (i - windowStart);
+        }
+    }
+
+    private readonly bool IsConsumed(int index)
+    {
+        var offset = index - _consumedBase;
+        return (uint)offset < ContractionWindow && ((_consumed >> offset) & 1) != 0;
+    }
+
+    // The index of the first consumed unit after a position, or the length of the text.
+    private readonly int NextConsumed(int position)
+    {
+        if (_consumed != 0)
+        {
+            for (var i = position + 1; i < _text.Length && i - _consumedBase < ContractionWindow; i++)
+            {
+                if (IsConsumed(i))
+                {
+                    return i;
+                }
+            }
+        }
+
+        return _text.Length;
+    }
+
+    private void SkipConsumed()
+    {
+        while (_position < _text.Length && IsConsumed(_position))
+        {
+            _position++;
+        }
+
+        if (_position - _consumedBase >= ContractionWindow)
+        {
+            _consumed = 0;
         }
     }
 
