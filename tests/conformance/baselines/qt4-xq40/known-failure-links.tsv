@@ -508,10 +508,10 @@ fn-unparsed-text/fn-unparsed-text-bom-043	#3573	The QT4 XQuery 4.0 run does not 
 fn-unparsed-text/fn-unparsed-text-bom-044	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-unparsed-text/fn-unparsed-text-bom-045	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
-fn-xml-to-json/xml-to-json-060a	#3485	Validate the XML representation of JSON against its schema.
-fn-xml-to-json/xml-to-json-420	#3485	Validate the XML representation of JSON against its schema.
-fn-xml-to-json/xml-to-json-430	#3485	Validate the XML representation of JSON against its schema.
-fn-xml-to-json/xml-to-json-431	#3485	Validate the XML representation of JSON against its schema.
+fn-xml-to-json/xml-to-json-060a	#3667	Reject unknown options of fn:xml-to-json under XPath 4.0.
+fn-xml-to-json/xml-to-json-420	#3667	Strip only XML white space from values in fn:xml-to-json under XPath 4.0.
+fn-xml-to-json/xml-to-json-430	#3667	Strip only XML white space from values in fn:xml-to-json under XPath 4.0.
+fn-xml-to-json/xml-to-json-431	#3667	Strip only XML white space from values in fn:xml-to-json under XPath 4.0.
 map-get/map-get-406b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 map-put/map-put-028b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
