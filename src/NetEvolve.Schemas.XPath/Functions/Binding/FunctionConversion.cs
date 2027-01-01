@@ -64,7 +64,7 @@ internal static class FunctionConversion
                 return Convert(replaced, type, source, limits, context);
             }
 
-            return matcher.Matches(argument) ? argument
+            return matcher.Matches(argument, source) ? argument
                 : type.Alternatives is not null ? ConvertToAlternatives(argument, type, source, limits, context)
                 : matcher.TryCoerce(argument, out var coerced) ? coerced
                 : matcher.TryCoerceRecord(argument, source, limits, out var record, context) ? record
