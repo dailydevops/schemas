@@ -20,6 +20,7 @@ public class DocExternalAccessTests
     private const string Plain = "http://example.test/plain.xml";
     private const string Padded = "http://example.test/padded.xml";
     private const string Facts = "http://example.test/facts.xml";
+    private const string Staff = "http://example.test/staff.xml";
 
     private static DocumentsHarness.FakeResolver Resolver() =>
         new DocumentsHarness.FakeResolver()
@@ -31,6 +32,12 @@ public class DocExternalAccessTests
             .Add(Invalid, "<!DOCTYPE r [<!ELEMENT r (c)><!ELEMENT c EMPTY>]><r><d/></r>")
             .Add(Plain, "<r><c/></r>")
             .Add(Padded, "<!DOCTYPE r [<!ELEMENT r (c)*><!ELEMENT c EMPTY>]><r>\n <c/>\n</r>")
+            .Add(
+                Staff,
+                "<!DOCTYPE s [<!ELEMENT s (e)*><!ELEMENT e (n)><!ELEMENT n (#PCDATA)>"
+                    + "<!ATTLIST e id ID #REQUIRED boss IDREF #IMPLIED>]>"
+                    + "<s><e id='E1'><n>Ann</n></e><e id='E2' boss='E1'><n>Bo</n></e></s>"
+            )
             .Add(
                 Facts,
                 "<!DOCTYPE r [<!ELEMENT r (c)*><!ELEMENT c EMPTY><!ATTLIST c k ID #IMPLIED>"
@@ -318,6 +325,20 @@ public class DocExternalAccessTests
     {
         var result = Run(
             string.Format(System.Globalization.CultureInfo.InvariantCulture, expression, Facts),
+            Resolver()
+        );
+
+        await Assert.That(result).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("string(id('E2', doc('{0}', map{{'dtd-validation': true()}}))/n)", "Bo")]
+    [Arguments("count(idref('E1', doc('{0}', map{{'dtd-validation': true()}})))", "1")]
+    [Arguments("string(idref('E1', doc('{0}', map{{'dtd-validation': true()}}))/../n)", "Bo")]
+    public async Task Doc_WithDtdValidation_TypesTheIdAndIdrefAttributesOfTheDtd(string expression, string expected)
+    {
+        var result = Run(
+            string.Format(System.Globalization.CultureInfo.InvariantCulture, expression, Staff),
             Resolver()
         );
 

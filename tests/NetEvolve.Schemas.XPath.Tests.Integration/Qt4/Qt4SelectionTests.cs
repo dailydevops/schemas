@@ -105,6 +105,19 @@ public class Qt4SelectionTests
     }
 
     [Test]
+    [Arguments("dtd-validation-option")]
+    [Arguments("infoset-dtd")]
+    public async Task Select_CaseForAProcessorWithoutDtdValidation_IsExcluded(string feature)
+    {
+        var absent = Select(string.Empty, Dependency("feature", feature, "false"));
+        var present = Select(string.Empty, Dependency("feature", feature));
+
+        await Assert.That(absent.Selected.Count).IsEqualTo(0);
+        await Assert.That(absent.Excluded[0].Reason).Contains(feature);
+        await Assert.That(present.Selected.Count).IsEqualTo(1);
+    }
+
+    [Test]
     [Arguments("feature", "higherOrderFunctions")]
     [Arguments("feature", "schemaImport")]
     [Arguments("xml-version", "1.1")]
