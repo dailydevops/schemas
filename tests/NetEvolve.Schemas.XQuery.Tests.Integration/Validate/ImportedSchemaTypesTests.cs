@@ -57,6 +57,11 @@ public class ImportedSchemaTypesTests
         declare function m:f($x as item()) as xs:boolean { $x instance of i:small };
         """;
 
+    private const string PlainLibrary = """
+        module namespace m = 'urn:lib3';
+        declare function m:g() as xs:boolean { true() };
+        """;
+
     private const string LibraryWithImport = """
         module namespace m = 'urn:lib2';
         import schema namespace i = 'urn:i';
@@ -127,6 +132,7 @@ public class ImportedSchemaTypesTests
             {
                 "urn:lib" => LibraryModule,
                 "urn:lib2" => LibraryWithImport,
+                "urn:lib3" => PlainLibrary,
                 _ => null,
             };
             return moduleSource is not null;
@@ -154,7 +160,10 @@ public class ImportedSchemaTypesTests
         bool modules = false
     )
     {
-        var validator = HostValidator(counter).ToXPathDocumentValidator();
+        var host = HostValidator(counter);
+
+        // Two calls: the host hands a validator to the compilation and asks for it again for the evaluation.
+        var validator = host.ToXPathDocumentValidator();
         var builder = XQueryStaticContext
             .Default.ToBuilder()
             .WithVersion(version)
@@ -176,7 +185,11 @@ public class ImportedSchemaTypesTests
             return result.Diagnostic.Code;
         }
 
-        using var context = new XQueryEvaluationContext { ResourceResolver = resolver, SchemaValidator = validator };
+        using var context = new XQueryEvaluationContext
+        {
+            ResourceResolver = resolver,
+            SchemaValidator = host.ToXPathDocumentValidator(),
+        };
         try
         {
             var value = compiled.Evaluate(context);
@@ -289,6 +302,32 @@ public class ImportedSchemaTypesTests
             .That(Run(ImportI + "declare variable $v as i:small := i:small(7); $v instance of i:small"))
             .IsEqualTo("true");
         await Assert.That(Run(ImportI + "declare variable $v as i:small := 7; $v")).IsEqualTo("XPTY0004");
+        await Assert
+            .That(
+                Run(
+                    ImportI
+                        + "declare variable $v as element(*, i:small) := validate strict { "
+                        + Small
+                        + " }; $v instance of element(*, xs:int)"
+                )
+            )
+            .IsEqualTo("true");
+        await Assert
+            .That(
+                Run(
+                    ImportIJ
+                        + "declare variable $v as element(*, j:word) := validate strict { "
+                        + Small
+                        + " }; count($v)"
+                )
+            )
+            .IsEqualTo("XPTY0004");
+        await Assert
+            .That(Run(ImportI + "let $v as element(*, i:small) := validate strict { " + Small + " } return 1"))
+            .IsEqualTo("1");
+        await Assert
+            .That(Run(ImportIJ + "let $v as element(*, j:word) := validate strict { " + Small + " } return count($v)"))
+            .IsEqualTo("XPTY0004");
         await Assert
             .That(
                 Run(
@@ -436,6 +475,33 @@ public class ImportedSchemaTypesTests
                 )
             )
             .IsEqualTo("XPST0051");
+
+    [Test]
+    public async Task AMainModuleThatImportsALibraryModule_StillSeesItsOwnImportedTypes() =>
+        await Assert
+            .That(
+                Run(
+                    ImportI
+                        + "import module namespace m = 'urn:lib3'; declare variable $v as i:small := i:small(1); declare function local:f($x as i:small) as xs:boolean { true() }; (local:f($v), m:g(), $v instance of i:small)",
+                    modules: true
+                )
+            )
+            .IsEqualTo("true true true");
+
+    [Test]
+    public async Task LoadXQueryModule_StaysWithoutTheImportedTypes()
+    {
+        // The loaded module is compiled without the schema awareness of the main module: the outcome is the same with and without the second opt-in.
+        const string plain = "load-xquery-module('urn:lib', map { 'location-hints': 'lib.xq' })('functions')";
+        const string withImport = "load-xquery-module('urn:lib2', map { 'location-hints': 'lib2.xq' })('functions')";
+        foreach (var query in new[] { ImportI + plain, ImportI + withImport })
+        {
+            var without = Run(query, version: XQueryVersion.V31, typeOptIn: false, modules: true);
+            var with = Run(query, version: XQueryVersion.V31, modules: true);
+            await Assert.That(with).IsEqualTo(without);
+            await Assert.That(with).IsEqualTo("FOQM0003");
+        }
+    }
 
     [Test]
     public async Task ALibraryModuleWithAnImportSchema_StaysRejected() =>
