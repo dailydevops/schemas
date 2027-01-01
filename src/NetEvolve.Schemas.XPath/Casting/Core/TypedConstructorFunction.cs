@@ -44,14 +44,13 @@ internal sealed class TypedConstructorFunction : XPathFunction
             return this;
         }
 
-        var table = CastingCatalog.Default.Table;
         try
         {
             var plan = TypedCastPlan.Create(
                 _type,
                 new StringLiteral(_type.Location, string.Empty),
                 _declaration,
-                _declaration.UnboundedTemporal ? table.Unbounded : table,
+                CastingCatalog.Default.Table.For(_declaration),
                 statics
             );
             return new(Name, plan, _type, _declaration);
