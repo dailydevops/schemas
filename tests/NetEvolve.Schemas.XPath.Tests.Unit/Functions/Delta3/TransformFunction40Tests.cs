@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Delta3;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -85,6 +86,26 @@ public class TransformFunction40Tests
         var options = Options("Q{http://example.com/vendor}tuning", XdmSequence.Create(XdmItem.FromString("x")));
 
         await Assert.That(Code(XPathVersion.V40, options)).IsEqualTo("none");
+    }
+
+    [Test]
+    public async Task Transform_AQNameOptionKey_IsCheckedByItsNamespaceInXPath40(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var value = XdmSequence.Create(XdmItem.FromString("x"));
+        var withoutNamespace = XdmMap
+            .Empty.Put(XdmItem.FromQName(new XdmQName(new XsdQName(null, "another-option"), null)), value)
+            .ToSequence();
+        var recognized = XdmMap
+            .Empty.Put(XdmItem.FromQName(new XdmQName(new XsdQName(null, "cache"), null)), value)
+            .ToSequence();
+        var vendor = XdmMap
+            .Empty.Put(XdmItem.FromQName(new XdmQName(new XsdQName("http://example.com/vendor", "tuning"), "v")), value)
+            .ToSequence();
+
+        await Assert.That(Code(XPathVersion.V40, withoutNamespace)).IsEqualTo("XPTY0004");
+        await Assert.That(Code(XPathVersion.V40, recognized)).IsNotEqualTo("XPTY0004");
+        await Assert.That(Code(XPathVersion.V40, vendor)).IsEqualTo("none");
     }
 
     [Test]
