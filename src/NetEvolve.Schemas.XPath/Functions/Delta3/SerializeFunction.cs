@@ -78,10 +78,42 @@ internal sealed class SerializeFunction : Delta3Function
                 )
             : _version40 ? SerializationParameters.Read(XdmSequence.Empty, SerializationProfile.V40)
             : SerializationParameters.Default;
+        if (_version40)
+        {
+            CheckDeclarationParameters(parameters);
+        }
+
         invocation.Result = XdmSequence.Create(
             XdmItem.FromString(SerializeItems(invocation.Arguments[0], parameters, invocation.Context.Limits))
         );
         return XPathEvaluationStatus.Ok;
+    }
+
+    // Serialization 3.1, 5.1.2 (SEPM0009): the xml and xhtml methods cannot omit the XML declaration (which the function does unless told otherwise)
+    // and write its standalone value, or a version other than 1.0 with a doctype-system. The canonical form ignores these parameters. Only the
+    // XPath 4.0 function checks: the parameters are shared with the XSLT host, whose default for omit-xml-declaration is the opposite.
+    private static void CheckDeclarationParameters(SerializationParameters parameters)
+    {
+        if (
+            parameters.Canonical
+            || parameters.Method is not (SerializationMethod.Xml or SerializationMethod.Xhtml)
+            || !parameters.OmitDeclaration
+        )
+        {
+            return;
+        }
+
+        if (
+            parameters.Standalone.HasValue
+            || (
+                parameters.DoctypeSystem is not null
+                && parameters.Version is { } version
+                && !string.Equals(version, "1.0", StringComparison.Ordinal)
+            )
+        )
+        {
+            throw SerializeErrors.OmittedDeclarationConflict();
+        }
     }
 
     /// <summary>Serializes a sequence with the method of the parameters.</summary>

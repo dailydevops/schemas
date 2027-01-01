@@ -38,6 +38,9 @@ internal static class SerializeErrors
     /// <summary>The input of the csv method is not a CSV structure or a field cannot be cast to a string.</summary>
     internal static readonly XPathErrorCode SERE0025 = new("SERE0025");
 
+    /// <summary>The XML declaration is omitted while the parameters ask for its <c>standalone</c> value, or for a version other than 1.0 with a <c>doctype-system</c>.</summary>
+    internal static readonly XPathErrorCode SEPM0009 = new("SEPM0009");
+
     /// <summary>Prefixes cannot be undeclared in version 1.0.</summary>
     internal static readonly XPathErrorCode SEPM0010 = new("SEPM0010");
 
@@ -121,6 +124,14 @@ internal static class SerializeErrors
     /// <summary>Builds the exception for <see cref="SEPM0016"/>.</summary>
     /// <returns>The exception to throw.</returns>
     internal static XPathException InvalidParameter() => Create(SEPM0016, "A serialization parameter is invalid.");
+
+    /// <summary>Builds the exception for <see cref="SEPM0009"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException OmittedDeclarationConflict() =>
+        Create(
+            SEPM0009,
+            "The XML declaration is omitted, but the standalone parameter, or a version other than 1.0 with a doctype-system, needs it."
+        );
 
     /// <summary>Builds the exception for <see cref="SEPM0010"/>.</summary>
     /// <returns>The exception to throw.</returns>
