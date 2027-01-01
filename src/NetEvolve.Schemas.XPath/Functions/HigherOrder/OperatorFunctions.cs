@@ -3,7 +3,9 @@ namespace NetEvolve.Schemas.XPath.Functions.HigherOrder;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -60,29 +62,56 @@ internal static class OperatorFunctions
 
     private static readonly ConcurrentDictionary<string, CompiledExpression> Compiled = new(StringComparer.Ordinal);
 
+    // The functions of the operators under a default collation other than the codepoint collation, by collation instance: the entries go with the
+    // collation, so a host that registers its own collation under a URI never meets the function of another host.
+    private static readonly ConditionalWeakTable<
+        XPathCollation,
+        ConcurrentDictionary<string, CompiledExpression>
+    > CompiledByCollation = new();
+
     /// <summary>Gets the function item of an operator.</summary>
     /// <param name="operatorName">The operator, as the draft spells it.</param>
     /// <param name="context">The evaluation context that creates the item.</param>
+    /// <param name="defaultCollation">The default collation of the static context of the call; the operators compare strings with it.</param>
     /// <returns>The function item, as a sequence of one item.</returns>
     /// <exception cref="XPathException">The operator is not supported (XPTY0004).</exception>
-    public static XdmSequence Get(string operatorName, XPathEvaluationContext context)
+    public static XdmSequence Get(string operatorName, XPathEvaluationContext context, XPathCollation defaultCollation)
     {
         if (!Operators.Contains(operatorName))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        var compiled = Compiled.GetOrAdd(operatorName, Compile);
+        var cache = ReferenceEquals(defaultCollation, CodepointCollation.Instance)
+            ? Compiled
+            : CompiledByCollation.GetValue(defaultCollation, static _ => new ConcurrentDictionary<
+                string,
+                CompiledExpression
+            >(StringComparer.Ordinal));
+        if (!cache.TryGetValue(operatorName, out var compiled))
+        {
+            compiled = cache.GetOrAdd(
+                operatorName,
+                Compile(operatorName, ReferenceEquals(cache, Compiled) ? null : defaultCollation)
+            );
+        }
+
         return compiled.Evaluate(context);
     }
 
-    private static CompiledExpression Compile(string operatorName)
+    private static CompiledExpression Compile(string operatorName, XPathCollation? defaultCollation)
     {
         var text =
             operatorName == ","
                 ? "function($x as item()*, $y as item()*) as item()* { $x, $y }"
                 : $"function($x as item()*, $y as item()*) as item()* {{ $x {operatorName} $y }}";
-        var statics = XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V40).Build();
+        var builder = XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V40);
+        if (defaultCollation is not null)
+        {
+            _ = builder.WithCollation(defaultCollation).WithDefaultCollation(defaultCollation.Uri);
+        }
+
+        var statics = builder.Build();
         if (
             !XPathParser.TryParse(text.AsSpan(), XPathVersion.V40, out var syntax, out var diagnostic)
             || !ExpressionCompiler.TryCompile(
