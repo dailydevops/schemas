@@ -279,7 +279,7 @@ internal static class FileGuard
         return builder.ToString();
     }
 
-    private static string Decode(string segment)
+    internal static string Decode(string segment)
     {
         if (!Has(segment, '%'))
         {

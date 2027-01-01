@@ -7,8 +7,11 @@ using System.Text;
 // The signature of every body is the one of FileImplementation, so a function that needs no context, policy, or arguments still takes them.
 #pragma warning disable IDE0060
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.DateTime;
+using NetEvolve.Schemas.XPath.Functions.Strings;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -87,7 +90,39 @@ internal static class FilePaths
         }
 
         var cut = IsWindows ? path.LastIndexOfAny(['/', '\\']) : path.AsSpan().LastIndexOf('/');
-        return String(path.Substring(cut + 1));
+        var name = path.Substring(cut + 1);
+
+        // The name of a file URI is its last segment with the escapes resolved. Text only: nothing is looked up, and an escape that is not valid stays as written.
+        return String(path.StartsWith("file:", StringComparison.OrdinalIgnoreCase) ? Unescape(name) : name);
+    }
+
+    // An escape that FileGuard.Decode refuses (bad hex, invalid UTF-8, a control character) leaves the name as written, and so does one that would put a separator or a character that XML does not allow into the name.
+    private static string Unescape(string segment)
+    {
+        if (segment.AsSpan().IndexOf('%') < 0)
+        {
+            return segment;
+        }
+
+        try
+        {
+            var decoded = FileGuard.Decode(segment);
+            var characters = decoded.AsSpan();
+            var index = 0;
+            while (index < characters.Length)
+            {
+                if (!XmlCharClass.IsChar(CodePoints.Next(characters, ref index)))
+                {
+                    return segment;
+                }
+            }
+
+            return decoded.AsSpan().IndexOfAny('/', '\\') >= 0 ? segment : decoded;
+        }
+        catch (XPathException)
+        {
+            return segment;
+        }
     }
 
     // file:is-absolute($path): the text only; nothing is resolved or looked up.

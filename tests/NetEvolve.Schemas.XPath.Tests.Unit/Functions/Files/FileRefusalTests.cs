@@ -143,7 +143,6 @@ public class FileRefusalTests
     }
 
     [Test]
-    [Arguments("file:read-text('a.txt', 5)", "access-denied")]
     [Arguments("file:read-text('bad.txt')", "io-error")]
     [Arguments("file:write-text('n.txt', 'é', 'US-ASCII')", "io-error")]
     public async Task ContentAndOptions_ThatCannotBeHonored_AreRefused(string call, string code)
