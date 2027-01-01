@@ -141,6 +141,8 @@ internal static class XsdSchemaAssembly
                 // A schema that no resolver took part in does not depend on one, so it is the same for every caller of this validator.
                 if (key is not null && assemblyResolver.Requests == 0)
                 {
+                    // The kept schema outlives this query, so it must not hold on to the resolver of the query.
+                    assemblyResolver.DropQueryResolver();
                     target = cache!.Keep(key, target);
                 }
             }
@@ -284,10 +286,14 @@ internal static class XsdSchemaAssembly
     private sealed class AssemblyResolver(IResourceResolver original, IResourceResolver? gated, HashSet<string> origin)
         : IResourceResolver
     {
+        private IResourceResolver? _gated = gated;
         private int _requests;
 
         /// <summary>Gets the number of requests the assembly made, whatever the answer was.</summary>
         public int Requests => Volatile.Read(ref _requests);
+
+        /// <summary>Forgets the resolver of the query; every later request that needs it is denied.</summary>
+        public void DropQueryResolver() => _gated = null;
 
         public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken)
         {
@@ -308,9 +314,9 @@ internal static class XsdSchemaAssembly
                 return found;
             }
 
-            return gated is null
-                ? ResourceResult.Denied("The query has no resource resolver for schema documents.")
-                : gated.Resolve(in request, cancellationToken);
+            return _gated is { } query
+                ? query.Resolve(in request, cancellationToken)
+                : ResourceResult.Denied("The query has no resource resolver for schema documents.");
         }
     }
 }
