@@ -266,6 +266,49 @@ public class Qt4Xq40RunnerPolicyTests
             .IsEqualTo(CaseOutcome.Pass);
 
     [Test]
+    public async Task Evaluate_FileTestSet_GrantsTheExtendedFunctionsInsideTheCopy() =>
+        await Assert
+            .That(
+                Run(
+                    FileCase(
+                        "file:write('w.xml', <a>1</a>), file:delete('w.xml', true()), file:write('w.xml', <a>2</a>), file:read-text('w.xml')",
+                        "<assert-string-value><![CDATA[<a>2</a>]]></assert-string-value>"
+                    ),
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_FileTestSet_DeniesTheExtendedFunctionsOutsideTheCopy() =>
+        await Assert
+            .That(
+                Run(
+                    FileCase(
+                        "file:write('../outside.xml', <a/>)",
+                        $"<error code=\"Q{{{FileNamespace}}}access-denied\"/>"
+                    ),
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_OtherTestSet_KeepsTheExtendedFunctionsDenied() =>
+        await Assert
+            .That(
+                Run(
+                    FileCase(
+                        "file:write('w.xml', <a/>)",
+                        $"<error code=\"Q{{{FileNamespace}}}access-denied\"/>",
+                        "fn-other"
+                    ),
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
     public async Task Evaluate_FileTestSet_DeniesAPathOutsideTheCopy() =>
         await Assert
             .That(
