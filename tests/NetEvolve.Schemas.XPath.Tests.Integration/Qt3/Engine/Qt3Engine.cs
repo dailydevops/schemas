@@ -63,6 +63,7 @@ internal sealed class Qt3Engine : IQt3Engine
     // static base URI of their environment, because some of them expect it to be absent. A case that declares the base as #UNDEFINED keeps that.
     private static readonly HashSet<string> ResourceTestSets = new(StringComparer.Ordinal)
     {
+        "fn-char",
         "fn-csv-doc",
         "fn-highest",
         "fn-html-doc",
