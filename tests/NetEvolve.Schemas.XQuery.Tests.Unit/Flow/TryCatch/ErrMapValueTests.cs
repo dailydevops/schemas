@@ -42,7 +42,9 @@ public class ErrMapValueTests
         await Assert
             .That(
                 Run(
-                    "import module namespace m = 'urn:example:m' at 'lib/m.xq'; try { m:ok() } catch * { " + Count + " }",
+                    "import module namespace m = 'urn:example:m' at 'lib/m.xq'; try { m:ok() } catch * { "
+                        + Count
+                        + " }",
                     resolver
                 )
             )

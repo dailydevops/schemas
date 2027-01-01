@@ -190,7 +190,12 @@ internal sealed class TypedCastPlan
 
                 var id = CastTargetResolver.Resolve(single, declared, table, out var user);
                 arms.Add(
-                    new AtomicArm(id, user, table, CastingLowerings.NamespacesFor(operand, useSite ?? declared, table, id, user))
+                    new AtomicArm(
+                        id,
+                        user,
+                        table,
+                        CastingLowerings.NamespacesFor(operand, useSite ?? declared, table, id, user)
+                    )
                 );
                 break;
             case AnyMapTest
