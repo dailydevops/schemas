@@ -127,6 +127,20 @@ public class Qt4ResourceServingTests
     }
 
     [Test]
+    public async Task Evaluate_V40CharTestSet_ServesAJsonResourceOfASubdirectoryOfTheTestSet()
+    {
+        var result = Evaluate("fn-char", "json-doc('char/entities.json')?a = 1", XPathVersion.V40, prepare: directory =>
+        {
+            _ = Directory.CreateDirectory(Path.Combine(directory, "char"));
+            File.WriteAllText(Path.Combine(directory, "char", "entities.json"), "{\"a\":1}");
+        });
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(result.Items).HasSingleItem();
+        await Assert.That(result.Items[0] is true).IsTrue();
+    }
+
+    [Test]
     public async Task Evaluate_V40JsonDocTestSetWithUndefinedStaticBaseUri_RaisesFOUT1170()
     {
         var result = Evaluate("fn-json-doc", "json-doc('data.json')", XPathVersion.V40, Undefined, directory =>
