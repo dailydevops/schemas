@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Compilation.StaticTyping;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -38,7 +39,7 @@ internal sealed partial class StaticTypeInferrer
         }
 
         var (locations, types) = InferArguments(node.Arguments, null);
-        return InferCall(node.Name, locations, types);
+        return InferCall(node.Name, locations, types, node.Arguments, null);
     }
 
     /// <inheritdoc />
@@ -52,7 +53,7 @@ internal sealed partial class StaticTypeInferrer
         var (locations, types) = InferArguments(node.Arguments, node.Operand);
         if (node.Target is QualifiedName name)
         {
-            return InferCall(name, locations, types);
+            return InferCall(name, locations, types, node.Arguments, node.Operand);
         }
 
         return node.Target is Expression function
@@ -186,7 +187,13 @@ internal sealed partial class StaticTypeInferrer
         return (locations, types);
     }
 
-    private StaticType InferCall(QualifiedName name, SourceSpan[] locations, StaticType?[] types)
+    private StaticType InferCall(
+        QualifiedName name,
+        SourceSpan[] locations,
+        StaticType?[] types,
+        IReadOnlyList<Expression> arguments,
+        Expression? operand
+    )
     {
         if (_environment.ResolveFunction(name, types.Length) is not { } function)
         {
@@ -202,7 +209,7 @@ internal sealed partial class StaticTypeInferrer
             {
                 (open ??= []).Add(expected);
             }
-            else if (!CanConvert(argument, expected))
+            else if (!CanConvert(argument, expected) || !BranchesConvert(ArgumentAt(arguments, operand, i), expected))
             {
                 throw TypeError(locations[i]);
             }
@@ -213,6 +220,42 @@ internal sealed partial class StaticTypeInferrer
             ? result
             : StaticType.Of(StaticItemType.Function(open, result), StaticOccurrence.ExactlyOne);
     }
+
+    // The expression of the argument at a position of the call; the operand of an arrow is the first argument.
+    private static Expression? ArgumentAt(IReadOnlyList<Expression> arguments, Expression? operand, int index)
+    {
+        if (operand is not null)
+        {
+            return index == 0 ? operand : arguments[index - 1];
+        }
+
+        return arguments[index];
+    }
+
+    // XPath 4.0: the branches of a conditional argument are checked one by one, because the union of their types hides a branch that cannot
+    // convert (`if (...) then . else 1` is item(), which passes). A branch of any other expression is covered by the check of the whole type.
+    private bool BranchesConvert(Expression? argument, StaticType expected)
+    {
+        if (_environment.Context.Version != XPathVersion.V40)
+        {
+            return true;
+        }
+
+        while (argument is ParenthesizedExpression parenthesized)
+        {
+            argument = parenthesized.Inner;
+        }
+
+        if (argument is not IfExpression conditional)
+        {
+            return true;
+        }
+
+        return BranchConverts(conditional.Then, expected) && BranchConverts(conditional.Else, expected);
+    }
+
+    private bool BranchConverts(Expression branch, StaticType expected) =>
+        CanConvert(Infer(branch), expected) && BranchesConvert(branch, expected);
 
     private static StaticType InferDynamicCall(
         SourceSpan whole,

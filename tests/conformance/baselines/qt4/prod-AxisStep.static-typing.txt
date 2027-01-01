@@ -1,6 +1,0 @@
-prod-AxisStep.static-typing/ST-Axes001
-prod-AxisStep.static-typing/ST-Axes011
-prod-AxisStep.static-typing/ST-Axes012
-prod-AxisStep.static-typing/ST-Axes013
-prod-AxisStep.static-typing/ST-Axes014
-prod-AxisStep.static-typing/ST-Axes015

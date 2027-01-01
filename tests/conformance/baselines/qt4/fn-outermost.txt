@@ -1,2 +1,0 @@
-fn-outermost/fn-outermost-008
-fn-outermost/fn-outermost-010

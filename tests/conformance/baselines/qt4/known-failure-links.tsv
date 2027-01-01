@@ -177,15 +177,11 @@ fn-fold-left/fold-left-022	#3536	The case exceeds an engine limit that is intent
 fn-fold-left/fold-left-023	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-023	#3536	The case exceeds an engine limit that is intentional.
-fn-for-each-pair/fn-for-each-pair-032	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-format-integer/format-integer-077	#2584	Collation and CLDR data beyond the supported parameters are not available.
 fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-annotations/fn-function-annotations-011	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-function-annotations/fn-function-annotations-012	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-function-arity/fn-function-arity-012	#3671	Infer static type errors for conditional arguments and axis steps.
-fn-function-lookup/fn-function-lookup-713	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-function-lookup/fn-function-lookup-766b	#3511	Cases that expect an absent optional feature stay baselined as a documented deviation.
 fn-graphemes/graphemes-1045	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 18.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
 fn-graphemes/graphemes-1046	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 18.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
@@ -193,9 +189,6 @@ fn-graphemes/graphemes-1177	#3511	Documented deviation: the case is written for 
 fn-graphemes/graphemes-1187	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 18.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
 fn-graphemes/graphemes-1188	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 18.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
 fn-has-children/fn-has-children-012	#3671	Infer static type errors for conditional arguments and axis steps.
-fn-has-children/fn-has-children-013	#3671	Infer static type errors for conditional arguments and axis steps.
-fn-innermost/fn-innermost-008	#3671	Infer static type errors for conditional arguments and axis steps.
-fn-innermost/fn-innermost-010	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-json-to-xml/json-to-xml-017	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
@@ -211,8 +204,6 @@ fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3511	Documented deviation: 
 fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	#3511	Documented deviation: the case expects FOCH0003 because FULLY-NORMALIZED is marked unsupported; the library supports that normalization form.
 fn-normalize-unicode/fn-normalize-unicode-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-unicode/fn-normalize-unicode2args-5a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-outermost/fn-outermost-008	#3671	Infer static type errors for conditional arguments and axis steps.
-fn-outermost/fn-outermost-010	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-remove/K-SeqRemoveFunc-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -343,11 +334,8 @@ fn-trace/trace-40-001	#3350	The declared signature, argument types, or arity of 
 fn-transform/fn-transform-901	#3511	Documented deviation: the case expects FOXT0004 or XPST0017 because fn-transform-XSLT is marked unsupported; the library supports XSLT in fn:transform.
 fn-transform/fn-transform-902	#3511	Documented deviation: the case expects FOXT0004 or XPST0017 because fn-transform-XSLT and fn-transform-XSLT30 are marked unsupported; the library supports them.
 fn-transform/fn-transform-err-14	#3511	Documented deviation: the case expects FOXT0002 because fn-transform-XSLT30 is marked unsupported; the library supports XSLT 3.0 in fn:transform.
-fn-unparsed-text-available/fn-unparsed-text-available-009	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-unparsed-text-available/fn-unparsed-text-available-011	#3671	Infer static type errors for conditional arguments and axis steps.
-fn-unparsed-text-lines/fn-unparsed-text-lines-009	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-unparsed-text-lines/fn-unparsed-text-lines-011	#3671	Infer static type errors for conditional arguments and axis steps.
-fn-unparsed-text/fn-unparsed-text-009	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-unparsed-text/fn-unparsed-text-011	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -380,12 +368,6 @@ op-to/RangeExpr-410g	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410i	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410j	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410k	#3536	The case exceeds an engine limit that is intentional.
-prod-AxisStep.static-typing/ST-Axes001	#3671	Infer static type errors for conditional arguments and axis steps.
-prod-AxisStep.static-typing/ST-Axes011	#3671	Infer static type errors for conditional arguments and axis steps.
-prod-AxisStep.static-typing/ST-Axes012	#3671	Infer static type errors for conditional arguments and axis steps.
-prod-AxisStep.static-typing/ST-Axes013	#3671	Infer static type errors for conditional arguments and axis steps.
-prod-AxisStep.static-typing/ST-Axes014	#3671	Infer static type errors for conditional arguments and axis steps.
-prod-AxisStep.static-typing/ST-Axes015	#3671	Infer static type errors for conditional arguments and axis steps.
 prod-CastExpr.derived/cbcl-cast-date-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastExpr.derived/cbcl-cast-date-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastExpr.derived/cbcl-cast-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.

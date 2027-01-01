@@ -38,6 +38,12 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     private readonly XPathLimits _limits;
     private readonly Dictionary<SyntaxNode, StaticType> _types = [];
     private StaticType _context = ContextItem;
+
+    // The step of a path that is inferred next and what the path tells of its source: the name that the preceding name test selected, and
+    // whether the source is the root that a leading slash selects. Only that step reads it.
+    private AxisStep? _pathStep;
+    private string? _pathPreviousName;
+    private bool _pathFromRoot;
     private int _depth;
 
     /// <summary>Initializes a new instance of the <see cref="StaticTypeInferrer"/> class.</summary>
@@ -362,6 +368,8 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
                 : StaticType.Of(StaticItemType.Document(), StaticOccurrence.ExactlyOne);
         }
 
+        var fromRoot = node.Root == PathRoot.Root && MayBeJNode(StepSource(outer));
+        var previousName = default(string);
         foreach (var step in node.Steps)
         {
             if (current is null)
@@ -384,7 +392,8 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
                 _context = Nodes(source).Prime();
             }
 
-            var type = Infer(step);
+            var type = InferPathStep(step, previousName, fromRoot && ReferenceEquals(step, node.Steps[0]));
+            previousName = SelectedName(step);
             current = current is null
                 ? type
                 : type.Quantify(StaticOccurrences.Product(current.Quantifier, type.Quantifier));
@@ -394,6 +403,32 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         _context = outer;
         return current;
     }
+
+    private StaticType InferPathStep(Expression step, string? previousName, bool fromRoot)
+    {
+        var (outerStep, outerName, outerRoot) = (_pathStep, _pathPreviousName, _pathFromRoot);
+        (_pathStep, _pathPreviousName, _pathFromRoot) = (step as AxisStep, previousName, fromRoot);
+        try
+        {
+            return Infer(step);
+        }
+        finally
+        {
+            (_pathStep, _pathPreviousName, _pathFromRoot) = (outerStep, outerName, outerRoot);
+        }
+    }
+
+    // The local name that every node selected by a step has: a name test on an axis that keeps the tested name (an element, an attribute, or a
+    // JNode with that selector); a wildcard, a kind test, and the parent and ancestor axes give none.
+    private static string? SelectedName(Expression step) =>
+        step
+            is AxisStep
+            {
+                Axis: Axis.Child or Axis.Descendant or Axis.DescendantOrSelf or Axis.Attribute or Axis.Self,
+                Test: NameTest { Kind: NameTestKind.QualifiedName } name,
+            }
+            ? name.LocalName
+            : null;
 
     /// <inheritdoc />
     public override StaticType? VisitAxisStep(AxisStep node)
@@ -409,7 +444,23 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         }
 
         var item = _environment.NodeTestItem(node.Axis, node.Test);
-        if (!CanReach(node.Axis, Nodes(context), item))
+        var source = Nodes(context);
+        var fromRoot = ReferenceEquals(node, _pathStep) && _pathFromRoot;
+        if (fromRoot)
+        {
+            // XPath 4.0: the root is a document node or the root JNode of a tree; neither has an attribute, a parent, or an element to be.
+            source = StaticType.Of(StaticItemType.Document(), StaticOccurrence.ExactlyOne);
+        }
+
+        if (
+            !CanReach(node.Axis, source, item)
+            || (
+                node is { Axis: Axis.Self, Test: NameTest { Kind: NameTestKind.QualifiedName } selected }
+                && ReferenceEquals(node, _pathStep)
+                && _pathPreviousName is { } previous
+                && !string.Equals(previous, selected.LocalName, StringComparison.Ordinal)
+            )
+        )
         {
             // XPST0005: the node test intersected with the context type and with what the axis reaches leaves nothing.
             throw Error(XPathErrorCodes.XPST0005, node);

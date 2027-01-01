@@ -35,6 +35,19 @@ internal sealed partial class SequenceTypeInfo
                 .Union(StaticType.Of(StaticItemType.Atomic(XdmTypeId.XsDouble), occurrence));
         }
 
+        if (_kind == ItemKind.Choice && _alternatives is { Length: > 0 })
+        {
+            // A choice item type (XPath 4.0) is the union of its alternatives.
+            StaticType? choice = null;
+            foreach (var alternative in _alternatives)
+            {
+                var one = alternative.ToStaticType();
+                choice = choice is null ? one : choice.Union(one);
+            }
+
+            return choice!.Quantify(occurrence);
+        }
+
         return StaticType.Of(ToStaticItem(), occurrence);
     }
 
