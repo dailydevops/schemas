@@ -4,7 +4,7 @@ using NetEvolve.Schemas.XPath.Context;
 
 /// <summary>
 /// The private directories behind the <c>expath-file</c> cases: one fresh temporary directory per test run, with a directory of its own for
-/// every case that holds a copy of the sandpit of the test set. That copy is the only read root, the only write root and the base directory of
+/// every case that holds a copy of the sandpit of the test set. The directory of the case is the only read root and the only write root, and the copy inside it is the base directory of
 /// the case, with the extended functions (copy, move, temporary files, tree walks) enabled inside it, so neither the suite nor any other directory is ever written. The run directory is deleted at process exit.
 /// </summary>
 internal static class Qt4FileSandbox
@@ -19,15 +19,15 @@ internal static class Qt4FileSandbox
     /// <returns>The policy.</returns>
     public static XPathFileAccess Create(string sandpit)
     {
-        var directory = Directory
-            .CreateDirectory(Path.Combine(RunDirectory.Value, Guid.NewGuid().ToString("N"), "sandpit"))
-            .FullName;
+        var root = Directory.CreateDirectory(Path.Combine(RunDirectory.Value, Guid.NewGuid().ToString("N"))).FullName;
+        var directory = Directory.CreateDirectory(Path.Combine(root, "sandpit")).FullName;
         if (Directory.Exists(sandpit))
         {
             Copy(new DirectoryInfo(sandpit), directory);
         }
 
-        return new XPathFileAccess([directory], [directory], directory).WithExtendedFunctions();
+        // The roots are the directory of the case, which holds nothing but the copy, so the base directory is no root itself.
+        return new XPathFileAccess([root], [root], directory).WithExtendedFunctions();
     }
 
     // Plain files and directories only: a link of the suite is not followed.
