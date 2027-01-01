@@ -1,2 +1,1 @@
 prod-GroupByClause/group-025
-prod-GroupByClause/group-026

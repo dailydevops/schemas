@@ -1,4 +1,3 @@
-fn-compare/F6-summary-of-atomic-comparison-methods
 fn-compare/compare-017
 fn-compare/compare-018
 fn-compare/compare-019

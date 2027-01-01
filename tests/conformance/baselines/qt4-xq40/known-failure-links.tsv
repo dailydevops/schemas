@@ -1,8 +1,8 @@
 app-CatalogCheck/Catalog014	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-CatalogCheck/Catalog016	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-Demos/mandelbrot-anonymous	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-app-Demos/mandelbrot-compose	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-app-Demos/mandelbrot-recursive	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
+app-Demos/mandelbrot-anonymous	#3536	The case exceeds an engine limit that is intentional.
+app-Demos/mandelbrot-compose	#3536	The case exceeds an engine limit that is intentional.
+app-Demos/mandelbrot-recursive	#3536	The case exceeds an engine limit that is intentional.
 app-Demos/raytracer	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-Walmsley/d1e78807j	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-spec-examples/fo-test-fn-collation-available-001	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -34,7 +34,6 @@ app-spec-examples/fo-test-fn-substring-before-006	#2584	Collation URIs with the 
 app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-array-for-each-pair/array-for-each-pair-420	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 file-list-roots/EXPath-file-listRoots-002	#3549	Implement the EXPath file module functions that are registered but always denied.
 fn-collation-available/collation-available-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -60,7 +59,6 @@ fn-collation/fn-collation-UCA-022a	#2584	Collation URIs with the lang parameter 
 fn-collation/fn-collation-UCA-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-collation/fn-collation-UCA-reorder-codes-002	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-collation/fn-collation-UCA-reorder-codes-003	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-compare/F6-summary-of-atomic-comparison-methods	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-compare/compare-017	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-compare/compare-018	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-compare/compare-019	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -119,15 +117,15 @@ fn-contains/fn-contains-37	#2584	Collation URIs with the lang parameter are not 
 fn-contains/fn-contains-38	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-contains/fn-contains-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-contains/fn-contains-47	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-deep-equal/deep-equal-40-function-items-025	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-060	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-078	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-111	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-119	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-120	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-122	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-normalize-unicode-006	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
+fn-contains/fn-contains-47	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-deep-equal/deep-equal-40-function-items-025	#3645	Documented deviation: the case expects function items to be equal when the captured values or the focus items that they read are distinct nodes that are only deep-equal; the library compares them as identical values.
+fn-deep-equal/deep-equal-40-function-items-060	#3703	Partial applications of a user-defined function are not compared as equal by fn:deep-equal.
+fn-deep-equal/deep-equal-40-function-items-078	#3645	Documented deviation: the case expects function items to be equal when the captured values or the focus items that they read are distinct nodes that are only deep-equal; the library compares them as identical values.
+fn-deep-equal/deep-equal-40-function-items-111	#3645	Documented deviation: the case expects function items to be equal when the captured values or the focus items that they read are distinct nodes that are only deep-equal; the library compares them as identical values.
+fn-deep-equal/deep-equal-40-function-items-119	#3645	Documented deviation: the case expects function items to be equal when captured values (1 and 1.0) are only deep-equal; the draft compares captured values as identical values.
+fn-deep-equal/deep-equal-40-function-items-120	#3645	Documented deviation: the case expects function items to be equal when captured values (a and xs:untypedAtomic a) are only deep-equal; the draft compares captured values as identical values.
+fn-deep-equal/deep-equal-40-function-items-122	#3645	Documented deviation: the case expects function items to be equal when captured sequences ((1, 2) and (1.0, 2.0)) are only deep-equal; the draft compares captured values as identical values.
+fn-deep-equal/deep-equal-40-normalize-unicode-006	#3645	Documented deviation: the case expects FOJS0002 or XPTY0004 for the invalid normalization form KFC; the draft defines FOJS0005 for an invalid option value, which the library raises.
 fn-distinct-values/distinct-values-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -138,8 +136,8 @@ fn-ends-with/fn-ends-with-17	#2584	Collation URIs with the lang parameter are no
 fn-ends-with/fn-ends-with-18	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-19	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-20	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-ends-with/fn-ends-with-20-dyn	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-ends-with/fn-ends-with-20-dyn2	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
+fn-ends-with/fn-ends-with-20-dyn	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-20-dyn2	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-21	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-22	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-23	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -222,7 +220,7 @@ fn-load-xquery-module/fn-load-xquery-module-934	#3575	The QT4 XQuery 4.0 run doe
 fn-load-xquery-module/fn-load-xquery-module-935	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-941	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-942	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-matches/fn-matches-50a	#3534	Sub-tests of the regular expression case fail.
+fn-matches/fn-matches-50a	#3511	Documented deviation: the case carries the dependency xsd-version 1.0 (four sub-tests assume the XSD 1.0 rules on hyphens); the library reports 1.1.
 fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-40	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-41	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -231,7 +229,6 @@ fn-normalize-space/fn-normalize-space-43	#3350	The declared signature, argument 
 fn-normalize-space/fn-normalize-space-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-unicode/fn-normalize-unicode-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-unicode/fn-normalize-unicode2args-5a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-op/fn-op-vc-006	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-random-number-generator/fn-random-number-generator-21	#3536	The case exceeds an engine limit by design of the case.
 fn-random-number-generator/fn-random-number-generator-22	#3536	The case exceeds an engine limit by design of the case.
 fn-remove/K-SeqRemoveFunc-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -241,11 +238,6 @@ fn-remove/remove-403	#3350	The declared signature, argument types, or arity of a
 fn-remove/remove-404	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-406	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-round-half-to-even/fn-round-half-to-even-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-serialize/serialize-xml-143	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-144	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-145	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-146	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serialization parameters as required.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with/fn-starts-with-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -357,8 +349,8 @@ fn-system-properties/fn-system-properties-supports-file-library	#3574	The QT4 XQ
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-trace/trace-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-transform/fn-transform-48a	#3512	Apply the option rules and error codes of fn:transform.
-fn-transform/fn-transform-94	#3512	Apply the option rules and error codes of fn:transform.
+fn-transform/fn-transform-48a	#3709	The library ignores an unrecognized option of fn:transform; the case expects XPTY0004 under XPath 4.0.
+fn-transform/fn-transform-94	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -370,10 +362,7 @@ misc-HtmlTestSuite/html-test-1096	#3573	The QT4 XQuery 4.0 run does not serve th
 misc-JsonTestSuite/i_structure_500_nested_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_100000_opening_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_open_array_object	#3536	The case exceeds an engine limit by design of the case.
-misc-Namespaces/namespaces-022	#3495	Support the ##any default element namespace.
-misc-Namespaces/namespaces-023	#3495	Support the ##any default element namespace.
-misc-Namespaces/namespaces-111	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-misc-Namespaces/namespaces-165	#3495	Support the ##any default element namespace.
+misc-Namespaces/namespaces-111	#3704	A computed namespace constructor for the default namespace on an element in a namespace raises XQDY0102; the case expects a value.
 misc-Subtyping/subtyping-026	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-027	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-029	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
@@ -411,24 +400,15 @@ misc-UCACollation/UCA-collation-022a	#2584	Collation URIs with the lang paramete
 misc-UCACollation/UCA-collation-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CompElemConstructor/Constr-compelem-compname-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompNamespaceConstructor/nscons-043a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-DefaultNamespaceDecl/default-namespace-40-15	#3495	Support the ##any default element namespace.
-prod-DefaultNamespaceDecl/default-namespace-40-16	#3495	Support the ##any default element namespace.
-prod-DefaultNamespaceDecl/default-namespace-40-17	#3495	Support the ##any default element namespace.
-prod-DefaultNamespaceDecl/default-namespace-40-18	#3495	Support the ##any default element namespace.
-prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default element namespace.
+prod-CompElemConstructor/Constr-compelem-compname-30	#3705	The case expects XPST0003 for a computed element constructor named with the reserved name trace; the constructor is accepted.
 prod-FunctionCall/FunctionCall-421	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-432	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-434	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionDecl/function-decl-40-028	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-FunctionDecl/function-decl-40-037	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-GroupByClause/group-025	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-prod-GroupByClause/group-026	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
+prod-GroupByClause/group-025	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 prod-Lookup/Lookup-413	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
-prod-OrderByClause/orderBy69	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
+prod-OrderByClause/orderBy69	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
