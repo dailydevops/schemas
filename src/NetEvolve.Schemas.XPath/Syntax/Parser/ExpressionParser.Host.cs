@@ -18,6 +18,9 @@ internal ref partial struct ExpressionParser
     /// <summary>Gets the language version of the grammar.</summary>
     public readonly XPathVersion Version => _version;
 
+    /// <summary>Gets the extension of the host language that this parse runs with, <see langword="null"/> for none; a handler reads the per-parse settings of its host from it.</summary>
+    public readonly IExpressionParserExtension? HostExtension => _extension;
+
     /// <summary>Gets the span from an offset to the end of the last consumed token.</summary>
     /// <param name="start">The start offset.</param>
     /// <returns>The span.</returns>

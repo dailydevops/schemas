@@ -77,13 +77,31 @@ public sealed class XQueryEvaluationContext : IDisposable
     /// <summary>Gets or sets the typed document that supplies the type annotations and typed values of the nodes of a source the host has validated against a schema; <see langword="null"/>, the default, processes every node as untyped.</summary>
     /// <remarks>
     /// The engine only reads the annotations. It loads no schema and validates nothing itself, so a query reads a typed source only when the host hands one in.
-    /// <c>validate</c> stays rejected, and <c>import schema</c> is rejected unless the static context has a schema resolver. With <c>declare construction preserve</c>, copying a node whose typed value is namespace-sensitive
+    /// <c>validate</c> is rejected, and <c>import schema</c> is rejected, unless the static context has a schema resolver (see <see cref="SchemaValidator"/>). With <c>declare construction preserve</c>, copying a node whose typed value is namespace-sensitive
     /// (<c>xs:QName</c> or <c>xs:NOTATION</c>) without its namespace bindings is the error XQTY0086. The value stays through <see cref="Reset"/>.
     /// </remarks>
     public IXPathTypedDocument? TypedDocument
     {
         get => Inner.TypedDocument;
         set => Inner.TypedDocument = value;
+    }
+
+    /// <summary>Gets or sets the validator that serves the <c>validate</c> expression, and through which the queries of the run read the types of the documents it validates; <see langword="null"/>, the default, has none.</summary>
+    /// <remarks>
+    /// <para>
+    /// A <c>validate</c> expression is parsed only when the static context has a schema resolver (<see cref="XQueryStaticContext.Builder.WithSchemaResolver"/>), and it is evaluated only when this
+    /// validator is one that can assemble a schema, as the one of <c>ToXPathDocumentValidator</c> in the <c>NetEvolve.Schemas.Xsd</c> package is; otherwise the expression is the error XQST0075, so a host
+    /// that sets this property alone does not enable it. The validator serves the expression only: <c>fn:doc</c> with <c>xsd-validation</c>, <c>fn:xsd-validator</c>, and <c>fn:json-to-xml</c> with
+    /// <c>validate</c> do not see it, so setting it lets a query load nothing. It validates the node the query hands it against the schema the host built it from, and reads no schema document, schema
+    /// location, or <c>xsi:schemaLocation</c> hint by itself. The schema of an <c>import schema</c> declaration is not used for the validation yet, and library modules and <c>fn:load-xquery-module</c>
+    /// do not see the expression.
+    /// </para>
+    /// <para><see cref="Reset"/> clears it, like the other host slots.</para>
+    /// </remarks>
+    public IXPathDocumentValidator? SchemaValidator
+    {
+        get => Inner.Host.ExpressionValidator;
+        set => Inner.Host.ExpressionValidator = value;
     }
 
     /// <summary>Sets the context item.</summary>
