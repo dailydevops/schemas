@@ -30,6 +30,7 @@ internal sealed class CoercionPlan
         Map,
         Record,
         Labeled,
+        Choice,
     }
 
     private readonly Shape _shape;
@@ -40,6 +41,8 @@ internal sealed class CoercionPlan
     private readonly XPathParameterType _key;
     private readonly RecordField[]? _fields;
     private readonly LabeledRecordType? _labeled;
+    private readonly CoercionPlan[]? _alternatives;
+    private readonly SequenceTypeMatcher? _itemMatcher;
 
     private CoercionPlan(
         Shape shape,
@@ -49,7 +52,9 @@ internal sealed class CoercionPlan
         CoercionPlan? member = null,
         XPathParameterType key = default,
         RecordField[]? fields = null,
-        LabeledRecordType? labeled = null
+        LabeledRecordType? labeled = null,
+        CoercionPlan[]? alternatives = null,
+        SequenceTypeMatcher? itemMatcher = null
     )
     {
         _shape = shape;
@@ -60,6 +65,8 @@ internal sealed class CoercionPlan
         _key = key;
         _fields = fields;
         _labeled = labeled;
+        _alternatives = alternatives;
+        _itemMatcher = itemMatcher;
     }
 
     /// <summary>Binds a sequence type.</summary>
@@ -95,6 +102,33 @@ internal sealed class CoercionPlan
 
         switch (item)
         {
+            case ChoiceItemType choice when HasStructuredAlternative(choice):
+                // A choice with an array, map, or record alternative converts an item by the first alternative that accepts it.
+                var alternatives = new CoercionPlan[choice.Alternatives.Count];
+                for (var i = 0; i < alternatives.Length; i++)
+                {
+                    alternatives[i] = Create(
+                        new SequenceType(
+                            choice.Alternatives[i].Location,
+                            choice.Alternatives[i],
+                            Occurrence.ExactlyOne
+                        ),
+                        context,
+                        coerceChoices
+                    );
+                }
+
+                return new(
+                    Shape.Choice,
+                    matcher,
+                    conversion,
+                    syntax.Occurrence,
+                    alternatives: alternatives,
+                    itemMatcher: SequenceTypeMatcher.Create(
+                        new SequenceType(syntax.Location, syntax.ItemType, Occurrence.ExactlyOne),
+                        context
+                    )
+                );
             case TypedArrayTest array:
                 return new(
                     Shape.Array,
@@ -129,6 +163,28 @@ internal sealed class CoercionPlan
             default:
                 return new(Shape.Plain, matcher, conversion, syntax.Occurrence);
         }
+    }
+
+    private static bool HasStructuredAlternative(ChoiceItemType choice)
+    {
+        foreach (var alternative in choice.Alternatives)
+        {
+            var inner = alternative;
+            while (inner is ParenthesizedItemType parenthesized)
+            {
+                inner = parenthesized.Inner;
+            }
+
+            if (
+                inner is TypedArrayTest or TypedMapTest or TypedRecordTest
+                || (inner is ChoiceItemType nested && HasStructuredAlternative(nested))
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Gets a value indicating whether the required item type is an array, map, or record type, whose members and entries are converted one by one.</summary>
@@ -202,6 +258,32 @@ internal sealed class CoercionPlan
         XPathEvaluationContext? context
     )
     {
+        if (_shape == Shape.Choice)
+        {
+            var single = XdmSequence.Create(item);
+            if (_itemMatcher!.Matches(single, annotations))
+            {
+                return item;
+            }
+
+            foreach (var alternative in _alternatives!)
+            {
+                try
+                {
+                    return alternative.Coerce(single, annotations, limits, context)[0];
+                }
+                catch (XPathException exception)
+                    when (exception.Diagnostic.QName == XPathErrorCodes.XPTY0004
+                        || exception.Diagnostic.QName == XPathErrorCodes.FORG0001
+                    )
+                {
+                    // The next alternative decides.
+                }
+            }
+
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
         if (_shape == Shape.Array && XdmArray.TryGet(in item, out var array))
         {
             var members = new XdmSequence[array!.Size];

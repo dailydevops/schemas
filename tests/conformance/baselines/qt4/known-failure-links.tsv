@@ -293,5 +293,4 @@ prod-CastableExpr/cbcl-castable-date-001	#2736	Dates and dateTimes beyond the su
 prod-CastableExpr/cbcl-castable-date-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
-prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-IfExpr/reject-proposed-ternary-operator	#3702	Documented deviation: the library accepts the proposed ternary operator as a project extension; the case expects XPST0003.

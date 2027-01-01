@@ -218,6 +218,16 @@ public class ChoiceAndEnumerationCoercionTests
         string expression
     ) => await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPTY0004");
 
+    [Test]
+    [Arguments(
+        "let $x as (record(x as xs:positiveInteger, y as xs:negativeInteger) | record(y as xs:positiveInteger, x as xs:negativeInteger))* := {'x': -1, 'y': +1} return ($x?x instance of xs:negativeInteger, $x?y instance of xs:positiveInteger)",
+        "boolean:True"
+    )]
+    public async Task Evaluate_LetWithAChoiceOfRecordTypes_RelabelsTheFieldsOfTheMatchingAlternative(
+        string expression,
+        string expected
+    ) => await Assert.That(Run(expression).StartsWith(expected, StringComparison.Ordinal)).IsTrue();
+
     private static string Run(string expression) => FunctionItemFixture.Run(expression, version: XPathVersion.V40);
 
     [Test]
