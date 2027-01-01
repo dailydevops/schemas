@@ -111,6 +111,12 @@ internal static class AtomicEquality
                         context,
                         out var holds
                     ) && holds;
+            case Family.Binary:
+                // XPath 4.0 compares xs:hexBinary and xs:base64Binary values by their octets, whatever the type.
+                return left.TryGetBinary(out var leftOctets)
+                    && right.TryGetBinary(out var rightOctets)
+                    && (exactComparison || left.Kind == right.Kind)
+                    && leftOctets.Equals(rightOctets);
             case Family.Other:
                 return left.Equals(right);
             default:
@@ -180,6 +186,9 @@ internal static class AtomicEquality
 
                 _ = item.TryGetTemporal(out var moment);
                 return TemporalValues.Instant(in moment, implicitTimezoneMinutes, xsd11).GetHashCode();
+            case Family.Binary:
+                _ = item.TryGetBinary(out var octets);
+                return octets.GetHashCode();
             default:
                 return item.GetHashCode();
         }
@@ -223,6 +232,7 @@ internal static class AtomicEquality
             XdmItemKind.Boolean => Family.Boolean,
             XdmItemKind.Duration or XdmItemKind.YearMonthDuration or XdmItemKind.DayTimeDuration => Family.Duration,
             >= XdmItemKind.DateTime and <= XdmItemKind.GMonth => Family.Temporal,
+            XdmItemKind.HexBinary or XdmItemKind.Base64Binary => Family.Binary,
             XdmItemKind.None or XdmItemKind.Node or XdmItemKind.JNode => Family.None,
             _ => Family.Other,
         };
@@ -235,6 +245,7 @@ internal static class AtomicEquality
         Boolean,
         Duration,
         Temporal,
+        Binary,
         Other,
     }
 
