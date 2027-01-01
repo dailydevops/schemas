@@ -80,6 +80,45 @@ public class ErrMapPositionTests
             .That(Run(Errors + "try { error(QName('urn:x', 'x:e')) } catch * { count($err:map?module) }"))
             .IsEqualTo(("0", string.Empty));
 
+    [Test]
+    public async Task ErrMap_ReportsAnAbsoluteModuleLocationThatIsAlsoTheBaseUri()
+    {
+        const string Location = "http://example.com/lib/m.xq";
+        const string Library =
+            "module namespace m = 'urn:example:m';\ndeclare function m:ok() { 1 + <_/> };\n"
+            + "declare function m:base() { string(static-base-uri()) };";
+        var resolver = new InMemoryModuleResolver().Add("urn:example:m", Location, Library);
+        const string Query = "import module namespace m = 'urn:example:m' at 'http://example.com/lib/m.xq'; ";
+
+        await Assert
+            .That(Run(Query + "try { m:ok() } catch * { $err:map?module || '#' || $err:map?line-number }", resolver))
+            .IsEqualTo((Location + "#2", string.Empty));
+        await Assert.That(Run(Query + "m:base()", resolver)).IsEqualTo((Location, string.Empty));
+    }
+
+    // CR LF is one line end, a lone CR or LF is one too, and an offset outside the text has no position.
+    [Test]
+    [Arguments(-1, null)]
+    [Arguments(0, "1:1")]
+    [Arguments(2, "1:3")]
+    [Arguments(3, "2:1")]
+    [Arguments(5, "3:1")]
+    [Arguments(7, "4:1")]
+    [Arguments(9, "5:1")]
+    [Arguments(10, null)]
+    public async Task ErrorPositionSource_MapsAnOffsetToLineAndColumn(int offset, string? expected)
+    {
+        var position = new ErrorPositionSource(null, "a\r\nb\rc\nd\r").Locate(offset);
+
+        await Assert
+            .That(
+                position is { } found
+                    ? string.Create(CultureInfo.InvariantCulture, $"{found.Line}:{found.Column}")
+                    : null
+            )
+            .IsEqualTo(expected);
+    }
+
     private static (string Value, string Code) Run(
         string query,
         XQueryVersion version = XQueryVersion.V40,
