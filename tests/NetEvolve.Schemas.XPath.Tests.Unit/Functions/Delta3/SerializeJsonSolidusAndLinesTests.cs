@@ -148,7 +148,7 @@ public class SerializeJsonSolidusAndLinesTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var items = Many(XdmItem.FromDouble(double.NaN));
-        var parameters = V40(("method", Str("json")), ("json-lines", Bool(true)));
+        var parameters = V40(("method", Str("json")), ("json-lines", Bool(true)), ("canonical", Bool(true)));
 
         var exception = Assert.Throws<XPathException>(() => _ = Serialize(items, parameters));
 

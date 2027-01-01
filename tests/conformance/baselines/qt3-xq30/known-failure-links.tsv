@@ -4,46 +4,9 @@ app-Duplicates/duplicates-maps-2	#3453	The QT3 XQuery runner does not bind a hos
 app-Duplicates/duplicates-maps-3	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Duplicates/duplicates-maps-4	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Duplicates/duplicates-windows-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-matches/fn-matches-50	#3534	Sub-tests of the regular expression case fail.
 fn-parse-xml-fragment/parse-xml-fragment-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-xml-fragment/parse-xml-fragment-012	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-xml/parse-xml-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-serialize/serialize-xml-005	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-005b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-007	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-007b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-009	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-009b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-014	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-014b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-015	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-015b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-016	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-016b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-017	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-017b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-018	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-018b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-019	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-019b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-020	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-020b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-021	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-021b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-022	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-022b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-023	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-023b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-024	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-024b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-025	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-025b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-029	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-029b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-030	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-030b	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-031	#3455	fn:serialize does not check or apply the serialization parameters.
-fn-serialize/serialize-xml-031b	#3455	fn:serialize does not check or apply the serialization parameters.
 fn-unparsed-text/fn-unparsed-text-054a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.

@@ -1,7 +1,3 @@
-app-spec-examples/fo-test-fn-analyze-string-002	#3539	Decide how the QT4 runner compares white space in assert-xml results.
-app-spec-examples/fo-test-fn-analyze-string-003	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
-app-spec-examples/fo-test-fn-analyze-string-004	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
-app-spec-examples/fo-test-fn-analyze-string-006	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 app-spec-examples/fo-test-fn-collation-available-001	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-collation-available-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-compare-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -14,11 +10,9 @@ app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-load-xquery-module-001	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 app-spec-examples/fo-test-fn-node-type-annotation-004	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-app-spec-examples/fo-test-fn-serialize-003	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-starts-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-starts-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -68,9 +62,6 @@ fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-002	#2736	Dates and date
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-003	#2736	Dates and dateTimes beyond the supported year range are accepted.
-fn-analyze-string/analyzeString-041	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
-fn-analyze-string/analyzeString-044	#3539	Decide how the QT4 runner compares white space in assert-xml results.
-fn-analyze-string/analyzeString-045	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 fn-char/char-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-collation-available/collation-available-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation-key/collation-key-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -226,12 +217,9 @@ fn-json-to-xml/json-to-xml-025a	#3456	The escape, fallback, and duplicates optio
 fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-load-xquery-module/fn-load-xquery-module-022a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-023a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-050	#3521	Support import schema in the modules that fn:load-xquery-module loads.
 fn-load-xquery-module/fn-load-xquery-module-051	#3521	Support import schema in the modules that fn:load-xquery-module loads.
-fn-load-xquery-module/fn-load-xquery-module-070a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-empty	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-40	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-41	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -251,41 +239,6 @@ fn-remove/remove-403	#3350	The declared signature, argument types, or arity of a
 fn-remove/remove-404	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-406	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-round-half-to-even/fn-round-half-to-even-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-serialize/serialize-adaptive-004a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-adaptive-137	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-json-114	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-json-122a	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-json-330	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-json-331	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-json-332	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-json-340	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-json-341	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-json-342	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
-fn-serialize/serialize-xml-005b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-007b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-009b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-014b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-015b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-016b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-017b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-018b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-019b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-020b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-021b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-022b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-023b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-024b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-025b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-029b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-030b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-031b	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-106a	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-107-40	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-120b-40	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-126	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-131a	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-140c	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-142b	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-143	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-144	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-145	#3455	fn:serialize does not check the serialization parameters as required.

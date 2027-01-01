@@ -525,6 +525,12 @@ internal ref partial struct ExpressionParser
                 return left;
             }
 
+            // XQuery 4.0 reads "<?" as the start of a processing instruction constructor even after an operand.
+            if (_current.Kind == XPathTokenKind.Less && StartsProcessingInstruction())
+            {
+                throw Unexpected();
+            }
+
             var token = Advance();
             var right = ParseBinary(level + 1);
             left = CreateBinary(token.Kind, Span(start), left, right);
@@ -533,6 +539,14 @@ internal ref partial struct ExpressionParser
                 throw Unexpected();
             }
         }
+    }
+
+    private readonly bool StartsProcessingInstruction()
+    {
+        var next = _current.Span.Offset + 1;
+        return _extension is IReadsProcessingInstructionStart { ReadsProcessingInstructionStart: true }
+            && next < Text.Length
+            && Text[next] == '?';
     }
 
     // [16] to [19]: instance of, treat as, (XPath 4.0) coerce as, castable as, cast as; each at most once, in this order.

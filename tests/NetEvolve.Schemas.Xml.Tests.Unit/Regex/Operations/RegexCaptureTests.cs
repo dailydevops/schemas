@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xml.Tests.Unit.Regex.Operations;
+﻿namespace NetEvolve.Schemas.Xml.Tests.Unit.Regex.Operations;
 
 using System;
 using NetEvolve.Schemas.Testing.Allocations;
@@ -65,6 +65,21 @@ public class RegexCaptureTests
     [Arguments("(a?)+", "aa", "0,2|1,1;2,0|2,0")]
     public async Task Groups_FollowThePreferenceOrderOfThePattern(string pattern, string input, string expected) =>
         await Assert.That(RegexOps.Matches(pattern, input)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments(@"^((.)?a\2)+$", "babadad", "0,7|4,3|4,1")]
+    [Arguments(@"^((.)??a\2)+$", "babadad", "0,7|4,3|4,1")]
+    [Arguments(@"^((.)?a\2){3}$", "babadad", "0,7|4,3|4,1")]
+    [Arguments(@"^((.)?a\2){2,900}$", "babadad", "0,7|4,3|4,1")]
+    [Arguments(@"^((.)?a\2)+$", "babaa", "0,5|4,1|-")]
+    [Arguments(@"^((x)?a\2)+$", "xaxa", "0,4|3,1|-")]
+    [Arguments(@"^(?:(a)|b\1)+$", "aba", "0,3|0,1")]
+    [Arguments(@"^((a)?b\2){0,11000}$", "aba", "0,3|0,3|0,1")]
+    public async Task BackReference_ToASkippedOptionalGroup_MatchesTheEmptyString(
+        string pattern,
+        string input,
+        string expected
+    ) => await Assert.That(RegexOps.Matches(pattern, input)).IsEqualTo(expected);
 
     [Test]
     [Arguments("(a)\\1", "xaa", "1,2|1,1")]

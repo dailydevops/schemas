@@ -383,7 +383,7 @@ public class SerializeCanonicalTests
     [Arguments(double.NaN)]
     [Arguments(double.PositiveInfinity)]
     [Arguments(double.NegativeInfinity)]
-    public async Task Json_NotFiniteNumber_IsSERE0024(double value, CancellationToken cancellationToken)
+    public async Task Json_NotFiniteNumber_IsSERE0020(double value, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -391,7 +391,7 @@ public class SerializeCanonicalTests
 
         await Assert
             .That(ErrorOf(items, V40(("method", Str("json")), ("canonical", Bool(true)))))
-            .IsEqualTo("SERE0024");
+            .IsEqualTo("SERE0020");
     }
 
     [Test]

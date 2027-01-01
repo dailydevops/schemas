@@ -1,1 +1,0 @@
-prod-NamedRecordTypeDecl/recordTypeDecl-120

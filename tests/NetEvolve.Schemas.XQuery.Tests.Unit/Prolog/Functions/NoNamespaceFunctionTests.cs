@@ -22,6 +22,12 @@ public class NoNamespaceFunctionTests
         await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((value, string.Empty));
 
     [Test]
+    public async Task Function_NamedEmptySequence_UnderVersion40_IsDeclaredAndCalled() =>
+        await Assert
+            .That(RunAt("declare function empty-sequence() { fn:true() }; string(empty-sequence())", XQueryVersion.V40))
+            .IsEqualTo(("true", string.Empty));
+
+    [Test]
     [Arguments("declare function abs($x as xs:integer) as xs:integer { $x + 3 }; string(abs(5))", "8")]
     [Arguments("declare function abs($x as xs:integer) as xs:integer { $x + 3 }; string(abs#1(5))", "8")]
     [Arguments("declare function abs($x as xs:integer, $y as xs:integer) { $x + $y }; string(abs(-5))", "5")]

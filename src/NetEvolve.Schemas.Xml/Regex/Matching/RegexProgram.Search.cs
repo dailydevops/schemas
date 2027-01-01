@@ -387,6 +387,10 @@ public sealed partial class RegexProgram
                     }
 
                     break;
+                case Opcode.Unset:
+                    SetSlot(ref stack, ref top, slots, 2 * instruction.A, -1);
+                    SetSlot(ref stack, ref top, slots, (2 * instruction.A) + 1, -1);
+                    break;
                 case Opcode.CounterInit:
                     SetSlot(ref stack, ref top, slots, _counterBase + instruction.A, 0);
                     break;

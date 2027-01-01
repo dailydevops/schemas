@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Casting.Core;
+﻿namespace NetEvolve.Schemas.XPath.Casting.Core;
 
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
@@ -53,6 +53,13 @@ internal static class CastingLowerings
                     );
                 }
 
+                if (
+                    TryLowerDeclaredChoice(node.Type, node.Operand, node.Location, context, table, false, out var typed)
+                )
+                {
+                    return typed;
+                }
+
                 // XPath 4.0: xs:error has no value, so there is nothing to cast to.
                 if (ItemTypeMatcher.IsErrorName(node.Type.Name, context.StaticContext))
                 {
@@ -103,6 +110,11 @@ internal static class CastingLowerings
                     );
                 }
 
+                if (TryLowerDeclaredChoice(node.Type, node.Operand, node.Location, context, table, true, out var typed))
+                {
+                    return typed;
+                }
+
                 // XPath 4.0: xs:error has no value, so there is nothing to cast to.
                 if (ItemTypeMatcher.IsErrorName(node.Type.Name, context.StaticContext))
                 {
@@ -138,6 +150,34 @@ internal static class CastingLowerings
                 );
             }
         );
+    }
+
+    // XPath 4.0: a declared item type name whose definition is an enumeration or a choice is cast like the type written in full.
+    private static bool TryLowerDeclaredChoice(
+        SingleType type,
+        Expression operand,
+        SourceSpan location,
+        LoweringContext context,
+        CastingTable table,
+        bool castable,
+        out ExecutableNode node
+    )
+    {
+        node = null!;
+        var named = new AtomicType(type.Location, type.Name);
+        if (NamedItemTypes.Expand(named, context.StaticContext, out _) is not (EnumerationType or ChoiceItemType))
+        {
+            return false;
+        }
+
+        node = new TypedCastNode(
+            context.Lower(operand),
+            TypedCastPlan.Create(named, operand, context.StaticContext, table.For(context.StaticContext)),
+            type.AllowsEmpty,
+            castable,
+            location
+        );
+        return true;
     }
 
     // XPath 4.0: a choice, enumeration, record, map, or array type as the target.

@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Unit.Construction.DirectOther;
 
+using NetEvolve.Schemas.XQuery.Api;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Direct;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Computed.ComputedTestSupport;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Direct.DirectTestSupport;
@@ -178,4 +180,17 @@ public class DirectOtherConstructorTests
         await Assert.That(code).IsEqualTo(string.Empty);
         await Assert.That(node!.Value.Kind).IsEqualTo(NetEvolve.Schemas.Xml.Contracts.XmlNodeKind.Comment);
     }
+
+    [Test]
+    [Arguments("map{'a':<z>4</z>, 'b':<z>6</z>} ! (?a <?b and ?a treat as node()?>>?a)")]
+    public async Task ProcessingInstruction_StartingRightAfterAnOperand_IsXPST0003(string query) =>
+        await Assert
+            .That(XQueryCompiler.TryCompile(query, version: XQueryVersion.V40).Diagnostic.Code)
+            .IsEqualTo("XPST0003");
+
+    [Test]
+    public async Task ComparisonWithALookup_AfterAnOperand_IsUnchangedUnderVersion31() =>
+        await Assert
+            .That(XQueryCompiler.TryCompile("map{'a':1} ! (?a <?a)", version: XQueryVersion.V31).Success)
+            .IsTrue();
 }

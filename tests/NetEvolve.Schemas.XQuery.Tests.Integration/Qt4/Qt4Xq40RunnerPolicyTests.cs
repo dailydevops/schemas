@@ -266,6 +266,49 @@ public class Qt4Xq40RunnerPolicyTests
             .IsEqualTo(CaseOutcome.Pass);
 
     [Test]
+    public async Task Evaluate_FileTestSet_GrantsTheExtendedFunctionsInsideTheCopy() =>
+        await Assert
+            .That(
+                Run(
+                    FileCase(
+                        "file:write('w.xml', <a>1</a>), file:delete('w.xml', true()), file:write('w.xml', <a>2</a>), file:read-text('w.xml')",
+                        "<assert-string-value><![CDATA[<a>2</a>]]></assert-string-value>"
+                    ),
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_FileTestSet_DeniesTheExtendedFunctionsOutsideTheCopy() =>
+        await Assert
+            .That(
+                Run(
+                    FileCase(
+                        "file:write('../outside.xml', <a/>)",
+                        $"<error code=\"Q{{{FileNamespace}}}access-denied\"/>"
+                    ),
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_OtherTestSet_KeepsTheExtendedFunctionsDenied() =>
+        await Assert
+            .That(
+                Run(
+                    FileCase(
+                        "file:write('w.xml', <a/>)",
+                        $"<error code=\"Q{{{FileNamespace}}}access-denied\"/>",
+                        "fn-other"
+                    ),
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
     public async Task Evaluate_FileTestSet_DeniesAPathOutsideTheCopy() =>
         await Assert
             .That(
@@ -311,12 +354,9 @@ public class Qt4Xq40RunnerPolicyTests
     // #3577: the layout white space of the expected XML of assert-xml
 
     [Test]
-    [Arguments(XQueryVersion.V40, CaseOutcome.Pass)]
-    [Arguments(XQueryVersion.V31, CaseOutcome.Fail)]
-    public async Task Evaluate_AssertXmlWithLayoutWhiteSpace_IsComparedWithoutItUnderV40(
-        XQueryVersion level,
-        CaseOutcome outcome
-    ) =>
+    [Arguments(XQueryVersion.V40)]
+    [Arguments(XQueryVersion.V31)]
+    public async Task Evaluate_AssertXmlWithLayoutWhiteSpace_IsComparedWithoutItAtEveryLevel(XQueryVersion level) =>
         await Assert
             .That(
                 Run(
@@ -327,7 +367,7 @@ public class Qt4Xq40RunnerPolicyTests
                     level
                 )
             )
-            .IsEqualTo(outcome);
+            .IsEqualTo(CaseOutcome.Pass);
 
     [Test]
     [Arguments("<a/>", "<a> </a>")]

@@ -44,6 +44,15 @@ internal static class SerializeErrors
     /// <summary>A serialization parameter is invalid.</summary>
     internal static readonly XPathErrorCode SEPM0016 = new("SEPM0016");
 
+    /// <summary>A serialization parameter document does not conform to the schema of <c>output:serialization-parameters</c>.</summary>
+    internal static readonly XPathErrorCode SEPM0017 = new("SEPM0017");
+
+    /// <summary>A character map of a serialization parameter document maps one character twice.</summary>
+    internal static readonly XPathErrorCode SEPM0018 = new("SEPM0018");
+
+    /// <summary>A serialization parameter document gives one parameter more than once.</summary>
+    internal static readonly XPathErrorCode SEPM0019 = new("SEPM0019");
+
     /// <summary>Builds the exception for <see cref="SENR0001"/>.</summary>
     /// <returns>The exception to throw.</returns>
     internal static XPathException NotSerializable() => Create(SENR0001, "The item cannot be serialized.");
@@ -117,6 +126,21 @@ internal static class SerializeErrors
     /// <returns>The exception to throw.</returns>
     internal static XPathException UndeclarePrefixesNeedsXml11() =>
         Create(SEPM0010, "The parameter undeclare-prefixes needs version 1.1 of the xml or xhtml method.");
+
+    /// <summary>Builds the exception for <see cref="SEPM0017"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException InvalidParameterDocument() =>
+        Create(SEPM0017, "The serialization parameter document does not conform to its schema.");
+
+    /// <summary>Builds the exception for <see cref="SEPM0018"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException DuplicateCharacterMapping() =>
+        Create(SEPM0018, "A character map has more than one mapping for the same character.");
+
+    /// <summary>Builds the exception for <see cref="SEPM0019"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException DuplicateParameter() =>
+        Create(SEPM0019, "A serialization parameter is given more than once.");
 
     private static XPathException Create(XPathErrorCode code, string message) =>
         new(new XPathDiagnostic(code, XPathErrorKind.Function, message, -1, 0));
