@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Compilation.StaticTyping;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -288,7 +289,7 @@ internal sealed partial class StaticTypeInferrer
     private bool BranchConverts(Expression branch, StaticType expected) =>
         CanConvert(Infer(branch), expected) && BranchesConvert(branch, expected);
 
-    private static StaticType InferDynamicCall(
+    private StaticType InferDynamicCall(
         SourceSpan whole,
         StaticType function,
         SourceSpan[] locations,
@@ -361,7 +362,7 @@ internal sealed partial class StaticTypeInferrer
     // The function conversion rules (XPath 3.1, 3.1.5.2) as far as they decide statically that a value of the argument type cannot be
     // accepted: every item type of the argument must be a subtype of, promote to, or be cast to an item type of the parameter, or be
     // wider than it (the dynamic check stays for a wider type).
-    private static bool CanConvert(StaticType argument, StaticType expected)
+    private bool CanConvert(StaticType argument, StaticType expected)
     {
         if (argument.Alternatives.Count == 0)
         {
@@ -398,8 +399,9 @@ internal sealed partial class StaticTypeInferrer
 
     // A wider given type may hold a value of the wanted type; an untyped atomic value is cast; maps and arrays are function items.
     // A function item must also have a result that can be of the wanted result type.
-    private static bool ItemConverts(StaticItemType given, StaticItemType wanted) =>
+    private bool ItemConverts(StaticItemType given, StaticItemType wanted) =>
         given.IsSubtypeOrPromotable(wanted)
+        || IsImplicitCast(given, wanted)
         || wanted.IsSubtypeOf(given)
         || (given.Kind == StaticItemKind.Atomic && given.AtomicType == XdmTypeId.UntypedAtomic)
         || (
@@ -416,7 +418,7 @@ internal sealed partial class StaticTypeInferrer
 
     // The result of a function item must be a subtype of the result type that the function type expects: an item type that is a subtype
     // must also keep within the occurrence; a wider item type stays accepted, because the dynamic check decides it.
-    private static bool ResultFits(StaticType given, StaticType wanted)
+    private bool ResultFits(StaticType given, StaticType wanted)
     {
         if (given.Alternatives.Count == 0 || wanted.Alternatives.Count == 0)
         {
@@ -443,6 +445,36 @@ internal sealed partial class StaticTypeInferrer
         return true;
     }
 
+    // XPath 4.0, Coercion Rules, Implicit Casting: a numeric item converts to any numeric type that is required, and xs:hexBinary and
+    // xs:base64Binary convert to each other. The cast decides the value at run time, so the static check accepts every such pair.
+    private bool IsImplicitCast(StaticItemType given, StaticItemType wanted)
+    {
+        if (
+            _environment.Context.Version < XPathVersion.V40
+            || given.Kind != StaticItemKind.Atomic
+            || wanted.Kind != StaticItemKind.Atomic
+        )
+        {
+            return false;
+        }
+
+        var numeric =
+            wanted.AtomicType == XdmTypeId.XsDecimal
+            || wanted.AtomicType == XdmTypeId.XsFloat
+            || wanted.AtomicType == XdmTypeId.XsDouble;
+        if (numeric)
+        {
+            return XdmTypes.IsDerivedFrom(given.AtomicType, XdmTypeId.XsDecimal)
+                || XdmTypes.IsDerivedFrom(given.AtomicType, XdmTypeId.XsFloat)
+                || XdmTypes.IsDerivedFrom(given.AtomicType, XdmTypeId.XsDouble);
+        }
+
+        var hex = XdmTypes.Get("hexBinary");
+        var base64 = XdmTypes.Get("base64Binary");
+        return (wanted.AtomicType == hex || wanted.AtomicType == base64)
+            && (XdmTypes.IsDerivedFrom(given.AtomicType, hex) || XdmTypes.IsDerivedFrom(given.AtomicType, base64));
+    }
+
     /// <summary>Gets a value indicating whether a literal argument can never convert to the declared type of a parameter.</summary>
     /// <param name="environment">The static type environment.</param>
     /// <param name="literal">The argument expression; any expression that is not a literal gives <see langword="false"/>.</param>
@@ -452,9 +484,16 @@ internal sealed partial class StaticTypeInferrer
         StaticTypeEnvironment environment,
         Expression literal,
         SequenceTypeInfo declared
-    ) =>
-        literal is StringLiteral or IntegerLiteral or DecimalLiteral or DoubleLiteral
-        && !CanConvert(new StaticTypeInferrer(environment).Infer(literal), declared.ToStaticType());
+    )
+    {
+        if (literal is not (StringLiteral or IntegerLiteral or DecimalLiteral or DoubleLiteral))
+        {
+            return false;
+        }
+
+        var inferrer = new StaticTypeInferrer(environment);
+        return !inferrer.CanConvert(inferrer.Infer(literal), declared.ToStaticType());
+    }
 
     private static bool IsFunctionItem(StaticItemType item) =>
         item.Kind is StaticItemKind.Function or StaticItemKind.Map or StaticItemKind.Array;

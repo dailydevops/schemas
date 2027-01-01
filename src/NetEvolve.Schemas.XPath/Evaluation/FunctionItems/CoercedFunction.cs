@@ -47,7 +47,13 @@ internal sealed class CoercedFunction : XdmFunction
             );
         }
 
-        var result = FunctionInvoker.Call(_inner, context, converted, default(SourceSpan));
+        // A function of a lower arity than the test ignores the extra arguments (XPath 4.0, Coercion Rules).
+        var result = FunctionInvoker.Call(
+            _inner,
+            context,
+            converted.AsSpan(0, Math.Min(_inner.Arity, converted.Length)),
+            default(SourceSpan)
+        );
         return FunctionConversion.Convert(result, Signature.Result.Conversion, context.Annotations, context: context);
     }
 }
