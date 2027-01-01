@@ -1,5 +1,4 @@
 app-Demos/fun-dense
-app-Demos/fun-glyph-forge
 app-Demos/mandelbrot-anonymous
 app-Demos/mandelbrot-compose
 app-Demos/mandelbrot-recursive
