@@ -2,6 +2,7 @@
 namespace NetEvolve.Schemas.XQuery.Construction.Namespace;
 
 using System;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 
 /// <summary>The lowering of the computed namespace constructor. The prefix is an NCName and needs no resolution against the static context.</summary>
@@ -17,6 +18,7 @@ internal static class ComputedNamespaceLowering
             node.LiteralPrefix,
             node.PrefixExpression is { } prefix ? context.Lower(prefix) : null,
             context.Lower(node.Uri),
-            node.Location
+            node.Location,
+            context.StaticContext.Version >= XPathVersion.V40
         );
 }
