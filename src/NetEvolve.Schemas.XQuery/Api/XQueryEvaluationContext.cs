@@ -93,7 +93,7 @@ public sealed class XQueryEvaluationContext : IDisposable
     /// validator is one that can assemble a schema, as the one of <c>ToXPathDocumentValidator</c> in the <c>NetEvolve.Schemas.Xsd</c> package is; otherwise the expression is the error XQST0075, so a host
     /// that sets this property alone does not enable it. The validator serves the expression only: <c>fn:doc</c> with <c>xsd-validation</c>, <c>fn:xsd-validator</c>, and <c>fn:json-to-xml</c> with
     /// <c>validate</c> do not see it, so setting it lets a query load nothing. It validates the node the query hands it against the schema the host built it from, and reads no schema document, schema
-    /// location, or <c>xsi:schemaLocation</c> hint by itself. The schema of an <c>import schema</c> declaration is not used for the validation yet, and library modules and <c>fn:load-xquery-module</c>
+    /// location, or <c>xsi:schemaLocation</c> hint by itself. With <c>import schema</c> declarations in the query the validation uses the documents that the schema resolver returned for them, in place of the schema of this validator, and library modules and <c>fn:load-xquery-module</c>
     /// do not see the expression.
     /// </para>
     /// <para><see cref="Reset"/> clears it, like the other host slots.</para>
