@@ -81,6 +81,52 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
+    public async Task IntegralDecimalForIntegerResult_UnderXslt30_IsStillATypeError()
+    {
+        var stylesheet = Stylesheet(
+            "<xsl:template match=\"/\"><out><xsl:call-template name=\"ten\"/></out></xsl:template>"
+                + "<xsl:template name=\"ten\" as=\"xs:integer\"><xsl:sequence select=\"10.\"/></xsl:template>",
+            "xmlns:xs=\"http://www.w3.org/2001/XMLSchema\""
+        );
+
+        var failure = await Assert.That(() => Run(stylesheet, "<a/>")).Throws<XPathException>();
+
+        _ = await Assert.That(failure!.Message).Contains("XTTE0505");
+    }
+
+    [Test]
+    [Arguments("4.0")]
+    [Arguments("4")]
+    public async Task InitialMatchSelectionOfAtomicValues_UnderXslt40_RunsOtherwise(string version)
+    {
+        var selection = XdmSequence.Create([XdmItem.FromInteger(1), XdmItem.FromInteger(2)]);
+        var options = XdmMap
+            .Empty.Put(
+                Text("stylesheet-text"),
+                Seq(
+                    Text(
+                        $"<xsl:stylesheet version=\"4.0\" {Xsl} xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">"
+                            + "<xsl:template match=\".\" as=\"xs:integer\"><xsl:sequence select=\"() otherwise 10.\"/></xsl:template>"
+                            + "</xsl:stylesheet>"
+                    )
+                )
+            )
+            .Put(Text("delivery-format"), Seq(Text("raw")))
+            .Put(Text("xslt-version"), Seq(XdmItem.FromDecimal(XsdDecimal.Parse(version).Value)))
+            .Put(Text("initial-match-selection"), selection)
+            .ToSequence();
+        using var context = new XPathEvaluationContext();
+
+        var result = new XsltStylesheetRunner().Transform(options, context);
+
+        _ = XdmMap.TryRead(in result, out var map);
+        _ = map!.TryGet(Text("output"), out var output);
+        _ = await Assert.That(output.Count).IsEqualTo(2);
+        await Assert.That(output[1].TryGetInteger(out var number)).IsTrue();
+        _ = await Assert.That(number).IsEqualTo(10L);
+    }
+
+    [Test]
     public async Task StaticCurrentDateTime_WithCacheFalse_IsEvaluatedAgainForEachCall()
     {
         const string Query = """

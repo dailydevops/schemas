@@ -469,8 +469,6 @@ fn-system-properties/fn-system-properties-supports-file-library	#3550	Give the Q
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-trace/trace-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-transform/fn-transform-401	#3558	Run the XSLT 4.0 select expressions of fn:transform cases 401 and 402.
-fn-transform/fn-transform-402	#3558	Run the XSLT 4.0 select expressions of fn:transform cases 401 and 402.
 fn-transform/fn-transform-901	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-transform/fn-transform-902	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-transform/fn-transform-err-14	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.

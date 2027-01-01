@@ -341,7 +341,14 @@ internal sealed class XsltModeInstruction : IXsltInstruction
             return true;
         }
 
-        if (XsltSequenceType.TryParse(typeText, XsltElementReader.StaticContext(element), out type, out var diagnostic))
+        if (
+            XsltSequenceType.TryParse(
+                typeText,
+                XsltElementReader.StaticContext(element, context.Binding),
+                out type,
+                out var diagnostic
+            )
+        )
         {
             return true;
         }

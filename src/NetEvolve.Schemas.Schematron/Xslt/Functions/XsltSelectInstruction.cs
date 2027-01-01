@@ -67,7 +67,12 @@ internal sealed class XsltSelectInstruction : IXsltInstruction
         XsltSequenceType? type = null;
         if (
             XsltElementReader.TryGetAttribute(element, "as", out var typeText)
-            && !XsltSequenceType.TryParse(typeText, XsltElementReader.StaticContext(element), out type, out var found)
+            && !XsltSequenceType.TryParse(
+                typeText,
+                XsltElementReader.StaticContext(element, context.Binding),
+                out type,
+                out var found
+            )
         )
         {
             XsltProblems.Report(

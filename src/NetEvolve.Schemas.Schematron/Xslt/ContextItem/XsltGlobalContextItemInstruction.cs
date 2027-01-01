@@ -100,7 +100,12 @@ internal sealed class XsltGlobalContextItemInstruction : IXsltInstruction
                 ok = false;
             }
             else if (
-                !XsltSequenceType.TryParse(typeText, XsltElementReader.StaticContext(element), out type, out var found)
+                !XsltSequenceType.TryParse(
+                    typeText,
+                    XsltElementReader.StaticContext(element, context.Binding),
+                    out type,
+                    out var found
+                )
             )
             {
                 XsltProblems.Report(
