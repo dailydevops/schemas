@@ -11,6 +11,7 @@ using NetEvolve.Schemas.XQuery.Registration;
 internal sealed class XQueryParserExtension
     : IExpressionParserExtension,
         IRejectsNamespaceAxis,
+        IReadsProcessingInstructionStart,
         IDecodesStringLiterals,
         IAcceptsAnnotations,
         ITypesQuantifiedBindings
@@ -18,6 +19,7 @@ internal sealed class XQueryParserExtension
     private readonly IReadOnlyList<IExprSingleHandler> _exprSingleHandlers;
     private readonly IReadOnlyList<IPrimaryExpressionHandler> _primaryHandlers;
     private readonly bool _rejectsNamespaceAxis;
+    private readonly bool _readsProcessingInstructionStart;
 
     /// <summary>Initializes a new instance of the <see cref="XQueryParserExtension"/> class.</summary>
     /// <param name="level">The language level; handlers of a later level are not asked.</param>
@@ -28,7 +30,11 @@ internal sealed class XQueryParserExtension
 
         // The namespace axis is optional in XQuery; it is supported from 4.0 on and earlier levels keep rejecting it.
         _rejectsNamespaceAxis = level < XQueryVersion.V40;
+        _readsProcessingInstructionStart = level >= XQueryVersion.V40;
     }
+
+    /// <inheritdoc/>
+    public bool ReadsProcessingInstructionStart => _readsProcessingInstructionStart;
 
     /// <inheritdoc/>
     public bool RejectsNamespaceAxis => _rejectsNamespaceAxis;

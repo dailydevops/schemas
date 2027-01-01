@@ -182,7 +182,6 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
                 or "comment"
                 or "document-node"
                 or "element"
-                or "empty-sequence"
                 or "function"
                 or "if"
                 or "item"
@@ -194,5 +193,6 @@ internal sealed class FunctionDeclarationParser : IPrologDeclarationParser
                 or "switch"
                 or "text"
                 or "typeswitch"
+        || (level < XQueryVersion.V40 && name is "empty-sequence")
         || (level >= XQueryVersion.V31 && name is "array" or "map");
 }

@@ -831,7 +831,6 @@ prod-DefaultNamespaceDecl/default-namespace-40-16	#3495	Support the ##any defaul
 prod-DefaultNamespaceDecl/default-namespace-40-17	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default-namespace-40-18	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default element namespace.
-prod-DirectConstructor/Constr-pi-content-9	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-DynamicFunctionCall/DynamicFunctionCall-126	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-127	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-131	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -893,7 +892,6 @@ prod-FunctionDecl/function-decl-40-920	#3585	Default values, keyword arguments, 
 prod-FunctionDecl/function-decl-40-921	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-40-922	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionDecl/function-decl-40-923	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionDecl/function-decl-reserved-function-names-010a	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-GroupByClause/group-022a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-GroupByClause/group-025	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-GroupByClause/group-026	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
