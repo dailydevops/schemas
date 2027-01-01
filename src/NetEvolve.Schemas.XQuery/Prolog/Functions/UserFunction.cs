@@ -114,6 +114,32 @@ internal sealed class UserFunction : XPathFunction
     internal override bool KeywordPlaceholders => true;
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// The body has no focus, so a call reads the focus only through the defaults of the parameters that it leaves out. A default that is a
+    /// literal reads none of it and <c>.</c> reads the context item; any other default is taken to read all of it.
+    /// </remarks>
+    internal override FocusParts? FocusReadAt(int arity)
+    {
+        var parts = FocusParts.None;
+        for (var i = 0; i < _parameterNames.Length; i++)
+        {
+            if (i < _tableArity && (_skipped & (1UL << i)) == 0)
+            {
+                continue;
+            }
+
+            parts |= Declaration.Parameters[i].Default switch
+            {
+                StringLiteral or IntegerLiteral or DecimalLiteral or DoubleLiteral => FocusParts.None,
+                ContextItemExpression => FocusParts.Item,
+                _ => FocusParts.All,
+            };
+        }
+
+        return parts;
+    }
+
+    /// <inheritdoc/>
     internal override bool MayDeferPendingArguments => true;
 
     /// <inheritdoc/>
