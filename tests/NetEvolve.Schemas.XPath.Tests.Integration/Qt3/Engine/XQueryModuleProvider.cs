@@ -11,7 +11,7 @@ using NetEvolve.Schemas.XQuery.Api;
 
 /// <summary>
 /// The XQuery processor behind <c>fn:load-xquery-module</c> for the runner: the call is handed to the XQuery package as the query
-/// <c>fn:load-xquery-module($uri, $options)</c>, compiled with the module resolver of the case, so the XQuery package applies its own checks, limits,
+/// <c>fn:load-xquery-module($uri, $options)</c> at the 4.0 level, so that the options <c>content</c> and <c>trusted</c> reach it; it is compiled with the module resolver of the case, so the XQuery package applies its own checks, limits,
 /// and errors. The loader of that evaluation lives as long as the evaluation, and the function items and values it returns are valid for the call
 /// that asked for them.
 /// </summary>
@@ -23,10 +23,13 @@ internal sealed class XQueryModuleProvider : IXQueryModuleProvider
         + "declare variable $hints as xs:string* external; "
         + "declare variable $item as item()? external; "
         + "declare variable $variables as map(*) external; "
+        + "declare variable $content as xs:string? external; "
+        + "declare variable $trusted as xs:boolean external; "
         + "fn:load-xquery-module("
         + "$uri, "
         + "map:merge(("
-        + "map { 'location-hints': $hints, 'variables': $variables }, "
+        + "map { 'location-hints': $hints, 'variables': $variables, 'trusted': $trusted }, "
+        + "if (exists($content)) then map { 'content': $content } else (), "
         + "if (exists($version)) then map { 'xquery-version': $version } else (), "
         + "if (exists($item)) then map { 'context-item': $item } else ()"
         + ")))";
@@ -39,7 +42,7 @@ internal sealed class XQueryModuleProvider : IXQueryModuleProvider
     {
         var statics = XQueryStaticContext
             .Default.ToBuilder()
-            .WithVersion(XQueryVersion.V31)
+            .WithVersion(XQueryVersion.V40)
             .WithModuleResolver(resolver)
             .Build();
         _expression = XQueryExpression.Compile(Query, statics);
@@ -66,6 +69,11 @@ internal sealed class XQueryModuleProvider : IXQueryModuleProvider
         variables.Set(Name("hints"), XdmSequence.Create(hints));
         variables.Set(Name("item"), request.ContextItem is { } item ? XdmSequence.Create(item) : XdmSequence.Empty);
         variables.Set(Name("variables"), request.Variables.ToSequence());
+        variables.Set(
+            Name("content"),
+            request.Content is { } content ? XdmSequence.Create(XdmItem.FromString(content)) : XdmSequence.Empty
+        );
+        variables.Set(Name("trusted"), XdmSequence.Create(XdmItem.FromBoolean(request.Trusted)));
 
         // The error of the XQuery package is the error of the call, with its code.
         var result = _expression.TryEvaluate(evaluation);
