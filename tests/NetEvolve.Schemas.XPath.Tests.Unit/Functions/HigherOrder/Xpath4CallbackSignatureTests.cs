@@ -252,4 +252,40 @@ public class Xpath4CallbackSignatureTests
             .That(Run($"{reference} instance of function({prefix}{draft}) as item()*", XPathVersion.V31))
             .IsEqualTo("boolean:False");
     }
+
+    // The documented deviation of #3706: the QT4 keyword cases spell callback types that differ from the pinned draft, which the engine follows.
+    // The function test on the suite's spelling is false for the partial application, and true for the draft's spelling.
+    [Test]
+    [Arguments(
+        "fold-left(input := ?, init := ?, action := ?)",
+        "item()*, item()*, fn($acc as item()*, $item as item()) as item()*",
+        "item()*, item()*, fn($acc as item()*, $item as item(), $pos as xs:integer) as item()*"
+    )]
+    [Arguments(
+        "fold-right(input := ?, init := ?, action := ?)",
+        "item()*, item()*, fn($item as item(), $acc as item()*) as item()*",
+        "item()*, item()*, fn($item as item(), $acc as item()*, $pos as xs:integer) as item()*"
+    )]
+    [Arguments(
+        "scan(input := ?, init := ?, action := ?)",
+        "item()*, item()*, fn($acc as item()*, $item as item(), $pos as xs:integer) as item()*",
+        "item()*, item()*, fn($acc as item()*, $item as item()) as item()*"
+    )]
+    public async Task KeywordPartialApplication_DeviatesFromTheQt4SuiteSpelling_InXPath40(
+        string partial,
+        string suiteParameters,
+        string draftParameters,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(partial);
+
+        await Assert
+            .That(Run($"{partial} instance of function({suiteParameters}) as item()*"))
+            .IsEqualTo("boolean:False");
+        await Assert
+            .That(Run($"{partial} instance of function({draftParameters}) as item()*"))
+            .IsEqualTo("boolean:True");
+    }
 }
