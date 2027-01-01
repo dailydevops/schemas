@@ -33,4 +33,36 @@ public class Qt4Xq40EngineTests
         await Assert
             .That(Run("(1, 2)", "<assert>($result[. gt 5] otherwise 1) = 1</assert>", XQueryVersion.V40))
             .IsEqualTo(CaseOutcome.Pass);
+
+    // The XQuery 4.0 run binds the same host services as the 3.x runs (#3453): the XSLT runner behind fn:transform and the default language of a case.
+    [Test]
+    public async Task Evaluate_FnTransform_IsServedUnderXQuery40()
+    {
+        const string query =
+            "exists(transform(map{'stylesheet-text': '<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\">"
+            + "<xsl:template name=\"xsl:initial-template\"><out/></xsl:template></xsl:stylesheet>',"
+            + "'initial-template': QName('http://www.w3.org/1999/XSL/Transform', 'initial-template')})?output)";
+
+        await Assert.That(Run(query, "<assert-true/>", XQueryVersion.V40)).IsEqualTo(CaseOutcome.Pass);
+    }
+
+    [Test]
+    public async Task Evaluate_DefaultLanguageDependency_IsBoundUnderXQuery40()
+    {
+        using var directory = new TempDirectory();
+        var root = WriteSuite(
+            directory,
+            (
+                "set",
+                "<test-case name=\"c1\"><dependency type=\"default-language\" value=\"de\"/>"
+                    + "<test>default-language()</test><result><assert-eq>'de'</assert-eq></result></test-case>"
+            )
+        );
+
+        var testCase = Qt3CatalogReader.Read(root)[0].Cases[0];
+
+        await Assert
+            .That(Qt3Runner.Run(testCase, new Qt3Xq10Engine(root, XQueryVersion.V40)).Outcome)
+            .IsEqualTo(CaseOutcome.Pass);
+    }
 }
