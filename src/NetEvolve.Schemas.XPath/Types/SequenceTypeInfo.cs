@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Types;
+﻿namespace NetEvolve.Schemas.XPath.Types;
 
 using System;
 using System.Collections.Generic;
@@ -49,6 +49,10 @@ internal sealed partial class SequenceTypeInfo
     // The alternatives of the key type of a typed map test; null for every other type.
     private readonly SequenceTypeInfo[]? _keys;
 
+    // The listed strings of an enumeration type and the alternatives of a choice item type; null for every other type.
+    private readonly string[]? _strings;
+    private readonly SequenceTypeInfo[]? _alternatives;
+
     private readonly ItemKind _kind;
     private readonly XdmTypeId _atomic;
     private readonly string? _node;
@@ -74,10 +78,14 @@ internal sealed partial class SequenceTypeInfo
         SequenceTypeInfo? memberType = null,
         LabeledRecordType? labeled = null,
         JNodeKey? jnodeKey = null,
-        SequenceTypeInfo[]? keys = null
+        SequenceTypeInfo[]? keys = null,
+        string[]? strings = null,
+        SequenceTypeInfo[]? alternatives = null
     )
     {
         _keys = keys;
+        _strings = strings;
+        _alternatives = alternatives;
         _jnodeKey = jnodeKey;
         _memberType = memberType;
         _labeled = labeled;
@@ -197,6 +205,47 @@ internal sealed partial class SequenceTypeInfo
                     jnode.ValueType is null ? null : Bind(jnode.ValueType, context),
                     null,
                     JNodeKey.Create(jnode, context)
+                );
+            case EnumerationType enumeration:
+                var strings = new string[enumeration.Values.Count];
+                for (var i = 0; i < strings.Length; i++)
+                {
+                    strings[i] = enumeration.Values[i];
+                }
+
+                return new(
+                    ItemKind.Enumeration,
+                    default,
+                    null,
+                    null,
+                    syntax.Occurrence,
+                    false,
+                    conversion,
+                    strings: strings
+                );
+            case ChoiceItemType choiceType:
+                var alternatives = new SequenceTypeInfo[choiceType.Alternatives.Count];
+                for (var i = 0; i < alternatives.Length; i++)
+                {
+                    alternatives[i] = Bind(
+                        new SequenceType(
+                            choiceType.Alternatives[i].Location,
+                            choiceType.Alternatives[i],
+                            Occurrence.ExactlyOne
+                        ),
+                        context
+                    );
+                }
+
+                return new(
+                    ItemKind.Choice,
+                    default,
+                    null,
+                    null,
+                    syntax.Occurrence,
+                    false,
+                    conversion,
+                    alternatives: alternatives
                 );
             case AnyFunctionTest:
                 return new(ItemKind.Function, default, null, null, syntax.Occurrence, false, conversion);
@@ -347,11 +396,32 @@ internal sealed partial class SequenceTypeInfo
             return true;
         }
 
+        // A choice is a subtype when every alternative is; any other type is a subtype of a choice when it is a subtype of one alternative.
+        if (_kind == ItemKind.Choice)
+        {
+            return Array.TrueForAll(_alternatives!, alternative => alternative.ItemIsSubtype(other));
+        }
+
+        if (other._kind == ItemKind.Choice && _kind != ItemKind.Never)
+        {
+            return Array.Exists(other._alternatives!, alternative => ItemIsSubtype(alternative));
+        }
+
         switch (_kind)
         {
             case ItemKind.Never:
                 // No value belongs to the type, so it is a subtype of every type.
                 return true;
+            case ItemKind.Enumeration:
+                // enum(A) is a subtype of enum(B) when A is a subset of B, and of xs:string and its base types.
+                return other._kind switch
+                {
+                    ItemKind.Enumeration => Array.TrueForAll(_strings!, value =>
+                        Array.Exists(other._strings!, listed => string.Equals(value, listed, StringComparison.Ordinal))
+                    ),
+                    ItemKind.Atomic => XdmTypes.IsDerivedFrom(XdmTypeId.XsString, other._atomic),
+                    _ => false,
+                };
             case ItemKind.Atomic:
                 return other._kind switch
                 {
@@ -454,7 +524,9 @@ internal sealed partial class SequenceTypeInfo
             _memberType,
             _labeled,
             _jnodeKey,
-            _keys
+            _keys,
+            _strings,
+            _alternatives
         );
 
     private static bool IsNumeric(XdmTypeId type) =>
@@ -552,6 +624,8 @@ internal sealed partial class SequenceTypeInfo
         JNode = 9,
         Never = 10,
         Record = 11,
+        Enumeration = 12,
+        Choice = 13,
     }
 
     private const string XNodeKey = "xnode()";
