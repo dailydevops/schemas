@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Integration.Validate;
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -8,6 +9,7 @@ using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.Xsd;
@@ -17,6 +19,8 @@ using NetEvolve.Schemas.Xsd;
 /// returned for the <c>import schema</c> declarations of a main module, compiled on their own by the validator that the host put on the static context, and
 /// nothing else. Without that second opt-in, and for library modules, nothing changes.
 /// </summary>
+// The tests run one after the other because one of them reads the process-wide count of the type registry.
+[NotInParallel]
 public class ImportedSchemaTypesTests
 {
     private const string ImportedSchema = """
@@ -245,6 +249,94 @@ public class ImportedSchemaTypesTests
     [Test]
     public async Task InstanceOf_AnUnknownImportedType_IsXPST0051() =>
         await Assert.That(Run(ImportI + "5 instance of i:nope")).IsEqualTo("XPST0051");
+
+    [Test]
+    public async Task RepeatedCompilations_WithTheSameValidatorAndSchemas_DoNotGrowTheTypeRegistry(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var validator = HostValidator().ToXPathDocumentValidator();
+        var context = XQueryStaticContext
+            .Default.ToBuilder()
+            .WithVersion(XQueryVersion.V30)
+            .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
+            .WithSchemaResolver(new Schemas())
+            .WithSchemaTypeValidator(validator)
+            .Build();
+        const string query = ImportI + "i:small(5) instance of i:small";
+
+        var first = XQueryExpression.TryCompile(query, context, cancellationToken);
+        await Assert.That(first.Expression).IsNotNull();
+        var before = XdmUserTypes.RegisteredCount;
+
+        for (var i = 0; i < 25; i++)
+        {
+            await Assert.That(XQueryExpression.TryCompile(query, context, cancellationToken).Expression).IsNotNull();
+        }
+
+        await Assert.That(XdmUserTypes.RegisteredCount).IsEqualTo(before);
+    }
+
+    [Test]
+    public async Task Compilations_WithDifferentSchemaText_DoNotShareTypes(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var validator = HostValidator().ToXPathDocumentValidator();
+        var wide = ImportedSchema.Replace(
+            "maxInclusive value=\"9\"",
+            "maxInclusive value=\"99\"",
+            StringComparison.Ordinal
+        );
+        await Assert.That(wide).IsNotEqualTo(ImportedSchema);
+
+        var narrowFirst = Castable(validator, ImportedSchema, cancellationToken);
+        var wideResult = Castable(validator, wide, cancellationToken);
+        var narrowAgain = Castable(validator, ImportedSchema, cancellationToken);
+
+        await Assert.That(narrowFirst).IsEqualTo("false");
+        await Assert.That(wideResult).IsEqualTo("true");
+        await Assert.That(narrowAgain).IsEqualTo("false");
+    }
+
+    private static string Castable(
+        IXPathDocumentValidator validator,
+        string schema,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var context = XQueryStaticContext
+            .Default.ToBuilder()
+            .WithVersion(XQueryVersion.V30)
+            .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
+            .WithSchemaResolver(new Single(schema))
+            .WithSchemaTypeValidator(validator)
+            .Build();
+        var compiled = XQueryExpression.TryCompile(ImportI + "'50' castable as i:small", context, cancellationToken);
+        if (compiled.Expression is not { } expression)
+        {
+            return compiled.Diagnostic.Code;
+        }
+
+        using var evaluation = new XQueryEvaluationContext();
+        return expression.Evaluate(evaluation)[0].TryGetBoolean(out var flag) && flag ? "true" : "false";
+    }
+
+    private sealed class Single(string schema) : IXQuerySchemaResolver
+    {
+        public bool TryResolve(
+            string targetNamespace,
+            string? locationHint,
+            CancellationToken cancellationToken,
+            out string? schemaSource
+        )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            schemaSource = schema;
+            return true;
+        }
+    }
 
     private const string Small = "<i:iroot>5</i:iroot>";
 

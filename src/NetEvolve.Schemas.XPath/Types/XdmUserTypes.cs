@@ -36,6 +36,18 @@ internal static class XdmUserTypes
     private static Entry[] _entries = new Entry[16];
     private static int _count;
 
+    /// <summary>Gets the number of user-defined type handles that were given out in this process.</summary>
+    internal static int RegisteredCount
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return _count;
+            }
+        }
+    }
+
     /// <summary>Resolves the name of an atomic type that a provider defines; a built-in name is not resolved here.</summary>
     /// <param name="provider">The provider.</param>
     /// <param name="name">The expanded name.</param>
