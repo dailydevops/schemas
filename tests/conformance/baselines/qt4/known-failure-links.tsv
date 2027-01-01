@@ -160,7 +160,6 @@ fn-load-xquery-module/fn-load-xquery-module-050	#3521	Support import schema in t
 fn-load-xquery-module/fn-load-xquery-module-051	#3521	Support import schema in the modules that fn:load-xquery-module loads.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3511	Documented deviation: the case expects FOCH0003 because FULLY-NORMALIZED is marked unsupported; the library supports that normalization form.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	#3511	Documented deviation: the case expects FOCH0003 because FULLY-NORMALIZED is marked unsupported; the library supports that normalization form.
-fn-remove/K-SeqRemoveFunc-25a	#3707	An integral xs:decimal or xs:double argument for an xs:integer parameter is not downcast under XPath 4.0 function conversion.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with/fn-starts-with-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
