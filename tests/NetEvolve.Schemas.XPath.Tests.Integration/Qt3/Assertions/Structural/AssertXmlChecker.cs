@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Structural;
+﻿namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Structural;
 
 using System.Buffers;
 using System.Xml.Linq;
