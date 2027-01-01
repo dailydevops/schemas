@@ -86,6 +86,37 @@ public class Qt4FileAccessTests
     }
 
     [Test]
+    public async Task Evaluate_WriteToTheBaseDirectory_ReportsADirectoryAndLeavesItIntact(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var temp = new TempDirectory();
+        var engine = new Qt3Engine(Suite(temp), XPathVersion.V40);
+
+        var result = engine.Evaluate(Query("Q{http://expath.org/ns/file}write-text('.', 'x')"));
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(result.ErrorCode.LocalName).IsEqualTo("is-dir");
+        await Assert.That(File.Exists(Path.Combine(temp.Path, "sandpit", "a.txt"))).IsTrue();
+    }
+
+    [Test]
+    [Arguments("Q{http://expath.org/ns/file}read-text('../catalog.xml')")]
+    [Arguments("Q{http://expath.org/ns/file}write-text('../../x.txt', 'x')")]
+    public async Task Evaluate_PathAboveTheCaseDirectory_IsDenied(string query, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var temp = new TempDirectory();
+        var engine = new Qt3Engine(Suite(temp), XPathVersion.V40);
+
+        var result = engine.Evaluate(Query(query));
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(result.ErrorCode.LocalName).IsEqualTo("access-denied");
+    }
+
+    [Test]
     public async Task Evaluate_CaseThatRequiresTheFeature_HasFileAccess(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
