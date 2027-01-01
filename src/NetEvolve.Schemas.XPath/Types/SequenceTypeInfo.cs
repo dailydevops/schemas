@@ -15,7 +15,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Immutable.
 /// </summary>
 /// <remarks>
-/// Limitations: a simple record type that is not <c>record(*)</c> is described as <c>item()</c>, so a labeled record type is a subtype of it; a kind test is compared by its kind and its names as written, so two element tests that name the same expanded name through
+/// Limitations: a record test is closed (it lists every field and has no optional field or extension marker); a kind test is compared by its kind and its names as written, so two element tests that name the same expanded name through
 /// different prefixes are not subtypes of each other; the numeric pseudo type of a built-in parameter is the union of the three primitive numeric types; an enumeration type or a typed record test as the key type of a map test is described as <c>item()</c>.
 /// </remarks>
 internal sealed partial class SequenceTypeInfo
@@ -53,6 +53,12 @@ internal sealed partial class SequenceTypeInfo
     private readonly string[]? _strings;
     private readonly SequenceTypeInfo[]? _alternatives;
 
+    // The fields of a record test, in the order written; null for every other type.
+    private readonly RecordField[]? _fields;
+
+    // The names and the content of an element, attribute, or document test, so that one test can be compared with another; null for every other type.
+    private readonly NodeDetail? _detail;
+
     private readonly ItemKind _kind;
     private readonly XdmTypeId _atomic;
     private readonly string? _node;
@@ -80,9 +86,13 @@ internal sealed partial class SequenceTypeInfo
         JNodeKey? jnodeKey = null,
         SequenceTypeInfo[]? keys = null,
         string[]? strings = null,
-        SequenceTypeInfo[]? alternatives = null
+        SequenceTypeInfo[]? alternatives = null,
+        RecordField[]? fields = null,
+        NodeDetail? detail = null
     )
     {
+        _fields = fields;
+        _detail = detail;
         _keys = keys;
         _strings = strings;
         _alternatives = alternatives;
@@ -192,7 +202,16 @@ internal sealed partial class SequenceTypeInfo
                     ? new(ItemKind.Numeric, default, null, null, syntax.Occurrence, false, conversion)
                     : new(ItemKind.Atomic, bound.Type, null, null, syntax.Occurrence, false, conversion);
             case KindItemType kind:
-                return new(ItemKind.Node, default, NodeKey(kind.Test), null, syntax.Occurrence, false, conversion);
+                return new(
+                    ItemKind.Node,
+                    default,
+                    NodeKey(kind.Test),
+                    null,
+                    syntax.Occurrence,
+                    false,
+                    conversion,
+                    detail: DetailOf(kind.Test)
+                );
             case JNodeType jnode:
                 return new(
                     ItemKind.JNode,
@@ -281,8 +300,15 @@ internal sealed partial class SequenceTypeInfo
                 );
             case AnyRecordTest:
                 return new(ItemKind.AnyRecord, default, null, null, syntax.Occurrence, false, conversion);
-            case TypedRecordTest:
-                return new(ItemKind.Record, default, null, null, syntax.Occurrence, false, conversion);
+            case TypedRecordTest record:
+                var fields = new RecordField[record.Fields.Count];
+                for (var i = 0; i < fields.Length; i++)
+                {
+                    var field = record.Fields[i];
+                    fields[i] = new(field.Name, field.Type is null ? AnyItems : Bind(field.Type, context));
+                }
+
+                return new(ItemKind.Record, default, null, null, syntax.Occurrence, false, conversion, fields: fields);
             case AnyArrayTest:
                 return new(ItemKind.Array, default, null, null, syntax.Occurrence, false, conversion);
             case TypedArrayTest array:
@@ -390,13 +416,6 @@ internal sealed partial class SequenceTypeInfo
             return true;
         }
 
-        // A labeled record type is nominal: it is no subtype of a record test that only lists fields (XPath 4.0, Record Types). The fields of such a test are not
-        // compared here, so any other type stays a subtype of it, as it was before the test had a kind of its own.
-        if (other._kind == ItemKind.Record && _kind != ItemKind.Labeled)
-        {
-            return true;
-        }
-
         // A choice is a subtype when every alternative is; any other type is a subtype of a choice when it is a subtype of one alternative.
         if (_kind == ItemKind.Choice)
         {
@@ -405,7 +424,10 @@ internal sealed partial class SequenceTypeInfo
 
         if (other._kind == ItemKind.Choice && _kind != ItemKind.Never)
         {
-            return Array.Exists(other._alternatives!, alternative => ItemIsSubtype(alternative));
+            // A type that is no subtype of one alternative can still be covered by all of them together: split it into the parts that are
+            // (item() into node(), xs:anyAtomicType, and function(*); node() into xnode() and jnode(); a name union into its names).
+            return Array.Exists(other._alternatives!, alternative => ItemIsSubtype(alternative))
+                || PartsAreSubtype(other);
         }
 
         switch (_kind)
@@ -434,7 +456,12 @@ internal sealed partial class SequenceTypeInfo
                 return other._kind == ItemKind.Numeric
                     || (other._kind == ItemKind.Atomic && other._atomic == AnyAtomic);
             case ItemKind.Node:
-                return other._kind == ItemKind.Node && NodeIsSubtype(_node, other._node);
+                return other._kind == ItemKind.Node
+                    && (
+                        _detail is not null && other._detail is not null && _detail.Kind == other._detail.Kind
+                            ? _detail.IsSubtypeOf(other._detail)
+                            : NodeIsSubtype(_node, other._node)
+                    );
             case ItemKind.JNode:
                 // jnode(C, T) <= jnode(*, T) <= jnode(), jnode(()) <= jnode(*), and every JNode is a node() (XPath 4.0, Subtyping JNodes).
                 return other._kind switch
@@ -467,6 +494,18 @@ internal sealed partial class SequenceTypeInfo
                     ItemKind.Function => other.Function is null || AsFunction().IsSubtypeOf(other.Function),
                     _ => false,
                 };
+            case ItemKind.Record:
+                // A record test is a subtype of another when both list the same fields and each field type is a subtype (records are not extensible),
+                // of record(*), of a map test that admits xs:string keys and every field value, and of a function test that a map lookup satisfies.
+                return other._kind switch
+                {
+                    ItemKind.Record => RecordIsSubtype(other),
+                    ItemKind.AnyRecord => true,
+                    ItemKind.Map => other._memberType is null
+                        || (KeysAreSubtype(StringKeys, other._keys!) && FieldsAreSubtype(other._memberType)),
+                    ItemKind.Function => other.Function is null || RecordIsSubtypeOfFunction(other.Function),
+                    _ => false,
+                };
             case ItemKind.Labeled:
                 // A labeled record type is a subtype of another one only through extends, and of record(*), which is a map(xs:string, item()*).
                 return other._kind switch
@@ -488,6 +527,326 @@ internal sealed partial class SequenceTypeInfo
             default:
                 return false;
         }
+    }
+
+    // Every field value is a subtype of the value type of a map test.
+    private bool FieldsAreSubtype(SequenceTypeInfo value)
+    {
+        foreach (var field in _fields!)
+        {
+            if (!field.Type.IsSubtypeOf(value))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool RecordIsSubtype(SequenceTypeInfo other)
+    {
+        if (_fields!.Length != other._fields!.Length)
+        {
+            return false;
+        }
+
+        foreach (var required in other._fields)
+        {
+            var found = false;
+            foreach (var field in _fields)
+            {
+                if (string.Equals(field.Name, required.Name, StringComparison.Ordinal))
+                {
+                    found = field.Type.IsSubtypeOf(required.Type);
+                    break;
+                }
+            }
+
+            if (!found)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // As a function, a record is function(xs:anyAtomicType) as V? for the value type V of each field, so every field has to satisfy the test.
+    private bool RecordIsSubtypeOfFunction(FunctionSignature test)
+    {
+        if (_fields!.Length == 0)
+        {
+            return new FunctionSignature([MapKey], AnyItems).IsSubtypeOf(test);
+        }
+
+        foreach (var field in _fields)
+        {
+            var value = field.Type;
+            var result = value.Occurrence switch
+            {
+                Occurrence.ExactlyOne => value.WithOccurrence(Occurrence.ZeroOrOne),
+                Occurrence.OneOrMore => value.WithOccurrence(Occurrence.ZeroOrMore),
+                _ => value,
+            };
+            if (!new FunctionSignature([MapKey], result).IsSubtypeOf(test))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // The parts of a type that is a union of simpler types; null when it has none. The parts are not overlapping types of the same kind,
+    // so a type is a subtype of a choice when every part is (XPath 4.0, Subtyping Item Types).
+    private SequenceTypeInfo[]? Parts()
+    {
+        switch (_kind)
+        {
+            case ItemKind.Any:
+                return
+                [
+                    Part(ItemKind.Node, null),
+                    Part(ItemKind.Atomic, null, AnyAtomic),
+                    Part(ItemKind.Function, null),
+                ];
+            case ItemKind.Node when _node is null:
+                return [Part(ItemKind.Node, XNodeKey), Part(ItemKind.JNode, null)];
+            case ItemKind.Node when string.Equals(_node, XNodeKey, StringComparison.Ordinal):
+                return
+                [
+                    Part(ItemKind.Node, $"element(*,*)", NodeDetail.Of("element", null, "*", null)),
+                    Part(ItemKind.Node, $"attribute(*,*)", NodeDetail.Of("attribute", null, "*", null)),
+                    Part(ItemKind.Node, $"{nameof(TextTest)}()"),
+                    Part(ItemKind.Node, $"{nameof(CommentTest)}()"),
+                    Part(ItemKind.Node, "processing-instruction()"),
+                    Part(ItemKind.Node, "document-node()", NodeDetail.Of("document-node", null, "*", null)),
+                    Part(ItemKind.Node, $"{nameof(NamespaceNodeTest)}()"),
+                ];
+            case ItemKind.Node when _detail is not null:
+                return _detail.Parts(_node!) is { } names ? PartsOf(names) : null;
+            default:
+                return null;
+        }
+    }
+
+    private static SequenceTypeInfo[] PartsOf(List<(string Key, NodeDetail Detail)> names)
+    {
+        var parts = new SequenceTypeInfo[names.Count];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            parts[i] = Part(ItemKind.Node, names[i].Key, names[i].Detail);
+        }
+
+        return parts;
+    }
+
+    private static SequenceTypeInfo Part(
+        ItemKind kind,
+        string? node,
+        XdmTypeId atomic = default,
+        NodeDetail? detail = null
+    ) => new(kind, atomic, node, null, Occurrence.ExactlyOne, false, AnyItems.Conversion, detail: detail);
+
+    private static SequenceTypeInfo Part(ItemKind kind, string? node, NodeDetail detail) =>
+        Part(kind, node, default, detail);
+
+    private bool PartsAreSubtype(SequenceTypeInfo choice)
+    {
+        if (Parts() is not { } parts)
+        {
+            return false;
+        }
+
+        foreach (var part in parts)
+        {
+            if (!part.ItemIsSubtype(choice))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // The detail of a kind test that can be compared by name; null for every other kind test.
+    private static NodeDetail? DetailOf(KindTest test) =>
+        test switch
+        {
+            ElementTest element => NodeDetail.Of(
+                "element",
+                NamesOf(element.Name, element.NameUnion),
+                Name(element.TypeName),
+                null
+            ),
+            AttributeTest attribute => NodeDetail.Of(
+                "attribute",
+                NamesOf(attribute.Name, attribute.NameUnion),
+                Name(attribute.TypeName),
+                null
+            ),
+            DocumentTest { Element: ElementTest inner } => NodeDetail.Of("document-node", null, "*", DetailOf(inner)),
+            DocumentTest { Element: null } => NodeDetail.Of("document-node", null, "*", null),
+            _ => null,
+        };
+
+    private static NodeName[]? NamesOf(QualifiedName? name, IReadOnlyList<NameTest>? union)
+    {
+        if (union is not null)
+        {
+            var names = new NodeName[union.Count];
+            for (var i = 0; i < names.Length; i++)
+            {
+                names[i] = new(union[i].Kind, union[i].Prefix, union[i].LocalName, union[i].NamespaceUri);
+            }
+
+            return names;
+        }
+
+        return name is null ? null : [new(NameTestKind.QualifiedName, name.Prefix, name.LocalName, name.NamespaceUri)];
+    }
+
+    // One name of a name test, as written: prefixes are compared as text, like the rest of the kind test comparison.
+    private readonly struct NodeName
+    {
+        public NodeName(NameTestKind kind, string? prefix, string? local, string? uri)
+        {
+            Kind = kind;
+            Prefix = prefix;
+            Local = local;
+            Uri = uri;
+        }
+
+        public NameTestKind Kind { get; }
+
+        public string? Prefix { get; }
+
+        public string? Local { get; }
+
+        public string? Uri { get; }
+
+        private bool SameNamespace(NodeName other) =>
+            string.Equals(Prefix, other.Prefix, StringComparison.Ordinal)
+            && string.Equals(Uri, other.Uri, StringComparison.Ordinal);
+
+        // Whether every name that this one matches is also matched by the other.
+        public bool IsCoveredBy(NodeName other) =>
+            other.Kind switch
+            {
+                NameTestKind.AnyName => true,
+                NameTestKind.AnyLocalName => Kind is NameTestKind.QualifiedName or NameTestKind.AnyLocalName
+                    && SameNamespace(other),
+                NameTestKind.AnyNamespace => Kind is NameTestKind.QualifiedName or NameTestKind.AnyNamespace
+                    && string.Equals(Local, other.Local, StringComparison.Ordinal),
+                _ => Kind == NameTestKind.QualifiedName
+                    && string.Equals(Local, other.Local, StringComparison.Ordinal)
+                    && SameNamespace(other),
+            };
+    }
+
+    // An element, attribute, or document test: its names (null for any name), its type name (* for none), and the element test inside a document test.
+    private sealed class NodeDetail
+    {
+        private readonly NodeName[]? _names;
+        private readonly string _type;
+        private readonly NodeDetail? _inner;
+
+        private NodeDetail(string kind, NodeName[]? names, string type, NodeDetail? inner)
+        {
+            Kind = kind;
+            _names = names;
+            _type = type;
+            _inner = inner;
+        }
+
+        public string Kind { get; }
+
+        public static NodeDetail Of(string kind, NodeName[]? names, string type, NodeDetail? inner) =>
+            new(kind, names, type, inner);
+
+        public bool IsSubtypeOf(NodeDetail other)
+        {
+            if (Kind == "document-node")
+            {
+                // document-node() matches any document, document-node(element(...)) only a document with one such child element.
+                return other._inner is null || (_inner is not null && _inner.IsSubtypeOf(other._inner));
+            }
+
+            if (other._names is not null)
+            {
+                if (_names is null)
+                {
+                    return false;
+                }
+
+                foreach (var name in _names)
+                {
+                    var covered = false;
+                    foreach (var candidate in other._names)
+                    {
+                        if (name.IsCoveredBy(candidate))
+                        {
+                            covered = true;
+                            break;
+                        }
+                    }
+
+                    if (!covered)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return string.Equals(other._type, "*", StringComparison.Ordinal)
+                || string.Equals(_type, other._type, StringComparison.Ordinal);
+        }
+
+        // One part for each name of a name union, with the key that a test of that one name has; null for a test without a union of names.
+        public List<(string Key, NodeDetail Detail)>? Parts(string key)
+        {
+            if (Kind == "document-node")
+            {
+                if (_inner?._names is not { Length: > 1 } names)
+                {
+                    return null;
+                }
+
+                var parts = new List<(string Key, NodeDetail Detail)>();
+                foreach (var name in names)
+                {
+                    parts.Add(($"{key}|{parts.Count}", Of(Kind, null, "*", Of("element", [name], _inner._type, null))));
+                }
+
+                return parts;
+            }
+
+            if (_names is not { Length: > 1 })
+            {
+                return null;
+            }
+
+            var list = new List<(string Key, NodeDetail Detail)>();
+            foreach (var name in _names)
+            {
+                list.Add(($"{key}|{list.Count}", Of(Kind, [name], _type, null)));
+            }
+
+            return list;
+        }
+    }
+
+    private sealed class RecordField
+    {
+        public RecordField(string name, SequenceTypeInfo type)
+        {
+            Name = name;
+            Type = type;
+        }
+
+        public string Name { get; }
+
+        public SequenceTypeInfo Type { get; }
     }
 
     // map(*), or a map test whose keys admit xs:string and whose values are item()*.
@@ -527,7 +886,9 @@ internal sealed partial class SequenceTypeInfo
             _jnodeKey,
             _keys,
             _strings,
-            _alternatives
+            _alternatives,
+            _fields,
+            _detail
         );
 
     private static bool IsNumeric(XdmTypeId type) =>

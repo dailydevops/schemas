@@ -374,29 +374,6 @@ misc-Namespaces/namespaces-022	#3495	Support the ##any default element namespace
 misc-Namespaces/namespaces-023	#3495	Support the ##any default element namespace.
 misc-Namespaces/namespaces-111	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 misc-Namespaces/namespaces-165	#3495	Support the ##any default element namespace.
-misc-Subtyping/subtyping-026	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-027	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-029	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-030	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-032	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-056	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-058	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-060	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-062	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-064	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-076	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-078	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-100	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-101	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-102	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-104	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-108	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-109	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-110	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-111	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-113	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-115	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-159	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-UCACollation/UCA-collation-012	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-collation-013	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-collation-014	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.

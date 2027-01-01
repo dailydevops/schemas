@@ -51,14 +51,18 @@ public class NameTestUnionTypeTests
     [Arguments("element(a|b)", "element(*)", true)]
     [Arguments("element(a|b)", "node()", true)]
     [Arguments("element(*)", "element(a|b)", false)]
-    [Arguments("element(a)", "element(a|b)", false)]
+    [Arguments("element(a)", "element(a|b)", true)]
     [Arguments("element(a|b)", "element(a|c)", false)]
     [Arguments("attribute(a|b)", "attribute(a|b)", true)]
     [Arguments("attribute(a|b)", "attribute(*)", true)]
     [Arguments("attribute(a|b)", "element(a|b)", false)]
     [Arguments("document-node(element(a|b))", "document-node()", true)]
     [Arguments("document-node(element(a|b))", "document-node(element(a|b))", true)]
-    public async Task IsSubtypeOf_ANameTestUnion_OnlyEqualsItself(string sub, string super, bool expected) =>
+    public async Task IsSubtypeOf_ANameTestUnion_IsCoveredByTheNamesOfTheOtherTest(
+        string sub,
+        string super,
+        bool expected
+    ) =>
         await Assert
             .That(SequenceTypeInfo.Bind(Parse(sub), V40).IsSubtypeOf(SequenceTypeInfo.Bind(Parse(super), V40)))
             .IsEqualTo(expected);
