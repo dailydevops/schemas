@@ -29,14 +29,23 @@ internal sealed class ComputedNamespaceNode : ExecutableNode
     private readonly ExecutableNode? _prefix;
     private readonly ExecutableNode _uri;
     private readonly SourceSpan _location;
+    private readonly bool _anyUriPrefix;
 
     /// <summary>Initializes a new instance of the <see cref="ComputedNamespaceNode"/> class.</summary>
     /// <param name="literalPrefix">The prefix written as an NCName, or <see langword="null"/>.</param>
     /// <param name="prefix">The prefix expression, or <see langword="null"/>.</param>
     /// <param name="uri">The URI expression.</param>
     /// <param name="location">The location reported for an error.</param>
-    public ComputedNamespaceNode(string? literalPrefix, ExecutableNode? prefix, ExecutableNode uri, SourceSpan location)
+    /// <param name="anyUriPrefix">Whether a prefix of type <c>xs:anyURI</c> is the name (XQuery 4.0 coerces the prefix expression like the name of the other constructors).</param>
+    public ComputedNamespaceNode(
+        string? literalPrefix,
+        ExecutableNode? prefix,
+        ExecutableNode uri,
+        SourceSpan location,
+        bool anyUriPrefix = false
+    )
     {
+        _anyUriPrefix = anyUriPrefix;
         _literalPrefix = literalPrefix;
         _prefix = prefix;
         _uri = uri;
@@ -89,7 +98,10 @@ internal sealed class ComputedNamespaceNode : ExecutableNode
 
             prefix = qname.Name.LocalName;
         }
-        else if (item.Kind is XdmItemKind.XsString or XdmItemKind.UntypedAtomic)
+        else if (
+            item.Kind is XdmItemKind.XsString or XdmItemKind.UntypedAtomic
+            || (_anyUriPrefix && item.Kind == XdmItemKind.AnyUri)
+        )
         {
             prefix = AtomicText(item);
         }

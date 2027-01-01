@@ -516,7 +516,11 @@ internal static class Xpath4HigherOrderBodies
         var operatorName = invocation.Arguments[0][0].TryGetString(out var text)
             ? text!
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
-        invocation.Result = OperatorFunctions.Get(operatorName, invocation.Context);
+        invocation.Result = OperatorFunctions.Get(
+            operatorName,
+            invocation.Context,
+            invocation.Collations.DefaultCollation
+        );
         return XPathEvaluationStatus.Ok;
     }
 

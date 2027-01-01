@@ -161,11 +161,6 @@ fn-load-xquery-module/fn-load-xquery-module-051	#3521	Support import schema in t
 fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3511	Documented deviation: the case expects FOCH0003 because FULLY-NORMALIZED is marked unsupported; the library supports that normalization form.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	#3511	Documented deviation: the case expects FOCH0003 because FULLY-NORMALIZED is marked unsupported; the library supports that normalization form.
 fn-remove/K-SeqRemoveFunc-25a	#3707	An integral xs:decimal or xs:double argument for an xs:integer parameter is not downcast under XPath 4.0 function conversion.
-fn-serialize/serialize-xml-143	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-144	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-145	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-146	#3455	fn:serialize does not check the serialization parameters as required.
-fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serialization parameters as required.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with/fn-starts-with-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -299,4 +294,4 @@ prod-CastableExpr/cbcl-castable-date-002	#2736	Dates and dateTimes beyond the su
 prod-CastableExpr/cbcl-castable-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
+prod-IfExpr/reject-proposed-ternary-operator	#3702	Documented deviation: the library accepts the proposed ternary operator as a project extension; the case expects XPST0003.

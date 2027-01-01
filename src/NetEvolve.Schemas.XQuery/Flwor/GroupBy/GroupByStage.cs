@@ -29,6 +29,7 @@ internal sealed class GroupByStage : FlworStage
     private readonly Spec[] _specs;
     private readonly FlworStage _next;
     private readonly SourceSpan _location;
+    private readonly bool _exactComparison;
 
     /// <summary>Initializes a new instance of the <see cref="GroupByStage"/> class.</summary>
     /// <param name="rebound">The variables of the tuple that are not grouping variables; each takes the concatenation of its values in the group.</param>
@@ -36,9 +37,18 @@ internal sealed class GroupByStage : FlworStage
     /// <param name="specs">The grouping specs, at least one.</param>
     /// <param name="next">The stage after this one.</param>
     /// <param name="location">The location of the clause.</param>
-    public GroupByStage(XPathQName[] rebound, XPathQName[] grouping, Spec[] specs, FlworStage next, SourceSpan location)
+    /// <param name="exactComparison">Whether numbers of different types are the same key only when their exact values are (XQuery 4.0).</param>
+    public GroupByStage(
+        XPathQName[] rebound,
+        XPathQName[] grouping,
+        Spec[] specs,
+        FlworStage next,
+        SourceSpan location,
+        bool exactComparison = false
+    )
         : base(location)
     {
+        _exactComparison = exactComparison;
         _rebound = rebound;
         _grouping = grouping;
         _specs = specs;
@@ -150,7 +160,7 @@ internal sealed class GroupByStage : FlworStage
             var same = true;
             for (var s = 0; same && s < keys.Length; s++)
             {
-                same = KeysEqual(group.Keys[s], keys[s], _specs[s].Collation, context);
+                same = KeysEqual(group.Keys[s], keys[s], _specs[s].Collation, context, _exactComparison);
             }
 
             if (same)
@@ -166,11 +176,12 @@ internal sealed class GroupByStage : FlworStage
         in XdmSequence left,
         in XdmSequence right,
         XPathCollation collation,
-        XPathEvaluationContext context
+        XPathEvaluationContext context,
+        bool exactComparison
     ) =>
         left.IsEmpty || right.IsEmpty
             ? left.IsEmpty && right.IsEmpty
-            : AtomicEquality.AreEqual(left[0], right[0], nanEqual: true, context, collation);
+            : AtomicEquality.AreEqual(left[0], right[0], nanEqual: true, context, collation, exactComparison);
 
     // The end of the stream: bind the variables for each group in the order of its first tuple and run the stages after this one.
     private void PassOn(XPathEvaluationContext context, FlworRun run, Buffer buffer)
