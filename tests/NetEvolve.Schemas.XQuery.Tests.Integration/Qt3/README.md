@@ -24,6 +24,10 @@ the links, and the conformance tests.
   (`Engine/Qt3Xq10ModuleResolver.cs`). The files come from the pinned suite.
 - Update, Scripting and Full Text match no case of the pinned suite today; the entries record the decision.
 
+## Schema awareness
+
+The XQuery 3.0 and 3.1 runs opt in to schema awareness per case (#3521). A query case gets a schema resolver that serves the `schema` elements of its environment by namespace, never a location hint and no file beyond them, and the validator of its environment in the slot of the `validate` expression (not the document validator slot, which the 3.x runs leave unset). A case that expects `XQST0009` or `XQST0075`, or that carries the dependency `schemaImport` or `schemaValidation` with `satisfied="false"`, describes a processor without the feature and runs without the opt-in, so it keeps passing. The assertion expressions, XQuery 1.0 and XQuery 4.0 are unchanged. The exclusions of decision D5 stay, so no case is newly selected.
+
 ## Baselines and links
 
 - `tests/conformance/baselines/qt3-xq30/<test set>.txt` lists the failing XQuery 3.0 cases. Its links file is described below. Regenerate it with `Qt3Xq10BaselineRegenerationTests.Baseline_RegenerateXQuery30`. A case shared with XQuery 1.0 is

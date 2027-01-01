@@ -143,7 +143,7 @@ internal sealed class RecordDeclarationParser : IPrologDeclarationParser
             cursor.Text.AsSpan(),
             cursor.Level.ToXPath(),
             XPathParser.MaxNestingDepth,
-            new XQueryParserExtension(cursor.Level, cursor.SchemaResolver is not null),
+            new XQueryParserExtension(cursor.Level, cursor.SchemaResolver),
             cursor.Position
         );
     }

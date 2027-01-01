@@ -104,16 +104,27 @@ internal static class SchemaImportRejectionRegistration
         )
         {
             var found = false;
+            string? kept = null;
             if (hints.Count == 0)
             {
-                found = resolver.TryResolve(target, null);
+                found = resolver.TryResolve(target, null, out kept);
             }
             else
             {
                 foreach (var hint in hints)
                 {
-                    found |= resolver.TryResolve(target, hint);
+                    if (resolver.TryResolve(target, hint, out var text))
+                    {
+                        found = true;
+                        kept ??= text;
+                    }
                 }
+            }
+
+            // The first document of the declaration is the schema of the import; the other hints name alternatives for the same namespace.
+            if (kept is not null)
+            {
+                resolver.Keep(kept, target);
             }
 
             if (!found)

@@ -204,7 +204,7 @@ public sealed class XQueryStaticContext
         /// <summary>Opts in to schema awareness and sets the resolver of <c>import schema</c>; the engine reads no file or network resource for a schema by itself.</summary>
         /// <param name="resolver">The resolver, <see langword="null"/>, the default, keeps schema awareness off.</param>
         /// <returns>This builder.</returns>
-        /// <remarks>This widens what a query can cause the host to load, so supply a resolver that serves only the schemas the host trusts. The <c>validate</c> expression of the main module needs a validator on the evaluation context too (<see cref="XQueryEvaluationContext.SchemaValidator"/>); library modules and <c>fn:load-xquery-module</c> are not schema aware yet.</remarks>
+        /// <remarks>This widens what a query can cause the host to load, so supply a resolver that serves only the schemas the host trusts. The text it returns is the schema of the <c>validate</c> expressions of the query, compiled by the host's validator on its own, with no request for a document that the text includes or imports. The <c>validate</c> expression of the main module needs a validator on the evaluation context too (<see cref="XQueryEvaluationContext.SchemaValidator"/>); library modules and <c>fn:load-xquery-module</c> are not schema aware yet.</remarks>
         public Builder WithSchemaResolver(IXQuerySchemaResolver? resolver)
         {
             _schemaResolver = resolver;

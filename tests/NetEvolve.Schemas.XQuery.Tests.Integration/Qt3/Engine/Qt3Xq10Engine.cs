@@ -195,6 +195,9 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
                     XPathEngine.AllSlots
                 )
                 : default;
+        // The XQuery 3.x runs opt in to schema awareness per case (#3521); the opt-in is off for an assertion expression and for a case that describes a
+        // processor without the feature.
+        var schemaAware = isLevel3 && !isAssertion && WantsSchemaAwareness(testCase);
         var compiled = XQueryCompiler.TryCompile(
             query,
             statics,
@@ -207,7 +210,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             version: isAssertion ? AssertionLevel : _level,
             // A case without a module of its own still gets a resolver that serves nothing, so that fn:load-xquery-module reads
             // the content option and denies every location (FOQM0002); only a case that expects a processor without the function is denied it.
-            dynamicResolver: withoutLoader ? null : modules
+            dynamicResolver: withoutLoader ? null : modules,
+            schemaResolver: schemaAware
+                ? new BoundSchemaResolver(new EnvironmentSchemas(environment.Schemas), CancellationToken.None)
+                : null
         );
         Func<XPathEvaluationContext, EngineResult> evaluate;
         if (assertionXPath is { Success: true, Expression: { } assertionExpression })
@@ -310,6 +316,13 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             context.Host.DocumentValidator = GetValidator(environment).ToXPathDocumentValidator();
         }
 
+        // The validator of the environment serves the validate expression only, through the slot of its own: fn:doc, fn:xsd-validator and fn:json-to-xml
+        // do not see it, so the opt-in lets a query load nothing (the XQuery 3.x runs bind no document validator).
+        if (schemaAware)
+        {
+            context.Host.ExpressionValidator = GetValidator(environment).ToXPathDocumentValidator();
+        }
+
         var variables = Bind(environment, context, collations, contextItemSelect);
         if (testCase.ResultVariable is { } items)
         {
@@ -343,6 +356,34 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         }
 
         return evaluate(context);
+    }
+
+    // A case that expects the static error of a processor without schema import or validation (XQST0009, XQST0075), or that depends on the feature being
+    // unsatisfied, describes such a processor, so it runs without the opt-in and keeps passing.
+    private static bool WantsSchemaAwareness(Qt3Case testCase)
+    {
+        foreach (var dependency in testCase.Dependencies)
+        {
+            if (
+                dependency is { Satisfied: false, Type: "feature" }
+                && dependency.Value is "schemaImport" or "schemaValidation"
+            )
+            {
+                return false;
+            }
+        }
+
+        return !ExpectsMissingFeature(testCase.Assertion);
+    }
+
+    private static bool ExpectsMissingFeature(Qt3Assertion assertion)
+    {
+        if (assertion.ErrorCode is "XQST0009" or "XQST0075")
+        {
+            return true;
+        }
+
+        return assertion.Children is { } children && children.Any(ExpectsMissingFeature);
     }
 
     private static string? DefaultLanguageOf(Qt3Case testCase)
@@ -620,5 +661,31 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             : diagnostic.Kind == XPathErrorKind.Engine
                 ? EngineResult.NotBoundBecause("the evaluation hit an engine limit")
             : EngineResult.Error(code);
+    }
+
+    // Serves the schema documents that the environment of the case lists, by the namespace of the import. The location hint is never read: the resolver touches
+    // no file other than the schema files of the pinned suite that the environment names.
+    private sealed class EnvironmentSchemas(IReadOnlyList<Qt3Schema> schemas) : IXQuerySchemaResolver
+    {
+        public bool TryResolve(
+            string targetNamespace,
+            string? locationHint,
+            CancellationToken cancellationToken,
+            out string? schemaSource
+        )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            foreach (var schema in schemas)
+            {
+                if (string.Equals(schema.Uri, targetNamespace, StringComparison.Ordinal))
+                {
+                    schemaSource = File.ReadAllText(schema.File);
+                    return true;
+                }
+            }
+
+            schemaSource = null;
+            return false;
+        }
     }
 }

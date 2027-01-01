@@ -120,13 +120,30 @@ internal sealed class ElementIdIndex
     {
         for (var attribute = element.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
         {
-            if (attribute.AttributeType == DtdAttributeType.Id || IsId(new XPathNode(attribute), annotations))
+            if (
+                attribute.AttributeType == DtdAttributeType.Id
+                || IsId(new XPathNode(attribute), annotations)
+                || IsTypedXmlId(attribute, annotations)
+            )
             {
                 Add(_elements, attribute.StringValue, element);
                 Add(_typed, attribute.StringValue, element);
             }
         }
     }
+
+    // The is-id accessor gives an attribute named xml:id the value true in the tree that a validation returned, whatever type the schema gave it; an attribute that the schema does not declare has none.
+    private static bool IsTypedXmlId(XmlNode attribute, IXdmTypeAnnotationSource annotations) =>
+        annotations is not UntypedAnnotationSource
+        && ValidatedTreeAnnotationSource.TryGetTypedDocument(new XPathNode(attribute), out var document)
+        && document is not null
+        && !attribute.Name.NamespaceUri.IsEmpty
+        && string.Equals(attribute.Tree!.Names.GetString(attribute.Name.Local), "id", StringComparison.Ordinal)
+        && string.Equals(
+            attribute.Tree!.Names.GetString(attribute.Name.NamespaceUri),
+            "http://www.w3.org/XML/1998/namespace",
+            StringComparison.Ordinal
+        );
 
     // The element of type xs:ID is a child of the element that has the ID; the document node has no such child, so the root element gives none
     // for fn:element-with-id, while fn:id returns the element of type ID itself.

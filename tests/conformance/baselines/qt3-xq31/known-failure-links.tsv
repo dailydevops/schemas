@@ -3,15 +3,11 @@ app-spec-examples/fo-test-fn-contains-004	#2584	Collation URIs with the lang par
 app-spec-examples/fo-test-fn-contains-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-contains-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-app-spec-examples/fo-test-fn-element-with-id-001	#3521	import schema and validate are not implemented.
-app-spec-examples/fo-test-fn-element-with-id-002	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-ends-with-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-app-spec-examples/fo-test-fn-id-001	#3521	import schema and validate are not implemented.
-app-spec-examples/fo-test-fn-id-002	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-idref-001	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-idref-002	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.

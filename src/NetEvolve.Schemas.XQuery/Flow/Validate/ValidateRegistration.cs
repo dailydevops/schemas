@@ -45,7 +45,7 @@ internal static class ValidateRegistration
             type = Expand(name, context);
         }
 
-        return new ValidateNode(node.Mode, type, context.Lower(node.Operand), node.Location);
+        return new ValidateNode(node.Mode, type, context.Lower(node.Operand), node.Location, node.Imports);
     }
 
     // The name of a type without a prefix is in the default element namespace, or in none (XQuery 1.0, section 3.15).
@@ -104,7 +104,7 @@ internal static class ValidateRegistration
             }
 
             // The setting belongs to this parse; a parse without it (a library module, a module loaded at run time) keeps the rejection.
-            if (parser.HostExtension is not XQueryParserExtension { SchemaAware: true })
+            if (parser.HostExtension is not XQueryParserExtension { SchemaResolver: { } schemas })
             {
                 throw XQueryErrors.CreateException(
                     "XQST0075",
@@ -143,7 +143,13 @@ internal static class ValidateRegistration
             }
 
             parser.ResumeAt(parser.Current.Span.Offset + 1, afterOperand: true);
-            expression = new ValidateExpression(parser.SpanFrom(token.Span.Offset), mode, typeName, operand);
+            expression = new ValidateExpression(
+                parser.SpanFrom(token.Span.Offset),
+                mode,
+                typeName,
+                operand,
+                schemas.Documents
+            );
             return true;
         }
 
