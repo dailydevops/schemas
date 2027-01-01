@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Flwor.GroupBy;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
@@ -37,7 +38,13 @@ internal sealed class GroupKeyClause : FlworCoreClause
 
         var source = context.Lower(_spec.Key);
         var type = _spec.Type is null ? null : SequenceTypeMatcher.Create(_spec.Type, context.StaticContext);
+
+        // XQuery 4.0 converts the key to the declared type by the coercion rules, which relabel an integer as xs:long, for example.
+        var coercion =
+            _spec.Type is not null && context.StaticContext.Version >= XPathVersion.V40
+                ? CoercionPlan.Create(_spec.Type, context.StaticContext)
+                : null;
         using var scope = context.DeclareVariable(_spec.Name);
-        return new GroupKeyStage(context.ResolveVariable(_spec.Name), type, source, lowerRest(), Location);
+        return new GroupKeyStage(context.ResolveVariable(_spec.Name), type, source, lowerRest(), Location, coercion);
     }
 }

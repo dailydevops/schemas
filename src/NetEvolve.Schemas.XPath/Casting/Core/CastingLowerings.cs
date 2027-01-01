@@ -42,7 +42,29 @@ internal static class CastingLowerings
             (node, context) =>
             {
                 var casts = table.For(context.StaticContext);
-                if (LabeledRecordTypes.TryResolve(node.Type.Name, context.StaticContext, out var record))
+                var type = node.Type;
+                var typeContext = context.StaticContext;
+                if (TryExpandNamed(type, typeContext, out var expanded, out var declared))
+                {
+                    if (expanded is not AtomicType plain)
+                    {
+                        return LowerTyped(
+                            node.Operand,
+                            expanded,
+                            node.Type.AllowsEmpty,
+                            castable: false,
+                            node.Location,
+                            declared,
+                            context,
+                            table
+                        );
+                    }
+
+                    type = new SingleType(type.Location, plain.Name, type.AllowsEmpty);
+                    typeContext = declared;
+                }
+
+                if (LabeledRecordTypes.TryResolve(type.Name, typeContext, out var record))
                 {
                     return new LabeledRecordCastNode(
                         context.Lower(node.Operand),
@@ -53,15 +75,8 @@ internal static class CastingLowerings
                     );
                 }
 
-                if (
-                    TryLowerDeclaredChoice(node.Type, node.Operand, node.Location, context, table, false, out var typed)
-                )
-                {
-                    return typed;
-                }
-
                 // XPath 4.0: xs:error has no value, so there is nothing to cast to.
-                if (ItemTypeMatcher.IsErrorName(node.Type.Name, context.StaticContext))
+                if (ItemTypeMatcher.IsErrorName(type.Name, typeContext))
                 {
                     return new ErrorCastNode(
                         context.Lower(node.Operand),
@@ -71,19 +86,19 @@ internal static class CastingLowerings
                     );
                 }
 
-                if (CastTargetResolver.IsNumeric(node.Type, context.StaticContext))
+                if (CastTargetResolver.IsNumeric(type, typeContext))
                 {
                     return new CastNode(
                         context.Lower(node.Operand),
                         XdmTypeId.XsDouble,
-                        node.Type.AllowsEmpty,
+                        type.AllowsEmpty,
                         casts,
                         node.Location,
                         numeric: true
                     );
                 }
 
-                var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, casts, out var user);
+                var target = CastTargetResolver.Resolve(type, typeContext, casts, out var user);
                 return new CastNode(
                     context.Lower(node.Operand),
                     target,
@@ -99,7 +114,29 @@ internal static class CastingLowerings
             (node, context) =>
             {
                 var casts = table.For(context.StaticContext);
-                if (LabeledRecordTypes.TryResolve(node.Type.Name, context.StaticContext, out var record))
+                var type = node.Type;
+                var typeContext = context.StaticContext;
+                if (TryExpandNamed(type, typeContext, out var expanded, out var declared))
+                {
+                    if (expanded is not AtomicType plain)
+                    {
+                        return LowerTyped(
+                            node.Operand,
+                            expanded,
+                            node.Type.AllowsEmpty,
+                            castable: true,
+                            node.Location,
+                            declared,
+                            context,
+                            table
+                        );
+                    }
+
+                    type = new SingleType(type.Location, plain.Name, type.AllowsEmpty);
+                    typeContext = declared;
+                }
+
+                if (LabeledRecordTypes.TryResolve(type.Name, typeContext, out var record))
                 {
                     return new LabeledRecordCastNode(
                         context.Lower(node.Operand),
@@ -110,13 +147,8 @@ internal static class CastingLowerings
                     );
                 }
 
-                if (TryLowerDeclaredChoice(node.Type, node.Operand, node.Location, context, table, true, out var typed))
-                {
-                    return typed;
-                }
-
                 // XPath 4.0: xs:error has no value, so there is nothing to cast to.
-                if (ItemTypeMatcher.IsErrorName(node.Type.Name, context.StaticContext))
+                if (ItemTypeMatcher.IsErrorName(type.Name, typeContext))
                 {
                     return new ErrorCastNode(
                         context.Lower(node.Operand),
@@ -126,19 +158,19 @@ internal static class CastingLowerings
                     );
                 }
 
-                if (CastTargetResolver.IsNumeric(node.Type, context.StaticContext))
+                if (CastTargetResolver.IsNumeric(type, typeContext))
                 {
                     return new CastableNode(
                         context.Lower(node.Operand),
                         XdmTypeId.XsDouble,
-                        node.Type.AllowsEmpty,
+                        type.AllowsEmpty,
                         casts,
                         numeric: true,
                         atomizationErrorIsFalse: context.StaticContext.Version >= XPathVersion.V40
                     );
                 }
 
-                var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, casts, out var user);
+                var target = CastTargetResolver.Resolve(type, typeContext, casts, out var user);
                 return new CastableNode(
                     context.Lower(node.Operand),
                     target,
@@ -152,33 +184,51 @@ internal static class CastingLowerings
         );
     }
 
-    // XPath 4.0: a declared item type name whose definition is an enumeration or a choice is cast like the type written in full.
-    private static bool TryLowerDeclaredChoice(
+    // XPath 4.0: the name of a named item type stands for the item type it declares, in the static context of its declaration. A name that expands to
+    // another name than itself is cast as that name.
+    private static bool TryExpandNamed(
         SingleType type,
-        Expression operand,
-        SourceSpan location,
-        LoweringContext context,
-        CastingTable table,
-        bool castable,
-        out ExecutableNode node
+        XPathStaticContext statics,
+        out ItemType expanded,
+        out XPathStaticContext declared
     )
     {
-        node = null!;
-        var named = new AtomicType(type.Location, type.Name);
-        if (NamedItemTypes.Expand(named, context.StaticContext, out _) is not (EnumerationType or ChoiceItemType))
+        expanded = null!;
+        declared = statics;
+        if (statics.NamedItemTypes is null)
         {
             return false;
         }
 
-        node = new TypedCastNode(
+        var original = new AtomicType(type.Location, type.Name);
+        var item = NamedItemTypes.Expand(original, statics, out declared);
+        if (ReferenceEquals(item, original) || item is null)
+        {
+            return false;
+        }
+
+        expanded = item;
+        return true;
+    }
+
+    // The target that a named item type expands to is a choice, enumeration, record, map, or array type, or a further name that does not resolve.
+    private static TypedCastNode LowerTyped(
+        Expression operand,
+        ItemType target,
+        bool allowsEmpty,
+        bool castable,
+        SourceSpan location,
+        XPathStaticContext declared,
+        LoweringContext context,
+        CastingTable table
+    ) =>
+        new(
             context.Lower(operand),
-            TypedCastPlan.Create(named, operand, context.StaticContext, table.For(context.StaticContext)),
-            type.AllowsEmpty,
+            TypedCastPlan.Create(target, operand, declared, table.For(declared)),
+            allowsEmpty,
             castable,
             location
         );
-        return true;
-    }
 
     // XPath 4.0: a choice, enumeration, record, map, or array type as the target.
     private static void RegisterTyped(LoweringRegistry registry, CastingTable table)

@@ -330,14 +330,21 @@ internal sealed class DeclaredTypes : IXPathNamedItemTypes, IXPathLabeledRecordT
         {
             if (entry.Item is { } item)
             {
-                if (TryGetAtomicConstructor(entry.Name, 1, out _) && functions.TryResolve(entry.Name, 1, out _))
+                // The constructor function takes its argument from the context item when it is left out (XQuery 4.0), so it has the arities zero and one.
+                if (TryGetAtomicConstructor(entry.Name, 1, out _))
                 {
-                    throw TypeErrorCodes.Create(
-                        "XQST0034",
-                        $"The function '{item.Name.LocalName}' with 1 parameters is declared twice: it is also the constructor of the item type.",
-                        item.Name.Location.Offset,
-                        item.Name.Location.Length
-                    );
+                    for (var arity = 0; arity <= 1; arity++)
+                    {
+                        if (functions.TryResolve(entry.Name, arity, out _))
+                        {
+                            throw TypeErrorCodes.Create(
+                                "XQST0034",
+                                $"The function '{item.Name.LocalName}' with {arity} parameters is declared twice: it is also the constructor of the item type.",
+                                item.Name.Location.Offset,
+                                item.Name.Location.Length
+                            );
+                        }
+                    }
                 }
 
                 continue;
