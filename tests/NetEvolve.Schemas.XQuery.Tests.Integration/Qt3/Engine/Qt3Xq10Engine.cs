@@ -307,13 +307,15 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
 
             // An assertion over a single node reads it as the context item as well (the module import cases assert "/result/impl = ..."), unless the
             // environment of the case supplies a context item of its own.
-            // Under XQuery 4.0 a single item of any kind is the context item (for example ?columns on a map), as in the XPath runner. The source
-            // of the environment is the context item of the query, not of the assertion, which starts at the result (self::result[child::e3]).
+            // Under XQuery 4.0 a single item of any kind is the context item (for example ?columns on a map), as in the XPath runner, and a single
+            // node is the context item even when the environment has a source: the assertion starts at the result (self::result[child::e3]).
+            var hasSource = environment.Sources.Any(source => source.Role == ".");
             if (
                 sequence is [var single]
                 && (
-                    _level == XQueryVersion.V40
-                    || (single.IsNode && !environment.Sources.Any(source => source.Role == "."))
+                    single.IsNode
+                        ? _level == XQueryVersion.V40 || !hasSource
+                        : _level == XQueryVersion.V40 && !hasSource
                 )
             )
             {

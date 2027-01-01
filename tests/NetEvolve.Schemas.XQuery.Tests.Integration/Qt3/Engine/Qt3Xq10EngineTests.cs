@@ -96,8 +96,7 @@ public class Qt3Xq10EngineTests
 
     [Test]
     [Arguments("<result><e3/></result>", "<assert>self::result[child::e3]</assert>")]
-    [Arguments("map { 'a': 1 }", "<assert>?a = 1</assert>")]
-    public async Task Evaluate_AssertionOverASingleResultUnderXQuery40_ReadsItAsTheContextItemDespiteASourceOfTheEnvironment(
+    public async Task Evaluate_AssertionOverASingleNodeResultUnderXQuery40_ReadsItAsTheContextItemDespiteASourceOfTheEnvironment(
         string query,
         string assertion
     ) => await Assert.That(Run(query, assertion, "<doc><a/><a/></doc>", XQueryVersion.V40)).IsEqualTo(CaseOutcome.Pass);
