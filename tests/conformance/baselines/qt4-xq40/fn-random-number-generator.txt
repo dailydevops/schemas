@@ -1,8 +1,2 @@
 fn-random-number-generator/fn-random-number-generator-21
 fn-random-number-generator/fn-random-number-generator-22
-fn-random-number-generator/fn-random-number-generator-47
-fn-random-number-generator/fn-random-number-generator-48
-fn-random-number-generator/fn-random-number-generator-51
-fn-random-number-generator/fn-random-number-generator-55
-fn-random-number-generator/fn-random-number-generator-56
-fn-random-number-generator/fn-random-number-generator-57

@@ -358,12 +358,6 @@ fn-parse-QName/parse-qname-101	#3575	The QT4 XQuery 4.0 run does not serve the m
 fn-partial-apply/fn-partial-apply-13	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 fn-random-number-generator/fn-random-number-generator-21	#3536	The case exceeds an engine limit by design of the case.
 fn-random-number-generator/fn-random-number-generator-22	#3536	The case exceeds an engine limit by design of the case.
-fn-random-number-generator/fn-random-number-generator-47	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-48	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-51	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-55	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-56	#3542	Add the take entry to the map that fn:random-number-generator returns.
-fn-random-number-generator/fn-random-number-generator-57	#3542	Add the take entry to the map that fn:random-number-generator returns.
 fn-remove/K-SeqRemoveFunc-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -664,7 +658,6 @@ fn-transform/fn-transform-err-7	#3453	The QT3 XQuery runner does not bind a host
 fn-transform/fn-transform-err-8	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-err-9	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-err-9a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-trim-space/trim-space-027	#3543	Accept sequences of atomic items as operands of the || operator.
 fn-unparsed-text-lines/fn-unparsed-text-lines-40-014	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-unparsed-text/fn-unparsed-text-bom-024	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-unparsed-text/fn-unparsed-text-bom-035	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
@@ -822,9 +815,6 @@ misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with a language, al
 misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 op-base64Binary-equal/base64BinaryEqual-40-08	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-concat/op-concat-24	#3543	Accept sequences of atomic items as operands of the || operator.
-op-concat/op-concat-25	#3543	Accept sequences of atomic items as operands of the || operator.
-op-concat/op-concat-26	#3543	Accept sequences of atomic items as operands of the || operator.
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 prod-AxisStep.J/JAxes-217	#3551	Complete the JNode cases that remain after the data model.
@@ -948,7 +938,6 @@ prod-QuantifiedExpr/quantexpr-40-006	#3468	Apply the XPath 4.0 coercion rules to
 prod-RecordType/RecordType-010	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-015	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-018	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-SequenceType/built-in-record-type-004	#3542	fn:random-number-generator returns no take entry.
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
