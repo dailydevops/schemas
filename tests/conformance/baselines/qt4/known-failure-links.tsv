@@ -151,10 +151,10 @@ fn-contains/fn-contains-38	#2584	Collation URIs with a language, alternate, nume
 fn-contains/fn-contains-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-csv-doc/fn-csv-doc-bom-005	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-deep-equal/deep-equal-40-function-items-119	#3645	Documented deviation: the QT4 fn:deep-equal case expects a result that the draft does not give.
-fn-deep-equal/deep-equal-40-function-items-120	#3645	Documented deviation: the QT4 fn:deep-equal case expects a result that the draft does not give.
-fn-deep-equal/deep-equal-40-function-items-122	#3645	Documented deviation: the QT4 fn:deep-equal case expects a result that the draft does not give.
-fn-deep-equal/deep-equal-40-normalize-unicode-006	#3645	Documented deviation: the QT4 fn:deep-equal case expects a result that the draft does not give.
+fn-deep-equal/deep-equal-40-function-items-119	#3645	Documented deviation: the case expects function items to be equal when captured values (1 and 1.0) are only deep-equal; the draft compares captured values as identical values.
+fn-deep-equal/deep-equal-40-function-items-120	#3645	Documented deviation: the case expects function items to be equal when captured values (a and xs:untypedAtomic a) are only deep-equal; the draft compares captured values as identical values.
+fn-deep-equal/deep-equal-40-function-items-122	#3645	Documented deviation: the case expects function items to be equal when captured sequences ((1, 2) and (1.0, 2.0)) are only deep-equal; the draft compares captured values as identical values.
+fn-deep-equal/deep-equal-40-normalize-unicode-006	#3645	Documented deviation: the case expects FOJS0002 or XPTY0004 for the invalid normalization form KFC; the draft defines FOJS0005 for an invalid option value, which the library raises.
 fn-distinct-values/distinct-values-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-distinct-values/distinct-values-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -205,11 +205,11 @@ fn-function-annotations/fn-function-annotations-012	#3350	The declared signature
 fn-function-arity/fn-function-arity-012	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-function-lookup/fn-function-lookup-713	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-function-lookup/fn-function-lookup-766b	#3511	Cases that expect an absent optional feature stay baselined as a documented deviation.
-fn-graphemes/graphemes-1045	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-graphemes/graphemes-1046	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-graphemes/graphemes-1177	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-graphemes/graphemes-1187	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-graphemes/graphemes-1188	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-graphemes/graphemes-1045	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 18.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
+fn-graphemes/graphemes-1046	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 18.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
+fn-graphemes/graphemes-1177	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 17.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
+fn-graphemes/graphemes-1187	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 18.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
+fn-graphemes/graphemes-1188	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 18.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
 fn-has-children/fn-has-children-012	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-has-children/fn-has-children-013	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-innermost/fn-innermost-008	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
@@ -237,8 +237,8 @@ fn-normalize-space/fn-normalize-space-41	#3350	The declared signature, argument 
 fn-normalize-space/fn-normalize-space-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3511	Documented deviation: the case expects FOCH0003 because FULLY-NORMALIZED is marked unsupported; the library supports that normalization form.
+fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	#3511	Documented deviation: the case expects FOCH0003 because FULLY-NORMALIZED is marked unsupported; the library supports that normalization form.
 fn-normalize-unicode/fn-normalize-unicode-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-unicode/fn-normalize-unicode2args-5a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-outermost/fn-outermost-008	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
@@ -360,20 +360,20 @@ fn-substring/substring-40-005	#3350	The declared signature, argument types, or a
 fn-substring/substring-40-017	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-020	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-023	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-system-properties/fn-system-properties-0021	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-schema-aware-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-supports-binary-library-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-system-properties/fn-system-properties-0021	#3511	Documented deviation: the case expects the property xsd-version to be 1.0; the library reports 1.1.
+fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	Documented deviation: the case expects the feature typedData to be absent; the library supports it.
+fn-system-properties/fn-system-properties-schema-aware-false	#3511	Documented deviation: the case expects the feature schemaImport to be absent; the library supports it.
+fn-system-properties/fn-system-properties-supports-binary-library-false	#3511	Documented deviation: the case expects the feature binary to be absent; the library supports it.
 fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-system-properties/fn-system-properties-supports-dtd-validation	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	Documented deviation: the case expects the feature fn-transform-XSLT to be absent; the library supports it.
 fn-system-properties/fn-system-properties-supports-file-library	#3550	Give the QT4 runner a file access policy for the expath-file cases.
-fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	Documented deviation: the case expects the feature fn-invisible-xml to be absent; the library supports it.
+fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	Documented deviation: the case expects the feature xinclude-option to be absent; the library supports it.
 fn-trace/trace-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-transform/fn-transform-901	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-transform/fn-transform-902	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-transform/fn-transform-err-14	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
+fn-transform/fn-transform-901	#3511	Documented deviation: the case expects FOXT0004 or XPST0017 because fn-transform-XSLT is marked unsupported; the library supports XSLT in fn:transform.
+fn-transform/fn-transform-902	#3511	Documented deviation: the case expects FOXT0004 or XPST0017 because fn-transform-XSLT and fn-transform-XSLT30 are marked unsupported; the library supports them.
+fn-transform/fn-transform-err-14	#3511	Documented deviation: the case expects FOXT0002 because fn-transform-XSLT30 is marked unsupported; the library supports XSLT 3.0 in fn:transform.
 fn-unparsed-text-available/fn-unparsed-text-available-009	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-unparsed-text-available/fn-unparsed-text-available-011	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-unparsed-text-lines/fn-unparsed-text-lines-009	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
