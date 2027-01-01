@@ -72,7 +72,8 @@ internal static class AssertXmlChecker
                 serialized = WithoutLayoutWhiteSpace(serialized);
             }
 
-            return string.Equals(expected, serialized, StringComparison.Ordinal)
+            return
+                string.Equals(expected, serialized, StringComparison.Ordinal)
                 || string.Equals(
                     Serialize(assertion.IgnorePrefixes, sink =>
                         WriteExpected(assertion, expectedTree, new UnindentedSink(sink), unindent: true)
