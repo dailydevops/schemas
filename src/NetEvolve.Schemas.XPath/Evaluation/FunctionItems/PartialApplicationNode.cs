@@ -28,12 +28,17 @@ internal sealed class PartialApplicationNode : ExecutableNode
     /// <param name="location">The location of the call.</param>
     /// <param name="retainName"><see langword="true"/> when the item keeps the name of the function it binds (XPath 4.0).</param>
     /// <param name="sequenceTargets"><see langword="true"/> when the function expression can be a sequence of function items, each of which is applied (XPath 4.0).</param>
+    /// <param name="openOrder">
+    /// The positions of the placeholders in the order of the parameters of the item, <see langword="null"/> for the order of the arguments; a call with
+    /// keyword arguments (XPath 4.0) can name the parameters in another order than the signature.
+    /// </param>
     public PartialApplicationNode(
         ExecutableNode function,
         ExecutableNode?[] arguments,
         SourceSpan location,
         bool retainName = false,
-        bool sequenceTargets = false
+        bool sequenceTargets = false,
+        int[]? openOrder = null
     )
     {
         ArgumentNullException.ThrowIfNull(function);
@@ -54,7 +59,7 @@ internal sealed class PartialApplicationNode : ExecutableNode
             }
         }
 
-        _open = open.ToArray();
+        _open = openOrder ?? open.ToArray();
     }
 
     /// <inheritdoc />

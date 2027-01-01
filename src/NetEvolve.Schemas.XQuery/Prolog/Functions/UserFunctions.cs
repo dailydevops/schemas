@@ -166,25 +166,15 @@ internal sealed class UserFunctions : IXPathFunctionResolver
                     ? XPathParameterType.FromSequenceType(returnType, context)
                     : null;
 
-            // The optional parameters follow the required ones; the draft allows an optional parameter before a required one, which a call can
-            // reach only by keywords, and the issue asks for a static error, which is the syntax error here because the draft names no code for it.
-            var required = parameterNames.Length;
+            // A call by position reaches the function with every number of arguments from the last required parameter up to all parameters; a parameter
+            // with a default value in front of a required one takes part in each of those calls, and only a keyword call can leave it out (XQuery 4.0 draft,
+            // "Function Declaration").
+            var required = 0;
             for (var i = 0; i < parameterNames.Length; i++)
             {
                 if (function.Parameters[i].IsRequired)
                 {
-                    if (required < i)
-                    {
-                        throw XPathErrors.Exception(
-                            XPathErrorCodes.XPST0003,
-                            function.Parameters[i].Name.Location.Offset,
-                            function.Parameters[i].Name.Location.Length
-                        );
-                    }
-                }
-                else if (required == parameterNames.Length)
-                {
-                    required = i;
+                    required = i + 1;
                 }
             }
 

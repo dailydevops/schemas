@@ -786,8 +786,8 @@ internal ref partial struct ExpressionParser
         {
             var argument = ParseArgument();
 
-            // XPath 4.0: keyword arguments come last, and a name is used once. Two names that only expand to the same one
-            // are found at lowering, where the prefixes are known.
+            // XPath 4.0: keyword arguments come last (a syntax error), and a name is used once (no function takes the call, XPST0017). Two names
+            // that only expand to the same one are found at lowering, where the prefixes are known.
             if (argument is KeywordArgument keyword)
             {
                 keywords ??= [];
@@ -795,7 +795,7 @@ internal ref partial struct ExpressionParser
                 if (keywords.Contains(written))
                 {
                     throw XPathErrors.Exception(
-                        XPathErrorCodes.XPST0003,
+                        XPathErrorCodes.XPST0017,
                         keyword.Location.Offset,
                         keyword.Location.Length
                     );

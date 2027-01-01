@@ -25,9 +25,14 @@ public class XPath40KeywordArgumentTests
 
     [Test]
     [Arguments("f(a := 1, 2)")]
-    [Arguments("f(a := 1, a := 2)")]
-    public async Task Parse_KeywordArgument_PositionalAfterKeywordOrDuplicate_FailsWithXPST0003(string text) =>
+    public async Task Parse_KeywordArgument_PositionalAfterKeyword_FailsWithXPST0003(string text) =>
         await Assert.That(Diagnose(text, XPathVersion.V40).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+
+    [Test]
+    [Arguments("f(a := 1, a := 2)")]
+    [Arguments("f(1, a := 1, b := 2, a := 3)")]
+    public async Task Parse_KeywordArgument_Duplicate_FailsWithXPST0017(string text) =>
+        await Assert.That(Diagnose(text, XPathVersion.V40).QName).IsEqualTo(XPathErrorCodes.XPST0017);
 
     [Test]
     [Arguments("(function($a, $b) { $a - $b })(10, b := 3)", "integer:7")]

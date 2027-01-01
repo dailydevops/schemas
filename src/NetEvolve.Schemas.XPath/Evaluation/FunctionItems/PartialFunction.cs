@@ -71,14 +71,14 @@ internal sealed class PartialFunction : XdmFunction
             }
         }
 
-        var next = 0;
         for (var i = 0; i < _fixed.Length; i++)
         {
-            if (next < _open.Length && _open[next] == i)
+            if (Array.IndexOf(_open, i) >= 0)
             {
-                next++;
+                continue;
             }
-            else if (!FunctionEquivalence.Identical(in _fixed[i], in partial._fixed[i], context, depth))
+
+            if (!FunctionEquivalence.Identical(in _fixed[i], in partial._fixed[i], context, depth))
             {
                 return false;
             }
