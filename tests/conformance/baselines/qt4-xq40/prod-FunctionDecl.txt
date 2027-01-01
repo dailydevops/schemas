@@ -6,4 +6,3 @@ prod-FunctionDecl/function-decl-40-920
 prod-FunctionDecl/function-decl-40-921
 prod-FunctionDecl/function-decl-40-922
 prod-FunctionDecl/function-decl-40-923
-prod-FunctionDecl/function-decl-reserved-function-names-010a
