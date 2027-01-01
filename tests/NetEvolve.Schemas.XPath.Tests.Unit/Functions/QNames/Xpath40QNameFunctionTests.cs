@@ -82,6 +82,43 @@ public class Xpath40QNameFunctionTests
         await Assert.That(Code(expression, XPathVersion.V40)).IsEqualTo(string.Empty);
     }
 
+    [Test]
+    [Arguments("p1 ")]
+    [Arguments(" p1")]
+    [Arguments("1p")]
+    [Arguments("p:q")]
+    public async Task NamespaceUriForPrefix_APrefixThatIsNoNCName_IsXPTY0004UnderXPath40(string prefix) =>
+        await Assert
+            .That(Code($"namespace-uri-for-prefix('{prefix}', parse-xml('<a xmlns:p1=\"urn:x\"/>')/*)"))
+            .IsEqualTo("XPTY0004");
+
+    [Test]
+    [Arguments("p1 ")]
+    [Arguments("1p")]
+    public async Task NamespaceUriForPrefix_APrefixThatIsNoNCName_GivesTheEmptySequenceBeforeXPath40(string prefix) =>
+        await Assert
+            .That(
+                Code($"namespace-uri-for-prefix('{prefix}', parse-xml('<a xmlns:p1=\"urn:x\"/>')/*)", XPathVersion.V31)
+            )
+            .IsEqualTo(string.Empty);
+
+    [Test]
+    [Arguments("'p1'", "urn:x")]
+    [Arguments("'unbound'", "")]
+    [Arguments("''", "urn:d")]
+    [Arguments("()", "urn:d")]
+    public async Task NamespaceUriForPrefix_AnNCNameOrTheEmptyPrefix_IsLookedUpUnderXPath40(
+        string prefix,
+        string expected
+    ) =>
+        await Assert
+            .That(
+                Run(
+                    $"string(namespace-uri-for-prefix({prefix}, parse-xml('<a xmlns:p1=\"urn:x\" xmlns=\"urn:d\"/>')/*))"
+                )
+            )
+            .IsEqualTo($"string:{expected}");
+
     private static string Run(string expression)
     {
         var compiled = Compile(expression, XPathVersion.V40, out var diagnostic)

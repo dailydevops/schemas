@@ -244,7 +244,6 @@ fn-load-xquery-module/fn-load-xquery-module-942	#3575	The QT4 XQuery 4.0 run doe
 fn-matches/fn-matches-50a	#3534	Sub-tests of the regular expression case fail.
 fn-max/fn-max-42	#3551	Complete the JNode cases that remain after the data model.
 fn-min/fn-min-42	#3551	Complete the JNode cases that remain after the data model.
-fn-namespace-uri-for-prefix/fn-namespace-uri-for-prefix-25	#3589	Namespace nodes of a constructed or copied element give another result.
 fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-40	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-41	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -572,7 +571,7 @@ op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 prod-AxisStep.J/JAxes-217	#3551	Complete the JNode cases that remain after the data model.
-prod-AxisStep.preceding-or-self/preceding-or-self-23	#3589	Namespace nodes of a constructed or copied element give another result.
+prod-AxisStep.preceding-or-self/preceding-or-self-23	#3589	The preceding-or-self axis over constructed content gives another result; the cause is not namespace related.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CompAttrConstructor/K2-ComputeConAttr-66a	#3589	Namespace nodes of a constructed or copied element give another result.
 prod-CompElemConstructor/Constr-compelem-compname-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
