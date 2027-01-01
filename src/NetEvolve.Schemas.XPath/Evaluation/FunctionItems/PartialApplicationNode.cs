@@ -20,17 +20,20 @@ internal sealed class PartialApplicationNode : ExecutableNode
     private readonly int[] _open;
     private readonly SourceSpan _location;
     private readonly bool _retainName;
+    private readonly bool _sequenceTargets;
 
     /// <summary>Initializes a new instance of the <see cref="PartialApplicationNode"/> class.</summary>
     /// <param name="function">The function expression; for a static call, the named reference of the function.</param>
     /// <param name="arguments">The arguments; <see langword="null"/> stands for a placeholder.</param>
     /// <param name="location">The location of the call.</param>
     /// <param name="retainName"><see langword="true"/> when the item keeps the name of the function it binds (XPath 4.0).</param>
+    /// <param name="sequenceTargets"><see langword="true"/> when the function expression can be a sequence of function items, each of which is applied (XPath 4.0).</param>
     public PartialApplicationNode(
         ExecutableNode function,
         ExecutableNode?[] arguments,
         SourceSpan location,
-        bool retainName = false
+        bool retainName = false,
+        bool sequenceTargets = false
     )
     {
         ArgumentNullException.ThrowIfNull(function);
@@ -40,6 +43,7 @@ internal sealed class PartialApplicationNode : ExecutableNode
         _arguments = arguments;
         _location = location;
         _retainName = retainName;
+        _sequenceTargets = sequenceTargets;
 
         var open = new System.Collections.Generic.List<int>();
         for (var i = 0; i < arguments.Length; i++)
@@ -58,19 +62,64 @@ internal sealed class PartialApplicationNode : ExecutableNode
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var target = FunctionInvoker.Require(_function.Evaluate(context), _location);
+        var value = _function.Evaluate(context);
+        if (_sequenceTargets)
+        {
+            // XPath 4.0: each function item of the target is applied partially with the same arguments; an empty target applies nothing, so its arguments are not evaluated.
+            var targets = FunctionInvoker.RequireAll(value, _location);
+            if (targets.Count == 0)
+            {
+                return XdmSequence.Empty;
+            }
+
+            var arguments = EvaluateArguments(context);
+            var items = new XdmItem[targets.Count];
+            for (var i = 0; i < items.Length; i++)
+            {
+                items[i] = Apply(targets[i], arguments, context);
+            }
+
+            return XdmSequence.FromOwnedArray(items);
+        }
+
+        var target = FunctionInvoker.Require(value, _location);
+        CheckArity(target);
+        return XdmSequence.Create(Apply(target, null, context));
+    }
+
+    private XdmSequence[] EvaluateArguments(XPathEvaluationContext context)
+    {
+        var values = new XdmSequence[_arguments.Length];
+        for (var i = 0; i < values.Length; i++)
+        {
+            if (_arguments[i] is { } argument)
+            {
+                values[i] = argument.Evaluate(context);
+            }
+        }
+
+        return values;
+    }
+
+    private void CheckArity(XdmFunction target)
+    {
         if (target.Arity != _arguments.Length)
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
         }
+    }
 
+    // The values are those that a sequence of targets shares; a single target evaluates each argument as it converts it.
+    private XdmItem Apply(XdmFunction target, XdmSequence[]? values, XPathEvaluationContext context)
+    {
+        CheckArity(target);
         var fixedArguments = new XdmSequence[_arguments.Length];
         for (var i = 0; i < fixedArguments.Length; i++)
         {
             if (_arguments[i] is { } argument)
             {
                 // The conversion happens once here, so a wrong argument is an error of the application, not of its calls.
-                var value = argument.Evaluate(context);
+                var value = values is null ? argument.Evaluate(context) : values[i];
                 var conversion = target.Signature.Parameter(i).Conversion;
                 // A library function takes a callback with fewer parameters than the declared function test, as a direct call does (#2992).
                 if (target is NamedFunction named && TakesFewerParameters(value, conversion))
@@ -88,9 +137,7 @@ internal sealed class PartialApplicationNode : ExecutableNode
         }
 
         var signature = target.Signature.Keep(_open);
-        return XdmSequence.Create(
-            XdmItem.FromFunction(new PartialFunction(signature, target, fixedArguments, _open, _retainName))
-        );
+        return XdmItem.FromFunction(new PartialFunction(signature, target, fixedArguments, _open, _retainName));
     }
 
     private static bool TakesFewerParameters(in XdmSequence value, XPathParameterType expected) =>

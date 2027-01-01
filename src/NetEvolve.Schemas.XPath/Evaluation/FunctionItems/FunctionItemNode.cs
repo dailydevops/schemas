@@ -56,6 +56,15 @@ internal sealed class FunctionItemNode : ExecutableNode
     /// <summary>Gets the annotations of the inline function expression (XQuery 4.0), none when it has none.</summary>
     public IReadOnlyList<FunctionAnnotation> Annotations { get; internal set; } = FunctionAnnotation.None;
 
+    /// <summary>
+    /// Gets the coercion plans of the parameters under XPath 4.0, which convert the members of an array, map, or record argument; an entry is <see langword="null"/> for a parameter that the function conversion rules convert.
+    /// <see langword="null"/> when no parameter has such a type.
+    /// </summary>
+    public CoercionPlan?[]? ParameterPlans { get; internal set; }
+
+    /// <summary>Gets the coercion plan of the result under XPath 4.0 when its type is an array, map, or record type; otherwise <see langword="null"/>.</summary>
+    public CoercionPlan? ResultPlan { get; internal set; }
+
     /// <summary>Gets the signature of the function; its arity is the number of parameters.</summary>
     public FunctionSignature Signature { get; }
 
