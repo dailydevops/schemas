@@ -224,7 +224,9 @@ internal sealed class LoweringContext
         {
             if (!StaticContext.TryGetHostSlot(qname, out hostSlot))
             {
+                // A variable without a slot (a parameter of a declared function, for one) is recorded by its name.
                 hostSlot = -1;
+                References?.Add(qname);
             }
             else
             {

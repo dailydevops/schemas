@@ -37,6 +37,66 @@ public class SelfReferencingVariableTests
         await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XQDY0054"));
 
     [Test]
+    [Arguments(
+        "declare variable $var := local:func1(); declare function local:func1() { local:func2($var) }; declare function local:func2($arg2) { 1 }; $var",
+        "1"
+    )]
+    [Arguments(
+        "declare variable $var := local:func1(); declare function local:func1() { local:func2($var) }; declare function local:func2($arg2) { 1 }; local:func1()",
+        "1"
+    )]
+    [Arguments(
+        "declare variable $v := local:f(); declare function local:f() { local:g($v, 5) }; declare function local:g($a, $b) { $b }; $v",
+        "5"
+    )]
+    [Arguments(
+        "declare variable $v := local:f(); declare function local:f() { local:g(b := 5, a := $v) }; declare function local:g($a, $b := 2) { $b }; $v",
+        "5"
+    )]
+    [Arguments(
+        "declare variable $v := local:f(); declare function local:f() { local:g($v) }; declare function local:g($a, $b := 2) { $b }; $v",
+        "2"
+    )]
+    public async Task PendingVariablePassedToAParameterThatIsNeverRead_IsNotForced(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments(
+        "declare variable $var := local:func1(); declare function local:func1() { local:func2($var) }; declare function local:func2($arg2) { $arg2 + 1 }; local:func1()"
+    )]
+    [Arguments(
+        "declare variable $v := local:f(); declare function local:f() { local:g($v) }; declare function local:g($a) { (fn() { $a })() }; $v"
+    )]
+    [Arguments("declare variable $v := local:myFunc(3); declare function local:myFunc($arg) { local:myFunc($v) }; $v")]
+    [Arguments(
+        "declare variable $v := local:f(); declare function local:f() { local:g($v) }; declare function local:g($a as item()*) { 1 }; $v"
+    )]
+    [Arguments(
+        "declare variable $v := local:f(); declare function local:f() { local:g($v) }; declare function local:g($a) { for $a in (1, 2) return $a, count($a) }; $v"
+    )]
+    [Arguments(
+        "declare variable $v := local:f(); declare function local:f() { local:g($v, 1) }; declare function local:g($a, $b) { try { $a } catch * { $b } }; $v"
+    )]
+    public async Task PendingVariablePassedToAParameterThatIsRead_IsAnXQDY0054(string query) =>
+        await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XQDY0054"));
+
+    [Test]
+    [Arguments(XQueryVersion.V30)]
+    [Arguments(XQueryVersion.V31)]
+    public async Task PendingVariablePassedToAParameterThatIsNeverRead_BeforeVersion40_IsAnXQDY0054(
+        XQueryVersion version
+    ) =>
+        await Assert
+            .That(
+                Run(
+                    "declare variable $var := local:func1(); declare function local:func1() { local:func2($var) }; declare function local:func2($arg2) { 1 }; $var",
+                    null,
+                    version: version
+                )
+            )
+            .IsEqualTo((string.Empty, "XQDY0054"));
+
+    [Test]
     [Arguments("declare variable $f := function() { $f }; 1", XQueryVersion.V30)]
     [Arguments("declare variable $f := function() { $f }; 1", XQueryVersion.V31)]
     public async Task SelfReference_BeforeVersion40_IsAnXPST0008(string query, XQueryVersion version) =>

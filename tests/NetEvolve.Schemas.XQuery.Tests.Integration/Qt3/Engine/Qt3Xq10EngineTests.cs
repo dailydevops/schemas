@@ -95,6 +95,32 @@ public class Qt3Xq10EngineTests
             .IsEqualTo(CaseOutcome.Pass);
 
     [Test]
+    [Arguments("<result><e3/></result>", "<assert>self::result[child::e3]</assert>")]
+    [Arguments("map { 'a': 1 }", "<assert>?a = 1</assert>")]
+    public async Task Evaluate_AssertionOverASingleResultUnderXQuery40_ReadsItAsTheContextItemDespiteASourceOfTheEnvironment(
+        string query,
+        string assertion
+    ) => await Assert.That(Run(query, assertion, "<doc><a/><a/></doc>", XQueryVersion.V40)).IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_AssertionOverASingleNodeResultUnderXQuery31_KeepsTheSourceOfTheEnvironmentAsTheContextItem() =>
+        await Assert
+            .That(Run("<result/>", "<assert>exists(/doc)</assert>", "<doc><a/></doc>", XQueryVersion.V31))
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_ManyModulesLoadedAtRunTimeUnderXQuery40_AreNotBoundByTheDefaultLimitOfTheLibrary() =>
+        await Assert
+            .That(
+                Run(
+                    "sum(for $i in 1 to 100 return load-xquery-module('http://m.ns/', { 'content': 'module namespace m = \"http://m.ns/\"; declare variable $m:v := ' || $i || ';' })?variables?*)",
+                    "<assert-eq>5050</assert-eq>",
+                    level: XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
     public async Task Evaluate_AssertionOverASequenceResult_HasNoContextItem() =>
         await Assert
             .That(Run("(1, 2)", "<assert>empty(.)</assert>", level: XQueryVersion.V40))

@@ -36,6 +36,17 @@ internal abstract class XPathFunction : XPathHostFunction
     /// <summary>Gets the annotations of the function (XQuery 4.0); none unless a declaration in a prolog annotates it.</summary>
     internal virtual IReadOnlyList<FunctionAnnotation> Annotations => FunctionAnnotation.None;
 
+    /// <summary>Gets a value indicating whether a call may leave an argument unevaluated (<see cref="DefersPendingArgument"/>); only the functions that a prolog declares may.</summary>
+    internal virtual bool MayDeferPendingArguments => false;
+
+    /// <summary>
+    /// Asks whether the argument at <paramref name="index"/>, a reference to a variable whose value is still being computed, may stay unevaluated because the
+    /// function never reads the parameter. The call then passes the empty sequence in its place.
+    /// </summary>
+    /// <param name="index">The position of the argument among the arguments of the call.</param>
+    /// <returns><see langword="true"/> when the parameter is never read and has no declared type.</returns>
+    internal virtual bool DefersPendingArgument(int index) => false;
+
     /// <summary>Initializes a new instance of the <see cref="XPathFunction"/> class.</summary>
     /// <param name="name">The expanded name.</param>
     /// <param name="minArity">The minimum number of arguments.</param>

@@ -111,6 +111,44 @@ internal sealed class UserFunction : XPathFunction
     internal override IReadOnlyList<KeywordParameter>? KeywordParameters => _keywordParameters ??= Describe();
 
     /// <inheritdoc/>
+    internal override bool MayDeferPendingArguments => true;
+
+    /// <inheritdoc/>
+    internal override bool DefersPendingArgument(int index)
+    {
+        // The arguments of a keyword call are the parameters below the arity that the call does not skip, in order.
+        var parameter = -1;
+        for (var seen = -1; seen < index; )
+        {
+            parameter++;
+            if ((_skipped & (1UL << parameter)) == 0)
+            {
+                seen++;
+            }
+        }
+
+        // The references of the body are known once it is compiled, which happens after the calls that refer to it; a body that is not compiled yet reads everything.
+        // A function that calls itself stays as it is: with the argument left out the recursion would never end, where the value needs itself (XQDY0054).
+        return _body.Expression is not null
+            && Declaration.Parameters[parameter].Type is null
+            && !_body.References.Contains(_parameterNames[parameter])
+            && !CallsItself();
+    }
+
+    private bool CallsItself()
+    {
+        foreach (var reference in _body.References)
+        {
+            if (reference is UserFunction function && ReferenceEquals(function._body, _body))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <inheritdoc/>
     internal override XPathFunction BindKeywordCall(int arity, ulong skipped) => new UserFunction(this, arity, skipped);
 
     private KeywordParameter[] Describe()
