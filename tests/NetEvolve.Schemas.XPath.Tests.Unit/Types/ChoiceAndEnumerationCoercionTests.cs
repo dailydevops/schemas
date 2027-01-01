@@ -228,6 +228,32 @@ public class ChoiceAndEnumerationCoercionTests
         string expected
     ) => await Assert.That(Run(expression).StartsWith(expected, StringComparison.Ordinal)).IsTrue();
 
+    [Test]
+    [Arguments(
+        "let $x as ((array(xs:integer)) | xs:date) := [xs:untypedAtomic('1')] return $x?1 instance of xs:integer",
+        "boolean:True"
+    )]
+    [Arguments(
+        "let $x as ((array(xs:integer) | xs:date) | xs:boolean) := [xs:untypedAtomic('1')] return $x?1 instance of xs:integer",
+        "boolean:True"
+    )]
+    [Arguments(
+        "let $x as (array(xs:integer) | xs:string)* := ('a', [xs:untypedAtomic('1')]) return count($x)",
+        "integer:2"
+    )]
+    [Arguments("let $x as (array(xs:integer) | xs:string) := [xs:untypedAtomic('abc')] return $x", "string:abc")]
+    public async Task Evaluate_LetWithAChoiceOfAStructuredType_CoercesByTheFirstAlternativeThatAccepts(
+        string expression,
+        string expected
+    ) => await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("let $x as (array(xs:integer) | xs:date) := 'x' return $x", "XPTY0004")]
+    [Arguments("let $x as (array(xs:integer) | xs:string)+ := () return $x", "XPTY0004")]
+    [Arguments("let $x as (array(xs:integer) | xs:string) := map{} return $x", "FOTY0013")]
+    public async Task Evaluate_LetWithAChoiceOfAStructuredType_RaisesTheCoercionError(string expression, string code) =>
+        await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo(code);
+
     private static string Run(string expression) => FunctionItemFixture.Run(expression, version: XPathVersion.V40);
 
     [Test]
