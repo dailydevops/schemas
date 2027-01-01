@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Structural;
 
 using NetEvolve.Schemas.Conformance.Results;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner.Qt3Fixtures;
@@ -18,6 +19,14 @@ internal static class StructuralHarness
         string assertion,
         string document = Document,
         params (string Name, string Content)[] files
+    ) => Run(query, assertion, XPathVersion.V31, document, files);
+
+    public static CaseResult Run(
+        string query,
+        string assertion,
+        XPathVersion version,
+        string document = Document,
+        params (string Name, string Content)[] files
     )
     {
         using var directory = new TempDirectory();
@@ -31,7 +40,7 @@ internal static class StructuralHarness
         }
 
         var testCase = Qt3CatalogReader.Read(root)[0].Cases[0];
-        return Qt3Runner.Run(testCase, new Qt3Engine(root));
+        return Qt3Runner.Run(testCase, new Qt3Engine(root, version));
     }
 
     public static string Xml(string expected, bool ignorePrefixes = false) =>
