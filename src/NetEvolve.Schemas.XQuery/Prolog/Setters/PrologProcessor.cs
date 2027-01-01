@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Prolog.Setters;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XQuery.Api;
@@ -23,6 +24,8 @@ using NetEvolve.Schemas.XQuery.Syntax;
 /// </summary>
 internal static class PrologProcessor
 {
+    private const string AnyNamespace = "##any";
+
     /// <summary>Checks and applies the declarations.</summary>
     /// <param name="prolog">The declarations in source order.</param>
     /// <param name="context">The static context of the caller.</param>
@@ -77,9 +80,14 @@ internal static class PrologProcessor
                     );
                     break;
                 case DefaultNamespaceDeclaration { Kind: DefaultNamespaceKind.Element } element:
-                    _ = builder.WithDefaultElementNamespace(
-                        element.NamespaceName.Length == 0 ? null : element.NamespaceName
-                    );
+                    // XQuery 4.0: the exact text ##any makes an unprefixed element name match in every namespace; below 4.0 it is a namespace name.
+                    _ =
+                        context.Version == XPathVersion.V40
+                        && string.Equals(element.NamespaceName, AnyNamespace, StringComparison.Ordinal)
+                            ? builder.WithAnyElementNamespace()
+                            : builder.WithDefaultElementNamespace(
+                                element.NamespaceName.Length == 0 ? null : element.NamespaceName
+                            );
                     fixedElementNamespace = element.IsFixed;
                     break;
                 case DefaultNamespaceDeclaration function:
