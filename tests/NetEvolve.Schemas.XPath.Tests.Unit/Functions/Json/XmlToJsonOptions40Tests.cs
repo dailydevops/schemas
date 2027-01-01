@@ -150,4 +150,62 @@ public class XmlToJsonOptions40Tests
 
         await Assert.That(Json(xml, ", map { 'indent': true() }", XPathVersion.V40)).Contains("\n");
     }
+
+    [Test]
+    [Arguments(", map { 'outdent': true() }")]
+    [Arguments(", map { 'indent': false(), 'outdent': true() }")]
+    [Arguments(", map { 1: true() }")]
+    public async Task V40_AnUnknownOption_RaisesXPTY0004(string options) =>
+        await Assert
+            .That(Json($"<string xmlns='{Fn}'>a</string>", options, XPathVersion.V40))
+            .IsEqualTo("error:XPTY0004");
+
+    [Test]
+    public async Task V40_AnOptionInANamespace_IsIgnored() =>
+        await Assert
+            .That(
+                Json($"<string xmlns='{Fn}'>a</string>", ", map { QName('urn:x', 'p:opt'): true() }", XPathVersion.V40)
+            )
+            .IsEqualTo("\"a\"");
+
+    [Test]
+    public async Task V31_AnUnknownOption_IsIgnored() =>
+        await Assert
+            .That(Json($"<string xmlns='{Fn}'>a</string>", ", map { 'outdent': true() }", XPathVersion.V31))
+            .IsEqualTo("\"a\"");
+
+    [Test]
+    [Arguments("&#xA0;1")]
+    [Arguments("1&#xA0;")]
+    [Arguments("&#x2003;1")]
+    [Arguments("&#x85;1")]
+    public async Task V40_ANumberWithWhiteSpaceThatIsNotXmlWhiteSpace_RaisesFOJS0006(string input) =>
+        await Assert.That(Number(input, XPathVersion.V40)).IsEqualTo("error:FOJS0006");
+
+    [Test]
+    [Arguments("&#xA0;true")]
+    [Arguments("false&#xA0;")]
+    [Arguments("&#x2003;true")]
+    public async Task V40_ABooleanWithWhiteSpaceThatIsNotXmlWhiteSpace_RaisesFOJS0006(string input) =>
+        await Assert
+            .That(Json($"<boolean xmlns='{Fn}'>{input}</boolean>", string.Empty, XPathVersion.V40))
+            .IsEqualTo("error:FOJS0006");
+
+    [Test]
+    public async Task V40_XmlWhiteSpaceAroundANumberOrBoolean_IsStripped()
+    {
+        await Assert.That(Number(" &#9;&#10;&#13;1 ", XPathVersion.V40)).IsEqualTo("1");
+        await Assert
+            .That(Json($"<boolean xmlns='{Fn}'> &#9;&#10;&#13;true </boolean>", string.Empty, XPathVersion.V40))
+            .IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task V31_WhiteSpaceThatIsNotXmlWhiteSpace_IsStillStripped()
+    {
+        await Assert.That(Number("&#xA0;1", XPathVersion.V31)).IsEqualTo("1");
+        await Assert
+            .That(Json($"<boolean xmlns='{Fn}'>&#xA0;true</boolean>", string.Empty, XPathVersion.V31))
+            .IsEqualTo("true");
+    }
 }

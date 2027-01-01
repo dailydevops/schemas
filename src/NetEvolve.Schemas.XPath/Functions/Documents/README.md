@@ -32,7 +32,7 @@ URI, so nothing is read from a file system or a network.
   mark of UTF-16 decides, and UTF-8 is the default; the mark is dropped.
 - Under XPath 4.0 the second argument of the three text functions is an option map or an encoding name (the map `{ "encoding": $name }`), or
   empty: `encoding`, `normalize-newlines` (`fn:unparsed-text` and `fn:unparsed-text-available`; `fn:unparsed-text-lines` always splits at
-  CR, LF, and CR LF), and `fallback`, which replaces each byte sequence that cannot be decoded and each character that is no XML character
+  CR, LF, and CR LF and rejects the key with XPTY0004), and `fallback`, which replaces each byte sequence that cannot be decoded and each character that is no XML character
   with U+FFFD. An option of the wrong type is XPTY0004 (also for `fn:unparsed-text-available`), an unknown key is ignored, and a resource that
   the resolver denies stays denied with options (FOUT1170, `false`). The XPath 3.1 form and lower keep the encoding string. The media type of the
   resource and `bin:infer-encoding` are not consulted: the byte order mark and the encoding option decide, as before.
@@ -51,7 +51,9 @@ URI, so nothing is read from a file system or a network.
 - `fn:collection` and `fn:uri-collection` (DEF-49, #61) know the collections of `XPathEvaluationContext.AvailableCollections` first and an `ICollectionResourceResolver` second, and raise FODC0002 otherwise; the empty argument selects `DefaultCollection`. The members are pooled like `fn:doc` documents, duplicates are dropped. The QT3 collection test sets stay excluded until the catalog environments with collections are wired.
 - The text functions know the encodings `UTF-8`, `UTF-16`, `UTF-16LE`, `UTF-16BE`, `ISO-8859-1`, and `US-ASCII` (any case); every other
   name is FOUT1190. `UTF-16` without a byte order mark is big endian. No encoding is inferred from a media type. FOUT1200 is raised for a
-  character that is no XML character only; bytes that the encoding does not allow are FOUT1190.
+  character that is no XML character only; bytes that the encoding does not allow are FOUT1190. Under XPath 4.0 (and `fn:csv-doc`) a
+  failure under a given encoding is always FOUT1190, which includes a byte order mark that contradicts the encoding; without an encoding, a
+  resource that starts with an invalid byte order mark (`FF FF` or `FE FE`) is FOUT1200, and other undecodable bytes stay FOUT1190.
 - IDs are the attributes that the attribute declarations of the document type declaration type as ID, IDREF, or IDREFS. ID typing through
   `xml:id` is DEF-67 (#79). A value is matched as written, so a DTD ID with a colon matches although the data model wants an `xs:NCName`.
   FODC0001 is never raised, because every tree is rooted in a document node.
