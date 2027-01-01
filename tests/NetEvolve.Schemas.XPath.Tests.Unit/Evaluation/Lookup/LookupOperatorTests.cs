@@ -120,6 +120,20 @@ public class LookupOperatorTests
     }
 
     [Test]
+    [Arguments("?a")]
+    [Arguments("?*")]
+    [Arguments("?('a')")]
+    public async Task AUnaryLookupWithoutAContextValue_RaisesXpdy0002_InVersion40(
+        string expression,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Diagnose(expression, XPathVersion.V40).QName.LocalName).IsEqualTo("XPDY0002");
+    }
+
+    [Test]
     [Arguments("1?a")]
     [Arguments("'x'?1")]
     [Arguments("parse-xml('<a/>')?a")]
