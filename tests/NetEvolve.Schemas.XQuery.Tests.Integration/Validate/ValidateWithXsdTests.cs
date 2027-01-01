@@ -133,6 +133,16 @@ public class ValidateWithXsdTests
     }
 
     [Test]
+    public async Task Id_OverAValidatedDocument_FindsTheElementWithAnXmlIdAttribute()
+    {
+        // The xml:id attribute is an ID through its name, so the typed copy keeps it, although the schema declares nothing for it.
+        const string source = "<other xml:id='x1'/>";
+
+        await Assert.That(Run("count(id('x1', validate lax { . }))", source)).IsEqualTo("1");
+        await Assert.That(Run("count(element-with-id('x1', validate lax { . }))", source)).IsEqualTo("1");
+    }
+
+    [Test]
     public async Task Id_OverTheUnvalidatedOperand_StaysUntyped() =>
         await Assert.That(Run("count(id('a1', .))")).IsEqualTo("0");
 
