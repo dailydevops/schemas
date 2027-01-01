@@ -15,7 +15,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// rules the casts of XPath 4.0 follow; <c>schema-aware</c> is <see langword="true"/> for XPath, whose host adds schema components with
 /// <c>XPathStaticContext.Builder.WithSchemaProvider</c>, and <see langword="false"/> for XQuery, which rejects <c>import schema</c>; the two
 /// DTD flags stay <see langword="false"/>; the two dynamic language flags are <see langword="true"/> while the context carries the provider
-/// of the function; the file library is not complete.
+/// of the function; the file library is supported while the host has granted file access (<c>XPathEvaluationContext.FileAccess</c>), which is all that the value tells.
 /// </summary>
 /// <remarks>Limitation: the properties of the XSLT namespace, which an XSLT host adds, are not part of the map.</remarks>
 internal sealed class SystemPropertiesFunction : XPathFunction
@@ -49,7 +49,7 @@ internal sealed class SystemPropertiesFunction : XPathFunction
         Add("supports-dynamic-xquery", XdmItem.FromBoolean(context.ModuleProvider is not null));
         Add("supports-dynamic-xslt", XdmItem.FromBoolean(context.Host.Transform is not null));
         Add("supports-binary-library", XdmItem.FromBoolean(true));
-        Add("supports-file-library", XdmItem.FromBoolean(false));
+        Add("supports-file-library", XdmItem.FromBoolean(context.FileAccess is not null));
         Add("supports-arithmetic-mode-decimal", XdmItem.FromBoolean(false));
 
         invocation.Result = map.ToSequence();
