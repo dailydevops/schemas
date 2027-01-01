@@ -45,6 +45,7 @@ internal static class AssertXmlChecker
     public static AssertionVerdict Check(Qt3Case testCase, IQt3Engine engine, EngineResult actual)
     {
         var assertion = testCase.Assertion;
+        actual = WithJNodeValues(testCase, engine, actual);
         var items = actual.Items;
         var strings = AtomicStrings(testCase, engine, actual, out var failure);
         if (strings is null)
@@ -91,6 +92,30 @@ internal static class AssertXmlChecker
         {
             return new(CaseOutcome.Fail, $"assert-xml: a serialization error was raised: {exception.Message}");
         }
+    }
+
+    // A JNode of the result is compared by its value: the XML method has no form for a JNode, and a case such as a fn:update over a jtree
+    // expects the tree that the JNode holds. The items that are no JNode stay as they are.
+    private static EngineResult WithJNodeValues(Qt3Case testCase, IQt3Engine engine, EngineResult actual)
+    {
+        var hasJNode = false;
+        for (var i = 0; i < actual.Items.Count && !hasJNode; i++)
+        {
+            hasJNode = actual.Items[i] is XdmItem { IsJNode: true };
+        }
+
+        if (!hasJNode)
+        {
+            return actual;
+        }
+
+        var answer = EvaluatedAssertionChecker.Ask(
+            testCase,
+            engine,
+            actual,
+            "for $r in $result return if ($r instance of jnode()) then jvalue($r) else $r"
+        );
+        return answer.Kind == EngineResultKind.Value ? answer : actual;
     }
 
     // The string form of every item, for the atomic values; null with the failure when an item cannot be serialized.
