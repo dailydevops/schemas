@@ -15,8 +15,17 @@ internal abstract class SearchFunction : TextFunction, ICollationAware
     /// <param name="localName">The local name.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="localName"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException"><paramref name="localName"/> is empty.</exception>
-    protected SearchFunction(string localName)
-        : base(localName, 2, 3, [OptionalString, OptionalString, OneString]) { }
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose collation argument may be the empty sequence, which selects the default collation.</param>
+    protected SearchFunction(string localName, bool xpath4 = false)
+        : base(localName, 2, 3, [OptionalString, OptionalString, xpath4 ? OptionalString : OneString]) =>
+        _xpath4 = xpath4;
+
+    private readonly bool _xpath4;
+
+    /// <inheritdoc />
+    /// <remarks>The masks must not overlap, and the function of XPath 4.0 is registered first.</remarks>
+    public sealed override XPathVersionMask Versions =>
+        _xpath4 ? XPathVersionMask.V40 : XPathVersionMask.All & ~XPathVersionMask.V40;
 
     /// <inheritdoc />
     public sealed override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)

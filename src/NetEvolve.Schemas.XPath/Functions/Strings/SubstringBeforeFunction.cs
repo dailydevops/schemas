@@ -10,8 +10,9 @@ using NetEvolve.Schemas.XPath.Api;
 internal sealed class SubstringBeforeFunction : SearchFunction
 {
     /// <summary>Initializes a new instance of the <see cref="SubstringBeforeFunction"/> class.</summary>
-    public SubstringBeforeFunction()
-        : base("substring-before") { }
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose collation argument may be the empty sequence.</param>
+    public SubstringBeforeFunction(bool xpath4 = false)
+        : base("substring-before", xpath4) { }
 
     /// <inheritdoc />
     protected override void Search(ref XPathFunctionCall invocation, string text, string value)

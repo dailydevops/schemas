@@ -11,8 +11,6 @@ app-spec-examples/fo-test-fn-ends-with-005
 app-spec-examples/fo-test-fn-ends-with-006
 app-spec-examples/fo-test-fn-ends-with-007
 app-spec-examples/fo-test-fn-node-type-annotation-004
-app-spec-examples/fo-test-fn-remove-005
-app-spec-examples/fo-test-fn-remove-006
 app-spec-examples/fo-test-fn-starts-with-004
 app-spec-examples/fo-test-fn-starts-with-005
 app-spec-examples/fo-test-fn-starts-with-006

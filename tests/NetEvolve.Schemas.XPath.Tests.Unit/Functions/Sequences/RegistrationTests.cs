@@ -49,7 +49,13 @@ public class RegistrationTests
                     .That(function.Versions)
                     .IsEqualTo(
                         local is "min" or "max" or "error" ? XPathVersionMask.V20 | XPathVersionMask.V30
-                        : local is "deep-equal" or "distinct-values" or "index-of" or "subsequence"
+                        : local
+                            is "deep-equal"
+                                or "distinct-values"
+                                or "index-of"
+                                or "subsequence"
+                                or "remove"
+                                or "trace"
                             ? XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31
                         : XPathVersionMask.All
                     );

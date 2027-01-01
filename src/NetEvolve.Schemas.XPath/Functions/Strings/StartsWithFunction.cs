@@ -7,8 +7,9 @@ using NetEvolve.Schemas.XPath.Api;
 internal sealed class StartsWithFunction : SearchTestFunction
 {
     /// <summary>Initializes a new instance of the <see cref="StartsWithFunction"/> class.</summary>
-    public StartsWithFunction()
-        : base("starts-with") { }
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose collation argument may be the empty sequence.</param>
+    public StartsWithFunction(bool xpath4 = false)
+        : base("starts-with", xpath4) { }
 
     /// <inheritdoc />
     protected override bool Test(ReadOnlySpan<char> text, ReadOnlySpan<char> value) =>

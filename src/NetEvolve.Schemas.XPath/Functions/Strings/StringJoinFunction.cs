@@ -20,12 +20,22 @@ internal sealed class StringJoinFunction : TextFunction
 
     /// <summary>Initializes a new instance of the <see cref="StringJoinFunction"/> class.</summary>
     /// <param name="atomic"><see langword="true"/> for the XPath 3.1 form, whose first argument is a sequence of atomic values.</param>
-    public StringJoinFunction(bool atomic = false)
-        : base("string-join", 2, 2, [atomic ? AtomicItems : StringItems, OneString]) => _atomic = atomic;
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose separator may be the empty sequence, which stands for the zero-length string.</param>
+    public StringJoinFunction(bool atomic = false, bool xpath4 = false)
+        : base("string-join", 2, 2, [atomic || xpath4 ? AtomicItems : StringItems, xpath4 ? OptionalString : OneString])
+    {
+        _atomic = atomic;
+        _xpath4 = xpath4;
+    }
+
+    private readonly bool _xpath4;
 
     /// <inheritdoc />
+    /// <remarks>The masks must not overlap, and the function of XPath 4.0 is registered first.</remarks>
     public override XPathVersionMask Versions =>
-        _atomic ? XPathVersionMask.V31 : XPathVersionMask.V20 | XPathVersionMask.V30;
+        _xpath4 ? XPathVersionMask.V40
+        : _atomic ? XPathVersionMask.V31
+        : XPathVersionMask.V20 | XPathVersionMask.V30;
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)

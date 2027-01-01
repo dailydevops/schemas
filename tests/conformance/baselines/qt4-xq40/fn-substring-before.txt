@@ -15,8 +15,6 @@ fn-substring-before/fn-substring-before-40
 fn-substring-before/fn-substring-before-41
 fn-substring-before/fn-substring-before-42
 fn-substring-before/fn-substring-before-43
-fn-substring-before/fn-substring-before-44
-fn-substring-before/fn-substring-before-45
 fn-substring-before/fn-substring-before-46
 fn-substring-before/fn-substring-before-50
 fn-substring-before/fn-substring-before-51

@@ -14,8 +14,17 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class ContainsTokenFunction : Delta3Function, ICollationAware
 {
     /// <summary>Initializes a new instance of the <see cref="ContainsTokenFunction"/> class.</summary>
-    public ContainsTokenFunction()
-        : base("contains-token", 2, 3, [StringItems, OneString, OneString]) { }
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose collation argument may be the empty sequence, which selects the default collation.</param>
+    public ContainsTokenFunction(bool xpath4 = false)
+        : base("contains-token", 2, 3, [StringItems, OneString, xpath4 ? OptionalString : OneString]) =>
+        _xpath4 = xpath4;
+
+    private readonly bool _xpath4;
+
+    /// <inheritdoc />
+    /// <remarks>The masks must not overlap, and the function of XPath 4.0 is registered first.</remarks>
+    public override XPathVersionMask Versions =>
+        _xpath4 ? XPathVersionMask.V40 : XPathVersionMask.V30 | XPathVersionMask.V31;
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)

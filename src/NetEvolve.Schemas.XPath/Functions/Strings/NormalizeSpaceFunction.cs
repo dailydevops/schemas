@@ -15,13 +15,24 @@ internal sealed class NormalizeSpaceFunction : TextFunction
     private const int InitialBuffer = 256;
 
     /// <summary>Initializes a new instance of the <see cref="NormalizeSpaceFunction"/> class.</summary>
-    public NormalizeSpaceFunction()
-        : base("normalize-space", 0, 1, [OptionalString]) { }
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose argument is any atomic item, whose string value is normalized.</param>
+    public NormalizeSpaceFunction(bool xpath4 = false)
+        : base("normalize-space", 0, 1, [xpath4 ? OptionalAtomic : OptionalString]) => _xpath4 = xpath4;
+
+    private readonly bool _xpath4;
+
+    /// <inheritdoc />
+    /// <remarks>The masks must not overlap, and the function of XPath 4.0 is registered first.</remarks>
+    public override XPathVersionMask Versions =>
+        _xpath4 ? XPathVersionMask.V40 : XPathVersionMask.All & ~XPathVersionMask.V40;
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var text = invocation.Arguments.Length == 0 ? ContextText(ref invocation) : Text(invocation.Arguments[0]);
+        var text =
+            invocation.Arguments.Length == 0 ? ContextText(ref invocation)
+            : _xpath4 ? AtomicText(invocation.Arguments[0])
+            : Text(invocation.Arguments[0]);
         Return(ref invocation, Collapse(text, invocation.Context.Limits));
         return XPathEvaluationStatus.Ok;
     }

@@ -588,15 +588,17 @@ internal static class Xpath4HigherOrderBodies
 
     /// <summary>
     /// <c>fn:function-annotations</c>: the annotations of a function item (XQuery 4.0), one single-entry map per annotation in source order: the key is
-    /// the name as an <c>xs:QName</c> and the value the sequence of the literals of the annotation, empty for an annotation without any.
+    /// the name as an <c>xs:QName</c> and the value the sequence of the literals of the annotation, empty for an annotation without any. An argument that is no function item is XPTY0004.
     /// </summary>
     public static XPathEvaluationStatus FunctionAnnotations(ref XPathFunctionCall invocation)
     {
-        if (
-            invocation.Arguments[0].Count != 1
-            || !invocation.Arguments[0][0].TryGetFunction(out var function)
-            || function!.Annotations.Count == 0
-        )
+        // The parameter is fn(*): an item that is no function item is a type error.
+        if (invocation.Arguments[0].Count != 1 || !invocation.Arguments[0][0].TryGetFunction(out var function))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        if (function!.Annotations.Count == 0)
         {
             invocation.Result = default;
             return XPathEvaluationStatus.Ok;

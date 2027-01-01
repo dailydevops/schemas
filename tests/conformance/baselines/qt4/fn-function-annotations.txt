@@ -1,4 +1,0 @@
-fn-function-annotations/fn-function-annotations-007
-fn-function-annotations/fn-function-annotations-008
-fn-function-annotations/fn-function-annotations-010
-fn-function-annotations/fn-function-annotations-011

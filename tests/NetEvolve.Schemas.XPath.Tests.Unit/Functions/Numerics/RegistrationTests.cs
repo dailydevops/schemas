@@ -31,7 +31,14 @@ public class RegistrationTests
                 await Assert.That(function!.Name).IsEqualTo(new XPathQName(NumericsHarness.FunctionNamespace, local));
                 await Assert.That(function.MinArity).IsEqualTo(minArity);
                 await Assert.That(function.MaxArity).IsEqualTo(maxArity);
-                await Assert.That(function.Versions).IsEqualTo(XPathVersionMask.All);
+                // fn:round-half-to-even has a function of its own for XPath 4.0, which the registry tries first.
+                await Assert
+                    .That(function.Versions)
+                    .IsEqualTo(
+                        local == "round-half-to-even"
+                            ? XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31
+                            : XPathVersionMask.All
+                    );
                 await Assert.That(function.HostRequirements).IsEqualTo(XPathHostRequirements.None);
             }
         }

@@ -11,8 +11,9 @@ internal abstract class SearchTestFunction : SearchFunction
     /// <param name="localName">The local name.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="localName"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException"><paramref name="localName"/> is empty.</exception>
-    protected SearchTestFunction(string localName)
-        : base(localName) { }
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose collation argument may be the empty sequence.</param>
+    protected SearchTestFunction(string localName, bool xpath4 = false)
+        : base(localName, xpath4) { }
 
     /// <inheritdoc />
     protected sealed override void Search(ref XPathFunctionCall invocation, string text, string value) =>
