@@ -113,18 +113,24 @@ internal sealed class SequenceTypeMatcher
         var items = new XdmItem[count];
         for (var i = 0; i < count; i++)
         {
+            // XPath 4.0, Coercion Rules: a function item with fewer parameters than the test is accepted; the extra arguments are ignored.
+            // The test keeps its parameter types invariant under 4.0 only, so the lower levels still need the arity of the test.
             if (
                 !value[i].TryGetFunction(out var function)
-                || function!.Arity != signature.Arity
+                || !(
+                    function!.Arity == signature.Arity
+                    || (function.Arity < signature.Arity && signature.InvariantParameters)
+                )
                 || !_item.AnnotationsHold(function)
             )
             {
                 return false;
             }
 
-            items[i] = function.Signature.IsSubtypeOf(signature)
-                ? value[i]
-                : XdmItem.FromFunction(new CoercedFunction(function, signature));
+            items[i] =
+                function.Arity == signature.Arity && function.Signature.IsSubtypeOf(signature)
+                    ? value[i]
+                    : XdmItem.FromFunction(new CoercedFunction(function, signature));
         }
 
         coerced = XdmSequence.FromOwnedArray(items);

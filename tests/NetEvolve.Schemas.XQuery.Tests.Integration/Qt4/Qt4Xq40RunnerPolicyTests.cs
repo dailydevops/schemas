@@ -591,4 +591,34 @@ public class Qt4Xq40RunnerPolicyTests
                 )
             )
             .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_TransformWithLocationsRelativeToTheQueryFile_ReadsTheFilesBelowTheSuite() =>
+        await Assert
+            .That(
+                Run(
+                    new Setup(string.Empty, "<assert>count($result//section) = 3</assert>", "fn-transform")
+                    {
+                        TestElement = "<test file=\"transform/dir/q.xquery\"/>",
+                        Prepare = (root, _) =>
+                        {
+                            var dir = Directory.CreateDirectory(Path.Combine(root, "transform", "dir")).FullName;
+                            File.WriteAllText(
+                                Path.Combine(dir, "q.xquery"),
+                                "let $result := fn:transform(map { 'stylesheet-location': '../identity.xsl', 'source-location': '../sections.xml' }) return $result?output"
+                            );
+                            File.WriteAllText(
+                                Path.Combine(root, "transform", "identity.xsl"),
+                                "<xsl:stylesheet version=\"2.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template match=\"/\"><xsl:copy-of select=\".\"/></xsl:template></xsl:stylesheet>"
+                            );
+                            File.WriteAllText(
+                                Path.Combine(root, "transform", "sections.xml"),
+                                "<doc><section>a</section><section>b</section><section>c</section></doc>"
+                            );
+                        },
+                    },
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
 }
