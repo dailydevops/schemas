@@ -376,6 +376,8 @@ internal sealed class UserFunctions : IXPathFunctionResolver
             }
 
             compiled.Expression!.Compiled.Root.MarkTailCalls(function.CanDefer);
+            function.Body.Positions = context.ErrorPositions;
+            function.Body.BodyOffset = body.Location.Offset;
             function.Body.Expression = compiled.Expression;
         }
     }

@@ -64,7 +64,9 @@ internal static class TryCatchRegistration
 
         // The finally clause is lowered outside every catch scope, so it sees no err: variable.
         var @finally = node.Finally is null ? null : context.Lower(node.Finally);
-        return new TryCatchNode(target, catches, @finally, variableCount);
+        // An error that no inner expression located is reported at the start of the target, in the module of the try expression.
+        var fallback = context.StaticContext.ErrorPositions?.Locate(node.Target.Location.Offset);
+        return new TryCatchNode(target, catches, @finally, variableCount, fallback);
     }
 
     private static ExecutableNode LowerResult(LoweringContext context, CatchClause clause, int variableCount)

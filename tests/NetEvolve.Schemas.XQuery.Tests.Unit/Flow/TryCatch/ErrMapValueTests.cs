@@ -29,28 +29,6 @@ public class ErrMapValueTests
         await Assert.That(Run(Errors + query, XQueryVersion.V30)).IsEqualTo(("XPTY0004", string.Empty));
     }
 
-    // No error location is readable by a query.
-    [Test]
-    public async Task ErrMap_BindsNoLocation()
-    {
-        const string Count =
-            "count(($err:module, $err:line-number, $err:column-number, $err:map?module, $err:map?line-number, $err:map?column-number))";
-        const string Library = "module namespace m = 'urn:example:m';\ndeclare function m:ok() { 1 div 0 };";
-        var resolver = new InMemoryModuleResolver().Add("urn:example:m", "lib/m.xq", Library);
-
-        await Assert.That(Run(Errors + "try { 1 + <_/> } catch * { " + Count + " }")).IsEqualTo(("0", string.Empty));
-        await Assert
-            .That(
-                Run(
-                    "import module namespace m = 'urn:example:m' at 'lib/m.xq'; try { m:ok() } catch * { "
-                        + Count
-                        + " }",
-                    resolver
-                )
-            )
-            .IsEqualTo(("0", string.Empty));
-    }
-
     private static (string Value, string Code) Run(
         string query,
         XQueryVersion version = XQueryVersion.V40,

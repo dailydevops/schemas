@@ -325,6 +325,12 @@ internal sealed class UserFunction : XPathFunction
             context.RestoreFocus(default);
             return expression.Evaluate(context);
         }
+        catch (XPathException exception)
+            when (_body.Positions is { } positions && XPathException.Stamp(exception, positions, _body.BodyOffset))
+        {
+            // The filter never holds: it only records where the error left the body.
+            throw;
+        }
         finally
         {
             for (var i = bound - 1; i >= 0; i--)
