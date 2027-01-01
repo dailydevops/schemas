@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Delta3;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -50,6 +51,61 @@ public class TransformFunction40Tests
 
         await Assert.That(Code(XPathVersion.V40, options)).IsEqualTo("XPTY0004");
         await Assert.That(Code(XPathVersion.V31, options)).IsEqualTo("none");
+    }
+
+    [Test]
+    public async Task Transform_AnUnrecognizedOptionWithoutANamespace_IsXpty0004InXPath40Only(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var options = Options("another-option", XdmSequence.Create(XdmItem.FromString("dummy")));
+
+        await Assert.That(Code(XPathVersion.V40, options)).IsEqualTo("XPTY0004");
+        await Assert.That(Code(XPathVersion.V31, options)).IsEqualTo("none");
+    }
+
+    [Test]
+    [Arguments("cache")]
+    [Arguments("enable-messages")]
+    [Arguments("enable-trace")]
+    [Arguments("trusted")]
+    [Arguments("vendor-options")]
+    [Arguments("xslt-version")]
+    [Arguments("initial-mode")]
+    public async Task Transform_ARecognizedOption_IsNotRejectedInXPath40(string name, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var options = Options(name, XdmSequence.Create(XdmItem.FromBoolean(false)));
+
+        await Assert.That(Code(XPathVersion.V40, options)).IsNotEqualTo("XPTY0004");
+    }
+
+    [Test]
+    public async Task Transform_AnOptionInANamespace_IsIgnoredInXPath40(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var options = Options("Q{http://example.com/vendor}tuning", XdmSequence.Create(XdmItem.FromString("x")));
+
+        await Assert.That(Code(XPathVersion.V40, options)).IsEqualTo("none");
+    }
+
+    [Test]
+    public async Task Transform_AQNameOptionKey_IsCheckedByItsNamespaceInXPath40(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var value = XdmSequence.Create(XdmItem.FromString("x"));
+        var withoutNamespace = XdmMap
+            .Empty.Put(XdmItem.FromQName(new XdmQName(new XsdQName(null, "another-option"), null)), value)
+            .ToSequence();
+        var recognized = XdmMap
+            .Empty.Put(XdmItem.FromQName(new XdmQName(new XsdQName(null, "cache"), null)), value)
+            .ToSequence();
+        var vendor = XdmMap
+            .Empty.Put(XdmItem.FromQName(new XdmQName(new XsdQName("http://example.com/vendor", "tuning"), "v")), value)
+            .ToSequence();
+
+        await Assert.That(Code(XPathVersion.V40, withoutNamespace)).IsEqualTo("XPTY0004");
+        await Assert.That(Code(XPathVersion.V40, recognized)).IsNotEqualTo("XPTY0004");
+        await Assert.That(Code(XPathVersion.V40, vendor)).IsEqualTo("none");
     }
 
     [Test]

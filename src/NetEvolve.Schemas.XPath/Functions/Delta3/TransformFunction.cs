@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 
+using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -28,6 +30,44 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class TransformFunction : Delta3Function
 {
+    // The option names of the request map (Functions and Operators 4.0, qt4cg/qtspecs commit f0c99407a0db5b0f23fe892f2c6a66602aaece49).
+    private static readonly HashSet<string> RecognizedOptions = new(StringComparer.Ordinal)
+    {
+        "base-output-uri",
+        "cache",
+        "delivery-format",
+        "enable-assertions",
+        "enable-messages",
+        "enable-trace",
+        "function-params",
+        "global-context-item",
+        "initial-function",
+        "initial-match-selection",
+        "initial-mode",
+        "initial-template",
+        "package-location",
+        "package-name",
+        "package-node",
+        "package-text",
+        "package-version",
+        "post-process",
+        "requested-properties",
+        "serialization-params",
+        "source-location",
+        "source-node",
+        "static-params",
+        "stylesheet-base-uri",
+        "stylesheet-location",
+        "stylesheet-node",
+        "stylesheet-params",
+        "stylesheet-text",
+        "template-params",
+        "trusted",
+        "tunnel-params",
+        "vendor-options",
+        "xslt-version",
+    };
+
     private readonly StaticBase _staticBaseUri;
 
     /// <summary>Initializes a new instance of the <see cref="TransformFunction"/> class without a static base URI.</summary>
@@ -109,8 +149,16 @@ internal sealed class TransformFunction : Delta3Function
     private XdmSequence Apply40Rules(XdmSequence options, XPathEvaluationContext context)
     {
         _ = XdmMap.TryRead(in options, out var request);
+        foreach (var entry in request!.Entries())
+        {
+            if (IsUnrecognizedOption(entry.Key))
+            {
+                throw TransformErrors.WrongType("The option is not recognized by fn:transform.");
+            }
+        }
+
         if (
-            request!.TryGet(XdmItem.FromString("stylesheet-params"), out var parameters)
+            request.TryGet(XdmItem.FromString("stylesheet-params"), out var parameters)
             && XdmMap.TryRead(in parameters, out var map)
         )
         {
@@ -147,6 +195,21 @@ internal sealed class TransformFunction : Delta3Function
             [XdmSequence.Create(XdmItem.FromString(uri!))]
         );
         return request.Remove(key).Put(selection, document).ToSequence();
+    }
+
+    // An option name without a namespace that is not in the list of the draft is an error. A name in a namespace (a QName with a namespace
+    // URI, or an EQName string) is a vendor option and is ignored.
+    private static bool IsUnrecognizedOption(XdmItem key)
+    {
+        if (key.TryGetQName(out var qname))
+        {
+            return string.IsNullOrEmpty(qname!.Name.NamespaceName) && !RecognizedOptions.Contains(qname.Name.LocalName);
+        }
+
+        return key.TryGetString(out var text)
+            && text is not null
+            && !text.StartsWith("Q{", StringComparison.Ordinal)
+            && !RecognizedOptions.Contains(text);
     }
 
     // The option post-process (16.6): a function(xs:string, item()*) as item()* that is called for each entry of the result map, and its
