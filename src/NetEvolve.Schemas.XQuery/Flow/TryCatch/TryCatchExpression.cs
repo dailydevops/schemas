@@ -1,10 +1,11 @@
 namespace NetEvolve.Schemas.XQuery.Flow.TryCatch;
 
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>A try/catch expression (XQuery 3.0, section 3.15, and 4.0): <c>try { E } catch N { R } ... finally { F }</c>.</summary>
-internal sealed class TryCatchExpression : Expression
+internal sealed class TryCatchExpression : Expression, IResultOperands
 {
     /// <summary>Initializes a new instance of the <see cref="TryCatchExpression"/> class.</summary>
     /// <param name="location">The source location.</param>
@@ -32,6 +33,21 @@ internal sealed class TryCatchExpression : Expression
 
     /// <summary>Gets the expression of the finally clause, or <see langword="null"/>.</summary>
     public Expression? Finally { get; }
+
+    /// <summary>Gets the expressions of the try clause and of the catch clauses; the result of the finally clause is discarded.</summary>
+    public IReadOnlyList<Expression> ResultOperands
+    {
+        get
+        {
+            List<Expression> operands = [Target];
+            foreach (var clause in Catches)
+            {
+                operands.Add(clause.Result);
+            }
+
+            return operands.AsReadOnly();
+        }
+    }
 
     /// <inheritdoc />
     public override IReadOnlyList<SyntaxNode> Children

@@ -25,6 +25,7 @@ internal static class Navigational
             LetExpression let => Is(let.Return),
             ForExpression loop => Is(loop.Return),
             OtherwiseExpression otherwise => Is(otherwise.Left) && Is(otherwise.Right),
+            IResultOperands composite => AllAre(composite.ResultOperands),
             _ => false,
         };
 

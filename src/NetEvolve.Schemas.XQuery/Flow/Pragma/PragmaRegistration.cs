@@ -86,6 +86,13 @@ internal static class PragmaRegistration
                 return false;
             }
 
+            // XQuery 4.0 requires white space after the opening, so "(#" followed by anything else opens a parenthesized QName literal, as in
+            // "(#xml:space, #xml:id)"; the parser reads it as an ordinary parenthesized expression.
+            if (parser.Version >= XPathVersion.V40 && !IsBlankAt(parser.Text, start + 2))
+            {
+                return false;
+            }
+
             var text = parser.Text.ToString();
             var cursor = new PrologCursor(text, start);
             var pragmas = new List<PragmaName>();
@@ -124,6 +131,9 @@ internal static class PragmaRegistration
             expression = new PragmaExpression(parser.SpanFrom(start), pragmas, operand);
             return true;
         }
+
+        private static bool IsBlankAt(ReadOnlySpan<char> text, int offset) =>
+            offset < text.Length && IsBlank(text[offset]);
 
         private static bool StartsPragma(ReadOnlySpan<char> text, int offset) =>
             offset >= 0 && offset + 1 < text.Length && text[offset] == '(' && text[offset + 1] == '#';
