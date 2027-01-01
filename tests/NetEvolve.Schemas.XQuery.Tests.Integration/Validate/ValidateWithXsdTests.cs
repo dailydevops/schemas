@@ -140,6 +140,9 @@ public class ValidateWithXsdTests
 
         await Assert.That(Run("count(id('x1', validate lax { . }))", source)).IsEqualTo("1");
         await Assert.That(Run("count(element-with-id('x1', validate lax { . }))", source)).IsEqualTo("1");
+
+        // The operand itself stays untyped: a node that no validation returned has no such ID.
+        await Assert.That(Run("count(id('x1', .))", source)).IsEqualTo("0");
     }
 
     [Test]

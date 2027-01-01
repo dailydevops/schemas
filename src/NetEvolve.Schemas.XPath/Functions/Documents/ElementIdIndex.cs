@@ -132,9 +132,11 @@ internal sealed class ElementIdIndex
         }
     }
 
-    // The is-id accessor gives an attribute named xml:id the value true whatever type the validation assigned, and an attribute that the schema does not declare has none.
+    // The is-id accessor gives an attribute named xml:id the value true in the tree that a validation returned, whatever type the schema gave it; an attribute that the schema does not declare has none.
     private static bool IsTypedXmlId(XmlNode attribute, IXdmTypeAnnotationSource annotations) =>
         annotations is not UntypedAnnotationSource
+        && ValidatedTreeAnnotationSource.TryGetTypedDocument(new XPathNode(attribute), out var document)
+        && document is not null
         && !attribute.Name.NamespaceUri.IsEmpty
         && string.Equals(attribute.Tree!.Names.GetString(attribute.Name.Local), "id", StringComparison.Ordinal)
         && string.Equals(
