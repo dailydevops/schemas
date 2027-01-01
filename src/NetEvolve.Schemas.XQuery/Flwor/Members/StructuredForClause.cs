@@ -101,7 +101,14 @@ internal sealed class StructuredForClause : FlworCoreClause
 
             RequireDistinct(name, position, valueName, valuePosition);
 
-            var structured = new StructuredBinding(Binding.Kind!.Value, valueName, valueType, valuePosition);
+            var structured = new StructuredBinding(
+                Binding.Kind!.Value,
+                valueName,
+                valueType,
+                valuePosition,
+                FlowLowerings.LowerBindingCoercion(Binding, context),
+                FlowLowerings.LowerValueCoercion(Binding, context)
+            );
             return new StructuredForStage(name, position, itemType, structured, source, lowerRest(), Binding.Location);
         }
         finally

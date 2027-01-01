@@ -675,7 +675,7 @@ internal ref partial struct ExpressionParser
         var start = Advance().Span.Offset;
         if (_v40 && _current.Kind == XPathTokenKind.LeftBrace)
         {
-            return ParseFocusFunction(start);
+            return ParseFocusFunction(start, annotations);
         }
 
         Expect(XPathTokenKind.LeftParen);
@@ -751,7 +751,7 @@ internal ref partial struct ExpressionParser
     }
 
     // XPath 4.0 focus function: function { E } is function($Z as item()*) as item()* { $Z -> (E) }, with $Z a name nobody can write.
-    private InlineFunctionExpression ParseFocusFunction(int start)
+    private InlineFunctionExpression ParseFocusFunction(int start, IReadOnlyList<Annotation>? annotations)
     {
         var bodyStart = _current.Span.Offset;
         _ = Advance();
@@ -767,7 +767,7 @@ internal ref partial struct ExpressionParser
             name,
             new SequenceType(span, new AnyItemType(span), Occurrence.ZeroOrMore)
         );
-        return new InlineFunctionExpression(span, [parameter], null, mapped, TokenForm(span));
+        return new InlineFunctionExpression(span, [parameter], null, mapped, TokenForm(span), annotations);
     }
 
     // [48] ArgumentList; in 3.0 an argument may be the placeholder "?".

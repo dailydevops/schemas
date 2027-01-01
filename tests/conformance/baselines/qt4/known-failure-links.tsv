@@ -410,8 +410,5 @@ prod-CastableExpr/cbcl-castable-date-002	#2736	Dates and dateTimes beyond the su
 prod-CastableExpr/cbcl-castable-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-033	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-034	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.

@@ -39,6 +39,17 @@ public class FunctionAnnotations40Tests
             .IsEqualTo((value, string.Empty));
 
     [Test]
+    [Arguments("count(function-annotations(%a:x('y') fn { . }))", "1")]
+    [Arguments("count(function-annotations(%a:x('y') %a:z fn { . }))", "2")]
+    [Arguments("function-annotations(%a:x('y') fn { . }) ! map:items(.)", "y")]
+    [Arguments("function-annotations(%a:x('y') fn { . }) ! map:keys(.) ! local-name-from-QName(.)", "x")]
+    [Arguments("count(function-annotations(fn { . }))", "0")]
+    public async Task FocusFunction_UnderVersion40_KeepsItsAnnotations(string body, string value) =>
+        await Assert
+            .That(RunAt($"declare namespace a = 'http://www.example.org/annotation'; {body}", XQueryVersion.V40))
+            .IsEqualTo((value, string.Empty));
+
+    [Test]
     [Arguments("declare %a:translucent(true()) function local:foo() { 'bar' }; local:foo()", XQueryVersion.V31)]
     [Arguments("declare %a:target(#a:practice) function local:foo() { 'bar' }; local:foo()", XQueryVersion.V31)]
     [Arguments("declare %a:translucent(-10) function local:foo() { 'bar' }; local:foo()", XQueryVersion.V31)]
