@@ -30,6 +30,12 @@ internal sealed record Qt3Case(
     /// </summary>
     public IReadOnlyList<object>? ResultVariable { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether the case carries the dependency <c>feature staticTyping</c> on the case or its test set, so that the
+    /// engine compiles its query with static typing on. The selector of QT4 sets it; the QT3 profiles switch the option for the whole engine.
+    /// </summary>
+    public bool StaticTyping { get; init; }
+
     /// <summary>Gets the stable case id, <c>&lt;test-set&gt;/&lt;case-name&gt;</c>.</summary>
     public string Id => $"{TestSet}/{Name}";
 }

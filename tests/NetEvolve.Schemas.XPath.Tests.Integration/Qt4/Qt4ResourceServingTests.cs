@@ -1,0 +1,114 @@
+namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt4;
+
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static;
+using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
+using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
+using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner.Qt3Fixtures;
+
+/// <summary>
+/// The QT4 engine serves the files that the test sets of the resource functions place relative to the test-set file, and nothing else.
+/// </summary>
+public class Qt4ResourceServingTests
+{
+    private const string Undefined = "<environment><static-base-uri uri=\"#UNDEFINED\"/></environment>";
+
+    private static EngineResult Evaluate(
+        string testSet,
+        string query,
+        XPathVersion version,
+        string environment = "",
+        Action<string>? prepare = null
+    )
+    {
+        using var directory = new TempDirectory();
+        var root = WriteSuite(
+            directory,
+            (
+                testSet,
+                $"<test-case name=\"c1\">{environment}<test>{query}</test><result><assert-true/></result></test-case>"
+            )
+        );
+        File.WriteAllText(Path.Combine(directory.Path, "text.txt"), "hello");
+        prepare?.Invoke(directory.Path);
+        var testCase = Qt3CatalogReader.Read(root)[0].Cases[0];
+
+        return new Qt3Engine(root, version).Evaluate(testCase);
+    }
+
+    [Test]
+    public async Task Evaluate_V40ResourceTestSet_ServesAFileRelativeToTheTestSetFile()
+    {
+        var result = Evaluate("fn-unparsed-text", "unparsed-text('text.txt') = 'hello'", XPathVersion.V40);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(result.Items).HasSingleItem();
+        await Assert.That(result.Items[0] is true).IsTrue();
+    }
+
+    [Test]
+    public async Task Evaluate_V40ResourceTestSetWithUndefinedStaticBaseUri_RaisesFOUT1170()
+    {
+        var result = Evaluate("fn-unparsed-text", "unparsed-text('text.txt')", XPathVersion.V40, Undefined);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(result.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FOUT1170"));
+    }
+
+    [Test]
+    public async Task Evaluate_V31ResourceTestSet_DoesNotServeTheFile()
+    {
+        var result = Evaluate("fn-unparsed-text", "unparsed-text('text.txt')", XPathVersion.V31);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(result.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FOUT1170"));
+    }
+
+    [Test]
+    public async Task Evaluate_V40TestSetOutsideTheList_DoesNotServeTheFile()
+    {
+        var result = Evaluate("fn-other", "unparsed-text('text.txt')", XPathVersion.V40);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(result.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FOUT1170"));
+    }
+
+    [Test]
+    public async Task Evaluate_V40ResourceTestSet_DoesNotServeAFileOutsideTheSuite(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var outside = new TempDirectory();
+        var secret = Path.Combine(outside.Path, "secret.txt");
+        await File.WriteAllTextAsync(secret, "secret", cancellationToken);
+
+        var result = Evaluate("fn-unparsed-text", $"unparsed-text('{new Uri(secret).AbsoluteUri}')", XPathVersion.V40);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(result.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FOUT1170"));
+    }
+
+    [Test]
+    public async Task Evaluate_V40ResourceTestSet_DoesNotServeAFileThatARelativePathReachesOutsideTheSuite(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var secret = Path.Combine(Path.GetTempPath(), $"qt4-secret-{Guid.NewGuid():N}.txt");
+        await File.WriteAllTextAsync(secret, "secret", cancellationToken);
+        try
+        {
+            var result = Evaluate(
+                "fn-unparsed-text",
+                $"unparsed-text('../{Path.GetFileName(secret)}')",
+                XPathVersion.V40
+            );
+
+            await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+            await Assert.That(result.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FOUT1170"));
+        }
+        finally
+        {
+            File.Delete(secret);
+        }
+    }
+}

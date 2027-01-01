@@ -1,4 +1,0 @@
-fn-parse-xml-fragment/parse-xml-fragment-001
-fn-parse-xml-fragment/parse-xml-fragment-022-st
-fn-parse-xml-fragment/parse-xml-fragment-501
-fn-parse-xml-fragment/parse-xml-fragment-502

@@ -34,7 +34,14 @@ internal static class Qt4Selector
                 CollectUnmet(testCase.Dependencies, reasons);
                 if (reasons.Count == 0)
                 {
-                    selected.Add(testCase);
+                    selected.Add(
+                        Qt3Selector.CarriesStaticTyping(set, testCase)
+                            ? testCase with
+                            {
+                                StaticTyping = true,
+                            }
+                            : testCase
+                    );
                 }
                 else
                 {

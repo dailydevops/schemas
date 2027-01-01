@@ -59,6 +59,23 @@ internal sealed class Qt3Engine : IQt3Engine
         "fn-doc/fn-doc-29",
     };
 
+    // The XPath 4.0 test sets whose cases read a file that the catalog places relative to the test-set file; the other test sets keep the
+    // static base URI of their environment, because some of them expect it to be absent. A case that declares the base as #UNDEFINED keeps that.
+    private static readonly HashSet<string> ResourceTestSets = new(StringComparer.Ordinal)
+    {
+        "fn-csv-doc",
+        "fn-highest",
+        "fn-html-doc",
+        "fn-location",
+        "fn-lowest",
+        "fn-parse-json",
+        "fn-parse-xml",
+        "fn-parse-xml-fragment",
+        "fn-unparsed-text",
+        "fn-unparsed-text-available",
+        "fn-unparsed-text-lines",
+    };
+
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static readonly Dictionary<(XPathVersion, bool), Qt3Engine> s_shared = [];
 
@@ -172,7 +189,12 @@ internal sealed class Qt3Engine : IQt3Engine
         }
         // The XPath 4.0 test sets of fn:doc and fn:doc-available read the documents below the suite (../docs/...) relative to the test-set
         // file, so the test-set directory is the base and the whole suite is served; the lower tiers keep their baselines.
-        var servesSuiteDocuments = _version == XPathVersion.V40 && testCase.TestSet is "fn-doc" or "fn-doc-available";
+        var servesSuiteDocuments =
+            _version == XPathVersion.V40
+            && (
+                testCase.TestSet is "fn-doc" or "fn-doc-available"
+                || ResourceTestSets.Contains(testCase.TestSet) && !environment.StaticBaseUriUndefined
+            );
         var serveRoot = directoryRoot;
         // The XPath 4.0 cases of fn:resolve-uri without a base resolve against the URI of the test-set file (QT4 fn-resolve-uri-35, 37).
         if (_version == XPathVersion.V40 && testCase.TestSet is "fn-resolve-uri" && environment.StaticBaseUri is null)
@@ -211,7 +233,11 @@ internal sealed class Qt3Engine : IQt3Engine
                 d is { Satisfied: true, Type: "feature", Value: "xpath-1.0-compatibility" }
             )
         );
-        var compiled = Compile(query, statics, _staticTyping && testCase.ResultVariable is null);
+        var compiled = Compile(
+            query,
+            statics,
+            (_staticTyping || testCase.StaticTyping) && testCase.ResultVariable is null
+        );
         if (!compiled.Success)
         {
             return Failure(compiled.Diagnostic);

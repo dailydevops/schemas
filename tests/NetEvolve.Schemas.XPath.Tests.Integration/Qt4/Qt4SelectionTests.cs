@@ -49,6 +49,31 @@ public class Qt4SelectionTests
     }
 
     [Test]
+    [Arguments("", "staticTyping", null, true)]
+    [Arguments("staticTyping", "", null, true)]
+    [Arguments("", "staticTyping", "false", false)]
+    [Arguments("", "other-feature", null, false)]
+    public async Task Select_StaticTypingDependency_MarksTheCaseForStaticTyping(
+        string setFeature,
+        string caseFeature,
+        string? satisfied,
+        bool marked
+    )
+    {
+        var setDependencies = string.IsNullOrEmpty(setFeature)
+            ? string.Empty
+            : Dependency("feature", setFeature, satisfied);
+        var caseDependencies = string.IsNullOrEmpty(caseFeature)
+            ? string.Empty
+            : Dependency("feature", caseFeature, satisfied);
+
+        var selection = Select(setDependencies, caseDependencies);
+
+        await Assert.That(selection.Selected).HasSingleItem();
+        await Assert.That(selection.Selected[0].StaticTyping).IsEqualTo(marked);
+    }
+
+    [Test]
     public async Task Select_SetLevelSpecDependency_AppliesToEveryCase()
     {
         var selection = Select(Dependency("spec", "XQ40+"), Dependency("spec", "XP40+"));
