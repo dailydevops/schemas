@@ -19,7 +19,6 @@ app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-load-xquery-module-001	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -194,39 +193,17 @@ fn-graphemes/graphemes-1187	#3511	QT4 cases that expect an absent optional featu
 fn-graphemes/graphemes-1188	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-json-to-xml/json-to-xml-022a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
 fn-json-to-xml/json-to-xml-025a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
-fn-load-xquery-module/fn-load-xquery-module-022a	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-070a	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-402	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-403	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-405	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-406	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-407	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-501	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-502	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-503	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-504	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-505	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-506	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-507	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-508	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-509	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-510	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-511	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-512	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-513	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-515	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-516	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-517	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-518	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-519	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-520	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-521	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-522	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-523	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-524	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-525	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-530	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-531	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-532	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-533	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-534	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
@@ -234,15 +211,11 @@ fn-load-xquery-module/fn-load-xquery-module-535	#3575	The QT4 XQuery 4.0 run doe
 fn-load-xquery-module/fn-load-xquery-module-536	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-537	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-538	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-539	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-540	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-541	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-550	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-551	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-552	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-553	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-560	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-561	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-562	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-570	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-571	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
@@ -250,15 +223,7 @@ fn-load-xquery-module/fn-load-xquery-module-572	#3575	The QT4 XQuery 4.0 run doe
 fn-load-xquery-module/fn-load-xquery-module-573	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-574	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-580	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-590	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-591	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-592	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-593	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-594	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-595	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-596	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-597	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-599	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-600	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-601	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-602	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
@@ -266,27 +231,16 @@ fn-load-xquery-module/fn-load-xquery-module-603	#3575	The QT4 XQuery 4.0 run doe
 fn-load-xquery-module/fn-load-xquery-module-604	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-605	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-916	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-917	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-918	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-919	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-920	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-921	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-924	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-925	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-926	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-928	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-930	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-931	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-932	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-934	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-935	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-936	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-938	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-940	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-941	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-942	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-943	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-empty	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-matches/fn-matches-50a	#3534	Sub-tests of the regular expression case fail.
 fn-max/fn-max-42	#3551	Complete the JNode cases that remain after the data model.
 fn-min/fn-min-42	#3551	Complete the JNode cases that remain after the data model.
@@ -299,7 +253,6 @@ fn-normalize-space/fn-normalize-space-44	#3350	The declared signature, argument 
 fn-normalize-unicode/fn-normalize-unicode-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-unicode/fn-normalize-unicode2args-5a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-op/fn-op-vc-006	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-parse-QName/parse-qname-101	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-partial-apply/fn-partial-apply-13	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 fn-random-number-generator/fn-random-number-generator-21	#3536	The case exceeds an engine limit by design of the case.
 fn-random-number-generator/fn-random-number-generator-22	#3536	The case exceeds an engine limit by design of the case.
@@ -578,116 +531,29 @@ misc-Namespaces/namespaces-023	#3495	Support the ##any default element namespace
 misc-Namespaces/namespaces-111	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 misc-Namespaces/namespaces-165	#3495	Support the ##any default element namespace.
 misc-Namespaces/namespaces-194	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
-misc-Subtyping/subtyping-001	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-002	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-003	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-004	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-005	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-006	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-010	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-011	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-020	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-021	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-022	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-023	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-024	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-025	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-026	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-027	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-028	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-029	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-030	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-031	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-032	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-033	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-050	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-051	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-052	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-053	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-054	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-055	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-056	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-057	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-058	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-059	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-060	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-061	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-062	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-063	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-064	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-065	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-076	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-077	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-078	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-079	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-080	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-100	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-101	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-102	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-103	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-104	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-105	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-106	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-107	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-108	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-109	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-110	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-111	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-112	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-113	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-114	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-115	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-116	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-117	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-150	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-151	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-152	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-153	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-154	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-155	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-156	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-157	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-158	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-159	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-160	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-200	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-201	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-203	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-400	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-401	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-402	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-403	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-404	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-405	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-406	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-407	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-408	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-409	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-410	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-411	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-412	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-413	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-414	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-500	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-501	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-502	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-503	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-504	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-505	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-506	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-507	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-508	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-509	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-510	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-511	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-512	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-513	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-514	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-515	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-516	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-517	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-518	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-Subtyping/subtyping-519	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-UCACollation/UCA-collation-012	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-collation-013	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-collation-014	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -707,17 +573,12 @@ op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 prod-AxisStep.J/JAxes-217	#3551	Complete the JNode cases that remain after the data model.
-prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.preceding-or-self/preceding-or-self-23	#3589	The preceding-or-self axis over constructed content gives another result; the cause is not namespace related.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CompAttrConstructor/K2-ComputeConAttr-66	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-prod-CompAttrConstructor/K2-ComputeConAttr-66a	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
+prod-CompAttrConstructor/K2-ComputeConAttr-66a	#3589	Namespace nodes of a constructed or copied element give another result.
 prod-CompElemConstructor/Constr-compelem-compname-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompElemConstructor/K2-ComputeConElem-21	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-CompNamespaceConstructor/nscons-043a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompNamespaceConstructor/nscons-048	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-prod-CompPIConstructor/K2-ComputeConPI-17	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -801,7 +662,6 @@ prod-ItemTypeDecl/itemTypeDecl-092	#3583	A named item type declaration gives ano
 prod-ItemTypeDecl/itemTypeDecl-093	#3583	A named item type declaration gives another result or error.
 prod-Lookup/Lookup-413	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-NamedRecordTypeDecl/recordTypeDecl-120	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-OrderByClause/orderBy69	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-PathExpr.J/PathExpr-J-422	#3551	Complete the JNode cases that remain after the data model.
@@ -814,7 +674,6 @@ prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns anothe
 prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-VarDecl/K-InternalVariablesWith-17c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
 prod-VarDecl/K-InternalVariablesWith-17d	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
-xs-QName/xs-QName-005	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 xs-double/xs-double-403	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-404	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 xs-double/xs-double-405	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.

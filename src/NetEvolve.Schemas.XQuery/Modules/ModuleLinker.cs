@@ -29,14 +29,17 @@ internal sealed class ModuleLinker
     private readonly Dictionary<(string Namespace, string Location), ModuleUnit> _cache = [];
     private readonly List<ModuleUnit> _libraries = [];
     private readonly bool _dynamicRoot;
+    private readonly bool _untrusted;
 
     private ModuleLinker(
         IXQueryModuleResolver? resolver,
         XQueryModuleOptions options,
         XPathStaticContext host,
-        bool dynamicRoot
+        bool dynamicRoot,
+        bool untrusted = false
     )
     {
+        _untrusted = untrusted;
         _resolver = resolver;
         _options = options;
         _host = host;
@@ -87,6 +90,7 @@ internal sealed class ModuleLinker
     /// <param name="options">The limits of the graph; the module count is what is left of the evaluation.</param>
     /// <param name="baseDepth">The nesting of the loads that this one runs in, which the chain of imports adds to.</param>
     /// <param name="slotStart">The first variable slot of the graph, above the slots of every other program of the evaluation.</param>
+    /// <param name="trusted"><see langword="false"/> when the modules may not import other modules (FODC0016), which is the default of XPath 4.0.</param>
     /// <returns>The linked graph; its <see cref="LinkedModules.Roots"/> are the modules of the namespace.</returns>
     /// <exception cref="XPathException">
     /// No module is found for the namespace (FOQM0002), a module is not a library module (FOQM0003), a module is not valid, or a limit is exceeded.
@@ -99,12 +103,19 @@ internal sealed class ModuleLinker
         IXQueryModuleResolver resolver,
         XQueryModuleOptions options,
         int baseDepth,
-        int slotStart
+        int slotStart,
+        bool trusted = true
     )
     {
         var import = new ModuleImportDeclaration(new SourceSpan(-1, 0), null, targetNamespace, locationHints);
         var main = new ModuleUnit(string.Empty, null, null, host, [import], [], null, baseDepth);
-        return LinkUnits(main, host, registry, new ModuleLinker(resolver, options, host, dynamicRoot: true), slotStart);
+        return LinkUnits(
+            main,
+            host,
+            registry,
+            new ModuleLinker(resolver, options, host, dynamicRoot: true, untrusted: !trusted),
+            slotStart
+        );
     }
 
     private static LinkedModules LinkUnits(
@@ -284,6 +295,15 @@ internal sealed class ModuleLinker
     // when no hint yields a module), so every request still passes the limits of the graph.
     private IReadOnlyList<XQueryModuleSource> Resolve(ModuleUnit importer, ModuleImportDeclaration import)
     {
+        // An untrusted module reaches no external resource: only the import of the load itself (its importer has no location) is served.
+        if (_untrusted && importer.Location is not null)
+        {
+            throw DynamicRoot(
+                DynamicErrorCodes.NotTrusted,
+                $"The untrusted module '{importer.Location}' imports the namespace '{import.TargetNamespace}'."
+            );
+        }
+
         if (_resolver is not null)
         {
             var baseUri = importer.Context.StaticBase.Text;

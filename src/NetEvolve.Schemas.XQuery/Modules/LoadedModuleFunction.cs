@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Prolog.Functions;
 using NetEvolve.Schemas.XQuery.Prolog.Variables;
@@ -15,7 +16,8 @@ using NetEvolve.Schemas.XQuery.Prolog.Variables;
 /// </summary>
 internal sealed class LoadedModuleFunction : XdmFunction
 {
-    private readonly XQueryModuleLoader _loader;
+    private readonly IXQueryModuleProvider _provider;
+    private readonly bool _trusted;
     private readonly GlobalVariableRun _run;
     private readonly UserFunction _function;
 
@@ -23,13 +25,20 @@ internal sealed class LoadedModuleFunction : XdmFunction
     internal override IReadOnlyList<FunctionAnnotation> Annotations => _function.Annotations;
 
     /// <summary>Initializes a new instance of the <see cref="LoadedModuleFunction"/> class.</summary>
-    /// <param name="loader">The loader of the evaluation that loaded the module.</param>
+    /// <param name="provider">The provider of the calls that the function makes: the loader of the evaluation, or the refusal of an untrusted module.</param>
     /// <param name="run">The values of the variables of the module.</param>
     /// <param name="function">The declared function.</param>
-    public LoadedModuleFunction(XQueryModuleLoader loader, GlobalVariableRun run, UserFunction function)
+    /// <param name="trusted"><see langword="false"/> when the function may not reach external resources.</param>
+    public LoadedModuleFunction(
+        IXQueryModuleProvider provider,
+        GlobalVariableRun run,
+        UserFunction function,
+        bool trusted = true
+    )
         : base(function.Name, NamedFunction.SignatureOf(function, function.MinArity))
     {
-        _loader = loader;
+        _provider = provider;
+        _trusted = trusted;
         _run = run;
         _function = function;
     }
@@ -41,7 +50,16 @@ internal sealed class LoadedModuleFunction : XdmFunction
 
         var provider = context.ModuleProvider;
         var resolver = context.Variables.SlotResolver;
-        context.ModuleProvider = _loader;
+        var resources = context.ResourceResolver;
+        var entities = context.AllowExternalEntities;
+        context.ModuleProvider = _provider;
+        if (!_trusted)
+        {
+            // An untrusted function reads no external resource, whatever the caller may read.
+            context.ResourceResolver = null;
+            context.AllowExternalEntities = false;
+        }
+
         context.Variables.SlotResolver = new RunSlotResolver(_run, resolver);
         try
         {
@@ -49,6 +67,8 @@ internal sealed class LoadedModuleFunction : XdmFunction
         }
         finally
         {
+            context.ResourceResolver = resources;
+            context.AllowExternalEntities = entities;
             context.Variables.SlotResolver = resolver;
             context.ModuleProvider = provider;
         }

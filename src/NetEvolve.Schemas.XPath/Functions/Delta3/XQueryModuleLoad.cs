@@ -14,14 +14,23 @@ internal readonly struct XQueryModuleLoad
     /// <param name="locationHints">The <c>location-hints</c> option, empty when absent.</param>
     /// <param name="contextItem">The <c>context-item</c> option, <see langword="null"/> when absent or empty.</param>
     /// <param name="variables">The <c>variables</c> option, a map from <c>xs:QName</c> to the value, empty when absent.</param>
+    /// <param name="content">The <c>content</c> option (XPath 4.0), the text of the module; <see langword="null"/> when absent or empty.</param>
+    /// <param name="trusted">
+    /// The <c>trusted</c> option (XPath 4.0). <see langword="false"/> means that the loaded modules have no access to external resources: they import no
+    /// module and load no further module. The levels below 4.0 have no such option and always pass <see langword="true"/>.
+    /// </param>
     public XQueryModuleLoad(
         string moduleUri,
         XsdDecimal? minimumVersion,
         string[] locationHints,
         XdmItem? contextItem,
-        XdmMap variables
+        XdmMap variables,
+        string? content = null,
+        bool trusted = true
     )
     {
+        Content = content;
+        Trusted = trusted;
         ModuleUri = moduleUri;
         MinimumVersion = minimumVersion;
         LocationHints = locationHints;
@@ -43,6 +52,12 @@ internal readonly struct XQueryModuleLoad
 
     /// <summary>Gets the values of the external variables, keyed by <c>xs:QName</c>.</summary>
     public XdmMap Variables { get; }
+
+    /// <summary>Gets the text of the module, <see langword="null"/> when the modules come from the resolver.</summary>
+    public string? Content { get; }
+
+    /// <summary>Gets a value indicating whether the loaded modules have the trust of the caller.</summary>
+    public bool Trusted { get; }
 
     /// <summary>Gets a request without options.</summary>
     /// <param name="moduleUri">The target namespace of the modules.</param>

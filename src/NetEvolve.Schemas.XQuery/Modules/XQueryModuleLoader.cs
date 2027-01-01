@@ -38,6 +38,7 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
     private int _nextSlot;
     private int _moduleCount;
     private int _depth;
+    private readonly UntrustedModuleProvider _untrusted;
 
     /// <summary>Initializes a new instance of the <see cref="XQueryModuleLoader"/> class.</summary>
     /// <param name="settings">What the compiled program keeps for the function.</param>
@@ -46,6 +47,7 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
     {
         _settings = settings;
         _nextSlot = firstFreeSlot;
+        _untrusted = new UntrustedModuleProvider(this);
     }
 
     /// <inheritdoc/>
@@ -92,18 +94,20 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
             _settings.Options.MaxImportDepth,
             Math.Max(0, _settings.Options.MaxModuleCount - _moduleCount)
         );
+        var host = new TextModuleResolver(_settings.Resolver, context.CancellationToken);
         LinkedModules linked;
         try
         {
             linked = ModuleLinker.LinkDynamic(
                 request.ModuleUri,
-                request.LocationHints,
+                request.Content is null ? request.LocationHints : Array.Empty<string>(),
                 _settings.Host,
                 _settings.Registry,
-                new TextModuleResolver(_settings.Resolver, context.CancellationToken),
+                request.Content is { } content ? new ContentModuleResolver(content, host) : host,
                 options,
                 _depth,
-                _nextSlot
+                _nextSlot,
+                request.Trusted
             );
         }
         catch (XPathException exception) when (IsStaticError(exception.Diagnostic))
@@ -125,7 +129,7 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
     private XdmMap Instantiate(XPathEvaluationContext context, LoadedModuleGraph graph, in XQueryModuleLoad request)
     {
         var linked = graph.Linked;
-        var child = ChildContext(context);
+        var child = ChildContext(context, request.Trusted);
         BindExternals(child, linked.Globals, in request);
         if (request.ContextItem is { } item)
         {
@@ -175,7 +179,9 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
                     functions.TryGet(key, out var known) && XdmMap.TryRead(in known, out var existing)
                         ? existing!
                         : XdmMap.Empty;
-                var callable = XdmItem.FromFunction(new LoadedModuleFunction(this, run, function));
+                var callable = XdmItem.FromFunction(
+                    new LoadedModuleFunction(request.Trusted ? this : _untrusted, run, function, request.Trusted)
+                );
                 functions = functions.Put(
                     key,
                     arities.Put(XdmItem.FromInteger(function.MinArity), XdmSequence.Create(callable)).ToSequence()
@@ -222,13 +228,13 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
 
     // The globals of a module are computed in a context of their own, which has the limits, the budget, the token, and the resources of the call, and the depth
     // of the calls that it runs in; it has none of the variables and none of the focus of the caller.
-    private XPathEvaluationContext ChildContext(XPathEvaluationContext parent)
+    private XPathEvaluationContext ChildContext(XPathEvaluationContext parent, bool trusted)
     {
         var now = parent.CurrentDateTime;
         var child = new XPathEvaluationContext
         {
-            ResourceResolver = parent.ResourceResolver,
-            AllowExternalEntities = parent.AllowExternalEntities,
+            ResourceResolver = trusted ? parent.ResourceResolver : null,
+            AllowExternalEntities = trusted && parent.AllowExternalEntities,
             MaxExternalResources = parent.MaxExternalResources,
             DefaultCollection = parent.DefaultCollection,
             DefaultLanguage = parent.DefaultLanguage,
@@ -241,7 +247,7 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
             Clock = () => now,
             CallDepth = parent.CallDepth,
             FrameDepth = parent.FrameDepth,
-            ModuleProvider = this,
+            ModuleProvider = trusted ? this : _untrusted,
             SchemaImportRejected = parent.SchemaImportRejected,
         };
 
@@ -263,6 +269,13 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
             _ = key.Append('\u0000').Append(hint);
         }
 
+        // The text of a module and the trust level are part of what was compiled, so a load with another text or another trust is another graph.
+        _ = key.Append('\u0001').Append(request.Trusted ? 'T' : 'U');
+        if (request.Content is { } content)
+        {
+            _ = key.Append('\u0001').Append(content);
+        }
+
         return key.ToString();
     }
 
@@ -273,7 +286,8 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
 
     private static bool IsStaticError(XPathDiagnostic diagnostic) =>
         diagnostic.Kind != XPathErrorKind.Engine
-        && !diagnostic.Code.ToString().StartsWith("FOQM", StringComparison.Ordinal);
+        && !diagnostic.Code.ToString().StartsWith("FOQM", StringComparison.Ordinal)
+        && !string.Equals(diagnostic.Code, "FODC0016", StringComparison.Ordinal);
 
     private static XPathException Failure(XPathErrorCode code, string message) =>
         new(new XPathDiagnostic(code, XPathErrorKind.Function, message, -1, 0));
