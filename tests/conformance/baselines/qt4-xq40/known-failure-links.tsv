@@ -238,8 +238,6 @@ fn-load-xquery-module/fn-load-xquery-module-935	#3575	The QT4 XQuery 4.0 run doe
 fn-load-xquery-module/fn-load-xquery-module-941	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-942	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-matches/fn-matches-50a	#3534	Sub-tests of the regular expression case fail.
-fn-max/fn-max-42	#3551	Complete the JNode cases that remain after the data model.
-fn-min/fn-min-42	#3551	Complete the JNode cases that remain after the data model.
 fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-40	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-41	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -547,7 +545,6 @@ misc-UCACollation/UCA-collation-023	#2584	Collation URIs with the lang parameter
 misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-AxisStep.J/JAxes-217	#3551	Complete the JNode cases that remain after the data model.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CompElemConstructor/Constr-compelem-compname-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-043a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
@@ -590,7 +587,6 @@ prod-ItemTypeDecl/itemTypeDecl-093	#3583	A named item type declaration gives ano
 prod-Lookup/Lookup-413	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-OrderByClause/orderBy69	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-prod-PathExpr.J/PathExpr-J-422	#3551	Complete the JNode cases that remain after the data model.
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
