@@ -1,11 +1,6 @@
-prod-ItemTypeDecl/itemTypeDecl-003
 prod-ItemTypeDecl/itemTypeDecl-004
-prod-ItemTypeDecl/itemTypeDecl-013
-prod-ItemTypeDecl/itemTypeDecl-014
-prod-ItemTypeDecl/itemTypeDecl-015
 prod-ItemTypeDecl/itemTypeDecl-020
 prod-ItemTypeDecl/itemTypeDecl-024
-prod-ItemTypeDecl/itemTypeDecl-025
 prod-ItemTypeDecl/itemTypeDecl-081
 prod-ItemTypeDecl/itemTypeDecl-090
 prod-ItemTypeDecl/itemTypeDecl-091

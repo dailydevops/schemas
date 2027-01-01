@@ -1,7 +1,6 @@
 app-CatalogCheck/Catalog014	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-CatalogCheck/Catalog016	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-Demos/fun-dense	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
-app-Demos/fun-glyph-forge	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
 app-Demos/mandelbrot-anonymous	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 app-Demos/mandelbrot-compose	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 app-Demos/mandelbrot-recursive	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
@@ -898,14 +897,9 @@ prod-FunctionDecl/function-decl-reserved-function-names-010a	#3481	Reject the re
 prod-GroupByClause/group-022a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-GroupByClause/group-025	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-GroupByClause/group-026	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-ItemTypeDecl/itemTypeDecl-003	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-004	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-013	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-014	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-015	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-020	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-024	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-025	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-081	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-090	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-091	#3583	A named item type declaration gives another result or error.
