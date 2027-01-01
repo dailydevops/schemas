@@ -22,8 +22,8 @@ public class XPath40ErrPrefixTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert
-            .That(Run("namespace-uri-from-QName(xs:QName('err:XPTY0004'))", XPathVersion.V40))
-            .IsEqualTo("anyURI:http://www.w3.org/2005/xqt-errors");
+            .That(Run("string(namespace-uri-from-QName(xs:QName('err:XPTY0004')))", XPathVersion.V40))
+            .IsEqualTo("string:http://www.w3.org/2005/xqt-errors");
     }
 
     [Test]

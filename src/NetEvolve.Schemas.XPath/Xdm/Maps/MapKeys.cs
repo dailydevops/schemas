@@ -20,7 +20,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>xs:untypedAtomic</c>, and <c>xs:anyURI</c> are one group compared by codepoint. Two date and time values of the same type are the
 /// same key when they have the same instant and either both or neither have a timezone, so a value without a timezone is never the same
 /// key as a value with one (the implicit timezone plays no part). The three duration types are compared by their months and seconds,
-/// binary values by type and octets, and QNames by their expanded names. Limitation: comparing and hashing a date and time key that has a timezone allocates (the timeline value is a decimal); a key without a timezone does not. Values of different families are different keys.
+/// binary values by octets (and, before XPath 4.0, by type), and QNames by their expanded names. Limitation: comparing and hashing a date and time key that has a timezone allocates (the timeline value is a decimal); a key without a timezone does not. Values of different families are different keys.
 /// </para>
 /// </remarks>
 internal static class MapKeys
@@ -60,7 +60,8 @@ internal static class MapKeys
 
         if (left.TryGetBinary(out var p))
         {
-            return right.TryGetBinary(out var q) && left.Kind == right.Kind && p.Equals(q);
+            // XPath 4.0 compares an xs:hexBinary and an xs:base64Binary key by their octets; XPath 3.1 keeps the types apart.
+            return right.TryGetBinary(out var q) && (xsd11 || left.Kind == right.Kind) && p.Equals(q);
         }
 
         if (left.TryGetQName(out var m))
@@ -182,7 +183,7 @@ internal static class MapKeys
 
         if (key.TryGetBinary(out var binary))
         {
-            return unchecked(((int)key.Kind * 31) + binary.GetHashCode());
+            return xsd11 ? binary.GetHashCode() : unchecked(((int)key.Kind * 31) + binary.GetHashCode());
         }
 
         if (key.Kind is XdmItemKind.XsFloat or XdmItemKind.XsDouble)

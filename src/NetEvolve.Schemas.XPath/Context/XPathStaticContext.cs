@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Types;
 
@@ -170,8 +171,22 @@ public sealed class XPathStaticContext
     /// <returns>The builder.</returns>
     public Builder ToBuilder() => new(this);
 
-    internal bool TryResolveNamespace(string prefix, out string? namespaceUri) =>
-        _namespaces.TryGetValue(prefix, out namespaceUri);
+    // XPath 4.0 declares the prefix err (2.1.1); a binding of the caller replaces it, and lower versions do not have it.
+    internal bool TryResolveNamespace(string prefix, out string? namespaceUri)
+    {
+        if (_namespaces.TryGetValue(prefix, out namespaceUri))
+        {
+            return true;
+        }
+
+        if (Version == XPathVersion.V40 && string.Equals(prefix, "err", StringComparison.Ordinal))
+        {
+            namespaceUri = XPathErrorCode.StandardNamespace;
+            return true;
+        }
+
+        return false;
+    }
 
     internal bool TryGetVariableType(XPathQName name, out string? declaredType) =>
         _variables.TryGetValue(name, out declaredType);
