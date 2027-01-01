@@ -15,6 +15,11 @@ internal static class Qt3Xq10Exclusions
     private const string XQuery10Deviation = "decision of #2933";
     private const string PinnedUnicodeReason =
         "the case expects no decomposition for code points unassigned in an old Unicode version; the pinned Unicode version is newer and decomposes some of them";
+    private const string XQuery30Tier = "#3453";
+    private const string Xq30WithXq31Functions =
+        "the case is marked XQuery 3.0 and later but uses fn:sort or the map functions, which are XQuery 3.1; the XQuery 3.0 run raises XPST0017";
+    private const string UcaCollation =
+        "the case needs a Unicode Collation Algorithm collation with parameters that the engine does not register";
     private const string NameRules =
         "the name rules of the engine, XML 1.0 fifth edition, as in the XPath package (#2799)";
 
@@ -74,6 +79,38 @@ internal static class Qt3Xq10Exclusions
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11", PinnedUnicodeReason, PinnedUnicode),
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11-6-0", PinnedUnicodeReason, PinnedUnicode),
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11-6-2", PinnedUnicodeReason, PinnedUnicode),
+        new(
+            "feature-unsatisfied",
+            "fn-transform-XSLT",
+            "the case expects a processor without XSLT; fn:transform of the runner implements XSLT 3.0",
+            XPathRunner
+        ),
+        new(
+            "feature-unsatisfied",
+            "fn-transform-XSLT30",
+            "the case expects a processor without XSLT 3.0; fn:transform of the runner implements XSLT 3.0",
+            XPathRunner
+        ),
+        new(
+            "feature",
+            "remote_http",
+            "the case reads a resource over HTTP; the runner serves files of the suite directories only and opens no network connection",
+            XPathRunner
+        ),
+        new(
+            "feature-unsatisfied",
+            "fn-load-xquery-module",
+            "the case expects a processor without fn:load-xquery-module; the runner serves the modules of the case to it",
+            XPathRunner
+        ),
+        new("case-30", "app-Duplicates/duplicates-for-each-pair-1", Xq30WithXq31Functions, XQuery30Tier),
+        new("case-30", "app-Duplicates/duplicates-maps-1", Xq30WithXq31Functions, XQuery30Tier),
+        new("case-30", "app-Duplicates/duplicates-maps-2", Xq30WithXq31Functions, XQuery30Tier),
+        new("case-30", "app-Duplicates/duplicates-maps-3", Xq30WithXq31Functions, XQuery30Tier),
+        new("case-30", "app-Duplicates/duplicates-maps-4", Xq30WithXq31Functions, XQuery30Tier),
+        new("case-30", "app-Duplicates/duplicates-windows-1", Xq30WithXq31Functions, XQuery30Tier),
+        new("case-3x", "app-spec-examples/fo-test-fn-compare-002", UcaCollation, XPathRunner),
+        new("case-3x", "app-spec-examples/fo-test-fn-compare-004", UcaCollation, XPathRunner),
         new("feature", "namespace-axis", "the namespace axis is not implemented", XPathRunner),
         new(
             "feature",

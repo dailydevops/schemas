@@ -1,8 +1,4 @@
-app-Walmsley/d1e74610	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-Walmsley/d1e78807	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-app-spec-examples/fo-test-fn-compare-002	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-compare-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-compare-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-spec-examples/fo-test-fn-contains-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-contains-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-contains-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
@@ -31,12 +27,6 @@ app-spec-examples/fo-test-fn-substring-before-004	#2584	A Unicode Collation Algo
 app-spec-examples/fo-test-fn-substring-before-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-substring-before-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
 app-spec-examples/fo-test-fn-substring-before-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
-array-sort/array-sort-collation-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-array-sort/array-sort-collation-2	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-array-sort/array-sort-collation-3	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-array-sort/array-sort-collation-4	#2584	A Unicode Collation Algorithm collation option is not implemented.
-array-sort/array-sort-collation-5	#2584	A Unicode Collation Algorithm collation option is not implemented.
-array-sort/array-sort-collation-8	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-collation-key/collation-key-008	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-collation-key/collation-key-009l	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-collation-key/collation-key-009u	#2584	A Unicode Collation Algorithm collation option is not implemented.
@@ -95,7 +85,6 @@ fn-contains/fn-contains-35	#2584	A Unicode Collation Algorithm collation option 
 fn-contains/fn-contains-36	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-contains/fn-contains-37	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-contains/fn-contains-38	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-default-language/default-language-006	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-ends-with/fn-ends-with-17	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-ends-with/fn-ends-with-18	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-ends-with/fn-ends-with-19	#2584	A Unicode Collation Algorithm collation option is not implemented.
@@ -115,25 +104,9 @@ fn-ends-with/fn-ends-with-32	#2584	A Unicode Collation Algorithm collation optio
 fn-ends-with/fn-ends-with-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-format-number/numberformat121	#3536	The case exceeds an engine limit by design of the case.
 fn-format-number/numberformat122	#3536	The case exceeds an engine limit by design of the case.
-fn-function-lookup/fn-function-lookup-761	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-function-lookup/fn-function-lookup-764	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-function-lookup/fn-function-lookup-766a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-function-lookup/fn-function-lookup-766b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-function-lookup/fn-function-lookup-800	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-load-xquery-module/fn-load-xquery-module-003	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-load-xquery-module/fn-load-xquery-module-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-matches/fn-matches-50	#3534	Sub-tests of the regular expression case fail.
-fn-parse-xml-fragment/parse-xml-fragment-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-parse-xml-fragment/parse-xml-fragment-012	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-parse-xml/parse-xml-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-random-number-generator/fn-random-number-generator-21	#3536	The case exceeds an engine limit by design of the case.
 fn-random-number-generator/fn-random-number-generator-22	#3536	The case exceeds an engine limit by design of the case.
-fn-sort/fn-sort-collation-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-sort/fn-sort-collation-2	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-sort/fn-sort-collation-3	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-sort/fn-sort-collation-4	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-sort/fn-sort-collation-5	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-sort/fn-sort-collation-8	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-starts-with/fn-starts-with-17	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-starts-with/fn-starts-with-18	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-starts-with/fn-starts-with-19	#2584	A Unicode Collation Algorithm collation option is not implemented.
@@ -185,113 +158,6 @@ fn-substring-before/fn-substring-before-40	#2584	A Unicode Collation Algorithm c
 fn-substring-before/fn-substring-before-41	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-substring-before/fn-substring-before-42	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-substring-before/fn-substring-before-43	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-transform/fn-transform-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-10	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-11	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-12	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-13	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-13a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-14	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-15	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-16	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-17	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-18	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-19	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-1a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-1b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-1c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-1d	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-1e	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-2	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-20	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-21	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-22	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-23	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-24	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-25	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-26	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-27	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-28	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-29	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-3	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-30	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-31	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-32	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-33	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-34	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-35	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-36	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-36a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-37	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-38	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-39	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-3a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-4	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-40	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-41	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-42	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-43	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-44	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-45	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-46	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-47	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-48	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-5	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-50	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-51	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-52	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-53	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-54	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-55	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-56	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-57	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-58	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-6	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-60	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-61	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-62	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-63	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-64	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-65	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-66	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-67	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-7	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-7a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-7b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-7c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-7d	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-7e	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-8	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-82a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-82b	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-82c	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-82d	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-83	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-84	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-88	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-9	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-901	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-902	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-1	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-10	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-11	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-12	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-13	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-14	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-15	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-16	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-17	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-18	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-2	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-3	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-4	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-5	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-6	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-7	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-8	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-9	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-transform/fn-transform-err-9a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-unparsed-text/fn-unparsed-text-054a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 misc-JsonTestSuite/i_structure_500_nested_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_100000_opening_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_open_array_object	#3536	The case exceeds an engine limit by design of the case.
@@ -309,15 +175,5 @@ misc-UCACollation/UCA-collation-022a	#2584	A Unicode Collation Algorithm collati
 misc-UCACollation/UCA-collation-023	#2584	A Unicode Collation Algorithm collation option is not implemented.
 misc-UCACollation/UCA-reorder-codes-002	#2584	A Unicode Collation Algorithm collation option is not implemented.
 misc-UCACollation/UCA-reorder-codes-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
-prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-ContextItemDecl/contextDecl-054	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-056	#3521	import schema and validate are not implemented.
 prod-ContextItemDecl/contextDecl-057	#3521	import schema and validate are not implemented.
-prod-ContextItemDecl/contextDecl-058	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-StringConstructor/string-constructor-029	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-StringConstructor/string-constructor-030	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-StringConstructor/string-constructor-031	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-StringConstructor/string-constructor-032	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-StringConstructor/string-constructor-033	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-prod-StringConstructor/string-constructor-034	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.

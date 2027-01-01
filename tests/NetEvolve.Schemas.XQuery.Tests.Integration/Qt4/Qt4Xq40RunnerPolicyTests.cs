@@ -355,8 +355,10 @@ public class Qt4Xq40RunnerPolicyTests
 
     [Test]
     [Arguments(XQueryVersion.V40, CaseOutcome.Pass)]
-    [Arguments(XQueryVersion.V31, CaseOutcome.Fail)]
-    public async Task Evaluate_AssertXmlWithLayoutWhiteSpace_IsComparedWithoutItUnderV40(
+    [Arguments(XQueryVersion.V31, CaseOutcome.Pass)]
+    [Arguments(XQueryVersion.V30, CaseOutcome.Pass)]
+    [Arguments(XQueryVersion.V10, CaseOutcome.Fail)]
+    public async Task Evaluate_AssertXmlWithLayoutWhiteSpace_IsComparedWithoutItFromXQuery30On(
         XQueryVersion level,
         CaseOutcome outcome
     ) =>

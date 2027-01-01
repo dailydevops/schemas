@@ -69,8 +69,8 @@ internal static partial class Qt3Xq10Selector
                 }
 
                 var reasons = new List<string>();
-                CollectUnmet(set.Dependencies, reasons);
-                CollectUnmet(testCase.Dependencies, reasons);
+                CollectUnmet(set.Dependencies, reasons, level);
+                CollectUnmet(testCase.Dependencies, reasons, level);
                 CollectAssertion(testCase.Assertion, reasons);
                 if (UsesCollection(testCase))
                 {
@@ -92,6 +92,21 @@ internal static partial class Qt3Xq10Selector
                 if (level == XQueryVersion.V10 && Qt3Xq10Exclusions.TryFind("case", testCase.Id) is { } caseRule)
                 {
                     reasons.Add(caseRule.Text);
+                }
+
+                // The cases of the Duplicates test set are marked XQ30+ but use fn:sort and maps, which are XQuery 3.1; the UCA collation cases need a
+                // collation that the library does not register. Both hold for the XQuery 3.x runs only (#3453).
+                if (level == XQueryVersion.V30 && Qt3Xq10Exclusions.TryFind("case-30", testCase.Id) is { } case30Rule)
+                {
+                    reasons.Add(case30Rule.Text);
+                }
+
+                if (
+                    level is XQueryVersion.V30 or XQueryVersion.V31
+                    && Qt3Xq10Exclusions.TryFind("case-3x", testCase.Id) is { } case3xRule
+                )
+                {
+                    reasons.Add(case3xRule.Text);
                 }
 
                 // Named cases only: other cases with a unicode-version dependency hold with the pinned version.
@@ -140,10 +155,30 @@ internal static partial class Qt3Xq10Selector
         return positive;
     }
 
-    private static void CollectUnmet(IReadOnlyList<Qt3Dependency> dependencies, List<string> reasons)
+    private static void CollectUnmet(
+        IReadOnlyList<Qt3Dependency> dependencies,
+        List<string> reasons,
+        XQueryVersion level
+    )
     {
         foreach (var dependency in dependencies)
         {
+            // Under XQuery 3.0 and 3.1 the runner binds fn:transform (XSLT 3.0) and fn:load-xquery-module, so only a case that expects a processor
+            // without that service is not applicable (#3453).
+            if (
+                !dependency.Satisfied
+                && level is XQueryVersion.V30 or XQueryVersion.V31
+                && dependency
+                    is {
+                        Type: "feature",
+                        Value: "fn-transform-XSLT" or "fn-transform-XSLT30" or "fn-load-xquery-module"
+                    }
+            )
+            {
+                reasons.Add(Qt3Xq10Exclusions.Find("feature-unsatisfied", dependency.Value).Text);
+                continue;
+            }
+
             if (!dependency.Satisfied)
             {
                 continue;

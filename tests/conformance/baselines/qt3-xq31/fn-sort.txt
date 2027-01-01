@@ -1,6 +1,0 @@
-fn-sort/fn-sort-collation-1
-fn-sort/fn-sort-collation-2
-fn-sort/fn-sort-collation-3
-fn-sort/fn-sort-collation-4
-fn-sort/fn-sort-collation-5
-fn-sort/fn-sort-collation-8

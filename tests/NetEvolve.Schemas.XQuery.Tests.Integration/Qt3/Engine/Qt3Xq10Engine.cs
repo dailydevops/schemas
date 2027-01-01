@@ -1,10 +1,12 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Engine;
 
 using System.Collections.Concurrent;
+using Microsoft.Extensions.DependencyInjection;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -47,6 +49,12 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
 {
     // The QT3 catalog lists 428 test sets; the limit leaves room above that.
     private const int CatalogCheckResourceLimit = 1024;
+
+    // The XSLT runner of the Schematron package serves fn:transform; its type is internal, so it is resolved through its registration.
+    private static readonly IXPathTransformProvider TransformProvider = new ServiceCollection()
+        .AddXPathTransformProvider()
+        .BuildServiceProvider()
+        .GetRequiredService<IXPathTransformProvider>();
 
     private static readonly XPathQName Result = new(string.Empty, "result");
     private static readonly SemaphoreSlim Gate = new(1, 1);
@@ -100,8 +108,8 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         }
     }
 
-    /// <summary>Gets a value indicating whether <c>assert-xml</c> ignores the white space that the expected XML uses for layout; only the XQuery 4.0 run does (#3577).</summary>
-    public bool IgnoresLayoutWhiteSpace => _level == XQueryVersion.V40;
+    /// <summary>Gets a value indicating whether <c>assert-xml</c> ignores the white space that the expected XML uses for layout; the XQuery 3.0, 3.1 and 4.0 runs do (#3577, #3453).</summary>
+    public bool IgnoresLayoutWhiteSpace => _level is XQueryVersion.V30 or XQueryVersion.V31 or XQueryVersion.V40;
 
     public EngineResult Evaluate(Qt3Case testCase)
     {
@@ -137,7 +145,14 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         }
         var query = testCase.QueryFile is null ? testCase.Query : File.ReadAllText(testCase.QueryFile);
         var isAssertion = testCase.ResultVariable is not null;
-        var statics = Statics(environment, isAssertion);
+        // The XQuery 3.x runs bind the collations and the context item that the environment declares (#3453).
+        var hostServices = _level is XQueryVersion.V30 or XQueryVersion.V31;
+        var declared = hostServices
+            ? CaseEnvironmentElements.Of(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name)
+            : [];
+        var collations = CaseEnvironmentElements.CollationsOf(declared);
+        var contextItemSelect = CaseEnvironmentElements.ContextItemSelectOf(declared);
+        var statics = Statics(environment, isAssertion, collations);
 
         // The expression of an assertion is compiled under the latest level, like the assertions of the XPath runner.
         // The engine reads no module file itself: the runner serves the modules that the case and its environment list, and nothing else.
@@ -151,17 +166,38 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         // module but valid XPath 4.0 (a QName literal after an opening parenthesis reads as the start of a pragma, for one) is then compiled as an XPath
         // 4.0 expression, the language of the harness; an expression that only the query compiler accepts (a direct constructor, a character reference
         // in a string literal) stays with it.
+        // Under XQuery 3.0 and 3.1 the expression of an assertion is XPath, the language of the harness: a string literal keeps a reference such as
+        // &lt; as text, where a query would expand it. An expression that only the query compiler accepts falls back to it.
+        var assertionXPath =
+            isAssertion && hostServices
+                ? XPathExpression.TryCompile(
+                    query.AsSpan(),
+                    statics
+                        .ToBuilder()
+                        .WithVersion(_level == XQueryVersion.V31 ? XPathVersion.V31 : XPathVersion.V30)
+                        .Build(),
+                    XPathEngine.AllSlots
+                )
+                : default;
         var compiled = XQueryCompiler.TryCompile(
             query,
             statics,
             modules.IsEmpty ? null : modules,
             version: isAssertion ? AssertionLevel : _level,
-            // Under XQuery 4.0 a case without a module of its own still gets a resolver that serves nothing, so that fn:load-xquery-module reads
-            // the content option and denies every location; the lower levels keep denying the function for such a case.
-            dynamicResolver: withoutLoader || (_level != XQueryVersion.V40 && modules.IsEmpty) ? null : modules
+            // A case without a module of its own still gets a resolver that serves nothing, so that fn:load-xquery-module reads
+            // the content option and denies every location (FOQM0002); only a case that expects a processor without the function is denied it.
+            dynamicResolver: withoutLoader ? null : modules
         );
         Func<XPathEvaluationContext, EngineResult> evaluate;
-        if (compiled.Success)
+        if (assertionXPath is { Success: true, Expression: { } assertionExpression })
+        {
+            evaluate = context =>
+            {
+                var result = assertionExpression.TryEvaluate(context);
+                return result.Status == XPathEvaluationStatus.Ok ? Value(result.Value) : Failure(result.Diagnostic);
+            };
+        }
+        else if (compiled.Success)
         {
             var program = compiled.Program!;
             evaluate = context =>
@@ -203,6 +239,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         var servesTestSet =
             _level == XQueryVersion.V40 && testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
 
+        // The cases of fn:parse-xml and fn:parse-xml-fragment under the 3.x levels read data files of the sibling directory of the test set (../docs/...),
+        // so they are served from below the suite root, read-only, like the catalog check and the XQuery 4.0 files.
+        var servesSuiteForParse = hostServices && testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
+
         // Under XQuery 4.0 the files that the catalog places relative to the test-set file (unparsed-text, json-doc, csv-doc, html-doc, doc, and the
         // modules and data of other directories) are served from below the suite root, read-only; no file outside the suite is reachable, and the 3.x
         // tiers keep their baselines.
@@ -217,13 +257,15 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             WorkBudget = testCase.TestSet == "fn-generate" ? new XPathWorkBudget(200_000) : null,
             // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
             AllowExternalEntities = true,
+            // A case that names a default language gets it as the default language of the dynamic context.
+            DefaultLanguage = hostServices ? DefaultLanguageOf(testCase) : null,
             // The cases of the file test sets read and write a private copy of their sandpit; every other case keeps file access denied.
             FileAccess = sandpit?.Policy,
             ResourceResolver = new Qt3SourceResolver(
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
                 environment.StaticBaseUri,
-                walksSuite || servesSuiteFiles ? _suiteRoot
+                walksSuite || servesSuiteFiles || servesSuiteForParse ? _suiteRoot
                     : servesTestSet || servesTestSetFiles ? Path.GetDirectoryName(_environments.TestSetFile(testCase))
                     : null,
                 serveFiles: walksSuite || servesTestSet || servesSuiteFiles || servesTestSetFiles
@@ -234,6 +276,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             context.MaxExternalResources = CatalogCheckResourceLimit;
         }
         context.Host.DecimalFormats = new Qt3DecimalFormats(environment, VariableName);
+        context.Host.Transform = TransformProvider;
 
         // The validator of the environment is the imported schema of fn:xsd-validator (XQuery 4.0). A case that describes a processor without
         // schema validation (the dependency schemaValidation with satisfied="false") gets none, as in the XPath runner.
@@ -245,7 +288,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             context.Host.DocumentValidator = GetValidator(environment).ToXPathDocumentValidator();
         }
 
-        var variables = Bind(environment, context);
+        var variables = Bind(environment, context, collations, contextItemSelect);
         if (testCase.ResultVariable is { } items)
         {
             var sequence = new XdmItem[items.Count];
@@ -275,7 +318,24 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         return evaluate(context);
     }
 
-    private static XPathStaticContext Statics(Qt3Environment environment, bool isAssertion)
+    private static string? DefaultLanguageOf(Qt3Case testCase)
+    {
+        foreach (var dependency in testCase.Dependencies)
+        {
+            if (dependency is { Satisfied: true, Type: "default-language" })
+            {
+                return dependency.Value;
+            }
+        }
+
+        return null;
+    }
+
+    private static XPathStaticContext Statics(
+        Qt3Environment environment,
+        bool isAssertion,
+        IReadOnlyList<(string Uri, bool IsDefault)> collations
+    )
     {
         var builder = XPathStaticContext
             .Default.ToBuilder()
@@ -288,6 +348,20 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
                 .WithNamespace("math", "http://www.w3.org/2005/xpath-functions/math")
                 .WithNamespace("map", "http://www.w3.org/2005/xpath-functions/map")
                 .WithNamespace("array", "http://www.w3.org/2005/xpath-functions/array");
+        }
+
+        foreach (var (collation, isDefault) in collations)
+        {
+            // The host collation of the catalog is registered; the collations of the Unicode Collation Algorithm family resolve in the engine.
+            if (string.Equals(collation, CaseBlindCollation.CatalogUri, StringComparison.Ordinal))
+            {
+                _ = builder.WithCollation(new CaseBlindCollation(collation));
+            }
+
+            if (isDefault)
+            {
+                _ = builder.WithDefaultCollation(collation);
+            }
         }
 
         foreach (var binding in environment.Namespaces)
@@ -316,7 +390,12 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
     }
 
     // The sources bind the context item and the variables; the parameters are then evaluated with that context item, before any variable is set.
-    private List<(XPathQName Name, XdmSequence Value)> Bind(Qt3Environment environment, XPathEvaluationContext context)
+    private List<(XPathQName Name, XdmSequence Value)> Bind(
+        Qt3Environment environment,
+        XPathEvaluationContext context,
+        IReadOnlyList<(string Uri, bool IsDefault)> collations,
+        string? contextItemSelect
+    )
     {
         var variables = new List<(XPathQName, XdmSequence)>();
         foreach (var source in environment.Sources)
@@ -332,7 +411,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             }
         }
 
-        var statics = Statics(environment, isAssertion: false);
+        var statics = Statics(environment, isAssertion: false, collations);
         foreach (var parameter in environment.Params)
         {
             if (parameter.Select is not null)
@@ -341,6 +420,17 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
                 variables.Add((VariableName(parameter.Name, environment), Copy(select.Program!.Evaluate(context))));
             }
         }
+
+        // The context item of the environment is the value of its expression, evaluated before the variables are set.
+        if (contextItemSelect is not null)
+        {
+            var select = XQueryCompiler.TryCompile(contextItemSelect, statics, version: AssertionLevel);
+            if (select.Program!.Evaluate(context) is { Count: 1 } item)
+            {
+                context.SetContextItem(item[0]);
+            }
+        }
+
         return variables;
     }
 
