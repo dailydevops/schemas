@@ -304,9 +304,6 @@ misc-JsonTestSuite/i_structure_500_nested_arrays	#3536	The case exceeds an engin
 misc-JsonTestSuite/n_structure_100000_opening_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_open_array_object	#3536	The case exceeds an engine limit by design of the case.
 misc-Namespaces/namespaces-111	#3704	A computed namespace constructor for the default namespace on an element in a namespace raises XQDY0102; the case expects a value.
-misc-Namespaces/namespaces-022	#3495	Support the ##any default element namespace.
-misc-Namespaces/namespaces-023	#3495	Support the ##any default element namespace.
-misc-Namespaces/namespaces-165	#3495	Support the ##any default element namespace.
 misc-UCACollation/UCA-collation-012	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-collation-013	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-collation-014	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
