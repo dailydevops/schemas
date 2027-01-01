@@ -27,6 +27,7 @@ internal static class PrologValidation
         var setters = new HashSet<SetterKind>();
         var defaults = new HashSet<DefaultNamespaceKind>();
         var imports = new HashSet<string>(StringComparer.Ordinal);
+        var schemaImports = new HashSet<string>(StringComparer.Ordinal);
         NamespaceDeclaration? moduleDeclaration = null;
         var secondPart = false;
         foreach (var declaration in prolog)
@@ -115,6 +116,35 @@ internal static class PrologValidation
                                 declaration
                             );
                         }
+                    }
+
+                    break;
+                case SchemaImportDeclaration schema:
+                    if (!schemaImports.Add(schema.TargetNamespace))
+                    {
+                        throw Failure(
+                            "XQST0058",
+                            $"The namespace '{schema.TargetNamespace}' is imported as a schema twice.",
+                            declaration
+                        );
+                    }
+
+                    if (schema.IsDefaultElementNamespace && !defaults.Add(DefaultNamespaceKind.Element))
+                    {
+                        throw Failure(
+                            PrologErrorCodes.DuplicateDefaultNamespace,
+                            "The default element namespace is declared twice.",
+                            declaration
+                        );
+                    }
+
+                    if (schema.Prefix is { } schemaPrefix && !prefixes.Add(schemaPrefix))
+                    {
+                        throw Failure(
+                            PrologErrorCodes.DuplicatePrefix,
+                            $"The prefix '{schemaPrefix}' is declared twice.",
+                            declaration
+                        );
                     }
 
                     break;

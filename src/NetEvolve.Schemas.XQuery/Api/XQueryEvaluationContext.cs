@@ -77,7 +77,7 @@ public sealed class XQueryEvaluationContext : IDisposable
     /// <summary>Gets or sets the typed document that supplies the type annotations and typed values of the nodes of a source the host has validated against a schema; <see langword="null"/>, the default, processes every node as untyped.</summary>
     /// <remarks>
     /// The engine only reads the annotations. It loads no schema and validates nothing itself, so a query reads a typed source only when the host hands one in.
-    /// <c>validate</c> and <c>import schema</c> stay rejected. With <c>declare construction preserve</c>, copying a node whose typed value is namespace-sensitive
+    /// <c>validate</c> stays rejected, and <c>import schema</c> is rejected unless the static context has a schema resolver. With <c>declare construction preserve</c>, copying a node whose typed value is namespace-sensitive
     /// (<c>xs:QName</c> or <c>xs:NOTATION</c>) without its namespace bindings is the error XQTY0086. The value stays through <see cref="Reset"/>.
     /// </remarks>
     public IXPathTypedDocument? TypedDocument

@@ -170,7 +170,7 @@ XQuery 1.0: the prolog (version declaration, namespaces, setters, options, globa
 Not supported:
 
 - The XQuery Update Facility, Scripting, and Full Text.
-- Schema-aware features: `validate` is rejected with `XQST0075`, `import schema` with `XQST0009`. A source that the host validated is read through `TypedDocument` (see [Schema-validated input](#schema-validated-input)).
+- Schema-aware features: `validate` is rejected with `XQST0075`, `import schema` with `XQST0009`. A host opts in to `import schema` with `XQueryStaticContext.Builder.WithSchemaResolver`: each schema location hint of the declaration (or the namespace alone) is passed to the host's `IXQuerySchemaResolver`, a declaration that no hint resolves is `XQST0059`, and the engine reads no file or network resource itself. The opt-in covers main modules only; `validate` and library modules stay rejected for now (#3521). A source that the host validated is read through `TypedDocument` (see [Schema-validated input](#schema-validated-input)).
 - Static typing.
 - Serialization. The options of the `output` namespace are ignored without a warning.
 - `fn:collection` behaves as in `NetEvolve.Schemas.XPath`: only the collections the host registers on the evaluation context.

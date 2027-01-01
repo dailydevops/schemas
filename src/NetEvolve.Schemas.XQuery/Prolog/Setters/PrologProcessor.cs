@@ -68,6 +68,14 @@ internal static class PrologProcessor
                 case ModuleImportDeclaration { Prefix: { } importPrefix } import:
                     _ = builder.WithNamespace(importPrefix, import.TargetNamespace);
                     break;
+                case SchemaImportDeclaration { Prefix: { } schemaPrefix } schema:
+                    _ = builder.WithNamespace(schemaPrefix, schema.TargetNamespace);
+                    break;
+                case SchemaImportDeclaration { IsDefaultElementNamespace: true } schemaDefault:
+                    _ = builder.WithDefaultElementNamespace(
+                        schemaDefault.TargetNamespace.Length == 0 ? null : schemaDefault.TargetNamespace
+                    );
+                    break;
                 case DefaultNamespaceDeclaration { Kind: DefaultNamespaceKind.Element } element:
                     _ = builder.WithDefaultElementNamespace(
                         element.NamespaceName.Length == 0 ? null : element.NamespaceName

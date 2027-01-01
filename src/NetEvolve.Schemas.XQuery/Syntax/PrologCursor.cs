@@ -18,12 +18,22 @@ internal sealed class PrologCursor
     /// <param name="text">The query text.</param>
     /// <param name="position">The offset where reading starts.</param>
     /// <param name="level">The language level of the module.</param>
-    public PrologCursor(string text, int position, XQueryVersion level = XQueryVersion.V10)
+    /// <param name="schemaResolver">The resolver of <c>import schema</c>, <see langword="null"/> when the host did not opt in to schema awareness.</param>
+    public PrologCursor(
+        string text,
+        int position,
+        XQueryVersion level = XQueryVersion.V10,
+        BoundSchemaResolver? schemaResolver = null
+    )
     {
+        SchemaResolver = schemaResolver;
         Level = level;
         Text = text;
         _position = position;
     }
+
+    /// <summary>Gets the resolver of <c>import schema</c>; <see langword="null"/> keeps the declaration the static error XQST0009.</summary>
+    public BoundSchemaResolver? SchemaResolver { get; }
 
     /// <summary>Gets the language level of the module; a declaration parser reads expressions with its grammar.</summary>
     public XQueryVersion Level { get; }
