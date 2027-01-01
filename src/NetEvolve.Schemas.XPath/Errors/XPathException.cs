@@ -66,6 +66,27 @@ public sealed class XPathException : Exception
     /// </summary>
     internal string? CodePrefix { get; set; }
 
+    /// <summary>
+    /// Gets or sets where the query raised the error: the innermost expression that carried a position when the error passed it. It is set once and it is
+    /// never part of the diagnostic, so the public surface stays as it is; a catch clause of XQuery 4.0 reads it for <c>$err:line-number</c> and its relatives.
+    /// </summary>
+    internal ErrorPosition? Position { get; set; }
+
+    /// <summary>Records where the error was raised unless an inner expression did. It is meant for an exception filter, which returns <see langword="false"/>, so no frame is unwound.</summary>
+    /// <param name="exception">The error.</param>
+    /// <param name="source">The module the expression belongs to.</param>
+    /// <param name="offset">The offset of the expression in the module.</param>
+    /// <returns>Always <see langword="false"/>.</returns>
+    internal static bool Stamp(XPathException exception, ErrorPositionSource source, int offset)
+    {
+        if (exception.Position is null)
+        {
+            exception.Position = source.Locate(offset);
+        }
+
+        return false;
+    }
+
     private static XPathDiagnostic ForMessage(string message) =>
         new(default, XPathErrorKind.Engine, message ?? string.Empty, -1, 0);
 }

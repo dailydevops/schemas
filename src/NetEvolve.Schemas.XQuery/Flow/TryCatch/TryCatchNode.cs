@@ -24,7 +24,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// either, so a query cannot swallow a limit of the host. The error that computing a global variable raises on its first read inside the target
 /// is not caught, because the specification catches the errors of the target only and not those of a binding made outside it.
 /// The finally clause also runs on a limit breach, on cancellation, and on an exception of the host, but an error it raises then is dropped, so it cannot replace them.
-/// <c>err:stack-trace</c> is always empty, so no internals of the engine reach a query.
+/// <c>err:stack-trace</c> is always empty, so no internals of the engine reach a query. Under XQuery 4.0 <c>err:module</c>, <c>err:line-number</c>, and <c>err:column-number</c>
+/// hold the location of a library module and the position of the start of the function body or of the try target that the error came through.
 /// </remarks>
 internal sealed class TryCatchNode : ExecutableNode
 {
@@ -60,14 +61,23 @@ internal sealed class TryCatchNode : ExecutableNode
     private readonly ExecutableNode _target;
     private readonly Clause[] _catches;
     private readonly XPathQName[] _variables;
+    private readonly ErrorPosition? _fallbackPosition;
 
     /// <summary>Initializes a new instance of the <see cref="TryCatchNode"/> class.</summary>
     /// <param name="target">The target of the try clause.</param>
     /// <param name="catches">The catch clauses in source order.</param>
     /// <param name="finally">The finally clause, or <see langword="null"/>.</param>
     /// <param name="variableCount">The number of <c>err:</c> variables of the language level.</param>
-    public TryCatchNode(ExecutableNode target, Clause[] catches, ExecutableNode? @finally, int variableCount)
+    /// <param name="fallbackPosition">Where an error is reported that no expression below the target located, <see langword="null"/> when the level reports no positions.</param>
+    internal TryCatchNode(
+        ExecutableNode target,
+        Clause[] catches,
+        ExecutableNode? @finally,
+        int variableCount,
+        ErrorPosition? fallbackPosition = null
+    )
     {
+        _fallbackPosition = fallbackPosition;
         _finally = @finally;
         _target = target;
         _catches = catches;
@@ -269,11 +279,25 @@ internal sealed class TryCatchNode : ExecutableNode
             : XdmSequence.Create(XdmItem.FromString(message));
         values[2] = failure.ErrorObject ?? XdmSequence.Empty;
 
-        // The run-time errors carry no position, and a position would belong to the module that raised the error, so these are empty.
+        // XQuery 3.x binds the position variables empty. XQuery 4.0 reports the position of the innermost function body that the error left, or else of the
+        // target of this try expression, in the module that holds it: the granularity is that of a body or a target, not of the expression that failed.
+        // $err:module stays empty for the main module, which has no location of its own.
         var variables = context.Variables;
         var count = _variables.Length;
         if (count > VariableCount30)
         {
+            var located = failure.Position ?? _fallbackPosition;
+            if (located is { } position)
+            {
+                if (position.Module is { Length: > 0 } module)
+                {
+                    values[3] = XdmSequence.Create(XdmItem.FromString(module));
+                }
+
+                values[4] = XdmSequence.Create(XdmItem.FromInteger(position.Line));
+                values[5] = XdmSequence.Create(XdmItem.FromInteger(position.Column));
+            }
+
             // $err:map is the last variable and holds all the others.
             var map = XdmMap.Empty;
             foreach (var index in MapOrder)

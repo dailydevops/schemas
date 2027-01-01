@@ -90,10 +90,7 @@ public class TryFinallyTests
     [Arguments("local-name-from-QName($err:map?code)", "boom")]
     [Arguments("$err:map?description", "broke")]
     [Arguments("$err:map?value", "1 2")]
-    [Arguments(
-        "count(($err:map?module, $err:map?line-number, $err:map?column-number, $err:map?stack-trace, $err:map?additional))",
-        "0"
-    )]
+    [Arguments("count(($err:map?module, $err:map?stack-trace, $err:map?additional))", "0")]
     [Arguments("$err:map instance of fn:error-details-record", "true")]
     public async Task ErrMap_HoldsTheErrorInformation(string body, string expected) =>
         await Assert

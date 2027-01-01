@@ -62,6 +62,7 @@ public sealed class XPathStaticContext
         LabeledRecordTypes = builder.LabeledRecordTypes;
         StaticTyping = builder.StaticTyping;
         UnboundedTemporal = builder.UnboundedTemporal;
+        ErrorPositions = builder.ErrorPositions;
 
         // Resolved here, so the order of WithDefaultCollation, WithCollation, and WithBaseUri does not matter; an unknown URI is FOCH0002.
         DefaultCollation = _defaultCollationSource is null
@@ -80,6 +81,9 @@ public sealed class XPathStaticContext
 
     /// <summary>Gets the named item types that are in scope, which a host language declares; <see langword="null"/> when there are none.</summary>
     internal IXPathNamedItemTypes? NamedItemTypes { get; }
+
+    /// <summary>Gets the module that the lowering records errors against, which a host language of the level that reports positions sets; <see langword="null"/> records none.</summary>
+    internal ErrorPositionSource? ErrorPositions { get; }
 
     /// <summary>Gets the labeled record types that are in scope, which a host language declares; <see langword="null"/> when there are none.</summary>
     internal IXPathLabeledRecordTypes? LabeledRecordTypes { get; }
@@ -327,6 +331,7 @@ public sealed class XPathStaticContext
             LabeledRecordTypes = source.LabeledRecordTypes;
             StaticTyping = source.StaticTyping;
             UnboundedTemporal = source.UnboundedTemporal;
+            ErrorPositions = source.ErrorPositions;
         }
 
         internal XPathVersion Version { get; private set; }
@@ -388,6 +393,17 @@ public sealed class XPathStaticContext
         }
 
         internal bool UnboundedTemporal { get; private set; }
+
+        internal ErrorPositionSource? ErrorPositions { get; private set; }
+
+        /// <summary>Sets the module that the lowering records errors against.</summary>
+        /// <param name="source">The module, <see langword="null"/> for none.</param>
+        /// <returns>This builder.</returns>
+        internal Builder WithErrorPositions(ErrorPositionSource? source)
+        {
+            ErrorPositions = source;
+            return this;
+        }
 
         /// <summary>Opts casts, comparisons, arithmetic, and functions into the unbounded temporal types, see <see cref="XPathStaticContext.UnboundedTemporal"/>.</summary>
         /// <param name="enabled">Whether values beyond 17 digits are kept.</param>

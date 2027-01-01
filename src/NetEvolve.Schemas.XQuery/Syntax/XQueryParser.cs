@@ -62,7 +62,11 @@ internal static class XQueryParser
             var prolog = ReadPrologDeclarations(cursor);
 
             // The prolog is checked and applied before the body is read, so that its static errors win over the errors of a body that needs features of other work packages.
-            var host = caller.ToBuilder().WithUndeclaredNodeTypeNames().Build();
+            var host = caller
+                .ToBuilder()
+                .WithUndeclaredNodeTypeNames()
+                .WithErrorPositions(PositionsOf(level, null, text))
+                .Build();
             DirectConstructorSettings.Copy(caller, host);
             var applied = PrologProcessor.Process(prolog, host);
             var variables = GlobalVariables.Declare(prolog, applied.StaticContext);
@@ -193,7 +197,10 @@ internal static class XQueryParser
                 throw cursor.Failure("A library module has no query body.", cursor.Position);
             }
 
-            var applied = PrologProcessor.Process(prolog, ModuleContext(context, location));
+            var applied = PrologProcessor.Process(
+                prolog,
+                ModuleContext(context, location, PositionsOf(LanguageLevel.Of(context.Version), location, text))
+            );
             var variables = GlobalVariables.Declare(prolog, applied.StaticContext, target);
             var functions = UserFunctions.Declare(
                 prolog,
@@ -252,20 +259,31 @@ internal static class XQueryParser
     }
 
     // The base URI of a module is its location when that is an absolute URI.
-    private static XPathStaticContext ModuleContext(XPathStaticContext context, string location)
+    private static XPathStaticContext ModuleContext(
+        XPathStaticContext context,
+        string location,
+        ErrorPositionSource? positions
+    )
     {
-        if (!PrologProcessor.HasScheme(location))
+        var builder = context.ToBuilder().WithErrorPositions(positions);
+        if (PrologProcessor.HasScheme(location))
         {
-            return context;
+            // The string overload: the base URI of a module has no length limit, unlike System.Uri on some runtimes.
+#pragma warning disable CA2234
+            _ = builder.WithBaseUri(location);
+#pragma warning restore CA2234
         }
 
-        // The string overload: the base URI of a module has no length limit, unlike System.Uri on some runtimes.
-#pragma warning disable CA2234
-        var result = context.ToBuilder().WithBaseUri(location).Build();
-#pragma warning restore CA2234
+        var result = builder.Build();
         DirectConstructorSettings.Copy(context, result);
         return result;
     }
+
+    // The levels that have the position variables of a catch clause record where an error was raised; the lower levels bind them empty and record nothing.
+    private static ErrorPositionSource? PositionsOf(XQueryVersion level, string? location, string text) =>
+        level >= XQueryVersion.V40
+            ? new ErrorPositionSource(string.IsNullOrEmpty(location) ? null : location, text)
+            : null;
 
     // VersionDecl ::= "xquery" "version" StringLiteral ("encoding" StringLiteral)? Separator, and from 3.0 on also "xquery" "encoding" StringLiteral. The declaration is read whole first, so that
     // a syntax error wins over a version or encoding error, as the QT3 cases expect.
