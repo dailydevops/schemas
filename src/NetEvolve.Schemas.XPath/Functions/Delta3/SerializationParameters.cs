@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Functions.QNames;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -18,6 +19,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class SerializationParameters
 {
     private const string OutputNamespace = "http://www.w3.org/2010/xslt-xquery-serialization";
+    private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
 
     /// <summary>The parameters of a call without a second argument, or with an empty one.</summary>
     public static SerializationParameters Default { get; } = new();
@@ -186,18 +188,30 @@ internal sealed class SerializationParameters
         {
             foreach (var entry in map!.Entries())
             {
-                if (!entry.Key.TryGetString(out var key))
+                if (entry.Key.TryGetString(out var key))
+                {
+                    result.ApplyEntry(key!, entry.Value);
+                }
+                else if (entry.Key.TryGetQName(out var name))
+                {
+                    // The name of an implementation-defined parameter: one in a namespace is ignored, and one without a namespace is
+                    // not a name that is defined, which Serialization 4.0 rejects (option parameter conventions).
+                    if (profile == SerializationProfile.V40 && string.IsNullOrEmpty(name!.Name.NamespaceName))
+                    {
+                        throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                    }
+                }
+                else
                 {
                     throw SerializeErrors.InvalidParameter();
                 }
-
-                result.ApplyEntry(key!, entry.Value);
             }
 
             result.CheckCsvCharacters();
             return result;
         }
 
+        // The type of the argument is map(*) or element(output:serialization-parameters).
         if (
             argument.Count == 1
             && argument[0].TryGetNode(out var root)
@@ -205,19 +219,12 @@ internal sealed class SerializationParameters
             && IsOutput(root, "serialization-parameters")
         )
         {
-            for (var child = root.FirstChild(); !child.IsEmpty(); child = child.NextSibling())
-            {
-                if (child.Kind == XdmNodeKind.Element && IsOutput(child, null))
-                {
-                    result.ApplyElement(child);
-                }
-            }
-
+            result.ReadDocument(root);
             result.CheckCsvCharacters();
             return result;
         }
 
-        throw SerializeErrors.InvalidParameter();
+        throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
     }
 
     private static bool IsOutput(in XPathNode node, string? local) =>
@@ -225,7 +232,7 @@ internal sealed class SerializationParameters
         && (local is null || node.Tree.Names.GetString(node.Name().Local) == local);
 
     private static bool? ParseBoolean(string raw) =>
-        raw switch
+        Token(raw) switch
         {
             "yes" or "true" or "1" => true,
             "no" or "false" or "0" => false,
@@ -331,7 +338,7 @@ internal sealed class SerializationParameters
         switch (key)
         {
             case "canonical":
-                Canonical = CoercedBoolean(in value);
+                Canonical = Boolean(in value);
                 break;
             case "escape-solidus":
                 EscapeSolidus = Boolean(in value);
@@ -404,9 +411,48 @@ internal sealed class SerializationParameters
         return true;
     }
 
-    // A parameter of a map: the value is a sequence that must have the type of the parameter, else XPTY0004.
-    private void ApplyEntry(string key, in XdmSequence value)
+    // The parameters of Serialization 3.1 that a parameter map or element can carry; the ones of version 4.0 are NewParameters.
+    private static readonly string[] KnownParameters =
+    [
+        "allow-duplicate-names",
+        "byte-order-mark",
+        "cdata-section-elements",
+        "doctype-public",
+        "doctype-system",
+        "encoding",
+        "escape-uri-attributes",
+        "html-version",
+        "include-content-type",
+        "indent",
+        "item-separator",
+        "json-node-output-method",
+        "media-type",
+        "method",
+        "normalization-form",
+        "omit-xml-declaration",
+        "standalone",
+        "suppress-indentation",
+        "undeclare-prefixes",
+        "use-character-maps",
+        "version",
+    ];
+
+    // A parameter of a map: the value is a sequence that must have the type of the parameter, else XPTY0004. The value is converted like
+    // the argument of a function: it is atomized (an array contributes its members), and an xs:untypedAtomic is cast to the type.
+    private void ApplyEntry(string key, in XdmSequence argument)
     {
+        if (!IsNewParameter(key) && Array.IndexOf(KnownParameters, key) < 0)
+        {
+            // An unknown name is ignored; Serialization 4.0 rejects it.
+            if (_profile == SerializationProfile.V40)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+
+            return;
+        }
+
+        var value = key == "use-character-maps" ? argument : XPathAtomization.Atomize(in argument);
         if (ApplyNewEntry(key, in value))
         {
             return;
@@ -443,19 +489,18 @@ internal sealed class SerializationParameters
         switch (key)
         {
             case "method" when value.Count == 1:
-                _ = value[0].TryGetString(out var method);
-                Method = ParseMethod(method, nodeMethod: false);
+                Method = ParseMethod(String(in value), nodeMethod: false);
                 break;
             case "method":
                 // Keeps the earlier behavior: a value that is not one item is ignored.
                 break;
             case "json-node-output-method":
-                _ = ExactlyOne(in value).TryGetString(out var nodeMethod);
-                JsonNodeOutputMethod = ParseMethod(nodeMethod, nodeMethod: true);
+                JsonNodeOutputMethod = ParseMethod(String(in value), nodeMethod: true);
                 break;
             case "omit-xml-declaration" when value.Count == 1:
-                OmitDeclaration = value[0].TryGetBoolean(out var omit)
-                    ? omit
+                OmitDeclaration =
+                    value[0].TryGetBoolean(out var omit) ? omit
+                    : value[0].TryGetUntypedAtomic(out _) ? Boolean(in value)
                     : throw SerializeErrors.InvalidParameter();
                 break;
             case "indent":
@@ -465,9 +510,7 @@ internal sealed class SerializationParameters
                 AllowDuplicateNames = Boolean(in value);
                 break;
             case "item-separator":
-                ItemSeparator = ExactlyOne(in value).TryGetString(out var separator)
-                    ? separator
-                    : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                ItemSeparator = String(in value);
                 break;
             case "version":
                 Version = String(in value);
@@ -479,9 +522,13 @@ internal sealed class SerializationParameters
                 DoctypeSystem = String(in value);
                 break;
             case "standalone":
-                Standalone = ExactlyOne(in value).TryGetString(out var standalone)
-                    ? ParseStandalone(standalone!)
-                    : Boolean(in value);
+                // An xs:boolean (the empty sequence stands for omit). The strings of the element (yes, no, true, false, 1, 0, and omit) are accepted as an
+                // extension; every other string is a type error.
+                Standalone =
+                    ExactlyOne(in value).TryGetString(out var standalone)
+                    && standalone is "yes" or "no" or "true" or "false" or "1" or "0" or "omit"
+                        ? ParseStandalone(standalone!)
+                        : Boolean(in value);
                 break;
             case "encoding":
                 SetEncoding(String(in value));
@@ -577,6 +624,14 @@ internal sealed class SerializationParameters
             return integer >= 5;
         }
 
+        if (item.TryGetUntypedAtomic(out var lexical))
+        {
+            var parsed = XsdDecimal.Parse(lexical.AsSpan().Trim());
+            return parsed.Success
+                ? parsed.Value.CompareTo(new XsdDecimal(5, 0)) >= 0
+                : throw XPathErrors.Exception(XPathErrorCodes.FORG0001);
+        }
+
         return item.TryGetDecimal(out var version)
             ? version.CompareTo(new XsdDecimal(5, 0)) >= 0
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
@@ -591,40 +646,42 @@ internal sealed class SerializationParameters
             : throw SerializeErrors.InvalidParameter();
     }
 
+    // The item of an atomized value: the strings, and the xs:untypedAtomic values that are cast to xs:string, are accepted.
+    private static string AtomicString(in XdmItem item) =>
+        item.TryGetString(out var text) ? text!
+        : item.TryGetUntypedAtomic(out var lexical) ? lexical!
+        : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+
     private static XdmItem ExactlyOne(in XdmSequence value) =>
         value.Count == 1 ? value[0] : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 
-    private static string String(in XdmSequence value) =>
-        ExactlyOne(in value).TryGetString(out var result)
-            ? result!
-            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    private static string String(in XdmSequence value) => AtomicString(ExactlyOne(in value));
 
     // yes, no, or omit (the lexical forms of the boolean values are those of the other flags); omit leaves the pseudo-attribute out.
     private static bool? ParseStandalone(string raw) =>
         raw == "omit" ? null : ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
 
-    // The value of canonical as the QT4 test suite passes it: an xs:untypedAtomic is cast to xs:boolean (true, false, 1, or 0), as the
-    // function conversion rules of fn:serialize ask. The other flags still take an xs:boolean only.
-    private static bool CoercedBoolean(in XdmSequence value)
+    // An xs:boolean; an xs:untypedAtomic is cast to xs:boolean (true, false, 1, or 0), as the function conversion rules ask.
+    private static bool Boolean(in XdmSequence value)
     {
         var item = ExactlyOne(in value);
-        if (!item.TryGetUntypedAtomic(out var lexical))
+        if (item.TryGetBoolean(out var result))
         {
-            return Boolean(in value);
+            return result;
         }
 
-        return lexical!.Trim() switch
+        if (!item.TryGetUntypedAtomic(out var lexical))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        return lexical!.Trim(' ', (char)9, (char)10, (char)13) switch
         {
             "true" or "1" => true,
             "false" or "0" => false,
             _ => throw XPathErrors.Exception(XPathErrorCodes.FORG0001),
         };
     }
-
-    private static bool Boolean(in XdmSequence value) =>
-        ExactlyOne(in value).TryGetBoolean(out var result)
-            ? result
-            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 
     private void SetEncoding(string name)
     {
@@ -643,77 +700,161 @@ internal sealed class SerializationParameters
         var characters = new CharacterMap();
         foreach (var entry in map!.Entries())
         {
-            if (
-                !entry.Key.TryGetString(out var character) || !ExactlyOne(entry.Value).TryGetString(out var replacement)
-            )
+            if (!entry.Key.TryGetString(out var character))
             {
                 throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
             }
 
-            characters.Add(character!, replacement!);
+            // The value is an xs:string. The option parameter conventions of Serialization 4.0 convert a node (atomized) and an
+            // xs:untypedAtomic (cast); the rules of 3.1 are not applied to the values of this map.
+            var replacement =
+                _profile == SerializationProfile.V40 ? String(XPathAtomization.Atomize(entry.Value))
+                : ExactlyOne(entry.Value).TryGetString(out var text) ? text!
+                : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            characters.Add(character!, replacement);
         }
 
         CharacterMap = characters;
     }
 
-    // A parameter element: <output:name value="..."/>, or for use-character-maps the character-map children.
-    private void ApplyElement(in XPathNode child)
+    // The document is checked against the schema of output:serialization-parameters (Functions and Operators 3.1, 14.8): a value that
+    // does not conform is SEPM0017 here, not SEPM0016 as in a map. The errors of an unsupported method, encoding, or normalization form stay.
+    private void ReadDocument(in XPathNode root)
     {
-        var name = child.Tree!.Names.GetString(child.Name().Local);
+        try
+        {
+            CheckNoAttributes(in root);
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            for (var child = root.FirstChild(); !child.IsEmpty(); child = child.NextSibling())
+            {
+                if (child.Kind == XdmNodeKind.Text)
+                {
+                    CheckWhitespace(in child);
+                }
+                else if (child.Kind == XdmNodeKind.Element)
+                {
+                    var uri = child.Tree!.Names.GetString(child.Name().NamespaceUri);
+                    var local = child.Tree.Names.GetString(child.Name().Local);
+                    if (uri.Length == 0)
+                    {
+                        // The element of a parameter is in the namespace of the serialization or in one of an implementation.
+                        throw SerializeErrors.InvalidParameterDocument();
+                    }
+
+                    if (!seen.Add(NameKey(uri, local)))
+                    {
+                        throw SerializeErrors.DuplicateParameter();
+                    }
+
+                    if (uri == OutputNamespace)
+                    {
+                        ApplyElement(child, local);
+                    }
+                }
+            }
+        }
+        catch (XPathException exception) when (exception.Diagnostic.QName == SerializeErrors.SEPM0016)
+        {
+            throw SerializeErrors.InvalidParameterDocument();
+        }
+    }
+
+    // An element has no attribute; the attributes of the XML namespace (xml:lang and the like) are not checked.
+    private static void CheckNoAttributes(in XPathNode element)
+    {
+        for (var attribute = element.FirstAttribute(); !attribute.IsEmpty(); attribute = attribute.NextAttribute())
+        {
+            if (element.Tree!.Names.GetString(attribute.Name().NamespaceUri) != XmlNamespace)
+            {
+                throw SerializeErrors.InvalidParameterDocument();
+            }
+        }
+    }
+
+    private static void CheckWhitespace(in XPathNode text)
+    {
+        foreach (var character in text.StringValue())
+        {
+            if (character is not (' ' or (char)9 or (char)10 or (char)13))
+            {
+                throw SerializeErrors.InvalidParameterDocument();
+            }
+        }
+    }
+
+    // The element of a parameter has no child, and no attribute but value, which has no namespace.
+    private static string ValueOf(in XPathNode element)
+    {
+        for (var child = element.FirstChild(); !child.IsEmpty(); child = child.NextSibling())
+        {
+            if (child.Kind == XdmNodeKind.Element)
+            {
+                throw SerializeErrors.InvalidParameterDocument();
+            }
+
+            if (child.Kind == XdmNodeKind.Text)
+            {
+                CheckWhitespace(in child);
+            }
+        }
+
+        string? value = null;
+        for (var attribute = element.FirstAttribute(); !attribute.IsEmpty(); attribute = attribute.NextAttribute())
+        {
+            var names = element.Tree!.Names;
+            if (
+                names.GetString(attribute.Name().NamespaceUri).Length == 0
+                && names.GetString(attribute.Name().Local) == "value"
+            )
+            {
+                value = attribute.StringValue();
+            }
+            else if (names.GetString(attribute.Name().NamespaceUri) != XmlNamespace)
+            {
+                throw SerializeErrors.InvalidParameterDocument();
+            }
+        }
+
+        return value ?? throw SerializeErrors.InvalidParameterDocument();
+    }
+
+    // The value of an enumeration, a boolean, or a number: the whitespace around it is not significant (xs:token).
+    private static string Token(string raw) => raw.Trim(' ', (char)9, (char)10, (char)13);
+
+    // A parameter element: <output:name value="..."/>, or for use-character-maps the character-map children.
+    private void ApplyElement(in XPathNode child, string name)
+    {
         if (name == "use-character-maps")
         {
             ReadCharacterMapElement(child);
             return;
         }
 
-        var attribute = child.FirstAttribute();
-        while (!attribute.IsEmpty() && child.Tree.Names.GetString(attribute.Name().Local) != "value")
+        if (IsNewParameter(name))
         {
-            attribute = attribute.NextAttribute();
-        }
-
-        if (attribute.IsEmpty())
-        {
-            // Other parameters carry content instead of a value; only the ones we read need one.
-            if (
-                IsNewParameter(name)
-                || name
-                    is "method"
-                        or "omit-xml-declaration"
-                        or "indent"
-                        or "allow-duplicate-names"
-                        or "item-separator"
-                        or "json-node-output-method"
-                        or "cdata-section-elements"
-                        or "suppress-indentation"
-                        or "version"
-                        or "standalone"
-                        or "doctype-public"
-                        or "doctype-system"
-                        or "encoding"
-                        or "normalization-form"
-                        or "byte-order-mark"
-            )
-            {
-                throw SerializeErrors.InvalidParameter();
-            }
-
+            _ = ApplyNewElement(name, ValueOf(in child));
             return;
         }
 
-        var raw = attribute.StringValue();
-        if (ApplyNewElement(name, raw))
+        if (Array.IndexOf(NewParameters, name) >= 0)
         {
+            // A parameter of version 4.0 under the edition 3.1: it is read and ignored, as it always was.
             return;
         }
 
+        if (Array.IndexOf(KnownParameters, name) < 0)
+        {
+            throw SerializeErrors.InvalidParameterDocument();
+        }
+
+        var raw = ValueOf(in child);
         switch (name)
         {
             case "method":
-                Method = ParseMethod(raw, nodeMethod: false);
+                Method = ParseMethod(Token(raw), nodeMethod: false);
                 break;
             case "json-node-output-method":
-                JsonNodeOutputMethod = ParseMethod(raw, nodeMethod: true);
+                JsonNodeOutputMethod = ParseMethod(Token(raw), nodeMethod: true);
                 break;
             case "omit-xml-declaration":
                 OmitDeclaration = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
@@ -731,7 +872,7 @@ internal sealed class SerializationParameters
                 Version = raw;
                 break;
             case "standalone":
-                Standalone = ParseStandalone(raw);
+                Standalone = ParseStandalone(Token(raw));
                 break;
             case "doctype-public":
                 DoctypePublic = raw;
@@ -772,37 +913,81 @@ internal sealed class SerializationParameters
         }
     }
 
+    // use-character-maps: no attribute, and character-map children, each with the attributes character (one code point) and
+    // map-string, and nothing else; one character is mapped once (SEPM0018).
     private void ReadCharacterMapElement(in XPathNode element)
     {
+        CheckNoAttributes(in element);
         var characters = new CharacterMap();
+        var mapped = new HashSet<string>(StringComparer.Ordinal);
         for (var entry = element.FirstChild(); !entry.IsEmpty(); entry = entry.NextSibling())
         {
-            if (entry.Kind != XdmNodeKind.Element || !IsOutput(entry, "character-map"))
+            if (entry.Kind == XdmNodeKind.Text)
+            {
+                CheckWhitespace(in entry);
+                continue;
+            }
+
+            if (entry.Kind != XdmNodeKind.Element)
             {
                 continue;
             }
 
-            string? character = null;
-            string? replacement = null;
-            for (var attribute = entry.FirstAttribute(); !attribute.IsEmpty(); attribute = attribute.NextAttribute())
+            if (!IsOutput(entry, "character-map"))
             {
-                var attributeName = entry.Tree!.Names.GetString(attribute.Name().Local);
-                if (attributeName == "character")
+                throw SerializeErrors.InvalidParameterDocument();
+            }
+
+            for (var content = entry.FirstChild(); !content.IsEmpty(); content = content.NextSibling())
+            {
+                if (content.Kind == XdmNodeKind.Element)
                 {
-                    character = attribute.StringValue();
+                    throw SerializeErrors.InvalidParameterDocument();
                 }
-                else if (attributeName == "map-string")
+
+                if (content.Kind == XdmNodeKind.Text)
                 {
-                    replacement = attribute.StringValue();
+                    CheckWhitespace(in content);
                 }
             }
 
-            characters.Add(
-                character ?? throw SerializeErrors.InvalidParameter(),
-                replacement ?? throw SerializeErrors.InvalidParameter()
-            );
+            string? character = null;
+            string? replacement = null;
+            var names = entry.Tree!.Names;
+            for (var attribute = entry.FirstAttribute(); !attribute.IsEmpty(); attribute = attribute.NextAttribute())
+            {
+                var attributeName = names.GetString(attribute.Name().Local);
+                if (names.GetString(attribute.Name().NamespaceUri).Length == 0 && attributeName == "character")
+                {
+                    character = attribute.StringValue();
+                }
+                else if (names.GetString(attribute.Name().NamespaceUri).Length == 0 && attributeName == "map-string")
+                {
+                    replacement = attribute.StringValue();
+                }
+                else if (names.GetString(attribute.Name().NamespaceUri) != XmlNamespace)
+                {
+                    throw SerializeErrors.InvalidParameterDocument();
+                }
+            }
+
+            if (character is null || replacement is null || !IsOneCodePoint(character))
+            {
+                throw SerializeErrors.InvalidParameterDocument();
+            }
+
+            if (!mapped.Add(character))
+            {
+                throw SerializeErrors.DuplicateCharacterMapping();
+            }
+
+            characters.Add(character, replacement);
         }
 
         CharacterMap = characters;
     }
+
+    private static bool IsOneCodePoint(string character) =>
+        character.Length == 1
+        || (character.Length == 2 && char.IsHighSurrogate(character[0]) && char.IsLowSurrogate(character[1]));
 }

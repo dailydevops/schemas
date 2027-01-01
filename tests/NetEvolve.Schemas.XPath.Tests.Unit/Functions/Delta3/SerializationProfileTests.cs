@@ -209,17 +209,17 @@ public class SerializationProfileTests
     [Arguments("json-lines", "")]
     [Arguments("indent-attributes", "on")]
     [Arguments("csv-header", "Yes")]
-    public async Task V40_InvalidElementValue_IsSepm0016(string name, string value, CancellationToken cancellationToken)
+    public async Task V40_InvalidElementValue_IsSepm0017(string name, string value, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var error = Capture(() => SerializationParameters.Read(Element((name, value)), SerializationProfile.V40));
 
-        await Assert.That(error).IsEqualTo("SEPM0016");
+        await Assert.That(error).IsEqualTo("SEPM0017");
     }
 
     [Test]
-    public async Task V40_ElementWithoutValue_IsSepm0016(CancellationToken cancellationToken)
+    public async Task V40_ElementWithoutValue_IsSepm0017(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -229,7 +229,7 @@ public class SerializationProfileTests
 
         var error = Capture(() => SerializationParameters.Read(element, SerializationProfile.V40));
 
-        await Assert.That(error).IsEqualTo("SEPM0016");
+        await Assert.That(error).IsEqualTo("SEPM0017");
     }
 
     [Test]

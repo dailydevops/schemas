@@ -289,7 +289,7 @@ internal static class AdaptiveSerialization
                 _ = output.Append(']');
                 break;
             case XdmMap map:
-                _ = output.Append("map{");
+                _ = output.Append(parameters.IsVersion40 ? "{" : "map{");
                 var first = true;
                 foreach (var entry in map.Entries())
                 {

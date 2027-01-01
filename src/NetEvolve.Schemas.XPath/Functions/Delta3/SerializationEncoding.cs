@@ -181,7 +181,13 @@ internal static class SerializationEncoding
     private static bool StartsWith(string text, int index, string prefix) =>
         index >= 0 && string.CompareOrdinal(text, index, prefix, 0, prefix.Length) == 0;
 
-    private static bool CanEncode(Encoding encoding, string text, int index, int width)
+    /// <summary>Tells whether the encoding can hold the character (or surrogate pair) at an index.</summary>
+    /// <param name="encoding">The encoding.</param>
+    /// <param name="text">The text.</param>
+    /// <param name="index">The index of the character.</param>
+    /// <param name="width">The number of UTF-16 code units of the character.</param>
+    /// <returns><see langword="true"/> when the encoding can write it.</returns>
+    internal static bool CanEncode(Encoding encoding, string text, int index, int width)
     {
         try
         {

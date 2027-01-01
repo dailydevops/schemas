@@ -676,15 +676,15 @@ public class SerializeJsonAdaptiveTests
 
         await Assert
             .That(Delta3Harness.ErrorOf("serialize", Str("a"), Root(Wrap("<output:indent value=\"maybe\"/>"))))
-            .IsEqualTo("SEPM0016");
+            .IsEqualTo("SEPM0017");
         await Assert
             .That(Delta3Harness.ErrorOf("serialize", Str("a"), Root(Wrap("<output:indent/>"))))
-            .IsEqualTo("SEPM0016");
+            .IsEqualTo("SEPM0017");
         await Assert
             .That(
                 Delta3Harness.ErrorOf("serialize", Str("a"), Root(Wrap("<output:allow-duplicate-names value=\"x\"/>")))
             )
-            .IsEqualTo("SEPM0016");
+            .IsEqualTo("SEPM0017");
         await Assert
             .That(
                 Delta3Harness.ErrorOf(
@@ -706,7 +706,7 @@ public class SerializeJsonAdaptiveTests
                     )
                 )
             )
-            .IsEqualTo("SEPM0016");
+            .IsEqualTo("SEPM0017");
         await Assert
             .That(
                 Delta3Harness.ErrorOf(
@@ -719,7 +719,7 @@ public class SerializeJsonAdaptiveTests
                     )
                 )
             )
-            .IsEqualTo("SEPM0016");
+            .IsEqualTo("SEPM0017");
         await Assert
             .That(Delta3Harness.ErrorOf("serialize", Str("a"), Options(("item-separator", Ints(1)))))
             .IsEqualTo("XPTY0004");
