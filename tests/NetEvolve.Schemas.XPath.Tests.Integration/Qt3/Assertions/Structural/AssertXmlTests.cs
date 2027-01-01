@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Structural;
 
 using NetEvolve.Schemas.Conformance.Results;
+using NetEvolve.Schemas.XPath.Api;
 using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Structural.StructuralHarness;
 
 /// <summary>assert-xml: the result is serialized through the model-to-sink pump and the XML writer and compared with the expected XML.</summary>
@@ -20,6 +21,20 @@ public class AssertXmlTests
         await Assert.That(wrongText.Outcome).IsEqualTo(CaseOutcome.Fail);
         await Assert.That(wrongOrder.Outcome).IsEqualTo(CaseOutcome.Fail);
         await Assert.That(missing.Outcome).IsEqualTo(CaseOutcome.Fail);
+    }
+
+    [Test]
+    public async Task JNodeResult_IsComparedByItsValue()
+    {
+        var node = Run("jtree(/doc/a)", Xml("<a>1</a>"), XPathVersion.V40);
+        var mixed = Run("jtree(/doc/a), /doc/b", Xml("<a>1</a><b/>"), XPathVersion.V40);
+        var other = Run("jtree(/doc/a)", Xml("<a>2</a>"), XPathVersion.V40);
+        var atomic = Run("jtree(1)", Xml("1"), XPathVersion.V40);
+
+        await Assert.That(node.Outcome).IsEqualTo(CaseOutcome.Pass).Because(node.Reason ?? string.Empty);
+        await Assert.That(mixed.Outcome).IsEqualTo(CaseOutcome.Pass).Because(mixed.Reason ?? string.Empty);
+        await Assert.That(other.Outcome).IsEqualTo(CaseOutcome.Fail);
+        await Assert.That(atomic.Outcome).IsEqualTo(CaseOutcome.Pass).Because(atomic.Reason ?? string.Empty);
     }
 
     [Test]

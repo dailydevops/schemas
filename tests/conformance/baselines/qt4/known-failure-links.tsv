@@ -334,7 +334,6 @@ fn-transform/fn-transform-err-14	#3511	Documented deviation: the case expects FO
 fn-unparsed-text-available/fn-unparsed-text-available-011	#3671	Expects XPTY0004 for an empty second argument; XPath 4.0 allows the empty sequence there.
 fn-unparsed-text-lines/fn-unparsed-text-lines-011	#3671	Expects XPTY0004 for an empty second argument; XPath 4.0 allows the empty sequence there.
 fn-unparsed-text/fn-unparsed-text-011	#3671	Expects XPTY0004 for an empty second argument; XPath 4.0 allows the empty sequence there.
-fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
