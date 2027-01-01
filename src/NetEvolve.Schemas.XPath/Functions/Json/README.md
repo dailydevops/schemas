@@ -22,7 +22,7 @@ The 4.0 forms are separate registrations with the version mask `V40`; XPath 3.1 
 | `fn:parse-json`, `fn:json-doc`, `fn:json-to-xml` | the permitted characters are those of XML 1.1: U+0000, unpaired surrogates, U+FFFE, and U+FFFF go to the `fallback` function (U+FFFD by default), whose atomic result is used as its string value; `escape` keeps only the characters that need it in escaped form (U+0000 to U+001F, U+007F to U+009F, backslash, and the characters that are not permitted), and duplicate keys are compared in that form; `fallback` together with `escape` is FOJS0005; a leading byte order mark is skipped |
 | all four | an option that the function does not define is XPTY0004 unless its name is an `xs:QName` in a namespace (the option parameter conventions): `validate` for `fn:parse-json` and `fn:json-doc`, `null` and `number-format` for `fn:json-to-xml`, `number-parser`, and `spec`; `retain-order` is accepted as an option of this implementation |
 | `fn:json-to-xml` | a `number` element keeps the lexical form of the input (as in XPath 3.1) |
-| `fn:xml-to-json` | the option `escape-solidus`, a number keeps its lexical form adjusted to the JSON grammar (no plus sign, no redundant leading zeros, a digit on both sides of the decimal point) |
+| `fn:xml-to-json` | the option `escape-solidus`, a number keeps its lexical form adjusted to the JSON grammar (no plus sign, no redundant leading zeros, a digit on both sides of the decimal point), an option other than `indent` and `escape-solidus` is XPTY0004 (a QName in a namespace is ignored), and only XML white space is stripped around the text of a number or boolean (other white space is FOJS0006) |
 
 ## Limitations
 

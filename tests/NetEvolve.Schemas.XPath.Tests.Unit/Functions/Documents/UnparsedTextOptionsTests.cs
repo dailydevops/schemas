@@ -338,4 +338,83 @@ public class UnparsedTextOptionsTests
         await Assert.That(Run("unparsed-text((), ())", null, XPathVersion.V40)).IsEqualTo("");
         await Assert.That(Run("unparsed-text-lines((), 'utf-8')", null, XPathVersion.V40)).IsEqualTo("");
     }
+
+    [Test]
+    public async Task V40_UnparsedTextLines_RejectsTheNormalizeNewlinesOption()
+    {
+        var resolver = Serving("a\r\nb");
+
+        await Assert
+            .That(Run($"unparsed-text-lines('{T}', {{ 'normalize-newlines': true() }})", resolver, XPathVersion.V40))
+            .IsEqualTo("error:XPTY0004");
+        await Assert
+            .That(Run($"unparsed-text-lines('{T}', {{ 'normalize-newlines': false() }})", resolver, XPathVersion.V40))
+            .IsEqualTo("error:XPTY0004");
+        await Assert
+            .That(Run("unparsed-text-lines((), { 'normalize-newlines': true() })", null, XPathVersion.V40))
+            .IsEqualTo("error:XPTY0004");
+        await Assert
+            .That(Run($"unparsed-text-lines('{T}', {{ 'encoding': 'utf-8' }}) => count()", resolver, XPathVersion.V40))
+            .IsEqualTo("2");
+    }
+
+    // The byte order marks of the files of the QT4 suite: a UTF-16 little endian mark, a big endian mark, and two bytes that are none.
+    private static readonly byte[] Utf16LeMarked = [0xFF, 0xFE, 0x84, 0xD8, 0x6C, 0xDC];
+    private static readonly byte[] Utf16BeMarked = [0xFE, 0xFF, 0xD8, 0x84, 0xDC, 0x6C];
+    private static readonly byte[] InvalidMark = [0xFF, 0xFF, 0x84, 0xD8, 0x6C, 0xDC];
+
+    [Test]
+    [Arguments("utf-16be", "Le")]
+    [Arguments("utf-16le", "Be")]
+    public async Task V40_AByteOrderMarkThatContradictsTheEncoding_IsFOUT1190(string encoding, string mark)
+    {
+        var resolver = ServingBytes(mark == "Le" ? Utf16LeMarked : Utf16BeMarked);
+
+        await Assert
+            .That(Run($"unparsed-text('{T}', '{encoding}')", resolver, XPathVersion.V40))
+            .IsEqualTo("error:FOUT1190");
+        await Assert
+            .That(Run($"unparsed-text('{T}', {{ 'encoding': '{encoding}' }})", resolver, XPathVersion.V40))
+            .IsEqualTo("error:FOUT1190");
+        await Assert
+            .That(Run($"unparsed-text-available('{T}', '{encoding}')", resolver, XPathVersion.V40))
+            .IsEqualTo("false");
+    }
+
+    [Test]
+    public async Task V40_AnInvalidByteOrderMarkWithoutAnEncoding_IsFOUT1200()
+    {
+        var resolver = ServingBytes(InvalidMark);
+
+        // Octets that are no UTF-8 but start with no mark stay FOUT1190.
+        await Assert
+            .That(Run($"unparsed-text('{T}')", ServingBytes(0x68, 0xE9, 0x6C), XPathVersion.V40))
+            .IsEqualTo("error:FOUT1190");
+        await Assert
+            .That(Run($"unparsed-text('{T}')", ServingBytes(0xFE, 0xFE, 0x41), XPathVersion.V40))
+            .IsEqualTo("error:FOUT1200");
+
+        await Assert.That(Run($"unparsed-text('{T}')", resolver, XPathVersion.V40)).IsEqualTo("error:FOUT1200");
+        await Assert.That(Run($"unparsed-text-lines('{T}')", resolver, XPathVersion.V40)).IsEqualTo("error:FOUT1200");
+    }
+
+    [Test]
+    [Arguments("utf-16")]
+    [Arguments("utf-16be")]
+    [Arguments("utf-16le")]
+    public async Task V40_AnInvalidByteOrderMarkWithAnEncoding_IsFOUT1190(string encoding) =>
+        await Assert
+            .That(Run($"unparsed-text('{T}', '{encoding}')", ServingBytes(InvalidMark), XPathVersion.V40))
+            .IsEqualTo("error:FOUT1190");
+
+    [Test]
+    public async Task V31_ByteOrderMarkErrors_KeepTheirCodes()
+    {
+        await Assert
+            .That(Run($"unparsed-text('{T}', 'utf-16be')", ServingBytes(Utf16LeMarked), XPathVersion.V31))
+            .IsEqualTo("error:FOUT1200");
+        await Assert
+            .That(Run($"unparsed-text('{T}')", ServingBytes(InvalidMark), XPathVersion.V31))
+            .IsEqualTo("error:FOUT1190");
+    }
 }

@@ -84,7 +84,8 @@ internal abstract class TextResourceFunction : DocumentFunction
                     options.Encoding,
                     options.Fallback,
                     out text,
-                    out error
+                    out error,
+                    v40: TakesOptions
                 )
         )
         {
