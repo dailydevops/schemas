@@ -43,6 +43,7 @@
     <Compile Include="$(XPathQt3)/Assertions/Structural/StructuralMovement.cs" Link="Qt3/Shared/Assertions/Structural/StructuralMovement.cs" />
     <Compile Include="$(XPathQt3)/Assertions/Structural/StructuralAssertionChecker.cs" Link="Qt3/Shared/Assertions/Structural/StructuralAssertionChecker.cs" />
     <Compile Include="$(XPathQt3)/Assertions/Structural/PrefixlessSink.cs" Link="Qt3/Shared/Assertions/Structural/PrefixlessSink.cs" />
+    <Compile Include="$(XPathQt3)/Assertions/Structural/UnindentedSink.cs" Link="Qt3/Shared/Assertions/Structural/UnindentedSink.cs" />
     <Compile Include="$(XPathQt3)/Engine/Qt3Collection.cs" Link="Qt3/Shared/Engine/Qt3Collection.cs" />
     <Compile Include="$(XPathQt3)/Engine/Qt3Module.cs" Link="Qt3/Shared/Engine/Qt3Module.cs" />
     <Compile Include="$(XPathQt3)/Engine/Qt3Resource.cs" Link="Qt3/Shared/Engine/Qt3Resource.cs" />

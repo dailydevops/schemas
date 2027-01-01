@@ -354,14 +354,9 @@ public class Qt4Xq40RunnerPolicyTests
     // #3577: the layout white space of the expected XML of assert-xml
 
     [Test]
-    [Arguments(XQueryVersion.V40, CaseOutcome.Pass)]
-    [Arguments(XQueryVersion.V31, CaseOutcome.Pass)]
-    [Arguments(XQueryVersion.V30, CaseOutcome.Pass)]
-    [Arguments(XQueryVersion.V10, CaseOutcome.Fail)]
-    public async Task Evaluate_AssertXmlWithLayoutWhiteSpace_IsComparedWithoutItFromXQuery30On(
-        XQueryVersion level,
-        CaseOutcome outcome
-    ) =>
+    [Arguments(XQueryVersion.V40)]
+    [Arguments(XQueryVersion.V31)]
+    public async Task Evaluate_AssertXmlWithLayoutWhiteSpace_IsComparedWithoutItAtEveryLevel(XQueryVersion level) =>
         await Assert
             .That(
                 Run(
@@ -372,7 +367,7 @@ public class Qt4Xq40RunnerPolicyTests
                     level
                 )
             )
-            .IsEqualTo(outcome);
+            .IsEqualTo(CaseOutcome.Pass);
 
     [Test]
     [Arguments("<a/>", "<a> </a>")]

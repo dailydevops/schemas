@@ -104,7 +104,6 @@ fn-ends-with/fn-ends-with-32	#2584	A Unicode Collation Algorithm collation optio
 fn-ends-with/fn-ends-with-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-format-number/numberformat121	#3536	The case exceeds an engine limit by design of the case.
 fn-format-number/numberformat122	#3536	The case exceeds an engine limit by design of the case.
-fn-matches/fn-matches-50	#3534	Sub-tests of the regular expression case fail.
 fn-random-number-generator/fn-random-number-generator-21	#3536	The case exceeds an engine limit by design of the case.
 fn-random-number-generator/fn-random-number-generator-22	#3536	The case exceeds an engine limit by design of the case.
 fn-starts-with/fn-starts-with-17	#2584	A Unicode Collation Algorithm collation option is not implemented.
