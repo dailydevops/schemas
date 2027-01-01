@@ -72,6 +72,10 @@ internal static class XPathErrorCodes
         "XPDY0157",
         "The integrity constraint of a labeled record type is not satisfied."
     );
+    internal static readonly XPathErrorCode XPST0154 = Define(
+        "XPST0154",
+        "A prefix follows a braced URI literal that is empty."
+    );
     internal static readonly XPathErrorCode XPST0152 = Define(
         "XPST0152",
         "The key type of a map type is not an atomic type."

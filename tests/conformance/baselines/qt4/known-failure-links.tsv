@@ -1,14 +1,11 @@
-app-spec-examples/fo-test-fn-QName-002	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-analyze-string-002	#3539	Decide how the QT4 runner compares white space in assert-xml results.
 app-spec-examples/fo-test-fn-analyze-string-003	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 app-spec-examples/fo-test-fn-analyze-string-004	#3460	Report groups and zero-length matches in fn:analyze-string and fn:matching-segments as XPath 4.0 specifies.
 app-spec-examples/fo-test-fn-analyze-string-006	#3539	Decide how the QT4 runner compares white space in assert-xml results.
-app-spec-examples/fo-test-fn-atomic-equal-015	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-collation-available-001	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-collation-available-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-compare-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-compare-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-compare-026	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-contains-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -19,7 +16,6 @@ app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 app-spec-examples/fo-test-fn-node-type-annotation-004	#3485	Validate the XML representation of JSON against its schema.
-app-spec-examples/fo-test-fn-parse-QName-005	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-serialize-003	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
@@ -128,7 +124,6 @@ fn-compare/compare-042	#2584	Collation URIs with a language, alternate, numeric,
 fn-compare/compare-043	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-compare/compare-044	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-compare/compare-045	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-QName-05	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-82	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -588,8 +583,6 @@ prod-CastableExpr/cbcl-castable-dateTime-001	#2736	Dates and dateTimes beyond th
 prod-CastableExpr/cbcl-castable-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CompElemConstructor/K2-ComputeConElem-19	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default element namespace.
 prod-DynamicFunctionCall/DynamicFunctionCall-126	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-127	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-131	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
@@ -619,21 +612,13 @@ prod-DynamicFunctionCall/DynamicFunctionCall-R-133	#3468	Apply the XPath 4.0 coe
 prod-DynamicFunctionCall/DynamicFunctionCall-R-134	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-136	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-137	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-EQName/eqname-040	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-EQName/eqname-041	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-EQName/eqname-042	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-EQName/eqname-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-EQName/eqname-914	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-033	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-034	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-QuantifiedExpr/quantexpr-40-006	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-010	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-RecordType/RecordType-015	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.

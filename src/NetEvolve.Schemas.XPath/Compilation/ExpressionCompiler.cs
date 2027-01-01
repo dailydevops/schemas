@@ -98,6 +98,7 @@ internal static class ExpressionCompiler
 
     private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
+    private const string AnyNamespace = "##any";
 
     // A declaration replaces the binding of the static context; an empty namespace removes the binding (XQuery 4.0, 4.14).
     // A prefix declared twice is XQST0033; xml and xmlns as prefixes, and their namespaces on any prefix or as the default
@@ -119,7 +120,10 @@ internal static class ExpressionCompiler
                 );
             }
 
-            _ = builder.WithDefaultElementNamespace(defaultNamespace.Length == 0 ? null : defaultNamespace);
+            // XPath 4.0: the literal ##any makes an unprefixed element name match in every namespace; any other text is a namespace name.
+            _ = string.Equals(defaultNamespace, AnyNamespace, StringComparison.Ordinal)
+                ? builder.WithAnyElementNamespace()
+                : builder.WithDefaultElementNamespace(defaultNamespace.Length == 0 ? null : defaultNamespace);
         }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);

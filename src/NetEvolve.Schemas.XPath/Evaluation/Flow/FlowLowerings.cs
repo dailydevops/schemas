@@ -86,7 +86,11 @@ internal static class FlowLowerings
     {
         var name = node.Name;
         var namespaceName = name.NamespaceUri;
-        if (name.Prefix is not null && !context.StaticContext.TryResolveNamespace(name.Prefix, out namespaceName))
+        if (
+            namespaceName is null
+            && name.Prefix is not null
+            && !context.StaticContext.TryResolveNamespace(name.Prefix, out namespaceName)
+        )
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
         }

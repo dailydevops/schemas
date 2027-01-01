@@ -8,13 +8,10 @@ app-Demos/mandelbrot-recursive	#3579	A function in no namespace is rejected with
 app-Demos/raytracer	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-Walmsley/d1e78807	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807j	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-spec-examples/fo-test-fn-QName-002	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-app-spec-examples/fo-test-fn-atomic-equal-015	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-collation-available-001	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-collation-available-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-compare-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-compare-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-compare-026	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-contains-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -24,10 +21,8 @@ app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-load-xquery-module-001	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-app-spec-examples/fo-test-fn-parse-QName-005	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-app-spec-examples/fo-test-fn-resolve-QName-002	#3578	The assert expression is compiled as XQuery and raises XPST0003 in the harness.
 app-spec-examples/fo-test-fn-serialize-003	#3508	Apply the XPath 4.0 JSON, adaptive, and XML output rules of fn:serialize.
 app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-starts-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
@@ -155,7 +150,6 @@ fn-compare/compare-042	#2584	Collation URIs with a language, alternate, numeric,
 fn-compare/compare-043	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-compare/compare-044	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-compare/compare-045	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-QName-05	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-82	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -822,16 +816,12 @@ prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the d
 prod-AxisStep.preceding-or-self/preceding-or-self-23	#3589	Namespace nodes of a constructed or copied element give another result.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CompAttrConstructor/K2-ComputeConAttr-64	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompAttrConstructor/K2-ComputeConAttr-66	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-CompAttrConstructor/K2-ComputeConAttr-66a	#3589	Namespace nodes of a constructed or copied element give another result.
 prod-CompElemConstructor/Constr-compelem-compname-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompElemConstructor/K2-ComputeConElem-19	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-CompElemConstructor/K2-ComputeConElem-21	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-CompNamespaceConstructor/nscons-043a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
-prod-CompNamespaceConstructor/nscons-046	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-048	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-prod-CompPIConstructor/K2-ComputeConPI-15	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompPIConstructor/K2-ComputeConPI-17	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 prod-ContextItemDecl/contextDecl-047	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -875,11 +865,6 @@ prod-DynamicFunctionCall/DynamicFunctionCall-R-133	#3468	Apply the XPath 4.0 coe
 prod-DynamicFunctionCall/DynamicFunctionCall-R-134	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-136	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-DynamicFunctionCall/DynamicFunctionCall-R-137	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-EQName/eqname-040	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-EQName/eqname-041	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-EQName/eqname-042	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-EQName/eqname-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-EQName/eqname-914	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-033	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-034	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
@@ -926,8 +911,6 @@ prod-ItemTypeDecl/itemTypeDecl-090	#3583	A named item type declaration gives ano
 prod-ItemTypeDecl/itemTypeDecl-091	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-092	#3583	A named item type declaration gives another result or error.
 prod-ItemTypeDecl/itemTypeDecl-093	#3583	A named item type declaration gives another result or error.
-prod-Literal/Literals-40-925	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-Literal/Literals-40-926	#3499	Accept all QName literal and EQName forms of XPath 4.0.
 prod-Lookup/Lookup-413	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-NamedRecordTypeDecl/recordTypeDecl-120	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.

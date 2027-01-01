@@ -28,4 +28,3 @@ fn-compare/compare-042
 fn-compare/compare-043
 fn-compare/compare-044
 fn-compare/compare-045
-fn-compare/compare-QName-05
