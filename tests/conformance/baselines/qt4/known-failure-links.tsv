@@ -210,7 +210,6 @@ fn-json-to-xml/json-to-xml-017	#3485	Validate the XML representation of JSON aga
 fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-load-xquery-module/fn-load-xquery-module-023a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-050	#3521	Support import schema in the modules that fn:load-xquery-module loads.
 fn-load-xquery-module/fn-load-xquery-module-051	#3521	Support import schema in the modules that fn:load-xquery-module loads.
 fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -369,8 +368,6 @@ fn-unparsed-text/fn-unparsed-text-bom-043	#3507	Serve the test resources of the 
 fn-unparsed-text/fn-unparsed-text-bom-044	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-unparsed-text/fn-unparsed-text-bom-045	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
-map-get/map-get-406b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-map-put/map-put-028b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -391,9 +388,6 @@ misc-UCACollation/UCA-collation-022a	#2584	Collation URIs with a language, alter
 misc-UCACollation/UCA-collation-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-op-base64Binary-equal/base64BinaryEqual-40-08	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
-op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 op-to/RangeExpr-408f	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-408g	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-408i	#3536	The case exceeds an engine limit that is intentional.
@@ -423,4 +417,3 @@ prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps 
 prod-ForClause.member/for-member-033	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-034	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
-prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
