@@ -493,7 +493,6 @@ fn-transform/fn-transform-err-7	#3453	The QT3 XQuery runner does not bind a host
 fn-transform/fn-transform-err-8	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-err-9	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-err-9a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
