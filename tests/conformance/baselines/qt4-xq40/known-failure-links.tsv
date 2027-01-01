@@ -121,7 +121,6 @@ fn-contains/fn-contains-42	#3350	The declared signature, argument types, or arit
 fn-contains/fn-contains-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-47	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-deep-equal/deep-equal-40-function-items-025	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
-fn-deep-equal/deep-equal-40-function-items-060	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-078	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-111	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-119	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.

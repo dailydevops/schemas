@@ -1,5 +1,4 @@
 fn-deep-equal/deep-equal-40-function-items-025
-fn-deep-equal/deep-equal-40-function-items-060
 fn-deep-equal/deep-equal-40-function-items-078
 fn-deep-equal/deep-equal-40-function-items-111
 fn-deep-equal/deep-equal-40-function-items-119
