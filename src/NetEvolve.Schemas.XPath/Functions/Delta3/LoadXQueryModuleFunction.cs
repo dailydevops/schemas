@@ -28,14 +28,27 @@ internal sealed class LoadXQueryModuleFunction : Delta3Function
     private static readonly XPathErrorCode FOQM0001 = new("FOQM0001");
     private static readonly XPathErrorCode FOQM0006 = new("FOQM0006");
 
+    private static readonly string[] OptionNames =
+    [
+        "xquery-version",
+        "trusted",
+        "location-hints",
+        "content",
+        "context-value",
+        "context-item",
+        "variables",
+        "vendor-options",
+    ];
+
     private static readonly XPathParameterType OneDecimal = new(XPathItemType.Decimal, Occurrence.ExactlyOne);
+    private static readonly XPathParameterType OneBoolean = new(XPathItemType.Boolean, Occurrence.ExactlyOne);
     private static readonly XPathParameterType OptionalItemType = new(XPathItemType.Item, Occurrence.ZeroOrOne);
 
     /// <summary>Initializes a new instance of the <see cref="LoadXQueryModuleFunction"/> class.</summary>
     /// <param name="withOptions"><see langword="true"/> for the two-argument form.</param>
     /// <param name="version40"><see langword="true"/> for the form of XPath 4.0, whose result is labeled with its record type.</param>
     public LoadXQueryModuleFunction(bool withOptions, bool version40 = false)
-        : base("load-xquery-module", withOptions ? 2 : 1, withOptions ? 2 : 1, ParametersOf(withOptions)) =>
+        : base("load-xquery-module", withOptions ? 2 : 1, withOptions ? 2 : 1, ParametersOf(withOptions, version40)) =>
         IsVersion40 = version40;
 
     /// <summary>Gets a value indicating whether the instance serves XPath 4.0.</summary>
@@ -52,7 +65,12 @@ internal sealed class LoadXQueryModuleFunction : Delta3Function
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         XdmMap? options = null;
-        if (invocation.Arguments.Length > 1 && !XdmMap.TryRead(in invocation.Arguments[1], out options))
+        // Under XPath 4.0 the options are optional: the empty sequence stands for no options.
+        if (
+            invocation.Arguments.Length > 1
+            && !(IsVersion40 && invocation.Arguments[1].Count == 0)
+            && !XdmMap.TryRead(in invocation.Arguments[1], out options)
+        )
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
@@ -72,7 +90,7 @@ internal sealed class LoadXQueryModuleFunction : Delta3Function
             throw Failure(FOQM0006, "No XQuery processor is available.");
         }
 
-        var request = Read(invocation.Context, uri, options);
+        var request = Read(invocation.Context, uri, options, IsVersion40);
         var module = provider.Load(invocation.Context, in request);
         invocation.Result = (
             IsVersion40 ? module.WithLabel(BuiltInRecordTypes.Get("load-xquery-module-record")) : module
@@ -82,11 +100,19 @@ internal sealed class LoadXQueryModuleFunction : Delta3Function
 
     // The option parameter conventions (Functions and Operators 3.1, 1.5): a key is any value that equals the name as a string, an entry with another name is
     // ignored, and a value is converted to the required type by the function conversion rules.
-    private static XQueryModuleLoad Read(XPathEvaluationContext context, string uri, XdmMap? options)
+    private static XQueryModuleLoad Read(XPathEvaluationContext context, string uri, XdmMap? options, bool version40)
     {
         if (options is null || options.Count == 0)
         {
-            return XQueryModuleLoad.Of(uri);
+            // An untrusted load is the default under XPath 4.0.
+            return version40
+                ? new XQueryModuleLoad(uri, null, [], null, XdmMap.Empty, null, false)
+                : XQueryModuleLoad.Of(uri);
+        }
+
+        if (version40)
+        {
+            CheckNames(options);
         }
 
         XsdDecimal? version = null;
@@ -114,12 +140,55 @@ internal sealed class LoadXQueryModuleFunction : Delta3Function
         }
 
         XdmItem? contextItem = null;
-        if (TryGet(options, "context-item", out var itemValue))
+        var hasContextItem = TryGet(options, "context-item", out var itemValue);
+        if (hasContextItem)
         {
             var converted = Convert(context, itemValue, OptionalItemType);
             if (converted.Count == 1)
             {
                 contextItem = converted[0];
+            }
+        }
+
+        // XPath 4.0: context-value is the context value of the globals; the provider takes one item, and giving both options is an error.
+        if (version40 && TryGet(options, "context-value", out var contextValue))
+        {
+            if (hasContextItem)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+
+            if (contextValue.Count > 1)
+            {
+                throw Failure(FOQM0006, "A context value of more than one item is not supported.");
+            }
+
+            if (contextValue.Count == 1)
+            {
+                contextItem = contextValue[0];
+            }
+        }
+
+        string? content = null;
+        var trusted = !version40;
+        if (version40)
+        {
+            if (TryGet(options, "content", out var contentValue))
+            {
+                var converted = Convert(context, contentValue, OneString);
+                if (converted[0].TryGetString(out var text) && text is { Length: > 0 })
+                {
+                    content = text;
+                }
+            }
+
+            if (TryGet(options, "trusted", out var trustedValue))
+            {
+                var converted = Convert(context, trustedValue, OneBoolean);
+                if (!converted[0].TryGetBoolean(out trusted))
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                }
             }
         }
 
@@ -135,7 +204,26 @@ internal sealed class LoadXQueryModuleFunction : Delta3Function
             _ = ReadQNameMap(vendorValue);
         }
 
-        return new XQueryModuleLoad(uri, version, hints, contextItem, variables);
+        return new XQueryModuleLoad(uri, version, hints, contextItem, variables, content, trusted);
+    }
+
+    // The option parameter conventions of XPath 4.0: a key that names no option is an error, unless it is a QName in a namespace (a vendor option), which is ignored.
+    private static void CheckNames(XdmMap options)
+    {
+        foreach (var entry in options.Entries())
+        {
+            if (entry.Key.TryGetString(out var name) && name is not null)
+            {
+                if (Array.IndexOf(OptionNames, name) < 0)
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                }
+            }
+            else if (!entry.Key.TryGetQName(out var qname) || string.IsNullOrEmpty(qname!.Name.NamespaceName))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+        }
     }
 
     private static bool TryGet(XdmMap options, string name, out XdmSequence value) =>
@@ -184,6 +272,8 @@ internal sealed class LoadXQueryModuleFunction : Delta3Function
     private static XPathException Failure(XPathErrorCode code, string message) =>
         new(new XPathDiagnostic(code, XPathErrorKind.Function, message, -1, 0));
 
-    private static XPathParameterType[] ParametersOf(bool withOptions) =>
-        withOptions ? [OneString, new(XPathItemType.Item, Occurrence.ExactlyOne)] : [OneString];
+    private static XPathParameterType[] ParametersOf(bool withOptions, bool version40) =>
+        withOptions
+            ? [OneString, new(XPathItemType.Item, version40 ? Occurrence.ZeroOrOne : Occurrence.ExactlyOne)]
+            : [OneString];
 }

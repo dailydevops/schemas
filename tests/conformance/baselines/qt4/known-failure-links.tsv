@@ -14,7 +14,6 @@ app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with a language,
 app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-load-xquery-module-001	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 app-spec-examples/fo-test-fn-node-type-annotation-004	#3485	Validate the XML representation of JSON against its schema.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -226,12 +225,9 @@ fn-json-to-xml/json-to-xml-025a	#3456	The escape, fallback, and duplicates optio
 fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-load-xquery-module/fn-load-xquery-module-022a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-023a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 fn-load-xquery-module/fn-load-xquery-module-050	#3521	Support import schema in the modules that fn:load-xquery-module loads.
 fn-load-xquery-module/fn-load-xquery-module-051	#3521	Support import schema in the modules that fn:load-xquery-module loads.
-fn-load-xquery-module/fn-load-xquery-module-070a	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
-fn-load-xquery-module/fn-load-xquery-module-empty	#3644	Apply the XPath 4.0 option rules of fn:load-xquery-module.
 fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-40	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-space/fn-normalize-space-41	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
