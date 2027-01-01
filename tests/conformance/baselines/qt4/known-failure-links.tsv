@@ -29,26 +29,15 @@ app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with the 
 app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3676	Documented deviation: the case reads list.txt, which the suite does not contain.
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3676	Documented deviation: the case reads list.txt, which the suite does not contain.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-file-append-text/EXPath-file-appendText3-002	#3674	Complete the EXPath file module: supports-file-library, file:name escapes, UTF-16 append.
 file-exists/EXPath-file-exists-002	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-exists/EXPath-file-exists-010	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-is-dir/EXPath-file-isDir-005	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-is-file/EXPath-file-isFile-002	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-list-roots/EXPath-file-listRoots-002	#3549	Implement the EXPath file module functions that are registered but always denied.
 file-list/EXPath-file-list-019	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
-file-name/EXPath-file-name1-010	#3674	Complete the EXPath file module: supports-file-library, file:name escapes, UTF-16 append.
 file-parent/EXPath-file-parent-004	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-path-to-native/EXPath-file-pathToNative-002	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-path-to-native/EXPath-file-pathToNative-004	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
-file-read-text-lines/EXPath-file-read-text-lines-fallback-002	#3673	Accept the options map of file:read-text and file:read-text-lines.
-file-read-text-lines/EXPath-file-read-text-lines-fallback-003	#3673	Accept the options map of file:read-text and file:read-text-lines.
-file-read-text-lines/EXPath-file-readTextLines1-017	#3673	Accept the options map of file:read-text and file:read-text-lines.
-file-read-text/EXPath-file-read-fallback-002	#3673	Accept the options map of file:read-text and file:read-text-lines.
-file-read-text/EXPath-file-read-fallback-003	#3673	Accept the options map of file:read-text and file:read-text-lines.
-file-read-text/EXPath-file-readText2-007	#3673	Accept the options map of file:read-text and file:read-text-lines.
-file-read-text/EXPath-file-readText2-008	#3673	Accept the options map of file:read-text and file:read-text-lines.
-file-read-text/EXPath-file-readText2-009	#3673	Accept the options map of file:read-text and file:read-text-lines.
-file-read-text/EXPath-file-readText2-010	#3673	Accept the options map of file:read-text and file:read-text-lines.
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
