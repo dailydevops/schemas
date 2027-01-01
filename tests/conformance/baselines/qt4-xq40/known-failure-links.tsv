@@ -39,44 +39,7 @@ app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3573	The QT4 XQuery 4.0 ru
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 array-for-each-pair/array-for-each-pair-420	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-file-append/EXPath-file-append2-002	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-append/EXPath-file-append2-010	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-append/EXPath-file-append2-011	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-append/EXPath-file-append2-012	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-append/EXPath-file-append3-001	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-append/EXPath-file-append3-010	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-append/EXPath-file-append3-020	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-create-temp-dir/EXPath-file-createTempDir-003	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-create-temp-dir/EXPath-file-createTempDir-004	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-create-temp-dir/EXPath-file-createTempDir-005	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-create-temp-dir/EXPath-file-createTempDir-006	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-create-temp-dir/EXPath-file-createTempDir-007	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-create-temp-file/EXPath-file-createTempFile-003	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-delete/EXPath-file-delete-007	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-delete/EXPath-file-delete-008	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-descendants/EXPath-file-descendants-001	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-002	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-003	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-combined-001	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-depth-001	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-depth-002	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-depth-003	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-depth-004	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-err-001	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-err-002	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-filter-001	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-filter-002	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-filter-003	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-filter-004	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-options-001	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-options-002	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-recurse-001	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-recurse-002	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-descendants/EXPath-file-descendants-recurse-003	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-is-absolute/EXPath-file-isAbsolute-001	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-list-roots/EXPath-file-listRoots-001	#3549	Implement the EXPath file module functions that are registered but always denied.
 file-list-roots/EXPath-file-listRoots-002	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-read-binary/EXPath-file-readBinary3-006	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-read-text-lines/EXPath-file-read-text-lines-fallback-002	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-read-text-lines/EXPath-file-read-text-lines-fallback-003	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-read-text-lines/EXPath-file-readTextLines1-017	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
@@ -86,15 +49,6 @@ file-read-text/EXPath-file-readText2-007	#3574	The QT4 XQuery 4.0 run grants no 
 file-read-text/EXPath-file-readText2-008	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-read-text/EXPath-file-readText2-009	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-read-text/EXPath-file-readText2-010	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-size/EXPath-file-size-006	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-size/EXPath-file-size-007	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-write/EXPath-file-write2-010	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-write/EXPath-file-write2-011	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-write/EXPath-file-write2-012	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-write/EXPath-file-write3-001	#3549	Implement the EXPath file module functions that are registered but always denied.
-file-write/EXPath-file-write3-002	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-write/EXPath-file-write3-003	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-file-write/EXPath-file-write3-010	#3549	Implement the EXPath file module functions that are registered but always denied.
 fn-collation-available/collation-available-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation-key/collation-key-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-collation-key/collation-key-009l	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.

@@ -7,7 +7,7 @@ using NetEvolve.Schemas.XQuery.Api;
 
 /// <summary>
 /// The file access of one case of an EXPath file test set under XQuery 4.0: a private temporary directory that holds a copy of the sandpit directory
-/// of the environment, granted as the only read and write root and as the base directory. The copy lives until the process ends; the sandpit of the suite is never
+/// of the environment, granted as the only read and write root and as the base directory, with the extended functions of the file module enabled inside it. The copy lives until the process ends; the sandpit of the suite is never
 /// written, and no other case gets a file access policy (file access stays denied by default).
 /// </summary>
 internal sealed class FileSandpit : IDisposable
@@ -78,7 +78,12 @@ internal sealed class FileSandpit : IDisposable
                 Copy(source, directory);
             }
 
-            return new FileSandpit(directory, new XPathFileAccess([directory], [directory], directory));
+            // The extended functions (file:write, file:append, file:copy, file:move, file:descendants, the temporary names) stay inside the same
+            // private directory; the cases of the file test sets call them, and no other case gets a policy at all.
+            return new FileSandpit(
+                directory,
+                new XPathFileAccess([directory], [directory], directory).WithExtendedFunctions()
+            );
         }
         catch
         {
