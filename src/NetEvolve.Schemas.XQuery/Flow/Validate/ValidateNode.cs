@@ -40,7 +40,7 @@ internal sealed class ValidateNode : ExecutableNode
     private readonly XPathQName? _type;
     private readonly ExecutableNode _operand;
     private readonly SourceSpan _location;
-    private readonly IReadOnlyList<ImportedSchemaDocument> _imports;
+    private readonly ImportedSchemas _imports;
 
     /// <summary>Initializes a new instance of the <see cref="ValidateNode"/> class.</summary>
     /// <param name="mode">The validation mode.</param>
@@ -53,7 +53,7 @@ internal sealed class ValidateNode : ExecutableNode
         XPathQName? type,
         ExecutableNode operand,
         SourceSpan location,
-        IReadOnlyList<ImportedSchemaDocument> imports
+        ImportedSchemas imports
     )
     {
         _imports = imports;
@@ -92,7 +92,7 @@ internal sealed class ValidateNode : ExecutableNode
             );
         }
 
-        foreach (var document in _imports)
+        foreach (var document in _imports.Documents)
         {
             if (!document.MatchesImport)
             {
@@ -100,12 +100,20 @@ internal sealed class ValidateNode : ExecutableNode
             }
         }
 
-        var imported = _imports.Count > 0;
+        var imported = _imports.Documents.Count > 0;
         var options = Options(_mode, imported);
 
+        // The schema that was compiled for the types of the query is the one to validate with when it is the validator of the host that runs the query: the types
+        // of the nodes it returns are then the ones the sequence types of the query are bound to. Otherwise the schema is assembled here, as without the opt-in.
         // No resolver: the validation never loads a schema document.
-        var assembled = validator.Assemble(options, null, context.CancellationToken)
-            ?? throw Unassembled(validator, context);
+        var assembled =
+            _imports.Compiled is { } compiled && ReferenceEquals(_imports.TypeValidator, validator)
+                ? compiled.ForOptions(options)
+                    ?? throw Error(
+                        "XQST0104",
+                        "The type of the validate expression is not defined in the imported schemas."
+                    )
+                : validator.Assemble(options, null, context.CancellationToken) ?? throw Unassembled(validator, context);
 
         context.CancellationToken.ThrowIfCancellationRequested();
         var outcome = assembled.Validate(node.Node, context.CancellationToken);
@@ -132,8 +140,8 @@ internal sealed class ValidateNode : ExecutableNode
     // validator is left out, which keeps the requests for a document that an import names away from every resolver of the host.
     private XPathXsdValidatorOptions Options(ValidateMode mode, bool imported)
     {
-        var schemas = new List<XPathXsdSchemaDocument>(_imports.Count);
-        foreach (var document in _imports)
+        var schemas = new List<XPathXsdSchemaDocument>(_imports.Documents.Count);
+        foreach (var document in _imports.Documents)
         {
             schemas.Add(new XPathXsdSchemaDocument(document.Text, null));
         }
@@ -158,7 +166,7 @@ internal sealed class ValidateNode : ExecutableNode
     // The validator answers null both for a schema that cannot be assembled and for a type that the schema does not define.
     private XPathException Unassembled(IXPathSchemaAssemblingValidator validator, XPathEvaluationContext context)
     {
-        if (_imports.Count == 0)
+        if (_imports.Documents.Count == 0)
         {
             return _mode == ValidateMode.ByType
                 ? Error("XQST0104", "The type of the validate expression is not defined in the schema of the host.")

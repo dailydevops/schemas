@@ -75,6 +75,7 @@
         public int MaxRecursionDepth { get; }
         public NetEvolve.Schemas.XQuery.Api.IXQueryModuleResolver? ModuleResolver { get; }
         public NetEvolve.Schemas.XQuery.Api.IXQuerySchemaResolver? SchemaResolver { get; }
+        public NetEvolve.Schemas.XPath.Abstractions.IXPathDocumentValidator? SchemaTypeValidator { get; }
         public NetEvolve.Schemas.XQuery.Api.XQueryVersion Version { get; }
         public static NetEvolve.Schemas.XQuery.Api.XQueryStaticContext Default { get; }
         public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder ToBuilder() { }
@@ -94,6 +95,7 @@
             public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithModuleResolver(NetEvolve.Schemas.XQuery.Api.IXQueryModuleResolver? resolver) { }
             public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithNamespace(string prefix, string namespaceName) { }
             public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithSchemaResolver(NetEvolve.Schemas.XQuery.Api.IXQuerySchemaResolver? resolver) { }
+            public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithSchemaTypeValidator(NetEvolve.Schemas.XPath.Abstractions.IXPathDocumentValidator? validator) { }
             public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithVariable(NetEvolve.Schemas.XPath.Api.XPathQName name, string? declaredType = null) { }
             public NetEvolve.Schemas.XQuery.Api.XQueryStaticContext.Builder WithVersion(NetEvolve.Schemas.XQuery.Api.XQueryVersion version) { }
         }

@@ -122,9 +122,15 @@ internal static class SchemaImportRejectionRegistration
             }
 
             // The first document of the declaration is the schema of the import; the other hints name alternatives for the same namespace.
-            if (kept is not null)
+            if (kept is not null && !resolver.Keep(kept, target).MatchesImport && resolver.Imports.CompilesTypes)
             {
-                resolver.Keep(kept, target);
+                // The types of the query come from the document, so a document for another namespace is a static error here; without the opt-in to types it is one when validate runs.
+                throw XQueryErrors.CreateException(
+                    "XQST0059",
+                    $"The schema that the resolver found for the namespace '{target}' is not a schema for that namespace.",
+                    location.Offset,
+                    location.Length
+                );
             }
 
             if (!found)

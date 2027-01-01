@@ -114,43 +114,48 @@ internal static class XsdSchemaAssembly
             }
         }
 
-        IXsdComponent? rootType = null;
-        if (options.Mode == XPathXsdMode.ByType)
-        {
-            var set = target.Schema;
-            var name = new XPathQName(options.TypeNamespace ?? string.Empty, options.TypeLocalName ?? string.Empty);
-            if (
-                set is null
-                || (
-                    !set.TryGet(XsdComponentKind.SimpleType, name, out rootType)
-                    && !set.TryGet(XsdComponentKind.ComplexType, name, out rootType)
-                )
-            )
-            {
-                return null;
-            }
-        }
-
-        return new Assembled(target.Tree, target.Schema, rootType, options);
+        return TryRootType(target, options, out var rootType) ? new Assembled(target, rootType, options) : null;
     }
 
-    private sealed class Assembled(
-        TreeValidator tree,
-        XsdSchemaSet? schema,
-        IXsdComponent? rootType,
-        XPathXsdValidatorOptions options
-    ) : IXPathAssembledSchema
+    // The type of a type mode is a simple or a complex type of the schema; the other modes have none.
+    private static bool TryRootType(XsdValidator target, XPathXsdValidatorOptions options, out IXsdComponent? rootType)
     {
+        rootType = null;
+        if (options.Mode != XPathXsdMode.ByType)
+        {
+            return true;
+        }
+
+        var set = target.Schema;
+        var name = new XPathQName(options.TypeNamespace ?? string.Empty, options.TypeLocalName ?? string.Empty);
+        return set is not null
+            && (
+                set.TryGet(XsdComponentKind.SimpleType, name, out rootType)
+                || set.TryGet(XsdComponentKind.ComplexType, name, out rootType)
+            );
+    }
+
+    private sealed class Assembled(XsdValidator target, IXsdComponent? rootType, XPathXsdValidatorOptions options)
+        : IXPathTypedSchema
+    {
+        private readonly TreeValidator _tree = target.Tree;
+        private readonly XsdSchemaSet? _schema = target.Schema;
+
+        public IXPathSchemaProvider TypeProvider => target.XPathSchemaProvider;
+
+        public IXPathAssembledSchema? ForOptions(XPathXsdValidatorOptions other) =>
+            TryRootType(target, other, out var type) ? new Assembled(target, type, other) : null;
+
         public XPathXsdOutcome Validate(XmlNode node, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             if (node.Kind == XmlNodeKind.Attribute)
             {
-                return XsdAttributeAssessment.Validate(tree, schema, rootType, options, node, cancellationToken);
+                return XsdAttributeAssessment.Validate(_tree, _schema, rootType, options, node, cancellationToken);
             }
 
-            var result = tree.ValidateLoaded(
+            var result = _tree.ValidateLoaded(
                 node,
                 options.UseXsiSchemaLocation ? options.HintResolver : null,
                 options.Mode == XPathXsdMode.Lax,

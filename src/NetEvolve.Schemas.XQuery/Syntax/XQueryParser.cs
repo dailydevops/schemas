@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Syntax;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -62,11 +63,17 @@ internal static class XQueryParser
             var prolog = ReadPrologDeclarations(cursor);
 
             // The prolog is checked and applied before the body is read, so that its static errors win over the errors of a body that needs features of other work packages.
-            var host = caller
+            var hostBuilder = caller
                 .ToBuilder()
                 .WithUndeclaredNodeTypeNames()
-                .WithErrorPositions(PositionsOf(level, null, text))
-                .Build();
+                .WithErrorPositions(PositionsOf(level, null, text));
+            if (schemaResolver is { } schemas && CompileImportedTypes(prolog, schemas) is { } typed)
+            {
+                // The types of the imported documents are in scope of this module only; the caller keeps its own context for the modules it links.
+                _ = hostBuilder.WithSchemaProvider(typed.TypeProvider);
+            }
+
+            var host = hostBuilder.Build();
             DirectConstructorSettings.Copy(caller, host);
             var applied = PrologProcessor.Process(prolog, host);
             var variables = GlobalVariables.Declare(prolog, applied.StaticContext);
@@ -229,6 +236,39 @@ internal static class XQueryParser
             diagnostic = exception.Diagnostic;
             return false;
         }
+    }
+
+    // The documents that the host resolver returned are compiled on their own by the validator that the host opted in with; nothing else is loaded.
+    private static IXPathTypedSchema? CompileImportedTypes(
+        IReadOnlyList<PrologDeclaration> prolog,
+        BoundSchemaResolver schemas
+    )
+    {
+        if (!schemas.Imports.CompilesTypes || schemas.Imports.Documents.Count == 0)
+        {
+            return null;
+        }
+
+        if (!schemas.Imports.Compile(schemas.Token))
+        {
+            SourceSpan? location = null;
+            foreach (var declaration in prolog)
+            {
+                if (declaration is SchemaImportDeclaration)
+                {
+                    location = declaration.Location;
+                }
+            }
+
+            throw XQueryErrors.CreateException(
+                "XQST0059",
+                "The imported schema documents cannot be compiled on their own.",
+                location?.Offset ?? 0,
+                location?.Length ?? 0
+            );
+        }
+
+        return schemas.Imports.Compiled;
     }
 
     // A module without imports has its whole type table now, so the names of its signatures bind at once; a module that imports another waits for the link.
