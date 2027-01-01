@@ -17,7 +17,7 @@ internal sealed class ValidateExpression : Expression
         ValidateMode mode,
         QualifiedName? typeName,
         Expression operand,
-        IReadOnlyList<ImportedSchemaDocument> imports
+        ImportedSchemas imports
     )
         : base(location)
     {
@@ -33,8 +33,8 @@ internal sealed class ValidateExpression : Expression
     /// <summary>Gets the name of the type, <see langword="null"/> unless <see cref="Mode"/> is <see cref="ValidateMode.ByType"/>.</summary>
     public QualifiedName? TypeName { get; }
 
-    /// <summary>Gets the schema documents of the imports of the module.</summary>
-    public IReadOnlyList<ImportedSchemaDocument> Imports { get; }
+    /// <summary>Gets the schemas of the imports of the module.</summary>
+    public ImportedSchemas Imports { get; }
 
     /// <summary>Gets the enclosed expression.</summary>
     public Expression Operand { get; }

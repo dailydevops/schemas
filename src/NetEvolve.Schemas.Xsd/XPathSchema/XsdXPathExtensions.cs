@@ -35,7 +35,7 @@ public static class XsdXPathExtensions
 
     /// <summary>Gets a validator as the validator of the documents that <c>fn:doc</c> loads with an <c>xsd-validation</c> option.</summary>
     /// <param name="validator">The validator.</param>
-    /// <returns>The document validator; assign it to <see cref="XPathHostSlots.DocumentValidator"/>.</returns>
+    /// <returns>The document validator; every call for the same validator returns the same instance. Assign it to <see cref="XPathHostSlots.DocumentValidator"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="validator"/> is <see langword="null"/> or not a validator that <c>SchemaValidator.ForXsd()</c> built.</exception>
     public static IXPathDocumentValidator ToXPathDocumentValidator(this IXsdValidator validator)
     {

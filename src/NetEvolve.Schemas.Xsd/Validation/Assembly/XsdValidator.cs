@@ -23,6 +23,7 @@ internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
     private readonly IValidationCore _core;
     private readonly TreeValidator _tree;
     private IXPathSchemaProvider? _xpathProvider;
+    private IXPathDocumentValidator? _xpathDocumentValidator;
 
     internal XsdValidator(
         IValidationCore core,
@@ -70,8 +71,15 @@ internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
         ?? _xpathProvider;
 
     /// <summary>Gets this validator as the validator of the documents that an XPath evaluation loads.</summary>
+    /// <remarks>One instance is shared by every caller, so that a host that asks for it twice hands the same validator to the compilation and the evaluation of a query.</remarks>
     internal IXPathDocumentValidator XPathDocumentValidator =>
-        new XsdDocumentValidator(_tree, ((ValidationCore)_core).Schema, this);
+        _xpathDocumentValidator
+        ?? Interlocked.CompareExchange(
+            ref _xpathDocumentValidator,
+            new XsdDocumentValidator(_tree, ((ValidationCore)_core).Schema, this),
+            null
+        )
+        ?? _xpathDocumentValidator;
 
     /// <inheritdoc />
     public XsdAnnotatedResult ValidateTree(XmlTree document, CancellationToken cancellationToken = default)

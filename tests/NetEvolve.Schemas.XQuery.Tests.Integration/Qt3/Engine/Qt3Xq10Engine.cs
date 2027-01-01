@@ -212,7 +212,11 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             // the content option and denies every location (FOQM0002); only a case that expects a processor without the function is denied it.
             dynamicResolver: withoutLoader ? null : modules,
             schemaResolver: schemaAware
-                ? new BoundSchemaResolver(new EnvironmentSchemas(environment.Schemas), CancellationToken.None)
+                ? new BoundSchemaResolver(
+                    new EnvironmentSchemas(environment.Schemas),
+                    CancellationToken.None,
+                    GetValidator(environment).ToXPathDocumentValidator()
+                )
                 : null
         );
         Func<XPathEvaluationContext, EngineResult> evaluate;

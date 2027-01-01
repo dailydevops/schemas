@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XQuery.Api;
 
 using System;
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -16,10 +17,12 @@ public sealed class XQueryStaticContext
         XQueryVersion version,
         IXQueryModuleResolver? moduleResolver,
         int maxModuleCount,
-        IXQuerySchemaResolver? schemaResolver = null
+        IXQuerySchemaResolver? schemaResolver = null,
+        IXPathDocumentValidator? schemaTypeValidator = null
     )
     {
         SchemaResolver = schemaResolver;
+        SchemaTypeValidator = schemaTypeValidator;
         Inner = inner;
         Version = version;
         ModuleResolver = moduleResolver;
@@ -53,6 +56,9 @@ public sealed class XQueryStaticContext
     /// <summary>Gets the resolver of <c>import schema</c>; <see langword="null"/>, the default, keeps schema awareness off, so that <c>import schema</c> is <c>XQST0009</c> and <c>validate</c> is <c>XQST0075</c>.</summary>
     public IXQuerySchemaResolver? SchemaResolver { get; }
 
+    /// <summary>Gets the validator that compiles the imported schema documents while the query is compiled, so that sequence types and the context item type can use their types; <see langword="null"/>, the default, keeps them out of those types.</summary>
+    public IXPathDocumentValidator? SchemaTypeValidator { get; }
+
     /// <summary>Creates a builder that starts from this context.</summary>
     /// <returns>The builder.</returns>
     public Builder ToBuilder() => new(this);
@@ -65,6 +71,7 @@ public sealed class XQueryStaticContext
         private IXQueryModuleResolver? _moduleResolver;
         private int _maxModuleCount;
         private IXQuerySchemaResolver? _schemaResolver;
+        private IXPathDocumentValidator? _schemaTypeValidator;
 
         internal Builder(XQueryStaticContext source)
         {
@@ -73,6 +80,7 @@ public sealed class XQueryStaticContext
             _moduleResolver = source.ModuleResolver;
             _maxModuleCount = source.MaxModuleCount;
             _schemaResolver = source.SchemaResolver;
+            _schemaTypeValidator = source.SchemaTypeValidator;
         }
 
         /// <summary>Sets the language version. <see cref="XQueryVersion.V40"/> selects a draft specification (QT4 Community Group draft, <c>qt4cg/qtspecs</c> commit <c>f0c99407</c>) that may still change.</summary>
@@ -211,6 +219,19 @@ public sealed class XQueryStaticContext
             return this;
         }
 
+        /// <summary>Lets sequence types and the context item type of a main module use the types of its <c>import schema</c> declarations, with the validator of the host as the compiler of the schema.</summary>
+        /// <param name="validator">The validator, for example the one of <c>ToXPathDocumentValidator</c> in the <c>NetEvolve.Schemas.Xsd</c> package; <see langword="null"/>, the default, keeps the imported types out of sequence types. It has no effect without <see cref="WithSchemaResolver"/>.</param>
+        /// <returns>This builder.</returns>
+        /// <remarks>
+        /// <para>The validator compiles only the documents that the schema resolver returned for the declarations, on their own and without a resolver, so an <c>xs:include</c> or <c>xs:import</c> inside a document is denied and no schema location is followed; it asks the host for nothing new. An imported document that is not a schema for the namespace of its import, or that cannot be compiled, is the static error <c>XQST0059</c>.</para>
+        /// <para>The <c>validate</c> expressions of the module use the schema that was compiled here, so that the nodes they return match the types of the query, when the validator of the evaluation context (<see cref="XQueryEvaluationContext.SchemaValidator"/>) is this validator. Library modules and <c>fn:load-xquery-module</c> do not see the types. A schema provider in the static context of the query is replaced for the main module while it imports a schema.</para>
+        /// </remarks>
+        public Builder WithSchemaTypeValidator(IXPathDocumentValidator? validator)
+        {
+            _schemaTypeValidator = validator;
+            return this;
+        }
+
         /// <summary>Sets the most library modules one compilation loads.</summary>
         /// <param name="count">The count, at least 1; the default is 16.</param>
         /// <returns>This builder.</returns>
@@ -230,7 +251,14 @@ public sealed class XQueryStaticContext
         {
             try
             {
-                return new(_inner.Build(), _version, _moduleResolver, _maxModuleCount, _schemaResolver);
+                return new(
+                    _inner.Build(),
+                    _version,
+                    _moduleResolver,
+                    _maxModuleCount,
+                    _schemaResolver,
+                    _schemaTypeValidator
+                );
             }
             catch (XPathException exception)
             {

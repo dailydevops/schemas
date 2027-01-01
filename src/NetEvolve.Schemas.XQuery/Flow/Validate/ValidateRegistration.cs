@@ -148,7 +148,7 @@ internal static class ValidateRegistration
                 mode,
                 typeName,
                 operand,
-                schemas.Documents
+                schemas.Imports
             );
             return true;
         }
