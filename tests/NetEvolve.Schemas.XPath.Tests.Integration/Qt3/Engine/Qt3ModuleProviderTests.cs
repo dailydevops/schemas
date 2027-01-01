@@ -68,6 +68,46 @@ public class Qt3ModuleProviderTests
     }
 
     [Test]
+    public async Task LoadXQueryModule_UnderXPath40_LoadsTheModuleOfTheContentOption()
+    {
+        var result = Evaluate(
+            "fn:load-xquery-module(\"urn:c\", { 'content': 'module namespace c = \"urn:c\"; declare variable $c:v := 2 + 2;' })?variables(#Q{urn:c}v)",
+            string.Empty,
+            XPathVersion.V40
+        );
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value).Because(result.Reason);
+        await Assert.That(Text(result.Items[0])).IsEqualTo("4");
+    }
+
+    [Test]
+    public async Task LoadXQueryModule_UnderXPath40_TreatsTheModuleAsUntrustedUnlessTrustedIsSet()
+    {
+        const string Importing =
+            "fn:load-xquery-module(\"urn:c\", { 'content': 'module namespace c = \"urn:c\"; import module namespace m = \"urn:m\"; declare variable $c:v := 1;'OPTIONS })?variables(#Q{urn:c}v)";
+        const string Modules = "<module uri=\"urn:m\" file=\"m.xqm\"/>";
+
+        var untrusted = Evaluate(
+            Importing.Replace("OPTIONS", string.Empty, StringComparison.Ordinal),
+            Modules,
+            XPathVersion.V40
+        );
+        var trusted = Evaluate(
+            Importing.Replace("OPTIONS", ", 'trusted': true()", StringComparison.Ordinal),
+            Modules,
+            XPathVersion.V40
+        );
+
+        await Assert.That(untrusted.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(untrusted.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FODC0016"));
+        await Assert
+            .That(trusted.Kind)
+            .IsEqualTo(EngineResultKind.Value)
+            .Because($"{trusted.Reason} {trusted.ErrorCode}");
+        await Assert.That(Text(trusted.Items[0])).IsEqualTo("1");
+    }
+
+    [Test]
     public async Task LoadXQueryModule_OfAModuleTheCaseDoesNotList_IsFOQM0002()
     {
         var result = Evaluate(Load, string.Empty);

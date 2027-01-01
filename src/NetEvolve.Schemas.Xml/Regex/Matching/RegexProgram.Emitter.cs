@@ -37,6 +37,10 @@ public sealed partial class RegexProgram
         // Matches the text of capture group A again; B is 1 when the comparison ignores case.
         BackRef,
 
+        // Sets capture group A back to "took no part"; on the way around a skipped optional part, see EmitUnset. Only in programs
+        // with back references.
+        Unset,
+
         // The counter machine of large counted repeats: A is the counter. Init sets it to zero, Test chooses between the body
         // and the exit by the counter and the bounds of its CounterInfo, Next counts one iteration.
         CounterInit,
@@ -454,17 +458,64 @@ public sealed partial class RegexProgram
                 }
             }
 
+            var exit = node.Min == 0 && node.Max == 1 && splits.Count == 1 ? EmitUnset(splits[0] + 1) : _code.Count;
             foreach (var split in splits)
             {
                 if (node.IsLazy)
                 {
-                    Patch(split, a: _code.Count);
+                    Patch(split, a: exit);
                 }
                 else
                 {
-                    Patch(split, b: _code.Count);
+                    Patch(split, b: exit);
                 }
             }
+        }
+
+        // The way that skips an optional part (? or {0,1}): a group inside it that a back reference names must not keep the text of
+        // an earlier iteration of an enclosing repeat, as in Perl, so that ^((.)?a\2)+$ matches babadad. The body starting at the
+        // instruction given jumps over these instructions; the result is where the skipping way goes on.
+        private int EmitUnset(int body)
+        {
+            var end = _code.Count;
+            var jump = -1;
+            for (var i = body; i < end && Error == RegexError.None; i++)
+            {
+                // The opening Save of a group has an even slot.
+                var instruction = _code[i];
+                if (instruction.Opcode != Opcode.Save || instruction.A % 2 != 0 || !IsReferenced(instruction.A / 2))
+                {
+                    continue;
+                }
+
+                if (jump < 0)
+                {
+                    jump = Add(Opcode.Jump, 0, 0);
+                }
+
+                _ = Add(Opcode.Unset, instruction.A / 2, 0);
+            }
+
+            if (jump < 0)
+            {
+                return end;
+            }
+
+            Patch(jump, a: _code.Count);
+            return jump + 1;
+        }
+
+        private bool IsReferenced(int group)
+        {
+            for (var i = 0; i < _nodeCount; i++)
+            {
+                if (_nodes[i].Kind == RegexNodeKind.BackReference && _nodes[i].Value == group)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // A repeat that expands to more than the threshold, and that is a count rather than a star, plus, or option.
@@ -508,7 +559,9 @@ public sealed partial class RegexProgram
                         return Math.Min((body * node.Min) + body + 3, Cap);
                     }
 
-                    return Math.Min((body * node.Max) + (node.Max - node.Min), Cap);
+                    // The skipping way of an optional part takes at most the size of the body for its EmitUnset instructions.
+                    var unset = _backtracking && node.Min == 0 && node.Max == 1 ? body : 0;
+                    return Math.Min((body * node.Max) + (node.Max - node.Min) + unset, Cap);
                 case RegexNodeKind.Concat:
                 case RegexNodeKind.Alternation:
                     var total = 0L;

@@ -228,7 +228,7 @@ public class SerializeXmlDeclarationTests
 
         var parameters = Map(("standalone", XdmItem.FromString("maybe")));
 
-        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("XPTY0004");
     }
 
     [Test]
@@ -320,7 +320,7 @@ public class SerializeXmlDeclarationTests
             $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:version/></output:serialization-parameters>"
         );
 
-        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0017");
     }
 
     [Test]

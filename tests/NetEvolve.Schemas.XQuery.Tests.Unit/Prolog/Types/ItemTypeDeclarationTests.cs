@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XQuery.Tests.Unit.Prolog.Types;
+﻿namespace NetEvolve.Schemas.XQuery.Tests.Unit.Prolog.Types;
 
 using NetEvolve.Schemas.XQuery.Api;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Prolog.Types.TypeFixture;
@@ -122,6 +122,20 @@ public class ItemTypeDeclarationTests
     [Arguments("declare type local:n as xs:integer; declare type local:m as local:n; '7' cast as local:m", "7")]
     public async Task CastAs_WithADeclaredAtomicName_CastsToTheDefinition(string query, string expected) =>
         await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("declare type local:e as enum('a'); 'a' cast as local:e", "a")]
+    [Arguments("declare type local:e as enum('a', 'b'); 'b' castable as local:e", "true")]
+    [Arguments("declare type local:e as enum('a', 'b'); 'c' castable as local:e", "false")]
+    [Arguments("declare type local:e as enum('a'); declare type local:f as local:e; 'a' cast as local:f", "a")]
+    public async Task CastAs_WithADeclaredEnumeration_CastsAMemberValue(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    public async Task CastAs_WithADeclaredEnumeration_RaisesFORG0001ForAValueOutsideIt() =>
+        await Assert
+            .That(Run40("declare type local:e as enum('a'); 'b' cast as local:e"))
+            .IsEqualTo((string.Empty, "FORG0001"));
 
     [Test]
     [Arguments(

@@ -94,7 +94,7 @@ public class SerializeHtmlParametersTests
     }
 
     [Test]
-    public async Task Html_Version_NotADecimal_IsSepm0016(CancellationToken cancellationToken)
+    public async Task Html_Version_NotADecimal_IsSepm0017OrXpty0004(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -103,7 +103,7 @@ public class SerializeHtmlParametersTests
                 + "<output:html-version value=\"five\"/></output:serialization-parameters>"
         );
 
-        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<html/>"), element)).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<html/>"), element)).IsEqualTo("SEPM0017");
         await Assert
             .That(
                 Delta3Harness.ErrorOf(
@@ -382,7 +382,7 @@ public class SerializeHtmlParametersTests
                 + "<output:include-content-type value=\"maybe\"/></output:serialization-parameters>"
         );
 
-        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<head/>"), element)).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<head/>"), element)).IsEqualTo("SEPM0017");
     }
 
     [Test]

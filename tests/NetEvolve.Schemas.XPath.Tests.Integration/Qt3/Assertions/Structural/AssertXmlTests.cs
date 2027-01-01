@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Structural;
+﻿namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Structural;
 
 using NetEvolve.Schemas.Conformance.Results;
 using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Structural.StructuralHarness;
@@ -46,6 +46,24 @@ public class AssertXmlTests
         await Assert.That(otherUri.Outcome).IsEqualTo(CaseOutcome.Fail);
         await Assert.That(otherName.Outcome).IsEqualTo(CaseOutcome.Fail);
         await Assert.That(otherValue.Outcome).IsEqualTo(CaseOutcome.Fail);
+    }
+
+    [Test]
+    public async Task IndentationOfTheExpectedXml_IsNotCompared()
+    {
+        var indented = Run(
+            "/doc/node()",
+            Xml("\n<r>\n  <a>1</a>\n  <b/>\n</r>\n   "),
+            "<doc><r><a>1</a><b/></r></doc>"
+        );
+        var significant = Run("/doc/node()", Xml("<r><a> </a></r>"), "<doc><r><a/></r></doc>");
+        var actualOnly = Run("/doc/node()", Xml("<r><a/></r>"), "<doc><r>\n<a/></r></doc>");
+        var otherText = Run("/doc/node()", Xml("<r>\n  x<a/></r>"), "<doc><r>x<a/></r></doc>");
+
+        await Assert.That(indented.Outcome).IsEqualTo(CaseOutcome.Pass).Because(indented.Reason ?? string.Empty);
+        await Assert.That(significant.Outcome).IsEqualTo(CaseOutcome.Fail);
+        await Assert.That(actualOnly.Outcome).IsEqualTo(CaseOutcome.Fail);
+        await Assert.That(otherText.Outcome).IsEqualTo(CaseOutcome.Fail);
     }
 
     [Test]
