@@ -75,6 +75,29 @@ public class JsonToXmlOptions40Tests
     }
 
     [Test]
+    public async Task V40_EscapeFalse_KeepsThePermittedControlCharacters()
+    {
+        const string input = "'{\"a\":\"\\u000C\", \"\\u0007\":\"bell\"}', map { 'escape': false() }";
+
+        await Assert.That(V40($"json-to-xml({input})/*/*:string[@key = 'a']/string-to-codepoints(.)")).IsEqualTo("12");
+        await Assert
+            .That(V40($"json-to-xml({input})/*/*:string[. = 'bell']/@key/string-to-codepoints(.)"))
+            .IsEqualTo("7");
+    }
+
+    [Test]
+    public async Task V40_EscapeFalseWithFallback_KeepsThePermittedControlCharacters()
+    {
+        const string input =
+            "'{\"a\":\"\\u000C\", \"\\u0007\":\"bell\"}', map { 'escape': false(), 'fallback': function($s) { '??' } }";
+
+        await Assert.That(V40($"json-to-xml({input})/*/*:string[@key = 'a']/string-to-codepoints(.)")).IsEqualTo("12");
+        await Assert
+            .That(V40($"json-to-xml({input})/*/*:string[. = 'bell']/@key/string-to-codepoints(.)"))
+            .IsEqualTo("7");
+    }
+
+    [Test]
     public async Task V40_Escape_ComparesTheKeysInEscapedForm() =>
         await Assert
             .That(V40("json-to-xml('{\"\\n\":1, \"\\u000A\":2}', map { 'escape': true(), 'duplicates': 'reject' })"))

@@ -35,7 +35,7 @@ The 4.0 forms are separate registrations with the version mask `V40`; XPath 3.1 
   declarations of the schema are not exposed to the static context, so `schema-element(j:array)` does not match (the QT4 cases `json-to-xml-017`, `-037`,
   and `-038`), and the base types that `fn:node-type-annotation` reports resolve by name through the schema in scope, so they need that schema in the
   static context (`fo-test-fn-node-type-annotation-004`). `fn:json-doc` has no `validate` option under `V40` (XPTY0004).
-- The result tree of `fn:json-to-xml` is XML 1.0: under `V40` a control character (U+0001 to U+001F except tab, carriage return, and line feed) that the
-  input writes as an escape sequence becomes U+FFFD there, although `fn:parse-json` keeps it; under XPath 3.1 it goes to the `fallback` function. The base URI of the result document is not set.
+- The result tree of `fn:json-to-xml` is XML 1.0, except under `V40` when the result holds a control character (U+0001 to U+001F except tab, carriage return, and line feed) that
+  `escape=false` keeps: the tree is then read as XML 1.1, which permits it. Under XPath 3.1 such a character goes to the `fallback` function. The base URI of the result document is not set.
 - The option `liberal` accepts trailing commas, raw control characters, unknown escape sequences, and leading zeros; it does not accept a plus sign.
 - `fn:json-doc` does not look at the media type of the resource. It leaves the characters of the text to the parser instead of applying the check of `fn:unparsed-text` (a control character outside a string is FOJS0001, and a character that XML does not permit inside a string goes to the `fallback` function), and bytes that are no UTF-8 are FOUT1200.

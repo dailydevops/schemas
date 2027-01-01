@@ -111,4 +111,40 @@ public class Qt4ResourceServingTests
             File.Delete(secret);
         }
     }
+
+    [Test]
+    [Arguments("fn-json-doc")]
+    [Arguments("fn-update")]
+    public async Task Evaluate_V40JsonDocTestSet_ResolvesARelativeReferenceAgainstTheTestSetFile(string testSet)
+    {
+        var result = Evaluate(testSet, "json-doc('data.json')?a = 1", XPathVersion.V40, prepare: directory =>
+            File.WriteAllText(Path.Combine(directory, "data.json"), "{\"a\":1}")
+        );
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(result.Items).HasSingleItem();
+        await Assert.That(result.Items[0] is true).IsTrue();
+    }
+
+    [Test]
+    public async Task Evaluate_V40JsonDocTestSetWithUndefinedStaticBaseUri_RaisesFOUT1170()
+    {
+        var result = Evaluate("fn-json-doc", "json-doc('data.json')", XPathVersion.V40, Undefined, directory =>
+            File.WriteAllText(Path.Combine(directory, "data.json"), "{\"a\":1}")
+        );
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(result.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FOUT1170"));
+    }
+
+    [Test]
+    public async Task Evaluate_V31JsonDocTestSet_DoesNotServeTheFile()
+    {
+        var result = Evaluate("fn-json-doc", "json-doc('data.json')", XPathVersion.V31, prepare: directory =>
+            File.WriteAllText(Path.Combine(directory, "data.json"), "{\"a\":1}")
+        );
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(result.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FOUT1170"));
+    }
 }

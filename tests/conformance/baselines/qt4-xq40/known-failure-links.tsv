@@ -240,8 +240,6 @@ fn-graphemes/graphemes-1046	#3511	QT4 cases that expect an absent optional featu
 fn-graphemes/graphemes-1177	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1187	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1188	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-json-to-xml/json-to-xml-022a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
-fn-json-to-xml/json-to-xml-025a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
 fn-load-xquery-module/fn-load-xquery-module-022a	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-070a	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 fn-load-xquery-module/fn-load-xquery-module-402	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.

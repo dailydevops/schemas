@@ -35,16 +35,24 @@ internal ref struct JsonParser
     private readonly JsonOptions _options;
     private readonly XPathEvaluationContext _context;
     private readonly StringBuilder? _xml;
+    private readonly JsonXml.RestrictedCharacters? _restricted;
     private int _position;
     private string? _key;
     private bool _keyEscaped;
 
-    private JsonParser(string text, in JsonOptions options, XPathEvaluationContext context, StringBuilder? xml)
+    private JsonParser(
+        string text,
+        in JsonOptions options,
+        XPathEvaluationContext context,
+        StringBuilder? xml,
+        JsonXml.RestrictedCharacters? restricted = null
+    )
     {
         _text = text;
         _options = options;
         _context = context;
         _xml = xml;
+        _restricted = restricted;
         _position = 0;
         _key = null;
         _keyEscaped = false;
@@ -69,15 +77,23 @@ internal ref struct JsonParser
     /// <param name="text">The JSON text.</param>
     /// <param name="options">The options.</param>
     /// <param name="context">The evaluation context: it holds the recursion limit and runs the fallback function.</param>
+    /// <param name="needsXml11">Set to <see langword="true"/> when the XML text holds a reference to a C0 control character that only XML 1.1 accepts (XPath 4.0 only).</param>
     /// <returns>The XML text of the root element, in the namespace of the functions.</returns>
     /// <exception cref="XPathException">The text is no JSON (FOJS0001), or repeats a key under <c>reject</c> (FOJS0003).</exception>
-    internal static string ParseToXml(string text, in JsonOptions options, XPathEvaluationContext context)
+    internal static string ParseToXml(
+        string text,
+        in JsonOptions options,
+        XPathEvaluationContext context,
+        out bool needsXml11
+    )
     {
         var xml = new StringBuilder();
-        var parser = new JsonParser(text, in options, context, xml);
+        var restricted = options.V40 ? new JsonXml.RestrictedCharacters() : null;
+        var parser = new JsonParser(text, in options, context, xml, restricted);
         parser.SkipByteOrderMark();
         _ = parser.ParseValue(1);
         parser.SkipWhitespace();
+        needsXml11 = restricted?.Written ?? false;
         return parser._position == text.Length ? xml.ToString() : throw Syntax();
     }
 
@@ -104,7 +120,7 @@ internal ref struct JsonParser
         if (_key is not null)
         {
             _ = xml.Append(" key=\"");
-            JsonXml.Escape(xml, _key, attribute: true);
+            JsonXml.Escape(xml, _key, attribute: true, _restricted);
             _ = xml.Append('"');
             if (_keyEscaped)
             {
@@ -136,7 +152,7 @@ internal ref struct JsonParser
         else
         {
             _ = xml.Append('>');
-            JsonXml.Escape(xml, content, attribute: false);
+            JsonXml.Escape(xml, content, attribute: false, _restricted);
             _ = xml.Append("</").Append(name).Append('>');
         }
 
@@ -171,7 +187,7 @@ internal ref struct JsonParser
 
                 Open("string", _options.Escape && text.AsSpan().IndexOf('\\') >= 0);
                 _ = xml.Append('>');
-                JsonXml.Escape(xml, text, attribute: false);
+                JsonXml.Escape(xml, text, attribute: false, _restricted);
                 _ = xml.Append("</string>");
                 return XdmSequence.Empty;
             }
