@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The executable form of the lookup operators (XPath 3.1, 3.11.3): the postfix <c>E?key</c> reads every item of <c>E</c>, the unary
-/// <c>?key</c> reads the context item. A map gives the value of each key (every value for the wildcard) and an array the member at each
+/// <c>?key</c> reads the context item (under XPath 4.0 the context value, which may be a sequence). A map gives the value of each key (every value for the wildcard) and an array the member at each
 /// position (every member for the wildcard); the results are concatenated in order, without intermediate arrays. A JNode is looked up
 /// through its <c>jvalue</c> (XPath 4.0).
 /// </summary>
@@ -35,6 +35,7 @@ internal sealed class LookupNode : ExecutableNode
     private readonly SourceSpan _location;
     private readonly bool _guardsKey;
     private readonly bool _acceptsIntegralDecimal;
+    private readonly bool _readsContextValue;
 
     /// <summary>Initializes a new instance of the <see cref="LookupNode"/> class.</summary>
     /// <param name="operand">The operand; <see langword="null"/> for the unary lookup.</param>
@@ -44,6 +45,7 @@ internal sealed class LookupNode : ExecutableNode
     /// <param name="location">The location of the lookup.</param>
     /// <param name="guardsKey">Whether the key expression is left unevaluated when the operand is the empty sequence (XPath 4.0).</param>
     /// <param name="acceptsIntegralDecimal">Whether a decimal key with an integer value selects the member of an array at that position (XPath 4.0).</param>
+    /// <param name="readsContextValue">Whether the unary lookup reads the whole context value, which may be a sequence, instead of the context item (XPath 4.0).</param>
     public LookupNode(
         ExecutableNode? operand,
         LookupKeyKind kind,
@@ -51,9 +53,11 @@ internal sealed class LookupNode : ExecutableNode
         ExecutableNode? key,
         SourceSpan location,
         bool guardsKey = false,
-        bool acceptsIntegralDecimal = false
+        bool acceptsIntegralDecimal = false,
+        bool readsContextValue = false
     )
     {
+        _readsContextValue = readsContextValue;
         _guardsKey = guardsKey;
         _acceptsIntegralDecimal = acceptsIntegralDecimal;
         _operand = operand;
@@ -72,8 +76,12 @@ internal sealed class LookupNode : ExecutableNode
         XdmSequence operand;
         if (_operand is null)
         {
-            operand = context.ContextItem is { } item
-                ? XdmSequence.Create(item)
+            // XPath 4.0: the unary lookup is the postfix lookup on the context value, which may be any sequence.
+            operand =
+                _readsContextValue
+                    ? context.ContextValue
+                        ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002, _location.Offset, _location.Length)
+                : context.ContextItem is { } item ? XdmSequence.Create(item)
                 : throw XPathErrors.Exception(XPathErrorCodes.XPDY0002, _location.Offset, _location.Length);
         }
         else
