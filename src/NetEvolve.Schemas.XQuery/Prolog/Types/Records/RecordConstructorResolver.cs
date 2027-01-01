@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XQuery.Prolog.Types.Records;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 
 /// <summary>
@@ -42,6 +43,13 @@ internal sealed class RecordConstructorResolver : IXPathFunctionResolver
         if (_types.TryGetAtomicConstructor(name, arity, out var atomic))
         {
             function = atomic;
+            return true;
+        }
+
+        // The constructor function of a generalized atomic type takes the context value when its argument is left out (XQuery 4.0).
+        if (arity == 0 && _types.TryGetAtomicConstructor(name, 1, out var single))
+        {
+            function = new ContextConstructorFunction(single);
             return true;
         }
 

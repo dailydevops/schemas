@@ -224,7 +224,7 @@ internal static class CastingLowerings
     ) =>
         new(
             context.Lower(operand),
-            TypedCastPlan.Create(target, operand, declared, table.For(declared)),
+            TypedCastPlan.Create(target, operand, declared, table.For(declared), context.StaticContext),
             allowsEmpty,
             castable,
             location

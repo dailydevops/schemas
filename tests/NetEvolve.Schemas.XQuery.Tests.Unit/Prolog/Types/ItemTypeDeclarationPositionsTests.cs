@@ -213,4 +213,72 @@ public class ItemTypeDeclarationPositionsTests
     [Arguments("declare variable $v as xs:byte := 1000; $v")]
     public async Task GlobalVariable_ThatDoesNotCoerce_IsAnXPTY0004(string query) =>
         await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XPTY0004"));
+
+    [Test]
+    [Arguments(
+        "declare type local:q as (xs:QName | xs:integer); <x xmlns:p=\"urn:p\">{ string(namespace-uri-from-QName('p:c' cast as local:q)) }</x>/string()",
+        "urn:p"
+    )]
+    [Arguments(
+        "declare namespace p = 'urn:a'; declare type local:q as (xs:QName | xs:integer); <x xmlns:p=\"urn:b\">{ string(namespace-uri-from-QName('p:c' cast as local:q)) }</x>/string()",
+        "urn:b"
+    )]
+    [Arguments(
+        "declare type local:q as (xs:QName | xs:integer); <x xmlns:p=\"urn:p\">{ 'p:c' castable as local:q }</x>/string()",
+        "true"
+    )]
+    [Arguments("declare type local:q as (xs:QName | xs:integer); 'p:c' castable as local:q", "false")]
+    public async Task Cast_ToADeclaredNamespaceSensitiveType_ResolvesPrefixesWhereItIsWritten(
+        string query,
+        string expected
+    ) => await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("declare type local:foo as xs:integer; <a>5</a> ! local:foo()", "5")]
+    [Arguments("declare type local:foo as xs:integer; 7 ! local:foo#0()", "7")]
+    [Arguments("declare type local:foo as xs:integer; <a>5</a> ! function-lookup(#local:foo, 0)()", "5")]
+    [Arguments("declare type local:foo as xs:integer; count(() ! local:foo())", "0")]
+    public async Task Constructor_WithoutAnArgument_TakesTheContextValue(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    public async Task Constructor_WithoutAnArgument_NeedsAContextValue() =>
+        await Assert
+            .That(Run40("declare type local:foo as xs:integer; local:foo()"))
+            .IsEqualTo((string.Empty, "XPDY0002"));
+
+    [Test]
+    [Arguments("declare type local:n as xs:integer; (1, 2) ! (. treat as local:n)", "1 2")]
+    [Arguments("declare type local:n as xs:integer; typeswitch (1) case local:n return 'n' default return 'd'", "n")]
+    [Arguments("declare type local:n as xs:integer; for $i as local:n in (3, 1, 2) order by $i return $i", "1 2 3")]
+    [Arguments("declare type local:n as xs:integer; let $i as local:n := 3 return $i", "3")]
+    [Arguments(
+        "declare type local:n as xs:integer; for tumbling window $w as local:n* in (1, 2, 3) start when true() return count($w)",
+        "1 1 1"
+    )]
+    [Arguments("declare type local:n as xs:integer; (function($a as local:n) as local:n { $a + 1 })(1)", "2")]
+    [Arguments(
+        "declare type local:n as xs:integer; declare function local:f($a as local:n) as local:n { $a * 2 }; local:f(4)",
+        "8"
+    )]
+    [Arguments("declare type local:n as xs:integer; declare record local:r (a as local:n); local:r(a := 1)?a", "1")]
+    [Arguments("declare type local:n as xs:integer; {'a': 1} instance of record(a as local:n)", "true")]
+    [Arguments("declare type local:n as xs:integer; [1, 2] instance of array(local:n)", "true")]
+    [Arguments(
+        "declare type local:n as xs:integer; function() as local:n { 1 } instance of function() as local:n",
+        "true"
+    )]
+    [Arguments("declare type local:n as xs:integer; declare variable $v as local:n+ := (1, 2); sum($v)", "3")]
+    public async Task DeclaredType_InEveryPositionOfASequenceType_IsResolved(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("declare type local:n as xs:integer; 'a' treat as local:n", "XPDY0050")]
+    [Arguments(
+        "declare type local:n as xs:integer; declare function local:f($a as local:n) { $a }; local:f('a')",
+        "XPTY0004"
+    )]
+    [Arguments("declare type local:n as xs:integer; let $i as local:n := 'a' return $i", "XPTY0004")]
+    public async Task DeclaredType_ThatTheValueDoesNotMatch_RaisesTheError(string query, string code) =>
+        await Assert.That(Run40(query)).IsEqualTo((string.Empty, code));
 }

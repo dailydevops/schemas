@@ -36,11 +36,13 @@ internal sealed class ContextConstructorFunction : XPathFunction
     {
         ArgumentNullException.ThrowIfNull(statics);
 
-        if (
-            _inner is not ConstructorFunction constructor
-            || constructor.BindTo(statics) is not { } bound
-            || ReferenceEquals(bound, constructor)
-        )
+        XPathFunction? bound = _inner switch
+        {
+            ConstructorFunction constructor => constructor.BindTo(statics),
+            TypedConstructorFunction typed => typed.BindTo(statics),
+            _ => null,
+        };
+        if (bound is null || ReferenceEquals(bound, _inner))
         {
             return this;
         }
