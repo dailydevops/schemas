@@ -17,8 +17,5 @@ fn-ends-with/fn-ends-with-30
 fn-ends-with/fn-ends-with-31
 fn-ends-with/fn-ends-with-32
 fn-ends-with/fn-ends-with-33
-fn-ends-with/fn-ends-with-40
-fn-ends-with/fn-ends-with-41
-fn-ends-with/fn-ends-with-42
 fn-ends-with/fn-ends-with-50
 fn-ends-with/fn-ends-with-51

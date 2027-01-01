@@ -36,11 +36,22 @@ public class RegistrationTests
                 await Assert.That(function!.Name).IsEqualTo(new XPathQName(SequencesHarness.FunctionNamespace, local));
                 await Assert.That(function.MinArity).IsEqualTo(minArity);
                 await Assert.That(function.MaxArity).IsEqualTo(maxArity);
-                // The characters of a string differ in XPath 4.0 (#3470), so codepoints-to-string has a registration for it besides this one.
+                // The characters of a string differ in XPath 4.0 (#3470), and the signatures of the functions that accept an empty argument or any atomic item differ
+                // in XPath 4.0 (#3350), so these functions have a registration for it besides this one.
                 await Assert
                     .That(function.Versions)
                     .IsEqualTo(
-                        local == "codepoints-to-string"
+                        local
+                            is "codepoints-to-string"
+                                or "substring"
+                                or "string-length"
+                                or "normalize-space"
+                                or "normalize-unicode"
+                                or "contains"
+                                or "starts-with"
+                                or "ends-with"
+                                or "substring-before"
+                                or "substring-after"
                             ? XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31
                             : XPathVersionMask.All
                     );

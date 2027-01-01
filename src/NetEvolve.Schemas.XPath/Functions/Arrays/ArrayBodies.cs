@@ -66,7 +66,7 @@ internal static class ArrayBodies
         var arguments = invocation.Arguments;
         var array = ArrayAt(arguments, 0);
         var start = arguments[1][0].GetSaturatedInteger();
-        var hasLength = arguments.Length > 2;
+        var hasLength = arguments.Length > 2 && !arguments[2].IsEmpty;
         var length = hasLength ? arguments[2][0].GetSaturatedInteger() : 0;
         if (hasLength && length < 0)
         {

@@ -39,7 +39,9 @@ internal static class Registration
         builder.Add(new StringJoinItemsFunction());
         builder.Add(new StringJoinItemsFunction(atomic: true));
         builder.Add(new TokenizeWhitespaceFunction());
+        builder.Add(new ContainsTokenFunction(xpath4: true));
         builder.Add(new ContainsTokenFunction());
+        builder.Add(new CollationKeyFunction(xpath4: true));
         builder.Add(new CollationKeyFunction());
         // XPath 4.0: binary input, the option map, and secure external access; the V40 forms come first, the unchanged 3.1 form after them.
         builder.Add(new ParseXmlFunction(false, version40: true));

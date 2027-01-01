@@ -15,8 +15,6 @@ fn-substring-after/fn-substring-after-40
 fn-substring-after/fn-substring-after-41
 fn-substring-after/fn-substring-after-42
 fn-substring-after/fn-substring-after-43
-fn-substring-after/fn-substring-after-44
-fn-substring-after/fn-substring-after-45
 fn-substring-after/fn-substring-after-46
 fn-substring-after/fn-substring-after-47
 fn-substring-after/fn-substring-after-50

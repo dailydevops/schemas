@@ -24,7 +24,7 @@ internal sealed class SubsequenceFunction : SequenceFunction
     /// <summary>Initializes a new instance of the <see cref="SubsequenceFunction"/> class.</summary>
     /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, which rejects positions beyond the <c>xs:long</c> range.</param>
     public SubsequenceFunction(bool xpath4)
-        : base("subsequence", 2, 3, [Items, OneDouble, OneDouble]) => _xpath4 = xpath4;
+        : base("subsequence", 2, 3, [Items, OneDouble, xpath4 ? OptionalDouble : OneDouble]) => _xpath4 = xpath4;
 
     /// <inheritdoc />
     /// <remarks>The masks must not overlap, and the function of XPath 4.0 is registered first.</remarks>
@@ -38,7 +38,7 @@ internal sealed class SubsequenceFunction : SequenceFunction
         _ = invocation.Arguments[1][0].TryGetDouble(out var startArgument);
         var start = Round(startArgument);
         var end = double.PositiveInfinity;
-        if (invocation.Arguments.Length > 2)
+        if (invocation.Arguments.Length > 2 && !invocation.Arguments[2].IsEmpty)
         {
             _ = invocation.Arguments[2][0].TryGetDouble(out var lengthArgument);
             var length = Round(lengthArgument);

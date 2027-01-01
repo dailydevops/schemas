@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.XPath.Functions.Numerics;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -12,8 +14,21 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class RoundHalfToEvenFunction : NumericFunction
 {
     /// <summary>Initializes a new instance of the <see cref="RoundHalfToEvenFunction"/> class.</summary>
-    public RoundHalfToEvenFunction()
-        : base("round-half-to-even", 1, 2, [OptionalNumeric, OneInteger]) { }
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose precision may be the empty sequence, which stands for zero.</param>
+    public RoundHalfToEvenFunction(bool xpath4 = false)
+        : base(
+            "round-half-to-even",
+            1,
+            2,
+            [OptionalNumeric, xpath4 ? new(XPathItemType.Integer, Occurrence.ZeroOrOne) : OneInteger]
+        ) => _xpath4 = xpath4;
+
+    private readonly bool _xpath4;
+
+    /// <inheritdoc />
+    /// <remarks>The masks must not overlap, and the function of XPath 4.0 is registered first.</remarks>
+    public override XPathVersionMask Versions =>
+        _xpath4 ? XPathVersionMask.V40 : XPathVersionMask.All & ~XPathVersionMask.V40;
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
@@ -26,7 +41,10 @@ internal sealed class RoundHalfToEvenFunction : NumericFunction
         }
 
         // The function conversion has matched the precision against xs:integer exactly once; one beyond 64 bits is saturated.
-        var precision = invocation.Arguments.Length > 1 ? invocation.Arguments[1][0].GetSaturatedInteger() : 0;
+        var precision =
+            invocation.Arguments.Length > 1 && !invocation.Arguments[1].IsEmpty
+                ? invocation.Arguments[1][0].GetSaturatedInteger()
+                : 0;
 
         invocation.Result = XdmSequence.Create(NumericRounding.RoundHalfToEven(argument[0], precision));
         return XPathEvaluationStatus.Ok;

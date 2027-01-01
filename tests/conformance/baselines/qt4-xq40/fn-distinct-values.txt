@@ -1,3 +1,0 @@
-fn-distinct-values/distinct-values-401
-fn-distinct-values/distinct-values-402
-fn-distinct-values/distinct-values-403

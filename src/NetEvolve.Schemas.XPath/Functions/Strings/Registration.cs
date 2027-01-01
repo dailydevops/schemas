@@ -33,19 +33,30 @@ internal static class Registration
 
         builder.Add(new ConcatFunction(sequences: true));
         builder.Add(new ConcatFunction());
+        // XPath 4.0 resolves the first registration that matches, and its mask includes XPath 3.1, so an XPath 4.0 registration comes before the ones it replaces.
+        builder.Add(new StringJoinFunction(atomic: true, xpath4: true));
         builder.Add(new StringJoinFunction());
         builder.Add(new StringJoinFunction(atomic: true));
+        builder.Add(new SubstringFunction(xpath4: true));
         builder.Add(new SubstringFunction());
+        builder.Add(new StringLengthFunction(xpath4: true));
         builder.Add(new StringLengthFunction());
+        builder.Add(new NormalizeSpaceFunction(xpath4: true));
         builder.Add(new NormalizeSpaceFunction());
         builder.Add(new TranslateFunction());
+        builder.Add(new ContainsFunction(xpath4: true));
         builder.Add(new ContainsFunction());
+        builder.Add(new StartsWithFunction(xpath4: true));
         builder.Add(new StartsWithFunction());
+        builder.Add(new EndsWithFunction(xpath4: true));
         builder.Add(new EndsWithFunction());
+        builder.Add(new SubstringBeforeFunction(xpath4: true));
         builder.Add(new SubstringBeforeFunction());
+        builder.Add(new SubstringAfterFunction(xpath4: true));
         builder.Add(new SubstringAfterFunction());
         builder.Add(new UpperCaseFunction());
         builder.Add(new LowerCaseFunction());
+        builder.Add(new NormalizeUnicodeFunction(xpath4: true));
         builder.Add(new NormalizeUnicodeFunction());
         // XPath 4.0 resolves the first registration that matches, and its mask includes XPath 3.1, so the XPath 4.0 one comes first.
         builder.Add(new CodepointsToStringFunction(XPathVersionMask.V40));

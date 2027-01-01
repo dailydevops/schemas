@@ -129,6 +129,8 @@ internal static class Registration
         builder.Declare("function-annotations", "map(*)*");
 
         // The function parameters, for the static typing pass: the conversion at run time is item().
+        // The parameter is fn(*), which the conversion type item() cannot express; the typing pass reads it, so a branch that is no function item is a static type error.
+        builder.DeclareParameter("function-annotations", 0, "function(*)", V40);
         builder.DeclareParameter("for-each", 1, "function(item()) as item()*", V30Up);
         builder.DeclareParameter("filter", 1, "function(item()) as xs:boolean", V30Up);
         builder.DeclareParameter("for-each-pair", 2, "function(item(), item()) as item()*", V30Up);

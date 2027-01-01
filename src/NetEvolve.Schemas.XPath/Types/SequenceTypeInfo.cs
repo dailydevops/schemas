@@ -369,6 +369,12 @@ internal sealed partial class SequenceTypeInfo
     {
         ArgumentNullException.ThrowIfNull(other);
 
+        // XPath 4.0: no value belongs to xs:error, so it is a subtype of every sequence type, the empty sequence included.
+        if (_kind == ItemKind.Never)
+        {
+            return true;
+        }
+
         if (_emptySequence)
         {
             return other._emptySequence || other.Occurrence is Occurrence.ZeroOrOne or Occurrence.ZeroOrMore;

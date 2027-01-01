@@ -53,6 +53,12 @@ internal abstract class TextFunction : XPathFunction
     /// <summary>Gets <c>xs:double</c> exactly once; an <c>xs:integer</c>, <c>xs:decimal</c>, or <c>xs:float</c> argument is promoted.</summary>
     protected static XPathParameterType OneDouble => new(XPathItemType.Double, Occurrence.ExactlyOne);
 
+    /// <summary>Gets <c>xs:numeric</c> exactly once; the argument keeps its type.</summary>
+    protected static XPathParameterType OneNumeric => new(XPathItemType.Numeric, Occurrence.ExactlyOne);
+
+    /// <summary>Gets <c>xs:numeric?</c>; the argument keeps its type.</summary>
+    protected static XPathParameterType OptionalNumeric => new(XPathItemType.Numeric, Occurrence.ZeroOrOne);
+
     /// <summary>Gets <c>xs:integer*</c>.</summary>
     protected static XPathParameterType Integers => new(XPathItemType.Integer, Occurrence.ZeroOrMore);
 
@@ -76,9 +82,21 @@ internal abstract class TextFunction : XPathFunction
     /// <exception cref="XPathException">The context item is absent (XPDY0002).</exception>
     protected static string ContextText(ref XPathFunctionCall invocation)
     {
+        // XPath 4.0: the empty context value of a pipeline is the empty sequence, whose string value is the zero-length string.
+        if (invocation.Context.ContextValueIsEmpty)
+        {
+            return string.Empty;
+        }
+
         var item = invocation.Context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
         return item.TryGetNode(out var node) ? node.StringValue() : StringFunction.OfAtomic(in item);
     }
+
+    /// <summary>Reads an argument that the function conversion has matched against <c>xs:anyAtomicType?</c>.</summary>
+    /// <param name="argument">The argument: empty or one atomic item.</param>
+    /// <returns>The string value of the item; the zero-length string for the empty sequence.</returns>
+    protected static string AtomicText(in XdmSequence argument) =>
+        argument.IsEmpty ? string.Empty : StringFunction.OfAtomic(argument[0]);
 
     /// <summary>Sets the result of a call to one string.</summary>
     /// <param name="invocation">The call.</param>

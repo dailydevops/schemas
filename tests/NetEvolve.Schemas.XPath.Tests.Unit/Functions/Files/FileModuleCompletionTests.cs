@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Files;
 
-/// <summary>The options map of the text readers, the escapes of <c>file:name</c>, and the UTF-16 append.</summary>
+/// <summary>The options map of the text readers, the file library property, the escapes of <c>file:name</c>, and the UTF-16 append.</summary>
 public class FileModuleCompletionTests
 {
     private const string Codepoints = " => string-to-codepoints() => string-join(',')";
@@ -140,6 +140,20 @@ public class FileModuleCompletionTests
                 FileHarness.Code("file:read-text('a.txt', { 'fallback': true() })", sandbox.ReadOnly(maxReadBytes: 2))
             )
             .IsEqualTo(FileHarness.Err("limit-exceeded"));
+    }
+
+    [Test]
+    public async Task SupportsFileLibrary_ReportsTheGrantOfTheHost()
+    {
+        using var sandbox = new FileSandbox();
+        const string Query = "system-properties()?#supports-file-library";
+
+        await Assert.That(FileHarness.Run(Query, (XPathFileAccess?)null)).IsEqualTo("boolean:False");
+        await Assert.That(FileHarness.Run(Query, sandbox.ReadOnly())).IsEqualTo("boolean:True");
+        using var context = new XPathEvaluationContext { FileAccess = sandbox.ReadOnly() };
+        await Assert.That(FileHarness.Run(Query, context)).IsEqualTo("boolean:True");
+        context.Reset();
+        await Assert.That(FileHarness.Run(Query, context)).IsEqualTo("boolean:False");
     }
 
     [Test]
