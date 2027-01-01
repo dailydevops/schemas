@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// (Functions and Operators 4.0, the draft pinned on #50): an option map, or, for compatibility, an encoding name, which is the map
 /// <c>{ "encoding": $name }</c>.
 /// </summary>
-/// <remarks>Limitation: keys other than <c>encoding</c>, <c>normalize-newlines</c>, and <c>fallback</c> are ignored, as the option parameter conventions allow.</remarks>
+/// <remarks>The option <c>normalize-newlines</c> is a type error (XPTY0004) for <c>fn:unparsed-text-lines</c>. Limitation: keys other than <c>encoding</c>, <c>normalize-newlines</c>, and <c>fallback</c> are ignored, as the option parameter conventions allow.</remarks>
 internal readonly struct TextOptions
 {
     private TextOptions(string? encoding, bool normalizeNewlines, bool fallback)
@@ -35,7 +35,7 @@ internal readonly struct TextOptions
 
     /// <summary>Reads the second argument of a call.</summary>
     /// <param name="argument">The argument: empty, one map, or one string.</param>
-    /// <param name="readNormalizeNewlines"><see langword="true"/> to read <c>normalize-newlines</c>; <c>fn:unparsed-text-lines</c> has no such option.</param>
+    /// <param name="readNormalizeNewlines"><see langword="true"/> to read <c>normalize-newlines</c>; <c>fn:unparsed-text-lines</c> has no such option, so the key is XPTY0004 there.</param>
     /// <returns>The options.</returns>
     /// <exception cref="XPathException">The argument or an option has the wrong type (XPTY0004).</exception>
     internal static TextOptions Read(in XdmSequence argument, bool readNormalizeNewlines)
@@ -66,9 +66,10 @@ internal readonly struct TextOptions
                     : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        if (readNormalizeNewlines && map.TryGet(XdmItem.FromString("normalize-newlines"), out value))
+        if (map.TryGet(XdmItem.FromString("normalize-newlines"), out value))
         {
-            normalize = Flag(value);
+            // The draft defines the option for fn:unparsed-text and fn:unparsed-text-available only; fn:unparsed-text-lines rejects it.
+            normalize = readNormalizeNewlines ? Flag(value) : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
         if (map.TryGet(XdmItem.FromString("fallback"), out value))

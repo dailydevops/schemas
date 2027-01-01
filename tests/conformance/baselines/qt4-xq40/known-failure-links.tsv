@@ -130,7 +130,6 @@ fn-contains/fn-contains-38	#2584	Collation URIs with a language, alternate, nume
 fn-contains/fn-contains-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-47	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-csv-doc/fn-csv-doc-bom-005	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-deep-equal/deep-equal-40-function-items-025	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-060	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
 fn-deep-equal/deep-equal-40-function-items-078	#3472	Compare function items in fn:deep-equal as XPath 4.0 specifies.
@@ -496,18 +495,7 @@ fn-transform/fn-transform-err-7	#3453	The QT3 XQuery runner does not bind a host
 fn-transform/fn-transform-err-8	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-err-9	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-transform/fn-transform-err-9a	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-unparsed-text-lines/fn-unparsed-text-lines-40-014	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-unparsed-text/fn-unparsed-text-bom-024	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-unparsed-text/fn-unparsed-text-bom-035	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-unparsed-text/fn-unparsed-text-bom-041	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-unparsed-text/fn-unparsed-text-bom-043	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-unparsed-text/fn-unparsed-text-bom-044	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-unparsed-text/fn-unparsed-text-bom-045	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
-fn-xml-to-json/xml-to-json-060a	#3667	Reject unknown options of fn:xml-to-json under XPath 4.0.
-fn-xml-to-json/xml-to-json-420	#3667	Strip only XML white space from values in fn:xml-to-json under XPath 4.0.
-fn-xml-to-json/xml-to-json-430	#3667	Strip only XML white space from values in fn:xml-to-json under XPath 4.0.
-fn-xml-to-json/xml-to-json-431	#3667	Strip only XML white space from values in fn:xml-to-json under XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.

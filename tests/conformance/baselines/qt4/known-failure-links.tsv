@@ -133,7 +133,6 @@ fn-contains/fn-contains-37	#2584	Collation URIs with a language, alternate, nume
 fn-contains/fn-contains-38	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 fn-contains/fn-contains-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-csv-doc/fn-csv-doc-bom-005	#3672	Report FOUT1190 and FOUT1200 for byte order marks.
 fn-deep-equal/deep-equal-40-function-items-119	#3645	Documented deviation: the case expects function items to be equal when captured values (1 and 1.0) are only deep-equal; the draft compares captured values as identical values.
 fn-deep-equal/deep-equal-40-function-items-120	#3645	Documented deviation: the case expects function items to be equal when captured values (a and xs:untypedAtomic a) are only deep-equal; the draft compares captured values as identical values.
 fn-deep-equal/deep-equal-40-function-items-122	#3645	Documented deviation: the case expects function items to be equal when captured sequences ((1, 2) and (1.0, 2.0)) are only deep-equal; the draft compares captured values as identical values.
@@ -193,7 +192,6 @@ fn-has-children/fn-has-children-012	#3671	Infer static type errors for condition
 fn-json-to-xml/json-to-xml-017	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
-fn-json-to-xml/json-to-xml-041	#3679	Give the fn:json-to-xml result the static base URI as its base URI.
 fn-load-xquery-module/fn-load-xquery-module-050	#3521	Support import schema in the modules that fn:load-xquery-module loads.
 fn-load-xquery-module/fn-load-xquery-module-051	#3521	Support import schema in the modules that fn:load-xquery-module loads.
 fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -340,12 +338,6 @@ fn-unparsed-text-available/fn-unparsed-text-available-011	#3671	Infer static typ
 fn-unparsed-text-lines/fn-unparsed-text-lines-011	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-unparsed-text-lines/fn-unparsed-text-lines-40-014	#3678	Reject the normalize-newlines option of fn:unparsed-text-lines with XPTY0004.
 fn-unparsed-text/fn-unparsed-text-011	#3671	Infer static type errors for conditional arguments and axis steps.
-fn-unparsed-text/fn-unparsed-text-bom-024	#3672	Report FOUT1190 and FOUT1200 for byte order marks.
-fn-unparsed-text/fn-unparsed-text-bom-035	#3672	Report FOUT1190 and FOUT1200 for byte order marks.
-fn-unparsed-text/fn-unparsed-text-bom-041	#3672	Report FOUT1190 and FOUT1200 for byte order marks.
-fn-unparsed-text/fn-unparsed-text-bom-043	#3672	Report FOUT1190 and FOUT1200 for byte order marks.
-fn-unparsed-text/fn-unparsed-text-bom-044	#3672	Report FOUT1190 and FOUT1200 for byte order marks.
-fn-unparsed-text/fn-unparsed-text-bom-045	#3672	Report FOUT1190 and FOUT1200 for byte order marks.
 fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 misc-BuiltInKeywords/Keywords-array-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.

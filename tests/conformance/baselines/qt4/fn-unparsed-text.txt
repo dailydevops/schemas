@@ -1,7 +1,1 @@
 fn-unparsed-text/fn-unparsed-text-011
-fn-unparsed-text/fn-unparsed-text-bom-024
-fn-unparsed-text/fn-unparsed-text-bom-035
-fn-unparsed-text/fn-unparsed-text-bom-041
-fn-unparsed-text/fn-unparsed-text-bom-043
-fn-unparsed-text/fn-unparsed-text-bom-044
-fn-unparsed-text/fn-unparsed-text-bom-045
