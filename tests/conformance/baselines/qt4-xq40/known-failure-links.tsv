@@ -812,7 +812,6 @@ op-base64Binary-equal/base64BinaryEqual-40-09	#3464	Compare xs:hexBinary and xs:
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 op-same-key/same-key-021a	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 prod-AxisStep.J/JAxes-217	#3551	Complete the JNode cases that remain after the data model.
-prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.preceding-or-self/preceding-or-self-23	#3589	Namespace nodes of a constructed or copied element give another result.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CoerceExpr/coerce-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.

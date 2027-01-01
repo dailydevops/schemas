@@ -76,6 +76,17 @@ internal ref partial struct ExpressionParser
                 Push(new AxisStep(separator.Span, Axis.DescendantOrSelf, new AnyKindTest(separator.Span), []));
             }
 
+            // A record test is a type, not a step: the obsolete "$a/record(k)" form is a syntax error (XPath 4.0).
+            if (
+                _v40
+                && _current.Kind == XPathTokenKind.Name
+                && IsName(_current, "record")
+                && PeekKind() == XPathTokenKind.LeftParen
+            )
+            {
+                throw Unexpected();
+            }
+
             Push(ParseStep());
         }
     }
