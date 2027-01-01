@@ -23,10 +23,10 @@ internal sealed class XQueryParserExtension
 
     /// <summary>Initializes a new instance of the <see cref="XQueryParserExtension"/> class.</summary>
     /// <param name="level">The language level; handlers of a later level are not asked.</param>
-    /// <param name="schemaAware">Whether the host opted in to schema awareness, so that a validate expression is parsed rather than rejected; only the main module of such a host passes <see langword="true"/>.</param>
-    public XQueryParserExtension(XQueryVersion level, bool schemaAware = false)
+    /// <param name="schemaResolver">The resolver of the host when it opted in to schema awareness, so that a validate expression is parsed rather than rejected; only the main module of such a host passes one.</param>
+    public XQueryParserExtension(XQueryVersion level, BoundSchemaResolver? schemaResolver = null)
     {
-        SchemaAware = schemaAware;
+        SchemaResolver = schemaResolver;
         _exprSingleHandlers = XQueryExtensions.ExprSingleHandlers.For(level);
         _primaryHandlers = XQueryExtensions.PrimaryExpressionHandlers.For(level);
 
@@ -35,8 +35,8 @@ internal sealed class XQueryParserExtension
         _readsProcessingInstructionStart = level >= XQueryVersion.V40;
     }
 
-    /// <summary>Gets a value indicating whether a validate expression is parsed; the setting belongs to this parse, so a library module and a module loaded at run time never have it.</summary>
-    public bool SchemaAware { get; }
+    /// <summary>Gets the resolver of the main module, which holds the schema documents of its <c>import schema</c> declarations; <see langword="null"/> when the parse is not schema aware.</summary>
+    public BoundSchemaResolver? SchemaResolver { get; }
 
     /// <inheritdoc/>
     public bool ReadsProcessingInstructionStart => _readsProcessingInstructionStart;

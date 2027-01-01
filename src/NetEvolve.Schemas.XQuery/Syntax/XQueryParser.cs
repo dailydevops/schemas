@@ -95,7 +95,7 @@ internal static class XQueryParser
                     cursor.Position,
                     level.ToXPath(),
                     maxNestingDepth,
-                    new XQueryParserExtension(level, schemaResolver is not null),
+                    new XQueryParserExtension(level, schemaResolver),
                     out var body,
                     out var end,
                     out diagnostic

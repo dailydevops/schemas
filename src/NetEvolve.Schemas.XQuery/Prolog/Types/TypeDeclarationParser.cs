@@ -46,7 +46,7 @@ internal sealed class TypeDeclarationParser : IPrologDeclarationParser
             cursor.Text.AsSpan(),
             cursor.Level.ToXPath(),
             XPathParser.MaxNestingDepth,
-            new XQueryParserExtension(cursor.Level, cursor.SchemaResolver is not null),
+            new XQueryParserExtension(cursor.Level, cursor.SchemaResolver),
             cursor.Position
         );
         if (!VariableDeclarationParser.TakeWord(ref parser, "as"))

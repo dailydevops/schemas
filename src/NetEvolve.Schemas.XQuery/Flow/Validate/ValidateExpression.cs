@@ -11,9 +11,17 @@ internal sealed class ValidateExpression : Expression
     /// <param name="mode">The validation mode.</param>
     /// <param name="typeName">The name of the type for <see cref="ValidateMode.ByType"/>, otherwise <see langword="null"/>.</param>
     /// <param name="operand">The enclosed expression.</param>
-    public ValidateExpression(SourceSpan location, ValidateMode mode, QualifiedName? typeName, Expression operand)
+    /// <param name="imports">The schema documents of the <c>import schema</c> declarations of the module; the list fills while the prolog is read.</param>
+    public ValidateExpression(
+        SourceSpan location,
+        ValidateMode mode,
+        QualifiedName? typeName,
+        Expression operand,
+        IReadOnlyList<ImportedSchemaDocument> imports
+    )
         : base(location)
     {
+        Imports = imports;
         Mode = mode;
         TypeName = typeName;
         Operand = operand;
@@ -24,6 +32,9 @@ internal sealed class ValidateExpression : Expression
 
     /// <summary>Gets the name of the type, <see langword="null"/> unless <see cref="Mode"/> is <see cref="ValidateMode.ByType"/>.</summary>
     public QualifiedName? TypeName { get; }
+
+    /// <summary>Gets the schema documents of the imports of the module.</summary>
+    public IReadOnlyList<ImportedSchemaDocument> Imports { get; }
 
     /// <summary>Gets the enclosed expression.</summary>
     public Expression Operand { get; }

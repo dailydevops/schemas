@@ -116,4 +116,19 @@ public class ValidatorSlotIsolationTests
         await Assert.That(code).IsEqualTo("FOJS0004");
         await Assert.That(resolver.Requests).IsEqualTo(0);
     }
+
+    [Test]
+    public async Task XsdValidator_WithAnImportedSchema_StaysFODC0009AndLoadsNothing()
+    {
+        var resolver = new RecordingResolver();
+
+        var code = Run(
+            "import schema 'urn:t'; xsd-validator(map { 'schema-location': 'http://example.invalid/x.xsd', 'trust-external': true() })",
+            resolver,
+            true
+        );
+
+        await Assert.That(code).IsEqualTo("FODC0009");
+        await Assert.That(resolver.Requests).IsEqualTo(0);
+    }
 }
