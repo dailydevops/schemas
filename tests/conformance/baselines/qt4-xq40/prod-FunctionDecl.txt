@@ -1,8 +1,2 @@
 prod-FunctionDecl/function-decl-40-028
 prod-FunctionDecl/function-decl-40-037
-prod-FunctionDecl/function-decl-40-908
-prod-FunctionDecl/function-decl-40-913
-prod-FunctionDecl/function-decl-40-920
-prod-FunctionDecl/function-decl-40-921
-prod-FunctionDecl/function-decl-40-922
-prod-FunctionDecl/function-decl-40-923

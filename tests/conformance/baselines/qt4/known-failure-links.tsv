@@ -170,7 +170,6 @@ fn-ends-with/fn-ends-with-42	#3350	The declared signature, argument types, or ar
 fn-ends-with/fn-ends-with-50	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-51	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-error/fn-error-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-error/fn-error-52	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-filter/fn-filter-016	#3671	Expects XPTY0004 for a predicate that may return the empty sequence; XPath 4.0 allows xs:boolean? there.
 fn-fold-left/fold-left-022	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-left/fold-left-023	#3536	The case exceeds an engine limit that is intentional.

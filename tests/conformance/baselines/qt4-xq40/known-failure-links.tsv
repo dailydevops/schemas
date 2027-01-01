@@ -170,7 +170,6 @@ fn-ends-with/fn-ends-with-42	#3350	The declared signature, argument types, or ar
 fn-ends-with/fn-ends-with-50	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-51	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-error/fn-error-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-error/fn-error-52	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-fold-left/fold-left-022	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-left/fold-left-023	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is intentional.
@@ -506,7 +505,6 @@ misc-Namespaces/namespaces-022	#3495	Support the ##any default element namespace
 misc-Namespaces/namespaces-023	#3495	Support the ##any default element namespace.
 misc-Namespaces/namespaces-111	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 misc-Namespaces/namespaces-165	#3495	Support the ##any default element namespace.
-misc-Namespaces/namespaces-194	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 misc-Subtyping/subtyping-026	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-027	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-029	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
@@ -557,36 +555,15 @@ prod-DefaultNamespaceDecl/default-namespace-40-16	#3495	Support the ##any defaul
 prod-DefaultNamespaceDecl/default-namespace-40-17	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default-namespace-40-18	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default element namespace.
-prod-FunctionCall/FunctionCall-414	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionCall/FunctionCall-415	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionCall/FunctionCall-416	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionCall/FunctionCall-417	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionCall/FunctionCall-418	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionCall/FunctionCall-421	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-432	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-434	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionDecl/function-decl-40-028	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 prod-FunctionDecl/function-decl-40-037	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionDecl/function-decl-40-908	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionDecl/function-decl-40-913	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionDecl/function-decl-40-920	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionDecl/function-decl-40-921	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionDecl/function-decl-40-922	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-FunctionDecl/function-decl-40-923	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
-prod-GroupByClause/group-022a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-GroupByClause/group-025	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-GroupByClause/group-026	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
-prod-ItemTypeDecl/itemTypeDecl-004	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-020	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-024	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-081	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-090	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-091	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-092	#3583	A named item type declaration gives another result or error.
-prod-ItemTypeDecl/itemTypeDecl-093	#3583	A named item type declaration gives another result or error.
 prod-Lookup/Lookup-413	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-NamespaceDecl/namespaceDecl-30	#3495	Support the ##any default element namespace.
 prod-OrderByClause/orderBy69	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
-prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
