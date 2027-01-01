@@ -6,33 +6,33 @@ app-Demos/mandelbrot-recursive	#3579	A function in no namespace is rejected with
 app-Demos/raytracer	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-Walmsley/d1e78807	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 app-Walmsley/d1e78807j	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-spec-examples/fo-test-fn-collation-available-001	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-collation-available-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-compare-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-compare-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-contains-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-contains-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-contains-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+app-spec-examples/fo-test-fn-collation-available-001	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-collation-available-002	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-compare-003	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-compare-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-contains-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-contains-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-contains-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-starts-with-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-starts-with-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-starts-with-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-starts-with-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-substring-after-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-substring-after-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-substring-after-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-substring-after-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-substring-before-004	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-substring-before-005	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-substring-before-006	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-starts-with-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-starts-with-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-starts-with-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-starts-with-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-after-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-after-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-after-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-after-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-before-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-before-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-before-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 array-for-each-pair/array-for-each-pair-420	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
@@ -47,86 +47,86 @@ file-read-text/EXPath-file-readText2-007	#3574	The QT4 XQuery 4.0 run grants no 
 file-read-text/EXPath-file-readText2-008	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-read-text/EXPath-file-readText2-009	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 file-read-text/EXPath-file-readText2-010	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
-fn-collation-available/collation-available-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation-key/collation-key-008	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation-key/collation-key-009l	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation-key/collation-key-009u	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation-key/collation-key-012	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation-key/collation-key-013	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-collation-available/collation-available-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation-key/collation-key-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation-key/collation-key-009l	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation-key/collation-key-009u	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation-key/collation-key-012	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation-key/collation-key-013	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-collation-key/collation-key-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-collation-key/collation-key-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-collation-key/collation-key-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-collation/fn-collation-UCA-012	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-013	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-014	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-015	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-016	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-017	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-019	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-020	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-022a	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-reorder-codes-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-collation/fn-collation-UCA-reorder-codes-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-collation/fn-collation-UCA-012	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-013	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-014	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-015	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-016	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-017	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-019	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-020	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-021	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-022	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-022a	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-reorder-codes-002	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation/fn-collation-UCA-reorder-codes-003	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-compare/F6-summary-of-atomic-comparison-methods	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-compare/compare-017	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-018	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-019	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-020	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-024	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-025	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-026	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-027	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-028	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-029	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-030	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-031	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-032	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-033	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-034	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-035	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-036	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-037	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-038	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-039	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-040	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-041	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-042	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-043	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-044	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-compare/compare-045	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-compare/compare-017	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-018	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-019	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-020	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-021	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-022	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-024	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-025	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-026	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-027	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-028	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-029	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-030	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-031	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-032	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-033	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-034	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-035	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-036	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-037	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-038	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-039	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-040	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-041	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-042	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-043	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-044	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-045	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains-token/fn-contains-token-82	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-contains/fn-contains-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-contains/fn-contains-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-contains/fn-contains-17-dyn	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-18	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-contains/fn-contains-18	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-contains/fn-contains-18-dyn	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-19	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-20	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-21	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-22	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-23	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-24	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-25	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-26	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-27	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-28	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-29	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-30	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-31	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-32	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-33	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-34	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-35	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-36	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-37	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-contains/fn-contains-38	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-contains/fn-contains-19	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-20	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-21	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-22	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-23	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-24	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-25	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-26	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-27	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-28	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-29	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-30	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-34	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-35	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-36	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-37	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-38	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-contains/fn-contains-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-47	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
@@ -146,30 +146,30 @@ fn-distinct-values/distinct-values-403	#3350	The declared signature, argument ty
 fn-drop-while/drop-while-014	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with-subsequence/ends-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-ends-with-subsequence/ends-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
-fn-ends-with/fn-ends-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-18	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-19	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-20	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-ends-with/fn-ends-with-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-18	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-19	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-20	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-20-dyn	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
 fn-ends-with/fn-ends-with-20-dyn2	#3463	Add the unicode-case-insensitive collation of XPath 4.0.
-fn-ends-with/fn-ends-with-21	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-22	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-23	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-24	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-25	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-26	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-27	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-28	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-29	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-30	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-31	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-32	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-33	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-ends-with/fn-ends-with-21	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-22	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-23	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-24	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-25	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-26	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-27	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-28	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-29	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-30	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-40	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-ends-with/fn-ends-with-41	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-ends-with/fn-ends-with-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-ends-with/fn-ends-with-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-ends-with/fn-ends-with-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-ends-with/fn-ends-with-50	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-51	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-error/fn-error-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-error/fn-error-52	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-fold-left/fold-left-022	#3536	The case exceeds an engine limit that is intentional.
@@ -266,28 +266,28 @@ fn-serialize/serialize-xml-146	#3455	fn:serialize does not check the serializati
 fn-serialize/serialize-xml-147	#3455	fn:serialize does not check the serialization parameters as required.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
-fn-starts-with/fn-starts-with-17	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-18	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-19	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-20	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-21	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-22	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-23	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-24	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-25	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-26	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-27	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-28	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-29	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-30	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-31	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-32	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-33	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-starts-with/fn-starts-with-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-18	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-19	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-20	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-21	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-22	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-23	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-24	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-25	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-26	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-27	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-28	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-29	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-30	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-starts-with/fn-starts-with-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-starts-with/fn-starts-with-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-starts-with/fn-starts-with-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-starts-with/fn-starts-with-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-starts-with/fn-starts-with-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-starts-with/fn-starts-with-50	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-51	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-string-join/K-StringJoinFunc-7a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-join/fn-string-join-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -298,70 +298,70 @@ fn-string-length/fn-string-length-43	#3350	The declared signature, argument type
 fn-string-length/fn-string-length-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-string-length/fn-string-length-46	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-subsequence/subsequence-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring-after-last/substring-after-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after-last/substring-after-last-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after-last/substring-after-last-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after-last/substring-after-last-024	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after-last/substring-after-last-025	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after-last/substring-after-last-030	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after-last/substring-after-last-031	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after-last/substring-after-last-032	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after-last/substring-after-last-033	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-27	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-28	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-29	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-30	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-31	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-32	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-33	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-34	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-35	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-36	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-37	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-38	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-39	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-40	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-41	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-42	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-43	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-substring-after-last/substring-after-last-021	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after-last/substring-after-last-022	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after-last/substring-after-last-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after-last/substring-after-last-024	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after-last/substring-after-last-025	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after-last/substring-after-last-030	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after-last/substring-after-last-031	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after-last/substring-after-last-032	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after-last/substring-after-last-033	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-27	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-28	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-29	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-30	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-34	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-35	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-36	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-37	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-38	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-39	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-40	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-41	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-42	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-43	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-after/fn-substring-after-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring-after/fn-substring-after-45	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring-after/fn-substring-after-46	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-47	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-after/fn-substring-after-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before-last/substring-before-last-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before-last/substring-before-last-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before-last/substring-before-last-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before-last/substring-before-last-024	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before-last/substring-before-last-025	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before-last/substring-before-last-030	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before-last/substring-before-last-031	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before-last/substring-before-last-032	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before-last/substring-before-last-033	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-27	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-28	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-29	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-30	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-31	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-32	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-33	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-34	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-35	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-36	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-37	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-38	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-39	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-40	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-41	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-42	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-43	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-substring-after/fn-substring-after-46	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-47	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-50	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-51	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before-last/substring-before-last-021	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before-last/substring-before-last-022	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before-last/substring-before-last-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before-last/substring-before-last-024	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before-last/substring-before-last-025	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before-last/substring-before-last-030	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before-last/substring-before-last-031	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before-last/substring-before-last-032	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before-last/substring-before-last-033	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-27	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-28	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-29	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-30	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-34	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-35	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-36	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-37	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-38	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-39	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-40	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-41	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-42	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-43	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-before/fn-substring-before-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring-before/fn-substring-before-45	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring-before/fn-substring-before-46	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-50	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-51	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-fn-substring-before/fn-substring-before-52	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+fn-substring-before/fn-substring-before-46	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-50	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-51	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-52	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring/substring-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring/substring-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -547,20 +547,20 @@ misc-Subtyping/subtyping-111	#3575	The QT4 XQuery 4.0 run does not serve the mod
 misc-Subtyping/subtyping-113	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-115	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
 misc-Subtyping/subtyping-159	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-misc-UCACollation/UCA-collation-012	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-013	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-014	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-015	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-016	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-017	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-019	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-020	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-021	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-022	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-022a	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-collation-023	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
-misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
+misc-UCACollation/UCA-collation-012	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-013	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-014	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-015	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-016	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-017	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-019	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-020	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-021	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-022	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-022a	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-AxisStep.J/JAxes-217	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.preceding-or-self/preceding-or-self-23	#3589	The preceding-or-self axis over constructed content gives another result; the cause is not namespace related.

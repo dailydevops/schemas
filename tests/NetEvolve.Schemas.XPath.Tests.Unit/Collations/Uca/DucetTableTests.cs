@@ -209,6 +209,37 @@ public class DucetTableTests
     }
 
     [Test]
+    [Arguments(1)]
+    [Arguments(-1)]
+    public async Task Load_ContractionCountThatDiffersFromTheSection_IsInvalidData(int difference)
+    {
+        var bytes = ReadResource();
+        const int CountOffset = 12;
+        BitConverter.GetBytes(BitConverter.ToInt32(bytes, CountOffset) + difference).CopyTo(bytes, CountOffset);
+
+        await Assert.That(() => DucetTable.Load(new MemoryStream(bytes))).Throws<InvalidDataException>();
+    }
+
+    [Test]
+    public async Task Contractions_AreReadWithTheirElements()
+    {
+        var table = DucetTable.Shared;
+
+        await Assert.That(table.MaxContractionLength).IsEqualTo(3);
+        await Assert.That(table.StartsContraction(0x0438)).IsTrue();
+        await Assert.That(table.StartsContraction(0x1611E)).IsTrue();
+        await Assert.That(table.StartsContraction('a')).IsFalse();
+        await Assert.That(table.StartsContraction(0x10FFFF)).IsFalse();
+        await Assert.That(table.TryGetContraction([0x0438, 0x0306], out var start, out var end)).IsTrue();
+        await Assert.That(end - start).IsEqualTo(1);
+        await Assert.That(table.PrimaryAt(start)).IsEqualTo(table.FirstPrimary(0x0439));
+        await Assert.That(table.TryGetContraction([0x0438, 0x0301], out _, out _)).IsFalse();
+        await Assert.That(table.TryGetContraction([0x0438], out _, out _)).IsFalse();
+        await Assert.That(table.HasLongerContraction([0x1611E, 0x1611E])).IsTrue();
+        await Assert.That(table.HasLongerContraction([0x0438, 0x0306])).IsFalse();
+    }
+
+    [Test]
     public async Task Load_NullStream_IsArgumentNullException() =>
         await Assert.That(() => DucetTable.Load(null!)).Throws<ArgumentNullException>();
 

@@ -73,6 +73,11 @@ internal static class CanonicalDecomposition
     /// <returns><see langword="true"/> for a starter.</returns>
     internal static bool IsStarter(int codePoint) => codePoint < FirstChange || Shared.Value.Class(codePoint) == 0;
 
+    /// <summary>Gets the canonical combining class of a code point.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <returns>The class, zero for a starter.</returns>
+    internal static int CombiningClass(int codePoint) => codePoint < FirstChange ? 0 : Shared.Value.Class(codePoint);
+
     /// <summary>Reads the code point at an index, a lone surrogate as itself, and moves the index behind it.</summary>
     /// <param name="value">The string.</param>
     /// <param name="index">The index of the first UTF-16 unit; moved past the code point.</param>

@@ -3,7 +3,7 @@
 The collation URIs of the Unicode Collation Algorithm (Functions and Operators 3.1, 5.3.3): `http://www.w3.org/2013/collation/UCA`
 followed by `?` and the parameters `name=value`, separated by semicolons. This folder holds the embedded table, its
 loader, the canonical decomposition table, and the comparison at primary, secondary, tertiary, quaternary, and identical strength, with
-`caseLevel`, `caseFirst`, `alternate`, `maxVariable`, `numeric`, and `backwards`, and the substring matching.
+`caseLevel`, `caseFirst`, `alternate`, `maxVariable`, `numeric`, and `backwards`, the contractions, and the substring matching.
 
 ## The embedded table
 
@@ -28,9 +28,9 @@ all three target frameworks). A reader inflates the sections it needs and skips 
 | --- | --- | --- |
 | Whole resource | 69,810 | 100,000 |
 | Primary section, packed | 62,002 | 70,000 |
-| Secondary + tertiary + contractions, packed | 7,678 | none (the contraction part is not read yet) |
+| Secondary + tertiary + contractions, packed | 7,678 | none |
 
-Both budgets are asserted by `DucetTableTests`; a table that outgrows them is a design decision, not a silent change. The data changes
+The elements of the 974 contractions are read with the others and follow those of the single code points in the same arrays. Both budgets are asserted by `DucetTableTests`; a table that outgrows them is a design decision, not a silent change. The data changes
 about once a year and grows slowly; a CLDR tailoring (a language) adds a section of its own, never entries to these.
 
 ### The canonical decomposition table
@@ -49,7 +49,7 @@ string with a code point from U+00C0 on. Regenerate with
 
 Nothing reads the resource at startup or when a codepoint or HTML collation is used. `DucetTable.Shared` is a `Lazy<DucetTable>`; the
 first resolution of a supported Unicode collation URI inflates the primary, secondary, and tertiary sections (about 200 KB raw for the primary section) and builds a direct index of the
-Basic Multilingual Plane (256 KB); the supplementary code points use a binary search. An unsupported URI is refused before the table is
+Basic Multilingual Plane (256 KB), plus an index of the contractions by their first code point; the supplementary code points use a binary search. An unsupported URI is refused before the table is
 touched. The comparison is allocation-free (`UcaLevelReader` is a `ref struct`, one pass per level).
 
 ### Regenerating
@@ -84,6 +84,20 @@ A string is read once per level (UTS #10, 8.1): the nonzero primary weights of i
 tertiary ones. Two strings compare by the first level on which the sequences differ, a shorter sequence that is a prefix of the other
 first. A code point without an entry has the implicit primary weights, the secondary weight 0x20, and the tertiary weight 0x02.
 `GetHashCode` hashes the levels up to the strength, so equal strings hash equal.
+
+## Contractions
+
+A sequence of code points that has an entry of its own in the table (974 of them: `и` + `̆` is `й`, the Thai and Lao prevowels with their
+consonants, Indic vowel signs, Tibetan, Kannada, Sinhala, Gurung Khema) gets the elements of that entry, not those of its parts (UTS #10,
+S2.1). `UcaLevelReader` takes the longest contraction whose code points are next to each other. Then, as long as a longer contraction starting
+with those code points exists, it looks at the marks that follow (discontiguous contractions): a mark joins when it is not blocked from the
+contraction, which is when no starter and no mark of the same or a higher combining class (`CanonicalDecomposition.CombiningClass`) lies
+between them, and when the extended sequence has an entry. A mark that joined is not read again; the marks skipped before it are. This needs
+no `normalization=yes`, but marks out of canonical order are only found in order with it, since the marks are read as they stand.
+
+The scan for a discontiguous mark is bounded: a mark more than 64 UTF-16 units after the first code point never joins a contraction, so a long
+run of marks costs a constant amount per starter. Substring matching treats a contraction of several starters as one unit, so `contains`,
+`starts-with`, `ends-with`, `substring-before`, and `substring-after` never split a Thai prevowel from its consonant.
 
 ## Substring matching
 
@@ -122,18 +136,26 @@ the special groups share ranges with other characters) makes the URI FOCH0002, n
 ## Remaining slices
 
 1. Done: secondary, tertiary, and quaternary strength, `caseFirst`, `caseLevel`.
-2. Partly done: `strength=identical`, the embedded canonical decomposition table, and `normalization=yes`. Open: contractions and
-   discontiguous contractions (the section is already in the table).
+2. Done: `strength=identical`, the embedded canonical decomposition table, `normalization=yes`, and the contractions, also the discontiguous ones.
 3. Done: Han implicit weights (core Han `FB40`, the other unified ideographs `FB80`, everything else `FBC0`; the ranges are the Unified_Ideograph
    ranges of UCD 18.0.0, pinned by `ucd.json`, and are a constant of `DucetTable` to update with the Unicode version).
 4. Done: `alternate=shifted` and `blanked`, `maxVariable`, `numeric`, `backwards`. The Nd ranges are a constant of `UcaLevelReader` to update
    with the Unicode version.
 5. Done: substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units.
 6. Partly done: `reorder` for seven scripts (see above). Open: `lang` through embedded CLDR tailoring, `reorder` for the other scripts, Han, and the
-   special groups; both need the script boundaries and tailoring rules of CLDR.
+   special groups; both need the script boundaries and tailoring rules of CLDR. The maintainer deferred `lang` and the remaining `reorder`
+   codes (#2584): they stay unsupported (FOCH0002) and no CLDR data or package is added.
 7. Done: `fn:collation-key` (#80, #2143) over the level keys: the weights of every compared level (the secondary ones reversed with
    `backwards=yes`), four octets each, a zero weight after each level, and at identical strength the code points of the canonical
    decomposition; the keys compare octet by octet as `Compare` does, and equal strings give equal keys.
+
+## Conformance data
+
+`UcaConformanceTests` runs `CollationTest_NON_IGNORABLE.txt` (tertiary strength) and `CollationTest_SHIFTED.txt` (quaternary strength,
+`alternate=shifted`, `maxVariable=symbol`, the variable range of the DUCET) of UCA 18.0.0 with `normalization=yes`: each line must sort at or after the
+line before it. The archive is pinned by `tests/conformance/suites/uca.json` and fetched by checksum; the files leave the order of lines with equal
+keys open, so the identical level is not compared. The implicit weights of ranges that share a base (Tangut and its supplement, the Tangut
+components) continue one another, as the standard says.
 
 ## License of the data
 

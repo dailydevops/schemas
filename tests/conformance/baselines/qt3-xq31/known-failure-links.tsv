@@ -1,178 +1,178 @@
-app-spec-examples/fo-test-fn-compare-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-contains-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-contains-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-contains-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-contains-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-compare-003	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-contains-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-contains-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-contains-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-contains-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-element-with-id-001	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-element-with-id-002	#3521	import schema and validate are not implemented.
-app-spec-examples/fo-test-fn-ends-with-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-ends-with-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-ends-with-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-ends-with-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-ends-with-008	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-ends-with-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-ends-with-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-id-001	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-id-002	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-idref-001	#3521	import schema and validate are not implemented.
 app-spec-examples/fo-test-fn-idref-002	#3521	import schema and validate are not implemented.
-app-spec-examples/fo-test-fn-starts-with-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-starts-with-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-starts-with-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-starts-with-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-starts-with-008	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-substring-after-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-substring-after-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-substring-after-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-substring-after-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-substring-before-004	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-substring-before-005	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-substring-before-006	#2584	A Unicode Collation Algorithm collation option is not implemented.
-app-spec-examples/fo-test-fn-substring-before-007	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-collation-key/collation-key-008	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-collation-key/collation-key-009l	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-collation-key/collation-key-009u	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-collation-key/collation-key-012	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-collation-key/collation-key-013	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-017	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-018	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-019	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-020	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-021	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-022	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-023	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-024	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-025	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-026	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-027	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-028	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-029	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-030	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-031	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-032	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-033	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-034	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-035	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-036	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-037	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-038	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-039	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-040	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-041	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-042	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-043	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-044	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-compare/compare-045	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-17	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-17-dyn	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-18	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-18-dyn	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-19	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-20	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-21	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-22	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-23	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-24	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-25	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-26	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-27	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-28	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-29	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-30	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-34	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-35	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-36	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-37	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-contains/fn-contains-38	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-17	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-18	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-19	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-20	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-21	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-22	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-23	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-24	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-25	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-26	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-27	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-28	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-29	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-30	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-ends-with/fn-ends-with-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
+app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-starts-with-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-starts-with-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-starts-with-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-starts-with-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-after-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-after-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-after-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-after-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-before-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-before-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-before-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation-key/collation-key-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation-key/collation-key-009l	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation-key/collation-key-009u	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation-key/collation-key-012	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-collation-key/collation-key-013	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-017	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-018	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-019	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-020	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-021	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-022	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-024	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-025	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-026	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-027	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-028	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-029	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-030	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-031	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-032	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-033	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-034	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-035	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-036	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-037	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-038	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-039	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-040	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-041	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-042	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-043	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-044	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-compare/compare-045	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-17-dyn	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-18	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-18-dyn	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-19	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-20	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-21	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-22	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-23	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-24	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-25	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-26	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-27	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-28	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-29	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-30	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-34	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-35	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-36	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-37	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-contains/fn-contains-38	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-18	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-19	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-20	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-21	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-22	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-23	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-24	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-25	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-26	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-27	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-28	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-29	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-30	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-ends-with/fn-ends-with-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-format-number/numberformat121	#3536	The case exceeds an engine limit by design of the case.
 fn-format-number/numberformat122	#3536	The case exceeds an engine limit by design of the case.
 fn-random-number-generator/fn-random-number-generator-21	#3536	The case exceeds an engine limit by design of the case.
 fn-random-number-generator/fn-random-number-generator-22	#3536	The case exceeds an engine limit by design of the case.
-fn-starts-with/fn-starts-with-17	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-18	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-19	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-20	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-21	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-22	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-23	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-24	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-25	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-26	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-27	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-28	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-29	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-30	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-starts-with/fn-starts-with-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-27	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-28	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-29	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-30	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-34	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-35	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-36	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-37	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-38	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-39	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-40	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-41	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-42	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-after/fn-substring-after-43	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-27	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-28	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-29	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-30	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-31	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-32	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-33	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-34	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-35	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-36	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-37	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-38	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-39	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-40	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-41	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-42	#2584	A Unicode Collation Algorithm collation option is not implemented.
-fn-substring-before/fn-substring-before-43	#2584	A Unicode Collation Algorithm collation option is not implemented.
+fn-starts-with/fn-starts-with-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-18	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-19	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-20	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-21	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-22	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-23	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-24	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-25	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-26	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-27	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-28	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-29	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-30	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-starts-with/fn-starts-with-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-27	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-28	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-29	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-30	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-34	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-35	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-36	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-37	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-38	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-39	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-40	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-41	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-42	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-after/fn-substring-after-43	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-27	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-28	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-29	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-30	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-34	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-35	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-36	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-37	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-38	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-39	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-40	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-41	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-42	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+fn-substring-before/fn-substring-before-43	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-JsonTestSuite/i_structure_500_nested_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_100000_opening_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_open_array_object	#3536	The case exceeds an engine limit by design of the case.
-misc-UCACollation/UCA-collation-012	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-013	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-014	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-015	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-016	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-017	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-019	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-020	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-021	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-022	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-022a	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-collation-023	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-reorder-codes-002	#2584	A Unicode Collation Algorithm collation option is not implemented.
-misc-UCACollation/UCA-reorder-codes-003	#2584	A Unicode Collation Algorithm collation option is not implemented.
+misc-UCACollation/UCA-collation-012	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-013	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-014	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-015	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-016	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-017	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-019	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-020	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-021	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-022	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-022a	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-collation-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
+misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 prod-ContextItemDecl/contextDecl-056	#3521	import schema and validate are not implemented.
 prod-ContextItemDecl/contextDecl-057	#3521	import schema and validate are not implemented.
