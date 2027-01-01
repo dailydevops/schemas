@@ -419,7 +419,6 @@ op-to/RangeExpr-410g	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410i	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410j	#3536	The case exceeds an engine limit that is intentional.
 op-to/RangeExpr-410k	#3536	The case exceeds an engine limit that is intentional.
-prod-AxisStep.J/JAxes-902	#3551	Complete the JNode cases that remain after the data model.
 prod-AxisStep.static-typing/ST-Axes001	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 prod-AxisStep.static-typing/ST-Axes011	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 prod-AxisStep.static-typing/ST-Axes012	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
