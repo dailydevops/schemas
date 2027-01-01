@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Types.StaticTypes;
@@ -29,6 +30,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed partial class StaticTypeInferrer
 {
+    private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
+
     /// <inheritdoc />
     public override StaticType? VisitFunctionCall(FunctionCall node)
     {
@@ -39,7 +42,35 @@ internal sealed partial class StaticTypeInferrer
         }
 
         var (locations, types) = InferArguments(node.Arguments, null);
+        if (node.Arguments.Count == 0)
+        {
+            CheckImplicitContextArgument(node);
+        }
+
         return InferCall(node.Name, locations, types, node.Arguments, null);
+    }
+
+    // XPath 4.0: a function that takes the context item when its first argument is omitted has that item checked against the first parameter,
+    // and the branches of a conditional operand of the simple map that set the focus are checked one by one, as for an explicit argument.
+    private void CheckImplicitContextArgument(FunctionCall node)
+    {
+        if (
+            _environment.Context.Version != XPathVersion.V40
+            || _environment.ResolveFunction(node.Name, 1) is not { } function
+            || function.Name.NamespaceName != FunctionNamespace
+            || !FunctionParameterNames.TryGet(function.Name.LocalName, out var names)
+            || names.Length == 0
+            || names[0].Default != "."
+        )
+        {
+            return;
+        }
+
+        var expected = NamedFunction.SignatureOf(function, 1).Parameter(0).ToStaticType();
+        if (!CanConvert(_context, expected) || !BranchesConvert(_contextSource, expected))
+        {
+            throw TypeError(node.Location);
+        }
     }
 
     /// <inheritdoc />

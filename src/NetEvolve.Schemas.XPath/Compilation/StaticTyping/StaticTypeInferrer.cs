@@ -39,6 +39,9 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     private readonly Dictionary<SyntaxNode, StaticType> _types = [];
     private StaticType _context = ContextItem;
 
+    // The operand that the focus of a simple map comes from, while the right operand is inferred; null in every other focus.
+    private Expression? _contextSource;
+
     // The step of a path that is inferred next and what the path tells of its source: the name that the preceding name test selected, and
     // whether the source is the root that a leading slash selects. Only that step reads it.
     private AxisStep? _pathStep;
@@ -345,6 +348,20 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     /// <inheritdoc />
     public override StaticType? VisitPathExpression(PathExpression node)
     {
+        var source = _contextSource;
+        _contextSource = null;
+        try
+        {
+            return InferPath(node);
+        }
+        finally
+        {
+            _contextSource = source;
+        }
+    }
+
+    private StaticType? InferPath(PathExpression node)
+    {
         var outer = _context;
         StaticType? current = null;
         if (node.Root != PathRoot.Relative)
@@ -511,10 +528,11 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     public override StaticType? VisitSimpleMapExpression(SimpleMapExpression node)
     {
         var left = Infer(node.Left);
-        var outer = _context;
+        var (outer, outerSource) = (_context, _contextSource);
         _context = node.FixedFocus ? left : Focus(left);
+        _contextSource = node.FixedFocus ? null : node.Left;
         var right = Infer(node.Right);
-        _context = outer;
+        (_context, _contextSource) = (outer, outerSource);
         return node.FixedFocus
             ? right
             : NonEmpty(node, right.Quantify(StaticOccurrences.Product(left.Quantifier, right.Quantifier)));
@@ -593,7 +611,7 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     public override StaticType? VisitInlineFunctionExpression(InlineFunctionExpression node)
     {
         var bound = _environment.BoundCount;
-        var outer = _context;
+        var (outer, outerSource) = (_context, _contextSource);
         var parameters = new StaticType[node.Parameters.Count];
         for (var i = 0; i < parameters.Length; i++)
         {
@@ -603,9 +621,9 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         }
 
         // The focus of the caller is not available in the body.
-        _context = ContextItem;
+        (_context, _contextSource) = (ContextItem, null);
         var body = Infer(node.Body);
-        _context = outer;
+        (_context, _contextSource) = (outer, outerSource);
         _environment.Release(bound);
         var result = node.ReturnType is null ? body : _environment.Convert(node.ReturnType);
         return StaticType.Of(StaticItemType.Function(parameters, result), StaticOccurrence.ExactlyOne);
@@ -725,15 +743,15 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
             return input;
         }
 
-        var outer = _context;
-        _context = input.Prime();
+        var (outer, outerSource) = (_context, _contextSource);
+        (_context, _contextSource) = (input.Prime(), null);
         var positional = false;
         foreach (var predicate in predicates)
         {
             positional |= IsPosition(Infer(predicate));
         }
 
-        _context = outer;
+        (_context, _contextSource) = (outer, outerSource);
         if (positional)
         {
             return input.Quantify(StaticOccurrence.ZeroOrOne);

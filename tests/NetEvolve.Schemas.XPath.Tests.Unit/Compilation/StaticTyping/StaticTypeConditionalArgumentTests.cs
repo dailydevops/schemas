@@ -97,6 +97,32 @@ public class StaticTypeConditionalArgumentTests
     }
 
     [Test]
+    [Arguments("(if (" + Condition + ") then . else 1) ! fn:has-children()")]
+    [Arguments("(if (" + Condition + ") then . else 1) ! fn:name()")]
+    [Arguments("(if (" + Condition + ") then . else 1) ! fn:base-uri()")]
+    [Arguments("1 ! fn:has-children()")]
+    [Arguments("(if (" + Condition + ") then . else (if (" + Condition + ") then . else 1)) ! fn:has-children()")]
+    public async Task Infer_AnImplicitContextArgumentThatCannotConvert_IsATypeError(string expression) =>
+        await Assert.That(Code(expression)).IsEqualTo("XPTY0004");
+
+    [Test]
+    [Arguments("(if (" + Condition + ") then . else ()) ! fn:has-children()")]
+    [Arguments("(if (" + Condition + ") then . else .) ! fn:has-children()")]
+    [Arguments("fn:has-children()")]
+    [Arguments("(1 ! (if (" + Condition + ") then . else 1)) ! fn:string()")]
+    [Arguments("(if (" + Condition + ") then . else 1) ! (fn:has-children(.), 2)")]
+    [Arguments("(if (" + Condition + ") then . else 1) ! (//a ! fn:has-children())")]
+    [Arguments("(if (" + Condition + ") then . else 1) ! fn:string()")]
+    public async Task Infer_AnImplicitContextArgumentThatConverts_IsNotAnError(string expression) =>
+        await Assert.That(Code(expression)).IsEqualTo("none");
+
+    [Test]
+    public async Task Infer_AnImplicitContextArgumentThatCannotConvert_UnderXPath31_IsUnchanged() =>
+        await Assert
+            .That(Code("(if (" + Condition + ") then . else 1) ! fn:name()", Build(XPathVersion.V31, true)))
+            .IsEqualTo("none");
+
+    [Test]
     [Arguments("/attribute::*")]
     [Arguments("/@*")]
     [Arguments("/parent::*")]
