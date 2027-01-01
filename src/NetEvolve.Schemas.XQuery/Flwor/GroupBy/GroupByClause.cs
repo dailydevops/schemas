@@ -149,7 +149,14 @@ internal sealed class GroupByClause : FlworCoreClause
         }
 
         // The grouping variables are those of the tuple, so the stages after this one see them without a new declaration.
-        return new GroupByStage([.. rebound], grouping, specs, lowerRest(), Location);
+        return new GroupByStage(
+            [.. rebound],
+            grouping,
+            specs,
+            lowerRest(),
+            Location,
+            context.StaticContext.Version >= XPathVersion.V40
+        );
     }
 
     private static XPathException NotInScope(GroupingSpec spec) =>
