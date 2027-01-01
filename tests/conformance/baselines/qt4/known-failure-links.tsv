@@ -336,7 +336,6 @@ fn-transform/fn-transform-902	#3511	Documented deviation: the case expects FOXT0
 fn-transform/fn-transform-err-14	#3511	Documented deviation: the case expects FOXT0002 because fn-transform-XSLT30 is marked unsupported; the library supports XSLT 3.0 in fn:transform.
 fn-unparsed-text-available/fn-unparsed-text-available-011	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-unparsed-text-lines/fn-unparsed-text-lines-011	#3671	Infer static type errors for conditional arguments and axis steps.
-fn-unparsed-text-lines/fn-unparsed-text-lines-40-014	#3678	Reject the normalize-newlines option of fn:unparsed-text-lines with XPTY0004.
 fn-unparsed-text/fn-unparsed-text-011	#3671	Infer static type errors for conditional arguments and axis steps.
 fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
