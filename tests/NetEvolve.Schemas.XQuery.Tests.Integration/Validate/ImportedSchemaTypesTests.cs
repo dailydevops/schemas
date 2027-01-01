@@ -5,7 +5,9 @@ using System.Globalization;
 using System.Text;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.Xsd;
@@ -68,6 +70,17 @@ public class ImportedSchemaTypesTests
         declare function m:f() as xs:boolean { true() };
         """;
 
+    // A validator that cannot assemble a schema.
+    private sealed class PlainValidator : IXPathDocumentValidator
+    {
+        public XPathValidatedDocument? Validate(
+            XmlDocumentTree document,
+            XPathDocumentLoadOptions options,
+            IResourceResolver? hintResolver,
+            CancellationToken cancellationToken
+        ) => null;
+    }
+
     private sealed class Counter : IResourceResolver
     {
         public int Requests { get; private set; }
@@ -100,6 +113,8 @@ public class ImportedSchemaTypesTests
             ["urn:j"] = SecondSchema,
             ["urn:k"] = IncludingSchema,
             ["urn:w"] = WrongNamespaceSchema,
+            ["urn:bad"] =
+                "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:bad\"><xs:element/></xs:schema>",
             ["urn:broken"] = "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element/></xs:schema>",
         };
 
@@ -157,7 +172,9 @@ public class ImportedSchemaTypesTests
         Schemas? schemas = null,
         Counter? counter = null,
         HostResolver? resolver = null,
-        bool modules = false
+        bool modules = false,
+        IXPathDocumentValidator? typeValidator = null,
+        bool otherRuntimeValidator = false
     )
     {
         var host = HostValidator(counter);
@@ -171,7 +188,7 @@ public class ImportedSchemaTypesTests
             .WithSchemaResolver(schemas ?? new Schemas());
         if (typeOptIn)
         {
-            _ = builder.WithSchemaTypeValidator(validator);
+            _ = builder.WithSchemaTypeValidator(typeValidator ?? validator);
         }
 
         if (modules)
@@ -188,7 +205,7 @@ public class ImportedSchemaTypesTests
         using var context = new XQueryEvaluationContext
         {
             ResourceResolver = resolver,
-            SchemaValidator = host.ToXPathDocumentValidator(),
+            SchemaValidator = (otherRuntimeValidator ? HostValidator() : host).ToXPathDocumentValidator(),
         };
         try
         {
@@ -508,4 +525,41 @@ public class ImportedSchemaTypesTests
         await Assert
             .That(Run(ImportI + "import module namespace m = 'urn:lib2'; m:f()", modules: true))
             .IsEqualTo("XQST0009");
+
+    [Test]
+    public async Task AnImportedDocumentThatCannotBeCompiledOnItsOwn_IsXQST0059WhenTheQueryIsCompiled() =>
+        await Assert.That(Run("import schema namespace b = 'urn:bad'; true()")).IsEqualTo("XQST0059");
+
+    [Test]
+    public async Task ValidateType_WithTheCompiledSchema_FindsTheTypeAndReportsAnUnknownOneAsXQST0104()
+    {
+        await Assert
+            .That(Run(ImportI + "data(validate type i:small { <v>5</v> }) instance of i:small"))
+            .IsEqualTo("true");
+        await Assert.That(Run(ImportI + "validate type i:nope { <v>5</v> }")).IsEqualTo("XQST0104");
+        await Assert.That(Run(ImportI + "validate type i:small { <v>50</v> }")).IsEqualTo("XQDY0027");
+    }
+
+    [Test]
+    public async Task AValidatorThatCannotAssembleASchema_KeepsTheImportedTypesOutOfScope() =>
+        await Assert
+            .That(Run(ImportI + "5 instance of i:small", typeValidator: new PlainValidator()))
+            .IsEqualTo("XPST0051");
+
+    [Test]
+    public async Task AnotherValidatorAtEvaluation_MakesValidateAssembleItsOwnSchema()
+    {
+        // The nodes do not carry the types of the compiled schema then, but the validation itself works as without the second opt-in.
+        await Assert
+            .That(
+                Run(
+                    ImportI + "validate strict { " + Small + " } instance of element(i:iroot)",
+                    otherRuntimeValidator: true
+                )
+            )
+            .IsEqualTo("true");
+        await Assert
+            .That(Run(ImportI + "validate type i:nope { <v>5</v> }", otherRuntimeValidator: true))
+            .IsEqualTo("XQST0104");
+    }
 }
