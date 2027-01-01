@@ -311,7 +311,6 @@ misc-UCACollation/UCA-collation-022a	#2584	Collation URIs with the lang paramete
 misc-UCACollation/UCA-collation-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-CompElemConstructor/Constr-compelem-compname-30	#3705	The case expects XPST0003 for a computed element constructor named with the reserved name trace; the constructor is accepted.
 prod-FunctionCall/FunctionCall-421	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-432	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
