@@ -70,6 +70,38 @@ public class ContextValueDeclarationTests
         await Assert.That(Run40(query, Number(5))).IsEqualTo((expected, string.Empty));
 
     [Test]
+    [Arguments("declare context value := (map { 'x': 1 }, map { 'x': 2 }); ?x", "1 2")]
+    [Arguments("declare context value := ([10, 20], [30]); ?1", "10 30")]
+    [Arguments("declare context value := ([10, 20], [30]); ?*", "10 20 30")]
+    [Arguments("declare context value := (map { 'x': 1 }, map { 'x': 2 }); count(?x)", "2")]
+    [Arguments(
+        "declare context value := (map { 'x': 1, 1: 'p', 2: 'q' }, map { 'x': 2, 1: 'P', 2: 'Q' }); ?(?x)",
+        "p q P Q"
+    )]
+    [Arguments("declare context value := (); ?x", "")]
+    [Arguments("declare context value := map { 'x': 7 }; ?x", "7")]
+    public async Task UnaryLookup_ReadsEveryItemOfAContextValueThatIsASequence_InVersion40(
+        string query,
+        string expected
+    ) => await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("declare context value := (map { 'x': 1 }, 5); ?x")]
+    [Arguments("declare context value := (1, 2); ?x")]
+    public async Task UnaryLookup_RaisesXpty0004_WhenAnItemOfTheContextValueIsNoMapOrArray(string query) =>
+        await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XPTY0004"));
+
+    [Test]
+    public async Task UnaryLookup_WithoutAContextValue_RaisesXpdy0002() =>
+        await Assert.That(Run40("?x")).IsEqualTo((string.Empty, "XPDY0002"));
+
+    [Test]
+    public async Task UnaryLookup_OnASingleContextItem_IsUnchangedInVersion31() =>
+        await Assert
+            .That(RunAt(XQueryVersion.V31, "declare context item := map { 'x': 3 }; ?x"))
+            .IsEqualTo(("3", string.Empty));
+
+    [Test]
     public async Task Default_IsUsedWithoutAHostValue() =>
         await Assert.That(Run40("declare context value external := (1, 2); .")).IsEqualTo(("1 2", string.Empty));
 

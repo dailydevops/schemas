@@ -313,5 +313,4 @@ misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with the lang param
 prod-FunctionDecl/function-decl-40-028	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
 prod-FunctionDecl/function-decl-40-037	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-GroupByClause/group-025	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-prod-Lookup/Lookup-413	#3723	A unary lookup with a context value that is a sequence of several items raises XPTY0004.
 prod-OrderByClause/orderBy69	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
