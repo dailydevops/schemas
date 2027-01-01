@@ -1,1 +1,0 @@
-prod-SequenceType/built-in-record-type-004

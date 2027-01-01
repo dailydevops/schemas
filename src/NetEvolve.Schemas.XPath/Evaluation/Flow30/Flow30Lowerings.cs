@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -105,7 +106,7 @@ internal static class Flow30Lowerings
             lowered[i] = context.Lower(operands[lowered.Length - 1 - i]);
         }
 
-        return new StringConcatNode(lowered, node.Location);
+        return new StringConcatNode(lowered, node.Location, context.StaticContext.Version >= XPathVersion.V40);
     }
 
     private static List<VariableBinding> Tail(IReadOnlyList<VariableBinding> bindings)

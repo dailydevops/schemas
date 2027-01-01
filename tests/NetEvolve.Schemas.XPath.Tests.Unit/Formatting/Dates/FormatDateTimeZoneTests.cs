@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Formatting.Dates;
 
 using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Formatting.Dates;
 
 /// <summary>
@@ -55,15 +56,115 @@ public class FormatDateTimeZoneTests
             .IsEqualTo("12:00 ");
 
     [Test]
-    public async Task Place_DateAndTime_KeepTheValue()
-    {
+    public async Task Place_Date_KeepsTheValue() =>
         await Assert
             .That(FormatDateTimeHarness.Format("format-date", "2015-08-15Z", "[D] [Z]", "en", null, "Europe/Paris"))
             .IsEqualTo("15 +00:00");
+
+    [Test]
+    [Arguments("12:00:00-10:00", Name, "America/New_York", "17:00 EST")]
+    [Arguments("12:00:00-05:00", Name, "America/New_York", "12:00 EST")]
+    [Arguments("12:00:00Z", Name, "America/New_York", "07:00 EST")]
+    [Arguments("12:00:00+05:30", Name, "America/New_York", "01:30 EST")]
+    [Arguments("12:00:00+13:00", Name, "America/New_York", "18:00 EST")]
+    [Arguments("12:00:00Z", Offset, "Europe/Paris", "13:00 +01:00")]
+    [Arguments("12:00:00Z", Name, "Europe/Paris", "13:00 CET")]
+    public async Task Place_AdjustsTheTimeToTheStandardOffsetOfTheZone(
+        string value,
+        string picture,
+        string place,
+        string expected
+    ) =>
         await Assert
-            .That(FormatDateTimeHarness.Format("format-time", "12:00:00Z", Offset, "en", null, "Europe/Paris"))
-            .IsEqualTo("12:00 +00:00");
+            .That(FormatDateTimeHarness.Format("format-time", value, picture, "en", null, place))
+            .IsEqualTo(expected);
+
+    [Test]
+    public async Task Place_WithATime_WithoutTimezone_KeepsTheValue() =>
+        await Assert
+            .That(FormatDateTimeHarness.Format("format-time", "12:00:00", Offset, "en", null, "Europe/Paris"))
+            .IsEqualTo("12:00 ");
+
+    [Test]
+    [Arguments("2018-01-01T12:00:00-10:00", "12:00 HST")]
+    [Arguments("2018-01-01T12:00:00-05:00", "12:00 EST")]
+    [Arguments("2018-01-01T12:00:00Z", "12:00 GMT")]
+    [Arguments("2018-01-01T12:00:00+05:30", "12:00 IST")]
+    [Arguments("2018-01-01T12:00:00+13:00", "12:00 +13:00")]
+    [Arguments("2018-07-01T12:00:00-10:00", "12:00 HST")]
+    [Arguments("2018-07-01T12:00:00-05:00", "12:00 CDT")]
+    [Arguments("2018-07-01T12:00:00-04:00", "12:00 EDT")]
+    [Arguments("2018-07-01T12:00:00-07:00", "12:00 PDT")]
+    [Arguments("2018-01-01T12:00:00-07:00", "12:00 MST")]
+    [Arguments("2018-01-01T12:00:00-09:00", "12:00 AKST")]
+    [Arguments("2018-07-01T12:00:00Z", "12:00 GMT")]
+    [Arguments("2018-07-01T12:00:00+05:30", "12:00 IST")]
+    [Arguments("2018-07-01T12:00:00+13:00", "12:00 +13:00")]
+    public async Task CountryPlace_NamesTheOffsetOfTheValue_InXPath31(string value, string expected)
+    {
+        await Assert
+            .That(FormatDateTimeHarness.Format("format-dateTime", value, Name, "en", null, "us"))
+            .IsEqualTo(expected);
+        await Assert
+            .That(FormatDateTimeHarness.Format("format-dateTime", value, Name, "en", null, "US"))
+            .IsEqualTo(expected);
     }
+
+    [Test]
+    [Arguments("2018-01-01T12:00:00-05:00", "12:00 EST")]
+    [Arguments("2018-07-01T12:00:00-05:00", "12:00 CDT")]
+    [Arguments("2018-01-01T12:00:00+05:30", "12:00 IST")]
+    [Arguments("2018-01-01T12:00:00+13:00", "12:00 +13:00")]
+    public async Task CountryPlace_NamesTheOffsetOfTheValue_InXPath40(string value, string expected) =>
+        await Assert
+            .That(FormatDateTimeHarness.Format("format-dateTime", value, Name, "us", XPathVersion.V40))
+            .IsEqualTo(expected);
+
+    [Test]
+    [Arguments("12:00:00-10:00", "12:00 HST")]
+    [Arguments("12:00:00-05:00", "12:00 EST")]
+    [Arguments("12:00:00Z", "12:00 GMT")]
+    [Arguments("12:00:00+05:30", "12:00 IST")]
+    [Arguments("12:00:00+13:00", "12:00 +13:00")]
+    public async Task CountryPlace_NamesTheOffsetOfATime_WithoutMovingIt(string value, string expected) =>
+        await Assert
+            .That(FormatDateTimeHarness.Format("format-time", value, Name, "en", null, "us"))
+            .IsEqualTo(expected);
+
+    [Test]
+    public async Task CountryPlace_KeepsTheValue_AndTheOffsetFormsOfTheOtherPresentations()
+    {
+        await Assert
+            .That(
+                FormatDateTimeHarness.Format(
+                    "format-dateTime",
+                    "2018-01-01T12:00:00-10:00",
+                    "[H01]:[m01] [Z] [z]",
+                    "en",
+                    null,
+                    "us"
+                )
+            )
+            .IsEqualTo("12:00 -10:00 GMT-10:00");
+        await Assert
+            .That(FormatDateTimeHarness.Format("format-date", "2018-01-01-05:00", "[D] [ZN]", "en", null, "us"))
+            .IsEqualTo("1 GMT-05:00");
+    }
+
+    [Test]
+    [Arguments("zz")]
+    [Arguments("usa")]
+    [Arguments("u")]
+    public async Task CountryPlace_Unknown_KeepsTheBehaviorWithoutAPlace(string place) =>
+        await Assert
+            .That(FormatDateTimeHarness.Format("format-dateTime", "2018-01-01T12:00:00+13:00", Name, "en", null, place))
+            .IsEqualTo("12:00 GMT+13:00");
+
+    [Test]
+    public async Task WithoutAPlace_AnUnknownNameStaysTheOffsetWithGmt() =>
+        await Assert
+            .That(FormatDateTimeHarness.Format("format-dateTime", "2018-01-01T12:00:00+13:00", Name))
+            .IsEqualTo("12:00 GMT+13:00");
 
     [Test]
     public async Task Place_BeyondTheRangeOfTheZoneData_KeepsTheValue() =>
