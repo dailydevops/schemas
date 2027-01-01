@@ -68,8 +68,11 @@ internal static class Registration
         builder.Declare("uri-collection", "xs:anyURI*");
         builder.DeclareParameter("uri-collection", 1, "map(*)?", XPathVersionMask.V40);
         builder.Declare("unparsed-text", "xs:string?");
+        builder.DeclareParameter("unparsed-text", 1, "(xs:string | map(*))?", XPathVersionMask.V40);
         builder.Declare("unparsed-text-available", "xs:boolean");
+        builder.DeclareParameter("unparsed-text-available", 1, "(xs:string | map(*))?", XPathVersionMask.V40);
         builder.Declare("unparsed-text-lines", "xs:string*");
+        builder.DeclareParameter("unparsed-text-lines", 1, "(xs:string | map(*))?", XPathVersionMask.V40);
         builder.Declare("unparsed-binary", "xs:base64Binary?");
         builder.Declare("id", "element()*");
         builder.Declare("idref", "node()*");
