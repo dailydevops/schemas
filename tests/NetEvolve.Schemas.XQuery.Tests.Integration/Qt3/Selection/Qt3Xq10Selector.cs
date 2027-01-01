@@ -163,11 +163,11 @@ internal static partial class Qt3Xq10Selector
     {
         foreach (var dependency in dependencies)
         {
-            // Under XQuery 3.0 and 3.1 the runner binds fn:transform (XSLT 3.0) and fn:load-xquery-module, so only a case that expects a processor
+            // Under XQuery 3.0, 3.1 and 4.0 the runner binds fn:transform (XSLT 3.0) and fn:load-xquery-module, so only a case that expects a processor
             // without that service is not applicable (#3453).
             if (
                 !dependency.Satisfied
-                && level is XQueryVersion.V30 or XQueryVersion.V31
+                && level is XQueryVersion.V30 or XQueryVersion.V31 or XQueryVersion.V40
                 && dependency
                     is {
                         Type: "feature",

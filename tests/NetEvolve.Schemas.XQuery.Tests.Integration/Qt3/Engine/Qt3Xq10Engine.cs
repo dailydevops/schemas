@@ -146,8 +146,10 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         }
         var query = testCase.QueryFile is null ? testCase.Query : File.ReadAllText(testCase.QueryFile);
         var isAssertion = testCase.ResultVariable is not null;
-        // The XQuery 3.x runs bind the collations and the context item that the environment declares (#3453).
-        var hostServices = _level is XQueryVersion.V30 or XQueryVersion.V31;
+        // The XQuery 3.x and 4.0 runs bind the collations, the context item, the default language and fn:transform that the case declares (#3453).
+        // The 3.x runs alone read an assertion as XPath 3 and serve the parse-xml data files from below the suite root.
+        var hostServices = _level is XQueryVersion.V30 or XQueryVersion.V31 or XQueryVersion.V40;
+        var isLevel3 = _level is XQueryVersion.V30 or XQueryVersion.V31;
         var declared = hostServices
             ? CaseEnvironmentElements.Of(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name)
             : [];
@@ -170,7 +172,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         // Under XQuery 3.0 and 3.1 the expression of an assertion is XPath, the language of the harness: a string literal keeps a reference such as
         // &lt; as text, where a query would expand it. An expression that only the query compiler accepts falls back to it.
         var assertionXPath =
-            isAssertion && hostServices
+            isAssertion && isLevel3
                 ? XPathExpression.TryCompile(
                     query.AsSpan(),
                     statics
@@ -247,7 +249,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
 
         // The cases of fn:parse-xml and fn:parse-xml-fragment under the 3.x levels read data files of the sibling directory of the test set (../docs/...),
         // so they are served from below the suite root, read-only, like the catalog check and the XQuery 4.0 files.
-        var servesSuiteForParse = hostServices && testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
+        var servesSuiteForParse = isLevel3 && testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
 
         // Under XQuery 4.0 the files that the catalog places relative to the test-set file (unparsed-text, json-doc, csv-doc, html-doc, doc, and the
         // modules and data of other directories) are served from below the suite root, read-only; no file outside the suite is reachable, and the 3.x
@@ -282,7 +284,7 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             context.MaxExternalResources = CatalogCheckResourceLimit;
         }
         context.Host.DecimalFormats = new Qt3DecimalFormats(environment, VariableName);
-        // Only the XQuery 3.x runs bind the transform provider; the 4.0 run is unchanged (#3453).
+        // The XQuery 3.x and 4.0 runs bind the transform provider; it reads the stylesheets of the case and nothing else (#3453).
         context.Host.Transform = hostServices ? TransformProvider : null;
 
         // The validator of the environment is the imported schema of fn:xsd-validator (XQuery 4.0). A case that describes a processor without
