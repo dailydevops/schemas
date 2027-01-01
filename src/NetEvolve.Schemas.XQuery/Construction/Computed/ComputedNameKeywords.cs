@@ -5,11 +5,13 @@ using System;
 /// <summary>The reserved words that a name in a computed constructor must write as a QName literal from XQuery 4.0 on, because the bare word is an operator or a clause word of the grammar.</summary>
 internal static class ComputedNameKeywords
 {
-    // The reserved words of XQuery 4.0 (the QT4 cases "Disallow all reserved names"): the words that follow an operand in an operator or a clause. Every
-    // other word, such as `if`, `in`, `at`, or `text`, is an ordinary name after the keyword of a constructor again.
+    // The reserved words of XQuery 4.0, the literal terminals of the unreserved-name constraint of the pinned draft: the words that follow an operand in an
+    // operator or a clause, and `but` and `trace`.
+    // Every other word, such as `if`, `in`, `at`, or `text`, is an ordinary name after the keyword of a constructor again.
     private static readonly string[] Words =
     [
         "and",
+        "but",
         "case",
         "div",
         "else",
@@ -36,6 +38,7 @@ internal static class ComputedNameKeywords
         "return",
         "satisfies",
         "to",
+        "trace",
         "union",
         "where",
         "while",

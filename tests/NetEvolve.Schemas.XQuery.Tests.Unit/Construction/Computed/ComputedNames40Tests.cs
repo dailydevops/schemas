@@ -67,6 +67,40 @@ public class ComputedNames40Tests
         await Assert.That(code is "XPDY0002" or "XPTY0004").IsTrue();
     }
 
+    // The unreserved-name constraint of the pinned draft also lists `but` and `trace`: the bare word is no constructor name, so the keyword is a name
+    // test that a second name follows, which is a syntax error.
+    [Test]
+    [Arguments("element trace {}")]
+    [Arguments("element but {}")]
+    [Arguments("element trace {1}")]
+    [Arguments("attribute trace {1}")]
+    [Arguments("attribute but {1}")]
+    [Arguments("processing-instruction trace {'x'}")]
+    public async Task Constructor_WithTheReservedWordButOrTrace_UnderV40_IsXPST0003(string query) =>
+        await Assert.That(Eval(query, WithPrefixes(), XQueryVersion.V40).Code).IsEqualTo("XPST0003");
+
+    [Test]
+    [Arguments("element #trace {1}", "trace||1")]
+    [Arguments("element #but {1}", "but||1")]
+    [Arguments("element p:trace {1}", "trace|urn:p|1")]
+    [Arguments("element Q{urn:x}trace {1}", "trace|urn:x|1")]
+    [Arguments("attribute #trace {1}", "trace||1")]
+    public async Task Constructor_WithAMarkedOrQualifiedButOrTrace_UnderV40_IsConstructed(
+        string query,
+        string expected
+    ) =>
+        await Assert.That(Eval(Describe(query), WithPrefixes(), XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("element trace {1}", "trace||1", XQueryVersion.V31)]
+    [Arguments("element but {1}", "but||1", XQueryVersion.V31)]
+    [Arguments("attribute trace {1}", "trace||1", XQueryVersion.V30)]
+    public async Task Constructor_WithTheWordButOrTrace_BelowV40_StaysConstructed(
+        string query,
+        string expected,
+        XQueryVersion version
+    ) => await Assert.That(Eval(Describe(query), WithPrefixes(), version)).IsEqualTo((expected, string.Empty));
+
     // The namespace constructor is read by the XPath parser: a marked or a plain prefix is constructed, a reserved word is not.
     [Test]
     [Arguments("string(element e { namespace #div {'urn:x'} })")]
