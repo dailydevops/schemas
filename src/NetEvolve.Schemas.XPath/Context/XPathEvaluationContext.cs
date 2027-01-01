@@ -226,7 +226,8 @@ public sealed class XPathEvaluationContext : IDisposable
     // because the conversions and the aggregates at run time see the dynamic context only.
     internal bool UnboundedTemporal { get; set; }
 
-    // Set by XPathExpression for the run of an XPath 4.0 expression, which follows XSD 1.1: the implicit conversions accept +INF (#3439).
+    // Set by XPathExpression for the run of an XPath 4.0 expression, which follows XSD 1.1: the implicit conversions accept +INF (#3439), and the function conversion rules
+    // take an integral decimal for an xs:integer parameter (#3707).
     internal bool Xsd11Floating { get; set; }
 
     internal XPathFocus Focus { get; private set; }

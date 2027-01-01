@@ -196,7 +196,6 @@ fn-load-xquery-module/fn-load-xquery-module-942	#3575	A module loaded by fn:load
 fn-matches/fn-matches-50a	#3511	Documented deviation: the case carries the dependency xsd-version 1.0 (four sub-tests assume the XSD 1.0 rules on hyphens); the library reports 1.1.
 fn-random-number-generator/fn-random-number-generator-21	#3536	The case exceeds an engine limit by design of the case.
 fn-random-number-generator/fn-random-number-generator-22	#3536	The case exceeds an engine limit by design of the case.
-fn-remove/K-SeqRemoveFunc-25a	#3707	An integral xs:decimal or xs:double argument for an xs:integer parameter is not downcast under XPath 4.0 function conversion.
 fn-starts-with-subsequence/starts-with-subsequence-012	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with-subsequence/starts-with-subsequence-013	#3536	The case exceeds an engine limit that is intentional.
 fn-starts-with/fn-starts-with-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.

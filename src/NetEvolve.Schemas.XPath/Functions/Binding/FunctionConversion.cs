@@ -100,7 +100,8 @@ internal static class FunctionConversion
                     atomic.Count,
                     type,
                     context?.UnboundedTemporal == true,
-                    type.Xsd11Floating || context?.Xsd11Floating == true || YearNumbering.Xsd11
+                    type.Xsd11Floating || context?.Xsd11Floating == true || YearNumbering.Xsd11,
+                    type.Xsd11Floating || context?.Xsd11Floating == true
                 );
         }
 
@@ -281,13 +282,14 @@ internal static class FunctionConversion
         int count,
         XPathParameterType target,
         bool unboundedTemporal,
-        bool xsd11Floating
+        bool xsd11Floating,
+        bool xpath40
     )
     {
         if (count == 1)
         {
             var only = atomic[0];
-            var converted = ConvertItem(only, target, unboundedTemporal, xsd11Floating);
+            var converted = ConvertItem(only, target, unboundedTemporal, xsd11Floating, xpath40);
             return converted.TypeId == only.TypeId ? atomic : XdmSequence.Create(converted);
         }
 
@@ -299,7 +301,7 @@ internal static class FunctionConversion
             for (var i = 0; i < count; i++)
             {
                 var item = atomic[i];
-                var converted = ConvertItem(item, target, unboundedTemporal, xsd11Floating);
+                var converted = ConvertItem(item, target, unboundedTemporal, xsd11Floating, xpath40);
                 if (items is null)
                 {
                     if (converted.TypeId == item.TypeId)
@@ -337,7 +339,8 @@ internal static class FunctionConversion
         in XdmItem item,
         XPathParameterType target,
         bool unboundedTemporal,
-        bool xsd11Floating
+        bool xsd11Floating,
+        bool xpath40
     )
     {
         var itemType = target.ItemType;
@@ -377,10 +380,24 @@ internal static class FunctionConversion
         }
 
         return TryPromote(item, target.AtomicTypeId, out var promoted) ? promoted
+            : xpath40 && TryDowncastToInteger(item, target.AtomicTypeId, out var integer) ? integer
             : target.Relabels && TryRelabel(item, target.AtomicTypeId, out var relabeled) ? relabeled
             : target.Relabels && TryStringToUri(item, target.AtomicTypeId, out var uri) ? uri
             : target.Relabels && TryImplicitCast(item, target.AtomicTypeId, out var cast) ? cast
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
+
+    // XPath 4.0, Coercion Rules: an xs:decimal item whose value is integral is cast to xs:integer when that type is required. A value with a fraction stays a type
+    // error, so the cast never truncates. An xs:double or xs:float is not downcast: the pinned suite keeps XPTY0004 for it (fn-remove/K-SeqRemoveFunc-26).
+    private static bool TryDowncastToInteger(in XdmItem item, XdmTypeId target, out XdmItem converted)
+    {
+        converted = default;
+
+        // A decimal is normalized: it has no fraction exactly when its scale is not positive.
+        return target == XdmTypeId.XsInteger
+            && item.TryGetDecimal(out var number)
+            && number.Scale <= 0
+            && CastingCatalog.Default.Table.TryCast(item, target, out converted) == CastStatus.Ok;
     }
 
     // XPath 4.0, Coercion Rules, Implicit Casting: any numeric type converts to any other (xs:decimal, xs:float, and xs:double as the required type, which matches exactly), and
