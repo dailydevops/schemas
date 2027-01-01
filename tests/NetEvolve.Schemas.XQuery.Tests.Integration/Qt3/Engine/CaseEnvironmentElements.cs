@@ -65,6 +65,27 @@ internal static class CaseEnvironmentElements
                 .Any(b => string.Equals((string?)b.Attribute("uri"), "#UNDEFINED", StringComparison.Ordinal))
         );
 
+    /// <summary>Gets the collations that the environment of the case declares.</summary>
+    /// <param name="elements">The environment elements of the case.</param>
+    /// <returns>The collation URIs, each with the flag that makes it the default collation.</returns>
+    public static List<(string Uri, bool IsDefault)> CollationsOf(
+        IEnumerable<(XElement Environment, string Directory)> elements
+    ) =>
+        [
+            .. elements
+                .SelectMany(e => e.Environment.Elements(Ns + "collation"))
+                .Where(c => c.Attribute("uri") is not null)
+                .Select(c => ((string)c.Attribute("uri")!, (string?)c.Attribute("default") == "true")),
+        ];
+
+    /// <summary>Gets the expression of the <c>context-item</c> element of the environment of the case.</summary>
+    /// <param name="elements">The environment elements of the case.</param>
+    /// <returns>The <see langword="select"/> expression, or <see langword="null"/> when the environment declares no context item.</returns>
+    public static string? ContextItemSelectOf(IEnumerable<(XElement Environment, string Directory)> elements) =>
+        elements
+            .Select(e => (string?)e.Environment.Element(Ns + "context-item")?.Attribute("select"))
+            .FirstOrDefault(select => select is not null);
+
     /// <summary>Gets the sandpit directory that the environment of the case declares.</summary>
     /// <param name="elements">The environment elements of the case.</param>
     /// <param name="suiteRoot">The directory of the suite; a sandpit that is not below it is ignored.</param>
