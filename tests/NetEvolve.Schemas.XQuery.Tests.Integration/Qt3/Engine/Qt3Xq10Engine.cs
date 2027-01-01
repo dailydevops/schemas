@@ -276,7 +276,8 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             context.MaxExternalResources = CatalogCheckResourceLimit;
         }
         context.Host.DecimalFormats = new Qt3DecimalFormats(environment, VariableName);
-        context.Host.Transform = TransformProvider;
+        // Only the XQuery 3.x runs bind the transform provider; the 4.0 run is unchanged (#3453).
+        context.Host.Transform = hostServices ? TransformProvider : null;
 
         // The validator of the environment is the imported schema of fn:xsd-validator (XQuery 4.0). A case that describes a processor without
         // schema validation (the dependency schemaValidation with satisfied="false") gets none, as in the XPath runner.
