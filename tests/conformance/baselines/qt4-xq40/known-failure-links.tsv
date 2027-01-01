@@ -370,8 +370,6 @@ fn-substring/substring-40-023	#3350	The declared signature, argument types, or a
 fn-system-properties/fn-system-properties-0021	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-binary-library-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-fn-system-properties/fn-system-properties-supports-dtd-validation	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 fn-system-properties/fn-system-properties-supports-dynamic-xslt	#3510	Report the supported capabilities in fn:system-properties.
 fn-system-properties/fn-system-properties-supports-file-library	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.

@@ -317,7 +317,7 @@ fn-substring-after-last	28
 fn-substring-before	62
 fn-substring-before-last	28
 fn-sum	229
-fn-system-properties	33
+fn-system-properties	31
 fn-tail	5
 fn-take-while	17
 fn-timezone-from-date	28

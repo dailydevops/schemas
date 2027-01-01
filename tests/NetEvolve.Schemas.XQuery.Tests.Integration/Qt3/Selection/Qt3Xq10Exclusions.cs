@@ -103,6 +103,18 @@ internal static class Qt3Xq10Exclusions
             "the case expects a processor without fn:load-xquery-module; the runner serves the modules of the case to it",
             XPathRunner
         ),
+        new(
+            "feature-unsatisfied",
+            "dtd-validation-option",
+            "the case expects a processor without the dtd-validation option of fn:doc; the library validates against a DTD",
+            XPathRunner
+        ),
+        new(
+            "feature-unsatisfied",
+            "infoset-dtd",
+            "the case expects a processor that does not type ID and IDREF attributes from a DTD; the library does",
+            XPathRunner
+        ),
         new("case-30", "app-Duplicates/duplicates-for-each-pair-1", Xq30WithXq31Functions, XQuery30Tier),
         new("case-30", "app-Duplicates/duplicates-maps-1", Xq30WithXq31Functions, XQuery30Tier),
         new("case-30", "app-Duplicates/duplicates-maps-2", Xq30WithXq31Functions, XQuery30Tier),

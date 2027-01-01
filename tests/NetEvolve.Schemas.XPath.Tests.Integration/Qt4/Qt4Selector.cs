@@ -13,8 +13,15 @@ internal static class Qt4Selector
 {
     private static readonly char[] Separators = [' ', '\t', '\r', '\n'];
 
-    // The features that the runner provides: the XQuery processor behind fn:load-xquery-module (#3487) and file access in a sandbox (#3550).
-    private static readonly string[] ProvidedFeatures = ["fn-load-xquery-module", "expath-file"];
+    // The features that the runner provides: the XQuery processor behind fn:load-xquery-module (#3487), file access in a sandbox (#3550),
+    // and the DTD validation of fn:doc with the typing of ID and IDREF attributes (#3677).
+    private static readonly string[] ProvidedFeatures =
+    [
+        "fn-load-xquery-module",
+        "expath-file",
+        "dtd-validation-option",
+        "infoset-dtd",
+    ];
 
     // Open ended tokens that include 4.0, and the exact token of 4.0.
     private static readonly string[] Accepted = ["XP10+", "XP20+", "XP30+", "XP31+", "XP40", "XP40+"];

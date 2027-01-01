@@ -51,10 +51,10 @@ public class ProcessorFunctionTests
     [Arguments("system-properties()?#product-name", "NetEvolve.Schemas.XPath")]
     [Arguments("string-length(system-properties()?#product-version) > 0", "true")]
     [Arguments("system-properties()?#accepts-typed-data", "true")]
-    [Arguments("system-properties()?(#schema-aware, #supports-xinclude, #supports-dtd-validation)", "true|true|false")]
+    [Arguments("system-properties()?(#schema-aware, #supports-xinclude, #supports-dtd-validation)", "true|true|true")]
     [Arguments(
         "system-properties()?(#supports-dtd-attribute-typing, #supports-invisible-xml, #supports-dynamic-xquery)",
-        "false|true|false"
+        "true|true|false"
     )]
     [Arguments(
         "system-properties()?(#supports-dynamic-xslt, #supports-binary-library, #supports-file-library, #supports-arithmetic-mode-decimal)",

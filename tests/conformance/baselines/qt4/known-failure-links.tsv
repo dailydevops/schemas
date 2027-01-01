@@ -324,8 +324,6 @@ fn-system-properties/fn-system-properties-0021	#3511	Documented deviation: the c
 fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	Documented deviation: the case expects the feature typedData to be absent; the library supports it.
 fn-system-properties/fn-system-properties-schema-aware-false	#3511	Documented deviation: the case expects the feature schemaImport to be absent; the library supports it.
 fn-system-properties/fn-system-properties-supports-binary-library-false	#3511	Documented deviation: the case expects the feature binary to be absent; the library supports it.
-fn-system-properties/fn-system-properties-supports-dtd-attribute-typing	#3677	Support the dtd-validation option of fn:doc and the related system properties.
-fn-system-properties/fn-system-properties-supports-dtd-validation	#3677	Support the dtd-validation option of fn:doc and the related system properties.
 fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	Documented deviation: the case expects the feature fn-transform-XSLT to be absent; the library supports it.
 fn-system-properties/fn-system-properties-supports-file-library	#3674	Complete the EXPath file module: supports-file-library, file:name escapes, UTF-16 append.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	Documented deviation: the case expects the feature fn-invisible-xml to be absent; the library supports it.

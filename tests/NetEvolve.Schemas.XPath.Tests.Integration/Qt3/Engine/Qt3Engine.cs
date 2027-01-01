@@ -184,7 +184,10 @@ internal sealed class Qt3Engine : IQt3Engine
             : null;
         // fn:parse-xml gives the static base URI to the parsed document and resolves an external entity against it, so its test sets get
         // the test-set directory as the base, and the files below it are served to the resolver.
-        var serveFiles = testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
+        // The cases of fn:system-properties that probe DTD validation read a document and its external subset from below the test-set directory.
+        var serveFiles =
+            testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal)
+            || (_version == XPathVersion.V40 && testCase.TestSet is "fn-system-properties");
         if (serveFiles)
         {
             directoryRoot ??= _environments.TestSetDirectory(testCase);
