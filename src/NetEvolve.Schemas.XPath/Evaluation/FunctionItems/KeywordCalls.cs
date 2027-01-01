@@ -183,6 +183,7 @@ internal static class KeywordCalls
                     node,
                     statics,
                     parameters,
+                    candidate.KeywordPlaceholders,
                     out var positional,
                     out var arityReached,
                     out var skipped,
@@ -208,6 +209,7 @@ internal static class KeywordCalls
         FunctionCall node,
         XPathStaticContext statics,
         IReadOnlyList<KeywordParameter> parameters,
+        bool placeholders,
         out FunctionCall call,
         out int arity,
         out ulong skipped,
@@ -225,7 +227,7 @@ internal static class KeywordCalls
 
         var values = new Expression?[parameters.Count];
         var position = 0;
-        var placeholders = new List<int>();
+        var open = new List<int>();
         foreach (var argument in node.Arguments)
         {
             var index = position;
@@ -258,7 +260,13 @@ internal static class KeywordCalls
 
             if (value is ArgumentPlaceholder)
             {
-                placeholders.Add(index);
+                // A function that takes no placeholders next to its keywords is called the way it always was.
+                if (!placeholders)
+                {
+                    return false;
+                }
+
+                open.Add(index);
             }
 
             values[index] = value;
@@ -292,7 +300,7 @@ internal static class KeywordCalls
         }
 
         call = new FunctionCall(node.Location, node.Name, arguments);
-        if (placeholders.Count > 1)
+        if (open.Count > 1)
         {
             // The function item takes its arguments in the order of the placeholders as written; the call holds them in the order of the parameters.
             var positions = new int[parameters.Count];
@@ -302,11 +310,11 @@ internal static class KeywordCalls
                 positions[i] = (skipped & (1UL << i)) == 0 ? next++ : -1;
             }
 
-            var order = new int[placeholders.Count];
+            var order = new int[open.Count];
             var inOrder = true;
             for (var i = 0; i < order.Length; i++)
             {
-                order[i] = positions[placeholders[i]];
+                order[i] = positions[open[i]];
                 inOrder &= i == 0 || order[i] > order[i - 1];
             }
 

@@ -231,7 +231,7 @@ internal static class XPathEngine
         int[]? openOrder = null;
         if (FunctionItemLowerings.HasKeyword(node.Arguments))
         {
-            FunctionItemLowerings.CheckKeywordNames(node.Arguments, statics);
+            FunctionItemLowerings.CheckKeywordNames(node.Arguments, statics, staticCall: true);
             // A function that knows its parameter names (a stylesheet function) binds the keywords itself; any other goes by its table.
             if (KeywordCalls.TryBindNamed(node, context, activeHost, out var positional, out var bound, out openOrder))
             {

@@ -53,10 +53,8 @@ public class ItemTypeDeclarationPositionsTests
     [Arguments(
         "declare type local:j as element(*); declare type local:k as local:j; 1 instance of map(local:k, item()*)"
     )]
-    [Arguments("declare variable $m as map(element(), item()*) := {}; 1")]
     [Arguments("declare record local:r (a as xs:string); declare variable $m as map(local:r, item()*) := {}; 1")]
-    [Arguments("1 instance of map(function(*), item()*)")]
-    public async Task MapKeyType_ThatIsNoGeneralizedAtomicType_IsXPST0152(string query) =>
+    public async Task MapKeyType_ThatNamesATypeThatIsNoGeneralizedAtomicType_IsXPST0152(string query) =>
         await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XPST0152"));
 
     [Test]
@@ -74,8 +72,10 @@ public class ItemTypeDeclarationPositionsTests
         "true"
     )]
     [Arguments("{'a': 1} instance of map((xs:numeric | xs:string), xs:integer)", "true")]
+    [Arguments("{'a': 1} instance of map(element(), item()*)", "false")]
+    [Arguments("{} instance of map(function(*), item()*)", "true")]
     [Arguments("declare type local:m as map(xs:string, item()*); {'a': 1} instance of local:m", "true")]
-    public async Task MapKeyType_ThatIsAGeneralizedAtomicType_IsAccepted(string query, string expected) =>
+    public async Task MapKeyType_ThatIsWrittenInFullOrNamesAnAtomicType_IsAccepted(string query, string expected) =>
         await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
 
     [Test]

@@ -771,7 +771,7 @@ internal ref partial struct ExpressionParser
     }
 
     // [48] ArgumentList; in 3.0 an argument may be the placeholder "?".
-    private OwnedList<Expression> ParseArguments()
+    private OwnedList<Expression> ParseArguments(bool staticCall = false)
     {
         Expect(XPathTokenKind.LeftParen);
         if (_current.Kind == XPathTokenKind.RightParen)
@@ -795,7 +795,7 @@ internal ref partial struct ExpressionParser
                 if (keywords.Contains(written))
                 {
                     throw XPathErrors.Exception(
-                        XPathErrorCodes.XPST0017,
+                        staticCall ? XPathErrorCodes.XPST0017 : XPathErrorCodes.XPST0003,
                         keyword.Location.Offset,
                         keyword.Location.Length
                     );
@@ -1108,7 +1108,7 @@ internal ref partial struct ExpressionParser
 
         _ = Advance();
         var name = CreateName(nameToken);
-        var arguments = ParseArguments();
+        var arguments = ParseArguments(staticCall: true);
         return new FunctionCall(Span(nameToken.Span.Offset), name, arguments);
     }
 

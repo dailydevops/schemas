@@ -176,15 +176,24 @@ internal static class FunctionItemLowerings
     /// <summary>Checks the prefixes of the keyword names, and that no two of them expand to the same name.</summary>
     /// <param name="arguments">The arguments.</param>
     /// <param name="statics">The static context that binds the prefixes.</param>
-    /// <exception cref="XPathException">XPST0081 for an unbound prefix, XPST0017 for a name given twice.</exception>
-    public static void CheckKeywordNames(IReadOnlyList<Expression> arguments, XPathStaticContext statics)
+    /// <param name="staticCall">Whether the call names a function, which no function takes when a name is given twice.</param>
+    /// <exception cref="XPathException">XPST0081 for an unbound prefix, XPST0017 for a name given twice in a static call, XPST0003 in a dynamic one.</exception>
+    public static void CheckKeywordNames(
+        IReadOnlyList<Expression> arguments,
+        XPathStaticContext statics,
+        bool staticCall = false
+    )
     {
         var names = new HashSet<XPathQName>();
         for (var i = 0; i < arguments.Count; i++)
         {
             if (arguments[i] is KeywordArgument keyword && !names.Add(KeywordName(keyword, statics)))
             {
-                throw XPathErrors.Exception(XPathErrorCodes.XPST0017, keyword.Location.Offset, keyword.Location.Length);
+                throw XPathErrors.Exception(
+                    staticCall ? XPathErrorCodes.XPST0017 : XPathErrorCodes.XPST0003,
+                    keyword.Location.Offset,
+                    keyword.Location.Length
+                );
             }
         }
     }

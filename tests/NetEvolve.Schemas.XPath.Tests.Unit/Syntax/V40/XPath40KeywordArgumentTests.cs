@@ -91,9 +91,13 @@ public class XPath40KeywordArgumentTests
 
     [Test]
     [Arguments("abs(value := ? + 1)")]
-    [Arguments("abs(value := ?, value := ?)")]
     public async Task Parse_KeywordPlaceholder_OtherShapes_FailWithXPST0003(string text) =>
         await Assert.That(Diagnose(text, XPathVersion.V40).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+
+    [Test]
+    [Arguments("abs(value := ?, value := ?)")]
+    public async Task Parse_KeywordPlaceholder_NamedTwice_FailsWithXPST0017(string text) =>
+        await Assert.That(Diagnose(text, XPathVersion.V40).QName).IsEqualTo(XPathErrorCodes.XPST0017);
 
     [Test]
     [Arguments("abs(foo := ?)", "XPST0017")]
@@ -140,10 +144,17 @@ public class XPath40KeywordArgumentTests
     [Test]
     [Arguments("f(p:b := 2)", XPathVersion.V31)]
     [Arguments("f(Q{urn:t}b := 2)", XPathVersion.V31)]
-    [Arguments("f(p:b := 1, p:b := 2)", XPathVersion.V40)]
-    [Arguments("f(Q{urn:t}b := 1, Q{urn:t}b := 2)", XPathVersion.V40)]
-    public async Task Parse_QNameKeyword_OlderVersionOrSameName_FailsWithXPST0003(string text, XPathVersion version) =>
-        await Assert.That(Diagnose(text, version).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+    [Arguments("$f(p:b := 1, p:b := 2)", XPathVersion.V40)]
+    public async Task Parse_QNameKeyword_OlderVersionOrSameNameOfADynamicCall_FailsWithXPST0003(
+        string text,
+        XPathVersion version
+    ) => await Assert.That(Diagnose(text, version).QName).IsEqualTo(XPathErrorCodes.XPST0003);
+
+    [Test]
+    [Arguments("f(p:b := 1, p:b := 2)")]
+    [Arguments("f(Q{urn:t}b := 1, Q{urn:t}b := 2)")]
+    public async Task Parse_QNameKeyword_SameNameOfAStaticCall_FailsWithXPST0017(string text) =>
+        await Assert.That(Diagnose(text, XPathVersion.V40).QName).IsEqualTo(XPathErrorCodes.XPST0017);
 
     [Test]
     [Arguments("contains('abc', Q{}substring := 'b')", "boolean:True")]
@@ -162,7 +173,7 @@ public class XPath40KeywordArgumentTests
     [Arguments("contains('abc', nosuch:substring := 'b')", "XPST0081")]
     [Arguments("(function($a) { $a })(nosuch:a := 1)", "XPST0081")]
     [Arguments("(function($a) { $a })(local:a := 1)", "XPTY0004")]
-    [Arguments("contains(value := 'a', Q{}value := 'b')", "XPST0003")]
+    [Arguments("contains(value := 'a', Q{}value := 'b')", "XPST0017")]
     [Arguments(
         "(function($local:a) { 1 })(local:a := 1, Q{http://www.w3.org/2005/xquery-local-functions}a := 2)",
         "XPST0003"
