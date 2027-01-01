@@ -1,4 +1,3 @@
 app-Demos/mandelbrot-anonymous
 app-Demos/mandelbrot-compose
 app-Demos/mandelbrot-recursive
-app-Demos/raytracer

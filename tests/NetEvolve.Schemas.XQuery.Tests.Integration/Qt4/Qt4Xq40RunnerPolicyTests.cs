@@ -22,7 +22,8 @@ public class Qt4Xq40RunnerPolicyTests
         string TestSet = "set",
         string Environment = "",
         string EnvironmentRef = "",
-        string CaseElements = ""
+        string CaseElements = "",
+        string? TestElement = null
     )
     {
         public Action<string, string>? Prepare { get; init; }
@@ -43,7 +44,8 @@ public class Qt4Xq40RunnerPolicyTests
             Path.Combine(root, $"{setup.TestSet}.xml"),
             $"""
             <test-set xmlns="http://www.w3.org/2010/09/qt-fots-catalog" name="{setup.TestSet}">{setup.Environment}
-            <test-case name="c1">{reference}{setup.CaseElements}<test><![CDATA[{setup.Query}]]></test><result>{setup.Result}</result></test-case>
+            <test-case name="c1">{reference}{setup.CaseElements}{setup.TestElement
+                ?? $"<test><![CDATA[{setup.Query}]]></test>"}<result>{setup.Result}</result></test-case>
             </test-set>
             """
         );
@@ -151,6 +153,94 @@ public class Qt4Xq40RunnerPolicyTests
                 )
             )
             .IsEqualTo(outcome);
+
+    [Test]
+    public async Task Evaluate_QueryFile_ResolvesRelativeReferencesAgainstTheQueryFile() =>
+        await Assert
+            .That(
+                Run(
+                    new Setup(string.Empty, "<assert-eq>'abc'</assert-eq>", "fn-unparsed-text")
+                    {
+                        TestElement = "<test file=\"app/q.xq\"/>",
+                        Prepare = (root, _) =>
+                        {
+                            var app = Directory.CreateDirectory(Path.Combine(root, "app")).FullName;
+                            File.WriteAllText(Path.Combine(app, "q.xq"), "unparsed-text('a.txt')");
+                            File.WriteAllText(Path.Combine(app, "a.txt"), "abc");
+                        },
+                    },
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_QueryFile_StillDeniesAFileOutsideTheSuite() =>
+        await Assert
+            .That(
+                Run(
+                    new Setup(string.Empty, "<error code=\"FOUT1170\"/>", "fn-unparsed-text")
+                    {
+                        TestElement = "<test file=\"app/q.xq\"/>",
+                        Prepare = (root, parent) =>
+                        {
+                            var app = Directory.CreateDirectory(Path.Combine(root, "app")).FullName;
+                            File.WriteAllText(Path.Combine(app, "q.xq"), "unparsed-text('../../outside.txt')");
+                            File.WriteAllText(Path.Combine(parent, "outside.txt"), "abc");
+                        },
+                    },
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_CatalogCheck_ReadsMoreFilesThanTheDefaultLimitOfResources() =>
+        await Assert
+            .That(
+                Run(
+                    new Setup(
+                        "count(for $i in 1 to 1500 return unparsed-binary(resolve-uri('f' || $i || '.bin')))",
+                        "<assert-eq>1500</assert-eq>",
+                        "app-CatalogCheck"
+                    )
+                    {
+                        Prepare = (root, _) =>
+                        {
+                            for (var i = 1; i <= 1500; i++)
+                            {
+                                File.WriteAllText(Path.Combine(root, $"f{i}.bin"), "x");
+                            }
+                        },
+                    },
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_OtherTestSet_KeepsTheDefaultLimitOfResources() =>
+        await Assert
+            .That(
+                Run(
+                    new Setup(
+                        "count(for $i in 1 to 1500 return try { unparsed-binary(resolve-uri('f' || $i || '.bin')) } catch * { () })",
+                        "<assert>. lt 1500</assert>",
+                        "fn-unparsed-binary"
+                    )
+                    {
+                        Prepare = (root, _) =>
+                        {
+                            for (var i = 1; i <= 1500; i++)
+                            {
+                                File.WriteAllText(Path.Combine(root, $"f{i}.bin"), "x");
+                            }
+                        },
+                    },
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
 
     [Test]
     public async Task Evaluate_UndefinedStaticBaseUri_KeepsRelativeReferencesUnresolved() =>
@@ -451,6 +541,52 @@ public class Qt4Xq40RunnerPolicyTests
             .That(
                 Run(
                     new Setup("fn:load-xquery-module('http://example.com/m')", "<error code=\"FOQM0002\"/>"),
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_LoadXQueryModuleWithTheCatalogFilePathAsHint_LoadsTheModule() =>
+        await Assert
+            .That(
+                Run(
+                    new Setup(
+                        "fn:load-xquery-module('http://example.com/m', map { 'location-hints': ('lib/m.xq') })?functions(fn:QName('http://example.com/m', 'f'))(0)()",
+                        "<assert-eq>42</assert-eq>",
+                        CaseElements: "<module uri=\"http://example.com/m\" file=\"lib/m.xq\"/>"
+                    )
+                    {
+                        Prepare = (root, _) =>
+                        {
+                            var lib = Directory.CreateDirectory(Path.Combine(root, "lib")).FullName;
+                            File.WriteAllText(Path.Combine(lib, "m.xq"), ModuleText);
+                        },
+                    },
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
+
+    [Test]
+    public async Task Evaluate_LoadXQueryModuleWithAHintOfAnotherDirectory_IsDenied() =>
+        await Assert
+            .That(
+                Run(
+                    new Setup(
+                        "fn:load-xquery-module('http://example.com/m', map { 'location-hints': ('other/m.xq') })",
+                        "<error code=\"FOQM0002\"/>",
+                        CaseElements: "<module uri=\"http://example.com/m\" file=\"lib/m.xq\"/>"
+                    )
+                    {
+                        Prepare = (root, _) =>
+                        {
+                            var lib = Directory.CreateDirectory(Path.Combine(root, "lib")).FullName;
+                            File.WriteAllText(Path.Combine(lib, "m.xq"), ModuleText);
+                            var other = Directory.CreateDirectory(Path.Combine(root, "other")).FullName;
+                            File.WriteAllText(Path.Combine(other, "m.xq"), ModuleText);
+                        },
+                    },
                     XQueryVersion.V40
                 )
             )
