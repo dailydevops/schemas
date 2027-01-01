@@ -8,6 +8,7 @@ using System.Text;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Binary;
+using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Functions.Strings;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -51,9 +52,9 @@ internal static class FileReading
             FileAccessKind.Read,
             touchesFileSystem: true
         );
-        var encoding = EncodingName(arguments);
+        var options = ReadOptions.Read(arguments);
         var octets = Read(context, policy, path.Full, 0, null);
-        return FilePaths.String(Decode(context, octets, encoding));
+        return FilePaths.String(Decode(context, octets, options));
     }
 
     // file:read-text-lines($file, $options := ()): the lines of the text, with the newlines normalized and a final empty line dropped.
@@ -69,8 +70,9 @@ internal static class FileReading
             FileAccessKind.Read,
             touchesFileSystem: true
         );
-        var encoding = EncodingName(arguments);
-        var text = Decode(context, Read(context, policy, path.Full, 0, null), encoding);
+        // A line ends at any newline, so the option that keeps a carriage return in a text does not apply to lines.
+        var options = ReadOptions.Read(arguments).WithNormalizedNewlines();
+        var text = Decode(context, Read(context, policy, path.Full, 0, null), options);
         if (text.Length == 0)
         {
             return XdmSequence.Empty;
@@ -92,18 +94,18 @@ internal static class FileReading
         return XdmSequence.Create(items);
     }
 
-    /// <summary>Gets the name of an encoding that a function names, <see langword="null"/> for none, after it has been checked against the supported ones.</summary>
-    internal static string? EncodingName(ReadOnlySpan<XdmSequence> arguments, int index = 1)
+    /// <summary>Gets the name of an encoding that a writer names, <see langword="null"/> for none, after it has been checked against the supported ones.</summary>
+    internal static string? EncodingName(ReadOnlySpan<XdmSequence> arguments, int index)
     {
         if (index >= arguments.Length || arguments[index].IsEmpty)
         {
             return null;
         }
 
-        // The options of a map are not supported; the string form names the encoding.
+        // The writers take the encoding name only; the readers take the options of ReadOptions.
         if (!arguments[index][0].TryGetString(out var name) || name is null)
         {
-            throw FileErrors.Denied("only an encoding name is supported as options.");
+            throw FileErrors.Denied("only an encoding name is supported here.");
         }
 
         return Canonical(name);
@@ -135,11 +137,27 @@ internal static class FileReading
         }
     }
 
-    private static string Decode(XPathEvaluationContext context, byte[] octets, string? encoding)
+    private static string Decode(XPathEvaluationContext context, byte[] octets, ReadOptions options)
     {
-        BinaryText.Infer(octets, encoding, out var effective, out var start);
-        var decoder = BinaryText.Resolve(effective);
         string text;
+        if (options.Fallback)
+        {
+            // Every octet sequence that the encoding does not allow and every character that XML does not allow becomes U+FFFD.
+            if (!TextDecoding.TryDecode(octets, options.Encoding, true, out text, out _))
+            {
+                throw FileErrors.Io("The file could not be decoded.");
+            }
+
+            if (text.Length > context.Limits.MaxStringLength)
+            {
+                throw XPathLimitErrors.StringLength(context.Limits.MaxStringLength, default);
+            }
+
+            return options.NormalizeNewlines ? NormalizeNewlines(text) : text;
+        }
+
+        BinaryText.Infer(octets, options.Encoding, out var effective, out var start);
+        var decoder = BinaryText.Resolve(effective);
         try
         {
             if (decoder.GetCharCount(octets, start, octets.Length - start) > context.Limits.MaxStringLength)
@@ -164,7 +182,7 @@ internal static class FileReading
             }
         }
 
-        return NormalizeNewlines(text);
+        return options.NormalizeNewlines ? NormalizeNewlines(text) : text;
     }
 
     // CR and CRLF become LF.

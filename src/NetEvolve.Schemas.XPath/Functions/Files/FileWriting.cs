@@ -213,7 +213,15 @@ internal static class FileWriting
             _ = text.Append(value);
         }
 
-        Store(context, policy, target, FileReading.Encode(text.ToString(), encoding), append);
+        // UTF-16 has no byte order mark in the octets of the text; the file gets one when it is new, and a file that has one keeps its order. A root that is only written is never read, not even for that.
+        Store(
+            context,
+            policy,
+            target,
+            FileReading.Encode(text.ToString(), encoding),
+            append,
+            markUtf16: append && target.Readable && encoding == "UTF-16"
+        );
         return XdmSequence.Empty;
     }
 
@@ -291,44 +299,95 @@ internal static class FileWriting
         XPathFileAccess policy,
         GuardedPath target,
         byte[] data,
-        bool append
+        bool append,
+        bool markUtf16 = false
     )
     {
-        // Every check precedes the open: a refused write creates nothing and truncates nothing.
-        if (data.Length > policy.MaxWriteBytes)
+        // Every check precedes the open: a refused write creates nothing and truncates nothing. A possible byte order mark counts toward the limits.
+        var reserved = data.Length + (markUtf16 && Size(target) == 0 ? 2 : 0);
+        if (reserved > policy.MaxWriteBytes)
         {
             throw FileErrors.Limit("the file would be larger than the write limit.");
         }
 
-        if (append && Size(target) + data.Length > policy.MaxWriteBytes)
+        if (append && Size(target) + reserved > policy.MaxWriteBytes)
         {
             throw target.Reveal(FileErrors.Limit("the file would be larger than the write limit."));
         }
 
-        Reserve(context, policy, target, data.Length);
-        Open(policy, target, stream =>
-        {
-            if (append)
+        Reserve(context, policy, target, reserved);
+        Open(
+            policy,
+            target,
+            stream =>
             {
-                // The length is read again from the open file, so a file that grew since the probe is still bounded.
-                if (stream.Length + data.Length > policy.MaxWriteBytes)
+                var octets = data;
+                var mark = false;
+                if (append)
                 {
-                    throw target.Reveal(FileErrors.Limit("the file would be larger than the write limit."));
+                    if (markUtf16)
+                    {
+                        octets = OrderFor(stream, data, out mark);
+                    }
+
+                    // The length is read again from the open file, so a file that grew since the probe is still bounded.
+                    if (stream.Length + octets.Length + (mark ? 2 : 0) > policy.MaxWriteBytes)
+                    {
+                        throw target.Reveal(FileErrors.Limit("the file would be larger than the write limit."));
+                    }
+
+                    _ = stream.Seek(0, SeekOrigin.End);
+                }
+                else
+                {
+                    stream.SetLength(0);
                 }
 
-                _ = stream.Seek(0, SeekOrigin.End);
-            }
-            else
+                if (mark)
+                {
+                    stream.Write([0xFE, 0xFF], 0, 2);
+                }
+
+                stream.Write(octets, 0, octets.Length);
+            },
+            markUtf16 && append
+        );
+    }
+
+    // The octets of big-endian UTF-16 text, in the order of the file: a file that starts with a little-endian mark is extended little-endian, an empty file gets a big-endian mark.
+    private static byte[] OrderFor(FileStream stream, byte[] data, out bool mark)
+    {
+        mark = false;
+        if (stream.Length == 0)
+        {
+            mark = true;
+            return data;
+        }
+
+        var head = new byte[2];
+        _ = stream.Seek(0, SeekOrigin.Begin);
+        if (stream.Read(head, 0, 2) == 2 && head[0] == 0xFF && head[1] == 0xFE)
+        {
+            var swapped = new byte[data.Length];
+            for (var i = 0; i + 1 < data.Length; i += 2)
             {
-                stream.SetLength(0);
+                swapped[i] = data[i + 1];
+                swapped[i + 1] = data[i];
             }
 
-            stream.Write(data, 0, data.Length);
-        });
+            return swapped;
+        }
+
+        return data;
     }
 
     // Nothing is truncated by the open itself: the file that the handle leads to is verified first.
-    internal static void Open(XPathFileAccess policy, GuardedPath target, Action<FileStream> action)
+    internal static void Open(
+        XPathFileAccess policy,
+        GuardedPath target,
+        Action<FileStream> action,
+        bool readHead = false
+    )
     {
         var root = policy.WriteRoots[XPathFileAccess.FindRoot(policy.WriteRoots, target.Full)];
         try
@@ -336,13 +395,21 @@ internal static class FileWriting
             using var stream = new FileStream(
                 target.Full,
                 FileMode.OpenOrCreate,
-                FileAccess.Write,
+                readHead ? FileAccess.ReadWrite : FileAccess.Write,
                 FileShare.Read,
                 4096
             );
             try
             {
                 HandlePath.Verify(stream, root);
+
+                // Before a byte is read, the opened file has to lie below the read root as well: a link that appeared after the check may lead to a
+                // file that is only written.
+                if (readHead)
+                {
+                    var index = XPathFileAccess.IndexOfRoot(policy.ReadRoots, target.Full, StringComparison.Ordinal);
+                    HandlePath.Verify(stream, policy.ReadRoots[index]);
+                }
             }
             catch (Errors.XPathException) when (!target.Readable)
             {
