@@ -39,7 +39,11 @@ internal static class Registration
             builder.Add(new LocalNameFromQNameFunction(versions));
             builder.Add(new NamespaceUriFromQNameFunction(versions));
         }
-        builder.Add(new NamespaceUriForPrefixFunction());
+        // The XPath 4.0 instance comes first: an XPath 4.0 context also matches the XPath 3.1 mask, and the first match wins.
+        builder.Add(new NamespaceUriForPrefixFunction(XPathVersionMask.V40));
+        builder.Add(
+            new NamespaceUriForPrefixFunction(XPathVersionMask.V20 | XPathVersionMask.V30 | XPathVersionMask.V31)
+        );
         builder.Add(new InScopePrefixesFunction());
         // The XPath 4.0 instance comes first: an XPath 4.0 context also matches the XPath 3.1 mask, and the first match wins.
         builder.Add(new ResolveUriFunction(null, version40: true));
