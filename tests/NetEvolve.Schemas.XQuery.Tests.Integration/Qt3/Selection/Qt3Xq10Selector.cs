@@ -179,6 +179,16 @@ internal static partial class Qt3Xq10Selector
                 continue;
             }
 
+            // The library validates against a DTD and types ID and IDREF attributes, so a case for a processor without it does not apply.
+            if (
+                !dependency.Satisfied
+                && dependency is { Type: "feature", Value: "dtd-validation-option" or "infoset-dtd" }
+            )
+            {
+                reasons.Add(Qt3Xq10Exclusions.Find("feature-unsatisfied", dependency.Value).Text);
+                continue;
+            }
+
             if (!dependency.Satisfied)
             {
                 continue;

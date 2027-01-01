@@ -1,8 +1,6 @@
 fn-system-properties/fn-system-properties-0021
 fn-system-properties/fn-system-properties-accepts-typed-data-false
 fn-system-properties/fn-system-properties-supports-binary-library-false
-fn-system-properties/fn-system-properties-supports-dtd-attribute-typing
-fn-system-properties/fn-system-properties-supports-dtd-validation
 fn-system-properties/fn-system-properties-supports-dynamic-xslt
 fn-system-properties/fn-system-properties-supports-file-library
 fn-system-properties/fn-system-properties-supports-invisible-xml-false
