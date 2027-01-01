@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Flow;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
 
@@ -15,17 +16,23 @@ internal sealed class StructuredBinding
     /// <param name="valueName">The expanded name of the value variable of a <see cref="ForBindingKind.KeyValue"/> binding, or <see langword="null"/>.</param>
     /// <param name="valueType">The type the value must match, or <see langword="null"/>.</param>
     /// <param name="valuePosition">The expanded name of the position variable of the value variable, or <see langword="null"/>.</param>
+    /// <param name="coercion">The coercion plan of the declared type of the member, key, or value variable, or <see langword="null"/> when it only has to match.</param>
+    /// <param name="valueCoercion">The coercion plan of the declared type of the value variable of a <see cref="ForBindingKind.KeyValue"/> binding, or <see langword="null"/>.</param>
     public StructuredBinding(
         ForBindingKind kind,
         XPathQName? valueName,
         SequenceTypeMatcher? valueType,
-        XPathQName? valuePosition
+        XPathQName? valuePosition,
+        CoercionPlan? coercion = null,
+        CoercionPlan? valueCoercion = null
     )
     {
         Kind = kind;
         ValueName = valueName;
         ValueType = valueType;
         ValuePosition = valuePosition;
+        Coercion = coercion;
+        ValueCoercion = valueCoercion;
     }
 
     /// <summary>Gets the kind of the binding.</summary>
@@ -39,4 +46,10 @@ internal sealed class StructuredBinding
 
     /// <summary>Gets the position variable of the value variable, or <see langword="null"/>.</summary>
     public XPathQName? ValuePosition { get; }
+
+    /// <summary>Gets the coercion plan of the declared type of the member, key, or value variable (XPath 4.0), or <see langword="null"/>.</summary>
+    public CoercionPlan? Coercion { get; }
+
+    /// <summary>Gets the coercion plan of the declared type of the value variable of a <see cref="ForBindingKind.KeyValue"/> binding, or <see langword="null"/>.</summary>
+    public CoercionPlan? ValueCoercion { get; }
 }

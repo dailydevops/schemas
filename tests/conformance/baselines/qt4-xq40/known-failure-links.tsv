@@ -1,6 +1,5 @@
 app-CatalogCheck/Catalog014	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-CatalogCheck/Catalog016	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-Demos/fun-dense	#3595	The cause of this app-Demos, JMESPath, or map-build case is not isolated yet.
 app-Demos/mandelbrot-anonymous	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 app-Demos/mandelbrot-compose	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
 app-Demos/mandelbrot-recursive	#3579	A function in no namespace is rejected with XQST0045 or XQST0060.
@@ -583,9 +582,6 @@ prod-DefaultNamespaceDecl/default-namespace-40-16	#3495	Support the ##any defaul
 prod-DefaultNamespaceDecl/default-namespace-40-17	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default-namespace-40-18	#3495	Support the ##any default element namespace.
 prod-DefaultNamespaceDecl/default_namespace-025	#3495	Support the ##any default element namespace.
-prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-033	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-ForClause.member/for-member-034	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-FunctionCall/FunctionCall-414	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionCall/FunctionCall-415	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-FunctionCall/FunctionCall-416	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.

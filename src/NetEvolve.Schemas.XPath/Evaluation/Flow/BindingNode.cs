@@ -223,7 +223,7 @@ internal abstract class BindingNode : ExecutableNode
                     for (var i = 0; i < array!.Size; i++)
                     {
                         context.Charge(1);
-                        BindStructured(context, _name, _itemType, array[i], ++position, _position);
+                        BindStructured(context, _name, _itemType, structured.Coercion, array[i], ++position, _position);
                         if (!Visit(context, ref state))
                         {
                             return false;
@@ -247,19 +247,29 @@ internal abstract class BindingNode : ExecutableNode
                                 context,
                                 _name,
                                 _itemType,
+                                structured.Coercion,
                                 XdmSequence.Create(entry.Key),
                                 position,
                                 _position
                             );
                             break;
                         case ForBindingKind.Value:
-                            BindStructured(context, _name, _itemType, entry.Value, position, _position);
+                            BindStructured(
+                                context,
+                                _name,
+                                _itemType,
+                                structured.Coercion,
+                                entry.Value,
+                                position,
+                                _position
+                            );
                             break;
                         default:
                             BindStructured(
                                 context,
                                 _name,
                                 _itemType,
+                                structured.Coercion,
                                 XdmSequence.Create(entry.Key),
                                 position,
                                 _position
@@ -268,6 +278,7 @@ internal abstract class BindingNode : ExecutableNode
                                 context,
                                 structured.ValueName!.Value,
                                 structured.ValueType,
+                                structured.ValueCoercion,
                                 entry.Value,
                                 position,
                                 structured.ValuePosition
@@ -310,12 +321,25 @@ internal abstract class BindingNode : ExecutableNode
         XPathEvaluationContext context,
         XPathQName name,
         SequenceTypeMatcher? type,
+        CoercionPlan? coercion,
         XdmSequence value,
         long position,
         XPathQName? positionName
     )
     {
-        if (type is not null && !type.Matches(value, context.Annotations))
+        if (coercion is not null)
+        {
+            // XPath 4.0: the member, key, or value is converted by the coercion rules of the declared type (promotion, atomization, casting of untyped values).
+            try
+            {
+                value = coercion.Coerce(value, context.Annotations, context.Limits, context);
+            }
+            catch (XPathException failure) when (failure.Diagnostic.QName == XPathErrorCodes.XPTY0004)
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
+            }
+        }
+        else if (type is not null && !type.Matches(value, context.Annotations))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
         }

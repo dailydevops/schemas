@@ -129,6 +129,37 @@ public class XPath40ForMemberAndEntryBindingTests
         await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
 
     [Test]
+    [Arguments("for member $m as xs:double in [1, 2, 3, 4] return $m", "double:1, double:2, double:3, double:4")]
+    [Arguments("for member $m as xs:double in [1, 2] return $m instance of xs:double", "boolean:True, boolean:True")]
+    [Arguments("for member $m as xs:integer in [xs:untypedAtomic('7')] return $m + 1", "integer:8")]
+    [Arguments("for member $m as xs:double? in [1, ()] return count($m)", "integer:1, integer:0")]
+    [Arguments("for key $k as xs:double in map { 1: 'a' } return $k instance of xs:double", "boolean:True")]
+    [Arguments("for value $v as xs:double in map { 'a': 1 } return $v instance of xs:double", "boolean:True")]
+    [Arguments("for key $k value $v as xs:double in map { 'a': 1 } return $v instance of xs:double", "boolean:True")]
+    public async Task Evaluate_DeclaredTypeOfAStructuredBinding_AppliesTheCoercionRules(
+        string expression,
+        string expected
+    ) => await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("for member $m as xs:integer in [1.5] return $m")]
+    [Arguments("for value $v as xs:integer in map { 'a': 'b' } return $v")]
+    [Arguments("for member $m as xs:double in [(1, 2)] return $m")]
+    public async Task Evaluate_CoercionOfAStructuredBindingThatFails_RaisesXPTY0004(string expression) =>
+        await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPTY0004");
+
+    [Test]
+    public async Task Evaluate_CastOfAnUntypedMemberThatFails_RaisesFORG0001() =>
+        await Assert
+            .That(
+                FunctionItemFixture.Code(
+                    "for member $m as xs:integer in [xs:untypedAtomic('x')] return $m",
+                    version: XPathVersion.V40
+                )
+            )
+            .IsEqualTo("FORG0001");
+
+    [Test]
     [Arguments("for member $m in (1, 2) return $m")]
     [Arguments("for member $m in ([1], 2) return $m")]
     [Arguments("for key $k in (map { 1: 1 }, [1]) return $k")]

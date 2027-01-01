@@ -65,6 +65,28 @@ public class ForMemberKeyValueTests
         await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
 
     [Test]
+    [Arguments("for member $m as xs:double in [1, 2] return $m instance of xs:double", "true true")]
+    [Arguments("for member $m as xs:integer in [<a>1</a>, <a>2</a>] return $m + 1", "2 3")]
+    [Arguments("for member $m as xs:integer in ([<a>1</a>], [<a>2</a>]) return $m + 1", "2 3")]
+    [Arguments(
+        "for member $m as array(node()) in [[<a>1</a>], [<a>2</a>]] for member $n as xs:integer in $m return $n + 1",
+        "2 3"
+    )]
+    [Arguments("for key $k as xs:double in map { 1: 'a' } return $k instance of xs:double", "true")]
+    [Arguments("for value $v as xs:double in map { 'a': 1 } return $v instance of xs:double", "true")]
+    [Arguments("for value $v as xs:integer in map { 'a': <b>5</b> } return $v + 1", "6")]
+    [Arguments("for key $k value $v as xs:double in map { 'a': 1 } return $v instance of xs:double", "true")]
+    public async Task ForMemberKeyValue_AppliesTheCoercionRulesToTheDeclaredType(string query, string expected) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments("for member $m as xs:integer in [1.5] return $m", "XPTY0004")]
+    [Arguments("for value $v as xs:integer in map { 'a': 'b' } return $v", "XPTY0004")]
+    [Arguments("for member $m as xs:double in [(1, 2)] return $m", "XPTY0004")]
+    public async Task ForMemberKeyValue_CoercionThatFails_RaisesXPTY0004(string query, string code) =>
+        await Assert.That(RunAt(query, XQueryVersion.V40).Code).IsEqualTo(code);
+
+    [Test]
     [Arguments("for member $m in (1, 2) return $m", "XPTY0004")]
     [Arguments("for member $m in ([1], 2) return $m", "XPTY0004")]
     [Arguments("for member $m in map { 1: 1 } return $m", "XPTY0004")]

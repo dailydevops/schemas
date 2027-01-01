@@ -200,7 +200,9 @@ internal static class FlowLowerings
                 kind,
                 binding.ValueName is null ? null : context.ResolveVariable(binding.ValueName),
                 binding.ValueType is null ? null : SequenceTypeMatcher.Create(binding.ValueType, context.StaticContext),
-                binding.ValuePosition is null ? null : context.ResolveVariable(binding.ValuePosition)
+                binding.ValuePosition is null ? null : context.ResolveVariable(binding.ValuePosition),
+                LowerBindingCoercion(binding, context),
+                LowerValueCoercion(binding, context)
             );
         }
 
@@ -275,10 +277,16 @@ internal static class FlowLowerings
         binding.Type is null ? null : SequenceTypeMatcher.Create(binding.Type, context.StaticContext);
 
     // XPath 4.0 and XQuery 4.0: the declared type of a range variable applies the coercion rules to each item; earlier versions only match.
-    private static CoercionPlan? LowerBindingCoercion(VariableBinding binding, LoweringContext context) =>
+    internal static CoercionPlan? LowerBindingCoercion(VariableBinding binding, LoweringContext context) =>
         binding.Type is null || context.StaticContext.Version != XPathVersion.V40
             ? null
             : CoercionPlan.Create(binding.Type, context.StaticContext);
+
+    // XPath 4.0 and XQuery 4.0: the declared type of the value variable of "for key $k value $v as T" applies the coercion rules as well.
+    internal static CoercionPlan? LowerValueCoercion(VariableBinding binding, LoweringContext context) =>
+        binding.ValueType is null || context.StaticContext.Version != XPathVersion.V40
+            ? null
+            : CoercionPlan.Create(binding.ValueType, context.StaticContext);
 
     // The bindings after the first one; the chain of nodes is built from them one level at a time.
     private static List<VariableBinding> Tail(IReadOnlyList<VariableBinding> bindings)
