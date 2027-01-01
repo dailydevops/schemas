@@ -48,8 +48,10 @@ using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QN
 /// </remarks>
 internal sealed class Qt3Xq10Engine : IQt3Engine
 {
-    // The QT3 catalog lists 428 test sets; the limit leaves room above that.
-    private const int CatalogCheckResourceLimit = 1024;
+    // The catalog check loads every test-set file of the suite and reads every file that the catalog and the test sets name (about 2,100 resources in
+    // the pinned QT4 suite, of which about 1,500 are distinct data files); the limit leaves room above that. Only this case gets it, read-only and
+    // below the suite root; the limit of every other case and the default of the library are unchanged.
+    private const int CatalogCheckResourceLimit = 4096;
 
     // The XSLT runner of the Schematron package serves fn:transform; its type is internal, so it is resolved through its registration.
     private static readonly IXPathTransformProvider TransformProvider = new ServiceCollection()
@@ -142,7 +144,13 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         // An environment that declares the base URI as undefined keeps it undefined: its cases expect FOUT1170 for a relative reference.
         if (environment.StaticBaseUri is null && !environment.StaticBaseUriUndefined)
         {
-            environment = environment with { StaticBaseUri = new Uri(_environments.TestSetFile(testCase)).AbsoluteUri };
+            // Under XQuery 4.0 a query that is read from a file (the test element has a file attribute) is located at that file, so that a relative
+            // reference in it (doc("scene.xml") next to render.xq) resolves where the catalog places the resource.
+            var location =
+                _level == XQueryVersion.V40 && testCase.QueryFile is { } queryFile
+                    ? queryFile
+                    : _environments.TestSetFile(testCase);
+            environment = environment with { StaticBaseUri = new Uri(Path.GetFullPath(location)).AbsoluteUri };
         }
         var query = testCase.QueryFile is null ? testCase.Query : File.ReadAllText(testCase.QueryFile);
         var isAssertion = testCase.ResultVariable is not null;
@@ -164,7 +172,12 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         var withoutLoader = testCase.Dependencies.Any(d =>
             d is { Type: "feature", Value: "fn-load-xquery-module", Satisfied: false }
         );
-        var modules = Qt3Xq10ModuleResolver.ForCase(_suiteRoot, _environments.TestSetFile(testCase), testCase.Name);
+        var modules = Qt3Xq10ModuleResolver.ForCase(
+            _suiteRoot,
+            _environments.TestSetFile(testCase),
+            testCase.Name,
+            matchesCatalogPath: _level == XQueryVersion.V40
+        );
         // The expression of an assertion is compiled by the query compiler first, as before. Under XQuery 4.0 an expression that is no query of a main
         // module but valid XPath 4.0 (a QName literal after an opening parenthesis reads as the start of a pragma, for one) is then compiled as an XPath
         // 4.0 expression, the language of the harness; an expression that only the query compiler accepts (a direct constructor, a character reference

@@ -13,8 +13,13 @@ internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver, Api.IXQuery
     private static readonly XNamespace Ns = "http://www.w3.org/2010/09/qt-fots-catalog";
 
     private readonly List<Entry> _entries;
+    private readonly bool _matchesCatalogPath;
 
-    private Qt3Xq10ModuleResolver(List<Entry> entries) => _entries = entries;
+    private Qt3Xq10ModuleResolver(List<Entry> entries, bool matchesCatalogPath = false)
+    {
+        _entries = entries;
+        _matchesCatalogPath = matchesCatalogPath;
+    }
 
     /// <summary>Gets a value indicating whether the case lists no module.</summary>
     public bool IsEmpty => _entries.Count == 0;
@@ -23,8 +28,14 @@ internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver, Api.IXQuery
     /// <param name="suiteRoot">The directory of the suite.</param>
     /// <param name="testSetFile">The test-set file of the case.</param>
     /// <param name="caseName">The name of the case.</param>
+    /// <param name="matchesCatalogPath"><see langword="true"/> to let a location hint select a module by the path that the catalog gives in its <see langword="file"/> attribute, relative to the test-set file (XQuery 4.0); the hint must equal that path, so no other file is reachable.</param>
     /// <returns>The resolver; it serves nothing when the case lists no module, so that <c>fn:load-xquery-module</c> still reads its <c>content</c> option and denies every location.</returns>
-    public static Qt3Xq10ModuleResolver ForCase(string suiteRoot, string testSetFile, string caseName)
+    public static Qt3Xq10ModuleResolver ForCase(
+        string suiteRoot,
+        string testSetFile,
+        string caseName,
+        bool matchesCatalogPath = false
+    )
     {
         var set = XDocument.Load(testSetFile).Root!;
         var testCase = set.Elements(Ns + "test-case").FirstOrDefault(c => (string?)c.Attribute("name") == caseName);
@@ -62,7 +73,7 @@ internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver, Api.IXQuery
             }
         }
 
-        return new Qt3Xq10ModuleResolver(entries);
+        return new Qt3Xq10ModuleResolver(entries, matchesCatalogPath);
     }
 
     /// <summary>Serves <c>fn:load-xquery-module</c> from the same modules: the first module of the namespace that the hint, if any, selects.</summary>
@@ -78,7 +89,7 @@ internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver, Api.IXQuery
         {
             if (
                 string.Equals(entry.Uri, targetNamespace, StringComparison.Ordinal)
-                && (locationHint is null || entry.Matches(locationHint))
+                && (locationHint is null || entry.Matches(locationHint, _matchesCatalogPath))
             )
             {
                 moduleSource = File.ReadAllText(entry.File);
@@ -97,7 +108,7 @@ internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver, Api.IXQuery
         {
             if (
                 string.Equals(entry.Uri, request.TargetNamespace, StringComparison.Ordinal)
-                && (request.LocationHint is null || entry.Matches(request.LocationHint))
+                && (request.LocationHint is null || entry.Matches(request.LocationHint, _matchesCatalogPath))
             )
             {
                 found.Add(new XQueryModuleSource(new Uri(entry.File).AbsoluteUri, File.ReadAllText(entry.File)));
@@ -115,16 +126,18 @@ internal sealed class Qt3Xq10ModuleResolver : IXQueryModuleResolver, Api.IXQuery
                 new Entry(
                     (string)module.Attribute("uri")!,
                     Path.GetFullPath(Path.Combine(directory, (string)module.Attribute("file")!)),
-                    (string?)module.Attribute("location")
+                    (string?)module.Attribute("location"),
+                    (string)module.Attribute("file")!
                 )
             );
         }
     }
 
-    private sealed record Entry(string Uri, string File, string? Location)
+    private sealed record Entry(string Uri, string File, string? Location, string CatalogPath)
     {
-        public bool Matches(string hint) =>
+        public bool Matches(string hint, bool matchesCatalogPath) =>
             string.Equals(Location, hint, StringComparison.Ordinal)
-            || string.Equals(Path.GetFileName(File), hint, StringComparison.Ordinal);
+            || string.Equals(Path.GetFileName(File), hint, StringComparison.Ordinal)
+            || (matchesCatalogPath && string.Equals(CatalogPath, hint, StringComparison.Ordinal));
     }
 }

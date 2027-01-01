@@ -1,10 +1,7 @@
-app-CatalogCheck/Catalog014	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-CatalogCheck/Catalog016	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
+app-CatalogCheck/Catalog014	#3697	Two cases of the pinned suite (json-to-xml-045a and inline-fn-017a) have no coverage metadata, which the case checks.
 app-Demos/mandelbrot-anonymous	#3536	The case exceeds an engine limit that is intentional.
 app-Demos/mandelbrot-compose	#3536	The case exceeds an engine limit that is intentional.
 app-Demos/mandelbrot-recursive	#3536	The case exceeds an engine limit that is intentional.
-app-Demos/raytracer	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-Walmsley/d1e78807j	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 app-spec-examples/fo-test-fn-collation-available-001	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-collation-available-002	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-compare-003	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -30,8 +27,8 @@ app-spec-examples/fo-test-fn-substring-before-004	#2584	Collation URIs with the 
 app-spec-examples/fo-test-fn-substring-before-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-substring-before-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
+app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3676	The pinned suite contains no list.txt, which the case reads.
+app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3676	The pinned suite contains no list.txt, which the case reads.
 file-list-roots/EXPath-file-listRoots-002	#3549	Implement the EXPath file module functions that are registered but always denied.
 fn-collation-available/collation-available-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-collation-key/collation-key-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -150,54 +147,52 @@ fn-graphemes/graphemes-1046	#3511	QT4 cases that expect an absent optional featu
 fn-graphemes/graphemes-1177	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1187	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-graphemes/graphemes-1188	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-load-xquery-module/fn-load-xquery-module-403	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-501	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-502	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-504	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-509	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-510	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-512	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-518	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-521	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-522	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-530	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-532	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-533	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-534	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-535	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-536	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-537	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-538	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-550	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-551	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-552	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-553	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-560	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-562	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-570	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-571	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-572	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-573	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-574	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-580	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-593	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-600	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-601	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-602	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-603	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-604	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-605	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-916	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-918	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-919	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-920	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-921	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-924	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-925	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-934	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-935	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-941	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
-fn-load-xquery-module/fn-load-xquery-module-942	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
+fn-load-xquery-module/fn-load-xquery-module-403	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-501	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-502	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-504	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-510	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-512	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-518	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-521	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-522	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-530	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-532	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-533	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-534	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-535	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-536	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-537	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-538	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-550	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-551	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-552	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-553	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-560	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-562	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-570	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-572	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-573	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-574	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-580	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-593	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-600	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-601	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-602	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-603	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-604	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-605	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-916	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-918	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-919	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-920	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-921	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-924	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-925	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-934	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-935	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-941	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
+fn-load-xquery-module/fn-load-xquery-module-942	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
 fn-matches/fn-matches-50a	#3511	Documented deviation: the case carries the dependency xsd-version 1.0 (four sub-tests assume the XSD 1.0 rules on hyphens); the library reports 1.1.
 fn-random-number-generator/fn-random-number-generator-21	#3536	The case exceeds an engine limit by design of the case.
 fn-random-number-generator/fn-random-number-generator-22	#3536	The case exceeds an engine limit by design of the case.
@@ -286,7 +281,7 @@ fn-substring-before/fn-substring-before-52	#2584	Collation URIs with the lang pa
 fn-system-properties/fn-system-properties-0021	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-binary-library-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-supports-file-library	#3574	The QT4 XQuery 4.0 run grants no file access, so a file module function raises access-denied.
+fn-system-properties/fn-system-properties-supports-file-library	#3574	The QT4 XQuery 4.0 run grants file access to the file test sets only, so supports-file-library is false for this case.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-transform/fn-transform-48a	#3709	The library ignores an unrecognized option of fn:transform; the case expects XPTY0004 under XPath 4.0.
@@ -297,8 +292,8 @@ misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3706	The callback signatures that 
 misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
 misc-BuiltInKeywords/Keywords-fn-scan-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
 misc-BuiltInKeywords/Keywords-fn-sort-with-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
-misc-HtmlTestSuite/html-test-0909	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
-misc-HtmlTestSuite/html-test-1096	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
+misc-HtmlTestSuite/html-test-0909	#3573	A document with a frameset is not parsed as the suite expects; frameset documents are deferred.
+misc-HtmlTestSuite/html-test-1096	#3573	A document with a frameset is not parsed as the suite expects; frameset documents are deferred.
 misc-JsonTestSuite/i_structure_500_nested_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_100000_opening_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_open_array_object	#3536	The case exceeds an engine limit by design of the case.
@@ -322,7 +317,7 @@ prod-CompElemConstructor/Constr-compelem-compname-30	#3705	The case expects XPST
 prod-FunctionCall/FunctionCall-421	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-432	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-FunctionCall/FunctionCall-434	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-FunctionDecl/function-decl-40-028	#3575	The QT4 XQuery 4.0 run does not serve the module that fn:load-xquery-module or the helper module loads.
+prod-FunctionDecl/function-decl-40-028	#3575	A module loaded by fn:load-xquery-module gives another value or error code than the case expects (trusted option, resource access of the module, location hints); the content option is implemented.
 prod-FunctionDecl/function-decl-40-037	#3585	Default values, keyword arguments, or placeholders of a declared function are rejected.
 prod-GroupByClause/group-025	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 prod-Lookup/Lookup-413	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
