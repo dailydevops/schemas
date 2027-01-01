@@ -17,9 +17,49 @@ internal sealed class TypedConstructorFunction : XPathFunction
     private static readonly XPathParameterType[] Parameters = [new(XPathItemType.AnyAtomic, Occurrence.ZeroOrOne)];
 
     private readonly TypedCastPlan _plan;
+    private readonly ItemType _type;
+    private readonly XPathStaticContext _declaration;
 
-    private TypedConstructorFunction(XPathQName name, TypedCastPlan plan)
-        : base(name, 1, 1, Parameters) => _plan = plan;
+    private TypedConstructorFunction(XPathQName name, TypedCastPlan plan, ItemType type, XPathStaticContext declaration)
+        : base(name, 1, 1, Parameters)
+    {
+        _plan = plan;
+        _type = type;
+        _declaration = declaration;
+    }
+
+    /// <summary>
+    /// Binds the function to the static context of its use: a lexical <c>xs:QName</c> or <c>xs:NOTATION</c> in the definition of the type resolves its prefix against the
+    /// namespaces in scope where the function is called, as the constructor function of a built-in type does, and not against the namespaces of the declaration.
+    /// </summary>
+    /// <param name="statics">The static context of the call, of the named reference, or of <c>fn:function-lookup</c>.</param>
+    /// <returns>A function bound to <paramref name="statics"/>, or this function when the declaration and the use share a context.</returns>
+    /// <exception cref="System.ArgumentNullException"><paramref name="statics"/> is <see langword="null"/>.</exception>
+    public TypedConstructorFunction BindTo(XPathStaticContext statics)
+    {
+        ArgumentNullException.ThrowIfNull(statics);
+
+        if (ReferenceEquals(statics, _declaration))
+        {
+            return this;
+        }
+
+        try
+        {
+            var plan = TypedCastPlan.Create(
+                _type,
+                new StringLiteral(_type.Location, string.Empty),
+                _declaration,
+                CastingCatalog.Default.Table.For(_declaration),
+                statics
+            );
+            return new(Name, plan, _type, _declaration);
+        }
+        catch (XPathException)
+        {
+            return this;
+        }
+    }
 
     /// <summary>Tells whether an item type is a generalized atomic type: an atomic type, an enumeration, or a choice of those, and no record type.</summary>
     /// <param name="type">The item type, with its named item types expanded.</param>
@@ -64,7 +104,7 @@ internal sealed class TypedConstructorFunction : XPathFunction
                 context,
                 CastingCatalog.Default.Table.For(context)
             );
-            return new(name, plan);
+            return new(name, plan, type, context);
         }
         catch (XPathException)
         {

@@ -18,6 +18,7 @@ internal sealed class GroupKeyStage : FlworStage
 {
     private readonly XPathQName _name;
     private readonly SequenceTypeMatcher? _type;
+    private readonly CoercionPlan? _coercion;
     private readonly ExecutableNode _source;
     private readonly FlworStage _next;
 
@@ -27,17 +28,20 @@ internal sealed class GroupKeyStage : FlworStage
     /// <param name="source">The key expression.</param>
     /// <param name="next">The stage after this one.</param>
     /// <param name="location">The location of the spec.</param>
+    /// <param name="coercion">The coercion rules of the declared type under XQuery 4.0, which replace the match of <paramref name="type"/>; <see langword="null"/> for the lower levels.</param>
     public GroupKeyStage(
         XPathQName name,
         SequenceTypeMatcher? type,
         ExecutableNode source,
         FlworStage next,
-        SourceSpan location
+        SourceSpan location,
+        CoercionPlan? coercion = null
     )
         : base(location)
     {
         _name = name;
         _type = type;
+        _coercion = coercion;
         _source = source;
         _next = next;
     }
@@ -46,9 +50,14 @@ internal sealed class GroupKeyStage : FlworStage
     internal override void Run(XPathEvaluationContext context, FlworRun run)
     {
         var key = XPathAtomization.Atomize(_source.Evaluate(context), context.Annotations);
-        if (key.Count > 1 || (_type is not null && !_type.Matches(key, context.Annotations)))
+        if (key.Count > 1 || (_coercion is null && _type is not null && !_type.Matches(key, context.Annotations)))
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        if (_coercion is not null)
+        {
+            key = _coercion.Coerce(key, context.Annotations, context.Limits, context);
         }
 
         var variables = context.Variables;

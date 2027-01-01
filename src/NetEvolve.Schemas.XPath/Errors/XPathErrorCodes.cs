@@ -78,7 +78,7 @@ internal static class XPathErrorCodes
     );
     internal static readonly XPathErrorCode XPST0152 = Define(
         "XPST0152",
-        "The key type of a map type is not an atomic type."
+        "The key type of a map type is not a generalized atomic type."
     );
     internal static readonly XPathErrorCode XPST0021 = Define(
         "XPST0021",

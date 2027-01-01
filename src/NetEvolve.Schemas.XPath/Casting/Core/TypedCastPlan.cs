@@ -39,13 +39,18 @@ internal sealed class TypedCastPlan
     /// <param name="operand">The operand expression, which decides whether a lexical <c>xs:QName</c> may be resolved.</param>
     /// <param name="context">The static context.</param>
     /// <param name="table">The casting table.</param>
+    /// <param name="useSite">
+    /// The static context of the use when <paramref name="context"/> is the one of a declaration: a lexical <c>xs:QName</c> resolves its prefix against the namespaces of
+    /// the place that casts, not of the declaration. <see langword="null"/> when they are the same.
+    /// </param>
     /// <returns>The plan.</returns>
     /// <exception cref="XPathException">A prefix is not bound (XPST0081), a name is not an atomic type or is not castable to (XPST0051, XPST0080), or an item type is no cast target (XPST0051).</exception>
     public static TypedCastPlan Create(
         ItemType target,
         Expression operand,
         XPathStaticContext context,
-        CastingTable table
+        CastingTable table,
+        XPathStaticContext? useSite = null
     )
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -58,7 +63,7 @@ internal sealed class TypedCastPlan
             context
         );
         List<Arm> arms = [];
-        Collect(target, operand, context, table, arms);
+        Collect(target, operand, context, table, arms, useSite: useSite);
         return new(self, [.. arms]);
     }
 
@@ -69,8 +74,9 @@ internal sealed class TypedCastPlan
     /// <returns>The status of the cast; XPTY0004 when no alternative takes the value, FORG0001 and the other casting errors for an atomic or enumeration alternative.</returns>
     public CastStatus TryCast(in XdmSequence operand, XPathEvaluationContext context, out XdmSequence result)
     {
-        // A cast to a record type builds a new map, so a labeled record loses its label.
-        if (!_rebuilds && _self.Matches(operand, context.Annotations))
+        // A cast to a record type builds a new map, so a labeled record loses its label. A value that is an instance of the target stays as it is, except a string or an untyped value: its lexical form is cast by the alternatives in the order
+        // written, so "30" cast as (xs:integer | xs:string) is the integer, and "fred" the string.
+        if (!_rebuilds && !IsLexical(operand) && _self.Matches(operand, context.Annotations))
         {
             result = operand;
             return CastStatus.Ok;
@@ -147,6 +153,9 @@ internal sealed class TypedCastPlan
         }
     }
 
+    private static bool IsLexical(in XdmSequence operand) =>
+        operand.Count == 1 && (operand[0].TryGetString(out _) || operand[0].TryGetUntypedAtomic(out _));
+
     // The alternatives of a choice, which is a generalized atomic type: anything else is XPST0080.
     private static void Collect(
         ItemType type,
@@ -154,7 +163,8 @@ internal sealed class TypedCastPlan
         XPathStaticContext context,
         CastingTable table,
         List<Arm> arms,
-        bool inChoice = false
+        bool inChoice = false,
+        XPathStaticContext? useSite = null
     )
     {
         var item = NamedItemTypes.Expand(type, context, out var declared);
@@ -163,7 +173,7 @@ internal sealed class TypedCastPlan
             case ChoiceItemType choice:
                 foreach (var alternative in choice.Alternatives)
                 {
-                    Collect(alternative, operand, declared, table, arms, inChoice: true);
+                    Collect(alternative, operand, declared, table, arms, inChoice: true, useSite);
                 }
 
                 break;
@@ -180,7 +190,12 @@ internal sealed class TypedCastPlan
 
                 var id = CastTargetResolver.Resolve(single, declared, table, out var user);
                 arms.Add(
-                    new AtomicArm(id, user, table, CastingLowerings.NamespacesFor(operand, declared, table, id, user))
+                    new AtomicArm(
+                        id,
+                        user,
+                        table,
+                        CastingLowerings.NamespacesFor(operand, useSite ?? declared, table, id, user)
+                    )
                 );
                 break;
             case AnyMapTest

@@ -77,6 +77,9 @@ internal abstract class XPathFunction : XPathHostFunction
     /// </summary>
     internal virtual IReadOnlyList<KeywordParameter>? KeywordParameters => null;
 
+    /// <summary>Gets a value indicating whether a call that names the parameters of the function by keywords may also hold placeholders, which makes it a partial application (XQuery 4.0).</summary>
+    internal virtual bool KeywordPlaceholders => false;
+
     /// <summary>Creates the function that a keyword call binds: <paramref name="arity"/> parameters, of which the ones in <paramref name="skipped"/> take their default values.</summary>
     /// <param name="arity">The number of parameters the call reaches, the position of the last named one included.</param>
     /// <param name="skipped">The bit set of the optional parameters, below <paramref name="arity"/>, that the call leaves out.</param>

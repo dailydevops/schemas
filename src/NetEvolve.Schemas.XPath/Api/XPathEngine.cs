@@ -228,11 +228,12 @@ internal static class XPathEngine
         var statics = context.StaticContext;
         XPathFunction? named = null;
         var keywordsInOrder = true;
+        int[]? openOrder = null;
         if (FunctionItemLowerings.HasKeyword(node.Arguments))
         {
-            FunctionItemLowerings.CheckKeywordNames(node.Arguments, statics);
+            FunctionItemLowerings.CheckKeywordNames(node.Arguments, statics, staticCall: true);
             // A function that knows its parameter names (a stylesheet function) binds the keywords itself; any other goes by its table.
-            if (KeywordCalls.TryBindNamed(node, context, activeHost, out var positional, out var bound))
+            if (KeywordCalls.TryBindNamed(node, context, activeHost, out var positional, out var bound, out openOrder))
             {
                 node = positional;
                 named = bound;
@@ -256,7 +257,7 @@ internal static class XPathEngine
         // A placeholder makes the call a partial function application: the result is a function item (XPath 3.0, 3.1.8).
         if (FunctionItemLowerings.HasPlaceholder(node.Arguments))
         {
-            return FunctionItemLowerings.LowerPartial(node, function, context, keywordsInOrder);
+            return FunctionItemLowerings.LowerPartial(node, function, context, keywordsInOrder, openOrder);
         }
 
         var arguments = new ExecutableNode[arity];

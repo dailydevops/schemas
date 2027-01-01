@@ -131,6 +131,10 @@ internal static class KeywordCalls
     /// <param name="activeHost">The host slots and flags that the host provides.</param>
     /// <param name="call">The call with the arguments of the supplied parameters.</param>
     /// <param name="function">The function that the call reaches.</param>
+    /// <param name="openOrder">
+    /// For a call with placeholders, the positions in <paramref name="call"/> of the placeholders in the order they were written, which is the order of the
+    /// parameters of the function item that results; <see langword="null"/> when the call has none or they are in the order of the parameters.
+    /// </param>
     /// <returns><see langword="true"/> when a function that knows its parameter names fits the call; <see langword="false"/> for any other name.</returns>
     /// <exception cref="XPathException">A function of that name knows its parameter names, but none of them fits the call (XPST0017).</exception>
     public static bool TryBindNamed(
@@ -138,11 +142,13 @@ internal static class KeywordCalls
         LoweringContext context,
         XPathHostRequirements activeHost,
         out FunctionCall call,
-        out XPathFunction function
+        out XPathFunction function,
+        out int[]? openOrder
     )
     {
         call = node;
         function = null!;
+        openOrder = null;
         var statics = context.StaticContext;
         var named = false;
 
@@ -173,11 +179,21 @@ internal static class KeywordCalls
             named = true;
             // The function that the runtime finds for the arity reached must be this one, not another of the same name.
             if (
-                TryBind(node, statics, parameters, out var positional, out var arityReached, out var skipped)
+                TryBind(
+                    node,
+                    statics,
+                    parameters,
+                    candidate.KeywordPlaceholders,
+                    out var positional,
+                    out var arityReached,
+                    out var skipped,
+                    out var written
+                )
                 && arityReached == arity
             )
             {
                 call = positional;
+                openOrder = written;
                 function = candidate.BindKeywordCall(arityReached, skipped);
                 return true;
             }
@@ -193,14 +209,17 @@ internal static class KeywordCalls
         FunctionCall node,
         XPathStaticContext statics,
         IReadOnlyList<KeywordParameter> parameters,
+        bool placeholders,
         out FunctionCall call,
         out int arity,
-        out ulong skipped
+        out ulong skipped,
+        out int[]? openOrder
     )
     {
         call = node;
         arity = 0;
         skipped = 0;
+        openOrder = null;
         if (parameters.Count > MaxSkippedLookahead + 1)
         {
             return false;
@@ -208,6 +227,7 @@ internal static class KeywordCalls
 
         var values = new Expression?[parameters.Count];
         var position = 0;
+        var open = new List<int>();
         foreach (var argument in node.Arguments)
         {
             var index = position;
@@ -233,9 +253,20 @@ internal static class KeywordCalls
             }
 
             // An unknown name, a name given twice, a parameter that a positional argument supplies, and too many arguments.
-            if (index < 0 || index >= values.Length || values[index] is not null || value is ArgumentPlaceholder)
+            if (index < 0 || index >= values.Length || values[index] is not null)
             {
                 return false;
+            }
+
+            if (value is ArgumentPlaceholder)
+            {
+                // A function that takes no placeholders next to its keywords is called the way it always was.
+                if (!placeholders)
+                {
+                    return false;
+                }
+
+                open.Add(index);
             }
 
             values[index] = value;
@@ -269,6 +300,27 @@ internal static class KeywordCalls
         }
 
         call = new FunctionCall(node.Location, node.Name, arguments);
+        if (open.Count > 1)
+        {
+            // The function item takes its arguments in the order of the placeholders as written; the call holds them in the order of the parameters.
+            var positions = new int[parameters.Count];
+            var next = 0;
+            for (var i = 0; i < arity; i++)
+            {
+                positions[i] = (skipped & (1UL << i)) == 0 ? next++ : -1;
+            }
+
+            var order = new int[open.Count];
+            var inOrder = true;
+            for (var i = 0; i < order.Length; i++)
+            {
+                order[i] = positions[open[i]];
+                inOrder &= i == 0 || order[i] > order[i - 1];
+            }
+
+            openOrder = inOrder ? null : order;
+        }
+
         return true;
     }
 

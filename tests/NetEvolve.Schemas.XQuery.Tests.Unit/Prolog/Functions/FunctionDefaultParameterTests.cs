@@ -197,7 +197,7 @@ public class FunctionDefaultParameterTests
     }
 
     [Test]
-    [Arguments("declare function local:f($a := 1, $b) { $a }; 1", "XPST0003")]
+    [Arguments("declare function local:f($a := 1, $b) { $a }; 1", "")]
     [Arguments("declare function local:f($a, $a := 1) { $a }; 1", "XQST0039")]
     [Arguments("declare function local:f($a := 1, $a := 2) { $a }; 1", "XQST0039")]
     [Arguments("declare function local:f($a, $b := 1) { $a }; declare function local:f($a) { $a }; 1", "XQST0034")]
@@ -225,4 +225,98 @@ public class FunctionDefaultParameterTests
         await Assert
             .That(RunAt("declare function local:f($a, $b := 1) { $a }; local:f(1)", level))
             .IsEqualTo((string.Empty, "XPST0003"));
+
+    private const string Mixed = "declare function local:f($a := 1, $b, $c := 3) { $a * 100 + $b * 10 + $c }; ";
+
+    private const string Diff =
+        "declare function local:diff($s as xs:integer, $t as xs:integer, $u as xs:integer := 1) as xs:integer { $s - ($t div $u) }; ";
+
+    [Test]
+    [Arguments(Mixed + "local:f(4, 5, 6)", "456")]
+    [Arguments(Mixed + "local:f(4, 5)", "453")]
+    [Arguments(Mixed + "local:f(b := 5)", "153")]
+    [Arguments(Mixed + "local:f(b := 5, c := 6)", "156")]
+    [Arguments(Mixed + "local:f(c := 6, b := 5, a := 4)", "456")]
+    [Arguments(Mixed + "local:f(4, b := 5)", "453")]
+    [Arguments(Mixed + "local:f(b := ?)(5)", "153")]
+    [Arguments(Mixed + "local:f#2(4, 5)", "453")]
+    [Arguments(Mixed + "local:f#3(4, 5, 6)", "456")]
+    [Arguments(Mixed + "function-arity(local:f#2)", "2")]
+    [Arguments(Mixed + "function-lookup(xs:QName('local:f'), 2)(4, 5)", "453")]
+    [Arguments("declare function local:f($a := 1, $b) { }; count(local:f(1, 2))", "0")]
+    public async Task OptionalParameterBeforeARequiredOne_IsReachedByTheArityRange(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    [Arguments(Mixed + "local:f(4)")]
+    [Arguments(Mixed + "local:f()")]
+    [Arguments(Mixed + "local:f#1")]
+    [Arguments(Mixed + "local:f#0")]
+    [Arguments(Mixed + "local:f#4")]
+    [Arguments(Mixed + "local:f(a := 4)")]
+    [Arguments(Mixed + "local:f(a := 4, c := 6)")]
+    [Arguments(Mixed + "local:f(4, 5, 6, d := 7)")]
+    [Arguments(Mixed + "local:f(b := 1, b := 2)")]
+    [Arguments(Mixed + "local:f(4, a := 1, b := 2)")]
+    public async Task OptionalParameterBeforeARequiredOne_RejectsACallThatLeavesTheRequiredOneOut(string query) =>
+        await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XPST0017"));
+
+    [Test]
+    public async Task OptionalParameterBeforeARequiredOne_IsOnlyLookedUpWithTheArityRange() =>
+        await Assert
+            .That(Run40(Mixed + "for $n in 0 to 4 return exists(function-lookup(xs:QName('local:f'), $n))"))
+            .IsEqualTo(("false false true true false", string.Empty));
+
+    [Test]
+    [Arguments(Diff + "local:diff(s := 12, t := ?)(8)", "4")]
+    [Arguments(Diff + "local:diff(s := ?, t := 4)(8)", "4")]
+    [Arguments(Diff + "local:diff(t := ?, s := ?)(8, 12)", "4")]
+    [Arguments(Diff + "local:diff(?, u := ?, t := ?)(8, 3, 12)", "4")]
+    [Arguments(Diff + "local:diff(u := ?, s := 8, t := ?)(3, 12)", "4")]
+    [Arguments(Diff + "local:diff(8, t := ?)(4)", "4")]
+    [Arguments(Diff + "local:diff(s := 12, t := ?, u := 2)(8)", "8")]
+    [Arguments(Diff + "function-arity(local:diff(t := ?, s := ?))", "2")]
+    [Arguments(Diff + "function-arity(local:diff(?, u := ?, t := ?))", "3")]
+    [Arguments(
+        "declare function local:g($a := 1, $b := 2, $c := 3) { $a * 100 + $b * 10 + $c }; (local:g(c := ?, a := 7)(9), local:g(b := ?)(5), local:g(?, c := ?)(4, 6))",
+        "729 153 426"
+    )]
+    public async Task KeywordArguments_WithPlaceholders_MakeAPartialApplication(string query, string expected) =>
+        await Assert.That(Run40(query)).IsEqualTo((expected, string.Empty));
+
+    [Test]
+    public async Task KeywordPlaceholders_TakeTheArgumentsInTheOrderTheyAreWritten() =>
+        await Assert
+            .That(
+                Run40(
+                    "declare function local:p($a as xs:string, $b as xs:string) { concat($a, '-', $b) }; "
+                        + "(local:p(a := ?, b := ?)('x', 'y'), local:p(b := ?, a := ?)('x', 'y'))"
+                )
+            )
+            .IsEqualTo(("x-y y-x", string.Empty));
+
+    [Test]
+    public async Task KeywordPlaceholders_ConvertTheArgumentsToTheTypesOfTheirParameters()
+    {
+        await Assert.That(Run40(Diff + "local:diff(t := ?, s := ?)('a', 1)")).IsEqualTo((string.Empty, "XPTY0004"));
+        await Assert.That(Run40(Diff + "local:diff(t := ?, s := 'a')(1)")).IsEqualTo((string.Empty, "XPTY0004"));
+    }
+
+    [Test]
+    [Arguments(Diff + "local:diff(s := 1, s := 2, t := 3)")]
+    [Arguments(Diff + "local:diff(s := ?, s := ?, t := 3)")]
+    [Arguments(Diff + "local:diff(x := ?, s := 1, t := 3)")]
+    [Arguments(Diff + "local:diff(s := 1, t := ?, v := 2)")]
+    [Arguments(Diff + "local:diff(1, s := ?, t := 3)")]
+    [Arguments(Diff + "local:diff(s := ?)")]
+    public async Task KeywordArguments_ThatNameAParameterTwiceOrNoneOrLeaveOneOut_AreAnUnknownFunction(string query) =>
+        await Assert.That(Run40(query)).IsEqualTo((string.Empty, "XPST0017"));
+
+    [Test]
+    [Arguments("declare function local:diff($s, $t) { $s - $t }; local:diff(s := 12, t := ?)", XQueryVersion.V10)]
+    [Arguments("declare function local:diff($s, $t) { $s - $t }; local:diff(s := 12, t := ?)", XQueryVersion.V31)]
+    [Arguments("declare function local:f($a := 1, $b) { $b }; 1", XQueryVersion.V31)]
+    [Arguments("declare function local:f($a, $b) { $b }; local:f(b := 1, a := 2)", XQueryVersion.V31)]
+    public async Task KeywordsAndDefaults_BelowVersion40_KeepTheirSyntaxError(string query, XQueryVersion level) =>
+        await Assert.That(RunAt(query, level)).IsEqualTo((string.Empty, "XPST0003"));
 }

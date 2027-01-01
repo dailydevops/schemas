@@ -163,6 +163,8 @@ internal readonly struct ItemTypeMatcher
 
                 return new(ItemTypeKind.Record, default, default, fields);
             case TypedMapTest map:
+                NamedItemTypes.CheckMapKey(map, context);
+
                 // Before XPath 4.0 the key type is the name of an atomic type, which xs:numeric is not.
                 var key =
                     context.Version >= XPathVersion.V40

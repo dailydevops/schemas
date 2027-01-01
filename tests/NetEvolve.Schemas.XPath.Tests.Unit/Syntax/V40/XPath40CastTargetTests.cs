@@ -80,7 +80,9 @@ public class XPath40CastTargetTests
 
     [Test]
     [Arguments("1 cast as (xs:integer | xs:string)", "integer:1")]
-    [Arguments("'1' cast as (xs:integer | xs:string)", "string:1")]
+    [Arguments("'1' cast as (xs:integer | xs:string)", "integer:1")]
+    [Arguments("xs:untypedAtomic('1') cast as (xs:integer | xs:string)", "integer:1")]
+    [Arguments("xs:anyURI('1') cast as (xs:integer | xs:string)", "string:1")]
     [Arguments("'12' cast as (xs:date | xs:integer)", "integer:12")]
     [Arguments("'x' cast as (xs:integer | xs:string)", "string:x")]
     [Arguments("() cast as (xs:integer | xs:string)?", "()")]

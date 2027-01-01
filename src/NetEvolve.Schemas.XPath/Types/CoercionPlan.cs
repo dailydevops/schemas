@@ -104,6 +104,7 @@ internal sealed class CoercionPlan
                     member: Create(array.MemberType, context, coerceChoices)
                 );
             case TypedMapTest map:
+                NamedItemTypes.CheckMapKey(map, context);
                 return new(
                     Shape.Map,
                     matcher,

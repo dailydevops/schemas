@@ -265,6 +265,7 @@ internal sealed partial class SequenceTypeInfo
             case AnyMapTest:
                 return new(ItemKind.Map, default, null, null, syntax.Occurrence, false, conversion);
             case TypedMapTest map:
+                NamedItemTypes.CheckMapKey(map, context);
                 var keys = new List<SequenceTypeInfo>();
                 AddKeyTypes(map.KeyType, context, keys);
                 return new(

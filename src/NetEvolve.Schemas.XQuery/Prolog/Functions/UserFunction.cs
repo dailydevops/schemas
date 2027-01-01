@@ -111,6 +111,9 @@ internal sealed class UserFunction : XPathFunction
     internal override IReadOnlyList<KeywordParameter>? KeywordParameters => _keywordParameters ??= Describe();
 
     /// <inheritdoc/>
+    internal override bool KeywordPlaceholders => true;
+
+    /// <inheritdoc/>
     internal override bool MayDeferPendingArguments => true;
 
     /// <inheritdoc/>
