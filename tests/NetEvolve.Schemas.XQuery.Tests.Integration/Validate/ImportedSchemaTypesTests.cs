@@ -374,12 +374,119 @@ public class ImportedSchemaTypesTests
         await Assert.That(Run(ImportI + "<v>5</v> instance of element(*, i:small)")).IsEqualTo("false");
     }
 
+    private const string Employee = "<i:e><i:n>x</i:n><i:id>5</i:id></i:e>";
+
     [Test]
-    public async Task ANamedComplexType_InAnElementTest_StaysOutOfScope() =>
-        // The XPath engine resolves the atomic types of a schema provider in the type of an element test; complex types are a separate piece of work (#3720).
+    public async Task ANamedComplexType_InAnElementTest_MatchesTheTypeAndItsBaseTypesButNoOtherType()
+    {
         await Assert
             .That(Run(ImportI + "validate strict { " + Person + " } instance of element(*, i:pt)"))
+            .IsEqualTo("true");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Person + " } instance of element(i:p, i:pt)"))
+            .IsEqualTo("true");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Person + " } instance of element(*, i:emp)"))
+            .IsEqualTo("false");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Person + " } instance of element(*, i:other)"))
+            .IsEqualTo("false");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Employee + " } instance of element(*, i:emp)"))
+            .IsEqualTo("true");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Employee + " } instance of element(*, i:pt)"))
+            .IsEqualTo("true");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Employee + " } instance of element(*, i:other)"))
+            .IsEqualTo("false");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Employee + " } instance of element(i:p, i:pt)"))
+            .IsEqualTo("false");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Employee + " } instance of element(*, xs:anyType)"))
+            .IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task ANamedComplexType_IsNotMatchedByAnElementThatWasNotValidatedOrHasASimpleType()
+    {
+        await Assert.That(Run(ImportI + Person + " instance of element(*, i:pt)")).IsEqualTo("false");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Small + " } instance of element(*, i:pt)"))
+            .IsEqualTo("false");
+        await Assert
+            .That(Run(ImportI + "validate type i:pt { " + Person + " } instance of element(*, i:pt)"))
+            .IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task ANamedComplexType_InTreatAsTypeswitchFunctionAndDocumentTests_Works()
+    {
+        await Assert
+            .That(
+                Run(ImportI + "(validate strict { " + Employee + " } treat as element(*, i:pt)) instance of element()")
+            )
+            .IsEqualTo("true");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Person + " } treat as element(*, i:emp)"))
+            .IsEqualTo("XPDY0050");
+        await Assert
+            .That(
+                Run(
+                    ImportI
+                        + "typeswitch (validate strict { "
+                        + Employee
+                        + " }) case element(*, i:other) return 1 case element(*, i:emp) return 2 default return 3"
+                )
+            )
+            .IsEqualTo("2");
+        await Assert
+            .That(
+                Run(
+                    ImportI
+                        + "declare function local:f($x as element(*, i:pt)) as element(*, i:pt) { $x }; "
+                        + "local:f(validate strict { "
+                        + Employee
+                        + " }) instance of element(*, i:emp)"
+                )
+            )
+            .IsEqualTo("true");
+        await Assert
+            .That(
+                Run(
+                    ImportI
+                        + "declare variable $v as element(*, i:pt) := validate strict { "
+                        + Person
+                        + " }; $v instance of element(i:p, i:pt)"
+                )
+            )
+            .IsEqualTo("true");
+        await Assert
+            .That(
+                Run(
+                    ImportI
+                        + "validate strict { document { "
+                        + Person
+                        + " } } instance of document-node(element(*, i:pt))"
+                )
+            )
+            .IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task ANamedComplexType_WithoutTheSecondOptIn_OrFromAnotherNamespace_StaysUnknown()
+    {
+        await Assert
+            .That(Run(ImportI + Person + " instance of element(*, i:pt)", typeOptIn: false))
             .IsEqualTo("XPST0008");
+        await Assert
+            .That(Run(ImportI + "validate strict { " + Person + " } instance of element(*, i:nope)"))
+            .IsEqualTo("XPST0008");
+        await Assert.That(Run(ImportI + Person + " instance of element(*, j:pt)")).IsEqualTo("XPST0081");
+        await Assert.That(Run(ImportI + "5 instance of i:pt")).IsEqualTo("XPST0051");
+        await Assert.That(Run(ImportI + "<a/> instance of attribute(*, i:pt)")).IsEqualTo("XPST0008");
+    }
 
     [Test]
     public async Task TreatAs_AndTypeswitch_UseTheImportedTypes()
