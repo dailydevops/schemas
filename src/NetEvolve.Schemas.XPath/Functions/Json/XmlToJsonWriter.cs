@@ -177,8 +177,11 @@ internal readonly struct XmlToJsonWriter
         return escaped;
     }
 
-    private static bool Flag(string value) =>
-        value.Trim() switch
+    // XPath 4.0 strips XML white space only (space, tab, line feed, carriage return) from the text of a number or a boolean.
+    private static string StripXmlWhiteSpace(string value) => value.Trim(' ', '\t', '\n', '\r');
+
+    private static bool Flag(string value, bool xmlWhiteSpaceOnly = false) =>
+        (xmlWhiteSpaceOnly ? StripXmlWhiteSpace(value) : value.Trim()) switch
         {
             "true" or "1" => true,
             "false" or "0" => false,
@@ -315,7 +318,8 @@ internal readonly struct XmlToJsonWriter
 
     private void Number(XmlNode element)
     {
-        var text = Content(element, allowElements: false).Trim();
+        var text = Content(element, allowElements: false);
+        text = _v40 ? StripXmlWhiteSpace(text) : text.Trim();
         if (_v40)
         {
             _ = TryNormalizeNumber(text, out var normalized) ? _json.Append(normalized) : throw Invalid();
@@ -468,7 +472,7 @@ internal readonly struct XmlToJsonWriter
     }
 
     private void Boolean(XmlNode element) =>
-        _ = _json.Append(Flag(Content(element, allowElements: false)) ? "true" : "false");
+        _ = _json.Append(Flag(Content(element, allowElements: false), _v40) ? "true" : "false");
 
     private void Array(XmlNode element, int depth, int level)
     {

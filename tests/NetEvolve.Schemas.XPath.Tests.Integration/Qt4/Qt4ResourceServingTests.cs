@@ -147,4 +147,36 @@ public class Qt4ResourceServingTests
         await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
         await Assert.That(result.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FOUT1170"));
     }
+
+    [Test]
+    public async Task Evaluate_V40JsonToXmlTestSet_GivesTheResultTheStaticBaseUri()
+    {
+        var result = Evaluate(
+            "fn-json-to-xml",
+            "static-base-uri() eq base-uri(fn:json-to-xml('true'))",
+            XPathVersion.V40
+        );
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(result.Items).HasSingleItem();
+        await Assert.That(result.Items[0] is true).IsTrue();
+    }
+
+    [Test]
+    public async Task Evaluate_V40JsonToXmlTestSet_DoesNotServeAFile()
+    {
+        var result = Evaluate("fn-json-to-xml", "unparsed-text('text.txt')", XPathVersion.V40);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(result.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FOUT1170"));
+    }
+
+    [Test]
+    public async Task Evaluate_V40JsonToXmlTestSetWithUndefinedStaticBaseUri_KeepsItUndefined()
+    {
+        var result = Evaluate("fn-json-to-xml", "empty(static-base-uri())", XPathVersion.V40, Undefined);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(result.Items[0] is true).IsTrue();
+    }
 }
