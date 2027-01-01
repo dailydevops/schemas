@@ -106,6 +106,26 @@ target framework), and every entry links an open issue in `known-failure-links.t
     `FOXT0002` from a processor without dynamic XSLT; the library runs XSLT.
   - `feature typedData` and `fn-invisible-xml` (`fn-system-properties/fn-system-properties-accepts-typed-data-false`,
     `-supports-dynamic-xslt-false`, `-supports-invisible-xml-false`): the cases expect these properties to be `false`.
+  - Five more entries of the same kind are linked to #3511 in `known-failure-links.tsv`, with their reason:
+    `fn-system-properties/fn-system-properties-0021`, `-schema-aware-false`, `-supports-binary-library-false`, `-supports-xinclude-false`, and
+    `fn-function-lookup/fn-function-lookup-766b`.
+- **Documented deviation (#3645):** four `fn:deep-equal` cases expect a result that the draft does not give.
+  - `fn-deep-equal/deep-equal-40-function-items-119`, `-120`, `-122`: the cases expect two function items to be equal when their captured values
+    are only deep-equal (`1` and `1.0`, `'a'` and `xs:untypedAtomic('a')`, `(1, 2)` and `(1.0, 2.0)`); the draft compares captured values as
+    identical values, so the library returns `false`.
+  - `fn-deep-equal/deep-equal-40-normalize-unicode-006`: the case expects `FOJS0002` or `XPTY0004` for the invalid normalization form `KFC`;
+    the library raises `FOJS0005`, the code that the draft defines for an invalid option value.
+  - An entry leaves the baseline when a re-pin of the suite makes the case pass, together with its line in `known-failure-links.tsv`.
+- **Documented deviation (#3675):** the file module refuses a path with a parent segment (`..`), a backslash, or a location outside the
+  configured read and write roots with `file:access-denied`, whether or not the target exists. The runner gives every case a private directory
+  as the only read and write root (`Qt4FileSandbox`), and it must not be widened. This is a deliberate security property, so eight cases that
+  assume an unrestricted file system stay baselined: `file-exists/EXPath-file-exists-002` and `-010`, `file-is-dir/EXPath-file-isDir-005`,
+  `file-is-file/EXPath-file-isFile-002`, `file-list/EXPath-file-list-019`, `file-parent/EXPath-file-parent-004`, and
+  `file-path-to-native/EXPath-file-pathToNative-002` and `-004`. They inspect the parent of the sandpit, use a backslash in a name, or probe the
+  root directory and a non-existing absolute location.
+- **Documented deviation (#3676):** `app-spec-examples/fo-test-fn-unparsed-text-lines-001` and `-002` read `list.txt` through the environment
+  `global`. The pinned suite contains no file of that name, so `fn:unparsed-text-lines` correctly raises `FOUT1170` and the runner has nothing to
+  serve. Both entries leave the baseline when a re-pin of the suite supplies `list.txt`.
 
 ## Suites without releases
 
