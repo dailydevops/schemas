@@ -19,10 +19,11 @@ internal sealed class DistinctValuesFunction : SequenceFunction, ICollationAware
 
     /// <summary>Initializes a new instance of the <see cref="DistinctValuesFunction"/> class.</summary>
     public DistinctValuesFunction()
-        : base("distinct-values", 1, 2, [Atomics, Collation]) { }
+        : this(xpath4: false) { }
 
+    // The collation of the XPath 4.0 function may be the empty sequence, which selects the default collation.
     private DistinctValuesFunction(bool xpath4)
-        : this() => _xpath4 = xpath4;
+        : base("distinct-values", 1, 2, [Atomics, xpath4 ? OptionalString : Collation]) => _xpath4 = xpath4;
 
     /// <summary>Creates the function of XPath 4.0, which tells numbers of different types apart by their exact values.</summary>
     /// <returns>The function.</returns>

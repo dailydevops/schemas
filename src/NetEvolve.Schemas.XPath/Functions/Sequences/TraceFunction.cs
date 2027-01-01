@@ -12,18 +12,40 @@ internal sealed class TraceFunction : SequenceFunction
     private readonly bool _withoutLabel;
 
     /// <summary>Initializes a new instance of the <see cref="TraceFunction"/> class, the function of two arguments.</summary>
-    public TraceFunction()
-        : base("trace", 2, 2, [Items, Collation]) { }
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose label may be the empty sequence, which stands for the zero-length string.</param>
+    public TraceFunction(bool xpath4 = false)
+        : this(withoutLabel: false, xpath4) { }
 
-    private TraceFunction(bool withoutLabel)
-        : base("trace", 1, 1, [Items]) => _withoutLabel = withoutLabel;
+    private readonly bool _xpath4;
+
+    private TraceFunction(bool withoutLabel, bool xpath4)
+        : base(
+            "trace",
+            withoutLabel ? 1 : 2,
+            withoutLabel ? 1 : 2,
+            withoutLabel ? [Items] : [Items, xpath4 ? OptionalString : Collation]
+        )
+    {
+        _withoutLabel = withoutLabel;
+        _xpath4 = xpath4;
+    }
 
     /// <summary>Creates <c>fn:trace#1</c>, which XPath 3.1 adds (Functions and Operators 3.1, 2.2.1) and which sends an empty label.</summary>
     /// <returns>The function.</returns>
-    public static TraceFunction CreateWithoutLabel() => new(withoutLabel: true);
+    public static TraceFunction CreateWithoutLabel() => new(withoutLabel: true, xpath4: false);
 
     /// <inheritdoc />
-    public override XPathVersionMask Versions => _withoutLabel ? XPathVersionMask.V31 : XPathVersionMask.All;
+    /// <remarks>The masks of the two-argument functions must not overlap, and the function of XPath 4.0 is registered first.</remarks>
+    public override XPathVersionMask Versions =>
+        _withoutLabel ? XPathVersionMask.V31
+        : _xpath4 ? XPathVersionMask.V40
+        : XPathVersionMask.All & ~XPathVersionMask.V40;
+
+    private static string ReadString(in Xdm.Values.XdmSequence argument)
+    {
+        _ = argument[0].TryGetString(out var text);
+        return text!;
+    }
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
@@ -32,7 +54,7 @@ internal sealed class TraceFunction : SequenceFunction
         var label = string.Empty;
         if (!_withoutLabel)
         {
-            _ = invocation.Arguments[1][0].TryGetString(out label);
+            label = invocation.Arguments[1].IsEmpty ? string.Empty : ReadString(invocation.Arguments[1]);
         }
 
         invocation.Context.Host.Trace?.Invoke(label!, value);

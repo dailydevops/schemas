@@ -36,6 +36,7 @@ internal static class Registration
         // XPath 4.0 sees the functions of XPath 3.1 as well (#50, #3332).
         builder.Add(new RoundWithModeFunction());
         builder.Add(new RoundWithPrecisionFunction());
+        builder.Add(new RoundHalfToEvenFunction(xpath4: true));
         builder.Add(new RoundHalfToEvenFunction());
         builder.Add(new NumberFunction());
         builder.Add(new TrueFunction());

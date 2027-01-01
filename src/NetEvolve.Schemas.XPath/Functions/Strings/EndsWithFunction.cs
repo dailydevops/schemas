@@ -7,8 +7,9 @@ using NetEvolve.Schemas.XPath.Api;
 internal sealed class EndsWithFunction : SearchTestFunction
 {
     /// <summary>Initializes a new instance of the <see cref="EndsWithFunction"/> class.</summary>
-    public EndsWithFunction()
-        : base("ends-with") { }
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose collation argument may be the empty sequence.</param>
+    public EndsWithFunction(bool xpath4 = false)
+        : base("ends-with", xpath4) { }
 
     /// <inheritdoc />
     protected override bool Test(ReadOnlySpan<char> text, ReadOnlySpan<char> value) =>

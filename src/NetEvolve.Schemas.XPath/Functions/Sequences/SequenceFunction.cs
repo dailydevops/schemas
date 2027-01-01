@@ -78,6 +78,15 @@ internal abstract class SequenceFunction : XPathFunction
     /// <summary>Gets <c>xs:string</c> exactly once: the collation argument.</summary>
     protected static XPathParameterType Collation => new(XPathItemType.String, Occurrence.ExactlyOne);
 
+    /// <summary>Gets <c>xs:double?</c>; an <c>xs:integer</c>, <c>xs:decimal</c>, or <c>xs:float</c> argument is promoted.</summary>
+    protected static XPathParameterType OptionalDouble => new(XPathItemType.Double, Occurrence.ZeroOrOne);
+
+    /// <summary>Gets <c>xs:string?</c>.</summary>
+    protected static XPathParameterType OptionalString => new(XPathItemType.String, Occurrence.ZeroOrOne);
+
+    /// <summary>Gets <c>xs:integer*</c>.</summary>
+    protected static XPathParameterType Integers => new(XPathItemType.Integer, Occurrence.ZeroOrMore);
+
     /// <summary>Gets <c>xs:double</c> exactly once; an <c>xs:integer</c>, <c>xs:decimal</c>, or <c>xs:float</c> argument is promoted.</summary>
     protected static XPathParameterType OneDouble => new(XPathItemType.Double, Occurrence.ExactlyOne);
 

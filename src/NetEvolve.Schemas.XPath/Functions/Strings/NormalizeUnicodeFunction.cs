@@ -13,15 +13,23 @@ using NetEvolve.Schemas.XPath.Errors;
 internal sealed class NormalizeUnicodeFunction : TextFunction
 {
     /// <summary>Initializes a new instance of the <see cref="NormalizeUnicodeFunction"/> class.</summary>
-    public NormalizeUnicodeFunction()
-        : base("normalize-unicode", 1, 2, [OptionalString, OneString]) { }
+    /// <param name="xpath4"><see langword="true"/> for the XPath 4.0 function, whose form argument may be the empty sequence, which selects the form NFC.</param>
+    public NormalizeUnicodeFunction(bool xpath4 = false)
+        : base("normalize-unicode", 1, 2, [OptionalString, xpath4 ? OptionalString : OneString]) => _xpath4 = xpath4;
+
+    private readonly bool _xpath4;
+
+    /// <inheritdoc />
+    /// <remarks>The masks must not overlap, and the function of XPath 4.0 is registered first.</remarks>
+    public override XPathVersionMask Versions =>
+        _xpath4 ? XPathVersionMask.V40 : XPathVersionMask.All & ~XPathVersionMask.V40;
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var form = UnicodeNormalizationForm.Nfc;
         var none = false;
-        if (invocation.Arguments.Length > 1)
+        if (invocation.Arguments.Length > 1 && !(_xpath4 && invocation.Arguments[1].IsEmpty))
         {
             var name = Text(invocation.Arguments[1]).AsSpan();
             none = IsBlank(name);

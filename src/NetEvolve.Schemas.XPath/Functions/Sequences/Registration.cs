@@ -54,12 +54,14 @@ internal static class Registration
         builder.Add(new SubsequenceFunction(true));
         builder.Add(new SubsequenceFunction(false));
         builder.Add(new InsertBeforeFunction());
+        builder.Add(new RemoveFunction(xpath4: true));
         builder.Add(new RemoveFunction());
         builder.Add(new ReverseFunction());
         builder.Add(new UnorderedFunction());
         builder.Add(new ErrorFunction(emptyCodeAllowed: true, optionalDescription: true));
         builder.Add(new ErrorFunction(emptyCodeAllowed: false));
         builder.Add(new ErrorFunction(emptyCodeAllowed: true));
+        builder.Add(new TraceFunction(xpath4: true));
         builder.Add(new TraceFunction());
         builder.Add(TraceFunction.CreateWithoutLabel());
 

@@ -50,6 +50,7 @@ public class StaticTypeConditionalArgumentTests
     [Arguments("fn:outermost(if (" + Condition + ") then . else fn:dateTime#2)")]
     [Arguments("fn:has-children(if (" + Condition + ") then . else 1)")]
     [Arguments("fn:function-arity(if (" + Condition + ") then fn:dateTime#2 else ())")]
+    [Arguments("fn:function-annotations(if (" + Condition + ") then fn:dateTime#2 else 1)")]
     [Arguments(
         "fn:function-lookup((if ("
             + Condition

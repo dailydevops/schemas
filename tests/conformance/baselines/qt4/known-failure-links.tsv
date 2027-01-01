@@ -11,8 +11,6 @@ app-spec-examples/fo-test-fn-ends-with-005	#2584	Collation URIs with the lang pa
 app-spec-examples/fo-test-fn-ends-with-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-ends-with-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-node-type-annotation-004	#3485	Validate the XML representation of JSON against its schema.
-app-spec-examples/fo-test-fn-remove-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-app-spec-examples/fo-test-fn-remove-006	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 app-spec-examples/fo-test-fn-starts-with-004	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-starts-with-005	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-starts-with-006	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -28,7 +26,6 @@ app-spec-examples/fo-test-fn-substring-before-006	#2584	Collation URIs with the 
 app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3676	Documented deviation: the case reads list.txt, which the suite does not contain.
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3676	Documented deviation: the case reads list.txt, which the suite does not contain.
-array-subarray/array-subarray-400	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 file-exists/EXPath-file-exists-002	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-exists/EXPath-file-exists-010	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-is-dir/EXPath-file-isDir-005	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
@@ -48,9 +45,6 @@ fn-collation-key/collation-key-009l	#2584	Collation URIs with the lang parameter
 fn-collation-key/collation-key-009u	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-collation-key/collation-key-012	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-collation-key/collation-key-013	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-collation-key/collation-key-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-collation-key/collation-key-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-collation-key/collation-key-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-collation/fn-collation-UCA-012	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-collation/fn-collation-UCA-013	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-collation/fn-collation-UCA-014	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -94,9 +88,6 @@ fn-compare/compare-042	#2584	Collation URIs with the lang parameter are not supp
 fn-compare/compare-043	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-compare/compare-044	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-compare/compare-045	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-contains-token/fn-contains-token-80	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-contains-token/fn-contains-token-81	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-contains-token/fn-contains-token-82	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-contains/fn-contains-17	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-contains/fn-contains-18	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-contains/fn-contains-19	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -119,15 +110,10 @@ fn-contains/fn-contains-35	#2584	Collation URIs with the lang parameter are not 
 fn-contains/fn-contains-36	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-contains/fn-contains-37	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-contains/fn-contains-38	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-contains/fn-contains-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-contains/fn-contains-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-deep-equal/deep-equal-40-function-items-119	#3645	Documented deviation: the case expects function items to be equal when captured values (1 and 1.0) are only deep-equal; the draft compares captured values as identical values.
 fn-deep-equal/deep-equal-40-function-items-120	#3645	Documented deviation: the case expects function items to be equal when captured values (a and xs:untypedAtomic a) are only deep-equal; the draft compares captured values as identical values.
 fn-deep-equal/deep-equal-40-function-items-122	#3645	Documented deviation: the case expects function items to be equal when captured sequences ((1, 2) and (1.0, 2.0)) are only deep-equal; the draft compares captured values as identical values.
 fn-deep-equal/deep-equal-40-normalize-unicode-006	#3645	Documented deviation: the case expects FOJS0002 or XPTY0004 for the invalid normalization form KFC; the draft defines FOJS0005 for an invalid option value, which the library raises.
-fn-distinct-values/distinct-values-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-distinct-values/distinct-values-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-distinct-values/distinct-values-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-doc-available/fn-doc-available-40-065	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc-available/fn-doc-available-40-068	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
 fn-doc/fn-doc-40-065	#3473	Apply the xsd-validation option of fn:doc and fn:doc-available to schema-element() tests.
@@ -153,22 +139,14 @@ fn-ends-with/fn-ends-with-30	#2584	Collation URIs with the lang parameter are no
 fn-ends-with/fn-ends-with-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-ends-with/fn-ends-with-40	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-ends-with/fn-ends-with-41	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-ends-with/fn-ends-with-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-ends-with/fn-ends-with-50	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-ends-with/fn-ends-with-51	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-error/fn-error-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-filter/fn-filter-016	#3671	Expects XPTY0004 for a predicate that may return the empty sequence; XPath 4.0 allows xs:boolean? there.
 fn-fold-left/fold-left-022	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-left/fold-left-023	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-022	#3536	The case exceeds an engine limit that is intentional.
 fn-fold-right/fold-right-023	#3536	The case exceeds an engine limit that is intentional.
 fn-format-integer/format-integer-077	#2584	Collation and CLDR data beyond the supported parameters are not available.
-fn-function-annotations/fn-function-annotations-007	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-function-annotations/fn-function-annotations-008	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-function-annotations/fn-function-annotations-010	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-function-annotations/fn-function-annotations-011	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-function-lookup/fn-function-lookup-766b	#3511	Cases that expect an absent optional feature stay baselined as a documented deviation.
 fn-graphemes/graphemes-1045	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 18.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
 fn-graphemes/graphemes-1046	#3511	Documented deviation: the case is written for the grapheme break rules of Unicode 18.0 and marks that dependency unsatisfied; the library embeds Unicode 18.0 and applies the newer rules.
@@ -180,23 +158,9 @@ fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON aga
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
 fn-load-xquery-module/fn-load-xquery-module-050	#3521	Support import schema in the modules that fn:load-xquery-module loads.
 fn-load-xquery-module/fn-load-xquery-module-051	#3521	Support import schema in the modules that fn:load-xquery-module loads.
-fn-normalize-space/fn-normalize-space-26a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-normalize-space/fn-normalize-space-40	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-normalize-space/fn-normalize-space-41	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-normalize-space/fn-normalize-space-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-normalize-space/fn-normalize-space-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-normalize-space/fn-normalize-space-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3511	Documented deviation: the case expects FOCH0003 because FULLY-NORMALIZED is marked unsupported; the library supports that normalization form.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	#3511	Documented deviation: the case expects FOCH0003 because FULLY-NORMALIZED is marked unsupported; the library supports that normalization form.
-fn-normalize-unicode/fn-normalize-unicode-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-normalize-unicode/fn-normalize-unicode2args-5a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-remove/K-SeqRemoveFunc-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-remove/remove-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-remove/remove-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-remove/remove-403	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-remove/remove-404	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-remove/remove-406	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-round-half-to-even/fn-round-half-to-even-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+fn-remove/K-SeqRemoveFunc-25a	#3707	An integral xs:decimal or xs:double argument for an xs:integer parameter is not downcast under XPath 4.0 function conversion.
 fn-serialize/serialize-xml-143	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-144	#3455	fn:serialize does not check the serialization parameters as required.
 fn-serialize/serialize-xml-145	#3455	fn:serialize does not check the serialization parameters as required.
@@ -221,21 +185,8 @@ fn-starts-with/fn-starts-with-30	#2584	Collation URIs with the lang parameter ar
 fn-starts-with/fn-starts-with-31	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-starts-with/fn-starts-with-32	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-starts-with/fn-starts-with-33	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-starts-with/fn-starts-with-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-starts-with/fn-starts-with-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-starts-with/fn-starts-with-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-starts-with/fn-starts-with-50	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-starts-with/fn-starts-with-51	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-string-join/K-StringJoinFunc-7a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string-join/fn-string-join-empty	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string-length/fn-string-length-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string-length/fn-string-length-40	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string-length/fn-string-length-41	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string-length/fn-string-length-42	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string-length/fn-string-length-43	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string-length/fn-string-length-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-string-length/fn-string-length-46	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-subsequence/subsequence-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring-after-last/substring-after-last-021	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-after-last/substring-after-last-022	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-after-last/substring-after-last-023	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -262,8 +213,6 @@ fn-substring-after/fn-substring-after-40	#2584	Collation URIs with the lang para
 fn-substring-after/fn-substring-after-41	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-after/fn-substring-after-42	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-after/fn-substring-after-43	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-substring-after/fn-substring-after-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring-after/fn-substring-after-45	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring-after/fn-substring-after-46	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-after/fn-substring-after-47	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-after/fn-substring-after-50	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
@@ -294,18 +243,10 @@ fn-substring-before/fn-substring-before-40	#2584	Collation URIs with the lang pa
 fn-substring-before/fn-substring-before-41	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-before/fn-substring-before-42	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-before/fn-substring-before-43	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-substring-before/fn-substring-before-44	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring-before/fn-substring-before-45	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-substring-before/fn-substring-before-46	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-before/fn-substring-before-50	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-before/fn-substring-before-51	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-substring-before/fn-substring-before-52	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
-fn-substring/substring-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring/substring-40-004	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring/substring-40-005	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring/substring-40-017	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring/substring-40-020	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-fn-substring/substring-40-023	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-system-properties/fn-system-properties-0021	#3511	Documented deviation: the case expects the property xsd-version to be 1.0; the library reports 1.1.
 fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	Documented deviation: the case expects the feature typedData to be absent; the library supports it.
 fn-system-properties/fn-system-properties-schema-aware-false	#3511	Documented deviation: the case expects the feature schemaImport to be absent; the library supports it.
@@ -314,19 +255,18 @@ fn-system-properties/fn-system-properties-supports-dynamic-xslt-false	#3511	Docu
 fn-system-properties/fn-system-properties-supports-file-library	#3674	Complete the EXPath file module: supports-file-library, file:name escapes, UTF-16 append.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	Documented deviation: the case expects the feature fn-invisible-xml to be absent; the library supports it.
 fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	Documented deviation: the case expects the feature xinclude-option to be absent; the library supports it.
-fn-trace/trace-40-001	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-transform/fn-transform-901	#3511	Documented deviation: the case expects FOXT0004 or XPST0017 because fn-transform-XSLT is marked unsupported; the library supports XSLT in fn:transform.
 fn-transform/fn-transform-902	#3511	Documented deviation: the case expects FOXT0004 or XPST0017 because fn-transform-XSLT and fn-transform-XSLT30 are marked unsupported; the library supports them.
 fn-transform/fn-transform-err-14	#3511	Documented deviation: the case expects FOXT0002 because fn-transform-XSLT30 is marked unsupported; the library supports XSLT 3.0 in fn:transform.
 fn-unparsed-text-available/fn-unparsed-text-available-011	#3671	Expects XPTY0004 for an empty second argument; XPath 4.0 allows the empty sequence there.
 fn-unparsed-text-lines/fn-unparsed-text-lines-011	#3671	Expects XPTY0004 for an empty second argument; XPath 4.0 allows the empty sequence there.
 fn-unparsed-text/fn-unparsed-text-011	#3671	Expects XPTY0004 for an empty second argument; XPath 4.0 allows the empty sequence there.
-misc-BuiltInKeywords/Keywords-array-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-array-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-scan-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
-misc-BuiltInKeywords/Keywords-fn-sort-with-1	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
+misc-BuiltInKeywords/Keywords-array-fold-left-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
+misc-BuiltInKeywords/Keywords-array-fold-right-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
+misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
+misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
+misc-BuiltInKeywords/Keywords-fn-scan-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
+misc-BuiltInKeywords/Keywords-fn-sort-with-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
 misc-UCACollation/UCA-collation-012	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-collation-013	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 misc-UCACollation/UCA-collation-014	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.

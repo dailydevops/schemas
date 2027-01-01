@@ -15,8 +15,5 @@ fn-starts-with/fn-starts-with-30
 fn-starts-with/fn-starts-with-31
 fn-starts-with/fn-starts-with-32
 fn-starts-with/fn-starts-with-33
-fn-starts-with/fn-starts-with-42
-fn-starts-with/fn-starts-with-43
-fn-starts-with/fn-starts-with-44
 fn-starts-with/fn-starts-with-50
 fn-starts-with/fn-starts-with-51

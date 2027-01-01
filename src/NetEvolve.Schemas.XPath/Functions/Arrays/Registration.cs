@@ -16,6 +16,7 @@ internal static class Registration
     private static readonly XPathParameterType One = new(XPathItemType.Item, Occurrence.ExactlyOne);
     private static readonly XPathParameterType Items = new(XPathItemType.Item, Occurrence.ZeroOrMore);
     private static readonly XPathParameterType Position = new(XPathItemType.Integer, Occurrence.ExactlyOne);
+    private static readonly XPathParameterType OptionalPosition = new(XPathItemType.Integer, Occurrence.ZeroOrOne);
     private static readonly XPathParameterType Positions = new(XPathItemType.Integer, Occurrence.ZeroOrMore);
     private static readonly XPathParameterType OptionalInteger = new(XPathItemType.Integer, Occurrence.ZeroOrOne);
     private static readonly XPathParameterType OptionalItem = new(XPathItemType.Item, Occurrence.ZeroOrOne);
@@ -38,6 +39,8 @@ internal static class Registration
         builder.Add(new ArrayFunction("get", 2, [One, Position], ArrayBodies.Get));
         builder.Add(new ArrayFunction("put", 3, [One, Position, Items], ArrayBodies.Put));
         builder.Add(new ArrayFunction("append", 2, [One, Items], ArrayBodies.Append));
+        // The length of the XPath 4.0 function may be the empty sequence; the function comes before the XPath 3.1 one, because the first match wins.
+        builder.Add(new ArrayFunction("subarray", 2, [One, Position, OptionalPosition], ArrayBodies.Subarray, V40));
         builder.Add(new ArrayFunction("subarray", 2, [One, Position, Position], ArrayBodies.Subarray));
         builder.Add(new ArrayFunction("remove", 2, [One, Positions], ArrayBodies.Remove));
         builder.Add(new ArrayFunction("insert-before", 3, [One, Position, Items], ArrayBodies.InsertBefore));
