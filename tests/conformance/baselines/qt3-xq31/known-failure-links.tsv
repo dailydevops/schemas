@@ -122,7 +122,6 @@ fn-function-lookup/fn-function-lookup-766b	#3453	The QT3 XQuery runner does not 
 fn-function-lookup/fn-function-lookup-800	#2584	A Unicode Collation Algorithm collation option is not implemented.
 fn-load-xquery-module/fn-load-xquery-module-003	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-load-xquery-module/fn-load-xquery-module-004	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
-fn-matches/fn-matches-50	#3534	Sub-tests of the regular expression case fail.
 fn-parse-xml-fragment/parse-xml-fragment-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-xml-fragment/parse-xml-fragment-012	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
 fn-parse-xml/parse-xml-001	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
