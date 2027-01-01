@@ -50,6 +50,17 @@ internal sealed class CallNode : ExecutableNode
             ArgumentNullException.ThrowIfNull(arguments[i]);
         }
 
+        if (function.MayDeferPendingArguments)
+        {
+            for (var i = 0; i < arguments.Length; i++)
+            {
+                if (arguments[i] is HostVariableNode reference)
+                {
+                    arguments[i] = new PendingArgumentNode(reference, function, i);
+                }
+            }
+        }
+
         _arguments = arguments;
         if (arguments.Length == 1 && arguments[0] is IItemListProducer producer && function is IItemSpanFunction span)
         {

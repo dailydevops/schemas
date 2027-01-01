@@ -551,9 +551,7 @@ misc-UCACollation/UCA-reorder-codes-002	#2584	Collation URIs with a language, al
 misc-UCACollation/UCA-reorder-codes-003	#2584	Collation URIs with a language, alternate, numeric, or case parameter are not supported.
 op-same-key/same-key-006a	#3465	Compare xs:decimal, xs:float, and xs:double values exactly under XPath 4.0.
 prod-AxisStep.J/JAxes-217	#3551	Complete the JNode cases that remain after the data model.
-prod-AxisStep.preceding-or-self/preceding-or-self-23	#3589	The preceding-or-self axis over constructed content gives another result; the cause is not namespace related.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CompAttrConstructor/K2-ComputeConAttr-66a	#3589	Namespace nodes of a constructed or copied element give another result.
 prod-CompElemConstructor/Constr-compelem-compname-30	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-CompNamespaceConstructor/nscons-043a	#3477	Apply the XPath 4.0 rules for names and content of computed constructors.
 prod-ContextItemDecl/contextDecl-020	#3453	The QT3 XQuery runner does not bind a host service or environment setting that the case needs, or does not exclude it.
@@ -599,5 +597,3 @@ prod-PathExpr.J/PathExpr-J-422	#3551	Complete the JNode cases that remain after 
 prod-TryCatchExpr/try-catch-map2	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map3	#3588	$err:map in a catch clause returns another value than the case expects.
 prod-TryCatchExpr/try-catch-map6	#3588	$err:map in a catch clause returns another value than the case expects.
-prod-VarDecl/K-InternalVariablesWith-17c	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.
-prod-VarDecl/K-InternalVariablesWith-17d	#3592	A variable declaration that refers to itself or to a function raises XPST0008 or XQDY0054.

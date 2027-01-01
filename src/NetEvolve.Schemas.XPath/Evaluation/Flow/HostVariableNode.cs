@@ -19,6 +19,9 @@ internal sealed class HostVariableNode : ExecutableNode
         _slot = slot;
     }
 
+    /// <summary>Gets the host slot.</summary>
+    public int Slot => _slot;
+
     /// <inheritdoc />
     /// <exception cref="XPathException">The slot has no value (XPDY0002).</exception>
     public override XdmSequence Evaluate(XPathEvaluationContext context)

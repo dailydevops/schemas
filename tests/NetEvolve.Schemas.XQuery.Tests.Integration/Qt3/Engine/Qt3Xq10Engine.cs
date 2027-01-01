@@ -18,6 +18,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.XQuery.Api;
 using NetEvolve.Schemas.XQuery.Compilation;
+using NetEvolve.Schemas.XQuery.Modules;
 using NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
 using NetEvolve.Schemas.Xsd;
 using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QName;
@@ -183,6 +184,11 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
             query,
             statics,
             modules.IsEmpty ? null : modules,
+            // A case of the 4.0 run may load more modules at run time than the default limit of the library admits (K2-ComputeConAttr-66a loads
+            // one module for each of about 120 keywords); the limit of the library stays as it is.
+            _level == XQueryVersion.V40
+                ? new XQueryModuleOptions(maxModuleCount: 256)
+                : null,
             version: isAssertion ? AssertionLevel : _level,
             // A case without a module of its own still gets a resolver that serves nothing, so that fn:load-xquery-module reads
             // the content option and denies every location (FOQM0002); only a case that expects a processor without the function is denied it.
@@ -301,11 +307,16 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
 
             // An assertion over a single node reads it as the context item as well (the module import cases assert "/result/impl = ..."), unless the
             // environment of the case supplies a context item of its own.
-            // Under XQuery 4.0 a single item of any kind is the context item (for example ?columns on a map), as in the XPath runner.
+            // Under XQuery 4.0 a single item of any kind is the context item (for example ?columns on a map), as in the XPath runner, and a single
+            // node is the context item even when the environment has a source: the assertion starts at the result (self::result[child::e3]).
+            var hasSource = environment.Sources.Any(source => source.Role == ".");
             if (
                 sequence is [var single]
-                && (single.IsNode || _level == XQueryVersion.V40)
-                && !environment.Sources.Any(source => source.Role == ".")
+                && (
+                    single.IsNode
+                        ? _level == XQueryVersion.V40 || !hasSource
+                        : _level == XQueryVersion.V40 && !hasSource
+                )
             )
             {
                 context.SetContextItem(single);

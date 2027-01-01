@@ -1,2 +1,0 @@
-prod-VarDecl/K-InternalVariablesWith-17c
-prod-VarDecl/K-InternalVariablesWith-17d
