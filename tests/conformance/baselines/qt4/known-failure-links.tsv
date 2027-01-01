@@ -206,14 +206,7 @@ fn-has-children/fn-has-children-012	#3509	Run the staticTyping cases of the QT4 
 fn-has-children/fn-has-children-013	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-innermost/fn-innermost-008	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-innermost/fn-innermost-010	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-json-doc/fn-json-doc-bom-001	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-json-doc/fn-json-doc-bom-002	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-json-doc/fn-json-doc-bom-003	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-json-doc/fn-json-doc-bom-004	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-json-doc/fn-json-doc-bom-005	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-json-to-xml/json-to-xml-017	#3485	Validate the XML representation of JSON against its schema.
-fn-json-to-xml/json-to-xml-022a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
-fn-json-to-xml/json-to-xml-025a	#3456	The escape, fallback, and duplicates options of the JSON functions differ from the specification.
 fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-041	#3507	Serve the test resources of the QT4 selection to the resolver.
@@ -375,13 +368,6 @@ fn-unparsed-text/fn-unparsed-text-bom-041	#3507	Serve the test resources of the 
 fn-unparsed-text/fn-unparsed-text-bom-043	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-unparsed-text/fn-unparsed-text-bom-044	#3507	Serve the test resources of the QT4 selection to the resolver.
 fn-unparsed-text/fn-unparsed-text-bom-045	#3507	Serve the test resources of the QT4 selection to the resolver.
-fn-update/fn-update-map-029	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-update/fn-update-map-030	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-update/fn-update-map-031	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-update/fn-update-map-032	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-update/fn-update-map-033	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-update/fn-update-map-034	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
-fn-update/fn-update-map-035	#3454	fn:json-doc ignores the static base URI, so a relative reference raises FOUT1170.
 fn-update/fn-update-mixed-009	#3551	Complete the JNode cases that remain after the data model.
 map-get/map-get-406b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.
 map-put/map-put-028b	#3464	Compare xs:hexBinary and xs:base64Binary values with each other.

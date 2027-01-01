@@ -1,5 +1,0 @@
-fn-json-doc/fn-json-doc-bom-001
-fn-json-doc/fn-json-doc-bom-002
-fn-json-doc/fn-json-doc-bom-003
-fn-json-doc/fn-json-doc-bom-004
-fn-json-doc/fn-json-doc-bom-005

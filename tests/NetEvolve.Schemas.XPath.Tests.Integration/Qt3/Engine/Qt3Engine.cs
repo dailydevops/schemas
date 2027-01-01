@@ -66,6 +66,7 @@ internal sealed class Qt3Engine : IQt3Engine
         "fn-csv-doc",
         "fn-highest",
         "fn-html-doc",
+        "fn-json-doc",
         "fn-location",
         "fn-lowest",
         "fn-parse-json",
@@ -74,6 +75,7 @@ internal sealed class Qt3Engine : IQt3Engine
         "fn-unparsed-text",
         "fn-unparsed-text-available",
         "fn-unparsed-text-lines",
+        "fn-update",
     };
 
     private static readonly SemaphoreSlim Gate = new(1, 1);

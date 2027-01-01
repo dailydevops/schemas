@@ -31,7 +31,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// representation. Limitation: with <c>liberal=true</c> the draft allows an implementation-defined schema; the same schema applies.
 /// Limitations: a
 /// character that XML 1.0 cannot hold goes to the fallback function (U+FFFD by default) under XPath 3.1; under XPath 4.0 a C0 control character that
-/// the parser permits becomes U+FFFD in the result tree; see <see cref="JsonParser"/>.
+/// the parser permits is kept in the result tree, which is then read as XML 1.1; see <see cref="JsonParser"/>.
 /// </remarks>
 internal sealed class JsonToXmlFunction : NodeFunction
 {
@@ -84,11 +84,18 @@ internal sealed class JsonToXmlFunction : NodeFunction
         if (!argument.IsEmpty)
         {
             _ = argument[0].TryGetString(out var text);
-            var xml = JsonParser.ParseToXml(text!, in options, invocation.Context);
+            var xml = JsonParser.ParseToXml(text!, in options, invocation.Context, out var needsXml11);
             XmlDocumentTree tree;
             try
             {
-                tree = XmlDocumentLoader.LoadFromMemoryWithBaseUri(xml.AsMemory(), XmlReaderOptions.Default, _baseUri);
+                // A C0 control character that XPath 4.0 permits is a restricted character of XML 1.1: the text is then read as XML 1.1.
+                tree = needsXml11
+                    ? XmlDocumentLoader.LoadFromMemoryWithBaseUri(
+                        ("<?xml version=\"1.1\"?>" + xml).AsMemory(),
+                        XmlReaderOptions.Default.WithXml11Processing(true),
+                        _baseUri
+                    )
+                    : XmlDocumentLoader.LoadFromMemoryWithBaseUri(xml.AsMemory(), XmlReaderOptions.Default, _baseUri);
             }
             catch (XmlParseException)
             {

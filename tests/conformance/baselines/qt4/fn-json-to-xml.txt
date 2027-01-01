@@ -1,6 +1,4 @@
 fn-json-to-xml/json-to-xml-017
-fn-json-to-xml/json-to-xml-022a
-fn-json-to-xml/json-to-xml-025a
 fn-json-to-xml/json-to-xml-037
 fn-json-to-xml/json-to-xml-038
 fn-json-to-xml/json-to-xml-041
