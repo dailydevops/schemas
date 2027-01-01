@@ -108,7 +108,6 @@ fn-contains/fn-contains-37	#2584	Collation URIs with the lang parameter are not 
 fn-contains/fn-contains-38	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-contains/fn-contains-47	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-deep-equal/deep-equal-40-function-items-025	#3645	Documented deviation: the case expects function items to be equal when the captured values or the focus items that they read are distinct nodes that are only deep-equal; the library compares them as identical values.
-fn-deep-equal/deep-equal-40-function-items-060	#3703	Partial applications of a user-defined function are not compared as equal by fn:deep-equal.
 fn-deep-equal/deep-equal-40-function-items-078	#3645	Documented deviation: the case expects function items to be equal when the captured values or the focus items that they read are distinct nodes that are only deep-equal; the library compares them as identical values.
 fn-deep-equal/deep-equal-40-function-items-111	#3645	Documented deviation: the case expects function items to be equal when the captured values or the focus items that they read are distinct nodes that are only deep-equal; the library compares them as identical values.
 fn-deep-equal/deep-equal-40-function-items-119	#3645	Documented deviation: the case expects function items to be equal when captured values (1 and 1.0) are only deep-equal; the draft compares captured values as identical values.

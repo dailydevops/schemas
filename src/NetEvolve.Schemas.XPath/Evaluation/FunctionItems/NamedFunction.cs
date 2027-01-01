@@ -115,20 +115,27 @@ internal class NamedFunction : XdmFunction
     /// <inheritdoc />
     /// <remarks>
     /// Both come from a named function reference or a lookup that resolved to the same function with the same arity. They share the focus
-    /// as far as the function reads it (<see cref="FocusReadBy(XPathQName, int)"/>).
+    /// as far as the function reads it (<see cref="FocusReadBy(XPathFunction, int)"/>).
     /// </remarks>
     internal override bool IsRecognizablyEquivalent(XdmFunction other, XPathEvaluationContext context, int depth) =>
         other is NamedFunction named
         && ReferenceEquals(_function, named._function)
         && Arity == named.Arity
-        && SameFocus(in _focus, in named._focus, FocusReadBy(_function.Name, Arity));
+        && SameFocus(in _focus, in named._focus, FocusReadBy(_function, Arity));
 
     // What a function reads of the focus that it was created under. Functions and Operators 4.0 (function equivalence) lets two references
     // to a function of the library that is not context-dependent differ in the dynamic context, and a processor may ignore the differences
     // that have no bearing. Only a function of the library is known to read less than all of it: a host or user-defined function may
     // default a parameter to any part of the focus.
-    private static FocusParts FocusReadBy(XPathQName name, int arity)
+    private static FocusParts FocusReadBy(XPathFunction function, int arity)
     {
+        // A function that a prolog declares states what its defaults read; its body has no focus. Only XPath 4.0 compares function items.
+        if (function.FocusReadAt(arity) is { } declared)
+        {
+            return declared;
+        }
+
+        var name = function.Name;
         var space = name.NamespaceName;
         var isFn = string.Equals(space, FunctionNamespace, StringComparison.Ordinal);
         if (
@@ -173,16 +180,6 @@ internal class NamedFunction : XdmFunction
             (parts & FocusParts.Item) == 0
             || (first.Item.Equals(second.Item) && Nullable.Equals(first.Value, second.Value))
         );
-
-    [Flags]
-    private enum FocusParts
-    {
-        None = 0,
-        Item = 1,
-        Position = 2,
-        Size = 4,
-        All = Item | Position | Size,
-    }
 
     /// <summary>Gets the conversion that a direct call applies to an argument.</summary>
     /// <param name="index">The zero-based position of the argument.</param>

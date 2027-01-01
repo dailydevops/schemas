@@ -36,6 +36,14 @@ internal abstract class XPathFunction : XPathHostFunction
     /// <summary>Gets the annotations of the function (XQuery 4.0); none unless a declaration in a prolog annotates it.</summary>
     internal virtual IReadOnlyList<FunctionAnnotation> Annotations => FunctionAnnotation.None;
 
+    /// <summary>
+    /// Gets the part of the focus that a call with <paramref name="arity"/> arguments reads, for a function that knows it exactly (XPath 4.0:
+    /// a function that a prolog declares reads the focus through the defaults of the parameters that the call leaves out).
+    /// </summary>
+    /// <param name="arity">The number of arguments of the call.</param>
+    /// <returns>The parts of the focus that are read, or <see langword="null"/> when the function does not know and may read all of it.</returns>
+    internal virtual FocusParts? FocusReadAt(int arity) => null;
+
     /// <summary>Gets a value indicating whether a call may leave an argument unevaluated (<see cref="DefersPendingArgument"/>); only the functions that a prolog declares may.</summary>
     internal virtual bool MayDeferPendingArguments => false;
 
