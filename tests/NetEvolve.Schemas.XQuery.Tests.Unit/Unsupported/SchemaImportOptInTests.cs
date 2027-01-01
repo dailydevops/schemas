@@ -105,8 +105,11 @@ public class SchemaImportOptInTests
     }
 
     [Test]
-    public async Task Validate_StaysXQST0075_EvenWithAResolver() =>
-        await Assert.That(CodeOf("validate lax { <a/> }", new RecordingResolver(found: true))).IsEqualTo("XQST0075");
+    public async Task Validate_WithAResolver_IsParsed_AndWithoutOneStaysXQST0075()
+    {
+        await Assert.That(CodeOf("validate lax { <a/> }", new RecordingResolver(found: true))).IsEqualTo(string.Empty);
+        await Assert.That(CodeOf("validate lax { <a/> }", null)).IsEqualTo("XQST0075");
+    }
 
     [Test]
     public async Task ImportSchema_WithAPrefix_MakesThePrefixUsable() =>

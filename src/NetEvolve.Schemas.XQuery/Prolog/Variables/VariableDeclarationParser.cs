@@ -42,7 +42,7 @@ internal sealed class VariableDeclarationParser : IPrologDeclarationParser
             cursor.Text.AsSpan(),
             cursor.Level.ToXPath(),
             XPathParser.MaxNestingDepth,
-            new XQueryParserExtension(cursor.Level),
+            new XQueryParserExtension(cursor.Level, cursor.SchemaResolver is not null),
             cursor.Position
         );
         parser.Expect(XPathTokenKind.Dollar);

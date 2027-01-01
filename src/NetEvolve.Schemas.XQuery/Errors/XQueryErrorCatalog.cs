@@ -230,6 +230,10 @@ internal static class XQueryErrorCatalog
             "XQST0094",
             "The name of a grouping variable without an expression must be equal to the name of a variable binding that is in scope (XQuery 3.0)."
         ),
+        new(
+            "XQST0104",
+            "In a validate expression, the type name is not found in the in-scope schema types, or the name of the element to validate is not found in the in-scope element declarations."
+        ),
         new("XQST0103", "The variables of a window clause do not all have distinct names (XQuery 3.0)."),
         new(
             "XQST0097",

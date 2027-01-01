@@ -29,6 +29,7 @@
         public int MaxExternalResources { get; set; }
         public int MaxRecursionDepth { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.IXPathResourceResolver? ResourceResolver { get; set; }
+        public NetEvolve.Schemas.XPath.Abstractions.IXPathDocumentValidator? SchemaValidator { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.IXPathTypedDocument? TypedDocument { get; set; }
         public NetEvolve.Schemas.XPath.Context.XPathVariables Variables { get; }
         public NetEvolve.Schemas.XPath.Limits.XPathWorkBudget? WorkBudget { get; set; }

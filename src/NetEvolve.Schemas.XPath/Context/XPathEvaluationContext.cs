@@ -203,7 +203,7 @@ public sealed class XPathEvaluationContext : IDisposable
 
     // The source without the annotations that copied nodes kept under the construction mode preserve.
     private IXdmTypeAnnotationSource BaseAnnotations =>
-        Host.DocumentValidator is null
+        Host.DocumentValidator is null && Host.ExpressionValidator is null
             ? UnvalidatedAnnotations
             : _validatedSource ??= new ValidatedTreeAnnotationSource(this);
 

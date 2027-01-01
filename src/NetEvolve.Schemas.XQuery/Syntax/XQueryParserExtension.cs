@@ -23,8 +23,10 @@ internal sealed class XQueryParserExtension
 
     /// <summary>Initializes a new instance of the <see cref="XQueryParserExtension"/> class.</summary>
     /// <param name="level">The language level; handlers of a later level are not asked.</param>
-    public XQueryParserExtension(XQueryVersion level)
+    /// <param name="schemaAware">Whether the host opted in to schema awareness, so that a validate expression is parsed rather than rejected; only the main module of such a host passes <see langword="true"/>.</param>
+    public XQueryParserExtension(XQueryVersion level, bool schemaAware = false)
     {
+        SchemaAware = schemaAware;
         _exprSingleHandlers = XQueryExtensions.ExprSingleHandlers.For(level);
         _primaryHandlers = XQueryExtensions.PrimaryExpressionHandlers.For(level);
 
@@ -32,6 +34,9 @@ internal sealed class XQueryParserExtension
         _rejectsNamespaceAxis = level < XQueryVersion.V40;
         _readsProcessingInstructionStart = level >= XQueryVersion.V40;
     }
+
+    /// <summary>Gets a value indicating whether a validate expression is parsed; the setting belongs to this parse, so a library module and a module loaded at run time never have it.</summary>
+    public bool SchemaAware { get; }
 
     /// <inheritdoc/>
     public bool ReadsProcessingInstructionStart => _readsProcessingInstructionStart;

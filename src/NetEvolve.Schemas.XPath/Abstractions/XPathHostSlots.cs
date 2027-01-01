@@ -61,6 +61,13 @@ public sealed class XPathHostSlots
     /// </summary>
     internal DocumentPool? Documents { get; set; }
 
+    /// <summary>
+    /// Gets or sets the validator that serves the validate expression of XQuery and nothing else (#3521). Internal: it is not the <see cref="DocumentValidator"/>, whose readers
+    /// (<c>fn:doc</c> with <c>xsd-validation</c>, <c>fn:xsd-validator</c>, <c>fn:json-to-xml</c> with <c>validate</c>) load documents and schema documents a query names, so handing a
+    /// validator in for the expression must not enable them. While it is set, the context reads the types of the trees it validated, like it does for a <see cref="DocumentValidator"/>.
+    /// </summary>
+    internal IXPathDocumentValidator? ExpressionValidator { get; set; }
+
     /// <summary>Empties every slot.</summary>
     public void Clear()
     {
@@ -74,6 +81,7 @@ public sealed class XPathHostSlots
         HostState = null;
         Trace = null;
         DocumentValidator = null;
+        ExpressionValidator = null;
         Documents = null;
     }
 }

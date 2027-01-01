@@ -35,7 +35,7 @@ internal static class AnnotationReader
             cursor.Text.AsSpan(),
             cursor.Level.ToXPath(),
             XPathParser.MaxNestingDepth,
-            new XQueryParserExtension(cursor.Level),
+            new XQueryParserExtension(cursor.Level, cursor.SchemaResolver is not null),
             cursor.Position
         );
         var annotations = parser.ParseAnnotationsHost();
