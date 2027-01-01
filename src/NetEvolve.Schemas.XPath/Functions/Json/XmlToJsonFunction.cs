@@ -4,6 +4,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
+using NetEvolve.Schemas.XPath.Functions.Uris;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -16,7 +17,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Errors: FOJS0006 when the input is not a valid XML representation of JSON, FOJS0007 for a string marked as escaped that has a bad
 /// escape sequence, XPTY0004 for an option of the wrong type. Limitations: the input is checked structurally, without schema-aware
 /// processing; a <c>key</c> or <c>escaped-key</c> attribute outside a map is ignored; duplicate keys are found by their written form;
-/// the indented form uses two spaces per level; options other than <c>indent</c> (and, under XPath 4.0, <c>escape-solidus</c>) are ignored.
+/// the indented form uses two spaces per level; options other than <c>indent</c> are ignored under XPath 3.1, and under XPath 4.0 an option other than <c>indent</c> and <c>escape-solidus</c> is XPTY0004 unless its name is a QName in a namespace.
 /// </remarks>
 internal sealed class XmlToJsonFunction : NodeFunction
 {
@@ -69,9 +70,34 @@ internal sealed class XmlToJsonFunction : NodeFunction
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
+        if (v40)
+        {
+            RejectUnknown(map!);
+        }
+
         var indent = map!.TryGet(XdmItem.FromString("indent"), out var value) && Flag(value);
         var escapeSolidus = !(v40 && map.TryGet(XdmItem.FromString("escape-solidus"), out value) && !Flag(value));
         return (indent, escapeSolidus);
+    }
+
+    // The option parameter conventions of XPath 4.0: an option name that the function does not define is a type error, unless it is an
+    // xs:QName in a namespace (an option of an implementation). The name is a string, or an xs:untypedAtomic or xs:anyURI that compares equal to one.
+    private static void RejectUnknown(XdmMap map)
+    {
+        var entries = map.Entries();
+        for (var i = 0; i < entries.Length; i++)
+        {
+            var key = entries[i].Key;
+            if (key.TryGetQName(out var qname) && !string.IsNullOrEmpty(qname!.Name.NamespaceName))
+            {
+                continue;
+            }
+
+            if (!UriValues.TryGetText(key, out var name) || name is not ("indent" or "escape-solidus"))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+        }
     }
 
     private static bool Flag(in XdmSequence value) =>

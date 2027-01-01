@@ -165,4 +165,12 @@ public class CsvFunctionTests
 
         await Assert.That(Run($"csv-doc('{Uri}')")).IsEqualTo("error:FOUT1170");
     }
+
+    [Test]
+    public async Task CsvDoc_AnInvalidByteOrderMark_IsFOUT1200()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(Uri, [0xFF, 0xFF, 0x84, 0xD8, 0x6C, 0xDC]);
+
+        await Assert.That(Run($"csv-doc('{Uri}')", resolver)).IsEqualTo("error:FOUT1200");
+    }
 }

@@ -203,6 +203,17 @@ internal sealed class Qt3Engine : IQt3Engine
         {
             directoryRoot ??= _environments.TestSetDirectory(testCase);
         }
+        // The XPath 4.0 result of fn:json-to-xml has the static base URI as its base URI (QT4 json-to-xml-041), so the cases that give none get
+        // the test-set directory as the base. The test set reads no file, so nothing is served; a case that declares the base as #UNDEFINED keeps that.
+        if (
+            _version == XPathVersion.V40
+            && testCase.TestSet is "fn-json-to-xml"
+            && environment.StaticBaseUri is null
+            && !environment.StaticBaseUriUndefined
+        )
+        {
+            directoryRoot ??= _environments.TestSetDirectory(testCase);
+        }
         if (servesSuiteDocuments)
         {
             directoryRoot ??= _environments.TestSetDirectory(testCase);

@@ -48,7 +48,17 @@ internal sealed class CsvDocFunction : DocumentFunction
         if (
             !DocumentPool
                 .For(invocation.Context)
-                .TryGetText(resolver, reference, StaticBaseUri, absolute!, null, false, out var text, out var error)
+                .TryGetText(
+                    resolver,
+                    reference,
+                    StaticBaseUri,
+                    absolute!,
+                    null,
+                    false,
+                    out var text,
+                    out var error,
+                    v40: true
+                )
         )
         {
             throw DocumentErrors.Exception(error);
