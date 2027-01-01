@@ -492,14 +492,22 @@ internal readonly struct ItemTypeMatcher
                 throw UndeclaredSchemaTest(test, context);
             case ElementTest element:
                 var numeric = element.TypeName is not null && IsNumericName(element.TypeName, context);
+                ComplexElementType? complex = null;
+                if (element.TypeName is not null && !numeric)
+                {
+                    complex = ComplexElementType.TryBind(element.TypeName, context);
+                }
+
                 var elementType =
-                    element.TypeName is null || numeric ? default : ResolveNodeType(element.TypeName, context);
+                    element.TypeName is null || numeric || complex is not null
+                        ? default
+                        : ResolveNodeType(element.TypeName, context);
                 var withoutType = new ElementTest(element.Location, element.Name, null, false);
                 return (
                     ToNodeTest(withoutType, context),
                     elementType,
                     element.TypeName is not null && !element.IsNillable,
-                    numeric ? NumericLeaves : null
+                    numeric ? NumericLeaves : complex
                 );
             case AttributeTest attribute:
                 var numericAttribute = attribute.TypeName is not null && IsNumericName(attribute.TypeName, context);
@@ -737,6 +745,9 @@ internal readonly struct ItemTypeMatcher
         return false;
     }
 
+    internal static string ExpandNamespace(QualifiedName name, XPathStaticContext context) =>
+        ExpandTypeNamespace(name, context);
+
     private static string ExpandTypeNamespace(QualifiedName name, XPathStaticContext context)
     {
         if (name.NamespaceUri is { } uri)
@@ -806,15 +817,21 @@ internal readonly struct ItemTypeMatcher
 
     // The type check reads the annotation slot of the node: an untyped node carries xs:untyped (elements, documents) or xs:untypedAtomic.
     // For xs:numeric the leaves of the union stand in for the single type.
-    private bool MatchesType(in XPathNode node, IXdmTypeAnnotationSource annotations) =>
-        (_type.Value == 0 && _detail is null)
-        || (
-            (
-                _detail is IReadOnlyList<XdmTypeId> leaves
-                    ? IsDerivedFromAny(annotations.GetTypeAnnotation(node), leaves)
-                    : XdmTypes.IsDerivedFrom(annotations.GetTypeAnnotation(node), _type)
-            ) && !(_rejectNilled && annotations.IsNilled(node))
-        );
+    private bool MatchesType(in XPathNode node, IXdmTypeAnnotationSource annotations)
+    {
+        if (_type.Value == 0 && _detail is null)
+        {
+            return true;
+        }
+
+        var typeMatches = _detail switch
+        {
+            ComplexElementType complex => complex.Matches(in node, annotations),
+            IReadOnlyList<XdmTypeId> leaves => IsDerivedFromAny(annotations.GetTypeAnnotation(node), leaves),
+            _ => XdmTypes.IsDerivedFrom(annotations.GetTypeAnnotation(node), _type),
+        };
+        return typeMatches && !(_rejectNilled && annotations.IsNilled(node));
+    }
 
     // document-node(element(N, T)): exactly one element child that matches, comments and processing instructions may accompany it.
     private bool MatchesDocumentElement(
