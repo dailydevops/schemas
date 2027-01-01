@@ -83,7 +83,7 @@ public class BuiltInRecordLabelTests
         "deep-equal(element-to-map(parse-xml('<a><b/><b id=\"x\"/></a>')/*, map{'plan':element-to-map-plan(parse-xml('<a><b/><b id=\"x\"/></a>'))}), map{'a':[map{}, map{'@id':'x'}]})"
     )]
     [Arguments(
-        "element-to-map-plan#1 instance of function(item()*) as map(xs:string, (fn:element-conversion-plan-record | fn:attribute-conversion-plan-record))"
+        "element-to-map-plan#1 instance of function((document-node() | element())*) as map(xs:string, (fn:element-conversion-plan-record | fn:attribute-conversion-plan-record))"
     )]
     public async Task ElementToMapPlan_LabelsItsValues_InXPath40(string query, CancellationToken cancellationToken)
     {

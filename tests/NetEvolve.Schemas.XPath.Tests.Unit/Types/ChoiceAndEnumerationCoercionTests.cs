@@ -219,4 +219,29 @@ public class ChoiceAndEnumerationCoercionTests
     ) => await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPTY0004");
 
     private static string Run(string expression) => FunctionItemFixture.Run(expression, version: XPathVersion.V40);
+
+    [Test]
+    [Arguments("let $f as function() as enum('a') := function() as xs:string { 'z' } return $f()")]
+    [Arguments("let $f as function() as (xs:integer | xs:date) := function() as xs:string { 'z' } return $f()")]
+    public async Task Evaluate_FunctionItemWithAResultThatIsNoSubtype_RaisesXPTY0004(string expression) =>
+        await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPTY0004");
+
+    [Test]
+    [Arguments("(function() as xs:string { 'a' }) instance of function() as enum('a')", "boolean:False")]
+    [Arguments("(function() as enum('a', 'b') { 'a' }) instance of function() as enum('a')", "boolean:False")]
+    [Arguments("(function() as enum('a') { 'a' }) instance of function() as enum('a', 'b')", "boolean:True")]
+    [Arguments("(function() as enum('a') { 'a' }) instance of function() as xs:string", "boolean:True")]
+    [Arguments("(function() as enum('a') { 'a' }) instance of function() as (xs:string | xs:integer)", "boolean:True")]
+    [Arguments("(function() as xs:integer { 1 }) instance of function() as (xs:string | xs:integer)", "boolean:True")]
+    [Arguments("(function() as (xs:string | xs:integer) { 1 }) instance of function() as xs:integer", "boolean:False")]
+    [Arguments(
+        "(function() as (xs:integer | xs:date) { 1 }) instance of function() as (xs:date | xs:integer | xs:string)",
+        "boolean:True"
+    )]
+    [Arguments("(function($v as enum('a', 'b')) { $v }) instance of function(enum('a')) as item()*", "boolean:False")]
+    [Arguments("(function($v as enum('a')) { $v }) instance of function(enum('a')) as item()*", "boolean:True")]
+    public async Task Evaluate_InstanceOfFunctionTestWithAChoiceOrEnumerationType_ComparesTheSignatures(
+        string expression,
+        string expected
+    ) => await Assert.That(Run(expression)).IsEqualTo(expected);
 }
