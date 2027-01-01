@@ -1,7 +1,3 @@
-app-spec-examples/fo-test-fn-analyze-string-002
-app-spec-examples/fo-test-fn-analyze-string-003
-app-spec-examples/fo-test-fn-analyze-string-004
-app-spec-examples/fo-test-fn-analyze-string-006
 app-spec-examples/fo-test-fn-collation-available-001
 app-spec-examples/fo-test-fn-collation-available-002
 app-spec-examples/fo-test-fn-compare-003
