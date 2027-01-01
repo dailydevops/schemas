@@ -113,12 +113,14 @@ internal class InlineFunction : XdmFunction
         var converted = new XdmSequence[parameters.Length];
         for (var i = 0; i < converted.Length; i++)
         {
-            converted[i] = FunctionConversion.Convert(
-                arguments[i],
-                Signature.Parameter(i).Conversion,
-                context.Annotations,
-                context: context
-            );
+            converted[i] = _node.ParameterPlans?[i] is { } plan
+                ? plan.Coerce(arguments[i], context.Annotations, context.Limits, context)
+                : FunctionConversion.Convert(
+                    arguments[i],
+                    Signature.Parameter(i).Conversion,
+                    context.Annotations,
+                    context: context
+                );
         }
 
         var variables = context.Variables;
@@ -172,12 +174,15 @@ internal class InlineFunction : XdmFunction
             }
 
             context.RestoreFocus(default);
-            return FunctionConversion.Convert(
-                _node.Body.Evaluate(context),
-                Signature.Result.Conversion,
-                context.Annotations,
-                context: context
-            );
+            var result = _node.Body.Evaluate(context);
+            return _node.ResultPlan is { } resultPlan
+                ? resultPlan.Coerce(result, context.Annotations, context.Limits, context)
+                : FunctionConversion.Convert(
+                    result,
+                    Signature.Result.Conversion,
+                    context.Annotations,
+                    context: context
+                );
         }
         finally
         {

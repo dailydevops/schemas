@@ -244,7 +244,6 @@ fn-normalize-unicode/fn-normalize-unicode-empty	#3350	The declared signature, ar
 fn-normalize-unicode/fn-normalize-unicode2args-5a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-outermost/fn-outermost-008	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
 fn-outermost/fn-outermost-010	#3509	Run the staticTyping cases of the QT4 selection with static typing enabled.
-fn-partial-apply/fn-partial-apply-13	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 fn-remove/K-SeqRemoveFunc-25a	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-401	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
 fn-remove/remove-402	#3350	The declared signature, argument types, or arity of a built-in function differs from XPath 4.0.
@@ -482,46 +481,8 @@ prod-CastableExpr/cbcl-castable-date-002	#2736	Dates and dateTimes beyond the su
 prod-CastableExpr/cbcl-castable-dateTime-001	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 prod-ChoiceItemType/choice-type-156	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-CoerceExpr/coerce-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-126	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-127	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-131	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-132	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-133	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-149	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-009	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-009a	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-010	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-011	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-013	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-015	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-016	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-022	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-080	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-082	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-083	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-087	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-125	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-126	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-127	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-129	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-130	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-131	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-132	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-133	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-134	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-136	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-DynamicFunctionCall/DynamicFunctionCall-R-137	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-ForClause.member/for-member-032	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-033	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
 prod-ForClause.member/for-member-034	#3479	Iterate sequences of arrays and maps in for member, for key, and for value clauses.
-prod-FunctionCall/FunctionCall-438	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
 prod-IfExpr/reject-proposed-ternary-operator	#3481	Reject the reserved function names and the proposed syntax that QT4 lists.
 prod-Literal/Literals-40-043	#3499	Accept all QName literal and EQName forms of XPath 4.0.
-prod-MapType/MapType-021	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-QuantifiedExpr/quantexpr-40-006	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-RecordType/RecordType-010	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-RecordType/RecordType-015	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-prod-RecordType/RecordType-018	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-xs-double/xs-double-404	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.
-xs-double/xs-double-406	#3468	Apply the XPath 4.0 coercion rules to typed bindings, function parameters, and function results.

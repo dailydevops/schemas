@@ -266,7 +266,8 @@ internal static class FunctionItemLowerings
                 function,
                 LowerPartialArguments(node.Arguments, context),
                 node.Location,
-                RetainsName(node.Arguments, context)
+                RetainsName(node.Arguments, context),
+                context.StaticContext.Version == XPathVersion.V40
             );
         }
 
@@ -334,6 +335,7 @@ internal static class FunctionItemLowerings
             }
 
             var body = context.LowerMeasured(node.Body, out var bodyDepth);
+            var plans = BindParameterPlans(node, context);
             var free = new XPathQName[frame.FreeNames.Count];
             var freeSlots = new int[free.Length];
             var next = 0;
@@ -355,6 +357,8 @@ internal static class FunctionItemLowerings
             )
             {
                 Annotations = FunctionAnnotationResolver.Resolve(node.Annotations, context.StaticContext),
+                ParameterPlans = plans,
+                ResultPlan = StructuredPlan(node.ReturnType, context),
             };
         }
         finally
@@ -364,6 +368,35 @@ internal static class FunctionItemLowerings
                 scopes[i].Dispose();
             }
         }
+    }
+
+    // XPath 4.0, Coercion Rules: the members of an array, the entries of a map, and the fields of a record are converted one by one, which the function
+    // conversion rules alone do not do. Only a parameter with such a type gets a plan, so every other parameter is converted as before.
+    private static CoercionPlan?[]? BindParameterPlans(InlineFunctionExpression node, LoweringContext context)
+    {
+        CoercionPlan?[]? plans = null;
+        for (var i = 0; i < node.Parameters.Count; i++)
+        {
+            var plan = StructuredPlan(node.Parameters[i].Type, context);
+            if (plan is not null)
+            {
+                plans ??= new CoercionPlan?[node.Parameters.Count];
+                plans[i] = plan;
+            }
+        }
+
+        return plans;
+    }
+
+    private static CoercionPlan? StructuredPlan(SequenceType? declared, LoweringContext context)
+    {
+        if (declared is null || context.StaticContext.Version < XPathVersion.V40)
+        {
+            return null;
+        }
+
+        var plan = CoercionPlan.Create(declared, context.StaticContext);
+        return plan.IsStructured ? plan : null;
     }
 
     // The name of a captured variable is replaced by its position among the free variables of the body, so that two function items that

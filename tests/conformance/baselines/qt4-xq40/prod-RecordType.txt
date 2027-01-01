@@ -1,3 +1,0 @@
-prod-RecordType/RecordType-010
-prod-RecordType/RecordType-015
-prod-RecordType/RecordType-018

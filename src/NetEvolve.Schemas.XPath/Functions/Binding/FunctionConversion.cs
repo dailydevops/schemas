@@ -379,7 +379,38 @@ internal static class FunctionConversion
         return TryPromote(item, target.AtomicTypeId, out var promoted) ? promoted
             : target.Relabels && TryRelabel(item, target.AtomicTypeId, out var relabeled) ? relabeled
             : target.Relabels && TryStringToUri(item, target.AtomicTypeId, out var uri) ? uri
+            : target.Relabels && TryImplicitCast(item, target.AtomicTypeId, out var cast) ? cast
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
+
+    // XPath 4.0, Coercion Rules, Implicit Casting: any numeric type converts to any other (xs:decimal, xs:float, and xs:double as the required type, which matches exactly), and
+    // xs:hexBinary and xs:base64Binary convert to each other. The cast decides the value: a double that is infinity or NaN is no decimal (FOCA0002).
+    private static bool TryImplicitCast(in XdmItem item, XdmTypeId target, out XdmItem converted)
+    {
+        converted = default;
+        var numeric = target == XdmTypeId.XsDecimal || target == XdmTypeId.XsFloat || target == XdmTypeId.XsDouble;
+        var binary = target == XdmTypes.Get("hexBinary") || target == XdmTypes.Get("base64Binary");
+        if (
+            !(
+                numeric
+                    && item.Kind
+                        is XdmItemKind.XsInteger
+                            or XdmItemKind.XsDecimal
+                            or XdmItemKind.XsFloat
+                            or XdmItemKind.XsDouble
+                || binary
+                    && (
+                        XdmTypes.IsDerivedFrom(item.TypeId, XdmTypes.Get("hexBinary"))
+                        || XdmTypes.IsDerivedFrom(item.TypeId, XdmTypes.Get("base64Binary"))
+                    )
+            )
+        )
+        {
+            return false;
+        }
+
+        var status = CastingCatalog.Default.Table.TryCast(item, target, out converted);
+        return status == CastStatus.Ok ? true : throw XPathErrors.Exception(status.ToErrorCode());
     }
 
     // XPath 4.0, Coercion Rules: an xs:string (or a type derived from it) is cast to xs:anyURI when that type is required; a string that is no URI stays a type error.

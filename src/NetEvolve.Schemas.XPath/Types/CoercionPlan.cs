@@ -130,6 +130,9 @@ internal sealed class CoercionPlan
         }
     }
 
+    /// <summary>Gets a value indicating whether the required item type is an array, map, or record type, whose members and entries are converted one by one.</summary>
+    public bool IsStructured => _shape != Shape.Plain;
+
     /// <summary>Determines whether a value is an instance of the required type.</summary>
     /// <param name="value">The value.</param>
     /// <param name="annotations">The slot that supplies the type annotation of a node.</param>

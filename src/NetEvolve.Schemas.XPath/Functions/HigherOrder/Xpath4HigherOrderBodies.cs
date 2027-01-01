@@ -477,7 +477,13 @@ internal static class Xpath4HigherOrderBodies
 
             if (key >= 1 && key <= function.Arity)
             {
-                fixedArguments[(int)key - 1] = entry.Value;
+                // The coercion rules apply to the bound value once, here, so a wrong value is an error of the application.
+                fixedArguments[(int)key - 1] = FunctionConversion.Convert(
+                    entry.Value,
+                    function.Signature.Parameter((int)key - 1).Conversion,
+                    invocation.Context.Annotations,
+                    context: invocation.Context
+                );
                 isBound[(int)key - 1] = true;
                 count++;
             }
