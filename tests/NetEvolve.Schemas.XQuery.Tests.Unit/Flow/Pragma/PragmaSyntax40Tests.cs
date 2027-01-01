@@ -38,6 +38,7 @@ public class PragmaSyntax40Tests
     [Arguments("(#local:a #) { 3 }")]
     [Arguments("(#local:a#) { 3 }")]
     [Arguments("(#Q{urn:x}a #) { 3 }")]
+    [Arguments("(#")]
     public async Task Pragma_WithoutWhiteSpaceAfterTheOpening_UnderV40_IsXPST0003(string query) =>
         await Assert.That(Run(query, XQueryVersion.V40).Code).IsEqualTo("XPST0003");
 
