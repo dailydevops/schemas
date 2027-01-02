@@ -79,4 +79,66 @@ internal sealed class TemporaryFolderTests
         await Assert.That(Directory.Exists(folder.Path)).IsFalse();
         await Assert.That(await File.ReadAllTextAsync(sentinel, cancellationToken)).IsEqualTo("keep");
     }
+
+    [Test]
+    public async Task Combine_AppendsTheSegmentsToThePathOfTheFolder()
+    {
+        using var folder = new TemporaryFolder("nes-folder");
+
+        await Assert.That(folder.Combine("a", "b.txt")).IsEqualTo(Path.Combine(folder.Path, "a", "b.txt"));
+    }
+
+    [Test]
+    public async Task Delete_SingleReadOnlyFile_RemovesTheFile(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var folder = new TemporaryFolder("nes-folder");
+        var file = folder.Combine("single.txt");
+        await File.WriteAllTextAsync(file, "x", cancellationToken);
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+
+        TemporaryFolder.Delete(file);
+
+        await Assert.That(File.Exists(file)).IsFalse();
+    }
+
+    [Test]
+    public async Task Delete_MissingPath_DoesNothing()
+    {
+        using var folder = new TemporaryFolder("nes-folder");
+
+        await Assert.That(() => TemporaryFolder.Delete(folder.Combine("missing"))).ThrowsNothing();
+    }
+
+    [Test]
+    public async Task Delete_DirectoryLinkItself_RemovesOnlyTheLink(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var outside = new TemporaryFolder("nes-outside");
+        var sentinel = outside.Combine("sentinel.txt");
+        await File.WriteAllTextAsync(sentinel, "keep", cancellationToken);
+        using var folder = new TemporaryFolder("nes-folder");
+        var link = folder.Combine("link");
+        try
+        {
+            _ = Directory.CreateSymbolicLink(link, outside.Path);
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or IOException or PlatformNotSupportedException)
+        {
+            return;
+        }
+
+        TemporaryFolder.Delete(link);
+
+        await Assert.That(Directory.Exists(link)).IsFalse();
+        await Assert.That(File.Exists(sentinel)).IsTrue();
+    }
+
+    [Test]
+    public async Task Delete_EmptyPath_Throws() =>
+        await Assert.That(() => TemporaryFolder.Delete(string.Empty)).Throws<ArgumentException>();
+
+    [Test]
+    public async Task Constructor_EmptyPrefix_Throws() =>
+        await Assert.That(() => new TemporaryFolder(string.Empty)).Throws<ArgumentException>();
 }
