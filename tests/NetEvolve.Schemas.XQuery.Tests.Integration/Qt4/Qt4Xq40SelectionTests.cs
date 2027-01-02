@@ -40,6 +40,19 @@ public class Qt4Xq40SelectionTests
         await Assert.That(selection.Cases.Excluded).IsEmpty();
     }
 
+    [Test]
+    public async Task Select_CaseWhoseOutcomeDependsOnTheOperatingSystem_IsExcluded()
+    {
+        var selection = Select(
+            TestCase("EXPath-file-listRoots-002", Dependency("spec", "XQ40+")),
+            XQueryVersion.V40,
+            "file-list-roots"
+        );
+
+        await Assert.That(selection.Cases.Selected).IsEmpty();
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("drive");
+    }
+
     // One catalog, four levels: the 1.0, 3.0 and 3.1 selections do not move when the 4.0 level is added.
     [Test]
     [Arguments(XQueryVersion.V10, new[] { "set/a-xq10", "set/b-xq10plus", "set/i-inherits" }, 6)]

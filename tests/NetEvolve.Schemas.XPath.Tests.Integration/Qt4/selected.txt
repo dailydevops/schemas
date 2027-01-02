@@ -83,14 +83,14 @@ file-current-dir	1
 file-delete	8
 file-descendants	19
 file-dir-separator	1
-file-exists	12
+file-exists	11
 file-is-absolute	3
 file-is-dir	7
 file-is-file	6
 file-last-modified	3
 file-line-separator	2
 file-list	19
-file-list-roots	2
+file-list-roots	1
 file-move	10
 file-name	7
 file-parent	4

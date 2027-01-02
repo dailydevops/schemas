@@ -105,6 +105,24 @@ public class Qt4SelectionTests
     }
 
     [Test]
+    [Arguments("file-exists", "EXPath-file-exists-010", "backslash")]
+    [Arguments("file-list-roots", "EXPath-file-listRoots-002", "drive")]
+    public async Task Select_CaseWhoseOutcomeDependsOnTheOperatingSystem_IsExcluded(
+        string set,
+        string name,
+        string reason
+    )
+    {
+        using var temp = new TempDirectory();
+        var root = WriteSuite(temp, (set, TestCase(name) + TestCase("c1")));
+
+        var selection = Qt4Selector.Select(Qt3CatalogReader.Read(root));
+
+        await Assert.That(selection.Selected.Select(c => c.Id)).IsEquivalentTo(new[] { $"{set}/c1" });
+        await Assert.That(selection.Excluded[0].Reason).Contains(reason);
+    }
+
+    [Test]
     [Arguments("dtd-validation-option")]
     [Arguments("infoset-dtd")]
     public async Task Select_CaseForAProcessorWithoutDtdValidation_IsExcluded(string feature)

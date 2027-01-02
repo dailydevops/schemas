@@ -118,11 +118,15 @@ target framework), and every entry links an open issue in `known-failure-links.t
   - An entry leaves the baseline when a re-pin of the suite makes the case pass, together with its line in `known-failure-links.tsv`.
 - **Documented deviation (#3675):** the file module refuses a path with a parent segment (`..`), a backslash, or a location outside the
   configured read and write roots with `file:access-denied`, whether or not the target exists. The runner gives every case a private directory
-  as the only read and write root (`Qt4FileSandbox`), and it must not be widened. This is a deliberate security property, so eight cases that
-  assume an unrestricted file system stay baselined: `file-exists/EXPath-file-exists-002` and `-010`, `file-is-dir/EXPath-file-isDir-005`,
+  as the only read and write root (`Qt4FileSandbox`), and it must not be widened. This is a deliberate security property, so seven cases that
+  assume an unrestricted file system stay baselined: `file-exists/EXPath-file-exists-002`, `file-is-dir/EXPath-file-isDir-005`,
   `file-is-file/EXPath-file-isFile-002`, `file-list/EXPath-file-list-019`, `file-parent/EXPath-file-parent-004`, and
   `file-path-to-native/EXPath-file-pathToNative-002` and `-004`. They inspect the parent of the sandpit, use a backslash in a name, or probe the
   root directory and a non-existing absolute location.
+- **Excluded on every operating system (#3735):** two file cases have an outcome that depends on the operating system, so the selection leaves
+  them out instead of the baseline listing them. `file-exists/EXPath-file-exists-010` uses a backslash in a name, which is a separator on Windows
+  and is refused elsewhere (XPath only; the XQuery selection does not contain the case). `file-list-roots/EXPath-file-listRoots-002` accepts only
+  `"/"` or a drive letter path, and `file:list-roots` returns the configured read roots (XPath and XQuery).
 - **Documented deviation (#3676):** `app-spec-examples/fo-test-fn-unparsed-text-lines-001` and `-002` read `list.txt` through the environment
   `global`. The pinned suite contains no file of that name, so `fn:unparsed-text-lines` correctly raises `FOUT1170` and the runner has nothing to
   serve. Both entries leave the baseline when a re-pin of the suite supplies `list.txt`.
