@@ -4,23 +4,26 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Testing.IO;
 
 /// <summary>The file system writer of <c>xsl:result-document</c>: nothing outside the root, no links, no overwrite by default (#2717).</summary>
 public sealed class SandboxedFileSystemResultDocumentWriterTests : IDisposable
 {
-    private readonly string _base = Path.Combine(Path.GetTempPath(), "nes-" + Guid.NewGuid().ToString("N"));
+    private readonly TemporaryFolder _folder = new("nes");
+    private readonly string _base;
     private readonly string _root;
     private readonly string _outside;
 
     public SandboxedFileSystemResultDocumentWriterTests()
     {
+        _base = _folder.Path;
         _root = Path.Combine(_base, "root");
         _outside = Path.Combine(_base, "outside");
         _ = Directory.CreateDirectory(_root);
         _ = Directory.CreateDirectory(_outside);
     }
 
-    public void Dispose() => Directory.Delete(_base, recursive: true);
+    public void Dispose() => _folder.Dispose();
 
     private static void Write(SandboxedFileSystemResultDocumentWriter writer, string path, string text = "new") =>
         writer.Write(new SchematronResultDocument(path, "text", System.Text.Encoding.UTF8.GetBytes(text)), default);

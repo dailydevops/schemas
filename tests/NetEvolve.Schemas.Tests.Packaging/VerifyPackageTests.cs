@@ -4,12 +4,23 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
+using NetEvolve.Schemas.Testing.IO;
 
-public sealed class VerifyPackageTests
+public sealed class VerifyPackageTests : IDisposable
 {
     private const string DependencyInjectionAbstractions = "Microsoft.Extensions.DependencyInjection.Abstractions";
 
     private static readonly string[] Folders = ["netstandard2.0", "net10.0", "net11.0"];
+
+    private readonly List<TemporaryFolder> _fixtures = [];
+
+    public void Dispose()
+    {
+        foreach (var fixture in _fixtures)
+        {
+            fixture.Dispose();
+        }
+    }
 
     [Test]
     public async Task Verify_ValidPackage_Passes(CancellationToken cancellationToken)
@@ -143,7 +154,7 @@ public sealed class VerifyPackageTests
     public async Task Verify_SuiteData_Fails(string extraFile, CancellationToken cancellationToken) =>
         await Assert.That(await ExitCode(Package(extraFiles: [extraFile]), cancellationToken)).IsEqualTo(1);
 
-    private static string Package(
+    private string Package(
         string id = "NetEvolve.Schemas.Fixture",
         string[]? dependencies = null,
         string dependencyGroup = "net10.0",
@@ -155,9 +166,9 @@ public sealed class VerifyPackageTests
         bool grouped = true
     )
     {
-        var directory = Directory
-            .CreateDirectory(Path.Combine(Path.GetTempPath(), $"verify-package-{Guid.NewGuid().ToString("N")}"))
-            .FullName;
+        var fixture = new TemporaryFolder("verify-package");
+        _fixtures.Add(fixture);
+        var directory = fixture.Path;
         var nuspec = new StringBuilder()
             .Append("<package xmlns=\"http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd\"><metadata>")
             .Append(CultureInfo.InvariantCulture, $"<id>{id}</id><version>1.0.0</version>")
@@ -254,7 +265,21 @@ public sealed class VerifyPackageTests
             cancellationToken
 #endif
         );
-        await process.WaitForExitAsync(cancellationToken);
+        try
+        {
+            await process.WaitForExitAsync(cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            // A running script would keep the fixture folder locked.
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+
+            throw;
+        }
+
         return (process.ExitCode, await output + await error);
     }
 
