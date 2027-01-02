@@ -23,4 +23,7 @@ internal enum HtmlInsertionMode
     InTemplate,
     AfterBody,
     AfterAfterBody,
+    InFrameset,
+    AfterFrameset,
+    AfterAfterFrameset,
 }

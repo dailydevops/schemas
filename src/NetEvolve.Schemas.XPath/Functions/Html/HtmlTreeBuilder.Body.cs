@@ -19,6 +19,7 @@ internal sealed partial class HtmlTreeBuilder
 
                 ReconstructFormatting();
                 InsertCharacters(token.Data);
+                _framesetOk &= IsSpaceRun(token);
 
                 return false;
             case HtmlTokenKind.Comment:
@@ -108,11 +109,12 @@ internal sealed partial class HtmlTreeBuilder
                 if (_open.Count > 1 && _open[1].IsHtml("body") && !HasOpen("template"))
                 {
                     AddMissingAttributes(_open[1], token);
+                    _framesetOk = false;
                 }
 
                 return false;
             case "frameset":
-                Error("frameset-not-supported");
+                FramesetInBody(token);
                 return false;
             case "address"
             or "article"
@@ -156,6 +158,7 @@ internal sealed partial class HtmlTreeBuilder
                 ClosePIfInButtonScope();
                 _ = InsertElement(token);
                 _skipNewline = true;
+                _framesetOk = false;
                 return false;
             case "form":
                 if (_form is not null && !HasOpen("template"))
@@ -173,9 +176,11 @@ internal sealed partial class HtmlTreeBuilder
 
                 return false;
             case "li":
+                _framesetOk = false;
                 ListItem(token, "li");
                 return false;
             case "dd" or "dt":
+                _framesetOk = false;
                 ListItem(token, "dd", "dt");
                 return false;
             case "plaintext":
@@ -193,6 +198,7 @@ internal sealed partial class HtmlTreeBuilder
 
                 ReconstructFormatting();
                 _ = InsertElement(token);
+                _framesetOk = false;
                 return false;
             case "a":
                 AnchorStart(token);
@@ -227,6 +233,7 @@ internal sealed partial class HtmlTreeBuilder
                 ReconstructFormatting();
                 _ = InsertElement(token);
                 _formatting.Add(null);
+                _framesetOk = false;
                 return false;
             case "table":
                 if (!_quirks)
@@ -235,16 +242,18 @@ internal sealed partial class HtmlTreeBuilder
                 }
 
                 _ = InsertElement(token);
+                _framesetOk = false;
                 _mode = HtmlInsertionMode.InTable;
                 return false;
             case "area" or "br" or "embed" or "img" or "keygen" or "wbr":
                 ReconstructFormatting();
                 InsertVoid(token);
+                _framesetOk = false;
                 return false;
             case "input":
                 ReconstructFormatting();
                 InsertVoid(token);
-                if (!string.Equals(token.Attribute("type"), "hidden", StringComparison.OrdinalIgnoreCase)) { }
+                _framesetOk &= string.Equals(token.Attribute("type"), "hidden", StringComparison.OrdinalIgnoreCase);
 
                 return false;
             case "param" or "source" or "track":
@@ -253,6 +262,7 @@ internal sealed partial class HtmlTreeBuilder
             case "hr":
                 ClosePIfInButtonScope();
                 InsertVoid(token);
+                _framesetOk = false;
                 return false;
             case "image":
                 Error("image-start-tag");
@@ -262,15 +272,18 @@ internal sealed partial class HtmlTreeBuilder
                 _ = InsertElement(token);
                 _skipNewline = true;
                 _tokenizer.State = HtmlTokenizerState.RcData;
+                _framesetOk = false;
                 _originalMode = _mode;
                 _mode = HtmlInsertionMode.Text;
                 return false;
             case "xmp":
                 ClosePIfInButtonScope();
                 ReconstructFormatting();
+                _framesetOk = false;
                 GenericText(token, HtmlTokenizerState.RawText);
                 return false;
             case "iframe":
+                _framesetOk = false;
                 GenericText(token, HtmlTokenizerState.RawText);
                 return false;
             case "noembed":
@@ -279,6 +292,7 @@ internal sealed partial class HtmlTreeBuilder
             case "select":
                 ReconstructFormatting();
                 _ = InsertElement(token);
+                _framesetOk = false;
                 _mode = _mode
                     is HtmlInsertionMode.InTable
                         or HtmlInsertionMode.InCaption

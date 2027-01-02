@@ -14,6 +14,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 /// <param name="StaticBaseUri">The static base URI; <see langword="null"/> when the environment gives none or <c>#UNDEFINED</c>.</param>
 /// <param name="Modules">The library modules that <c>fn:load-xquery-module</c> may load.</param>
 /// <param name="StaticBaseUriUndefined"><see langword="true"/> when the environment declares the static base URI as <c>#UNDEFINED</c>, which is not the same as giving none.</param>
+/// <param name="StaticBaseUriAssumed"><see langword="true"/> when the environment declares no static base URI and <paramref name="StaticBaseUri"/> is the folder the reader assumes.</param>
 internal sealed record Qt3Environment(
     IReadOnlyList<Qt3Source> Sources,
     IReadOnlyList<Qt3Param> Params,
@@ -24,7 +25,8 @@ internal sealed record Qt3Environment(
     IReadOnlyList<Qt3Schema> Schemas,
     string? StaticBaseUri,
     IReadOnlyList<Qt3Module>? Modules = null,
-    bool StaticBaseUriUndefined = false
+    bool StaticBaseUriUndefined = false,
+    bool StaticBaseUriAssumed = false
 )
 {
     /// <summary>Gets the environment of a case without one: no context item, no variable, no binding.</summary>

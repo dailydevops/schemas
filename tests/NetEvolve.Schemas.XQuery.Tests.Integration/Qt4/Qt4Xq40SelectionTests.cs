@@ -53,6 +53,24 @@ public class Qt4Xq40SelectionTests
         await Assert.That(selection.Cases.Excluded[0].Reason).Contains("drive");
     }
 
+    // #3574: the run grants file access to the file test sets only, and this case needs it outside of them
+    [Test]
+    public async Task Select_XQuery40_ExcludesTheCaseThatNeedsFileAccessOutsideTheFileTestSets()
+    {
+        var selection = Select(
+            TestCase("fn-system-properties-supports-file-library", Dependency("spec", "XQ40+"))
+                + TestCase("fn-system-properties-supports-file-library-false", Dependency("spec", "XQ40+")),
+            XQueryVersion.V40,
+            "fn-system-properties"
+        );
+
+        await Assert.That(selection.Cases.Selected).HasSingleItem();
+        await Assert
+            .That(selection.Cases.Selected[0].Id)
+            .IsEqualTo("fn-system-properties/fn-system-properties-supports-file-library-false");
+        await Assert.That(selection.Cases.Excluded[0].Reason).Contains("file access");
+    }
+
     // One catalog, four levels: the 1.0, 3.0 and 3.1 selections do not move when the 4.0 level is added.
     [Test]
     [Arguments(XQueryVersion.V10, new[] { "set/a-xq10", "set/b-xq10plus", "set/i-inherits" }, 6)]

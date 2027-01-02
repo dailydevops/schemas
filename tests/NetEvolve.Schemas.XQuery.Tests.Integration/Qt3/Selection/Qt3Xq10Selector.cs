@@ -115,6 +115,12 @@ internal static partial class Qt3Xq10Selector
                     reasons.Add(case3xRule.Text);
                 }
 
+                // Under XQuery 4.0 only: a case that would need file access outside the file test sets is left out, not granted it (#3574).
+                if (level == XQueryVersion.V40 && Qt3Xq10Exclusions.TryFind("case-40", testCase.Id) is { } case40Rule)
+                {
+                    reasons.Add(case40Rule.Text);
+                }
+
                 // Named cases only: other cases with a unicode-version dependency hold with the pinned version.
                 if (Qt3Xq10Exclusions.TryFind("unicode-version", testCase.Id) is { } unicodeRule)
                 {

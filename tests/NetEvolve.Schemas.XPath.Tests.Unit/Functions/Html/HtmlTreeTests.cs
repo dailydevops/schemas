@@ -54,7 +54,7 @@ public class HtmlTreeTests
     [Arguments("<!DOCTYPE html><head></template>", "0<html> 1<head> 1<body>")]
     [Arguments(
         "<!DOCTYPE html><head></head> <!--a--><!DOCTYPE x><html d=1><frameset><body>",
-        "0<html d=1> 1<head> 1\" \" 1<!--a--> 1<body>"
+        "0<html d=1> 1<head> 1\" \" 1<!--a--> 1<frameset>"
     )]
     [Arguments(
         "<!DOCTYPE html><head></head><link><meta><title>t</title><style>s</style><script>j</script><base><basefont><bgsound><noframes>n</noframes><head></x></template><body>",
@@ -66,7 +66,44 @@ public class HtmlTreeTests
     [Arguments("<!DOCTYPE html><body>\0a<!--c--><!DOCTYPE x></x>", "0<html> 1<head> 1<body> 2\"a\" 2<!--c-->")]
     [Arguments("<!DOCTYPE html><body a=1><body a=2 b=3><html e=1>", "0<html e=1> 1<head> 1<body a=1 b=3>")]
     [Arguments("<!DOCTYPE html><template><body x=1><html y=1></template>", "0<html> 1<head> 2<template> 1<body>")]
-    [Arguments("<!DOCTYPE html><frameset><frame>", "0<html> 1<head> 1<body>")]
+    [Arguments("<!DOCTYPE html><frameset><frame>", "0<html> 1<head> 1<frameset> 2<frame>")]
+    [Arguments(
+        "<!DOCTYPE html><frameset rows=1><frameset><frame src=a /></frameset><frame></frameset>",
+        "0<html> 1<head> 1<frameset rows=1> 2<frameset> 3<frame src=a> 2<frame>"
+    )]
+    [Arguments(
+        "<!DOCTYPE html><frameset> a<!--c--><p> <!DOCTYPE x>\0<noframes><b></noframes><html a=1></frameset> x<!--d--><noframes>n</noframes><frame></html> <!--e--><noframes>m</noframes>y<p>",
+        "0<html a=1> 1<head> 1<frameset> 2\" \" 2<!--c--> 2\" \" 2<noframes> 3\"<b>\" 1\" \" 1<!--d--> 1<noframes> 2\"n\" 1\" \" 1<noframes> 2\"m\" 0<!--e-->"
+    )]
+    [Arguments("<!DOCTYPE html><frameset></html></frameset></html><!--z-->", "0<html> 1<head> 1<frameset> 0<!--z-->")]
+    [Arguments("<!DOCTYPE html><p><div><frameset><frame>", "0<html> 1<head> 1<frameset> 2<frame>")]
+    [Arguments("<!DOCTYPE html><input type=HIDDEN><frameset>", "0<html> 1<head> 1<frameset>")]
+    [Arguments("<!DOCTYPE html><svg> </svg><frameset>", "0<html> 1<head> 1<frameset>")]
+    [Arguments("<!DOCTYPE html>x<frameset>", "0<html> 1<head> 1<body> 2\"x\"")]
+    [Arguments("<!DOCTYPE html><svg>x</svg><frameset>", "0<html> 1<head> 1<body> 2<svg:svg> 3\"x\"")]
+    [Arguments("<!DOCTYPE html><body><frameset>", "0<html> 1<head> 1<body>")]
+    [Arguments("<!DOCTYPE html><head></head><body></body><frameset>", "0<html> 1<head> 1<body>")]
+    [Arguments("<!DOCTYPE html><pre></pre><frameset>", "0<html> 1<head> 1<body> 2<pre>")]
+    [Arguments("<!DOCTYPE html><li><frameset>", "0<html> 1<head> 1<body> 2<li>")]
+    [Arguments("<!DOCTYPE html><dd><frameset>", "0<html> 1<head> 1<body> 2<dd>")]
+    [Arguments("<!DOCTYPE html><button><frameset>", "0<html> 1<head> 1<body> 2<button>")]
+    [Arguments("<!DOCTYPE html><object></object><frameset>", "0<html> 1<head> 1<body> 2<object>")]
+    [Arguments("<!DOCTYPE html><table></table><frameset>", "0<html> 1<head> 1<body> 2<table>")]
+    [Arguments("<!DOCTYPE html><br><frameset>", "0<html> 1<head> 1<body> 2<br>")]
+    [Arguments("<!DOCTYPE html></br><frameset>", "0<html> 1<head> 1<body> 2<br>")]
+    [Arguments("<!DOCTYPE html><img><frameset>", "0<html> 1<head> 1<body> 2<img>")]
+    [Arguments("<!DOCTYPE html><image><frameset>", "0<html> 1<head> 1<body> 2<img>")]
+    [Arguments("<!DOCTYPE html><input><frameset>", "0<html> 1<head> 1<body> 2<input>")]
+    [Arguments("<!DOCTYPE html><hr><frameset>", "0<html> 1<head> 1<body> 2<hr>")]
+    [Arguments("<!DOCTYPE html><textarea></textarea><frameset>", "0<html> 1<head> 1<body> 2<textarea>")]
+    [Arguments("<!DOCTYPE html><xmp></xmp><frameset>", "0<html> 1<head> 1<body> 2<xmp>")]
+    [Arguments("<!DOCTYPE html><iframe></iframe><frameset>", "0<html> 1<head> 1<body> 2<iframe>")]
+    [Arguments("<!DOCTYPE html><select></select><frameset>", "0<html> 1<head> 1<body> 2<select>")]
+    [Arguments(
+        "<!DOCTYPE html><div><template></template></div><frameset>",
+        "0<html> 1<head> 1<body> 2<div> 3<template>"
+    )]
+    [Arguments("<!DOCTYPE html><template></template><frameset>", "0<html> 1<head> 2<template> 1<frameset>")]
     [Arguments(
         "<!DOCTYPE html><address><article><aside><blockquote><center><details><dialog><dir><div><dl><fieldset><figcaption><figure><footer><header><hgroup><main><menu><nav><ol><search><section><summary><ul></ul></summary></section></search></ul></ol></nav></menu></main></hgroup></header></footer></figure></figcaption></fieldset></dl></div></dir></dialog></details></center></blockquote></aside></article></address>x",
         "0<html> 1<head> 1<body> 2<address> 3<article> 4<aside> 5<blockquote> 6<center> 7<details> 8<dialog> 9<dir> 10<div> 11<dl> 12<fieldset> 13<figcaption> 14<figure> 15<footer> 16<header> 17<hgroup> 18<main> 19<menu> 20<nav> 21<ol> 22<search> 23<section> 24<summary> 25<ul> 2\"x\""

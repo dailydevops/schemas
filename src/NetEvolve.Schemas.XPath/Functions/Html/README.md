@@ -20,7 +20,6 @@ The input is only parsed. Nothing the content names is ever read (`link`, `scrip
 
 ## Limitations of this first slice
 
-- `frameset` documents are not modeled; `frameset` and `frame` tags are ignored.
 - The escaped and double-escaped script data states are not modeled: a `script` ends at the first `</script`.
 - XHTML (the XML syntax) is not detected; every input is parsed with the rules for HTML.
 - Scripting is disabled, so `noscript` content is parsed as markup.

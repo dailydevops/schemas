@@ -25,7 +25,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// The limits of the XML tree apply (the secure defaults of the XML package: 256 levels of nesting, 256 attributes on an element, names of 1024 characters at most);
 /// a document that breaks one is FODC0011, where a browser accepts it.
-/// Limitations of this first slice: <c>frameset</c> documents are not modeled; the <c>id</c>
+/// Limitations of this first slice: the <c>id</c>
 /// attributes are not typed as IDs; the document has no base URI and no document URI; XHTML (the XML serialization) is not detected, so
 /// an XHTML document is parsed with the rules for HTML; the encodings are UTF-8, UTF-16, windows-1252 (with its aliases), and windows-1251.
 /// </para>

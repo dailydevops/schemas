@@ -142,14 +142,16 @@ internal sealed class Qt3Xq10Engine : IQt3Engine
         // A case whose environment names no static base URI is run at the location of its test-set file, the base URI the catalog assumes:
         // a relative base URI declaration then resolves against it, and a case may expect static-base-uri() to end with the file path.
         // An environment that declares the base URI as undefined keeps it undefined: its cases expect FOUT1170 for a relative reference.
-        if (environment.StaticBaseUri is null && !environment.StaticBaseUriUndefined)
+        // Under XQuery 4.0 the folder that the reader assumes for an environment with source URIs does not replace the location of a query file.
+        var fromQueryFile = _level == XQueryVersion.V40 && testCase.QueryFile is not null;
+        if (
+            !environment.StaticBaseUriUndefined
+            && (environment.StaticBaseUri is null || (fromQueryFile && environment.StaticBaseUriAssumed))
+        )
         {
             // Under XQuery 4.0 a query that is read from a file (the test element has a file attribute) is located at that file, so that a relative
             // reference in it (doc("scene.xml") next to render.xq) resolves where the catalog places the resource.
-            var location =
-                _level == XQueryVersion.V40 && testCase.QueryFile is { } queryFile
-                    ? queryFile
-                    : _environments.TestSetFile(testCase);
+            var location = fromQueryFile ? testCase.QueryFile! : _environments.TestSetFile(testCase);
             environment = environment with { StaticBaseUri = new Uri(Path.GetFullPath(location)).AbsoluteUri };
         }
         var query = testCase.QueryFile is null ? testCase.Query : File.ReadAllText(testCase.QueryFile);

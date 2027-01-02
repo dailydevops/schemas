@@ -621,4 +621,37 @@ public class Qt4Xq40RunnerPolicyTests
                 )
             )
             .IsEqualTo(CaseOutcome.Pass);
+
+    // The folder of the test-set file that the reader assumes for an environment with a source URI does not replace the query file (QT4 fn-transform-94).
+    [Test]
+    [Arguments("", "<assert-eq>'abc'</assert-eq>")]
+    [Arguments("<static-base-uri uri=\"http://example.invalid/\"/>", "<error code=\"FOUT1170\"/>")]
+    public async Task Evaluate_QueryFileWithASourceUri_IsLocatedAtTheQueryFileUnlessTheEnvironmentDeclaresABase(
+        string baseElement,
+        string result
+    ) =>
+        await Assert
+            .That(
+                Run(
+                    new Setup(
+                        string.Empty,
+                        result,
+                        "fn-unparsed-text",
+                        $"<environment name=\"e\">{baseElement}<source role=\".\" file=\"doc.xml\" uri=\"http://example.com/doc.xml\"/></environment>",
+                        "e"
+                    )
+                    {
+                        TestElement = "<test file=\"app/q.xq\"/>",
+                        Prepare = (root, _) =>
+                        {
+                            File.WriteAllText(Path.Combine(root, "doc.xml"), "<doc/>");
+                            var app = Directory.CreateDirectory(Path.Combine(root, "app")).FullName;
+                            File.WriteAllText(Path.Combine(app, "q.xq"), "unparsed-text('a.txt')");
+                            File.WriteAllText(Path.Combine(app, "a.txt"), "abc");
+                        },
+                    },
+                    XQueryVersion.V40
+                )
+            )
+            .IsEqualTo(CaseOutcome.Pass);
 }

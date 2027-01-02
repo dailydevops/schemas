@@ -279,18 +279,14 @@ fn-substring-before/fn-substring-before-52	#2584	Collation URIs with the lang pa
 fn-system-properties/fn-system-properties-0021	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-accepts-typed-data-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-binary-library-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-system-properties/fn-system-properties-supports-file-library	#3574	The QT4 XQuery 4.0 run grants file access to the file test sets only, so supports-file-library is false for this case.
 fn-system-properties/fn-system-properties-supports-invisible-xml-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
 fn-system-properties/fn-system-properties-supports-xinclude-false	#3511	QT4 cases that expect an absent optional feature or an older Unicode version stay baselined as a documented deviation.
-fn-transform/fn-transform-94	#3573	The QT4 XQuery 4.0 run does not serve the resource that the case reads, so it fails with FOUT1170 or FODC0002.
 misc-BuiltInKeywords/Keywords-array-fold-left-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
 misc-BuiltInKeywords/Keywords-array-fold-right-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
 misc-BuiltInKeywords/Keywords-fn-fold-left-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
 misc-BuiltInKeywords/Keywords-fn-fold-right-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
 misc-BuiltInKeywords/Keywords-fn-scan-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
 misc-BuiltInKeywords/Keywords-fn-sort-with-1	#3706	The callback signatures that the keyword case expects differ from the ones of the pinned draft, which the engine follows.
-misc-HtmlTestSuite/html-test-0909	#3573	A document with a frameset is not parsed as the suite expects; frameset documents are deferred.
-misc-HtmlTestSuite/html-test-1096	#3573	A document with a frameset is not parsed as the suite expects; frameset documents are deferred.
 misc-JsonTestSuite/i_structure_500_nested_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_100000_opening_arrays	#3536	The case exceeds an engine limit by design of the case.
 misc-JsonTestSuite/n_structure_open_array_object	#3536	The case exceeds an engine limit by design of the case.
