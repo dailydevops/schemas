@@ -76,6 +76,12 @@ internal static class Qt3Xq10Exclusions
             "the default construction mode is implementation-defined and is strip; the case expects preserve",
             XQuery10Deviation
         ),
+        new(
+            "platform-case",
+            "file-list-roots/EXPath-file-listRoots-002",
+            "the outcome depends on the operating system: file:list-roots returns the configured read roots, and the case accepts only \"/\" or a drive letter path",
+            "#3735"
+        ),
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11", PinnedUnicodeReason, PinnedUnicode),
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11-6-0", PinnedUnicodeReason, PinnedUnicode),
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11-6-2", PinnedUnicodeReason, PinnedUnicode),

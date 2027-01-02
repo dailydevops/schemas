@@ -27,10 +27,8 @@ app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with the 
 app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3676	Documented deviation: the case reads list.txt, which the suite does not contain.
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3676	Documented deviation: the case reads list.txt, which the suite does not contain.
 file-exists/EXPath-file-exists-002	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
-file-exists/EXPath-file-exists-010	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-is-dir/EXPath-file-isDir-005	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-is-file/EXPath-file-isFile-002	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
-file-list-roots/EXPath-file-listRoots-002	#3549	Implement the EXPath file module functions that are registered but always denied.
 file-list/EXPath-file-list-019	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-parent/EXPath-file-parent-004	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.
 file-path-to-native/EXPath-file-pathToNative-002	#3675	Documented deviation: the case expects a path outside the file access roots (parent segment, backslash, root, or absolute location) to be usable.

@@ -29,7 +29,6 @@ app-spec-examples/fo-test-fn-substring-before-006	#2584	Collation URIs with the 
 app-spec-examples/fo-test-fn-substring-before-007	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 app-spec-examples/fo-test-fn-unparsed-text-lines-001	#3676	The pinned suite contains no list.txt, which the case reads.
 app-spec-examples/fo-test-fn-unparsed-text-lines-002	#3676	The pinned suite contains no list.txt, which the case reads.
-file-list-roots/EXPath-file-listRoots-002	#3549	Implement the EXPath file module functions that are registered but always denied.
 fn-collation-available/collation-available-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-collation-key/collation-key-008	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
 fn-collation-key/collation-key-009l	#2584	Collation URIs with the lang parameter are not supported; it needs CLDR data, which is deferred.
