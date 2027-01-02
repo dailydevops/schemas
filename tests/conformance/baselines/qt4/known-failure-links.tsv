@@ -154,6 +154,9 @@ fn-graphemes/graphemes-1188	#3511	Documented deviation: the case is written for 
 fn-json-to-xml/json-to-xml-017	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-037	#3485	Validate the XML representation of JSON against its schema.
 fn-json-to-xml/json-to-xml-038	#3485	Validate the XML representation of JSON against its schema.
+fn-load-xquery-module/fn-load-xquery-module-035	#3575	The case expects a module that is not trusted to load a further module from the module resolver; an untrusted load takes only the content option.
+fn-load-xquery-module/fn-load-xquery-module-036	#3575	The case expects a module that is not trusted to load a further module from the module resolver; an untrusted load takes only the content option.
+fn-load-xquery-module/fn-load-xquery-module-037	#3575	The case expects a module that is not trusted to load a further module from the module resolver; an untrusted load takes only the content option.
 fn-load-xquery-module/fn-load-xquery-module-050	#3521	Support import schema in the modules that fn:load-xquery-module loads.
 fn-load-xquery-module/fn-load-xquery-module-051	#3521	Support import schema in the modules that fn:load-xquery-module loads.
 fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	#3511	Documented deviation: the case expects FOCH0003 because FULLY-NORMALIZED is marked unsupported; the library supports that normalization form.

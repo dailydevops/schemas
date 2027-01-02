@@ -8,6 +8,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
+using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -106,7 +107,7 @@ internal sealed class LookupNode : ExecutableNode
         // the first items of an unbounded source gets them (#3390). The keys were evaluated above, once; only the operand is deferred.
         if (_operand is not null && operand.IsUnreadLazy && !IsRange(_operand))
         {
-            return XdmSequence.FromLazy(Stream(operand, keys, context));
+            return CapturedSlots.Lazy(Stream(operand, keys, context), context);
         }
 
         var results = new XdmItemList(context.Limits.MaxSequenceSize, _location);

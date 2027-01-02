@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Arrays;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Limits;
@@ -32,7 +33,10 @@ internal sealed class GenerateFunction : Xpath4SequenceFunction
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var step = Callbacks.Require(invocation.Arguments[1], 2);
-        invocation.Result = XdmSequence.FromLazy(States(invocation.Arguments[0][0], step, invocation.Context));
+        invocation.Result = CapturedSlots.Lazy(
+            States(invocation.Arguments[0][0], step, invocation.Context),
+            invocation.Context
+        );
         return XPathEvaluationStatus.Ok;
     }
 

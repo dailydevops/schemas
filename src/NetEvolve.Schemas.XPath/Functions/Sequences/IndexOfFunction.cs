@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -47,7 +48,10 @@ internal sealed class IndexOfFunction : SequenceFunction, ICollationAware
         if (items.IsUnreadLazy)
         {
             // The positions are found as the result is read, so a consumer that needs the first ones does not read the rest of an unbounded source (#3390).
-            invocation.Result = XdmSequence.FromLazy(Positions(items, search, invocation.Context, collation));
+            invocation.Result = CapturedSlots.Lazy(
+                Positions(items, search, invocation.Context, collation),
+                invocation.Context
+            );
             return XPathEvaluationStatus.Ok;
         }
 

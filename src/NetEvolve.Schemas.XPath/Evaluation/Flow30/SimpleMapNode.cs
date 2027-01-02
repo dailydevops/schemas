@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
+using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -55,7 +56,7 @@ internal sealed class SimpleMapNode : ExecutableNode
         var items = _left.Evaluate(context);
         if (_deferrable && items.IsUnreadLazy && _left is not RangeNode)
         {
-            return XdmSequence.FromLazy(Stream(items, context));
+            return CapturedSlots.Lazy(Stream(items, context), context);
         }
 
         var count = items.Count;

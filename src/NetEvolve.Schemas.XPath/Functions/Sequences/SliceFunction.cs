@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -102,7 +103,7 @@ internal sealed class SliceFunction : Xpath4SequenceFunction
         var first = start == 0 ? 1 : start;
         if (end == 0 && step >= 0)
         {
-            result = XdmSequence.FromLazy(OpenEnded(input, first, step, context));
+            result = CapturedSlots.Lazy(OpenEnded(input, first, step, context), context);
             return true;
         }
 

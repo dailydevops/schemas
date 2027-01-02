@@ -1,3 +1,6 @@
+fn-load-xquery-module/fn-load-xquery-module-035
+fn-load-xquery-module/fn-load-xquery-module-036
+fn-load-xquery-module/fn-load-xquery-module-037
 fn-load-xquery-module/fn-load-xquery-module-403
 fn-load-xquery-module/fn-load-xquery-module-501
 fn-load-xquery-module/fn-load-xquery-module-502
@@ -21,7 +24,6 @@ fn-load-xquery-module/fn-load-xquery-module-552
 fn-load-xquery-module/fn-load-xquery-module-553
 fn-load-xquery-module/fn-load-xquery-module-560
 fn-load-xquery-module/fn-load-xquery-module-562
-fn-load-xquery-module/fn-load-xquery-module-570
 fn-load-xquery-module/fn-load-xquery-module-572
 fn-load-xquery-module/fn-load-xquery-module-573
 fn-load-xquery-module/fn-load-xquery-module-574

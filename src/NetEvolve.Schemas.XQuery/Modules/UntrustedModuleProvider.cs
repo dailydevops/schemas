@@ -6,7 +6,7 @@ using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 
 /// <summary>
-/// The provider of an untrusted module (XPath 4.0): such a module may load further modules only when they are untrusted as well, so a trusted load is refused
+/// The provider of an untrusted module (XPath 4.0): such a module may load further modules only when they are untrusted as well (the loader then takes their text from the <c>content</c> option only), so a trusted load is refused
 /// whatever the options of the caller say (FODC0016), and all modules of a graph operate with one trust level.
 /// </summary>
 internal sealed class UntrustedModuleProvider : IXQueryModuleProvider

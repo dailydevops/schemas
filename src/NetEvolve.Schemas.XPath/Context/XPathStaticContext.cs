@@ -503,6 +503,14 @@ public sealed class XPathStaticContext
             return this;
         }
 
+        // The host functions of the libraries and of the function resolver, both removed.
+        internal Builder WithoutHostFunctions()
+        {
+            Layers.Clear();
+            FunctionResolver = null;
+            return this;
+        }
+
         /// <summary>Sets the resolver of the functions that are neither built in nor host functions of this context; a host language resolves its user-defined functions here.</summary>
         /// <param name="resolver">The resolver, <see langword="null"/> for none.</param>
         /// <returns>This builder.</returns>
