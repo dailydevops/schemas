@@ -141,7 +141,7 @@ internal sealed class FunctionItemNode : ExecutableNode
 
         var slots = CapturedSlots.Of(context);
         var function =
-            late is null && context.ModuleProvider is null
+            late is null && !CapturedSlots.IsNeeded(context)
                 ? new InlineFunction(this, names, values)
                 : new LateBoundInlineFunction(
                     this,

@@ -31,6 +31,9 @@ internal sealed class DynamicModuleSettings
         builder.Variables.Clear();
         builder.HostSlots.Clear();
         Host = builder.Build();
+
+        // An untrusted module calls no function that the host added.
+        UntrustedHost = builder.WithoutHostFunctions().Build();
     }
 
     /// <summary>Gets the text based resolver of the static context; it is the only way a module text is reached.</summary>
@@ -41,6 +44,9 @@ internal sealed class DynamicModuleSettings
 
     /// <summary>Gets the static context that the library modules start from.</summary>
     public XPathStaticContext Host { get; }
+
+    /// <summary>Gets the static context that untrusted library modules start from: <see cref="Host"/> without the functions of the host.</summary>
+    public XPathStaticContext UntrustedHost { get; }
 
     /// <summary>Gets the lowerings of the language level.</summary>
     public LoweringRegistry Registry { get; }

@@ -50,15 +50,12 @@ internal sealed class LoadedModuleFunction : XdmFunction
 
         var provider = context.ModuleProvider;
         var resolver = context.Variables.SlotResolver;
-        var resources = context.ResourceResolver;
-        var entities = context.AllowExternalEntities;
+        var sandboxed = context.Sandboxed;
+        var sandboxedCall = context.SandboxedCall;
         context.ModuleProvider = _provider;
-        if (!_trusted)
-        {
-            // An untrusted function reads no external resource, whatever the caller may read.
-            context.ResourceResolver = null;
-            context.AllowExternalEntities = false;
-        }
+        // An untrusted function reaches nothing of the host, whatever the caller may reach.
+        context.Sandboxed = !_trusted;
+        context.SandboxedCall |= !_trusted;
 
         context.Variables.SlotResolver = new RunSlotResolver(_run, resolver);
         try
@@ -67,8 +64,8 @@ internal sealed class LoadedModuleFunction : XdmFunction
         }
         finally
         {
-            context.ResourceResolver = resources;
-            context.AllowExternalEntities = entities;
+            context.Sandboxed = sandboxed;
+            context.SandboxedCall = sandboxedCall;
             context.Variables.SlotResolver = resolver;
             context.ModuleProvider = provider;
         }

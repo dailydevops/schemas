@@ -1,2 +1,5 @@
+fn-load-xquery-module/fn-load-xquery-module-035
+fn-load-xquery-module/fn-load-xquery-module-036
+fn-load-xquery-module/fn-load-xquery-module-037
 fn-load-xquery-module/fn-load-xquery-module-050
 fn-load-xquery-module/fn-load-xquery-module-051

@@ -61,6 +61,15 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
             );
         }
 
+        // Code of an untrusted module names the text of what it loads: the module resolver of the host is not one of its capabilities.
+        if (context.Sandboxed && (request.Trusted || request.Content is null))
+        {
+            throw Failure(
+                DynamicErrorCodes.NotTrusted,
+                "A module that is not trusted may only load an untrusted module from the 'content' option."
+            );
+        }
+
         context.CancellationToken.ThrowIfCancellationRequested();
         if (_depth >= _settings.Options.MaxImportDepth)
         {
@@ -101,7 +110,7 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
             linked = ModuleLinker.LinkDynamic(
                 request.ModuleUri,
                 request.Content is null ? request.LocationHints : Array.Empty<string>(),
-                _settings.Host,
+                request.Trusted ? _settings.Host : _settings.UntrustedHost,
                 _settings.Registry,
                 request.Content is { } content ? new ContentModuleResolver(content, host) : host,
                 options,
@@ -258,6 +267,9 @@ internal sealed class XQueryModuleLoader : IXQueryModuleProvider
             child.AvailableCollections[collection.Key] = collection.Value;
         }
 
+        // Last, so that the slots and collections above are those of the evaluation, which function items of the caller still see.
+        child.SandboxedCall = !trusted;
+        child.Sandboxed = !trusted;
         return child;
     }
 

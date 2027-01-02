@@ -180,19 +180,30 @@ public class LoadXQueryModuleOptions40Tests
     }
 
     [Test]
-    public async Task Untrusted_Module_MayLoadFurtherModulesThatAreUntrusted(CancellationToken cancellationToken)
+    [Arguments("load-xquery-module('urn:synthetic:opt:plain')", "", "FODC0016")]
+    [Arguments(
+        "load-xquery-module('urn:synthetic:opt:plain', { 'content': 'module namespace p = \"urn:synthetic:opt:plain\"; declare variable $p:v := \"text\";' })",
+        "text",
+        ""
+    )]
+    public async Task Untrusted_Module_MayLoadFurtherModulesFromContentOnly(
+        string load,
+        string value,
+        string code,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var resolver = Served()
             .Add(
                 "urn:synthetic:opt:nested",
-                "module namespace n = 'urn:synthetic:opt:nested'; declare variable $n:m := load-xquery-module('urn:synthetic:opt:plain');"
+                $"module namespace n = 'urn:synthetic:opt:nested'; declare variable $n:m := {load};"
             );
         var body =
             "load-xquery-module('urn:synthetic:opt:nested')?variables(#Q{urn:synthetic:opt:nested}m)?variables(#Q{urn:synthetic:opt:plain}v)";
 
-        await Assert.That(Run40(body, resolver)).IsEqualTo(("plain", string.Empty));
+        await Assert.That(Run40(body, resolver)).IsEqualTo((value, code));
     }
 
     [Test]

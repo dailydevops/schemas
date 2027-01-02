@@ -289,7 +289,7 @@ internal static class Xpath4HigherOrderBodies
         if (input.IsUnreadLazy)
         {
             // The positions are found as the result is read, so a consumer that needs the first ones does not read the rest of an unbounded source (#3390).
-            invocation.Result = XdmSequence.FromLazy(LazyIndexWhere(input, test, invocation.Context));
+            invocation.Result = CapturedSlots.Lazy(LazyIndexWhere(input, test, invocation.Context), invocation.Context);
             return XPathEvaluationStatus.Ok;
         }
 

@@ -30,32 +30,55 @@ public sealed class XPathEvaluationContext : IDisposable
     private TypedDocumentAnnotationSource? _typedSource;
     private ValidatedTreeAnnotationSource? _validatedSource;
     private CopiedAnnotationSource? _copiedSource;
+    private readonly XPathHostSlots _host = new();
+    private XPathHostSlots? _sandboxHost;
+    private bool _sandboxed;
+    private IXPathResourceResolver? _resourceResolver;
+    private XPathFileAccess? _fileAccess;
+    private bool _allowExternalEntities;
+    private string? _defaultCollection;
+    private readonly Dictionary<string, IReadOnlyList<string>> _collections = new(StringComparer.Ordinal);
 
     /// <summary>Initializes a new instance of the <see cref="XPathEvaluationContext"/> class.</summary>
-    public XPathEvaluationContext()
-    {
-        Variables = new XPathVariables();
-        Host = new XPathHostSlots();
-    }
+    public XPathEvaluationContext() => Variables = new XPathVariables();
 
     /// <summary>Gets the variables.</summary>
     public XPathVariables Variables { get; }
 
     /// <summary>Gets the host slots: current item, current group, regex groups, decimal formats, and keys.</summary>
-    public XPathHostSlots Host { get; }
+    public XPathHostSlots Host => _sandboxed ? _sandboxHost ??= new XPathHostSlots(_host) : _host;
+
+    // Set while code of an untrusted library module runs, and by the function items and lazy sequences that such code creates. The capabilities of the host are gated on
+    // it here, so the restriction holds for whatever reads the context. A validate expression uses no resolver, and Trace only reports to the host: both stay.
+    internal bool Sandboxed
+    {
+        get => _sandboxed;
+        set => _sandboxed = value;
+    }
+
+    // Set while a function of an untrusted library module is on the stack: what is called then, a function item of the caller included, reads no external resource.
+    internal bool SandboxedCall { get; set; }
 
     // Set while an XQuery query runs, which cannot import a schema; fn:system-properties reads it (#3510).
     internal bool SchemaImportRejected { get; set; }
 
     /// <summary>Gets or sets the resolver for external resources; <see langword="null"/> denies them (FODC0002).</summary>
-    public IXPathResourceResolver? ResourceResolver { get; set; }
+    public IXPathResourceResolver? ResourceResolver
+    {
+        get => _sandboxed || SandboxedCall ? null : _resourceResolver;
+        set => _resourceResolver = value;
+    }
 
     /// <summary>
     /// Gets or sets the opt-in of the host to the file system functions of the EXPath File Module; <see langword="null"/>, the default, denies every one of
     /// them with <c>file:access-denied</c>. <see cref="Reset"/> drops it.
     /// </summary>
     /// <remarks>An expression cannot set or widen the policy. Everything that is evaluated on this context has the grant, an XQuery query included; a context that a processor creates itself has none.</remarks>
-    public XPathFileAccess? FileAccess { get; set; }
+    public XPathFileAccess? FileAccess
+    {
+        get => _sandboxed ? null : _fileAccess;
+        set => _fileAccess = value;
+    }
 
     /// <summary>Counts what a write is about to do against the totals of the policy; <see langword="false"/>, with nothing counted, when a total would be passed.</summary>
     internal bool TryReserveFileWrite(XPathFileAccess policy, long bytes, int entries)
@@ -82,7 +105,11 @@ public sealed class XPathEvaluationContext : IDisposable
     /// general entities are read only when the option <c>trust-external</c> of the call is <see langword="true"/> as well, so an expression
     /// cannot widen the policy of the host; a document that needs one of them otherwise is FODC0016, and the resolver is not asked.
     /// </remarks>
-    public bool AllowExternalEntities { get; set; }
+    public bool AllowExternalEntities
+    {
+        get => !_sandboxed && !SandboxedCall && _allowExternalEntities;
+        set => _allowExternalEntities = value;
+    }
 
     /// <summary>
     /// Gets the available collections of the dynamic context (XPath 2.0, 2.1.2): collection URI to the absolute URIs of the member
@@ -90,14 +117,18 @@ public sealed class XPathEvaluationContext : IDisposable
     /// asked of the resolver when it implements <see cref="NetEvolve.Schemas.Resources.ICollectionResourceResolver"/>, and is otherwise
     /// unavailable (FODC0002). Stays through <see cref="Reset"/>.
     /// </summary>
-    public IDictionary<string, IReadOnlyList<string>> AvailableCollections { get; } =
-        new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+    public IDictionary<string, IReadOnlyList<string>> AvailableCollections =>
+        _sandboxed ? new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) : _collections;
 
     /// <summary>
     /// Gets or sets the absolute URI of the default collection that <c>fn:collection()</c> and <c>fn:uri-collection()</c> use without
     /// an argument; <see langword="null"/> for none (FODC0002). Stays through <see cref="Reset"/>.
     /// </summary>
-    public string? DefaultCollection { get; set; }
+    public string? DefaultCollection
+    {
+        get => _sandboxed ? null : _defaultCollection;
+        set => _defaultCollection = value;
+    }
 
     /// <summary>
     /// Gets or sets the number of resolver requests that this context may make through <see cref="ResourceResolver"/>: documents, texts,
@@ -203,7 +234,7 @@ public sealed class XPathEvaluationContext : IDisposable
 
     // The source without the annotations that copied nodes kept under the construction mode preserve.
     private IXdmTypeAnnotationSource BaseAnnotations =>
-        Host.DocumentValidator is null && Host.ExpressionValidator is null
+        _host.DocumentValidator is null && _host.ExpressionValidator is null
             ? UnvalidatedAnnotations
             : _validatedSource ??= new ValidatedTreeAnnotationSource(this);
 

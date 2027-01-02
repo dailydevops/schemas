@@ -58,7 +58,7 @@ internal class NamedFunction : XdmFunction
         FunctionSignature signature,
         XPathEvaluationContext context
     ) =>
-        context.ModuleProvider is null
+        !CapturedSlots.IsNeeded(context)
             ? new NamedFunction(function, signature, context.Focus)
             : new CapturingNamedFunction(function, signature, context.Focus, CapturedSlots.Of(context));
 
