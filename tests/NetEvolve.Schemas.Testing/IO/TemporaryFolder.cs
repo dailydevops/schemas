@@ -78,6 +78,8 @@ public sealed class TemporaryFolder : IDisposable
             return;
         }
 
+        // Windows does not remove a read-only directory.
+        info.Attributes &= ~FileAttributes.ReadOnly;
         foreach (var entry in info.EnumerateFileSystemInfos())
         {
             if (entry is DirectoryInfo directory)

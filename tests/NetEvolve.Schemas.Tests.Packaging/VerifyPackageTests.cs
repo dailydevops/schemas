@@ -244,6 +244,9 @@ public sealed class VerifyPackageTests : IDisposable
             RedirectStandardError = true,
             UseShellExecute = false,
         };
+        // A killed pwsh leaves its own temp files behind; keep them in the fixture folder, which gets removed.
+        info.Environment["TEMP"] = directory;
+        info.Environment["TMP"] = directory;
         foreach (var argument in new[] { "-NoProfile", "-File", FindScript(), "-PackageDirectory", directory })
         {
             info.ArgumentList.Add(argument);
@@ -275,6 +278,7 @@ public sealed class VerifyPackageTests : IDisposable
             if (!process.HasExited)
             {
                 process.Kill(entireProcessTree: true);
+                await process.WaitForExitAsync(CancellationToken.None);
             }
 
             throw;
