@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Tests.Unit.Testing;
 
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -78,6 +79,47 @@ internal sealed class TemporaryFolderTests
 
         await Assert.That(Directory.Exists(folder.Path)).IsFalse();
         await Assert.That(await File.ReadAllTextAsync(sentinel, cancellationToken)).IsEqualTo("keep");
+    }
+
+    [Test]
+    public async Task Dispose_WithReadOnlyDirectory_RemovesTheFolder()
+    {
+        var folder = new TemporaryFolder("nes-folder");
+        var nested = Directory.CreateDirectory(folder.Combine("read-only"));
+        nested.Attributes |= FileAttributes.ReadOnly;
+
+        folder.Dispose();
+
+        await Assert.That(Directory.Exists(folder.Path)).IsFalse();
+    }
+
+    // Junctions need no special rights, unlike symbolic links, so this also runs on an unelevated Windows.
+    [Test]
+    public async Task Dispose_WithJunctionOutOfTheFolder_KeepsTheTarget(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Skip.Unless(OperatingSystem.IsWindows(), "Junctions exist only on Windows.");
+        using var outside = new TemporaryFolder("nes-outside");
+        var sentinel = outside.Combine("sentinel.txt");
+        await File.WriteAllTextAsync(sentinel, "keep", cancellationToken);
+        var folder = new TemporaryFolder("nes-folder");
+        var link = folder.Combine("junction");
+        var info = new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{outside.Path}\"")
+        {
+            RedirectStandardOutput = true,
+        };
+        using (var process = Process.Start(info)!)
+        {
+            _ = await process.StandardOutput.ReadToEndAsync(cancellationToken);
+            await process.WaitForExitAsync(cancellationToken);
+        }
+
+        await Assert.That(File.Exists(Path.Combine(link, "sentinel.txt"))).IsTrue();
+
+        folder.Dispose();
+
+        await Assert.That(Directory.Exists(folder.Path)).IsFalse();
+        await Assert.That(File.Exists(sentinel)).IsTrue();
     }
 
     [Test]
