@@ -11,9 +11,12 @@ public class OverrideScalingTests
 {
     private const int Small = 2_000;
     private const int Factor = 8;
+    private const int Runs = 5;
 
-    // Both sizes run on the same machine, so its speed cancels out: linear loading takes about Factor times as long for
-    // the large input, quadratic loading up to Factor * Factor = 64 times (more with cache misses: 74 measured).
+    // Both measurements load the same number of components: the small input Factor times in a row, the large input once.
+    // So they take about equally long and other processes slow both down alike; a single small load would often escape
+    // an interruption that hits every large load. With linear loading the large input takes about as long as the small
+    // batch, with quadratic loading up to Factor = 8 times as long.
     [Test]
     [NotInParallel]
     public async Task Override_WithManyComponents_LoadsInLinearTime(CancellationToken cancellationToken)
@@ -24,21 +27,21 @@ public class OverrideScalingTests
         var large = TimeSpan.MaxValue;
 
         // The fastest of several alternating runs drops the runs that JIT, GC or other processes slowed down.
-        for (var run = 0; run < 3; run++)
+        for (var run = 0; run < Runs; run++)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var elapsed = await MeasureAsync(Small);
+            var elapsed = await MeasureAsync(Small, Factor);
             small = elapsed < small ? elapsed : small;
 
-            elapsed = await MeasureAsync(Small * Factor);
+            elapsed = await MeasureAsync(Small * Factor, 1);
             large = elapsed < large ? elapsed : large;
         }
 
-        await Assert.That(large.TotalMilliseconds / small.TotalMilliseconds).IsLessThan(4 * Factor);
+        await Assert.That(large.TotalMilliseconds / small.TotalMilliseconds).IsLessThan(4);
     }
 
-    private static async Task<TimeSpan> MeasureAsync(int count)
+    private static async Task<TimeSpan> MeasureAsync(int count, int loads)
     {
         var types = string.Concat(
             Enumerable
@@ -51,11 +54,16 @@ public class OverrideScalingTests
         // Garbage of the previous run is not part of this one.
         GC.Collect();
         var watch = Stopwatch.StartNew();
-        var (set, issues) = Load(root, resolver);
+        var result = Load(root, resolver);
+        for (var load = 1; load < loads; load++)
+        {
+            result = Load(root, resolver);
+        }
+
         watch.Stop();
 
-        await Assert.That(issues.Count).IsEqualTo(0);
-        await Assert.That(set.Units.Count).IsEqualTo(2);
+        await Assert.That(result.Issues.Count).IsEqualTo(0);
+        await Assert.That(result.Set.Units.Count).IsEqualTo(2);
         return watch.Elapsed;
     }
 }
