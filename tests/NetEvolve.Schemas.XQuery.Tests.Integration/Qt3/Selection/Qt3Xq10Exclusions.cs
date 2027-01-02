@@ -82,6 +82,12 @@ internal static class Qt3Xq10Exclusions
             "the outcome depends on the operating system: file:list-roots returns the configured read roots, and the case accepts only \"/\" or a drive letter path",
             "#3735"
         ),
+        new(
+            "case-40",
+            "fn-system-properties/fn-system-properties-supports-file-library",
+            "the case expects the file library outside the file test sets; the run grants file access to those test sets only, so supports-file-library is false",
+            "#3574"
+        ),
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11", PinnedUnicodeReason, PinnedUnicode),
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11-6-0", PinnedUnicodeReason, PinnedUnicode),
         new("unicode-version", "fn-normalize-unicode/fn-normalize-unicode-11-6-2", PinnedUnicodeReason, PinnedUnicode),

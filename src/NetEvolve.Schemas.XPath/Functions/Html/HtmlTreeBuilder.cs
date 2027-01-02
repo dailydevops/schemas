@@ -11,8 +11,7 @@ using System.Threading;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Limitations of this first slice: <c>frameset</c> documents are not modeled, so <c>frameset</c> and <c>frame</c> tags are ignored as a
-/// browser ignores them after a <c>body</c>; the select modes are those of the classic algorithm, before the customizable select; foreign content
+/// Limitations of this first slice: the select modes are those of the classic algorithm, before the customizable select; foreign content
 /// follows the rules for SVG and MathML elements, but the integration of every attribute table of the specification is limited to the
 /// names that SVG and XLink define; scripting is disabled, so <c>noscript</c> content is parsed as markup; the template insertion modes are
 /// complete, and the content of a <c>template</c> element is an ordinary child of it, as the XDM mapping of the draft says.
@@ -40,6 +39,9 @@ internal sealed partial class HtmlTreeBuilder
     private HtmlNode? _form;
     private bool _quirks;
     private bool _foster;
+
+    // The frameset-ok flag: true while a frameset start tag may still replace the body.
+    private bool _framesetOk = true;
     private bool _acknowledged;
     private bool _skipNewline;
     private bool _stopped;
@@ -256,6 +258,12 @@ internal sealed partial class HtmlTreeBuilder
                 return InTemplate(token);
             case HtmlInsertionMode.AfterBody:
                 return AfterBody(token);
+            case HtmlInsertionMode.InFrameset:
+                return InFrameset(token);
+            case HtmlInsertionMode.AfterFrameset:
+                return AfterFrameset(token);
+            case HtmlInsertionMode.AfterAfterFrameset:
+                return AfterAfterFrameset(token);
             case HtmlInsertionMode.AfterAfterBody:
             default:
                 return AfterAfterBody(token);
@@ -780,6 +788,7 @@ internal sealed partial class HtmlTreeBuilder
             case "template":
                 _ = InsertElement(token);
                 _formatting.Add(null);
+                _framesetOk = false;
                 _mode = HtmlInsertionMode.InTemplate;
                 _templateModes.Add(HtmlInsertionMode.InTemplate);
                 return false;
@@ -896,10 +905,12 @@ internal sealed partial class HtmlTreeBuilder
                 return InBody(token);
             case HtmlTokenKind.StartTag when token.Data == "body":
                 _ = InsertElement(token);
+                _framesetOk = false;
                 _mode = HtmlInsertionMode.InBody;
                 return false;
             case HtmlTokenKind.StartTag when token.Data == "frameset":
-                Error("frameset-not-supported");
+                _ = InsertElement(token);
+                _mode = HtmlInsertionMode.InFrameset;
                 return false;
             case HtmlTokenKind.StartTag
                 when token.Data
@@ -1098,6 +1109,7 @@ internal sealed partial class HtmlTreeBuilder
                 }
 
                 InsertCharacters(token.Data);
+                _framesetOk &= IsSpaceRun(token);
 
                 return false;
             case HtmlTokenKind.Comment:

@@ -77,7 +77,8 @@ internal static class Qt3EnvironmentReader
 
         var baseElement = environment.Element(Ns + "static-base-uri");
         var baseUri = (string?)baseElement?.Attribute("uri");
-        if (baseElement is null && (resources.Count > 0 || sources.Exists(s => s.Uri is not null)))
+        var assumed = baseElement is null && (resources.Count > 0 || sources.Exists(s => s.Uri is not null));
+        if (assumed)
         {
             // The catalog leaves the base open; the folder of the declaring file lets a relative source uri resolve.
             baseUri = new Uri(
@@ -95,7 +96,8 @@ internal static class Qt3EnvironmentReader
             schemas,
             undefined ? null : baseUri,
             ReadModules(environment, directory),
-            undefined
+            undefined,
+            assumed
         );
     }
 
