@@ -7,17 +7,17 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.FileSystem;
+using NetEvolve.Schemas.Testing.IO;
 
 internal sealed class SandboxedFileSystemResourceResolverCollectionTests : IDisposable
 {
-    private readonly string _workspace = Path.Combine(
-        Path.GetTempPath(),
-        $"nes-sandbox-col-{Guid.NewGuid().ToString("N")}"
-    );
+    private readonly TemporaryFolder _folder = new("nes-sandbox-col");
+    private readonly string _workspace;
     private readonly string _root;
 
     public SandboxedFileSystemResourceResolverCollectionTests()
     {
+        _workspace = _folder.Path;
         _root = Path.Combine(_workspace, "root");
         _ = Directory.CreateDirectory(Path.Combine(_root, "dir", "nested"));
         File.WriteAllText(Path.Combine(_root, "dir", "b.xml"), "<b/>");
@@ -27,17 +27,7 @@ internal sealed class SandboxedFileSystemResourceResolverCollectionTests : IDisp
         File.WriteAllText(Path.Combine(_workspace, "outside.xml"), "<o/>");
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(_workspace, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of the temporary workspace.
-        }
-    }
+    public void Dispose() => _folder.Dispose();
 
     private System.Collections.Generic.IReadOnlyList<string>? List(string reference, bool allow = true)
     {

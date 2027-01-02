@@ -6,25 +6,20 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.FileSystem;
+using NetEvolve.Schemas.Testing.IO;
 
 internal sealed class SandboxedFileSystemResourceResolverCanonicalNameTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), $"nes-canon-{Guid.NewGuid().ToString("N")}");
+    private readonly TemporaryFolder _folder = new("nes-canon");
+    private readonly string _root;
 
-    public SandboxedFileSystemResourceResolverCanonicalNameTests() =>
-        _ = Directory.CreateDirectory(Path.Combine(_root, "Mixed Dir"));
-
-    public void Dispose()
+    public SandboxedFileSystemResourceResolverCanonicalNameTests()
     {
-        try
-        {
-            Directory.Delete(_root, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of the temporary root.
-        }
+        _root = _folder.Path;
+        _ = Directory.CreateDirectory(Path.Combine(_root, "Mixed Dir"));
     }
+
+    public void Dispose() => _folder.Dispose();
 
     [Test]
     [Arguments("Name.xml", new[] { "Name.xml" }, null)]

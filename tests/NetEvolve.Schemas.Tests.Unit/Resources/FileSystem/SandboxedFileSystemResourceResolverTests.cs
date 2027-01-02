@@ -7,17 +7,17 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.FileSystem;
+using NetEvolve.Schemas.Testing.IO;
 
 internal sealed class SandboxedFileSystemResourceResolverTests : IDisposable
 {
-    private readonly string _workspace = Path.Combine(
-        Path.GetTempPath(),
-        $"nes-sandbox-{Guid.NewGuid().ToString("N")}"
-    );
+    private readonly TemporaryFolder _folder = new("nes-sandbox");
+    private readonly string _workspace;
     private readonly string _root;
 
     public SandboxedFileSystemResourceResolverTests()
     {
+        _workspace = _folder.Path;
         _root = Path.Combine(_workspace, "root");
         _ = Directory.CreateDirectory(Path.Combine(_root, "sub"));
         File.WriteAllText(Path.Combine(_root, "a.xml"), "<a/>");
@@ -25,17 +25,7 @@ internal sealed class SandboxedFileSystemResourceResolverTests : IDisposable
         File.WriteAllText(Path.Combine(_workspace, "outside.xml"), "<outside/>");
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(_workspace, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of the temporary workspace.
-        }
-    }
+    public void Dispose() => _folder.Dispose();
 
     private ResourceResult Resolve(string reference, string? baseUri = null, string? resolvedUri = null)
     {

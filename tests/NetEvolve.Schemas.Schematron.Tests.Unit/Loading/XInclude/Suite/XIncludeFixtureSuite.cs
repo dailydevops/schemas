@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.Suite;
 
+using NetEvolve.Schemas.Testing.IO;
+
 /// <summary>A small suite in the layout of the W3C XInclude test suite, written to a temporary directory.</summary>
 internal sealed class XIncludeFixtureSuite : IDisposable
 {
@@ -40,28 +42,39 @@ internal sealed class XIncludeFixtureSuite : IDisposable
         </testsuite>
         """;
 
+    private readonly TemporaryFolder _folder = new("xinclude-suite");
+
     public XIncludeFixtureSuite()
     {
-        Root = Path.Combine(Path.GetTempPath(), $"xinclude-suite-{Guid.NewGuid().ToString("N")}");
-        Write("testdescr.xml", Catalog);
-        Write(
-            "Alpha/test/docs/ok.xml",
-            """<doc xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="part.txt" parse="text"/></doc>"""
-        );
-        Write("Alpha/test/docs/part.txt", "hello");
-        Write(
-            "Alpha/test/docs/missing.xml",
-            """<doc xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="none.xml"/></doc>"""
-        );
-        Write("Alpha/test/docs/malformed.xml", "<doc>");
-        Write("Alpha/result/ok.xml", "<doc>hello</doc>");
-        Write("Alpha/result/other.xml", "<doc/>");
-        Write("Alpha/result/malformed.xml", "<doc>");
+        Root = _folder.Path;
+        try
+        {
+            Write("testdescr.xml", Catalog);
+            Write(
+                "Alpha/test/docs/ok.xml",
+                """<doc xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="part.txt" parse="text"/></doc>"""
+            );
+            Write("Alpha/test/docs/part.txt", "hello");
+            Write(
+                "Alpha/test/docs/missing.xml",
+                """<doc xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="none.xml"/></doc>"""
+            );
+            Write("Alpha/test/docs/malformed.xml", "<doc>");
+            Write("Alpha/result/ok.xml", "<doc>hello</doc>");
+            Write("Alpha/result/other.xml", "<doc/>");
+            Write("Alpha/result/malformed.xml", "<doc>");
+        }
+        catch
+        {
+            // A constructor that throws is never disposed.
+            _folder.Dispose();
+            throw;
+        }
     }
 
     public string Root { get; }
 
-    public void Dispose() => Directory.Delete(Root, recursive: true);
+    public void Dispose() => _folder.Dispose();
 
     private void Write(string relativePath, string content)
     {
